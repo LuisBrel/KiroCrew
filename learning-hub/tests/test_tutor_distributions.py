@@ -111,3 +111,46 @@ def test_gateway_records_current_problem_and_sends_matching_guidance(monkeypatch
         assert metadata.get('learningHubDistribution') == (select(course, question) if mounts else None)
         assert ('A native Learning Hub control is attached to this reply' in prompt) is mounts
         assert prompt.endswith('Learner message:\n' + question)
+
+
+SERIES_JOURNEY = (
+    'I know a geometric series starts at a₁ = 8 and has a₃ = 2. Give me an interactive ratio control for these terms '
+    'and their partial sums. Let me enter a ratio and predict the infinite sum, then check my prediction when I ask. '
+    'Keep possible answers hidden for now.',
+    'On the same example, my prediction is that r = −1/2 is possible and the infinite sum is 16. Check it. Then show '
+    'both possible ratios and the first four partial sums for each.',
+    'Keep a₁ = 8 and use the same control to compare r = −1 and r = 1. What changes in the first few terms and partial '
+    'sums, and does either setting have a finite limit?',
+    'What single extra observation would settle which ratio fits the original example? Keep the original a₁ = 8 and a₃ = 2.',
+)
+BINOMIAL_JOURNEY = (
+    'I will record whether each of 6 independent seed trays sprouts, each with chance p = 1/3. Give me an interactive '
+    'way to change the number of trays n and the chance p and inspect the whole distribution for the number X that '
+    'sprout, plus its mean and variance. Let me predict before revealing what happens when n doubles.',
+    'I predict that changing only n from 6 to 12 with p still 1/3 will double the mean and quadruple the variance. '
+    'Check my prediction and show the actual new values in the same example.',
+    'Now keep n = 12 and use the same control to compare p = 0 and p = 1. Show where the probability is concentrated '
+    'and what happens to the mean and variance.',
+)
+
+
+@pytest.mark.parametrize(('course', 'turns', 'preview', 'original', 'changed', 'boundary'), [
+    ('math-analysis', SERIES_JOURNEY, 'finite', {'first': '8', 'index': 3, 'term': '2'}, {'ratio': '-1/2'}, {'ratio': '-1'}),
+    ('statistics', BINOMIAL_JOURNEY, 'baseline', {'n': '6', 'p': '1/3'}, {'n': '12', 'p': '1/3'}, {'n': '12', 'p': '0'}),
+])
+def test_frozen_priority_followups_use_prior_learner_givens_only(course, turns, preview, original, changed, boundary):
+    prior = []
+    specs = []
+    for turn in turns:
+        specs.append(tutor_distributions.select(course, turn, 'auto', 'guided', prior))
+        prior += [{'role': 'user', 'content': turn}, {'role': 'assistant', 'content': 'Use a different starting example.'}]
+    first, second, third = specs[:3]
+    assert first['preview'] == preview and first['stage'] == 'predict'
+    assert first['givens'] == second['givens'] == third['givens'] == original
+    assert second['settings'] == changed and third['settings'] == boundary
+    assert second['stage'] == third['stage'] == 'live'
+    assert not select(course, turns[1]) and not select(course, turns[2])
+    if len(specs) == 4:
+        assert specs[3] is None
+    assert tutor_distributions.select(course, turns[1], 'auto', 'guided',
+        [prior[0], {'role': 'user', 'content': 'Change subjects to probability in a new example.'}]) is None

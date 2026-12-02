@@ -90,19 +90,32 @@ function formatFraction(num, den) {
   return rest === 1n ? format(asNumber([num, den])) : displayGiven(`${num}/${den}`);
 }
 
-function decimalFraction(number) {
-  const parts = /^(-?\d+)(?:\.(\d{1,8}))?$/.exec(String(number));
-  if (!parts) return null;
-  return [BigInt(parts[1] + (parts[2] || '')), 10n ** BigInt(parts[2]?.length || 0)];
-}
-
 function displayGiven(value) { return value.replaceAll('-', '−'); }
 
-function field(label, value, {min, max, step = 'any', onInput}) {
+function parseParameter(text) {
+  const match = /^([+\-]?(?:\d{1,15}(?:\.\d{1,16})?|\.\d{1,16}))(?:\s*[/]\s*([1-9]\d{0,14})|(%))?$/
+    .exec(text.trim().replaceAll('−', '-'));
+  if (!match) return null;
+  const [, value, divisor, percent] = match;
+  const [whole, decimal = ''] = value.split('.');
+  const numerator = BigInt(`${whole || '0'}${decimal}`);
+  return [numerator, 10n ** BigInt(decimal.length) * BigInt(divisor || (percent ? 100 : 1))];
+}
+
+function field(label, value, {min, max, step = 1, fractions = false, onInput}) {
   const id = uid('lh-distribution-field');
-  const input = h('input', {id, type: 'number', value: value ?? '', attrs: {min, max, step, inputmode: step === 1 ? 'numeric' : 'decimal'}, onInput});
-  const current = () => input.value && input.validity.valid ? input.valueAsNumber : null;
-  return {node: h('label', {attrs: {for: id}}, h('span', {text: label}), input), current, input};
+  const input = h('input', {id, type: fractions ? 'text' : 'number', value: value ?? '', attrs: fractions
+    ? {maxlength: 34, autocomplete: 'off', spellcheck: 'false'} : {min, max, step, inputmode: 'numeric'}, onInput});
+  const exact = () => fractions ? parseParameter(input.value) : null;
+  function current() {
+    if (!input.value || !input.validity.valid) return null;
+    if (!fractions) return input.valueAsNumber;
+    const parsed = exact();
+    if (!parsed) return null;
+    const value = asNumber(parsed);
+    return value >= min && value <= max ? value : null;
+  }
+  return {node: h('label', {attrs: {for: id}}, h('span', {text: label}), input), current, input, exact};
 }
 
 function lessonTable(title, columns) {
@@ -136,12 +149,11 @@ function geometricRatios(givens, first) {
   return [Math.sign(quotient) * magnitude];
 }
 
-function geometricStatus(first, ratio, rawFirst) {
+function geometricStatus(first, ratio, rawFirst, exactRatio) {
   if (first === 0) return 'Converges to 0. Every term is zero.';
   if (Math.abs(ratio) < 1) {
     const [firstNum, firstDen] = fraction(rawFirst);
-    const decimal = decimalFraction(ratio);
-    const limit = decimal ? formatFraction(firstNum * decimal[1], firstDen * (decimal[1] - decimal[0]))
+    const limit = exactRatio ? formatFraction(firstNum * exactRatio[1], firstDen * (exactRatio[1] - exactRatio[0]))
       : `approximately ${format(first / (1 - ratio))}`;
     return `Converges to ${limit}. The magnitude of r is less than 1.`;
   }
@@ -156,8 +168,9 @@ function geometric(spec, visible, refresh) {
   const ratios = geometricRatios(givens, first);
   const initialRatio = spec.settings ? numeric(spec.settings.ratio) : ratios[0] ?? (first === 0 && numeric(givens.term) === 0 ? 0 : null);
   const comparisonRatios = spec.comparison?.length === 2 ? spec.comparison.map(numeric) : ratios;
-  const ratio = field('Common ratio r', visible || 'ratio' in givens ? initialRatio : null,
-    {min: -maxRatio, max: maxRatio, onInput: refresh});
+  const startingRatio = spec.settings?.ratio ?? givens.ratio ?? initialRatio;
+  const ratio = field('Common ratio r', visible || 'ratio' in givens ? startingRatio : null,
+    {min: -maxRatio, max: maxRatio, fractions: true, onInput: refresh});
   const terms = field('Number of terms', count, {min: 1, max: 24, step: 1, onInput: refresh});
   const makeTable = title => lessonTable(title, ['Index n', math('Term a sub n', index('a', 'n')),
     math('Partial sum S sub n', index('S', 'n'))]);
@@ -184,7 +197,7 @@ function geometric(spec, visible, refresh) {
     ratios.length === 2 && ratios.map(r => button(`Use r = ${format(r)}`, {onClick: () => setRatio(r)})),
     button('Try r = −1', {onClick: () => setRatio(-1)}),
     button('Try r = 1', {onClick: () => setRatio(1)}),
-    button('Reset', {onClick: () => { terms.input.value = count; setRatio(initialRatio); }}));
+    button('Reset', {onClick: () => { terms.input.value = count; setRatio(startingRatio); }}));
   const givenText = ['First term ' + displayGiven(givens.first),
     'ratio' in givens ? 'common ratio ' + displayGiven(givens.ratio) : `term ${givens.index} is ${displayGiven(givens.term)}`];
   return {
@@ -198,7 +211,7 @@ function geometric(spec, visible, refresh) {
     },
     result: [sourceResult && h('p', {class: 'lh-distribution-original', text: sourceResult}), readout,
       condition, table.node, more],
-    applyInitial() { if (!ratio.input.value) ratio.input.value = initialRatio ?? ''; },
+    applyInitial() { if (!ratio.input.value) ratio.input.value = startingRatio ?? ''; },
     expected() { const r = ratio.current(); return r === null ? null : first === 0 || Math.abs(r) < 1 ? 'yes' : 'no'; },
     update() {
       const r = ratio.current(), n = terms.current();
@@ -207,7 +220,7 @@ function geometric(spec, visible, refresh) {
         readout.textContent = r === null ? 'Enter a ratio from −100 to 100.' : 'Enter a whole number of terms from 1 to 24.';
         return;
       }
-      readout.textContent = geometricStatus(first, r, givens.first);
+      readout.textContent = geometricStatus(first, r, givens.first, ratio.input.value.includes('/') || !/\.\d{9,}/.test(ratio.input.value) ? ratio.exact() : null);
       table.setRows(geometricRows(first, r, n).map(([term, sum], i) => [i + 1, format(term), format(sum)]));
       if (compare) {
         const [left, right] = comparisonRatios.map(value => geometricRows(first, value, n));
@@ -275,7 +288,9 @@ function binomial(spec, visible, refresh) {
   const {givens} = spec;
   const start = fitBinomial(spec.settings || givens);
   const n = field('Number of trials n', visible || 'n' in givens ? start.n : null, {min: 0, max: maxTrials, step: 1, onInput: refresh});
-  const p = field('Success probability p', visible || 'p' in givens ? start.p : null, {min: 0, max: 1, onInput: refresh});
+  const startingProbability = spec.settings?.p ?? givens.p ?? start.p;
+  const p = field('Success probability p', visible || 'p' in givens ? startingProbability : null,
+    {min: 0, max: 1, fractions: true, onInput: refresh});
   const peak = h('div', {class: 'lh-distribution-bars', attrs: {role: 'img'}});
   const domainEnd = h('span');
   const chart = h('figure', null, peak, h('figcaption', {class: 'lh-distribution-axis'}, '0', domainEnd));
@@ -293,7 +308,7 @@ function binomial(spec, visible, refresh) {
   const buttons = h('div', {class: 'lh-distribution-actions'},
     button('Try p = 0', {onClick: () => setValues(n.current(), 0)}),
     button('Try p = 1', {onClick: () => setValues(n.current(), 1)}),
-    button('Reset', {onClick: () => setValues(start.n, start.p)}));
+    button('Reset', {onClick: () => setValues(start.n, startingProbability)}));
   const labels = {n: 'Trials n', p: 'Success probability p', mean: 'Mean', variance: 'Variance'};
   const given = Object.entries(givens).map(([key, value]) => `${labels[key]} ${displayGiven(value)}`).join(' · ');
   return {
@@ -302,11 +317,11 @@ function binomial(spec, visible, refresh) {
     applyInitial() {
       if (spec.preview === 'baseline') {
         n.input.value = Math.min(maxTrials, 2 * start.n);
-        p.input.value = start.p;
+        p.input.value = startingProbability;
         return;
       }
       if (!n.input.value) n.input.value = start.n ?? '';
-      if (!p.input.value) p.input.value = start.p ?? '';
+      if (!p.input.value) p.input.value = startingProbability ?? '';
     },
     expected() { const a = n.current(), b = p.current(); return a === null || b === null ? null : a * b; },
     update(starting = false) {
@@ -323,8 +338,7 @@ function binomial(spec, visible, refresh) {
       const masses = binomialMasses(size, chance);
       const max = Math.max(...masses), mode = masses.indexOf(max);
       const mu = size * chance, v = mu * (1 - chance);
-      const sourceProbability = spec.settings?.p ?? givens.p;
-      const exact = sourceProbability && chance === numeric(sourceProbability) ? fraction(sourceProbability) : null;
+      const exact = starting ? parseParameter(String(startingProbability)) : p.exact();
       const meanText = exact ? formatFraction(BigInt(size) * exact[0], exact[1]) : format(mu);
       const varianceText = exact ? formatFraction(BigInt(size) * exact[0] * (exact[1] - exact[0]), exact[1] ** 2n) : format(v);
       mean.textContent = meanText;

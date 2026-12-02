@@ -182,8 +182,9 @@ window.__lhReady = true;
 """
 
 
-def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_scheme='light', init='', *, wait_for_reply=True):
-    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_scheme='light', init='', *,
+         wait_for_reply=True, chat_fixture=CHAT_FIXTURE):
+    (tmp_path / 'chat-fixture.mjs').write_text(chat_fixture, encoding='utf-8')
     page_file = tmp_path / 'chat.html'
     page_file.write_text(PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(),
                                      main=(LH / 'ui' / 'app' / 'main.mjs').as_uri()), encoding='utf-8')
