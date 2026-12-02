@@ -51,6 +51,7 @@ def test_registered_course_starts_a_lesson_from_a_foundation_request(tutor_promp
     assert 'Begin the actual lesson' in prompt and '3 numbered entry paths' not in prompt
     assert 'explain its concrete meaning first, then use a matching course definition' in prompt
     assert 'Discuss guide coverage only when' in prompt and prompt.endswith(INTRO)
+    assert prompt.index('</section_reference>') < prompt.index('Omit syllabus IDs')
 
 
 def test_uses_the_new_example_and_respects_pace_changes_in_the_same_chat(tutor_prompt):

@@ -7,6 +7,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - Start requested foundations lessons with one concrete example and explain the prerequisite each worked step needs. Keep the recent learner pace within the chat and follow an explicit request to advance or step back.
 - Use the learner’s own example to correct a first mistake and keep a separate independent practice task unsolved.
 - Show requested fraction bars with equal-sized wholes and the learner’s supplied pieces. Offer matching partitions when requested and keep the sum for the learner to work out.
+- Show exact reciprocal-sequence values and their plain-language meaning for supported introductory limit requests. Keep rigorous notation and threshold calculations for a follow-up that asks for them.
 
 ## 0.27.3 — 2026-12-02 · Fold and language practice
 

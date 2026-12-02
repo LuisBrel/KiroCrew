@@ -14,6 +14,7 @@ import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
 import {normalizeFractionBars} from './artifacts/tutor-fraction-bars.mjs';
 import {normalizeGermanTicket} from './artifacts/tutor-german-ticket.mjs';
+import {normalizeSequenceFoundations} from './artifacts/tutor-sequence-foundations.mjs';
 import {normalizeSerEstar} from './artifacts/tutor-ser-estar.mjs';
 import {normalizeFold} from './artifacts/tutor-fold.mjs';
 import {normalizeWindowRanks} from './artifacts/tutor-window-ranks.mjs';
@@ -309,6 +310,10 @@ export function normalizeRows(data) {
       if (!row.workedVisual) {
         const ticket = normalizeGermanTicket(m.meta?.learningHubGermanTicket, row.content);
         if (ticket) row.germanTicket = ticket;
+      }
+      if (!row.workedVisual) {
+        const sequence = normalizeSequenceFoundations(m.meta?.learningHubSequenceFoundations, row.content);
+        if (sequence) row.sequenceFoundations = sequence;
       }
       latestLearnerText = row.content;
       chronology = row.workedVisual?.kind === 'chronology';

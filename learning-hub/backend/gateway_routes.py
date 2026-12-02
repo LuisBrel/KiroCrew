@@ -41,6 +41,7 @@ from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
 from . import tutor_fraction_bars as _tutor_fraction_bars
+from . import tutor_sequence_foundations as _tutor_sequence_foundations
 from . import tutor_german_ticket as _tutor_german_ticket
 from . import tutor_ser_estar as _tutor_ser_estar
 from . import tutor_fold as _tutor_fold
@@ -56,6 +57,7 @@ importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
 importlib.reload(_tutor_fraction_bars)
+importlib.reload(_tutor_sequence_foundations)
 importlib.reload(_tutor_german_ticket)
 importlib.reload(_tutor_ser_estar)
 importlib.reload(_tutor_fold)
@@ -838,6 +840,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubClosure"] = closure
             elif fractions := _tutor_fraction_bars.select(course, message, mode, approach):
                 reply_metadata["learningHubFractionBars"] = fractions
+            elif sequence := _tutor_sequence_foundations.select(course, message, mode, approach, depth):
+                reply_metadata["learningHubSequenceFoundations"] = sequence
             elif extrema := _tutor_extrema.select(course, message, mode, approach):
                 reply_metadata["learningHubExtrema"] = extrema
             elif fold := _tutor_fold.select(course, message, mode, approach):
@@ -858,6 +862,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             key in reply_metadata for key in (
                 'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold',
                 'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket', 'learningHubFractionBars',
+                'learningHubSequenceFoundations',
             )
         )
         tail += _tutor_modes.coaching_frame(
@@ -883,8 +888,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_iterator.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubClosure"):
             tail += _tutor_closure.GUIDANCE
-        if reply_metadata and reply_metadata.get("learningHubFractionBars"):
-            tail += _tutor_fraction_bars.GUIDANCE
+        if reply_metadata and (fractions := reply_metadata.get("learningHubFractionBars")):
+            tail += _tutor_fraction_bars.guidance(fractions)
+        if reply_metadata and reply_metadata.get("learningHubSequenceFoundations"):
+            tail += _tutor_sequence_foundations.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubExtrema"):
             tail += _tutor_extrema.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubFold"):
@@ -968,6 +975,20 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             "latest_independent_practice interval when available. Otherwise suggest the course default of "
             f"{_tutor_engine.RETENTION_DELAY_DAYS} days. A date suggestion does not book an appointment. "
         )
+    lesson_pace = ""
+    if foundations:
+        lesson_pace = (
+            "Teach the current example or missing step in plain language. Keep the reply on that one idea. "
+            "Omit syllabus IDs, guide-coverage commentary, previews and alternative lesson paths unless the learner asks. "
+            "For an explanation rather than a plan, start with the actual idea. Use an ordinary sentence, a small table, "
+            "or one supported illustration where it helps the learner see why. When a learner asks you to check their result, "
+            "give the corrected result unless they ask you to leave that step for them. Stop after the requested work.\n"
+        )
+    elif depth == "direct":
+        lesson_pace = (
+            "Return only the requested result or derivation in the learner’s format. Check any boundary example against "
+            "the stated input domain. Leave out a recap, practice and alternative methods.\n"
+        )
     prompt = (
         "Answer the learner's objective and preserve their requested response language. " + grounding +
         "Check hypotheses and exceptions before saying "
@@ -1012,7 +1033,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "If support is uncertain, ask before proposing a grade. Say a checkpoint was saved only after its tool confirms "
         "the write. Find a recent session’s saved next action in the course Progress tab under Your sessions with the tutor.\n"
         "<course_record>\n" + context +
-        "\n</course_record>\n" + tail + section_reference + "Learner message:\n" + message
+        "\n</course_record>\n" + tail + section_reference + lesson_pace + "Learner message:\n" + message
     )
     return prompt, approach, trigger, suggestion, (brief.get("metrics") or {}).get("evidence"), references
 

@@ -60,10 +60,13 @@ def select(course, message, requested_mode, approach):
     return {'request': request[0], 'expression': expression[0], 'common': bool(common)}
 
 
-GUIDANCE = (
-    ' The app provides two equally long fraction bars using the learner’s exact fractions. '
-    'In plain language explain the bottom number as the number of equal pieces in one whole. '
-    'If useful, direct the learner to compare the size of one piece in the two bars. '
-    'Leave the sum, conversions and choice of denominator to the learner. Omit duplicate diagrams, '
-    'simulator markup and HTML fallback.'
-)
+def guidance(spec):
+    display = ('Matching pieces can be shown with the labeled control. ' if spec['common'] else
+               'The bars are a picture without buttons or other controls. ')
+    return (
+        ' The app provides two equally long fraction bars using the learner’s exact fractions. ' + display +
+        'In plain language explain the bottom number as the number of equal pieces in one whole. '
+        'If useful, direct the learner to compare the size of one piece in the two bars. '
+        'Leave the sum, conversions and choice of denominator to the learner. Omit duplicate diagrams, '
+        'simulator markup and HTML fallback.'
+    )
