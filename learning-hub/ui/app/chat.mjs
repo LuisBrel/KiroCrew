@@ -252,7 +252,9 @@ export function normalizeRows(data) {
       const visual = m.meta?.learningHubWorkedVisual;
       if (['absolute-distance-line', 'sequence-tolerance', 'function-shift-explorer',
         'spanish-contrast-lab', 'cloud-sla-architecture-sim', 'conv2d-stepper'].includes(visual?.sim_id)) {
-        row.workedVisual = {sim_id: visual.sim_id, params: visual.params};
+        const spec = {sim_id: visual.sim_id, params: visual.params};
+        if (visual.sim_id === 'sequence-tolerance' && visual.params?.practice) row.sequencePractice = spec;
+        else row.workedVisual = spec;
       }
       const entry = m.meta?.learningHubIntervalEntry;
       if (!row.workedVisual && (entry === true || entry === 'solo')) {

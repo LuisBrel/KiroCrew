@@ -13,6 +13,21 @@ _DISTANCE = re.compile(rf"\|\s*x\s*(?:([+-])\s*({_NUM}))?\s*\|\s*(<=|>=|<|>)\s*(
 _RECIPROCAL = re.compile(r"(?<![\w.])1\s*/\s*n(?!\w)", re.I)
 _TOLERANCE = re.compile(rf"\b(?:epsilon|tolerance)\b\s*(?:of\s+|is\s+|=\s*)?({_NUM})(?![\w]|\.[0-9])", re.I)
 _STRICT = re.compile(r"\bstrict(?:ly)?\s+(?:inequality|less than)\b", re.I)
+_PRACTICE_FORM = re.compile(
+    r"\b(?:an|a_n)\s*=\s*(\(\s*-\s*1\s*\)\s*(?:\^\s*)?n\s*[*·]?\s*)?"
+    r"(\d{1,2})\s*/\s*n(?=\s*[,.;!?]|$)", re.I,
+)
+_RATIONAL = r"(\d{1,3})\s*/\s*(\d{1,3})(?![\w/]|\s*[+*/^]|\s*-\s*\d)"
+_PRACTICE_INITIAL = re.compile(r"\bstart(?:ing)?\s+(?:at|with)\s+(?:epsilon|tolerance)\s*=?\s*" + _RATIONAL, re.I)
+_PRACTICE_BANDS = re.compile(
+    r"\b(?:switch|toggle)\s+between\s+(?:(?:epsilon|tolerance)\s*=?\s*)?" + _RATIONAL
+    + r"\s+and\s+(?:(?:epsilon|tolerance)\s*=?\s*)?" + _RATIONAL, re.I,
+)
+_PRACTICE_TERMS = re.compile(
+    r"\b(?:terms\s+(?:for\s+)?(?:n\s*=\s*)?1\s+(?:through|to)\s+(\d{1,2})|first\s+(\d{1,2})\s+terms)\b", re.I,
+)
+_PRACTICE_START = re.compile(r"\bn\s*(>=|>)\s*(\d+)", re.I)
+_PRACTICE_CHECK = re.compile(r"\b(?:enter|type|predict|try)\b[^.!?\n]{0,40}\b(?:least|smallest)\s+N\b", re.I)
 _WORKED = re.compile(
     r"\b(?:(?:show|explain)(?: me| to me)? how (?:to|(?:I|we) (?:would|can|could|should))\s+"
     r"(?:solve|find|calculate|work out|derive)|walk me through|worked (?:example|solution)|"
@@ -328,6 +343,35 @@ def _sequence(text, *, adjustable=False):
     return {"sim_id": "sequence-tolerance", "params": {"preset": "reciprocal", "epsilon": float(epsilon)}}
 
 
+def _sequence_practice(text):
+    if (not _PRACTICE_CHECK.search(text) or not re.search(r"\b(?:click|press|button)\b[^.!?\n]{0,24}\bcheck\b", text, re.I)
+            or _DECLINES_CONTROL.search(text) or tutor_modes.uses_only_supplied_source(text)):
+        return None
+    forms = list(_PRACTICE_FORM.finditer(text))
+    definitions = re.findall(r"\b(?:an|a_n)\s*=", text, re.I)
+    initial = _PRACTICE_INITIAL.search(text)
+    choices = _PRACTICE_BANDS.search(text)
+    terms = _PRACTICE_TERMS.search(text)
+    if (len(forms) != 1 or len(definitions) != 1 or not initial or not terms
+            or any((op, start) not in {(">=", "1"), (">", "0")} for op, start in _PRACTICE_START.findall(text))):
+        return None
+    band = [int(value) for value in initial.groups()]
+    bands = [band]
+    if choices:
+        values = [int(value) for value in choices.groups()]
+        alternatives = [values[:2], values[2:]]
+        if band not in alternatives:
+            return None
+        bands.extend(other for other in alternatives if other != band)
+    elif re.search(r"\b(?:switch|toggle)\s+between\b", text, re.I):
+        return None
+    sign, scale = forms[0].groups()
+    params = {"preset": "alternating_reciprocal" if sign else "reciprocal",
+              "practice": {"scale": int(scale), "count": int(terms[1] or terms[2]), "bands": bands}}
+    visual = {"sim_id": "sequence-tolerance", "params": params}
+    return visual if render_sims.parse_sim(json.dumps(visual)) else None
+
+
 def _function_samples(text):
     definitions = list(_FUNCTION_DEFINITION.finditer(text))
     if len(definitions) != 1 or _SAMPLE_DOMAIN_CONSTRAINT.search(text):
@@ -390,6 +434,8 @@ def select(course, message, requested_mode, approach):
     if course != "math-analysis":
         return None
     text = _math_text(message)
+    if practice := _sequence_practice(text):
+        return practice
     if tutor_modes.requests_function_samples(text):
         return _function_samples(_math_text(message.replace("²", "^2")))
     if _ADJUST_TOLERANCE.search(text):

@@ -6,6 +6,7 @@ host element (zero ``<script>`` tags, zero arbitrary formula strings).
 """
 from __future__ import annotations
 
+from fractions import Fraction
 import html
 import json
 import keyword
@@ -64,7 +65,7 @@ _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
 _TWO_LINE_SIM = re.compile(r"sim_id:[ \t]*([a-z0-9-]{1,64})\r?\nparams:[ \t]*(\{[^\r\n]*\})")
 _FLAT_PARAMS = {
-    "sequence-tolerance": {"preset", "epsilon"},
+    "sequence-tolerance": {"preset", "epsilon", "practice"},
     "absolute-distance-line": {"center", "radius", "relation"},
     "bayes-explorer": {"prior", "sensitivity", "false_positive_rate", "population"},
     "conv2d-stepper": {"input", "kernel", "stride", "padding"},
@@ -479,10 +480,28 @@ def parse_sim(body: str) -> dict | None:
 
     elif sim_id == "sequence-tolerance":
         preset = params.get("preset", "reciprocal")
-        epsilon = _num(params.get("epsilon", 0.1), 0.01, 1)
-        if preset not in ("reciprocal", "alternating_reciprocal", "alternating") or epsilon is None or abs(epsilon * 100 - round(epsilon * 100)) > 1e-8:
-            return None
-        clean_params = {"preset": preset, "epsilon": epsilon}
+        if "practice" in params:
+            practice = params["practice"]
+            if ("epsilon" in params or preset not in ("reciprocal", "alternating_reciprocal")
+                    or not isinstance(practice, dict) or set(practice) != {"scale", "count", "bands"}):
+                return None
+            scale, count, bands = (practice[key] for key in ("scale", "count", "bands"))
+            if (type(scale) is not int or not 1 <= scale <= 20 or type(count) is not int or not 3 <= count <= 20
+                    or not isinstance(bands, list) or not 1 <= len(bands) <= 5):
+                return None
+            for band in bands:
+                if (not isinstance(band, list) or len(band) != 2 or any(type(x) is not int for x in band)
+                        or not 1 <= band[0] <= band[1] <= 100 or scale * band[1] // band[0] >= 1000):
+                    return None
+            if len({Fraction(*band) for band in bands}) != len(bands):
+                return None
+            clean_params = {"preset": preset, "practice": practice}
+        else:
+            epsilon = _num(params.get("epsilon", 0.1), 0.01, 1)
+            if (preset not in ("reciprocal", "alternating_reciprocal", "alternating") or epsilon is None
+                    or abs(epsilon * 100 - round(epsilon * 100)) > 1e-8):
+                return None
+            clean_params = {"preset": preset, "epsilon": epsilon}
 
     elif sim_id == "absolute-distance-line":
         center = _num(params.get("center"), -1000, 1000)

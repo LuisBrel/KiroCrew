@@ -1025,6 +1025,7 @@ def coaching_frame(
         direction += (" When showing references, use a distinct name for each object and make each variable or "
                       "list slot point to the exact named object. Check every drawn link against the stated "
                       "identity tests and current values. A shared object gets one label wherever it is referenced. "
+                      "Use one source and one destination per edge in a text sketch, or use a slot-to-object table. "
                       "If the learner stops before a mutation, leave the state at that boundary.")
     if course_id == "sql-databases" and not withheld and re.search(r"\b(?:left join|outer join)\b", user_message, re.I):
         direction += (" Use the exact input rows and predicates. If comparing two queries, show their result "
@@ -1036,7 +1037,11 @@ def coaching_frame(
                       "For the key the learner asks about, first enumerate every right row that matches "
                       "the original join key. Apply the moved predicate to each separately: name the "
                       "rows testing FALSE and those testing UNKNOWN from stored NULL whenever present. "
-                      "Reconcile the explanation with that row-by-row check before replying. "
+                      "For each left input row, ON produces one output per TRUE match, or one NULL-extended "
+                      "row if there are no TRUE matches. FALSE and UNKNOWN are both nonmatches; UNKNOWN "
+                      "does not itself preserve a row. WHERE then retains only joined rows testing TRUE. "
+                      "Reconcile any opening rule or recap with the actual multiplicities and truth values. "
+                      "Use named columns in result tables and omit a redundant recap. "
                       "For a brief requested result, lead with the actual rows and explain the key difference next.")
     if turn_count > 1:
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
@@ -1125,6 +1130,11 @@ def coaching_frame(
                       "Next step advances one window. Describe that control and the displayed dot product. "
                       "Leave out comparison panels, reset buttons or other controls the stepper does not offer. "
                       "Leave simulator markup and application implementation to the app.")
+    elif worked_visual and worked_visual["sim_id"] == "sequence-tolerance" and "practice" in worked_visual["params"]:
+        direction += (" The app supplies the exact sequence plot, open tolerance bands and a Check button. "
+                      "Ask the learner to choose a tolerance and predict the smallest starting index N. "
+                      "Keep the cutoff, calculations that reveal it and model-authored checks out of the reply. "
+                      "Leave the plot, alternative HTML and simulator markup to the app.")
     elif worked_visual:
         direction += (" The app supplies the interactive chart for this exact worked problem. "
                       "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
@@ -1194,9 +1204,12 @@ def coaching_frame(
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
         "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
-        "Use at most one relevant lh-sim and up to two lh-check blocks, each as one fenced JSON object using its "
-        "installed format. XML tags do not create controls. If the task is answered by replying to chat, give "
-        "the question and response instructions in ordinary text. When the learner requests a new check without "
+        "Use at most one relevant lh-sim and up to two lh-check blocks when an activity serves this request. "
+        "Use the exact fence label, `lh-sim` or `lh-check`, with its installed JSON schema. A generic JSON fence "
+        "shows the raw configuration and answer key. XML tags do not create controls. If the task is answered by "
+        "replying to chat, give the question, any choices and response instructions in ordinary text. "
+        "End a worked answer at the requested scope when the learner has not asked for practice or selected a "
+        "mode that calls for it. When the learner requests a new check without "
         "help, or asks for a fresh check while comparing assisted and unaided work, give a different, unsolved task. "
         "Answer any question about what the evidence shows separately. Give the task's inputs and say what to "
         "submit. Keep the tested rule, procedure, answer, hints, worked examples and any answer-revealing tool or "

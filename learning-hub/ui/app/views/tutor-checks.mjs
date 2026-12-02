@@ -43,6 +43,52 @@ function parseJsonSafe(raw) {
   try { return JSON.parse(raw); } catch { return null; }
 }
 
+// Some models label a practice payload `json` and put the check type inside it.
+// Its question and choices are usable in chat. Its answer key is not teaching prose.
+export function legacyJsonCheckPractice(markdown) {
+  if (!markdown.includes('lh-check')) return markdown;
+  const lines = markdown.split(/\r?\n/);
+  let fence = '', start = -1, changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i]);
+    if (!marker) continue;
+    if (!fence) {
+      fence = marker[1];
+      if (marker[2].trim().toLowerCase() === 'json' && (i === 0 || !lines[i - 1].trim())) start = i;
+      continue;
+    }
+    if (marker[1][0] !== fence[0] || marker[1].length < fence.length || marker[2].trim()) continue;
+    fence = '';
+    if (start < 0) continue;
+    const body = lines.slice(start + 1, i).join('\n');
+    const spec = body.length <= 8000 ? parseJsonSafe(body) : null;
+    if (spec?.type === 'lh-check') {
+      const visible = jsonPracticeLines(spec);
+      lines.splice(start, i - start + 1, ...visible);
+      i = start + visible.length - 1;
+      changed = true;
+    }
+    start = -1;
+  }
+  return changed ? lines.join('\n') : markdown;
+}
+
+function jsonPracticeLines(spec) {
+  const prompt = spec.question ?? spec.prompt;
+  const choices = spec.choices ?? spec.options ?? spec.mcq?.options;
+  const isMcq = (spec.mode ?? spec.kind) === 'mcq' || choices !== undefined;
+  const validLine = (line, max) => typeof line === 'string' && line.trim().length > 0
+    && line.length <= max && !/[\r\n]/.test(line) && !/^\s*(?:```|~~~)/.test(line);
+  if (!validLine(prompt, 500) || (isMcq && (!Array.isArray(choices) || choices.length < 2
+      || choices.length > 8 || !choices.every(choice => validLine(choice, 500))))) {
+    return ['This practice question could not be displayed.'];
+  }
+  const options = isMcq
+    ? `\n\n${choices.map((choice, index) => `${String.fromCharCode(65 + index)}. ${choice.trim()}`).join('  \n')}` : '';
+  const submit = isMcq ? 'Reply in chat with your choice.' : 'Reply in chat with your answer.';
+  return `**Practice in chat**\n\n${prompt.trim()}${options}\n\n${submit}`.split('\n');
+}
+
 function normalizeAnswer(text, caseSensitive) {
   const s = String(text ?? '').trim().replace(/\s+/g, ' ');
   return caseSensitive ? s : s.toLowerCase();

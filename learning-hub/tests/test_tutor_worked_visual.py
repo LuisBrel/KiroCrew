@@ -4,6 +4,21 @@ from backend.tutor_modes import coaching_frame
 from backend.tutor_worked_visual import select
 
 
+def test_sequence_practice_uses_exact_fractions_and_keeps_the_answer_for_the_check():
+    question = ("Plot aₙ = (−1)ⁿ·2/n, n ≥ 1. Start at ε = 1/2 and let me switch between ε = 1/2 and 1/3. "
+                "Show the terms for n = 1 through 9. Let me enter the least N before I press Check.")
+    visual = select('math-analysis', question, 'auto', 'default')
+    assert visual == {'sim_id': 'sequence-tolerance', 'params': {
+        'preset': 'alternating_reciprocal', 'practice': {'scale': 2, 'count': 9, 'bands': [[1, 2], [1, 3]]},
+    }}
+    guidance = coaching_frame('default', 'auto', course_id='math-analysis', user_message=question, worked_visual=visual)
+    assert 'Keep the cutoff, calculations that reveal it' in guidance
+    assert 'Leave the plot, alternative HTML and simulator markup to the app' in guidance
+    for changed in (question.replace('n ≥ 1', 'n ≥ 2'), question.replace('1/3.', '1/3 + 1/2.'),
+                    question.replace('2/n', '2/n + 1')):
+        assert select('math-analysis', changed, 'auto', 'default') is None
+
+
 @pytest.mark.parametrize(('question', 'sim_id', 'params'), [
     ("I don't understand how to solve |x − 1| ≤ 2. What do the bars mean? Please show me how to solve this from the beginning, with a number line and a way to check my answer.",
      'absolute-distance-line', {'center': 1, 'radius': 2, 'relation': 'le'}),

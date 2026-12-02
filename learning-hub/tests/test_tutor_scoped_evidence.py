@@ -464,6 +464,8 @@ def test_explained_left_join_compares_false_and_unknown_for_every_matching_right
     assert "Keep the base join condition in both ON clauses" in frame
     assert "enumerate every right row" in frame
     assert "rows testing FALSE and those testing UNKNOWN" in frame
+    assert "one output per TRUE match, or one NULL-extended row if there are no TRUE matches" in frame
+    assert "FALSE and UNKNOWN are both nonmatches" in frame
 
 
 @pytest.mark.parametrize("local", [True, False])

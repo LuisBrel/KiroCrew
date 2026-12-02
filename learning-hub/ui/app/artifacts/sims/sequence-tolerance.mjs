@@ -1,9 +1,13 @@
 /** Explore a zero-centered epsilon band and the tail of three standard sequences. */
 import {h, replace} from '../../dom.mjs';
+import {mountSequencePractice, validSequencePractice} from './sequence-practice.mjs';
+
+export {validSequencePractice};
 
 const labels = {reciprocal: '1/n', alternating_reciprocal: '(−1)ⁿ/n', alternating: '(−1)ⁿ'};
 const ns = 'http://www.w3.org/2000/svg';
 export function mount(host, spec) {
+  if (spec.params.practice) return mountSequencePractice(host, spec);
   const menu = h('select', {attrs: {'aria-label': 'Sequence'}}, ...Object.entries(labels).map(([value, text]) => h('option', {value, text})));
   menu.value = spec.params.preset;
   const tolerance = h('input', {type: 'range', min: 1, max: 100, step: 1, value: Math.round(spec.params.epsilon * 100),

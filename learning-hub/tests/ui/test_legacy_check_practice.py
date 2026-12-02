@@ -44,3 +44,43 @@ def test_completed_legacy_check_becomes_readable_ungraded_chat_practice(harness,
         expect(replies.nth(index)).to_contain_text('<lh-check')
         expect(replies.nth(index).get_by_text('Practice in chat', exact=True)).to_have_count(0)
     assert_clean(context)
+
+
+def test_json_check_recovers_choices_without_exposing_the_answer_or_rewriting_source(harness, tmp_path):
+    check = '''```json
+{
+  "course_id": "sql-databases",
+  "type": "lh-check",
+  "mode": "mcq",
+  "question": "How many joined rows remain?",
+  "choices": ["One row", "Two rows", "Zero rows"],
+  "correct_index": 2,
+  "feedback": "REVEAL-ONLY-FEEDBACK"
+}
+```'''
+    subject_json = '```json\n{"widget": {"type": "lh-check", "correct_index": 2}}\n```'
+    examples = [
+        ('Give me a question and wait.', f'Try this one.\n\n{check}'),
+        ('Show me the raw JSON source.', check),
+        ('Show the widget settings.', subject_json),
+    ]
+    rows = []
+    for question, answer in examples:
+        seq = len(rows)
+        rows.extend([
+            {'role': 'user', 'seq': seq + 1, 'content': question},
+            {'role': 'assistant', 'seq': seq + 2, 'content': answer, 'meta': {'turn_stats': {'stop_reason': 'stop'}}},
+            {'role': 'done', 'seq': seq + 3},
+        ])
+    context, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    practice = replies.nth(0)
+    expect(practice.get_by_text('Practice in chat', exact=True)).to_be_visible()
+    for part in ('How many joined rows remain?', 'A. One row', 'B. Two rows', 'C. Zero rows',
+                 'Reply in chat with your choice.'):
+        expect(practice).to_contain_text(part)
+    assert 'correct_index' not in practice.inner_text() and 'REVEAL-ONLY-FEEDBACK' not in practice.inner_text()
+    expect(practice.locator('[data-part="check-host"], pre')).to_have_count(0)
+    for index in (1, 2):
+        expect(replies.nth(index).locator('pre')).to_contain_text('correct_index')
+    assert_clean(context)

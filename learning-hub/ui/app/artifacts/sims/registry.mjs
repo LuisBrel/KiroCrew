@@ -71,11 +71,15 @@ function normalizeSpec(raw) {
     if (!Number.isFinite(values.center) || Math.abs(values.center) > 1000 || !Number.isFinite(values.radius)
         || values.radius < 0 || values.radius > 1000 || !['lt', 'le', 'gt', 'ge'].includes(values.relation)) return null;
   } else if (simId === 'sequence-tolerance') {
-    values.epsilon ??= 0.1;
     values.preset ??= 'reciprocal';
-    if (!['reciprocal', 'alternating_reciprocal', 'alternating'].includes(values.preset)
+    if (values.practice !== undefined) {
+      if (!sequenceTolerance.validSequencePractice(values)) return null;
+    } else {
+      values.epsilon ??= 0.1;
+      if (!['reciprocal', 'alternating_reciprocal', 'alternating'].includes(values.preset)
         || !Number.isFinite(values.epsilon) || values.epsilon < 0.01 || values.epsilon > 1
         || Math.abs(values.epsilon * 100 - Math.round(values.epsilon * 100)) > 1e-8) return null;
+    }
   } else if (simId === 'series-ratio-plot') {
     values.n_terms = values.n_terms ?? values.n ?? 16;
     if (!Number.isInteger(values.n_terms) || values.n_terms < 1 || values.n_terms > 40) return null;
@@ -164,7 +168,7 @@ export function hydrateSimulators(root, deps = {}) {
       const spec = normalizeSpec(JSON.parse(host.dataset.simSpec));
       if (!spec) { showSimFallback(host); continue; }
       SIMS[spec.sim_id].mount(host, spec, deps);
-      attachPredictBar(host, spec);
+      if (spec.sim_id !== 'sequence-tolerance' || !spec.params.practice) attachPredictBar(host, spec);
       host.dataset.hydrated = 'true';
       host.dataset.simMounted = 'true';
     } catch {
@@ -325,7 +329,7 @@ export function appendWorkedVisual(root, raw, rawReply = '') {
   const target = normalizeSpec(raw);
   const visualTypes = {
     'absolute-distance-line': {title: 'Distance on the number line', params: ['center', 'radius', 'relation']},
-    'sequence-tolerance': {title: 'Sequence tolerance chart', params: ['epsilon', 'preset']},
+    'sequence-tolerance': {title: 'Sequence tolerance chart', params: ['epsilon', 'preset', 'practice']},
     'function-shift-explorer': {title: 'Compare samples on a fixed curve', params: ['preset', 'a', 'h'], preferLearnerValues: true},
     'spanish-contrast-lab': {title: 'Práctica de tiempos pasados', params: ['focus', 'scene'], preferLearnerValues: true},
     'cloud-sla-architecture-sim': {title: 'Availability of the required tiers', params: ['preset', 'topology', 'tiers'], preferLearnerValues: true},
@@ -335,12 +339,13 @@ export function appendWorkedVisual(root, raw, rawReply = '') {
   if (target.sim_id === 'spanish-contrast-lab' && (target.params.focus !== 'past_aspect'
       || typeof target.params.scene !== 'string' || !target.params.scene.trim() || target.params.scene.length > 280)) return;
   const {title, params, preferLearnerValues} = visualTypes[target.sim_id];
+  const sequencePractice = target.sim_id === 'sequence-tolerance' && !!target.params.practice;
   removePlaceholder(root, target.sim_id);
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {
       const rawExisting = JSON.parse(host.dataset.simSpec);
       const existing = normalizeSpec(rawExisting);
-      if (preferLearnerValues && (rawExisting.sim_id === target.sim_id || existing?.sim_id === target.sim_id)) {
+      if ((preferLearnerValues || sequencePractice) && (rawExisting.sim_id === target.sim_id || existing?.sim_id === target.sim_id)) {
         // Use the values taken directly from the learner's request.
         host.remove();
         continue;
@@ -352,6 +357,7 @@ export function appendWorkedVisual(root, raw, rawReply = '') {
   const visual = h('aside', {dataset: {part: 'worked-visual'}, attrs: {'aria-label': 'Learning Hub visual'}},
     h('p', {class: 'lh-small', text: 'Interactive visual from Learning Hub'}),
     h('section', {class: 'lh-sim lh-sim-host', dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
-  root.append(visual);
+  if (sequencePractice) root.prepend(visual);
+  else root.append(visual);
   if (target.sim_id === 'conv2d-stepper') presentConv2d(root, visual, rawReply);
 }

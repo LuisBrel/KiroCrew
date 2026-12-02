@@ -166,7 +166,7 @@ window.__lhReady = true;
 """
 
 
-def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_scheme='light', init=''):
+def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_scheme='light', init='', *, wait_for_reply=True):
     (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
     page_file = tmp_path / 'chat.html'
     page_file.write_text(PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(),
@@ -180,7 +180,8 @@ def boot(harness, tmp_path, cfg=None, hash_=HASH, viewport=(1440, 1000), color_s
     page.add_init_script("window.__hostCredential = 'SENTINEL-CRED-41c2'; window.__chatCfg = " + json.dumps(cfg or {}) + ';' + init)
     page.goto(page_file.as_uri() + hash_, timeout=20000)
     page.wait_for_function('window.__lhReady === true', timeout=15000)
-    page.wait_for_selector('#lh-panel-tutor .lh-msg.tutor .lh-bubble[data-render]', timeout=15000)
+    if wait_for_reply:
+        page.wait_for_selector('#lh-panel-tutor .lh-msg.tutor .lh-bubble[data-render]', timeout=15000)
     return h, page
 
 

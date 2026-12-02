@@ -37,7 +37,7 @@ import {mountSessionPack} from './tutor-pack.mjs';
 import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
-import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl, legacyCheckPractice} from './tutor-checks.mjs';
+import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl, legacyCheckPractice, legacyJsonCheckPractice} from './tutor-checks.mjs';
 import {appendFormattedExplorer, appendWorkedVisual, discloseUnavailableSimulatorSources, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
@@ -1342,8 +1342,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       (answer, question) => {
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         if (/<(?:lh-sim|simulator)(?=[\s>])/.test(answer.content)) modelSources.add(answer);
-        if (answer.content.includes('<lh-check')) {
-          const practice = legacyCheckPractice(answer.content);
+        if (answer.content.includes('lh-check')) {
+          const practice = legacyJsonCheckPractice(legacyCheckPractice(answer.content));
           if (practice !== answer.content) practices.set(answer, practice);
         }
       });
@@ -1377,11 +1377,22 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     follower.update(() => {
       const ordered = [];
       const archiveSeen = new Set(activeKeys);
+      function addRow(row, item) {
+        ordered.push(item.li);
+        if (!row.sequencePractice) return;
+        if (!item.sequencePractice) {
+          const activity = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
+          appendWorkedVisual(activity, row.sequencePractice);
+          hydrateSimulators(activity);
+          if (activity.firstElementChild) item.sequencePractice = activity;
+        }
+        if (item.sequencePractice) ordered.push(item.sequencePractice);
+      }
       archive.forEach((row, i) => {
         const key = archiveKeys[i];
         if (archiveSeen.has(key)) return;
         archiveSeen.add(key);
-        ordered.push(reconcile(row, key, false).li);
+        addRow(row, reconcile(row, key, false));
       });
       const addExtras = index => { for (const x of extras) if (x.after === index) ordered.push(x.li); };
       addExtras(0);
@@ -1392,7 +1403,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         if (row.role === 'user') { turn = key; reply = 0; }
         // A host streaming row carries the newest chunk's sequence, which changes as it grows.
         if (row.role === 'assistant' || row.role === 'streaming') item.li.dataset.findKey = `${turn}:reply-${reply++}`;
-        ordered.push(item.li);
+        addRow(row, item);
         addExtras(i + 1);
       });
       for (const x of extras) if (x.after > rows.length) ordered.push(x.li);
