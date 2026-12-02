@@ -7,6 +7,8 @@ from backend.tutor_math_methods import method_reference
 
 @pytest.mark.parametrize(("question", "formula", "condition"), [
     ("How do I add two fractions?", "(ad±bc)/(bd)", "b,d are nonzero"),
+    ("A probe moves from −8 m to +3 m. Give its signed change and distance, then explain (−4)² and −4².",
+     "final position minus initial position", "the total distance traveled cannot be determined"),
     ("Which recovery multiplier do I use after a 20% decrease?", "(1−r)", "successive changes"),
     ("Which ratio shows direct proportion?", "y=kx", "fixed starting charge"),
     ("When do I use substitution versus elimination for two equations?", "aligned coefficients", "0=c"),

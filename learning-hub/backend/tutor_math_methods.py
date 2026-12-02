@@ -383,12 +383,13 @@ _METHODS = (
     ),
     _Method(
         ("P0.3",),
-        r"displacement|(?:total )?distance travel(?:l)?ed|endpoint separation|number line movement",
+        r"displacement|signed (?:change|movement)|(?:total )?distance travel(?:l)?ed|endpoint separation|number line movement",
         "Position and distance. Signed displacement is final position minus initial position. Endpoint separation "
         "is the magnitude of that difference. Total distance uses the full path: add absolute changes between "
         "successive specified positions along direct legs. Two endpoints give the minimum possible distance, "
-        "attained for direct motion without reversals. State that condition before equating distance traveled "
-        "with endpoint separation. Give displacement and distances in the original measurement units.",
+        "attained for direct motion without reversals. With only endpoints, give their separation and say "
+        "the total distance traveled cannot be determined. If the task means direct motion, present equality "
+        "as a conditional statement. Give displacement and distances in the original measurement units.",
     ),
     _Method(
         ("P0.1", "P0.2", "P0.4", "P0.6"),
