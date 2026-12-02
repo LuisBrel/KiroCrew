@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.8 — 2026-12-02 · Tutor assumptions, feedback and independent exercises
+
+- Separate endpoint separation from total distance traveled. Use a consistent signed percentage rate, verify rearranged equations against the original, and clarify substitution and inverse branch conditions.
+- Explain the binomial point masses at the probability boundaries and the assumptions behind density, skewness and kurtosis.
+- Give a standalone problem when the learner asks for one without hints. Keep requested Python self-check examples separate from implementation, and count current calendar streaks through the last closed period.
+- Ground explanations of graph search, camera projection, cloud retries and experiment reproducibility in their actual assumptions. Preserve the facts, scope and ask in requested business drafts.
+- Preserve grammatical roles, register, causal direction and attribution when giving German and Spanish feedback.
+
 ## 0.27.7 — 2026-12-02 · Tutor follow-ups and probability controls
 
 - Preserve the learner's equations, numbers and code across longer follow-ups. When a Python learner replaces a line, replay the changed program and check every final list slot, including untouched values.

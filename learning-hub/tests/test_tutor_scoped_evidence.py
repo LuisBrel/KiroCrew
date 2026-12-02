@@ -447,6 +447,34 @@ def test_one_question_roleplay_keeps_current_scene_out_of_lesson_mode(isolated_d
         course, "Do not roleplay. Ask me one question about grammar.")
 
 
+@pytest.mark.parametrize("question", (
+    "Give me one fresh problem to try alone, suitable for the same two methods. Do not include any hint or answer.",
+    "Give me one fresh reverse-percentage exercise to solve alone. Only give the problem.",
+))
+def test_standalone_math_exercise_omits_teaching_methods(question):
+    frame = gateway_routes._tutor_modes.coaching_frame
+    settings = dict(course_id="math-analysis", turn_count=4, intent="teaching", user_message=question)
+    practice = frame("default", "manual", **settings)
+    assert "exactly one new, standalone problem statement" in practice
+    assert "Omit method names, method counts" in practice
+    mixed = frame("default", "manual", **{
+        **settings, "user_message": "First correct my solution. " + question,
+    })
+    assert "exactly one new, standalone problem statement" not in mixed
+
+
+def test_python_check_examples_keep_formula_private():
+    frame = gateway_routes._tutor_modes.coaching_frame
+    settings = dict(course_id="python", intent="teaching")
+    question = ("Write a tiny input/output contract and three examples I can use to check my own solution. "
+                "Keep the implementation and formula hidden until I ask.")
+    examples = frame("default", "manual", **settings, user_message=question)
+    assert "both input and expected output" in examples
+    assert "Keep the formula, code and implementation steps private" in examples
+    prediction = frame("default", "manual", **settings, user_message=question + " Don't show the outputs.")
+    assert "both input and expected output" not in prediction
+
+
 def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_when_relevant():
     frame = gateway_routes._tutor_modes.coaching_frame
     settings = {"course_id": "python", "turn_count": 1}

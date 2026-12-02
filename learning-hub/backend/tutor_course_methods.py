@@ -81,12 +81,13 @@ _STATISTICS = (
         "A zero total evidence probability leaves the event conditional undefined.",
     ),
     _method(
-        "s-2-1 S0.5", r"probability (?:mass|density) function|cumulative distribution function|pmfs?|pdfs?|cdfs?|discrete and continuous|"
+        "s-2-1 S0.5", r"probability (?:mass|density) function|cumulative distribution function|pmfs?|pdfs?|cdfs?|discrete (?:and|or) continuous|"
         r"normaliz(?:ation|ing) constant|normalis(?:ation|ing) constant|missing probability|point probability|density value",
         "PMF, PDF and CDF. Get support from the observation rule or piecewise definition. Find a missing mass or "
         "normalizing constant by setting the total sum or integral to 1 and checking nonnegativity. Sum discrete "
         "masses for an event. Integrate continuous density over the event. A density can exceed 1 and its point "
-        "probabilities are zero. F(b)−F(a) gives P(a<X≤b); include the lower endpoint using F(a−) and use jumps "
+        "probabilities are zero. An interval has positive probability only when the integral of the density "
+        "over it is positive. F(b)−F(a) gives P(a<X≤b); include the lower endpoint using F(a−) and use jumps "
         "for point masses. A q quantile for 0<q<1 is inf{x : F(x)≥q}; take the first value reaching q for a discrete step CDF.",
     ),
     _method(
@@ -104,10 +105,11 @@ _STATISTICS = (
         "rate. With p>0, divide the mean by p to recover n and require an admissible integer. At p=0, "
         "a positive mean is impossible and a zero mean leaves n unknown. Without n or p, the mean supplies "
         "the product np. For recovery from positive mean μ and variance v, first require 0≤v<μ. At v=μ>0 "
-        "the algebra gives p=0, incompatible with positive μ for any finite n. Negative v or v>μ is "
+        "the algebra gives p=0, so np=0 for every finite n. No infinite n is an admissible binomial parameter, "
+        "even if a family of finite binomials has a limit. Negative v or v>μ is "
         "also impossible. After the variance check compute p=1−v/μ and n=μ/p. Require positive integer n "
-        "without rounding and verify both moments. At v=0<μ, p=1 and n=μ, so μ itself must be a positive "
-        "integer. With p=0 and μ=0, X is identically zero, v=0 and n is unidentifiable. "
+        "without rounding and verify both moments. At v=0<μ, p=1 and n=μ, so X=n almost surely and μ "
+        "itself must be a positive integer. With p=0 and μ=0, X is identically zero, v=0 and n is unidentifiable. "
         "Use choose(n,k) p^k (1−p)^(n−k) for exactly "
         "k, sum through k for at most k, and use 1−P(X≤k−1) for at least k. For at least one use "
         "1−(1−p)^n. For a minimum n and target q in (0,1), take the ceiling of log(1−q)/log(1−p) when "
@@ -172,11 +174,12 @@ _STATISTICS = (
     _method(
         "s-3-2", r"(?:multivariate )?hypergeometric(?: distribution)?|"
         r"(?:draw|draws|sample|sampling) without replacement.{0,80}?(?:successes|categories|defects|defective|population)|"
-        r"(?:marked|defective) without replacement",
+        r"(?:marked|defective|uniformly) without replacement",
         "Hypergeometric. For a uniform size-n sample from N finite items without replacement, divide "
         "the product of within-category choices choose(N_i,x_i) by choose(N,n). Get a missing category total "
-        "from the population size or a missing draw count from n. Impossible tuples have zero probability, "
-        "for example a count above its category size or counts that fail to sum to n. For a single target "
+        "from the population size or a missing draw count from n. Counts across disjoint exhaustive categories "
+        "sum to the fixed number of draws, with or without replacement. In the without-replacement model, "
+        "a count above its category size is also impossible. For a single target "
         "category combine the others, or use a conditional tree for a small ordered draw. If solving for "
         "an unknown population count, keep every feasible integer solution.",
     ),
@@ -231,9 +234,10 @@ _STATISTICS = (
     _method(
         "s-4-3", r"skewness|kurtosis|central moments?",
         "Skewness and kurtosis. Obtain the population mean and SD first, then divide third and fourth central "
-        "moments by σ³ and σ⁴ respectively, assuming the relevant moments exist and σ>0. Positive skewness is "
-        "associated with greater right-tail asymmetry. State whether you report raw kurtosis (normal has 3) or "
-        "excess kurtosis (subtract 3). For sample estimates check the requested convention before using software.",
+        "moments by σ³ and σ⁴ respectively. Require a finite absolute moment of the corresponding order and "
+        "finite σ>0. Positive skewness is associated with greater right-tail asymmetry. State whether you report "
+        "raw kurtosis (normal has 3) or excess kurtosis (subtract 3). A fourth-moment comparison alone cannot establish "
+        "a universal tail ordering or how many outliers there are. For sample estimates check the requested convention.",
     ),
     _method(
         "s-5-1", r"markov(?: s)? inequality|chebyshev|chernoff|tail bound|probability bound",
@@ -278,6 +282,13 @@ _STATISTICS = (
 _METHODS = {
     "statistics": _STATISTICS,
     "python": (
+        _method(
+            "", r"independent (?:rerun|verification)|(?:verify|reproduce).{0,55}?from scratch",
+            "Independent verification. Start from a clean environment and rerun the minimal source, with "
+            "dependencies and inputs pinned or supplied. Provide the exact command and expected result or "
+            "tolerance. Name only the artifacts the proposed verification needs, and avoid requiring "
+            "materials for separate reviews.",
+        ),
         _method(
             "s-4-1 py.p01.collections-and-mutability", r"shallow cop(?:y|ies)|deep cop(?:y|ies)|deepcopy|"
             r"nested lists?|list alias(?:es|ing)?|shared inner (?:list|object)|mutable objects?",
@@ -375,6 +386,14 @@ _METHODS = {
     ),
     "oop-functional-python": (
         _method(
+            "", r"(?:weekly|daily) (?:habit|streak)|(?:current|longest|calendar) streak",
+            "Calendar streak. Bucket by the stated week or day boundaries and count each qualifying "
+            "bucket once. Include empty buckets, which break consecutive runs. The current streak through "
+            "a closed period is the consecutive qualifying run ending at that period. It is zero if that "
+            "period is empty. The longest streak is the maximum across the history. When an ending period "
+            "is explicitly still open, state how it is treated.",
+        ),
+        _method(
             "s-1-2 OOP0.3", r"inheritance|composition|delegation|method resolution order|formatter|subclass",
             "Inheritance, composition and delegation. Use inheritance for a subtype that can meet the base "
             "type's contract. For independently replaceable behavior, hold a collaborator or inject a callable "
@@ -388,8 +407,10 @@ _METHODS = {
         _method(
             "s-4-2", r"breadth first search|bfs|uniform cost search|ucs|a star|admissible heuristic|consistent heuristic|"
             r"overestimat\w+.{0,60}?heuristic|heuristic.{0,60}?overestimat\w+",
-            "Search. BFS pops paths in depth order and minimizes cost when every edge has the same positive "
-            "cost. Uniform-cost search pops the lowest cumulative cost g and can return an optimal goal when "
+            "Search. BFS pops paths in depth order and minimizes hop count. Equal positive edge costs "
+            "guarantee that a minimum-hop path is also a minimum-cost path. With varying costs, the BFS "
+            "path could still be cheapest on a particular graph. Uniform-cost search pops the lowest "
+            "cumulative cost g and can return an optimal goal when "
             "that goal is popped under nonnegative costs. A* pops the minimum g+h. An admissible h never "
             "overestimates remaining cost, and consistency supports closing graph states without reopening. "
             "With an admissible inconsistent heuristic, allow reopening on an improved g. State termination "
@@ -403,12 +424,45 @@ _METHODS = {
             "Convolution and cross-correlation. Slide the kernel over the input and take a weighted sum. "
             "Cross-correlation uses stored kernel order, and convolution reverses it on each spatial axis "
             "under the same alignment. A kernel symmetric under reversal gives equal results with matching "
-            "boundary handling. For one dimension, output length is floor((L+P_left+P_right−K_eff)/S)+1 "
+            "boundary handling on all windows. A particular window can yield equal weighted sums even for "
+            "an asymmetric kernel. For one dimension, output length is floor((L+P_left+P_right−K_eff)/S)+1 "
             "when the effective kernel fits the padded input and stride S>0. With dilation D, K_eff=1+(K−1)D. "
             "Compute the dimensions separately and check the library's kernel convention.",
         ),
+        _method(
+            "", r"pinhole (?:camera|model)|axial depth|perspective projection",
+            "Pinhole projection. Image vertical separation is the absolute difference of projected endpoint "
+            "coordinates f_yY_i/Z_i, with Y_i and optical-axis depths Z_i in camera coordinates. For the "
+            "same pose and focal length, apparent height scales inversely with the common endpoint depth. "
+            "An image-plane tilt can preserve depth. If a tilt changes endpoint depths, project them "
+            "separately. Off-axis position alone does not establish a depth difference.",
+        ),
     ),
     "cloud-computing": (
+        _method(
+            "", r"idempoten\w*|duplicate (?:event|invocation)|same (?:serverless )?event twice|exactly one logical",
+            "Retries and logical outcomes. Use a stable request or event key and atomically claim it so "
+            "concurrent invocations cannot both publish a result. Persist the outcome or result reference "
+            "and return it for a repeat request. If a worker can die during processing, use a recoverable "
+            "bounded lease with ownership checked at publish time, or commit the effect and receipt in one "
+            "transaction where possible. One logical result can still take multiple executions.",
+        ),
+        _method(
+            "", r"query compute|read only dashboard|bigquery",
+            "Read-only analytics. A dashboard consuming precomputed data needs read access to the authorized "
+            "results. If it submits BigQuery queries itself, it also needs bigquery.jobs.create in the "
+            "project running the jobs and read access to the required tables or authorized views. Keep "
+            "ingestion and scheduled-write permissions with their respective identities.",
+        ),
+        _method(
+            "", r"unversioned|training data version|run receipt|mlflow runs?|reproduc\w*.{0,40}?experiment",
+            "Reproducible ML experiments. Pin the data snapshot or keep a durable immutable export, with "
+            "the query or preparation steps. Record actual training, validation and evaluation split "
+            "identities, random seeds, code version and runtime or dependency versions. Record the model "
+            "settings, artifacts and metric definition. Compare scores on the same evaluation split and "
+            "protocol. Equal accuracy can mask differences in another relevant criterion, such as minority "
+            "class recall, when measured on the same examples.",
+        ),
         _method(
             "s-1-1", r"iaas|paas|saas|serverless|cold starts?|always on service|first request latency",
             "Cloud deployment choices. Compare responsibilities for infrastructure, runtime, application and data. "
@@ -444,13 +498,20 @@ _METHODS = {
     "communication-business": (
         _method(
             "s-1-1 CB0.1", r"status updates?|decision requests?|decision deadlines?|escalations?|"
-            r"delivery may slip|supplier is late",
+            r"delivery may slip|supplier is late|brief note.{0,30}?product owner",
             "Status update, decision request and escalation. Choose by what the audience must do. A status "
             "update states current facts, uncertainty, impact and next checkpoint. A decision request gives a "
             "decision owner, the choice and options, the consequence of waiting, and a confirmed decision "
             "deadline or a date to verify. Work backward from a confirmed dependency date using the action "
             "lead time. Escalate when resolution exceeds local authority or a material risk needs another "
-            "owner. State the help or decision needed and which assumptions affect timing.",
+            "owner. State the help or decision needed and which assumptions affect timing. For a short rewrite, "
+            "preserve the supplied impact, decision and date, and return the requested note by itself.",
+        ),
+        _method(
+            "", r"acceptance criteria|empty (?:search|query)",
+            "Acceptance criteria. Specify the trigger, observable result and any stated test conditions. "
+            "A blank query is a different trigger from a populated query with zero matches. Preserve the "
+            "requested trigger, and flag unconfirmed performance thresholds for the stated decision owner.",
         ),
     ),
     "interdisciplinary-knowledge": (

@@ -803,6 +803,23 @@ _WITHHOLDS_ANSWER = re.compile(
     r"(?:ocult\w*|reserv\w*) hasta que (?:yo )?(?:compruebe|elija|responda|conteste))\b",
     re.I,
 )
+_STANDALONE_MATH_EXERCISE = re.compile(
+    r"(?:please )?(?:give|write|create|pose|set) (?:me )?(?:a|one) "
+    r"(?:new |fresh )?[^.!?\n]{0,80}\b(?:problem|exercise)"
+    r"(?: (?:for me )?to (?:try|solve|attempt)(?: (?:alone|independently|unaided|on my own))?)?"
+    r"(?:, (?:suitable|appropriate) for [^.?!\n]{1,60})?[.!?]\s+"
+    r"(?:only give (?:the )?(?:problem|exercise)|"
+    r"(?:do not|don['’]t) include (?:any )?(?:hints? or (?:an )?answers?|hints?|(?:an )?answer)|"
+    r"no hints? or (?:an )?answers?)[.!?]?",
+    re.I,
+)
+_PYTHON_CHECK_EXAMPLES = re.compile(r"\b(?:input\s*/\s*output contract|examples? (?:i can use )?to check)\b", re.I)
+_PYTHON_HIDDEN_IMPLEMENTATION = re.compile(
+    r"\b(?:keep|leave|hide|withhold)\b[^.!?\n]{0,55}\b(?:implementation|formula)\b", re.I,
+)
+_PYTHON_VERIFICATION_PLAN = re.compile(
+    r"\bindependent (?:rerun|verification)|\b(?:verify|reproduce)\b[^.!?\n]{0,55}\bfrom scratch\b", re.I,
+)
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
 _ROLEPLAY_CUE = re.compile(
     r"\b(?:role[ -]?play|pretend (?:to be|you are)|play (?:the role|the person)|"
@@ -1207,6 +1224,17 @@ def coaching_frame(
     section_id: str = "",
 ) -> str:
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
+    if (course_id == "math-analysis" and current_mode not in ASSESSMENT_MODES
+            and not (worked_visual or native_activity or handoff_available)
+            and _STANDALONE_MATH_EXERCISE.fullmatch(user_message.strip())):
+        return (
+            "<tutor_coaching>\n"
+            "Give exactly one new, standalone problem statement. Use the earlier work privately to check "
+            "that the problem is different, solvable and suitable for the requested topic and methods. "
+            "The reply consists of the givens and the result to find. Omit method names, method counts, "
+            "hints, verification steps, the answer, and follow-up offers.\n"
+            "</tutor_coaching>\n"
+        )
     if not isinstance(brief, dict):
         brief = {}
     writing = free_writing_request(course_id, user_message)
@@ -1215,7 +1243,10 @@ def coaching_frame(
     supplied_only = uses_only_supplied_source(user_message)
     worked_practice = worked_visual and "practice" in worked_visual["params"]
     short_answer = _ANSWER_ONLY.search(user_message)
-    teachable = not (withheld or worked_practice or short_answer or supplied_only) and intent in _METHOD_TEACHING_INTENTS
+    verification_plan = (course_id == "python" and intent == "planning"
+                         and _PYTHON_VERIFICATION_PLAN.search(user_message))
+    teachable = (not (withheld or worked_practice or short_answer or supplied_only)
+                 and (intent in _METHOD_TEACHING_INTENTS or verification_plan))
     math_turn = course_id == "math-analysis" and not supplied_only
     math_teaching = math_turn and teachable and bool(user_message.strip())
     method_turn = course_id and teachable and not writing and current_mode not in ASSESSMENT_MODES
@@ -1241,6 +1272,8 @@ def coaching_frame(
                      "including directions in code comments, criteria and widgets. Provide any needed setup inline.")
     elif unaided:
         direction = "Address the learner's objective and keep any requested check unassisted."
+    elif verification_plan:
+        direction = "Give the exact independent verification plan the learner requested."
     elif intent == "planning" and EXPLICIT_DIAGNOSTIC_RE.search(user_message):
         direction = ("Provide the requested plan or diagnostic. Credit only submitted work. "
                      "Present the syllabus and six to eight calibration items only when the learner explicitly asks for them.")
@@ -1298,6 +1331,11 @@ def coaching_frame(
                           "each indexed expression at the time it runs. Mutating a shared object changes what "
                           "every linked slot sees. Reassigning a slot changes that link alone. Check the final "
                           "lists slot by slot, including untouched values. Use the learner's exact names and code.")
+    if (course_id == "python" and not (withheld or supplied_only)
+            and _PYTHON_CHECK_EXAMPLES.search(user_message) and _PYTHON_HIDDEN_IMPLEMENTATION.search(user_message)):
+        direction += (" Give the stated input/output contract and the requested number of concrete test pairs "
+                      "with both input and expected output, including units when relevant. Keep the formula, "
+                      "code and implementation steps private. The requested expected values are self-checks.")
     if course_id in {"python", "oop-functional-python"} and not withheld and _PYTHON_REFERENCES.search(user_message):
         direction += (" When showing references, use a distinct name for each object and make each variable or "
                       "list slot point to the exact named object. Check every drawn link against the stated "
@@ -1416,6 +1454,11 @@ def coaching_frame(
         direction += (" Start with the requested population split. Label both branches with counts, show the "
                       "event of interest in each branch, and group those two counts into the denominator. "
                       "Keep the same counts beside the final fraction and percentage.")
+    elif (course_id == "artificial-intelligence" and unaided
+          and re.search(r"\b(?:BFS|DFS|breadth.first|depth.first|graph traversal)\b", user_message, re.I)):
+        direction += (" For a delayed independent search check, supply a new, concrete graph with all "
+                      "relevant edges and a start node. Specify the goal and neighbor ordering when they "
+                      "affect the requested output. Leave the traversal and result for the learner.")
     elif course_id == "cloud-computing" and unaided:
         direction += (" For a new numerical availability task, specify which components or combinations must be up "
                       "and which probabilities are conditional. State any independence assumptions needed for a "

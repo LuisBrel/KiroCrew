@@ -70,14 +70,16 @@ _METHODS = (
     _Method(
         ("s-4-3",),
         r"solids? of revolution|(?:volume|surface)\b.*\b(?:rotat\w*|revolv\w*)|axis of rotation|"
-        r"washers?|dis[ck] (?:method|formula)|arc length|lateral surface|revolutionsk[oö]rper|bogenl[aä]nge|"
+        r"washers?|dis[ck] (?:method|formula)|arc length|(?:lateral|curved) (?:surface|area)|"
+        r"revolutionsk[oö]rper|bogenl[aä]nge|"
         r"s[oó]lidos? de revoluci[oó]n|longitud de arco",
         "Begin with the axis, interval and distances to the axis. For volume by perpendicular slices, integrate "
         "π(R²−r²) with outer and inner radii R ≥ r ≥ 0, using r=0 for a disk. For y=f(x) on [a,b], "
         "arc length is ∫√(1+f′(x)²) dx and surface area of rotation about a horizontal axis is "
         "∫2π·radius·√(1+f′(x)²) dx for a smooth graph generating the surface once. "
         "For rotation about y=c, the distance from a point on the graph is |f(x)−c|. "
-        "If a slice crosses the axis, its inner radius is zero. Surface area and volume have different units.",
+        "If a slice crosses the axis, its inner radius is zero. In an integral over x, dx is the increment "
+        "along the x-axis, while the radius measures perpendicular distance. Surface area and volume have different units.",
     ),
     _Method(
         ("s-4-2",),
@@ -102,7 +104,9 @@ _METHODS = (
         r"integrals?|integrat(?:e|es|ing|ion)",
         "For a sum, integrate term by term. For x^m, use x^(m+1)/(m+1)+C where the powers are defined and "
         "m≠−1. Use ln|x|+C for m=−1 on intervals avoiding zero. For a composition with its inner derivative present "
-        "up to a factor, set u=g(x) and du=g′(x)dx. For a product with one factor simplified by differentiation "
+        "up to a factor, set u=g(x) and du=g′(x)dx. Without that factor, the direct chain-rule pattern fails. "
+        "The substitution can still be valid if all remaining x terms can be expressed in u on a suitable branch. "
+        "For a product with one factor simplified by differentiation "
         "and the other easy to integrate, use ∫u dv=uv−∫v du if it simplifies the remaining integral. "
         "If the same integrand can be expanded into a short polynomial or treated by substitution, show the "
         "algebra and the transformed differential separately, then compare the antiderivatives up to a constant. "
@@ -163,14 +167,16 @@ _METHODS = (
     ),
     _Method(
         ("s-2-1", "P0.14", "P0.21"),
-        r"inverse (?:function|mapping)s?|inverse of (?:±|√|f\s*\()|invertible|biject\w*|inject\w*|surject\w*|horizontal line test|"
+        r"inverse (?:function|mapping)s?|inverse of (?:±|√|[a-z]\s*\([^()]{1,24}\))|"
+        r"invertible|biject\w*|inject\w*|surject\w*|horizontal line test|"
         r"function composition|domain (?:and|or) range|umkehrfunktion\w*|"
         r"funci[oó]n inversa|funciones inversas|inyectiv\w*|sobreyectiv\w*",
         "For composition, feed g(x) into f only where g(x) lies in the domain of f. For an inverse, first check "
         "that every value in the proposed inverse domain has exactly one preimage. Use a horizontal line test "
         "or a monotone domain restriction when appropriate. Solve y=f(x) for x on that domain, then exchange "
         "the input and output labels. The original range is the inverse domain. Check both compositions on "
-        "their domains. A square root branch is fixed by the original domain. A reciprocal answers a different question.",
+        "their domains. A square root branch is fixed by the original domain. Its two signs coincide when the "
+        "radicand is zero, so include a shared endpoint if it belongs to the domain. A reciprocal answers a different question.",
     ),
     _Method(
         ("s-2-2", "P0.22"),
@@ -241,7 +247,8 @@ _METHODS = (
         ("P0.16", "P0.20"),
         r"quadratic\w*|discriminant|complet\w* the square|"
         r"polynomial factor\w*|quadratische gleichung\w*|ecuaci[oó]n cuadr[aá]tica|factorizaci[oó]n",
-        "Put ax²+bx+c=0 with a≠0. If factors are easy to see, set each factor equal to zero. "
+        "Put ax²+bx+c=0 with a≠0. If factors are easy to see, set each factor equal to zero. A rational root "
+        "a/b can come from an integer linear factor bx−a, so fractional roots can still permit simple factoring. "
         "Complete the square to expose the vertex or reduce to (x−h)²=k. When coefficients are given, "
         "x=(−b±√(b²−4ac))/(2a) works over the reals for discriminant ≥0, with one distinct real "
         "root at zero. For a monic x²+px+q=0, use −p/2±√((p/2)²−q) under the same square-root condition. "
@@ -307,12 +314,13 @@ _METHODS = (
     _Method(
         ("P0.12", "P0.13"),
         r"isolate (?:the )?(?:variable|unknown|subject)|rearrang\w* (?:the )?(?:equation|formula)|"
+        r"rearrang\w* [a-z]\w*(?=\s*=)|"
         r"solve (?:a |the )?linear equation|balance (?:both sides|an equation)|"
         r"formel umstellen|despejar\w*",
         "For a single unknown, undo outer operations on both sides in reverse order. When the unknown "
         "appears in multiple terms, collect those terms and factor it out before dividing by its coefficient. "
-        "State what must be nonzero before dividing. Preserve denominator restrictions when clearing fractions "
-        "and check the starting equation after a step that can add candidates, such as squaring.",
+        "State what must be nonzero before dividing. Preserve denominator restrictions when clearing fractions. "
+        "Verify any computed value by substituting it into the original equation and checking both sides.",
     ),
     _Method(
         ("P0.10", "P0.11", "P0.20"),
@@ -327,14 +335,15 @@ _METHODS = (
     _Method(
         ("P0.7",),
         r"percentag\w*|percent|prozent\w*|porcenta\w*|\d+\s*%(?=\s|[.,?!]|$)",
-        "For part, whole and rate r in decimal form, use part=whole×r. Solve by division for a missing "
-        "whole or rate only if the corresponding known divisor is nonzero. For percentage change, "
-        "use final=initial×(1+r) for an increase or ×(1−r) for a decrease. Recover the initial value "
-        "by dividing by the applicable nonzero multiplier. Report relative change in percent of the starting "
-        "amount, with a nonzero starting amount. Percentage points measure a difference between percentage "
-        "rates or units on a 0-to-100 percent scale. For a percentage-point route, find the value of "
-        "one retained percentage point and scale it to 100. At 100% discount a zero final value fits every "
-        "starting price and a nonzero final value fits none. Check recovery by applying the original changes "
+        "For part and whole, multiply the whole by the fractional share. Recover a missing whole or share "
+        "by dividing the part by the corresponding nonzero known factor. For change, define signed decimal "
+        "r=(final−initial)/initial for initial≠0 and use final=initial×(1+r) for either direction. A positive "
+        "discount magnitude d has r=−d. Recover the initial value by dividing by the nonzero multiplier 1+r. "
+        "The relative change is a dimensionless rate reported in percent. Percentage points measure absolute "
+        "differences between percentage rates. To scale by one retained point, set the original to 100% and "
+        "divide the final amount by the number of retained points, then multiply by 100. In that calculation "
+        "the retained share's scale does not change the unit of the discount rate. At 100% discount a zero "
+        "final value fits every starting price and a nonzero final value fits none. Check recovery by applying the original changes "
         "in order. For successive changes, multiply the factors "
         "because each new rate acts on the current amount.",
     ),
@@ -389,12 +398,12 @@ _METHODS = (
     _Method(
         ("P0.3",),
         r"displacement|signed (?:change|movement)|(?:total )?distance travel(?:l)?ed|endpoint separation|number line movement",
-        "Position and distance. Signed displacement is final position minus initial position. Endpoint separation "
-        "is the magnitude of that difference. Total distance uses the full path: add absolute changes between "
-        "successive specified positions along direct legs. Two endpoints give the minimum possible distance, "
-        "attained for direct motion without reversals. With only endpoints, give their separation and say "
-        "the total distance traveled cannot be determined. If the task means direct motion, present equality "
-        "as a conditional statement. Give displacement and distances in the original measurement units.",
+        "Position and distance. First check whether the path or monotone motion is explicitly given. Two "
+        "endpoints alone establish signed displacement (final minus initial) and endpoint separation (its "
+        "magnitude). Name those results separately. With endpoints alone, state that total distance traveled "
+        "is undetermined and at least the endpoint separation. Do not infer direct motion from endpoints. On a "
+        "line, total distance equals endpoint separation if there were no reversals. When a full path consists "
+        "of specified direct legs, add the magnitude of each leg. Keep the original measurement units.",
     ),
     _Method(
         ("P0.1", "P0.2", "P0.4", "P0.6"),
