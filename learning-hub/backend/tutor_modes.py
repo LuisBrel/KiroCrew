@@ -574,8 +574,17 @@ _VISUAL_REQUEST = re.compile(
     r"\b(?:interactive|adjustable|slider|diagram|graph|chart|visual(?:ly|ize|ise)?|sketch|"
     r"diagrama|gráfico|esquema|interactiv[oa]|diagramm|schaubild|interaktiv\w*)\b", re.I,
 )
-_HTML_ACTIVITY_FALLBACK = re.compile(r"\b(?:self[- ]contained|standalone)\s+HTML\b", re.I)
-_DECLINES_HTML = re.compile(r"\b(?:no|without|omit|skip|don['’]t|do not)\b[^.!?\n]{0,40}\bHTML\b", re.I)
+_HTML_ACTIVITY_FALLBACK = re.compile(
+    r"\b(?:self[- ]contained|standalone|eigenst[aä]ndig\w*|autonom\w*)\s+HTML\b|"
+    r"\bHTML(?:[- ](?:Datei|Block)|[- ]?code)?\s+aut[oó]nom[oa]\b|"
+    r"\b(?:bloque (?:de c[oó]digo )?HTML|HTML[- ]Block)\b[^.!?\n]{0,45}"
+    r"\b(?:abrir localmente|lokal [oö]ffnen)\b", re.I,
+)
+_DECLINES_HTML = re.compile(
+    r"\b(?:no|without|omit|skip|don['’]t|do not)\b[^.!?\n]{0,40}\bHTML\b|"
+    r"\b(?:kein\w*|ohne|sin|no quiero|no incluyas)\s+(?:(?:un |una )?(?:bloque (?:de c[oó]digo )?|archivo )|"
+    r"eigenst[aä]ndig\w*\s+)?HTML\b", re.I,
+)
 _UNSOLVED_PREDICTION = re.compile(r"\b(?:leave|give|ask)\b[^.!?\n]{0,25}\bunsolved\s+prediction\b", re.I)
 _INTERACTIVE_REQUEST = re.compile(
     r"\b(?:interactive(?:ly)?|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
@@ -668,7 +677,13 @@ _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:no|without|withhold|hide|hold(?: back)?|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
     r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
     r"\b(?:ohne|keine?\w*) (?:(?:muster)?lösung(?:en)?|antwort(?:en)?)\b|"
-    r"\b(?:sin|no me (?:des|digas)) (?:soluci[oó]n(?:es)?|respuestas?)\b",
+    r"\b(?:sin|no me (?:des|digas)) (?:soluci[oó]n(?:es)?|respuestas?)\b|"
+    r"\b(?:vor (?:meiner|der) (?:eingabe|antwort|versuch)|weder)\b[^.!?\n]{0,55}"
+    r"\b(?:noch (?:die |eine? )?)?(?:l[oö]sung|mustersatz)\b|"
+    r"\b(?:die )?(?:l[oö]sung|korrektur)\b[^.!?\n]{0,30}\berst (?:nach|wenn|sobald)\b|"
+    r"\b(?:correcci[oó]n|explicaci[oó]n|respuesta|soluci[oó]n|motivo)\b[^.!?\n]{0,75}"
+    r"\b(?:s[oó]lo cuando (?:yo )?(?:elij[ao]|responda|compruebe|conteste)|"
+    r"(?:ocult\w*|reserv\w*) hasta que (?:yo )?(?:compruebe|elija|responda|conteste))\b",
     re.I,
 )
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
@@ -689,6 +704,36 @@ _SINGLE_QUESTION = re.compile(
 _GERMAN_CLAUSE = re.compile(
     r"\b(?:nebensatz|wortstellung|weil|dass|obwohl|word order|subordinate clause)\b", re.I,
 )
+_GERMAN_V2 = re.compile(
+    r"\b(?:v2|verbzweit\w*|verb[- ]second|vorfeld|aussagesatz|verb position|satzglied\w*)\b", re.I,
+)
+_GERMAN_LOCATION = re.compile(
+    r"\b(?:wechselpr[aä]position\w*|wohin\b[^.;\n]{0,55}\bwo\b|wo\b[^.;\n]{0,55}\bwohin\b|"
+    r"direction (?:and|versus|vs\.?) location)\b", re.I,
+)
+_GERMAN_ORDERING = re.compile(
+    r"\b(?:karten|satzkarten)\b[^.!?\n]{0,35}\bselbst (?:ordn\w*|sortier\w*)\b|"
+    r"\b(?:let me|i want to) (?:order|arrange|sort) (?:the |these )?(?:sentence )?cards\b", re.I,
+)
+_GERMAN_CARD_LIST = re.compile(r"\b(?:mit (?:den|diesen|folgenden) (?:teilen|karten|satzkarten)|cards:)\s*([^.!?\n]+)", re.I)
+_GERMAN_CARD = re.compile(r'„([\wäöüßÄÖÜ\- ]{1,40})“|«([\wäöüßÄÖÜ\- ]{1,40})»|"([\wäöüßÄÖÜ\- ]{1,40})"')
+_SUBORDINATORS = {"weil", "dass", "obwohl", "wenn", "damit", "bevor", "nachdem", "während", "seitdem"}
+_SPANISH_VENUE = re.compile(
+    r"\b(?:exposici[oó]n|inauguraci[oó]n|muestra|reuni[oó]n|concierto|evento)\b[^.!?\n]{0,40}"
+    r"\b(?:es|est[aá]|se celebra|tiene lugar)\s+en\b|"
+    r"\b(?:d[oó]nde se celebra|d[oó]nde tiene lugar|event venue|event location)\b", re.I,
+)
+_GERMAN_TICKET_COUNTER = re.compile(r"\b(?:fahrkarten|ticket)[- ]?schalter\b", re.I)
+_GERMAN_TICKET_PRACTICE = re.compile(r"\b(?:[uü]be mit mir|lass uns [uü]ben|dialog[ -]übung)\b", re.I)
+_GERMAN_RETURN_FARE = r"hin und zur[uü]ck"
+_GERMAN_FARE = rf"einfach|{_GERMAN_RETURN_FARE}"
+_TICKET_CHOOSE = r"(?:ich (?:nehme|w[aä]hle|m[oö]chte) )?"
+_TICKET_PLACE = r"([^\W\d_]+(?:[ ’'‑-][^\W\d_]+){0,6}?)"
+_TICKET_CHOICE = re.compile(rf"{_TICKET_CHOOSE}({_GERMAN_FARE})(?:,? bitte)?", re.I)
+_TICKET_DESTINATION = re.compile(
+    rf"(?:mein ziel ist |ziel:\s*|(?:ich (?:fahre|m[oö]chte) )?nach ){_TICKET_PLACE}(?: fahren)?(?:,? bitte)?", re.I,
+)
+_TICKET_BOTH = re.compile(rf"{_TICKET_CHOOSE}({_GERMAN_FARE}) nach {_TICKET_PLACE}(?: fahren)?(?:,? bitte)?", re.I)
 _PYTHON_REFERENCES = re.compile(
     r"\b(?:shallow cop\w*|aliasing|object sketch|inner identit\w*|nested list|reassign\w*)\b|\.copy\(\)", re.I,
 )
@@ -698,6 +743,61 @@ def single_roleplay_question(course_id: str, message: str) -> bool:
     """Keep an explicitly requested one-question language role-play to one turn."""
     return bool(course_id in _LANGUAGE_COURSES and _ROLEPLAY_CUE.search(message)
                 and _SINGLE_QUESTION.search(message) and not _ROLEPLAY_DECLINED.search(message))
+
+
+def german_order_cards(message: str) -> list[str]:
+    """Prepare an unsolved order from one explicit, bounded subordinate-clause card list."""
+    if not _GERMAN_ORDERING.search(message) or not (match := _GERMAN_CARD_LIST.search(message)):
+        return []
+    cards = [next(text for text in quoted.groups() if text).strip() for quoted in _GERMAN_CARD.finditer(match[1])]
+    connectors = [card for card in cards if card.casefold() in _SUBORDINATORS]
+    if (not 3 <= len(cards) <= 8 or not all(cards) or len(connectors) != 1
+            or not re.fullmatch(r"[ ,:\t]*(?:und[ ,:\t]*)?", _GERMAN_CARD.sub("", match[1]), re.I)):
+        return []
+    connector = connectors[0]
+    # A finite subordinate clause from these cards has to start with its connector.
+    return sorted((card for card in cards if card != connector), key=str.casefold) + [connector]
+
+
+def german_ticket_request(message: str) -> bool:
+    return bool(not _ROLEPLAY_DECLINED.search(message)
+                and (_GERMAN_TICKET_PRACTICE.search(message) or _ROLEPLAY_CUE.search(message))
+                and _GERMAN_TICKET_COUNTER.search(message) and re.search(r"\beinfach\b", message, re.I)
+                and re.search(rf"\b{_GERMAN_RETURN_FARE}\b", message, re.I)
+                and re.search(r"\bschaltfl[aä]chen?\b", message, re.I))
+
+
+def german_ticket_followup(message: str, rows) -> str:
+    """Use only short, explicit learner responses in the current ticket exchange."""
+    current = message.strip().rstrip(".?!")
+    if not any(pattern.fullmatch(current) for pattern in (_TICKET_CHOICE, _TICKET_DESTINATION, _TICKET_BOTH)):
+        return ""
+    fare = destination = None
+    previous = [row.get("content") for row in (rows or [])[-12:] if isinstance(row, dict) and row.get("role") == "user"]
+    for text in (current, *reversed(previous)):
+        if not isinstance(text, str):
+            break
+        if german_ticket_request(text):
+            known = json.dumps({"selected_fare": fare, "destination": destination}, ensure_ascii=False)
+            if fare and destination:
+                next_step = "The learner supplied both details. Give one short German confirmation using both, with no further question."
+            elif fare:
+                next_step = "Keep the recorded fare. Ask only one short German question about the destination."
+            else:
+                next_step = "Keep the recorded destination. Ask only one short German question about the fare choice."
+            return (f"Continue the active ticket-counter role-play. Recorded learner inputs: {known}. {next_step} "
+                    "Leave out teaching notes, translations and any learner answer.")
+        text = text.strip().rstrip(".?!")
+        if both := _TICKET_BOTH.fullmatch(text):
+            fare = fare or both[1]
+            destination = destination or both[2]
+        elif choice := _TICKET_CHOICE.fullmatch(text):
+            fare = fare or choice[1]
+        elif place := _TICKET_DESTINATION.fullmatch(text):
+            destination = destination or place[1].strip()
+        else:
+            break
+    return ""
 
 
 ROLEPLAY_QUESTION = (
@@ -821,7 +921,8 @@ def unassisted_practice(message, *, course_id=""):
 def withholds_teaching_reference(message, *, course_id=""):
     if writing := free_writing_request(course_id, message):
         return writing == "standalone"
-    return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
+    return (unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
+            or (course_id in {"", "german", "german-c1"} and bool(_GERMAN_ORDERING.search(message))))
 
 
 def supplied_source_scope(message):
@@ -1064,11 +1165,41 @@ def coaching_frame(
                       "each draft should perform the requested communicative act. A learner who asks to write an original sentence "
                       "or paragraph chooses their wording. Offer the situation or source they asked for and wait for "
                       "their draft. Leave out sentence frames, blanks, vocabulary choices and labels unless requested.")
-        if course_id in {"german", "german-c1"} and not withheld and _GERMAN_CLAUSE.search(user_message):
-            direction += (" Transform the sentence the learner supplied in this turn or most recently referred to. "
-                          "Keep its people, time words and vocabulary, even if the course guide has a similar example. "
-                          "Show the original and revised clauses as two short aligned lines, marking the finite verb "
-                          "in both before explaining what moved. Mark any extra example separately.")
+        if course_id in {"german", "german-c1"}:
+            if not withheld and _GERMAN_CLAUSE.search(user_message):
+                direction += (" Transform the sentence the learner supplied in this turn or most recently referred to. "
+                              "Keep its people, time words and vocabulary, even if the course guide has a similar example. "
+                              "Show the original and revised clauses as two short aligned lines, marking the finite verb "
+                              "in both before explaining what moved. Mark any extra example separately.")
+            if not withheld and _GERMAN_V2.search(user_message):
+                direction += (" Count constituents in a declarative V2 clause. The first constituent can be the subject "
+                              "or another phrase. In an Ich + finite verb example the subject precedes that verb. "
+                              "Check the actual subject position in each example before describing it.")
+            if not withheld and _GERMAN_LOCATION.search(user_message):
+                direction += (" Contrast direction to the learner's stated landmark with position at that same landmark. "
+                              "For the same two-way preposition such as an, use the accusative for direction and the "
+                              "dative for location. If also offering idiomatic zu, note that it takes the dative even "
+                              "for a destination. Leave out unrelated verb-position commentary.")
+            if _GERMAN_ORDERING.search(user_message):
+                direction += (" Start the sentence-building area empty. Keep the card bank out of solution order even "
+                              "when the learner listed the cards in the correct order. Keep the exact card inventory "
+                              "and the supplied sentence starter. Do not write a model sentence before an attempt. "
+                              "When separate checking and reveal were requested, check the attempt without printing "
+                              "the completed clause until the learner uses Reveal.")
+                if cards := german_order_cards(user_message):
+                    direction += " Use this unsolved display order for the available cards: " + json.dumps(cards, ensure_ascii=False) + "."
+            if course_id == "german" and german_ticket_request(user_message):
+                direction += (" For the two ticket buttons, pass the distinct selected fare value to the click handler "
+                              "and keep that choice in the activity after the click. Both choices lead to exactly "
+                              "one short German destination question. Start with no fare selected and leave the learner's "
+                              "destination blank. If continuing in chat, use only a fare the learner actually reports. "
+                              "Ask for the missing detail only.")
+        if course_id == "spanish" and not withheld and _SPANISH_VENUE.search(user_message):
+            direction += (" Distinguish the venue where an event takes place from the physical location of a display "
+                          "or objects. A noun such as exposición can have either sense. Use ser for the event-venue "
+                          "reading and accept estar for a display located there. Explain both readings when the intended "
+                          "sense is unstated and keep the learner's original sentence if its physical-location reading fits. "
+                          "Answer the current correction. Resume a previous exercise only if the learner asks.")
         if course_id == "german-c1":
             direction += (" For source-based rewrites, keep the original speaker or reporting group and the "
                           "denominator in each alternative. Distinguish what participants reported from an "
@@ -1088,7 +1219,8 @@ def coaching_frame(
                               "'Acertar sin ayuda aportaría evidencia de que puedes aplicar el contraste en esta situación.' "
                               "Use the learner's requested language. Leave tense names and the tested rule out of this sentence.")
                 direction += (" If the learner requested several blanks, make the response slots easy to identify "
-                              "in their original order. Keep the timing the learner chose and wait for their reply.")
+                              "in their original order. Keep any worked example the learner supplied and asked you to "
+                              "illustrate separate from the new blank. Follow the timing and submission method the learner chose.")
     elif course_id == "statistics" and not withheld and re.search(
         r"\b(?:count diagram|count tree|frequency tree|natural frequencies)\b", user_message, re.I
     ):
@@ -1204,6 +1336,13 @@ def coaching_frame(
                       "JavaScript here. Use the actual inputs, named controls and initial state. Use no external scripts, "
                       "services or libraries. If the learner asked to predict first, keep the result hidden until the "
                       "requested local action. Say which controls the file provides and where they work.")
+        if course_id in _LANGUAGE_COURSES:
+            direction += (" If the learner requests feedback after choosing or checking in that file, implement the "
+                          "correction and a brief explanation in that local action. Give per-card feedback on a choice "
+                          "when the learner asked for that trigger, or wait for Check when requested. Keep answers out of the initial page "
+                          "and surrounding prose. Follow a request to wait for a chat reply only when the learner "
+                          "actually specifies chat submission. A previous exercise's reveal boundary does not delay a "
+                          "new correction or explanation requested now.")
     if unaided and not writing:
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "

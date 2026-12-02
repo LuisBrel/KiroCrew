@@ -287,6 +287,33 @@ def test_replayed_language_simulators_keep_the_clauses_and_reveal_the_rule(harne
     assert spanish_scene in spanish.inner_text()
 
 
+def test_language_simulators_distinguish_initial_constituent_and_exhibition_senses(harness, tmp_path):
+    from backend import render_sims
+
+    specs = [
+        {"sim_id": "german-syntax-builder", "params": {"sentence_mode": "hauptsatz", "connector": "weil",
+         "slots": {"vorfeld": "Heute", "verb1": "lernt", "mittelfeld": ["Niko", "Deutsch"], "verb2": ""}}},
+        {"sim_id": "spanish-contrast-lab", "params": {"focus": "ser_estar"}},
+    ]
+    sims = (LH / "ui" / "app" / "artifacts" / "sims" / "registry.mjs").resolve().as_uri()
+    source = tmp_path / "location-contrast.html"
+    source.write_text("<!doctype html><meta charset='utf-8'>" + "".join(render_sims.sim_html(json.dumps(s)) for s in specs),
+                      encoding="utf-8")
+    page = harness().page
+    page.goto(source.as_uri())
+    page.evaluate(f"async () => (await import({json.dumps(sims)})).hydrateSimulators(document)")
+    german, spanish = page.locator(".lh-sim-host").all()
+    assert "1. Vorfeld" in german.inner_text() and "Heute lernt Niko Deutsch." in german.inner_text()
+    german.get_by_role("button", name="Nebensatz", exact=False).press("Enter")
+    assert "Satzrest" in german.inner_text() and "Subject + Mittelfeld" not in german.inner_text()
+    comparison = spanish.get_by_role("row").filter(has_text="La exposición es en el museo")
+    assert "La exposición está en el museo" in comparison.inner_text()
+    assert "as an event" in comparison.inner_text() and "on display" in comparison.inner_text()
+    assert spanish.locator(".lh-sim-preview").count() == 0
+    spanish.get_by_role("button", name="Reveal invariant rule").press("Enter")
+    assert "An exhibition can be an event or a display." in spanish.locator(".lh-sim-preview").inner_text()
+
+
 def test_frontier_18_actions_and_scratchpad_worksheet(harness, tmp_path, monkeypatch):
     """Exercise native action dispatch (non-hijack, non-focus, debounce) and scratchpad worksheet."""
     actions_payload = [

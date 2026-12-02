@@ -637,8 +637,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     course_record = record.get("course") or {}
     source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
     supplied_source_only = source_scope is not None
-    single_roleplay = (not resource and not supplied_source_only and mode not in _tutor_modes.ASSESSMENT_MODES
-                       and _tutor_modes.single_roleplay_question(course, message))
+    roleplay_allowed = not resource and not supplied_source_only and mode not in _tutor_modes.ASSESSMENT_MODES
+    ticket_opening = roleplay_allowed and course == "german" and _tutor_modes.german_ticket_request(message)
+    ticket_followup = (_tutor_modes.german_ticket_followup(message, getattr(slot, "messages", []))
+                       if roleplay_allowed and course == "german" else "")
+    single_roleplay = (roleplay_allowed and not ticket_opening
+                       and (bool(ticket_followup) or _tutor_modes.single_roleplay_question(course, message)))
     history = not resource and not supplied_source_only and selected.get("carry_context") is not False
     tools = () if supplied_source_only else _turn_tool_grants(tools, history)
     local = local_source is not None
@@ -787,7 +791,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     elif approach in _tutor_modes.ASSESSMENT_MODES:
         tail = _tutor_modes.frame(approach)
     elif single_roleplay:
-        tail = _tutor_modes.ROLEPLAY_QUESTION + "\n"
+        tail = (ticket_followup or _tutor_modes.ROLEPLAY_QUESTION) + "\n"
     else:
         tail = _tutor_modes.frame(approach)
         worked_visual = None

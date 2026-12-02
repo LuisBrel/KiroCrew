@@ -57,7 +57,7 @@ export function mount(host, spec, {onWorksheet} = {}) {
       if (slots.verb2) tiles.push(tile('End (Satzklammer)', slots.verb2, true));
     } else {
       tiles.push(tile('Connector', connector, true));
-      tiles.push(tile(unsegmented ? 'Satzrest' : 'Subject + Mittelfeld', [slots.vorfeld, ...mf].join(' · ')));
+      tiles.push(tile('Satzrest', [slots.vorfeld, ...mf].join(' · ')));
       tiles.push(tile(unsegmented ? 'Finite Verb (Ende)' : 'Final Verb Cluster',
         [slots.verb2, slots.verb1].filter(Boolean).join(' '), true));
     }

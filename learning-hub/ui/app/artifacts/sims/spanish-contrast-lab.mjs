@@ -4,10 +4,11 @@ import {h, button, replace} from '../../dom.mjs';
 const CONTRASTS = {
   ser_estar: {
     label: 'Ser vs Estar',
-    rule: 'Ser classifies identity, origin, profession, time, and event locations. Estar locates people/objects in space and marks contingent states or results.',
+    rule: 'Ser classifies identity, origin, profession, time, and where an event takes place. Estar marks a physical location or a contingent state or result. An exhibition can be an event or a display.',
     pairs: [
       ['Es listo', 'He is clever (inherent trait)', 'Está listo', 'He is ready (current state)'],
-      ['La reunión es en la sala 4', 'Event location always uses ser', 'El informe está en la mesa', 'Physical object location uses estar'],
+      ['La reunión es en la sala 4', 'Venue where the meeting takes place', 'El informe está en la mesa', 'Physical location of an object'],
+      ['La exposición es en el museo', 'The exhibition takes place there as an event', 'La exposición está en el museo', 'The exhibition is on display there'],
       ['La clase es aburrida', 'The class is boring (characteristic)', 'Estoy aburrido', 'I am bored (state/mood)'],
     ],
   },
