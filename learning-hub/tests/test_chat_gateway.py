@@ -282,6 +282,16 @@ class EffortRouteAndStore(unittest.IsolatedAsyncioTestCase):
             p.stop()
         self.tmp.cleanup()
 
+    async def test_antigravity_rejects_an_unavailable_effort_before_saving_it(self):
+        antigravity_model = "antigravity-cli::gemini-4-hydrogen"
+        with patch.object(m, "read_model_choice", return_value=antigravity_model), \
+                patch.object(m._antigravity, "require_model"), \
+                patch.object(m, "write_effort_choice") as write:
+            response = await m.effort(request({"slot_key": SLOT, "reasoning_effort": "max"}))
+        self.assertEqual(response.status, 400)
+        self.assertEqual(self.slot.reasoning_effort, "")
+        write.assert_not_called()
+
     async def test_effort_is_saved_per_slot_and_reported_on_resume(self):
         self.assertIsNone(m.read_effort_choice(SLOT))
         resp = await m.effort(request({"slot_key": SLOT, "reasoning_effort": "xhigh"}))

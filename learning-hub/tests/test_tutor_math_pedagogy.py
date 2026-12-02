@@ -91,3 +91,10 @@ def test_geometric_pattern_and_zero_ratio_followup_get_the_applicable_conditions
     followup = coaching("I can't divide 0 by 0 to check the ratio. Is 5, 0, 0, 0 still geometric?", turn=2)
     assert "zero multiplier leaves the seed a_1 and gives 0 for later terms" in followup
     assert "only when the previous term is nonzero" in followup
+
+
+def test_picturable_math_explanation_starts_with_the_concrete_case():
+    question = "I am brushing up on fractions. Why does 2/3 stay the same if I write 8/12? Give one example I can picture."
+    prompt = coaching(question)
+    assert "begin the explanation with that concrete example and use it to motivate the rule" in prompt
+    assert "Respect the requested depth, length, format and assistance" in prompt

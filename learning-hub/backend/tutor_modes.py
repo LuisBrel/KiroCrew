@@ -130,8 +130,9 @@ FOUNDATIONS_CONTRACT = (
 
 MATH_TEACHING_CONTRACT = (
     "For a math explanation, connect the idea to the learner's actual quantities, functions or equations. "
-    "If they gave none, choose one small example when it fits the request and carry it through. Explain what "
-    "the key symbols measure or label and use the example to show why the rule works. "
+    "If they gave none, choose one small example when it fits the request and carry it through. "
+    "When the learner asks why a rule holds and wants an example they can picture, begin the explanation "
+    "with that concrete example and use it to motivate the rule. Explain what the key symbols measure or label. "
     "If they ask to start with numbers, work a numerical step that demonstrates the idea before generalizing. "
     "When choosing a method, name what is given, what is sought and the feature that makes the method fit. "
     "Show one decisive move at a time with its reason and keep conditions next to the moves that require them. "

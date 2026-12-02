@@ -1419,6 +1419,9 @@ async def effort(request, ctx=None):
             active_model = chosen.get("local_model") or getattr(slot, "model", "") or verified.get("model", "")
             if _antigravity.is_model(active_model):
                 _antigravity.require_model(config, active_model)
+                if target and target not in _antigravity.EFFORT_LEVELS:
+                    return web.json_response({"status": "blocked",
+                                              "error": "Choose one of the Antigravity thinking effort levels."}, status=400)
                 await asyncio.to_thread(write_effort_choice, course, slot.key, target or None, _antigravity.PROVIDER)
                 return web.json_response({"status": "ready", **_antigravity.effort_state(target)})
             effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model)
