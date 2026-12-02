@@ -49,6 +49,7 @@ import {appendIterator} from '../artifacts/tutor-iterator.mjs';
 import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {appendExtrema} from '../artifacts/tutor-extrema.mjs';
+import {appendFold} from '../artifacts/tutor-fold.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -1384,7 +1385,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const archiveSeen = new Set(activeKeys);
       function addRow(row, item) {
         ordered.push(item.li);
-        const spec = row.iteratorPractice || row.closurePractice || row.extremaPractice || row.sequencePractice;
+        const spec = row.iteratorPractice || row.closurePractice || row.extremaPractice || row.foldPractice || row.sequencePractice;
         if (!spec) {
           delete item.activity;
           return;
@@ -1395,6 +1396,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           if (row.iteratorPractice) appendIterator(node, spec);
           else if (row.closurePractice) appendClosure(node, spec);
           else if (row.extremaPractice) appendExtrema(node, spec);
+          else if (row.foldPractice) appendFold(node, spec);
           else {
             appendWorkedVisual(node, spec);
             hydrateSimulators(node);

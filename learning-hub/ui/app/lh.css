@@ -2491,6 +2491,14 @@
 .lh-app .lh-tutor-extrema table { width: 100%; max-width: 100%; border-collapse: collapse; font-size: 13px; }
 .lh-app .lh-tutor-extrema :is(th, td) { padding: 5px 4px; text-align: left; border-bottom: 1px solid var(--lh-border); }
 .lh-app .lh-extrema-results p { margin-block: 4px; }
+.lh-app .lh-tutor-fold { min-width: 0; overflow-wrap: anywhere; }
+.lh-app .lh-fold-controls { flex-wrap: wrap; }
+.lh-app .lh-tutor-fold .lh-btn { min-height: 44px; justify-self: start; }
+.lh-app .lh-tutor-fold .lh-btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+.lh-app .lh-fold-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.lh-app .lh-fold-side { align-content: start; min-width: 0; padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); }
+.lh-app .lh-fold-side ol:empty, .lh-app .lh-fold-total:empty { display: none; }
+.lh-app .lh-fold-total { font-weight: 650; }
 .lh-interval-practice p{margin:0}
 .lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
 .lh-app .lh-interval-equation math{margin:0;font-size:1.3em}

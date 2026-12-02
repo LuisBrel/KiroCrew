@@ -11,6 +11,7 @@ import {normalizeIterator} from './artifacts/tutor-iterator.mjs';
 import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
+import {normalizeFold} from './artifacts/tutor-fold.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
 
@@ -284,6 +285,10 @@ export function normalizeRows(data) {
       if (!row.workedVisual && !row.sequencePractice) {
         const extrema = normalizeExtrema(m.meta?.learningHubExtrema, row.content);
         if (extrema) row.extremaPractice = extrema;
+      }
+      if (!row.workedVisual && !row.sequencePractice && !row.extremaPractice && !row.iteratorPractice && !row.closurePractice) {
+        const fold = normalizeFold(m.meta?.learningHubFold, row.content);
+        if (fold) row.foldPractice = fold;
       }
       latestLearnerText = row.content;
       chronology = row.workedVisual?.kind === 'chronology';

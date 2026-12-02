@@ -40,6 +40,7 @@ from . import tutor_iterator as _tutor_iterator
 from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
+from . import tutor_fold as _tutor_fold
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
@@ -50,6 +51,7 @@ importlib.reload(_tutor_iterator)
 importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
+importlib.reload(_tutor_fold)
 importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
@@ -813,6 +815,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubClosure"] = closure
             elif extrema := _tutor_extrema.select(course, message, mode, approach):
                 reply_metadata["learningHubExtrema"] = extrema
+            elif fold := _tutor_fold.select(course, message, mode, approach):
+                reply_metadata["learningHubFold"] = fold
             else:
                 available_tools = brief.get("available_tools") or {}
                 if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
@@ -843,6 +847,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_closure.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubExtrema"):
             tail += _tutor_extrema.GUIDANCE
+        if reply_metadata and reply_metadata.get("learningHubFold"):
+            tail += _tutor_fold.GUIDANCE
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"
