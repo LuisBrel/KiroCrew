@@ -30,6 +30,8 @@ from backend.tutor_math_methods import method_reference
     ("Should I integrate by parts or substitution?", "∫u dv=uv−∫v du", "if it simplifies the remaining integral"),
     ("What is the area between the graphs?", "F(b)−F(a)", "curves cross"),
     ("What if the integral now has upper limit x²?", "f(g(x))g′(x)", "g is differentiable"),
+    ("Change only the lower limit in the definite integral. Why isn't the geometric area zero?",
+     "F(g(b))−F(g(a))", "does not require g to be one-to-one"),
     ("How does the disk formula change when we revolve the graph around y=2?", "R²−r²", "|f(x)−c|"),
     ("How do I classify y'=2y+3?", "y′ + p(x)y = q(x)", "leading coefficient is nonzero"),
     ("Does dividing by y remove the zero solution in a homogeneous first-order differential equation?", "ln|y|", "y = 0 to check separately"),

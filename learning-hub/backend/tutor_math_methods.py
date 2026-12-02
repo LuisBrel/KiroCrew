@@ -87,6 +87,9 @@ _METHODS = (
         r"(?:integrals?|derivatives?)\b.*\b(?:upper|lower|variable) (?:bound|limit)s?|"
         r"bestimmte[sr]? integral|integral definida|teorema fundamental",
         "Given a continuous f and fixed bounds, evaluate ∫ₐᵇf = F(b)−F(a) using an antiderivative F. "
+        "For definite substitution in the chain-rule form f(g(x))g′(x), evaluate F(g(b))−F(g(a)). "
+        "Use the transformed endpoints in order. This identity does not require g to be one-to-one. "
+        "Matching transformed endpoints give zero signed integral on the full interval. "
         "Reverse bounds to reverse the sign. For geometric area, split where f changes sign or the bounding curves "
         "cross, then integrate the nonnegative height on each piece. For a varying upper bound g(x), "
         "d/dx ∫ₐᵍ⁽ˣ⁾ f(t)dt = f(g(x))g′(x) where f is continuous and g is differentiable. "

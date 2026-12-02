@@ -72,6 +72,7 @@ def test_german_article_practice_keeps_the_noun_and_withholds_the_case():
     result = prompt('german', q, 's-6-2')
     assert 'keep the noun in an article-only blank' in result
     assert 'leave gender, case and destination or location labels out' in result
+    assert 'separate instructions to submit an answer' in result
     assert 'omit completed forms' in result
     assert 'course method context' not in result
 

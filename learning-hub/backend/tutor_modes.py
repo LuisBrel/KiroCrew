@@ -1391,6 +1391,8 @@ def coaching_frame(
             direction += (" For a new exercise that tests production of a language form, keep the noun in an "
                           "article-only blank and give a natural sentence that makes the intended sense clear. "
                           "When the learner declines hints, leave gender, case and destination or location labels out. "
+                          "When the learner requests only the sentence or exercise, omit introductions, headings "
+                          "and separate instructions to submit an answer. "
                           "To test inflection, pair each blank with its own uninflected prompt word. "
                           "For free production, give the requested situation and wait for the original response. "
                           "Check that the number of "
