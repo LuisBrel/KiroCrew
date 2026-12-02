@@ -194,7 +194,7 @@ _STATISTICS = (
         "dependence. The expectation of a nonlinear function generally requires averaging the transformed outcomes.",
     ),
     _method(
-        "s-4-2", r"covariance|pearson correlation|correlation coefficient|moment generating functions?|mgf|"
+        "s-4-2", r"covariance|(?:pearson )?correlation(?: coefficient)?|moment generating functions?|mgf|"
         r"variance of (?:a |the )?(?:sum|difference|linear combination)|"
         r"raw moments?|second moments?",
         "Variance, covariance and MGFs. Use E[X²]−E[X]² for variance and E[XY]−E[X]E[Y] for covariance, "
@@ -444,7 +444,18 @@ _METHODS = {
 
 _WORDS = re.compile(r"[^\W_]+")
 _A_STAR = re.compile(r"\ba\*")
+_EVENT_CONDITIONAL = re.compile(r"\bp\s*\([^()|\n]+\|[^()|\n]+\)")
 _NUMBERED_SECTION = re.compile(r"(?:section-)?([0-9]+)\.([0-9]+)")
+_SECTION_METHOD_REQUEST = re.compile(
+    r"^(?:what (?:do|should) i do next|which one fits here|where does it go)$|"
+    r"\b(?:which|what) (?:formulas?|methods?|rules?|approach|test) "
+    r"(?:do|should|can) i (?:use|choose|apply)(?: here)?$|"
+    r"\b(?:guide|reference|map|overview|table) (?:of |for )?(?:the )?(?:formulas?|methods?|rules?)"
+    r"(?: and when to use them)?$|"
+    r"\b(?:formula|method|decision|choice) (?:guide|reference|map|overview|table)(?: here)?$|"
+    r"\b(?:formulas?|methods?|rules?)\b.*\b(?:this|the current) (?:section|lesson|topic)\b|"
+    r"\b(?:this|the current) (?:section|lesson|topic)\b.*\b(?:formulas?|methods?|rules?)\b",
+)
 
 
 def method_reference(course_id: str, message: str, section_id: str = "") -> str:
@@ -452,7 +463,10 @@ def method_reference(course_id: str, message: str, section_id: str = "") -> str:
     methods = _METHODS.get(course_id, ())
     if not methods:
         return ""
-    wording = " ".join(_WORDS.findall(_A_STAR.sub("a star", message.casefold())))
+    message = message.casefold()
+    if course_id == "statistics":
+        message = _EVENT_CONDITIONAL.sub("conditional probability", message)
+    wording = " ".join(_WORDS.findall(_A_STAR.sub("a star", message)))
     if not wording:
         return ""
     if numbered := _NUMBERED_SECTION.fullmatch(section_id or ""):
@@ -476,4 +490,6 @@ def method_reference(course_id: str, message: str, section_id: str = "") -> str:
             -match_lengths[index], section_id not in methods[index].sections, index,
         ))
         return "\n".join(methods[index].guidance for index in ranked[:2])
+    if not _SECTION_METHOD_REQUEST.search(wording):
+        return ""
     return next((method.guidance for method in methods if section_id in method.sections), "")

@@ -33,6 +33,7 @@ def test_method_selection_explains_validity_and_recovery(course, question, topic
     'Give me a problem on signed integrals. Leave the split and setup entirely to me.',
     'Give only the result for this arithmetic sequence. Find its fifth term.',
     'Using only the information in this message, make a formula guide for sequences.',
+    'Based solely on this message, make a formula guide for sequences.',
 ])
 def test_method_reference_respects_withheld_work_and_source_only_requests(question):
     result = prompt('math-analysis', question, 's-1-2')
@@ -56,5 +57,23 @@ def test_scope_for_generic_method_map_uses_verified_section():
 
 def test_assessment_mode_does_not_add_methods_to_a_general_request():
     result = prompt('statistics', 'Make a method guide for choosing a binomial model.', 's-2-3', 'oral_defense')
+    assert tutor_modes.METHOD_SELECTION_CONTRACT not in result
+    assert 'course method context' not in result
+
+def test_number_only_suppresses_anchored_method_notes():
+    q = 'What is 4 minus 2? Only the number, please.'
+    result = prompt('statistics', q, 's-5-2')
+    assert tutor_modes.METHOD_SELECTION_CONTRACT not in result
+    assert 'Law of large numbers' not in result
+
+
+def test_native_prediction_does_not_get_a_method_reference():
+    from backend.tutor_worked_visual import select
+    q = ("Plot the sequence aₙ = (−1)ⁿ·2/n, n ≥ 1. Start at ε = 1/2 and let me switch between ε = 1/2 and 1/3. "
+         "Show the terms for n = 1 through 9. Let me enter the least N before I press Check.")
+    visual = select('math-analysis', q, 'auto', 'default')
+    assert visual and 'practice' in visual['params']
+    result = tutor_modes.coaching_frame('default', 'auto', course_id='math-analysis',
+                                        user_message=q, section_id='s-1-1', worked_visual=visual)
     assert tutor_modes.METHOD_SELECTION_CONTRACT not in result
     assert 'course method context' not in result

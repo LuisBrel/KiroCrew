@@ -25,6 +25,17 @@ _METHODS = (
         "given initial or boundary data. A time evolution equation and its conditions play different roles.",
     ),
     _Method(
+        (),
+        r"separab(?:le|les|ility)|separation of variables|variablentrennung|trennbar\w*|separaci[oó]n de variables",
+        "A first-order equation is separable if it can be written as y′ = g(x)h(y). First check each root "
+        "h(c)=0 in the original equation for a constant solution y=c. On intervals where h(y)≠0, "
+        "integrate ∫dy/h(y)=∫g(x)dx+C. If the equation is linear, normalize it to y′ + p(x)y = q(x) "
+        "where the leading coefficient is nonzero. On an interval of continuity for p and q, the integrating "
+        "factor μ = e^(∫p(x)dx) gives (μy)′ = μq. Both methods work when the linear equation also separates, "
+        "as in y′ = k(y−c). Division by y−c there omits the equilibrium y=c. Use any initial condition "
+        "and check the result and its interval in the original equation.",
+    ),
+    _Method(
         ("s-5-3",),
         r"non[ -]?homogeneous|inhomogeneous|integrating factor|variation of (?:parameters|constants)|remaining capacity|"
         r"forced ode|forcing term|undetermined coefficients|inhomogen\w*|no homog[eé]ne[ao]s?",
@@ -39,7 +50,7 @@ _METHODS = (
     _Method(
         ("s-5-2",),
         r"homogeneous (?:differential|ode)|homogeneous\b.*\bfirst[ -]order|first[ -]order\b.*\bhomogeneous|"
-        r"separation of variables|separable\b.*\b(?:equation|ode)|y\s*=\s*0\s+(?:an?\s+)?equilibrium|"
+        r"y\s*=\s*0\s+(?:an?\s+)?equilibrium|"
         r"homogen\w* differentialgleichung\w*|ecuaci[oó]n\s+(?:lineal\s+)?homog[eé]nea",
         "For y′ + p(x)y = 0 with continuous p, write y = Ce^(−∫p(x) dx). Separation on y ≠ 0 gives "
         "∫dy/y = ln|y| and leaves y = 0 to check separately. C may be zero or negative. "
@@ -48,7 +59,7 @@ _METHODS = (
     ),
     _Method(
         ("s-5-1",),
-        r"ode|ordinary differential equations?|differential equations?|initial[ -]value (?:problem|condition)s?|"
+        r"odes?|ordinary differential equations?|differential equations?|initial[ -]value (?:problem|condition)s?|"
         r"(?:solve|classify)\b.{0,80}\by\s*['′]\s*(?==|[+-])|differentialgleichung\w*|ecuaciones diferenciales|ecuaci[oó]n diferencial",
         "For classification, identify the unknown function and independent variable. Order is the highest derivative present. "
         "A linear ODE has y and its derivatives only to the first power with no products of those quantities, "
@@ -130,7 +141,8 @@ _METHODS = (
         "Choose by the outer operation. For a product use (uv)′=u′v+uv′. For a quotient use "
         "(u/v)′=(u′v−uv′)/v² where v≠0. For a composition use (f∘g)′=(f′∘g)g′. Apply another rule inside "
         "each piece as needed. With a differentiable local inverse and nonzero f′ at the corresponding point, "
-        "use (f⁻¹)′(y)=1/f′(f⁻¹(y)). Higher derivatives repeat differentiation. Preserve original domain restrictions "
+        "use (f⁻¹)′(y)=1/f′(f⁻¹(y)). Higher derivatives repeat differentiation. If showing several orders, "
+        "check each against its preceding derivative. Preserve original domain restrictions "
         "and remember that multiplying two derivatives drops both product-rule terms.",
     ),
     _Method(
@@ -270,7 +282,8 @@ _METHODS = (
         "For part, whole and rate r in decimal form, use part=whole×r. Solve by division for a missing "
         "whole or rate only if the corresponding known divisor is nonzero. For percentage change, "
         "use final=initial×(1+r) for an increase or ×(1−r) for a decrease. Recover the initial value "
-        "by dividing by the applicable nonzero multiplier. For successive changes, multiply the factors "
+        "by dividing by the applicable nonzero multiplier. For a percentage-point route, find the value of "
+        "one retained percentage point and scale it to 100. For successive changes, multiply the factors "
         "because each new rate acts on the current amount.",
     ),
     _Method(

@@ -43,6 +43,19 @@ def test_named_topic_can_override_an_unrelated_guide_location():
     ]
 
 
+def test_statistics_section_fallback_requires_a_method_or_contextual_request():
+    for question in ("What is 4 minus 2? Only the number, please.", "What does 4 minus 2 equal here?"):
+        assert method_reference("statistics", question, "s-5-2") == ""
+    for question in ("Make a short reference of the formulas and when to use them.",
+                     "Give me a method map for this section with one example."):
+        assert method_reference("statistics", question, "s-5-2").startswith("Law of large numbers.")
+
+
+def test_conditional_event_notation_can_select_the_method_without_an_anchor():
+    guidance = method_reference("statistics", "Is P(A|B) defined when B is impossible?")
+    assert guidance.startswith("Conditional probability.") and "positive" in guidance
+
+
 def test_specific_name_and_separate_broader_name_are_distinguished():
     guidance = method_reference("statistics", "How is a multivariate normal distribution different?")
     assert guidance.startswith("Joint normal.")

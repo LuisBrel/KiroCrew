@@ -161,8 +161,8 @@ _METHOD_CHOICE = re.compile(
     r"welche (?:formel|methode)|wann (?:benutze|verwende|nutze)|zwei (?:wege|methoden))\b", re.I,
 )
 _ANSWER_ONLY = re.compile(
-    r"\b(?:answer only|result only|only (?:give |show )?(?:me )?(?:the )?(?:answer|result)|"
-    r"just (?:give |show )?(?:me )?(?:the )?(?:answer|result)|no explanation|"
+    r"\b(?:(?:answer|result|number|value) only|"
+    r"(?:only|just) (?:give |show )?(?:me )?(?:the )?(?:answer|result|number|value)|no explanation|"
     r"nur (?:das ergebnis|die antwort)|solo (?:el resultado|la respuesta))\b", re.I,
 )
 _METHOD_TEACHING_INTENTS = {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
@@ -176,7 +176,9 @@ METHOD_SELECTION_CONTRACT = (
     "possible values, and use the original relation to check it. Say whether the supplied facts give one "
     "answer, multiple answers or an impossible case. If the answer is underdetermined, name a missing fact "
     "that would resolve it. Where two methods help, work both on the same small example and explain the "
-    "tradeoff. Include one relevant boundary or failure example when useful. In code and languages, apply the "
+    "tradeoff. Show a distinct step or representation in each route. For a concise overview, use a short "
+    "check showing both routes agree. "
+    "Include one relevant boundary or failure example when useful. In code and languages, apply the "
     "same pattern to the output, rule choice, valid context and a small check. Follow the requested scope and length."
 )
 
@@ -956,7 +958,8 @@ _DE_FIRST_PERSON_SOURCE = (r"(?:das,? )?was ich (?:dir )?(?:hier|in (?:dieser|de
                            r"(?:sage|schreibe|geschrieben habe|mitteile|angebe)")
 _ES_FIRST_PERSON_SOURCE = r"lo que (?:yo )?(?:te )?(?:digo|dije|he dicho|escribo|escribí|proporciono|aporto) (?:aquí|en este (?:chat|mensaje))"
 _SUPPLIED_SOURCE = re.compile(
-    r"\b(?:(?:use|using|consult|cite|rely on|relying on) only|only (?:use|consult|cite|rely on)|based only on) "
+    r"\b(?:(?:use|using|consult|cite|rely on|relying on) (?:only|solely)|"
+    r"only (?:use|consult|cite|rely on)|based (?:only|solely|exclusively) on) "
     rf"(?:{_EN_FIRST_PERSON_SOURCE}|(?:the |this |my )?(?:(?:pasted|quoted|provided|supplied|attached|following) )?"
     r"(?:text|passage|paragraph|excerpt|document|table|dataset|transcript|(?:status |incident )?report)|"
     r"(?:the )?information(?= in (?:this|the current|my current) message)|"
@@ -1206,13 +1209,13 @@ def coaching_frame(
     writing = free_writing_request(course_id, user_message)
     unaided = unassisted_practice(user_message, course_id=course_id)
     withheld = withholds_teaching_reference(user_message, course_id=course_id)
-    math_turn = course_id == "math-analysis" and not uses_only_supplied_source(user_message)
-    math_teaching = (math_turn and not withheld and bool(user_message.strip())
-                     and intent in {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
-                     and not (worked_visual and "practice" in worked_visual["params"]))
-    method_turn = (course_id and not withheld and not writing and current_mode not in ASSESSMENT_MODES
-                   and intent in _METHOD_TEACHING_INTENTS and not uses_only_supplied_source(user_message)
-                   and not _ANSWER_ONLY.search(user_message))
+    supplied_only = uses_only_supplied_source(user_message)
+    worked_practice = worked_visual and "practice" in worked_visual["params"]
+    short_answer = _ANSWER_ONLY.search(user_message)
+    teachable = not (withheld or worked_practice or short_answer or supplied_only) and intent in _METHOD_TEACHING_INTENTS
+    math_turn = course_id == "math-analysis" and not supplied_only
+    math_teaching = math_turn and teachable and bool(user_message.strip())
+    method_turn = course_id and teachable and not writing and current_mode not in ASSESSMENT_MODES
     method_comparison = method_turn and _METHOD_CHOICE.search(user_message)
     if writing == "standalone":
         direction = "Give the requested writing prompt here and let the learner produce the response."
@@ -1300,7 +1303,8 @@ def coaching_frame(
                       "Keep the base join condition in both ON clauses, including any key equality. When the "
                       "learner leaves an inferred key implicit, state that assumption. Show the full condition "
                       "even in shortened headings that use SQL syntax. Move only the requested predicate. "
-                      "Keep duplicate matches and distinguish a stored NULL from a NULL-extended row. "
+                      "Keep duplicate matches, use only columns in the established schema, and distinguish "
+                      "a stored NULL from a NULL-extended row. "
                       "For the key the learner asks about, first enumerate every right row that matches "
                       "the original join key. Apply the moved predicate to each separately: name the "
                       "rows testing FALSE and those testing UNKNOWN from stored NULL whenever present. "
@@ -1376,8 +1380,11 @@ def coaching_frame(
         if writing:
             direction += " " + free_writing_guidance(writing)
         elif withheld:
-            direction += (" For a new exercise that tests production of a language form, pair each blank with its "
-                          "own uninflected prompt word, or ask for an original response. Check that the number of "
+            direction += (" For a new exercise that tests production of a language form, keep the noun in an "
+                          "article-only blank and supply any other inputs needed to determine the form. "
+                          "For a blank that changes the word itself, supply its base form. "
+                          "For free production, give the requested situation and wait for the original response. "
+                          "Check that the number of "
                           "blanks, prompt words, and requested answers agree. Keep the context neutral and omit "
                           "completed forms that demonstrate the contrast. For a requested identification exercise, "
                           "present the forms to identify and leave their labels blank. If asked what a correct response "

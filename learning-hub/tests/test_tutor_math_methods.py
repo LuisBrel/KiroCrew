@@ -47,6 +47,18 @@ def test_a_named_topic_takes_priority_over_the_current_guide_section():
     assert "Maclaurin" not in reference
 
 
+@pytest.mark.parametrize("question", [
+    "Show a decision guide for first-order separable and linear differential equations.",
+    "Show how to solve the separable equation y′=xy².",
+    "When can both separation of variables and an integrating factor work?",
+])
+def test_separation_reference_checks_equilibria_and_explains_the_linear_overlap(question):
+    reference = method_reference("math-analysis", question, "s-5-3")
+    assert "y′ = g(x)h(y)" in reference
+    assert reference.index("h(c)=0") < reference.index("∫dy/h(y)")
+    assert "(μy)′ = μq" in reference and "equilibrium y=c" in reference
+
+
 @pytest.mark.parametrize("section_id", ["s-3-3", "section-3.3"])
 def test_scoped_overview_resolves_published_and_catalog_ids(section_id):
     assert "Maclaurin" in method_reference(

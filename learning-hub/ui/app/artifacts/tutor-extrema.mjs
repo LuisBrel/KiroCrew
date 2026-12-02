@@ -145,8 +145,10 @@ export function appendExtrema(root, spec) {
       h('th', {scope: 'row', text: point.name + (point.type !== 'stationary' && point.stationary ? ' (stationary)' : '')}),
       h('td', {text: exact(point.x)}), h('td', {text: exact(point.value)}), h('td', {text: point.included ? 'Included' : 'Excluded'}))));
     chart.update(labels[index], activePoints);
+    const wasRevealed = !results.hidden;
     results.hidden = true;
     results.replaceChildren();
+    if (wasRevealed) reveal.scrollIntoView({block: 'nearest', inline: 'nearest'});
   }
   const title = 'Cubic extrema';
   const table = h('table', {attrs: {'aria-label': 'Cubic extrema candidates'}},
