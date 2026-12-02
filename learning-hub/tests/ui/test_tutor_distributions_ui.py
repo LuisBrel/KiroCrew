@@ -134,6 +134,7 @@ def test_binomial_frozen_journey_holds_doubling_then_operates_both_endpoints(har
     attempt.screenshot(path=shots_dir / f'binomial-after-doubling-{width}.png')
     expect(doubled.get_by_label('Number of trials n')).to_have_value('12')
     expect(doubled.get_by_label('Success probability p')).to_have_value('1/3')
+    expect(doubled.get_by_text('Problem givens · Trials n 6 · Success probability p 1/3', exact=True)).to_be_visible()
     expect(doubled.get_by_role('status')).to_have_text('Mean 4. Variance 8/3.')
     doubled.get_by_label('Success probability p').fill('1/2')
     expect(doubled.get_by_role('status')).to_have_text('Mean 6. Variance 3.')

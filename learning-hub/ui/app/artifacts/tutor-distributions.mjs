@@ -367,7 +367,8 @@ export function prependDistribution(root, spec) {
   const baselineNote = baseline && h('p', {class: 'lh-distribution-original', text: 'Starting distribution. Predict what happens when the number of trials doubles.'});
   const controls = h('div', {class: 'lh-distribution-fields'}, model.fields);
   const card = h('section', {class: 'lh-distribution', dataset: {part: spec.kind}, attrs: {'aria-label': title}},
-    h('strong', {class: 'lh-distribution-title', text: title}), h('p', {class: 'lh-distribution-givens', text: model.given}), controls);
+    h('strong', {class: 'lh-distribution-title', text: title}),
+    h('p', {class: 'lh-distribution-givens', text: `Problem givens · ${model.given}`}), controls);
   const feedback = h('p', {class: 'lh-distribution-result', attrs: {role: 'status'}});
   const prediction = spec.check === 'convergence' ? h('select', null,
     h('option', {value: '', text: 'Choose…'}), h('option', {value: 'yes', text: 'Converges'}), h('option', {value: 'no', text: 'Diverges'}))
