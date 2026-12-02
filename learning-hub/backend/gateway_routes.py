@@ -42,6 +42,7 @@ from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
 from . import tutor_fraction_bars as _tutor_fraction_bars
 from . import tutor_sequence_foundations as _tutor_sequence_foundations
+from . import tutor_first_lesson as _tutor_first_lesson
 from . import tutor_german_ticket as _tutor_german_ticket
 from . import tutor_ser_estar as _tutor_ser_estar
 from . import tutor_fold as _tutor_fold
@@ -58,6 +59,7 @@ importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
 importlib.reload(_tutor_fraction_bars)
 importlib.reload(_tutor_sequence_foundations)
+importlib.reload(_tutor_first_lesson)
 importlib.reload(_tutor_german_ticket)
 importlib.reload(_tutor_ser_estar)
 importlib.reload(_tutor_fold)
@@ -649,32 +651,58 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     course_record = record.get("course") or {}
     source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
     supplied_source_only = source_scope is not None
+    slot_rows = getattr(slot, "messages", []) or ()
+    first_lesson = (_tutor_first_lesson.select(course, message, mode, slot_rows, selected)
+                    if reply_metadata is not None and not resource and not supplied_source_only else None)
+    if first_lesson:
+        reply_metadata[_tutor_first_lesson.KEY] = first_lesson
     roleplay_allowed = not resource and not supplied_source_only and mode not in _tutor_modes.ASSESSMENT_MODES
     ticket_opening = roleplay_allowed and course == "german" and _tutor_modes.german_ticket_request(message)
     ticket_followup = (_tutor_modes.german_ticket_followup(message, getattr(slot, "messages", []))
                        if roleplay_allowed and course == "german" else "")
     single_roleplay = (roleplay_allowed and not ticket_opening
                        and (bool(ticket_followup) or _tutor_modes.single_roleplay_question(course, message)))
-    history = not resource and not supplied_source_only and selected.get("carry_context") is not False
+    suggestion = None
+    intent = _coaching_engine.turn_intent(message)
+    writing = None if resource else _tutor_modes.free_writing_request(course, message)
+    create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
+    depth = "foundations" if first_lesson else None
+    prior_lesson = None
+    if (depth is None and not resource and not supplied_source_only and not single_roleplay and not writing
+            and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
+            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}
+            and not _tutor_modes.unassisted_practice(message, course_id=course)):
+        depth = _coaching_engine.teaching_depth(message, slot_rows)
+        if (depth != "direct" and reply_metadata is not None and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT}
+                and not _tutor_modes.EXPLICIT_DIAGNOSTIC_RE.search(message)):
+            prior_lesson = _tutor_first_lesson.previous_card(course, message, slot_rows, selected)
+            if prior_lesson:
+                depth = "foundations"
+    foundations = depth == "foundations"
+    if prior_lesson:
+        reply_metadata[_tutor_first_lesson.CONTINUATION_KEY] = True
+    starter_scope = bool(first_lesson or prior_lesson)
+    history = not resource and not supplied_source_only and not starter_scope and selected.get("carry_context") is not False
     tools = () if supplied_source_only else _turn_tool_grants(tools, history)
     local = local_source is not None
     model_tools = () if local else tools
     scope = {
         "course_id": course, "course_title": course_record.get("title"), "session_id": selected["id"],
-        "active_topic_id": topic_id, "use_earlier_study": history, "selected_mode": mode,
+        "active_topic_id": topic_id if not starter_scope else None, "use_earlier_study": history, "selected_mode": mode,
     }
     topic = next((row for row in course_record.get("topics", []) if isinstance(row, dict) and row.get("id") == topic_id), {})
-    if topic:
+    if topic and not starter_scope:
         topic_fields = ("id", "title") if supplied_source_only else ("id", "title", "objective", "goal", "description")
         scope["topic"] = {key: topic[key][:600] for key in topic_fields
                           if isinstance(topic.get(key), str)}
     location = selected.get("guide_location")
     outline = {}
-    try:
-        outline = await asyncio.to_thread(course_outline, course, include_progress=False)
-    except (OSError, ValueError, RuntimeError, TypeError, KeyError):
-        scope["source_status"] = "unavailable"
-        _logger.warning("Tutor guide outline unavailable", exc_info=True)
+    if not starter_scope:
+        try:
+            outline = await asyncio.to_thread(course_outline, course, include_progress=False)
+        except (OSError, ValueError, RuntimeError, TypeError, KeyError):
+            scope["source_status"] = "unavailable"
+            _logger.warning("Tutor guide outline unavailable", exc_info=True)
     if location is None and outline:
         location = await _resolve_guide_location(course, topic_id, outline=outline)
     unit = section = None
@@ -698,22 +726,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         except (OSError, ValueError, TypeError, sqlite3.Error):
             scope["earlier_course_study"] = {"status": "unavailable"}
             _logger.warning("Tutor earlier study unavailable", exc_info=True)
-    suggestion = None
-    intent = _coaching_engine.turn_intent(message)
-    slot_rows = getattr(slot, "messages", []) or ()
-    writing = None if resource else _tutor_modes.free_writing_request(course, message)
-    create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
-    depth = None
-    if (not resource and not supplied_source_only and not single_roleplay and not writing
-            and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
-            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}
-            and not _tutor_modes.unassisted_practice(message, course_id=course)):
-        depth = _coaching_engine.teaching_depth(message, slot_rows)
-    foundations = depth == "foundations"
     approach = _tutor_modes.DEFAULT if mode == _tutor_modes.AUTO or resource else mode
     trigger = "resource_request" if resource else "evidence_unavailable" if mode == _tutor_modes.AUTO else "learner_selected"
     brief = {}
-    if not resource and mode not in _tutor_modes.ASSESSMENT_MODES:
+    if not resource and not starter_scope and mode not in _tutor_modes.ASSESSMENT_MODES:
         try:
             brief = await asyncio.to_thread(_coaching_engine.build_course_brief, hub, course,
                 section_id=section["id"] if section else None, topic_id=topic_id,
@@ -735,7 +751,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             approach, trigger = "guided", "requested_foundations"
         else:
             depth, foundations = None, False
-    if not resource and not supplied_source_only:
+    if not resource and not supplied_source_only and not starter_scope:
         try:
             guidelines = await asyncio.to_thread(_tutor_engine.iu_guideline_context, course, message, mode=approach)
             if guidelines:
@@ -819,6 +835,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail = _tutor_modes.frame(approach)
     elif single_roleplay:
         tail = (ticket_followup or _tutor_modes.ROLEPLAY_QUESTION) + "\n"
+    elif first_lesson:
+        tail = _tutor_first_lesson.companion_guidance(first_lesson)
     else:
         tail = _tutor_modes.frame(approach, teaching_depth=depth)
         worked_visual = None
@@ -950,7 +968,14 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
-    if foundations:
+    if first_lesson:
+        grounding = "The app authors and shows this first lesson directly. Follow the first-lesson instructions below. "
+        history_rules = ""
+    elif prior_lesson:
+        grounding = ("Use the shown first lesson and the learner's current message. "
+                     "Explain the current point in plain language without discussing guide coverage or course identifiers. ")
+        history_rules = ""
+    elif foundations:
         grounding += ("Use course material to check accuracy. An original example may explain a basic concept when the "
                       "current section does not illustrate it. Discuss guide coverage only when the learner asks about "
                       "the guide or a missing fact affects the answer. ")
@@ -968,6 +993,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         )
         if source_scope == "message":
             grounding += "Use only learner material in the current message. Ignore all previous turns. "
+    if prior_lesson:
+        tail += _tutor_first_lesson.companion_guidance(prior_lesson, followup=True)
     review_timing = ""
     if not supplied_source_only and _tutor_modes.requests_review_timing(message):
         review_timing = (
@@ -1140,7 +1167,8 @@ async def send(request, ctx=None):
             else:
                 decision = await asyncio.to_thread(_tutor_decisions.read, key)
             grant = None
-            if history and not local_model:
+            starter_scope = _tutor_first_lesson.KEY in metadata or _tutor_first_lesson.CONTINUATION_KEY in metadata
+            if history and not local_model and not starter_scope:
                 try:
                     grant = await asyncio.to_thread(_history_grants.issue, course, selected["id"])
                 except (OSError, sqlite3.Error):

@@ -50,6 +50,7 @@ import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {appendExtrema} from '../artifacts/tutor-extrema.mjs';
 import {appendFractionBars} from '../artifacts/tutor-fraction-bars.mjs';
+import {appendFirstLesson} from '../artifacts/tutor-first-lesson.mjs';
 import {appendGermanTicket} from '../artifacts/tutor-german-ticket.mjs';
 import {appendSequenceFoundations} from '../artifacts/tutor-sequence-foundations.mjs';
 import {appendSerEstar} from '../artifacts/tutor-ser-estar.mjs';
@@ -65,10 +66,9 @@ const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?(?:lh-sim|lh-check|simulator)\b/i;
 
-const nativeActivity = row => row.iteratorPractice || row.closurePractice || row.extremaPractice
-  || row.foldPractice || row.windowRanks || row.serEstarPractice || row.germanTicket || row.sequencePractice
-  || row.fractionBars || row.sequenceFoundations;
-const exclusiveActivity = row => row.germanTicket || row.sequenceFoundations;
+const exclusiveActivity = row => row.germanTicket || row.firstLesson || row.sequenceFoundations;
+const nativeActivity = row => exclusiveActivity(row) || row.iteratorPractice || row.closurePractice || row.extremaPractice
+  || row.foldPractice || row.windowRanks || row.serEstarPractice || row.sequencePractice || row.fractionBars;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1421,7 +1421,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const binding = JSON.stringify(spec);
         if (item.activity?.binding !== binding) {
           const node = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
-          if (row.iteratorPractice) appendIterator(node, spec);
+          if (row.firstLesson) appendFirstLesson(node, spec);
+          else if (row.iteratorPractice) appendIterator(node, spec);
           else if (row.closurePractice) appendClosure(node, spec);
           else if (row.extremaPractice) appendExtrema(node, spec);
           else if (row.foldPractice) appendFold(node, spec);

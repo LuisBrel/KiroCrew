@@ -13,6 +13,7 @@ import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
 import {normalizeFractionBars} from './artifacts/tutor-fraction-bars.mjs';
+import {normalizeFirstLesson} from './artifacts/tutor-first-lesson.mjs';
 import {normalizeGermanTicket} from './artifacts/tutor-german-ticket.mjs';
 import {normalizeSequenceFoundations} from './artifacts/tutor-sequence-foundations.mjs';
 import {normalizeSerEstar} from './artifacts/tutor-ser-estar.mjs';
@@ -232,7 +233,7 @@ export function workedVisuals(rows, busy, onCompletedReply, onReply) {
 /** Wire rows -> displayable rows. Speaker rows keep their text; other roles become steps.
  * A host stop card (role system, meta.kind 'stop_event'; chat_handlers.py _open_stop_event_card)
  * becomes one 'stopped' row, and the reply it cut short is marked stopped (R16 H1). */
-export function normalizeRows(data) {
+export function normalizeRows(data, courseId) {
   const rows = Array.isArray(data?.messages) ? data.messages : [];
   const out = [];
   let latestReply = null;
@@ -261,6 +262,8 @@ export function normalizeRows(data) {
     if (typeof mid === 'string' && mid) row.mid = mid;
     if (role === 'user') {
       latestReply = null;
+      const firstLesson = normalizeFirstLesson(m.meta?.learningHubFirstLesson, row.content, courseId);
+      if (firstLesson) row.firstLesson = firstLesson;
       const visual = m.meta?.learningHubWorkedVisual;
       if (['absolute-distance-line', 'sequence-tolerance', 'function-shift-explorer',
         'spanish-contrast-lab', 'cloud-sla-architecture-sim', 'conv2d-stepper'].includes(visual?.sim_id)) {
@@ -737,7 +740,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       const data = await api.get(slotPath(s.slot));
       if (disposed || mine !== epoch) return;
       const needsApproval = !s.readOnly && (!s.everRead || s.awaiting || s.running || data?.running || s.approval);
-      apply(normalizeRows(data), !!data?.running, data);
+      apply(normalizeRows(data, s.courseId), !!data?.running, data);
       s.readError = '';
       // The approval projection is separate on older hosts. It must not block the transcript.
       if (needsApproval && !Object.hasOwn(data || {}, 'pending_approval') && approvalEpoch !== mine) {
@@ -768,7 +771,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     if (!Array.isArray(page?.messages) || cursor === null || cursor >= before) {
       throw new ApiError('server', 'The cursor for earlier messages did not advance.');
     }
-    return {rows: settleStopped(normalizeRows(page), false), cursor};
+    return {rows: settleStopped(normalizeRows(page, s.courseId), false), cursor};
   }
 
   /** A push for this session's own slot: one read in flight, at most one per PUSH_MIN_GAP_MS. Events

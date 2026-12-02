@@ -2530,3 +2530,19 @@
 @media (forced-colors: active) {
   .lh-app .lh-fraction-bar > .is-shaded { forced-color-adjust: none; background: Highlight; }
 }
+
+.lh-app .lh-tutor-first-lesson { min-width: 0; gap: 12px; overflow-wrap: anywhere; }
+.lh-app .lh-tutor-first-lesson p { margin: 0; }
+.lh-app :is(.lh-first-lesson-example, .lh-first-lesson-check) { display: grid; gap: 8px; }
+.lh-app .lh-first-lesson-check { border-top: 1px solid var(--lh-border); padding-top: 10px; }
+.lh-app .lh-first-lesson-example pre { margin: 0; white-space: pre-wrap; }
+.lh-app .lh-first-lesson-groups { display: flex; gap: 8px; flex-wrap: wrap; }
+.lh-app .lh-first-lesson-group {
+  display: grid; gap: 4px; justify-items: center; padding: 6px 10px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
+}
+.lh-app .lh-first-lesson-buttons { display: flex; gap: 5px; }
+.lh-app .lh-first-lesson-buttons > span {
+  width: 14px; height: 14px; box-sizing: border-box;
+  background: var(--lh-accent); border: 1px solid currentColor; border-radius: 50%;
+}
