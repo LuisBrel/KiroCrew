@@ -1273,8 +1273,9 @@ def coaching_frame(
                       "Leave out comparison panels, reset buttons or other controls the stepper does not offer. "
                       "Leave simulator markup and application implementation to the app.")
     elif worked_visual and worked_visual["sim_id"] == "sequence-tolerance" and "practice" in worked_visual["params"]:
-        direction += (" The app supplies the exact sequence plot, open tolerance bands and a Check button. "
-                      "Ask the learner to choose a tolerance and predict the smallest starting index N. "
+        direction += (" The learner has an installed sequence plot, exact tolerance picker and Check button for this turn. "
+                      "Point to the available controls and ask the learner to predict the smallest starting index N. "
+                      "Use at most two introductory sentences when the learner requested this activity by itself. "
                       "Keep the cutoff, calculations that reveal it and model-authored checks out of the reply. "
                       "Leave the plot, alternative HTML and simulator markup to the app.")
     elif worked_visual:
