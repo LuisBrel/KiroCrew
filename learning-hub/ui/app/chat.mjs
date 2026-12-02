@@ -12,6 +12,7 @@ import {validSequencePractice} from './artifacts/sims/sequence-practice.mjs';
 import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
+import {normalizeSerEstar} from './artifacts/tutor-ser-estar.mjs';
 import {normalizeFold} from './artifacts/tutor-fold.mjs';
 import {normalizeWindowRanks} from './artifacts/tutor-window-ranks.mjs';
 
@@ -295,6 +296,10 @@ export function normalizeRows(data) {
       }
       const windowRanks = normalizeWindowRanks(m.meta?.learningHubWindowRanks, row.content, latestLearnerText);
       if (windowRanks) row.windowRanks = windowRanks;
+      if (!row.workedVisual && !row.sequencePractice) {
+        const cards = normalizeSerEstar(m.meta?.learningHubSerEstar, row.content);
+        if (cards) row.serEstarPractice = cards;
+      }
       latestLearnerText = row.content;
       chronology = row.workedVisual?.kind === 'chronology';
       const scenario = m.meta?.learningHubRequestedScenario;

@@ -2495,6 +2495,15 @@
 .lh-app .lh-fold-controls { flex-wrap: wrap; }
 .lh-app .lh-tutor-fold .lh-btn { min-height: 44px; justify-self: start; }
 .lh-app .lh-tutor-fold .lh-btn[aria-disabled="true"] { opacity: .55; cursor: default; }
+.lh-app .lh-tutor-ser-estar { min-width: 0; gap: 12px; overflow-wrap: anywhere; }
+.lh-app .lh-tutor-ser-estar fieldset { min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); }
+.lh-app .lh-tutor-ser-estar legend { padding-inline: 5px; font-size: 13px; }
+.lh-app .lh-tutor-ser-estar p { margin-block: 4px 8px; }
+.lh-app .lh-ser-estar-choices { flex-wrap: wrap; gap: 8px; }
+.lh-app .lh-ser-estar-choices .lh-btn { min-height: 44px; min-width: 52px; }
+.lh-app .lh-ser-estar-choices .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); }
+.lh-app .lh-tutor-ser-estar .lh-ser-estar-feedback { margin-block: 8px 0; }
+.lh-app .lh-tutor-ser-estar .lh-ser-estar-feedback:empty { margin: 0; }
 .lh-app .lh-fold-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
 .lh-app .lh-fold-side { align-content: start; min-width: 0; padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); }
 .lh-app .lh-fold-side ol:empty, .lh-app .lh-fold-total:empty { display: none; }

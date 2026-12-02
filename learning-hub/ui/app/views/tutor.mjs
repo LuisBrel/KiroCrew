@@ -49,6 +49,7 @@ import {appendIterator} from '../artifacts/tutor-iterator.mjs';
 import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {appendExtrema} from '../artifacts/tutor-extrema.mjs';
+import {appendSerEstar} from '../artifacts/tutor-ser-estar.mjs';
 import {appendFold} from '../artifacts/tutor-fold.mjs';
 import {appendWindowRanks} from '../artifacts/tutor-window-ranks.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
@@ -62,7 +63,7 @@ const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?(?:lh-sim|lh-check|simulator)\b/i;
 
 const nativeActivity = row => row.iteratorPractice || row.closurePractice || row.extremaPractice
-  || row.foldPractice || row.windowRanks || row.sequencePractice;
+  || row.foldPractice || row.windowRanks || row.serEstarPractice || row.sequencePractice;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1406,6 +1407,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           else if (row.extremaPractice) appendExtrema(node, spec);
           else if (row.foldPractice) appendFold(node, spec);
           else if (row.windowRanks) appendWindowRanks(node, spec);
+          else if (row.serEstarPractice) appendSerEstar(node, spec);
           else {
             appendWorkedVisual(node, spec);
             hydrateSimulators(node);
