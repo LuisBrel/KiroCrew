@@ -574,6 +574,8 @@ _VISUAL_REQUEST = re.compile(
     r"\b(?:interactive|adjustable|slider|diagram|graph|chart|visual(?:ly|ize|ise)?|sketch|"
     r"diagrama|gráfico|esquema|interactiv[oa]|diagramm|schaubild|interaktiv\w*)\b", re.I,
 )
+_HTML_ACTIVITY_FALLBACK = re.compile(r"\b(?:self[- ]contained|standalone)\s+HTML\b", re.I)
+_DECLINES_HTML = re.compile(r"\b(?:no|without|omit|skip|don['’]t|do not)\b[^.!?\n]{0,40}\bHTML\b", re.I)
 _INTERACTIVE_REQUEST = re.compile(
     r"\b(?:interactive(?:ly)?|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
     r"\b(?:let me|can I|so I can)\s+(?:adjust|vary|change|drag|move)\b", re.I,
@@ -1187,6 +1189,13 @@ def coaching_frame(
                           'Use {"version":1,"sim_id":"absolute-distance-line","title":"Distance on the number line",'
                           '"params":{"center":c,"radius":r,"relation":"le"}} with the actual numbers and le, lt, ge or gt. '
                           'Only use this widget when the actual inequality has that form. Explain the zero or negative radius directly when appropriate.')
+    if not worked_visual and not unaided and _HTML_ACTIVITY_FALLBACK.search(user_message) and not _DECLINES_HTML.search(user_message):
+        direction += (" If the requested activity cannot run using an installed control and the learner asked for "
+                      "a standalone HTML alternative, write one complete `html` code block that the learner can save "
+                      "and open locally. Authoring HTML as text does not require the ability to attach a file or run "
+                      "JavaScript here. Use the actual inputs, named controls and initial state. Use no external scripts, "
+                      "services or libraries. If the learner asked to predict first, keep the result hidden until the "
+                      "requested local action. Say which controls the file provides and where they work.")
     if unaided and not writing:
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "

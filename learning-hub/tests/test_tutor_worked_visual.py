@@ -19,6 +19,18 @@ def test_sequence_practice_uses_exact_fractions_and_keeps_the_answer_for_the_che
         assert select('math-analysis', changed, 'auto', 'default') is None
 
 
+def test_requested_standalone_html_activity_keeps_the_reveal_in_the_file():
+    question = ("Make an interactive candidate table and hide the answers until I click Reveal. "
+                "If a live panel is unavailable, give me one self-contained HTML file or code block I can open locally.")
+    guidance = coaching_frame('default', 'auto', course_id='math-analysis', user_message=question)
+    assert 'write one complete `html` code block' in guidance
+    assert 'keep the result hidden until the requested local action' in guidance
+    for changed in ('No self-contained HTML. Use this chat.',
+                    'Give me a new unaided check with no hints. A self-contained HTML file is optional.'):
+        guidance = coaching_frame('default', 'auto', course_id='math-analysis', user_message=changed)
+        assert 'write one complete `html` code block' not in guidance
+
+
 @pytest.mark.parametrize(('question', 'sim_id', 'params'), [
     ("I don't understand how to solve |x − 1| ≤ 2. What do the bars mean? Please show me how to solve this from the beginning, with a number line and a way to check my answer.",
      'absolute-distance-line', {'center': 1, 'radius': 2, 'relation': 'le'}),
