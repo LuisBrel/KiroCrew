@@ -576,6 +576,7 @@ _VISUAL_REQUEST = re.compile(
 )
 _HTML_ACTIVITY_FALLBACK = re.compile(r"\b(?:self[- ]contained|standalone)\s+HTML\b", re.I)
 _DECLINES_HTML = re.compile(r"\b(?:no|without|omit|skip|don['’]t|do not)\b[^.!?\n]{0,40}\bHTML\b", re.I)
+_UNSOLVED_PREDICTION = re.compile(r"\b(?:leave|give|ask)\b[^.!?\n]{0,25}\bunsolved\s+prediction\b", re.I)
 _INTERACTIVE_REQUEST = re.compile(
     r"\b(?:interactive(?:ly)?|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
     r"\b(?:let me|can I|so I can)\s+(?:adjust|vary|change|drag|move)\b", re.I,
@@ -954,12 +955,15 @@ def scenario_guidance(mode, message):
                    'directions consistent across the states and show what actually changes. For a spatial comparison, '
                    'check that each directional claim agrees with its drawn reference frame. State text, including a '
                    'sketch, must fit in 16 lines and 1,200 characters. Use a short text sketch for unsupported shapes.')
+    unavailable = ("If fixed states cannot fulfill the request, provide the requested standalone HTML in a code fence "
+                   "instead of emitting this block." if _HTML_ACTIVITY_FALLBACK.search(message) and not _DECLINES_HTML.search(message)
+                   else "If fixed states cannot fulfill the request, give a usable in-chat alternative.")
     return (" The learner requested a finite in-chat control. Use this exact structure once, with real content "
             "and the learner's language. " + pace + " The text fields are plain text. A state or reveal explanation "
-            "may also include a visual object in the existing visual JSON format, with alt_text. Use it only when "
+            "must fit in 16 lines and 1,200 characters and may include a visual object in the existing visual JSON format, with alt_text. Use it only when "
             "it clarifies that state." + diagram + " This control only presents fixed states. Do not describe it as a continuous "
-            "simulation, grading, sorting or code execution. If fixed states cannot fulfill the request, give the usable "
-            "in-chat alternative and keep any staged answer withheld. Omit raw HTML.\n```lh-scenario\n" + shape + "\n```\n")
+            "simulation, grading, sorting or code execution. " + unavailable + " Keep any staged answer withheld. "
+            "Do not emit unfenced HTML.\n```lh-scenario\n" + shape + "\n```\n")
 
 
 def requests_review_timing(message):
@@ -1049,6 +1053,10 @@ def coaching_frame(
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
                       "the result or show the rows after a prediction calls for that worked answer. A fresh "
                       "request to try independently starts a new unsolved exercise.")
+    if _UNSOLVED_PREDICTION.search(user_message):
+        direction += (" Work only through the events for which the learner requested a result. Put any requested "
+                      "sketch at the stated point in that trace. Ask the separate prediction at the end and leave "
+                      "its result and cues out of prose, captions and code comments.")
     if course_id in _LANGUAGE_COURSES:
         direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
                       "interaction and listening outcomes unassessed until appropriate evidence is observed. "

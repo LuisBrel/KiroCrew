@@ -2,6 +2,15 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.2 — 2026-12-02 · Tutor practice and reply clarity
+
+- Plot scaled reciprocal sequences at exact fractional tolerances. Identify terms on the boundary and check a predicted cutoff.
+- Explore candidate extrema for a supported cubic. Open or close either endpoint, then reveal which values the interval attains.
+- Step through a Python list iterator shared by two names. Inspect closure creation and reveal the results of calling the functions when ready. Supported exercises load from the learner’s example while the Tutor generates its reply.
+- Recover incorrectly labeled quiz payloads as chat exercises. Their answer keys and feedback stay out of the reply and streaming preview.
+- Keep join examples clear about multiple matches, stored NULLs and rows with no true match. Honor a requested standalone HTML activity when the installed controls cannot represent the example.
+- Send Inkling an explicit reasoning setting for standard Tutor turns and answer-only recovery.
+
 ## 0.27.1 — 2026-12-01 · Tutor explanations and practice
 
 - Switch between signed integral and geometric area on the same shaded plot for a supported straight-line or absolute-value example. Long Tutor equations scroll inside their own region on phones.
