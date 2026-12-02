@@ -8,6 +8,8 @@ import logging
 
 import aiohttp
 
+from . import tutor_antigravity
+
 _LOG = logging.getLogger(__name__)
 _BASE = "http://127.0.0.1:8095/v1"
 _SUPERVISOR_CATALOG = "http://127.0.0.1:8199/v1/models"
@@ -390,7 +392,7 @@ def discard_wire_rows(slot):
 
 
 async def run(state, slot, *, model, config, course, study, prompt, prior_rows, image=None,
-              supplied_source_only=False, unaided=False, explorer=None, learner_message=None):
+              supplied_source_only=False, unaided=False, explorer=None, learner_message=None, antigravity_effort=None):
     """Publish on the existing signed slot; the learner row was saved by dispatch."""
     from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
     from kiro_crew.dashboard.chat_utils import chunk_generation
@@ -408,22 +410,39 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
         row["gen"] = chunk_generation()
         state.broadcast_ws("chat_chunk", {"slot": slot.key, "content": text, "seq": seq, "gen": row["gen"]})
 
+    def record_study():
+        if study:
+            slot.append("tool", f"Read current Study section · {study['title']}", meta={
+                "tool": "read_current_study_section", "done": True,
+                "course_id": course, "section_id": study["section"],
+                "source": study["source"], "source_sha256": study["sha256"],
+            })
+
+    def safe_emit(delta):
+        text = redactor.feed(delta)
+        if text:
+            emit(text)
+
     try:
+        if tutor_antigravity.is_model(model):
+            _, _, provider_model = tutor_antigravity.require_model(config, model)
+            if image is not None:
+                raise tutor_antigravity.AntigravityTutorError("Antigravity Tutor accepts text chat.")
+            record_study()
+            prompt_messages = dialogue(prior_rows, prompt, course, supplied_source_only=supplied_source_only, unaided=unaided)
+            answer, usage = await tutor_antigravity.reply(config, model, antigravity_effort, prompt_messages)
+            slot.append("assistant", redact(answer), meta={"turn_stats": {
+                "model": model, "provider": tutor_antigravity.PROVIDER,
+                "provider_model": tutor_antigravity.model_slug(provider_model, antigravity_effort),
+                "reasoning_effort": antigravity_effort or tutor_antigravity.DEFAULT_EFFORT,
+                "stop_reason": "stop", "provider_attempts": 1, **usage,
+            }})
+            return
         provider_model = require_model(config, model)
         require_chat(provider_model)
         async with completion_client() as client:
             entry = await _catalog(client, provider_model)
-            if study:
-                slot.append("tool", f"Read current Study section · {study['title']}", meta={
-                    "tool": "read_current_study_section", "done": True,
-                    "course_id": course, "section_id": study["section"],
-                    "source": study["source"], "source_sha256": study["sha256"],
-                })
-            def safe_emit(delta):
-                text = redactor.feed(delta)
-                if text:
-                    emit(text)
-
+            record_study()
             if image is not None and not supports_image(model):
                 raise LocalTutorError("This local Tutor requires reviewed text for an image.")
             prompt_messages = dialogue(prior_rows, prompt, course, image=image,
@@ -452,7 +471,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             slot.append("error", "The local reply reached its length limit.")
     except asyncio.CancelledError:
         raise
-    except LocalTutorError as exc:
+    except (LocalTutorError, tutor_antigravity.AntigravityTutorError) as exc:
         slot.append("error", str(exc))
     except TimeoutError:
         slot.append("error", "The local Tutor took too long to answer. Try a shorter question or choose another model.")

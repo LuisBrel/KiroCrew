@@ -33,6 +33,26 @@ assessment requirements remain to be checked. Missing source roles stay visible.
 The original six-course catalog is preserved; a validated canonical merger adds
 the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 
+### Optional Antigravity Tutor
+
+The owner can add an `antigravity_tutor` object to the installed app’s
+`data/config.json`. Set `home` to an absolute, private directory dedicated to the
+Tutor’s Antigravity CLI login and `models` to the approved families
+`gemini-4-hydrogen` and/or `gemini-4-neon`. The app uses `agy` on the gateway’s
+PATH, or the owner can set `binary` to an absolute path. Sign in with the CLI from
+that dedicated home and set its `.gemini/config/config.json` to
+`{"plugins":{"swarm":{"enabled":false}}}`. Keep hooks, MCP servers, skills and
+additional plugins out of that profile.
+
+Choosing an Antigravity model sends the current text conversation and relevant
+course excerpts to that account. The Tutor excludes earlier study and accepts
+text turns only on this route. One turn runs at a time with a deadline, a pinned
+model/effort slug, strict tool permissions and AI credit top-ups disabled. The
+current choices are Low, Medium, High and XHigh, with Medium as the default. The
+conversation’s native host model stays available in the picker. See
+[Antigravity CLI headless mode](https://antigravity.google/docs/cli/headless/) and
+[CLI settings](https://antigravity.google/docs/settings?tab=cli).
+
 ## What the app offers (R13, 2026-10-02)
 
 - **GUI**: zero-build ES modules (`ui/index.mjs` adapter, `ui/app/**`), no build step.

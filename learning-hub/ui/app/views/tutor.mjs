@@ -22,7 +22,7 @@ import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle, paths} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
   PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool,
-  isLocalTutorModel, workedVisuals} from '../chat.mjs';
+  isLocalTutorModel, isAntigravityTutorModel, isAppManagedTutorModel, workedVisuals} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {containTutorMath, learnerMathFragment, mathSpans, updateTutorMathOverflow} from '../tutor-math.mjs';
@@ -37,7 +37,7 @@ import {mountSessionPack} from './tutor-pack.mjs';
 import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
-import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl, legacyCheckPractice, legacyJsonCheckPractice} from './tutor-checks.mjs';
+import {hydrateChecks, enhanceQuickChips, extractQuickReplies, extractGeminiLiveUrl, legacyCheckPractice, legacyJsonCheckPractice} from './tutor-checks.mjs';
 import {appendFormattedExplorer, appendWorkedVisual, discloseUnavailableSimulatorSources, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
@@ -65,6 +65,7 @@ const DEFAULT = '__course_default__';
 const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?(?:lh-sim|lh-check|simulator)\b/i;
+const OPTION_SOURCE_REQUEST = /\blh-options\b|\b(?:raw|literal)\s+(?:json|markdown|markup|source|syntax|tags?|text)\b|\b(?:json|markdown|markup|xml)\s+source\b|\b(?:show|print|quote|copy|paste|display)\b[^.!?\n]{0,40}\b(?:markup|source|quellcode|c[oó]digo fuente)\b/i;
 
 const exclusiveActivity = row => row.germanTicket || row.firstLesson || row.sequenceFoundations;
 const nativeActivity = row => exclusiveActivity(row) || row.iteratorPractice || row.closurePractice || row.extremaPractice
@@ -74,6 +75,7 @@ const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'};
+const ANTIGRAVITY_IMAGE_REASON = 'Choose a compatible Tutor model to send an image.';
 const SUPPORTED_IMAGES = new Set(Object.values(IMAGE_TYPES));
 const IMAGE_QUESTION = 'What can you read in this image?';
 
@@ -184,6 +186,7 @@ export function whenText(iso, locale) {
 /** Why the model picker is off, in words for its tooltip; '' when it can be used. */
 export function modelBlock(s, busy) {
   if (s.phase !== 'ready') return 'The model can be chosen once the tutor is connected.';
+  if (s.readOnly) return 'The model can be chosen in a writable conversation.';
   if (!s.model) return 'This copy of Learning Hub does not report which model the tutor uses, so it cannot be changed here. The tutor uses its course default.';
   if (s.modelBusy) return 'Switching the model…';
   if (busy) return 'Wait for the tutor to finish answering, then change the model.';
@@ -193,6 +196,7 @@ export function modelBlock(s, busy) {
 /** Why the thinking-effort picker is off, in words for its tooltip; '' when it can be used. */
 export function effortBlock(s, busy, supports, modelLabel = '') {
   if (s.phase !== 'ready') return 'Thinking effort can be chosen once the tutor is connected.';
+  if (s.readOnly) return 'Thinking effort can be chosen in a writable conversation.';
   if (!s.model) return 'This copy of Learning Hub does not report which model the tutor uses.';
   if (!supports) {
     const who = modelLabel || s.model;
@@ -407,7 +411,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       syncGeminiConfirmBar(text);
     }});
   const {input, note} = composer;
-  const fileInput = h('input', {type: 'file', accept: `${TEXT_ATTACHMENT_ACCEPT},${Object.keys(IMAGE_TYPES).join(',')}`, hidden: true});
+  const allAttachments = `${TEXT_ATTACHMENT_ACCEPT},${Object.keys(IMAGE_TYPES).join(',')}`;
+  const fileInput = h('input', {type: 'file', accept: allAttachments, hidden: true});
   const attachButton = button('Attach file', {icon: 'file', cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
     title: 'Attach a text file or a PNG, JPEG or WebP image'});
   attachButton.dataset.part = 'attach';
@@ -445,11 +450,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const version = ++attachmentVersion;
     readingAttachment = true;
     const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-    const nativeAttachments = 'Use Open in full chat for other file types.';
+    const textOnly = isAntigravityTutorModel(session?.state().model);
+    const nativeAttachments = textOnly ? 'Choose a supported text or code file.' : 'Use Open in full chat for other file types.';
     const tooLong = 'Choose a text file with at most 12,000 characters.';
     try {
       const mime = attachmentMime(file);
       if (mime) {
+        if (textOnly) throw new Error(ANTIGRAVITY_IMAGE_REASON);
         if (file.size > MAX_IMAGE_BYTES) throw new Error('Choose an image no larger than 4 MB.');
         const data = await imageData(win, file);
         if (!data) throw new Error('The image is empty.');
@@ -1263,9 +1270,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (!current()) return;
       lastRenderAt = Date.now();
       const id = ++version;
+      const markdown = next.practiceMarkdown ?? next.content;
+      const incomplete = !hydrate || next.stopped || next.completion === 'incomplete';
+      const options = next.preserveOptionSource ? {markdown, labels: []} : extractQuickReplies(markdown, incomplete);
       if (['chronology', 'chronology-notes'].includes(next.replyVisual?.kind)) {
         content.replaceChildren();
-        chronologyReply(content, next.content, next.replyVisual.kind === 'chronology' ? next.replyVisual : null, win);
+        chronologyReply(content, options.markdown, next.replyVisual.kind === 'chronology' ? next.replyVisual : null, win);
         bubble.dataset.render = 'escaped';
         delete bubble.dataset.truncated;
         item.done = Promise.resolve({render: null, bubble});
@@ -1274,7 +1284,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       const staged = h('div');
       const scenario = hydrate && next.replyVisual?.kind === 'scenario' ? next.replyVisual.mode : undefined;
-      item.done = render.intoResult(staged, next.practiceMarkdown ?? next.content, {scenario}).then(out => {
+      item.done = render.intoResult(staged, options.markdown, {scenario}).then(out => {
         if (id === version && current()) {
           if (hydrate) {
             const wsHandler = writable ? (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text}) : null;
@@ -1320,15 +1330,18 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
                 } catch (err) { toast?.(friendlyError(err, 'Could not apply project skeleton.')); }
               }
             });
-            if (writable) enhanceQuickChips(staged, {onPick: label => {
+          }
+          if (!next.preserveOptionSource) enhanceQuickChips(staged, {
+            labels: options.labels,
+            onPick: writable && !incomplete ? label => {
               if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
                 fill(`${label}: `, true, {resource: false});
               } else {
                 sendText(label);
               }
-            }});
-            if (writable) appendActions(out.render, staged);
-          }
+            } : null,
+          });
+          if (hydrate && writable) appendActions(out.render, staged);
           if (next.nativeActivity) staged.querySelectorAll('.lh-sim-error').forEach(node => node.remove());
           containTutorMath(staged);
           content.replaceChildren(...staged.childNodes);
@@ -1355,6 +1368,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const practices = new Map();
     const nativeCompanions = new Set();
     const exclusiveCompanions = new Set();
+    const optionSources = new Set();
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
       (answer, question) => {
         if (exclusiveActivity(question)) return;
@@ -1363,6 +1377,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const practice = legacyCheckPractice(practices.get(answer) ?? answer.content);
         if (practice !== answer.content) practices.set(answer, practice);
       }, (answer, question) => {
+        if (OPTION_SOURCE_REQUEST.test(question.content)) optionSources.add(answer);
         if (exclusiveActivity(question)) {
           exclusiveCompanions.add(answer);
           return;
@@ -1385,11 +1400,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (modelSources.has(raw)) row = {...row, foldModelSimulatorSource: true};
       if (practices.has(raw)) row = {...row, practiceMarkdown: practices.get(raw)};
       if (nativeCompanions.has(raw)) row = {...row, nativeActivity: true};
+      if (optionSources.has(raw)) row = {...row, preserveOptionSource: true};
       let item = items.get(key);
+      if (item?.writable !== writable) item = null;
       if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
         || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
         item.row.retrying !== row.retrying || !!item.row.references !== !!row.references ||
         !!item.row.foldModelSimulatorSource !== !!row.foldModelSimulatorSource ||
+        item.row.completion !== row.completion || !!item.row.preserveOptionSource !== !!row.preserveOptionSource ||
         item.row.practiceMarkdown !== row.practiceMarkdown || !!item.row.nativeActivity !== !!row.nativeActivity ||
         JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual) ||
         JSON.stringify(item.row.formattedExplorer) !== JSON.stringify(row.formattedExplorer))) {
@@ -1398,6 +1416,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       if (!item) { item = rowItem(row, key, writable); items.set(key, item); }
       item.row = row;
+      item.writable = writable;
       return item;
     }
     follower.update(() => {
@@ -1532,22 +1551,24 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const list = [{id: DEFAULT, label: unavailableDefault ? `${defaultLabel} · Unavailable` : defaultLabel,
       short: 'Course default', disabled: unavailableDefault}];
     if (s.model) list.push(...s.models.filter(m => m.id !== s.defaultModel && m.id !== equivalent));
-    const activeMissing = s.model !== s.defaultModel && isLocalTutorModel(s.model) && !s.models.some(m => m.id === s.model);
+    const activeMissing = s.model !== s.defaultModel && isAppManagedTutorModel(s.model) && !s.models.some(m => m.id === s.model && !m.disabled);
     if (s.model && s.model !== s.defaultModel && !list.some(m => m.id === s.model)) {
-      list.push({id: s.model, label: activeMissing ? `${s.model.slice('localmlx/'.length)} · Unavailable` : s.model,
+      const activeLabel = isLocalTutorModel(s.model) ? s.model.slice('localmlx/'.length)
+        : isAntigravityTutorModel(s.model) ? s.model.slice('antigravity-cli::'.length) : s.model;
+      list.push({id: s.model, label: activeMissing ? `${activeLabel} · Unavailable` : activeLabel,
         disabled: activeMissing});
     }
-    const loading = s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
+    const loading = s.modelsState === 'loading' ? 'Loading Tutor models…'
       : s.modelsState === 'unavailable' ? 'The model list could not be loaded just now. Open the list again to retry.' : '';
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
       state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : '',
       unavailable: s.unavailableLocalModels});
     tutorHint(modelMenu.trigger);
     modelNote.textContent = activeMissing || (s.model === s.defaultModel && unavailableDefault)
-      ? 'This local model is unavailable. Choose an available Tutor model.'
+      ? 'This model is unavailable. Choose an available Tutor model.'
       : isLocalTutorModel(s.model)
         ? 'Runs on this Mac. The model answers in chat. The app can open existing practice when available.'
-        : s.model ? loading : '';
+        : isAntigravityTutorModel(s.model) ? 'Antigravity answers in Tutor chat.' : s.model ? loading : '';
   }
 
   let suggestionKey = '';
@@ -1615,13 +1636,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }
     const levels = modelEffortLevels(s.model, row, s.effortLevels, cap);
     const rec = defaultEffortForModel(s.model, row, s.defaultEffort);
-    const recLabel = EFFORT_LABELS[rec] || rec || 'Default';
+    const recLabel = levels.includes(rec) ? ` (${EFFORT_LABELS[rec]})` : '';
     const list = [
       {
         id: DEFAULT_EFFORT,
-        label: `Model default (${recLabel})`,
-        short: `Default (${recLabel})`,
-        note: 'Use KiroCrew’s recommended thinking effort for this model.',
+        label: `Model default${recLabel}`,
+        short: `Default${recLabel}`,
+        note: 'Use the default thinking effort for this model.',
       },
       ...levels.map(lvl => ({
         id: lvl,
@@ -1804,9 +1825,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock || s.readOnly;
     attachButton.disabled = s.phase !== 'ready' || input.readOnly;
+    const textOnly = isAntigravityTutorModel(s.model);
+    fileInput.accept = textOnly ? TEXT_ATTACHMENT_ACCEPT : allAttachments;
+    attachButton.title = textOnly ? 'Attach a text file' : 'Attach a text file or a PNG, JPEG or WebP image';
     newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
     worksheetBtn.disabled = !s.sessionId;
-    const href = s.phase === 'ready' && !isLocalTutorModel(s.model) && fullChatHref(s.slot);
+    const href = s.phase === 'ready' && !isAppManagedTutorModel(s.model) && fullChatHref(s.slot);
     if (href) { fullChat.href = href; fullChat.removeAttribute('aria-disabled'); }
     else { fullChat.removeAttribute('href'); fullChat.setAttribute('aria-disabled', 'true'); }
     note.textContent = s.historyUnavailable ? 'Choose another conversation or start a new one.'
@@ -1995,6 +2019,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const message = text.trim() || IMAGE_QUESTION;
       const reviewing = !transcriptionReview.hidden;
       const reviewed = reviewing ? transcription.value.trim() : '';
+      if (!reviewing && isAntigravityTutorModel(target.state().model)) {
+        note.textContent = ANTIGRAVITY_IMAGE_REASON;
+        return false;
+      }
       if (reviewing && !reviewed) {
         note.textContent = 'Enter the reviewed image text or remove the attachment.';
         return false;

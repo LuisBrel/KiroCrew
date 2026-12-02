@@ -33,6 +33,7 @@ from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
+from . import tutor_antigravity as _antigravity
 from . import tutor_images as _tutor_images
 from . import tutor_worked_visual as _tutor_worked_visual
 from . import tutor_chronology as _tutor_chronology
@@ -49,6 +50,7 @@ from . import tutor_fold as _tutor_fold
 from . import tutor_window_ranks as _tutor_window_ranks
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
+importlib.reload(_antigravity)
 importlib.reload(_local_tutor)
 importlib.reload(_tutor_images)
 importlib.reload(_tutor_worked_visual)
@@ -158,7 +160,7 @@ def with_model_choice(verified, slot_key, config=None):
     out = {**verified, "default_model": verified["model"]}
     aliases = _local_tutor.aliases(config or {})
     default_local = aliases.get(verified["model"], verified["model"])
-    local_choice = choice if _local_tutor.is_local(choice) else aliases.get(choice)
+    local_choice = choice if (_local_tutor.is_local(choice) or _antigravity.is_model(choice)) else aliases.get(choice)
     if local_choice:
         if local_choice != default_local:
             out["local_model"] = local_choice
@@ -221,15 +223,16 @@ def _selectable_effort(value) -> bool:
     return isinstance(value, str) and value.strip().lower() in EFFORT_LEVELS
 
 
-def _effort_choice_path() -> Path:
+def _effort_choice_path(provider="") -> Path:
     import study_timer
-    return study_timer._app_data() / "tutor" / "effort-choice.json"
+    name = "antigravity-effort-choice.json" if provider == _antigravity.PROVIDER else "effort-choice.json"
+    return study_timer._app_data() / "tutor" / name
 
 
-def read_effort_choice(slot_key):
+def read_effort_choice(slot_key, provider=""):
     """The learner's reasoning_effort for one tutor conversation, or None."""
     with _CHOICE_LOCK:
-        path = _effort_choice_path()
+        path = _effort_choice_path(provider) if provider else _effort_choice_path()
         try:
             if not path.is_file() or path.stat().st_size > MAX_CHOICE_BYTES:
                 return None
@@ -241,7 +244,7 @@ def read_effort_choice(slot_key):
     return value.strip().lower() if _selectable_effort(value) else None
 
 
-def write_effort_choice(course, slot_key, effort_value):
+def write_effort_choice(course, slot_key, effort_value, provider=""):
     """Record (or with None/'', clear) the learner's reasoning_effort for one course conversation."""
     course_identity(course)
     if not isinstance(slot_key, str) or not slot_key.startswith("learning-" + course + "-") or len(slot_key) > 200:
@@ -252,7 +255,7 @@ def write_effort_choice(course, slot_key, effort_value):
     elif not _selectable_effort(cleaned):
         raise ValueError("Choose one of the listed thinking effort levels")
     with _CHOICE_LOCK:
-        path = _effort_choice_path()
+        path = _effort_choice_path(provider) if provider else _effort_choice_path()
         try:
             data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         except (OSError, ValueError):
@@ -553,11 +556,13 @@ async def resume(request, ctx=None):
         verified = await asyncio.to_thread(with_model_choice, verified, key, config)
         _state, slot = await _slot(request, course, verified, key, create=True)
         active_model = verified.get("local_model") or getattr(slot, "model", "") or verified.get("model", "")
-        effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model)
+        antigravity = _antigravity.is_model(active_model)
+        effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model) or antigravity
                                            else _slot_effort_capabilities(_state, slot, active_model))
-        saved_effort = await asyncio.to_thread(read_effort_choice, key)
+        saved_effort = await asyncio.to_thread(read_effort_choice, key, _antigravity.PROVIDER) if antigravity else (
+            await asyncio.to_thread(read_effort_choice, key))
         desired_effort = saved_effort if (effort_supported and saved_effort and saved_effort in effort_levels) else ""
-        if not getattr(slot, "running", False) and (
+        if not antigravity and not getattr(slot, "running", False) and (
             (saved_effort is not None and effort_supported and getattr(slot, "reasoning_effort", "") != desired_effort)
             or (not effort_supported and getattr(slot, "reasoning_effort", ""))
         ):
@@ -574,7 +579,7 @@ async def resume(request, ctx=None):
         payload = {"slot_key": slot.key, "session_id": session_id, "agent": verified["agent"], "status": "ready",
                    "model": active_model,
                    "default_model": verified.get("default_model", verified.get("model", "")),
-                   "local_models": await _local_tutor.choices(config),
+                   "local_models": [*await _local_tutor.choices(config), *_antigravity.choices(config)],
                    "local_model_aliases": _local_tutor.aliases(config),
                    "supervisor_only_model_ids": _local_tutor.supervisor_only_ids(config),
                    "host_model": getattr(slot, "model", "") or verified.get("model", ""),
@@ -582,6 +587,8 @@ async def resume(request, ctx=None):
                    "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
                    "effort_supported": effort_supported,
                    "effort_levels": effort_levels}
+        if antigravity:
+            payload.update(_antigravity.effort_state(saved_effort))
         if location is not None:
             payload["guide_location"] = location
         payload.update(await asyncio.to_thread(_tutor_decisions.read, slot.key))
@@ -1101,7 +1108,12 @@ async def send(request, ctx=None):
             raise IsolationError("Tutor is responding; wait before sending another message")
         selected_local = verified.get("local_model")
         local_model = selected_local
-        if local_model:
+        antigravity = _antigravity.is_model(local_model)
+        if antigravity:
+            _antigravity.require_model(config, local_model)
+            if resource or "image" in body:
+                raise IsolationError("Antigravity Tutor accepts text chat. Choose a compatible model to attach an image or create resources.")
+        elif local_model:
             _local_tutor.require_chat(_local_tutor.require_model(config, local_model))
             if resource:
                 raise IsolationError("Local Tutor models currently answer in chat. Choose a hosted model to create resources.")
@@ -1125,8 +1137,9 @@ async def send(request, ctx=None):
         turn_mode = (requested_mode or mode) if mode == _tutor_modes.AUTO and not resource else mode
         local_source = {} if local_model else None
         metadata = {}
+        prompt_session = {**selected, "carry_context": False} if antigravity else selected
         prompt, approach, trigger, suggestion, evidence, references = await _turn_prompt(
-            hub, course, record, selected, slot, turn_mode, message, resource=resource, voice_available=voice_available,
+            hub, course, record, prompt_session, slot, turn_mode, message, resource=resource, voice_available=voice_available,
             tools=tuple(verified.get("tool_grants") or ()), local_source=local_source,
             reply_metadata=metadata if not image else None)
         fresh = await asyncio.to_thread(with_model_choice, await asyncio.to_thread(inspect_host, course), key, config)
@@ -1136,6 +1149,9 @@ async def send(request, ctx=None):
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
             if selected_local != fresh.get("local_model"):
                 raise IsolationError("Tutor model changed before this turn. Resume the conversation before sending.")
+            if antigravity:
+                _antigravity.require_capacity()
+                antigravity_effort = await asyncio.to_thread(read_effort_choice, key, _antigravity.PROVIDER)
             source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
             history = not resource and source_scope is None and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
@@ -1161,7 +1177,7 @@ async def send(request, ctx=None):
                     prompt = _tutor_images.reference(image_path) + '\n\n' + prompt
             if effort_supported and saved_effort is not None and saved_effort in effort_levels:
                 slot.reasoning_effort = saved_effort
-            elif not effort_supported:
+            elif not effort_supported and not antigravity:
                 slot.reasoning_effort = ""
             if not resource:
                 decision = await asyncio.to_thread(_tutor_decisions.record_turn, key, approach, trigger, suggestion,
@@ -1195,7 +1211,8 @@ async def send(request, ctx=None):
                                         unaided=_tutor_modes.unassisted_practice(message, course_id=course),
                                         **({"explorer": metadata["learningHubRequestedExplorer"], "learner_message": message}
                                            if "learningHubRequestedExplorer" in metadata else {}),
-                                        **({'image': image} if image else {}))
+                                        **({'image': image} if image else {}),
+                                        **({'antigravity_effort': antigravity_effort} if antigravity else {}))
             else:
                 turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant, image_path=image_path)
             task = asyncio.create_task(bounded_chat_turn(turn, state=state, slot=slot))
@@ -1273,7 +1290,7 @@ async def models(request, ctx=None):
         await _admit(request)
         _hub, config = await asyncio.to_thread(load_hub)
         choices, unavailable = await asyncio.gather(_local_tutor.choices(config), _local_tutor.unavailable_choices(config))
-        return web.json_response({"local_models": choices, "local_model_aliases": _local_tutor.aliases(config),
+        return web.json_response({"local_models": [*choices, *_antigravity.choices(config)], "local_model_aliases": _local_tutor.aliases(config),
                                   "unavailable_local_models": unavailable,
                                   "supervisor_only_model_ids": _local_tutor.supervisor_only_ids(config)})
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
@@ -1319,10 +1336,9 @@ async def create_deck(request, ctx=None):
 async def model(request, ctx=None):
     """POST /tutor/{course}/model {slot_key, model}: record the model the host just applied.
 
-    Called by the browser after the host's POST /api/chat/slots/{slot}/model succeeded for
-    that one conversation. ``model`` null, empty or equal to the member pin clears the pick.
-    Refused unless the course's own, idle slot already runs exactly that model, so nothing the
-    host refused can be recorded. Only this slot's entry changes."""
+    Host models must already be applied to this idle course slot. Tutor-managed models
+    are checked against the owner-enabled catalog and leave the underlying host pin intact.
+    Null, empty or the course default clears the conversation's override."""
     try:
         course, verified = await _admit(request)
         body = await request.json()
@@ -1336,6 +1352,9 @@ async def model(request, ctx=None):
         aliases = _local_tutor.aliases(config)
         if target != default and target in _local_tutor.supervisor_only_ids(config):
             raise ValueError("That local model is unavailable for this Tutor.")
+        antigravity = _antigravity.is_model(target)
+        if antigravity:
+            _antigravity.require_model(config, target)
         local_target = target if _local_tutor.is_local(target) else aliases.get(target)
         if local_target and local_target == aliases.get(default):
             target = default
@@ -1352,12 +1371,23 @@ async def model(request, ctx=None):
         if local_target and target not in (default, local_target):
             raise ValueError("Choose the exact local model from the Tutor model list")
         async with _SEND_LOCK:
-            if slot.running:
+            if slot.running or (getattr(slot, "task", None) and not slot.task.done()):
                 raise IsolationError("Wait for the tutor's answer before changing its model")
-            if not _local_tutor.is_local(target) and getattr(slot, "model", "") != target:
+            if not antigravity and not _local_tutor.is_local(target) and getattr(slot, "model", "") != target:
                 raise IsolationError("The session is not running that model yet; switch it first")
             await asyncio.to_thread(write_model_choice, course, body["slot_key"], None if target == default else target)
-        return web.json_response({"status": "ready", "model": target, "default_model": default})
+        response = {"status": "ready", "model": target, "default_model": default,
+                    "host_model": getattr(slot, "model", "")}
+        if antigravity:
+            saved = await asyncio.to_thread(read_effort_choice, body["slot_key"], _antigravity.PROVIDER)
+            response.update(_antigravity.effort_state(saved))
+        else:
+            supports, levels = ((False, []) if _local_tutor.is_local(target)
+                                else _slot_effort_capabilities(_state, slot, target))
+            response.update(effort_supported=supports, effort_levels=levels,
+                            reasoning_effort=(getattr(slot, "reasoning_effort", "") if supports else ""),
+                            default_reasoning_effort=(verified.get("reasoning_effort", "") if supports else ""))
+        return web.json_response(response)
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
@@ -1373,7 +1403,7 @@ async def effort(request, ctx=None):
         target = raw_effort.strip().lower() if isinstance(raw_effort, str) else ""
         if raw_effort not in (None, "") and not _selectable_effort(target):
             raise ValueError("Choose one of the listed thinking effort levels")
-        hub, _config = await asyncio.to_thread(load_hub)
+        hub, config = await asyncio.to_thread(load_hub)
         record = await asyncio.to_thread(hub.resume, course)
         selected = next((item for item in record.get("progress", {}).get("sessions", [])
                          if isinstance(item, dict) and not item.get("archived_at") and item.get("slot_key") == body["slot_key"]
@@ -1382,26 +1412,33 @@ async def effort(request, ctx=None):
             raise IsolationError("Stale or foreign course session")
         loose = {k: v for k, v in verified.items() if k != "model"}
         _state, slot = await _slot(request, course, loose, body["slot_key"], create=False)
-        if slot.running:
-            raise IsolationError("Wait for the tutor's answer before changing thinking effort")
-        active_model = getattr(slot, "model", "") or verified.get("model", "")
-        effort_supported, effort_levels = _slot_effort_capabilities(_state, slot, active_model)
-        if target and (not effort_supported or target not in effort_levels):
+        async with _SEND_LOCK:
+            if slot.running or (getattr(slot, "task", None) and not slot.task.done()):
+                raise IsolationError("Wait for the tutor's answer before changing thinking effort")
+            chosen = await asyncio.to_thread(with_model_choice, verified, slot.key, config)
+            active_model = chosen.get("local_model") or getattr(slot, "model", "") or verified.get("model", "")
+            if _antigravity.is_model(active_model):
+                _antigravity.require_model(config, active_model)
+                await asyncio.to_thread(write_effort_choice, course, slot.key, target or None, _antigravity.PROVIDER)
+                return web.json_response({"status": "ready", **_antigravity.effort_state(target)})
+            effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model)
+                                               else _slot_effort_capabilities(_state, slot, active_model))
+            if target and (not effort_supported or target not in effort_levels):
+                return web.json_response({
+                    "status": "blocked",
+                    "error": f"{active_model or 'This model'} manages reasoning internally and does not support thinking effort.",
+                }, status=400)
+            slot.reasoning_effort = target if effort_supported else ""
+            from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
+            await save_slot_off_loop(_state, slot, force=True, best_effort=False)
+            await asyncio.to_thread(write_effort_choice, course, body["slot_key"], target or None)
             return web.json_response({
-                "status": "blocked",
-                "error": f"{active_model or 'This model'} manages reasoning internally and does not support thinking effort.",
-            }, status=400)
-        slot.reasoning_effort = target if effort_supported else ""
-        from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
-        await save_slot_off_loop(_state, slot, force=True, best_effort=False)
-        await asyncio.to_thread(write_effort_choice, course, body["slot_key"], target or None)
-        return web.json_response({
-            "status": "ready",
-            "reasoning_effort": slot.reasoning_effort,
-            "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
-            "effort_supported": effort_supported,
-            "effort_levels": effort_levels,
-        })
+                "status": "ready",
+                "reasoning_effort": slot.reasoning_effort,
+                "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
+                "effort_supported": effort_supported,
+                "effort_levels": effort_levels,
+            })
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 

@@ -21,6 +21,8 @@ import {normalizeFold} from './artifacts/tutor-fold.mjs';
 import {normalizeWindowRanks} from './artifacts/tutor-window-ranks.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
+export const isAntigravityTutorModel = id => typeof id === 'string' && id.startsWith('antigravity-cli::');
+export const isAppManagedTutorModel = id => isLocalTutorModel(id) || isAntigravityTutorModel(id);
 
 /** The native slot read the SDK's own embed uses (host route, not an app route). */
 export const SLOT_PATH = '/api/chat/slots/';
@@ -70,6 +72,15 @@ export const EFFORT_LABELS = Object.freeze({
   max: 'Max',
 });
 
+function effortValue(value) {
+  const level = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return EFFORT_LEVELS.includes(level) ? level : '';
+}
+
+function effortLevels(values) {
+  return Array.isArray(values) ? Array.from(new Set(values.map(effortValue).filter(Boolean))) : [];
+}
+
 const HAIKU_VERSION_RE = /haiku[-_.]?(\d{1,2})(?:[-_.](\d{1,2}))?(?!\d)/;
 
 /** True when a Haiku model id is version 5.5 or later (mirrors kiro_crew/effort.py::haiku_supports_effort). */
@@ -81,9 +92,7 @@ export function haikuSupportsEffort(modelId) {
   return major > 5 || (major === 5 && minor >= 5);
 }
 
-/** Whether a model supports thinking effort (strict native-only precedence:
- *  1) live host slot selection-capabilities, 2) GET /api/models row flags,
- *  3) static fallback mirroring kiro_crew/effort.py incl. claude-haiku-5.5+). */
+/** Use the active session's capabilities first, followed by its catalog row. Native models also have a static fallback. */
 export function modelSupportsEffort(modelId, modelRow = null, capabilities = null) {
   if (!modelId || typeof modelId !== 'string') return false;
   const low = modelId.trim().toLowerCase();
@@ -98,6 +107,7 @@ export function modelSupportsEffort(modelId, modelRow = null, capabilities = nul
     if (Array.isArray(modelRow.effortLevels) && modelRow.effortLevels.length > 0) return true;
     if (Array.isArray(modelRow.effort_levels) && modelRow.effort_levels.length > 0) return true;
   }
+  if (isAppManagedTutorModel(modelId)) return false;
   if (low.includes('haiku')) return haikuSupportsEffort(low);
   const bare = low.includes('::') ? low.split('::', 2)[1] : low;
   if (bare.includes('flash')) return false;
@@ -108,11 +118,8 @@ export function modelSupportsEffort(modelId, modelRow = null, capabilities = nul
 /** Recommended default thinking effort for a model (mirrors kiro_crew/effort.py guidance:
  * xhigh for Opus/Fable, high for Sonnet/GPT). */
 export function defaultEffortForModel(modelId, modelRow = null, fallback = '') {
-  const fb = typeof fallback === 'string' ? fallback.trim().toLowerCase() : '';
-  if (fb && EFFORT_LEVELS.includes(fb)) return fb;
-  const rowDef = typeof (modelRow?.defaultEffort || modelRow?.default_effort) === 'string'
-    ? String(modelRow.defaultEffort || modelRow.default_effort).trim().toLowerCase() : '';
-  if (rowDef && EFFORT_LEVELS.includes(rowDef)) return rowDef;
+  const recommended = effortValue(fallback) || effortValue(modelRow?.defaultEffort || modelRow?.default_effort);
+  if (recommended) return recommended;
   const low = String(modelId || '').toLowerCase();
   if (low.includes('opus') || low.includes('fable')) return 'xhigh';
   if (low.includes('sonnet') || low.includes('gpt') || low.includes('o1') || low.includes('o3') || low.includes('o4') || low.includes('deep')) return 'high';
@@ -122,21 +129,12 @@ export function defaultEffortForModel(modelId, modelRow = null, fallback = '') {
 /** Supported thinking effort levels for *modelId* from live capabilities, /api/models row, or session levels. */
 export function modelEffortLevels(modelId, modelRow = null, sessionLevels = null, capabilities = null) {
   if (!modelSupportsEffort(modelId, modelRow, capabilities)) return [];
-  const capLevels = capabilities?.effort_levels;
-  if (Array.isArray(capLevels) && capLevels.length) {
-    const valid = capLevels.map(v => String(v || '').trim().toLowerCase()).filter(v => EFFORT_LEVELS.includes(v));
-    if (valid.length) return valid;
-  }
-  const rowLevels = modelRow?.effortLevels || modelRow?.effort_levels || modelRow?.supported_effort_levels;
-  if (Array.isArray(rowLevels) && rowLevels.length) {
-    const valid = rowLevels.map(v => String(v || '').trim().toLowerCase()).filter(v => EFFORT_LEVELS.includes(v));
-    if (valid.length) return valid;
-  }
-  if (Array.isArray(sessionLevels) && sessionLevels.length) {
-    const valid = sessionLevels.map(v => String(v || '').trim().toLowerCase()).filter(v => EFFORT_LEVELS.includes(v));
-    if (valid.length) return valid;
-  }
-  return EFFORT_LEVELS.slice();
+  const capLevels = effortLevels(capabilities?.effort_levels);
+  if (capLevels.length) return capLevels;
+  const rowLevels = effortLevels(modelRow?.effortLevels || modelRow?.effort_levels || modelRow?.supported_effort_levels);
+  if (rowLevels.length || isAntigravityTutorModel(modelId)) return rowLevels;
+  const saved = effortLevels(sessionLevels);
+  return saved.length ? saved : EFFORT_LEVELS.slice();
 }
 const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 export const SPEAKERS = Object.freeze({user: 'You', assistant: 'Tutor', streaming: 'Tutor'});
@@ -543,18 +541,14 @@ export function normalizeModels(raw) {
     const label = (given || fallback).trim().slice(0, 80);
     const entry = {id, routed, label, note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''};
     if (r.disabled === true) entry.disabled = true;
+    if (r.transport === 'antigravity-cli') entry.transport = r.transport;
     if (['chat', 'vision', 'ocr'].includes(r.capability)) entry.capability = r.capability;
     if (typeof r.supports_effort === 'boolean') entry.supportsEffort = r.supports_effort;
     else if (typeof r.supportsEffort === 'boolean') entry.supportsEffort = r.supportsEffort;
-    const rawLevels = r.effort_levels || r.supported_effort_levels || r.effortLevels;
-    if (Array.isArray(rawLevels) && rawLevels.length) {
-      const levels = rawLevels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x));
-      if (levels.length) entry.effortLevels = levels;
-    }
-    const rawDef = r.default_effort || r.reasoning_effort || r.defaultEffort;
-    if (typeof rawDef === 'string' && EFFORT_LEVELS.includes(rawDef.trim().toLowerCase())) {
-      entry.defaultEffort = rawDef.trim().toLowerCase();
-    }
+    const levels = effortLevels(r.effort_levels || r.supported_effort_levels || r.effortLevels);
+    if (levels.length) entry.effortLevels = levels;
+    const defaultEffort = effortValue(r.default_reasoning_effort || r.default_effort || r.reasoning_effort || r.defaultEffort);
+    if (defaultEffort) entry.defaultEffort = defaultEffort;
     out.push(entry);
   }
   // Routed routes first: they are the ones that do not spend the owner's Kiro allowance,
@@ -616,7 +610,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     model: null, defaultModel: null, hostModel: null, models: [], localModels: [], localAliases: {},
     unavailableLocalModels: [], supervisorOnlyModelIds: [],
     modelsState: 'idle', modelBusy: false,
-    reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
+    reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: [], effortBusy: false,
     history: [], generation: 0, creating: false, carryContext: true, guideLocation,
     stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
     suggestion: null, suggestionBusy: false, suggestionError: '', modeInvitation: null,
@@ -624,6 +618,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   const listeners = new Set();
   const seenInvitations = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
+  let capabilityRead = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
 
   function canSend() {
@@ -666,9 +661,8 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     s.historyCursor = transcriptCursor(data);
     s.queued = !!data?.admission_queued;
     if (!running && !s.awaiting) s.activity = '';
-    if (data && typeof data.reasoning_effort === 'string' && !s.effortBusy) {
-      const slotEffort = data.reasoning_effort.trim().toLowerCase();
-      if (!slotEffort || EFFORT_LEVELS.includes(slotEffort)) s.reasoningEffort = slotEffort;
+    if (!isAppManagedTutorModel(s.model) && !s.effortBusy && !s.modelBusy && typeof data?.reasoning_effort === 'string') {
+      s.reasoningEffort = effortValue(data.reasoning_effort);
     }
     if (Object.hasOwn(data || {}, 'pending_approval')) applyApproval(data);
     if (s.lock) {
@@ -706,7 +700,10 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       s.stopping = false;
       win.clearTimeout(stopTimer);
     }
-    if (ended) refreshArtifacts(false);
+    if (ended) {
+      refreshArtifacts(false);
+      refreshSelectionCapabilities();
+    }
   }
 
   function applyApproval(data) {
@@ -864,21 +861,16 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       // The gateway names the model this course's tutor runs (R15 G4); older gateways do not.
       s.model = typeof t.model === 'string' && t.model ? t.model : null;
       s.defaultModel = typeof t.default_model === 'string' && t.default_model ? t.default_model : s.model;
-      s.hostModel = typeof t.host_model === 'string' && t.host_model ? t.host_model : s.model;
+      s.hostModel = typeof t.host_model === 'string' && t.host_model ? t.host_model
+        : isAppManagedTutorModel(s.model) ? null : s.model;
       applyLocalModels(t);
       s.models = s.localModels.slice();
-      s.effortSupported = typeof t.effort_supported === 'boolean' ? t.effort_supported : null;
-      s.reasoningEffort = typeof t.reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.reasoning_effort.trim().toLowerCase())
-        ? t.reasoning_effort.trim().toLowerCase() : '';
-      s.defaultEffort = typeof t.default_reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.default_reasoning_effort.trim().toLowerCase())
-        ? t.default_reasoning_effort.trim().toLowerCase() : '';
-      s.effortLevels = Array.isArray(t.effort_levels) && t.effort_levels.length
-        ? t.effort_levels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x))
-        : EFFORT_LEVELS.slice();
+      s.modelsState = 'idle';
+      applyModelEffort(t);
       s.phase = 'ready'; emit();
       if (s.model) {
         loadModels();
-        if (!isLocalTutorModel(s.model)) refreshSelectionCapabilities(s.slot, s.model);
+        refreshSelectionCapabilities();
       }
       await Promise.all([refreshArtifacts(true), poll()]);
     } catch (err) {
@@ -1024,18 +1016,14 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   }
 
   async function refreshSelectionCapabilities(slotKey = s.slot, expectedModel = s.model) {
-    if (!slotKey || !expectedModel || disposed || typeof paths.slotCapabilities !== 'function') return null;
+    if (!slotKey || !expectedModel || isAppManagedTutorModel(expectedModel) || disposed) return null;
     const gen = s.generation;
+    const read = ++capabilityRead;
     try {
       const cap = await api.get(paths.slotCapabilities(slotKey));
-      if (disposed || gen !== s.generation || s.slot !== slotKey || s.model !== expectedModel) return null;
-      if (cap && typeof cap === 'object') {
-        if (typeof cap.effort_supported === 'boolean') s.effortSupported = cap.effort_supported;
-        if (Array.isArray(cap.effort_levels) && cap.effort_levels.length) {
-          const valid = cap.effort_levels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x));
-          if (valid.length) s.effortLevels = valid;
-        }
-        if (s.effortSupported === false) s.reasoningEffort = '';
+      if (disposed || read !== capabilityRead || gen !== s.generation || s.slot !== slotKey || s.model !== expectedModel) return null;
+      if (typeof cap?.effort_supported === 'boolean' || Array.isArray(cap?.effort_levels)) {
+        applyModelEffort({effort_supported: cap.effort_supported, effort_levels: cap.effort_levels}, {keepSelection: true});
         emit();
       }
       return cap;
@@ -1044,8 +1032,21 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     }
   }
 
+  function applyModelEffort(data, {keepSelection = false} = {}) {
+    if (!keepSelection || typeof data?.effort_supported === 'boolean') {
+      s.effortSupported = typeof data?.effort_supported === 'boolean' ? data.effort_supported : null;
+    }
+    if (!keepSelection || Array.isArray(data?.effort_levels)) s.effortLevels = effortLevels(data?.effort_levels);
+    if (!keepSelection || typeof data?.reasoning_effort === 'string') s.reasoningEffort = effortValue(data?.reasoning_effort);
+    if (!keepSelection || typeof data?.default_reasoning_effort === 'string') s.defaultEffort = effortValue(data?.default_reasoning_effort);
+    if (s.effortSupported === false || (s.effortLevels.length && !s.effortLevels.includes(s.reasoningEffort))) {
+      s.reasoningEffort = '';
+    }
+  }
+
   function applyLocalModels(catalog) {
-    s.localModels = normalizeModels(catalog?.local_models).filter(row => isLocalTutorModel(row.id));
+    s.localModels = normalizeModels(catalog?.local_models).filter(row => isLocalTutorModel(row.id) ||
+      (row.transport === 'antigravity-cli' && isAntigravityTutorModel(row.id)));
     s.localAliases = catalog?.local_model_aliases || {};
     s.supervisorOnlyModelIds = catalog?.supervisor_only_model_ids || [];
   }
@@ -1059,15 +1060,15 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     s.modelsState = 'loading'; emit();
     const [hosted, local] = await Promise.all([
       api.get(paths.models()).catch(() => []),
-      Object.keys(s.localAliases).length ? api.get(paths.tutorModels(courseId)).catch(() => null) : null,
+      api.get(paths.tutorModels(courseId)).catch(() => null),
     ]);
     if (disposed || generation !== s.generation) return;
     if (local) applyLocalModels(local);
-    else if (Object.keys(s.localAliases).length) s.localModels = [];
+    else s.localModels = [];
     s.unavailableLocalModels = local?.unavailable_local_models || [];
     const supervisorOnly = new Set(s.supervisorOnlyModelIds);
     s.models = [...s.localModels, ...normalizeModels(hosted).filter(row =>
-      !isLocalTutorModel(row.id) && !Object.hasOwn(s.localAliases, row.id) && !supervisorOnly.has(row.id))];
+      !isAppManagedTutorModel(row.id) && !Object.hasOwn(s.localAliases, row.id) && !supervisorOnly.has(row.id))];
     s.modelsState = s.models.length ? 'ready' : 'unavailable';
     lastModelRead = now();
     emit();
@@ -1075,20 +1076,23 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
 
   const labelFor = id => s.models.find(m => m.id === (Object.hasOwn(s.localAliases, id) ? s.localAliases[id] : id))?.label || id;
 
-  /** Switch THIS conversation's session through the host (the dashboard's own authenticated
-   * transport; the app holds no credential), then record the pick for this slot only. Only a
-   * model in the host's latest GET /api/models answer, or the course default, can be chosen. */
+  /** Persist the model in this conversation. Host models first update the native session. */
   async function setModel(choice) {
     const target = choice || s.defaultModel;
-    if (s.phase !== 'ready' || !s.slot || !s.model || !target || target === s.model || busy()) return false;
-    const local = isLocalTutorModel(target);
-    const listed = local ? s.localModels.some(m => m.id === target && !m.disabled)
-      : s.modelsState === 'ready' && s.models.some(m => m.id === target);
+    if (s.phase !== 'ready' || s.readOnly || !s.slot || !s.model || !target || target === s.model || busy()) return false;
+    const managed = isAppManagedTutorModel(target);
+    const listed = managed ? s.localModels.some(m => m.id === target && !m.disabled)
+      : s.modelsState === 'ready' && s.models.some(m => m.id === target && !m.disabled);
     if (target !== s.defaultModel && !(listed && isSelectableModelId(target))) return false;
     const before = s.model;
+    const beforeHost = s.hostModel;
+    const changeHost = !managed && beforeHost !== target;
     s.modelBusy = true; s.notice = ''; emit();
     try {
-      if (!local && s.hostModel !== target) await api.post(paths.slotModel(s.slot), {model: target});
+      if (changeHost) {
+        const out = await api.post(paths.slotModel(s.slot), {model: target});
+        if (out?.ok === false || out?.deferred) throw new ApiError('server', out.error || 'The model change did not take effect.');
+      }
     } catch (err) {
       const status = Number(err?.status ?? err?.cause?.status) || 0;
       s.modelBusy = false;
@@ -1103,21 +1107,16 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     }
     try {
       const result = await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
+      if (result?.status === 'blocked') throw new ApiError('server', result.error || 'The model could not be saved for this course.');
       s.model = result?.model || target;
-      if (!local) s.hostModel = target;
-      s.effortSupported = local ? false : null;
-      const targetRow = s.models.find(m => m.id === target) || null;
-      if (!modelSupportsEffort(target, targetRow)) {
-        s.reasoningEffort = '';
-      } else {
-        const validLevels = modelEffortLevels(target, targetRow, s.effortLevels);
-        if (s.reasoningEffort && !validLevels.includes(s.reasoningEffort)) s.reasoningEffort = '';
-      }
-      if (!local) refreshSelectionCapabilities(s.slot, target);
+      s.hostModel = result?.host_model || (managed ? beforeHost : target);
+      applyModelEffort(result);
+      if (isLocalTutorModel(s.model)) s.effortSupported = false;
+      refreshSelectionCapabilities();
       s.notice = `The tutor now answers with ${labelFor(target)}.`;
     } catch {
-      if (!local && !isLocalTutorModel(before)) {
-        try { await api.post(paths.slotModel(s.slot), {model: before}); } catch { /* the next resume restores it */ }
+      if (changeHost && beforeHost) {
+        try { await api.post(paths.slotModel(s.slot), {model: beforeHost}); } catch { /* the next resume restores it */ }
       }
       s.notice = `The change could not be saved for this course, so the tutor stays on ${labelFor(before)}.`;
     }
@@ -1126,22 +1125,24 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     return s.model === target;
   }
 
-  /** Switch THIS conversation's thinking effort (reasoning_effort) through the host's own
-   * POST /api/chat/slots/{slot}/reasoning-effort endpoint and persist it for this course slot. */
+  /** Persist thinking effort for the active Tutor model, applying native settings through the host. */
   async function setEffort(choice) {
-    const raw = typeof choice === 'string' ? choice.trim().toLowerCase() : '';
-    const target = raw && EFFORT_LEVELS.includes(raw) ? raw : '';
-    if (s.phase !== 'ready' || !s.slot || !s.model || target === (s.reasoningEffort || '') || busy()) return false;
+    const target = effortValue(choice);
+    if (choice && !target) return false;
+    if (s.phase !== 'ready' || s.readOnly || !s.slot || !s.model || target === s.reasoningEffort || busy()) return false;
     const row = s.models.find(m => m.id === s.model) || null;
     const cap = s.effortSupported === null ? null : {effort_supported: s.effortSupported, effort_levels: s.effortLevels};
     if (!modelSupportsEffort(s.model, row, cap)) return false;
     const allowed = modelEffortLevels(s.model, row, s.effortLevels, cap);
     if (target && !allowed.includes(target)) return false;
+    const managed = isAppManagedTutorModel(s.model);
     const before = s.reasoningEffort || '';
     s.effortBusy = true; s.notice = ''; emit();
     try {
-      const out = await api.post(paths.slotEffort(s.slot), {reasoning_effort: target});
-      if (out && out.ok === false) throw new ApiError('server', out.error || 'Thinking effort could not be changed.');
+      if (!managed) {
+        const out = await api.post(paths.slotEffort(s.slot), {reasoning_effort: target});
+        if (out?.ok === false || out?.deferred) throw new ApiError('server', out.error || 'The thinking effort change did not take effect.');
+      }
     } catch (err) {
       const status = Number(err?.status ?? err?.cause?.status) || 0;
       s.effortBusy = false;
@@ -1151,20 +1152,25 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       return false;
     }
     try {
-      await api.post(paths.tutorEffort(courseId), {slot_key: s.slot, reasoning_effort: target || null});
+      const result = await api.post(paths.tutorEffort(courseId), {slot_key: s.slot, reasoning_effort: target || null});
+      if (result?.status === 'blocked') throw new ApiError('server', result.error || 'Thinking effort could not be saved.');
+      applyModelEffort({reasoning_effort: target, ...result}, {keepSelection: true});
     } catch (err) {
       const status = Number(err?.status ?? err?.cause?.status) || 0;
-      if (status !== 404) {
-        try { await api.post(paths.slotEffort(s.slot), {reasoning_effort: before}); } catch { /* ignore */ }
+      if (managed || status !== 404) {
+        if (!managed) {
+          try { await api.post(paths.slotEffort(s.slot), {reasoning_effort: before}); } catch { /* ignore */ }
+        }
         s.effortBusy = false;
-        s.notice = 'Thinking effort could not be saved for this course.';
+        s.notice = serverReason(err) || 'Thinking effort could not be saved for this course.';
         emit();
         return false;
       }
+      s.reasoningEffort = target;
     }
-    s.reasoningEffort = target;
     const rec = defaultEffortForModel(s.model, row, s.defaultEffort);
-    const word = target ? (EFFORT_LABELS[target] || target) : `Default (${EFFORT_LABELS[rec] || rec})`;
+    const word = s.reasoningEffort ? EFFORT_LABELS[s.reasoningEffort]
+      : allowed.includes(rec) ? `Default (${EFFORT_LABELS[rec]})` : 'Model default';
     s.notice = `Thinking effort set to ${word} for ${labelFor(s.model)}.`;
     s.effortBusy = false;
     emit();

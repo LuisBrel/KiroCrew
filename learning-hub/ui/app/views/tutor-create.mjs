@@ -36,7 +36,7 @@
  * Paths are built here (api.mjs is not this module's). */
 import {h, button, uid, createDialogs} from '../dom.mjs';
 import {API_BASE, friendlyError, paths} from '../api.mjs';
-import {isLocalTutorModel, serverReason} from '../chat.mjs';
+import {isAntigravityTutorModel, isLocalTutorModel, serverReason} from '../chat.mjs';
 import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardStyles} from '../media-cards.mjs';
 import {sanitize} from '../render-client.mjs';
 import {ensureC2Styles, normalizeSets, openQuiz, isScope} from '../quiz.mjs';
@@ -393,7 +393,7 @@ export async function createResource(ctx, kind, {topic = '', prompt = '', styles
   if (!slot || !COURSE_ID.test(String(ctx.courseId || ''))) return fail('Open a conversation with your tutor first, then try again.');
   const local = localModel(ctx.session);
   const localDeck = !!attempt.requestId || (local && ['flashcards', 'quiz'].includes(kind));
-  if (local && RESOURCE_TOOL_KINDS.has(kind)) {
+  if ((local || isAntigravityTutorModel(ctx.session?.state?.()?.model)) && RESOURCE_TOOL_KINDS.has(kind)) {
     return fail('Choose a Tutor model with resource tools for this format.');
   }
   const body = {slot, kind, topic: subject};
@@ -519,7 +519,7 @@ export function mountCreate(ctx) {
       const needsSection = kind === 'explainer' && !sectionSelect.value;
       const deck = kind === 'flashcards' || kind === 'quiz';
       const local = localModel(ctx.session);
-      const needsTools = local && RESOURCE_TOOL_KINDS.has(kind);
+      const needsTools = (local || isAntigravityTutorModel(ctx.session?.state?.()?.model)) && RESOURCE_TOOL_KINDS.has(kind);
       description.textContent = needsTools ? 'Choose a Tutor model with resource tools for this format.'
         : local && deck ? 'Uses the Study guide. The selected local model can write practice for your focus.'
           : KIND_WORDS[kind].what + (unavailable ? ' This renderer is unavailable on this computer.' : '');

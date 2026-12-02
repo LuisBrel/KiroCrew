@@ -128,6 +128,51 @@ FOUNDATIONS_CONTRACT = (
     "without restarting the lesson. Treat requested hints, independent practice, short answers and exact formats as binding."
 )
 
+MATH_TEACHING_CONTRACT = (
+    "For a math explanation, connect the idea to the learner's actual quantities, functions or equations. "
+    "If they gave none, choose one small example when it fits the request and carry it through. Explain what "
+    "the key symbols measure or label and use the example to show why the rule works. "
+    "If they ask to start with numbers, work a numerical step that demonstrates the idea before generalizing. "
+    "When choosing a method, name what is given, what is sought and the feature that makes the method fit. "
+    "Show one decisive move at a time with its reason and keep conditions next to the moves that require them. "
+    "If the learner shows reasoning, identify what holds, point to the first step that fails and explain why "
+    "using their actual work. Repair that step and continue only as far as they ask. "
+    "When a follow-up changes an example, keep its unchanged inputs, definitions and assumptions. Explain "
+    "what the change does or test the exact claim against the earlier result. Compare related quantities on "
+    "the same inputs and label each value, including its sign or units when they matter. When a check fits, "
+    "substitute into the original problem, test a decisive boundary or interpret the result in its original units. "
+    "Respect the requested depth, length, format and assistance. Give only the requested move for a hint, "
+    "the requested result for answer-only, and leave independent work unsolved."
+)
+
+_SEQUENCE_FORMULA_GUIDANCE = (
+    "For a sequence formula overview, define n as position and a_n as the value at that position. "
+    "Distinguish two ways of writing a rule (explicit gives a term directly, recursive gives starting term(s) "
+    "and a rule using earlier terms) from common pattern families (arithmetic adds a fixed difference, "
+    "geometric multiplies by a fixed ratio). For each family you explain, use the same terms, starting index "
+    "and target term in both methods. Show the repeated additions or multiplications and the direct substitution. "
+    "When identifying a pattern from listed terms, check successive differences or multipliers and say if continuation is assumed. "
+    "Explain why reaching position n from position 1 takes n-1 steps. Honor a different starting index if supplied. "
+    "For an overview, make the formulas easy to find by purpose, for example in a compact reference table. "
+    "For a focused question, use just the relevant formulas and conditions. With positions starting at 1, use "
+    "a_n = a_1 + (n-1)d to jump to a term and a_n = a_(n-1) + d for n ≥ 2 with seed a_1 to step. "
+    "Use d = a_(n+1) - a_n for neighbors, or d = (a_n - a_m)/(n-m) for distinct known positions. "
+    "Use a_1 = a_n - (n-1)d to recover the start, or a_n = a_m + (n-m)d from any known term. "
+    "When two known terms determine a rule, verify it at both positions. "
+    "To find a position, n = 1 + (a_n - a_1)/d needs d ≠ 0 and a positive integer result. "
+    "If d = 0, the sequence is constant and a given target either matches all positions or none. "
+    "For geometric terms use seed a_1 and a_n = q a_(n-1) for n ≥ 2, or jump with a_1 q^(n-1); "
+    "an admitted zero multiplier leaves the seed a_1 and gives 0 for later terms. Find q by division only when "
+    "the previous term is nonzero. Explain the distinction if a source defines the family using quotients at every position. "
+    "Keep an overview on the requested term rules unless the learner also asks about sums or convergence."
+)
+_SEQUENCE_TERMS = re.compile(r"\b(?:sequences?|sucesi[oó]n|sucesiones|secuencias?|folgen?)\b", re.I)
+_SEQUENCE_FORMULA_TOPIC = re.compile(
+    r"\b(?:formulas?|types?|explicit|recursive|recurrence|arithmetic|geometric|common (?:difference|ratio)|"
+    r"f[oó]rmulas?|tipos?|expl[ií]cit[oa]s?|recursiv[oa]s?|formeln?|arten|explizit\w*|rekursiv\w*)\b", re.I,
+)
+_GEOMETRIC_RATIO = re.compile(r"\b(?:ratio|quotient)\b.{0,100}\bgeometric\b|\bgeometric\b.{0,100}\b(?:ratio|quotient)\b", re.I)
+
 _IU_REQUIREMENTS = (
     "Priority 1 — IU requirements. Enforce the applicable normalized rules in scope.iu_guidelines for the module "
     "and assessment type. Use the exact page or time limits, submission requirements, and rubric criteria and weights. "
@@ -686,6 +731,7 @@ _UNASSISTED = re.compile(
     r"\bsolo (?:exercise|problem|practice|attempt)\b|"
     r"\b(?:selbstständig|selbständig|allein[e]?) (?:üben|lösen|versuchen|bearbeiten|beantworten)\b|"
     r"\bindependent (?:check|attempt|practice|exercise|task|problem|test|trace)\b|"
+    r"\bleave (?:the )?(?:setup|method|split|calculations?) and (?:the )?(?:answers?|solutions?|results?) to me\b|"
     r"\b(?:without|no) (?:using )?(?:(?:any|my|our|the) )?(?:help|hints?|notes?|examples?|reminders?|prompts?|scaffolding)\b|"
     r"\b(?:do not|don['’]t) (?:give|show|offer)(?: me)? (?:any )?(?:help|hints?|examples?|reminders?)\b|"
     r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|notizen|beispiele?)\b|"
@@ -694,7 +740,8 @@ _UNASSISTED = re.compile(
 )
 _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
-    r"\b(?:leave|keep) (?:it|the (?:exercise|problem|task|answer)) unsolved\b|"
+    r"\b(?:leave|keep) (?:it|(?:the )?(?:exercise|problem|task|answers?|values?|results?)) unsolved\b|"
+    r"\b(?:just|only) (?:a|one) (?:small )?hint\b|\b(?:a|one) hint only\b|"
     r"\b(?:do not|don['’]t|without)\s+(?:tell(?:ing)?|show(?:ing)?|reveal(?:ing)?|giv(?:e|ing))"
     r"(?:\s+me)?\s+(?:(?:the|its|any|final|expected|printed)\s+)*(?:results?|outputs?|outcomes?)\b|"
     r"\b(?:let me|ask me to) predict\b[^.!?\n]{0,55}\bfirst\b|"
@@ -1116,10 +1163,17 @@ def coaching_frame(
     writing = free_writing_request(course_id, user_message)
     unaided = unassisted_practice(user_message, course_id=course_id)
     withheld = withholds_teaching_reference(user_message, course_id=course_id)
+    math_turn = course_id == "math-analysis" and not uses_only_supplied_source(user_message)
+    math_teaching = (math_turn and not withheld and bool(user_message.strip())
+                     and intent in {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
+                     and not (worked_visual and "practice" in worked_visual["params"]))
     if writing == "standalone":
         direction = "Give the requested writing prompt here and let the learner produce the response."
     elif teaching_depth == "foundations":
         direction = FOUNDATIONS_CONTRACT
+    elif math_teaching and intent == "lookup":
+        direction = ("Lead with the answer to the math question. Keep a focused question brief. Give a broader "
+                     "formula or concept overview enough room for the worked comparison the learner needs.")
     elif intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
@@ -1141,7 +1195,9 @@ def coaching_frame(
         direction = ("Course-Book Onboarding (first learner turn): give a short concrete example, "
                      "offer a foundation or applied entry point and ask one pacing question. Use measured progress only.")
     elif intent == "stalled":
-        direction = ("When the learner wants help, show one worked step. Offer a different task for an unaided attempt "
+        direction = ("Start where the learner is stuck. Work through the requested part and finish the repair when asked."
+                     if math_teaching else
+                     "When the learner wants help, show one worked step. Offer a different task for an unaided attempt "
                      "and wait for the response.")
     else:
         direction = "Respond directly to the learner's objective. Use a small worked example when teaching or a check when the learner wants to try."
@@ -1153,6 +1209,16 @@ def coaching_frame(
         direction += " Keep the whole lesson and any learner response in this chat."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    if math_teaching:
+        direction += " " + MATH_TEACHING_CONTRACT
+        if ((_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
+                or _GEOMETRIC_RATIO.search(user_message)):
+            direction += " " + _SEQUENCE_FORMULA_GUIDANCE
+    elif math_turn and withheld:
+        direction += (" For a new unsolved math task, check privately that its stated inputs and conditions are "
+                      "sufficient for what the learner must submit. For a fresh independent task, use a different "
+                      "mathematical example and preserve any contrast or details the learner asks to keep. Keep "
+                      "the calculation or setup the learner reserved out of the reply.")
     if turn_count > 1 and course_id in {"python", "oop-functional-python", "sql-databases"}:
         direction += (" When the learner changes part of an earlier example, apply that edit to the actual code, "
                       "data and state already established in this chat. Keep every unaffected operation. Check the "

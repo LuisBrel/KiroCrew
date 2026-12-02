@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.5 — 2026-12-02 · Math explanations and Tutor models
+
+- Explain why a method fits, work through the learner’s example, and check its result. Organize sequence formulas by how they describe terms and what they help find.
+- Turn both supported quick-reply formats into suggestion buttons and keep incomplete option markup out of the reading view.
+- Add an owner-enabled Antigravity text provider with a separate thinking effort for each conversation. Show its model families alongside native and local Tutor options.
+
 ## 0.27.4 — 2026-12-02 · Foundations tutoring
 
 - For an explicit fresh beginner start, show a short first lesson in each course with one worked example and one unanswered question. Keep an unrelated active study section out of early follow-ups.

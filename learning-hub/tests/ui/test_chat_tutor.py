@@ -57,10 +57,16 @@ export function makeChat(practice) {
         {role: 'assistant', content: cfg.firstReply || 'The **ratio test** compares $|a_{n+1}/a_n|$ with 1.', seq: 2}], running: false, turn: null},
       'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
         {role: 'assistant', content: 'An older answer about $a_n \\to 0$.', seq: 2}], running: false, turn: null}},
-    slotModels: {}, slotModes: {}, picks: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
+    slotModels: {}, slotModes: {}, picks: {}, antigravityEffort: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
     approval: cfg.approval || null, approvalCalls: [],
   };
   const slot = k => S.slots[k] || (S.slots[k] = {messages: [], running: false, turn: null});
+  function effortFields(key, model) {
+    const row = S.localModels.find(x => x.model_name === model && x.transport === 'antigravity-cli');
+    return row ? {effort_supported: true, effort_levels: row.effort_levels,
+      reasoning_effort: S.antigravityEffort[key] || '', default_reasoning_effort: row.default_reasoning_effort}
+      : (cfg.nativeEffort || {});
+  }
   function advance(st) {
     if (!st.turn) return;
     st.turn.reads += 1;
@@ -91,11 +97,13 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
       const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
       s.slot_key = `learning-math-analysis-${s.id}`; s.agent = AGENT; slot(s.slot_key);
-      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', carry_context: s.carry_context,
+      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: cfg.readOnly ? 'history' : 'ready', carry_context: s.carry_context,
         mode: S.slotModes[s.slot_key] || 'auto'};
-      if (!S.noModel) Object.assign(out, {model: S.picks[s.slot_key] || S.slotModels[s.slot_key] || S.defaultModel,
+      const model = S.picks[s.slot_key] || S.slotModels[s.slot_key] || S.defaultModel;
+      if (!S.noModel) Object.assign(out, {model,
         default_model: S.defaultModel, host_model: S.slotModels[s.slot_key] || S.defaultModel,
-        local_models: S.localModels, local_model_aliases: S.localAliases, supervisor_only_model_ids: S.supervisorOnlyIds});
+        local_models: S.localModels, local_model_aliases: S.localAliases, supervisor_only_model_ids: S.supervisorOnlyIds,
+        ...effortFields(s.slot_key, model)});
       return out; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
       S.slotModes[b.slot_key] = b.mode; return {mode: b.mode}; }},
@@ -108,7 +116,8 @@ export function makeChat(practice) {
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
       const st = slot(dec(m[1]));
       if (!cfg.manualStream) advance(st);
-      return {messages: st.messages.map(x => ({...x})), running: st.running, has_more: false, next_before: 0}; }},
+      return {messages: st.messages.map(x => ({...x})), running: st.running, has_more: false, next_before: 0,
+        reasoning_effort: cfg.nativeEffort?.reasoning_effort}; }},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/approve$/, handle: (m, b) => {
       if (!S.approval) fail(409, 'no pending approval');
       S.approvalCalls.push({slot: dec(m[1]), body: b});
@@ -125,10 +134,17 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/model$`), handle: (m, b) => {
       if (S.gwFail) fail(S.gwFail, 'blocked');
       const target = b.model || S.defaultModel;
-      if (target.startsWith('localmlx/')) {
+      if (target.startsWith('localmlx/') || target.startsWith('antigravity-cli::')) {
         if (!S.localModels.some(m => m.model_name === target && !m.disabled)) fail(409, 'absent local model');
       } else if ((S.slotModels[b.slot_key] || S.defaultModel) !== target) fail(409, 'switch first');
-      S.picks[b.slot_key] = b.model; return {status: 'ready', model: target, default_model: S.defaultModel}; }},
+      S.picks[b.slot_key] = b.model; return {status: 'ready', model: target, default_model: S.defaultModel,
+        ...effortFields(b.slot_key, target)}; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/effort$`), handle: (m, b) => {
+      const model = S.picks[b.slot_key];
+      const fields = effortFields(b.slot_key, model);
+      if (!model?.startsWith('antigravity-cli::') || (b.reasoning_effort && !fields.effort_levels.includes(b.reasoning_effort))) fail(409, 'invalid effort');
+      S.antigravityEffort[b.slot_key] = b.reasoning_effort;
+      return {status: 'ready', ...effortFields(b.slot_key, model)}; }},
     {method: 'POST', pattern: new RegExp(`^${API}/render$`), handle: async (m, b) => (S.hostileRender
       ? {items: b.items.map(i => ({id: i.id, html: S.hostileRender, engine: 'markdown', truncated: false}))} : window.lhRender(b))},
   ];
@@ -559,6 +575,44 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
     assert refused == [True, False, False], 'a routed pick is applied; unlisted and auto are not'
     assert len(calls(page, 'POST', r'/model$')) == 10, 'only offered models reach the host'
     assert 'SENTINEL-CRED-41c2' not in json.dumps(calls(page))
+    assert_no_credential(h, page)
+    assert_clean(h)
+
+
+def test_antigravity_keeps_its_model_and_effort_in_learning_hub(harness, tmp_path):
+    model = 'antigravity-cli::gemini-4-hydrogen'
+    row = {'model_name': model, 'display_name': 'Antigravity · Gemini', 'transport': 'antigravity-cli',
+           'capability': 'chat', 'supports_effort': True, 'effort_levels': ['low', 'medium', 'high', 'xhigh'],
+           'default_reasoning_effort': 'medium'}
+    h, page = boot(harness, tmp_path, {'localModels': [row], 'nativeEffort': {
+        'effort_supported': True, 'effort_levels': ['max'], 'default_reasoning_effort': 'max', 'reasoning_effort': 'max',
+    }}, viewport=(390, 844))
+    page.locator('#lh-panel-tutor').get_by_role('button', name='Options', exact=True).click()
+    dialog = page.get_by_role('dialog', name='Reply options')
+    picker = dialog.get_by_role('button', name='Tutor model')
+    picker.click()
+    dialog.get_by_role('option', name='Antigravity · Gemini').click()
+    page.wait_for_function("model => document.querySelector('dialog[open] [data-part=model]').dataset.value === model", arg=model)
+    attach = page.locator('#lh-panel-tutor [data-part="attach"] + input[type="file"]')
+    assert '.png' not in attach.get_attribute('accept')
+    effort = dialog.get_by_role('button', name='Thinking effort')
+    effort.click()
+    menu = dialog.get_by_role('listbox', name='Thinking effort')
+    assert menu.get_by_role('option', name='Model default (Medium)').is_visible()
+    assert menu.get_by_role('option', name='Max').count() == 0
+    menu.get_by_role('option', name='High', exact=True).click()
+    page.wait_for_function("document.querySelector('dialog[open] [data-part=effort]').dataset.value === 'high'")
+    picker.click()
+    dialog.get_by_role('option', name='Course default (Default model)').click()
+    page.wait_for_function("document.querySelector('dialog[open] [data-part=effort]').dataset.value === 'max'")
+    assert '.png' in attach.get_attribute('accept')
+    picker.click()
+    dialog.get_by_role('option', name='Antigravity · Gemini').click()
+    page.wait_for_function("document.querySelector('dialog[open] [data-part=effort]').dataset.value === 'high'")
+    assert calls(page, 'POST', r'^/api/chat/slots/.*/(model|reasoning-effort)$') == []
+    assert [c['body'] for c in calls(page, 'POST', r'/tutor/math-analysis/effort$')] == [
+        {'slot_key': SLOT1, 'reasoning_effort': 'high'},
+    ]
     assert_no_credential(h, page)
     assert_clean(h)
 

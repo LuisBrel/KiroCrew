@@ -110,7 +110,10 @@ class ModelRoute(unittest.IsolatedAsyncioTestCase):
     async def test_records_only_what_the_host_already_applied_to_that_slot(self):
         response = await m.model(request({"slot_key": SLOT, "model": "fast-model"}))
         self.assertEqual(response.status, 200)
-        self.assertEqual(json.loads(response.text), {"status": "ready", "model": "fast-model", "default_model": PIN})
+        self.assertEqual(json.loads(response.text), {
+            "status": "ready", "model": "fast-model", "default_model": PIN, "host_model": "fast-model",
+            "effort_supported": False, "effort_levels": [], "reasoning_effort": "", "default_reasoning_effort": "",
+        })
         self.assertEqual(m.read_model_choice(SLOT), "fast-model")
         self.assertIsNone(m.read_model_choice(OTHER))
         key, verified, create = self.slot_calls[0]
