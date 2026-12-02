@@ -823,12 +823,15 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                     reply_metadata["learningHubRequestedExplorer"] = explorer
                 elif scenario := _tutor_modes.requested_scenario(course, message, available_tools):
                     reply_metadata["learningHubRequestedScenario"] = scenario
+        native_activity = reply_metadata is not None and any(
+            key in reply_metadata for key in ('learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold')
+        )
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual",
             {} if supplied_source_only else _tutor_context.model_coaching_brief(brief),
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
-            handoff_available=suggestion is not None, worked_visual=worked_visual)
+            handoff_available=suggestion is not None, worked_visual=worked_visual, native_activity=native_activity)
         if reply_metadata and reply_metadata.get("learningHubIntervalEntry"):
             tail += (" For the requested interval exercise, put one inequality on its own display-math line. "
                      "For a fresh exercise, you can choose (x-a)/(x-b) compared with zero, using distinct small "

@@ -74,3 +74,16 @@ def test_stale_delta_and_model_metadata_cannot_mount_ui(harness, tmp_path):
     ctx, page = boot(harness, tmp_path, {'initialRows': rows})
     expect(page.get_by_role('region', name='Closure stepper')).to_have_count(0)
     assert_clean(ctx)
+
+
+def test_working_native_activity_keeps_the_companion_reply_free_of_a_duplicate_simulator_error(harness, tmp_path):
+    answer = 'Try Step to inspect the binding.\n\n```lh-sim\n{"sim_id":"unknown"}\n```'
+    rows = [user(QUESTION, 1), {**reply(2), 'content': answer},
+            user('Please show me a different simulation.', 3), {**reply(4), 'content': answer}]
+    ctx, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    expect(page.get_by_role('region', name='Closure stepper')).to_have_count(1)
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    expect(replies.first).to_contain_text('Try Step to inspect the binding.')
+    expect(replies.first.locator('.lh-sim-error')).to_have_count(0)
+    expect(replies.nth(1).locator('.lh-sim-error')).to_be_visible()
+    assert_clean(ctx)

@@ -468,6 +468,16 @@ def test_explained_left_join_compares_false_and_unknown_for_every_matching_right
     assert "FALSE and UNKNOWN are both nonmatches" in frame
 
 
+def test_window_ranking_counts_every_row_before_a_tie_boundary():
+    frame = gateway_routes._tutor_modes.coaching_frame(
+        'default', 'manual', course_id='sql-databases',
+        user_message='Use RANK() to show the full column for these tied scores.',
+    )
+    assert 'counting every row in an earlier tie group' in frame
+    assert 'DENSE_RANK is one plus the number of preceding peer groups' in frame
+    assert 'Check the full rank column before applying a cutoff' in frame
+
+
 @pytest.mark.parametrize("local", [True, False])
 def test_language_free_writing_only_withholds_reference_for_standalone_request(isolated_data, monkeypatch, local):
     course, unit, section = "spanish", "u4", "s-4-2"

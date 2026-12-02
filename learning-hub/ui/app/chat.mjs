@@ -8,6 +8,7 @@
 import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
 import {normalizeChronology} from './artifacts/tutor-chronology.mjs';
 import {normalizeIterator} from './artifacts/tutor-iterator.mjs';
+import {validSequencePractice} from './artifacts/sims/sequence-practice.mjs';
 import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
@@ -259,8 +260,9 @@ export function normalizeRows(data) {
       if (['absolute-distance-line', 'sequence-tolerance', 'function-shift-explorer',
         'spanish-contrast-lab', 'cloud-sla-architecture-sim', 'conv2d-stepper'].includes(visual?.sim_id)) {
         const spec = {sim_id: visual.sim_id, params: visual.params};
-        if (visual.sim_id === 'sequence-tolerance' && visual.params?.practice) row.sequencePractice = spec;
-        else row.workedVisual = spec;
+        if (visual.sim_id === 'sequence-tolerance' && visual.params?.practice) {
+          if (validSequencePractice(visual.params)) row.sequencePractice = spec;
+        } else row.workedVisual = spec;
       }
       const entry = m.meta?.learningHubIntervalEntry;
       if (!row.workedVisual && (entry === true || entry === 'solo')) {

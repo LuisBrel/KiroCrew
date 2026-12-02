@@ -1083,6 +1083,7 @@ def coaching_frame(
     handoff_available: bool = False,
     decision_trigger: str | None = None,
     worked_visual: dict | None = None,
+    native_activity: bool = False,
 ) -> str:
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
@@ -1150,6 +1151,13 @@ def coaching_frame(
                       "Reconcile any opening rule or recap with the actual multiplicities and truth values. "
                       "Use named columns in result tables and omit a redundant recap. "
                       "For a brief requested result, lead with the actual rows and explain the key difference next.")
+    if course_id == "sql-databases" and not withheld and re.search(r"\b(?:dense[_ ]rank|row[_ ]number|ranking)\b|\brank\s*(?:\(|<=|≤)", user_message, re.I):
+        direction += (" For window ranking, sort the actual rows within each partition and group peers using the "
+                      "specified ranking keys. RANK is one plus the number of preceding rows, counting every "
+                      "row in an earlier tie group. DENSE_RANK is one plus the number of preceding peer groups. "
+                      "ROW_NUMBER assigns a different position to each row and needs a tie-breaker for a "
+                      "deterministic order. Keep any tie-breaker out of RANK or DENSE_RANK when the learner wants "
+                      "tied rows to share a rank. Check the full rank column before applying a cutoff.")
     if turn_count > 1:
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
                       "the result or show the rows after a prediction calls for that worked answer. A fresh "
@@ -1292,6 +1300,10 @@ def coaching_frame(
                           "Check any analogy against the first three terms of the actual sequence. "
                           "Present your own illustration as your own. Attribute an illustration to the study guide "
                           "only when the supplied study excerpt contains it.")
+    elif native_activity:
+        direction += (" Learning Hub supplies the requested native activity for this exact example. "
+                      "Point to the controls it provides. Avoid issuing an additional simulator or fallback HTML block. "
+                      "Include any separate code or explanation the learner explicitly requested.")
     elif simulator == "cloud-sla-architecture-sim" and requests_replica_start(user_message):
         if not withheld and not uses_only_supplied_source(user_message):
             direction += (" Use the learner's exact initial configuration in your explanation. If the dependence "
@@ -1330,7 +1342,7 @@ def coaching_frame(
                           'Use {"version":1,"sim_id":"absolute-distance-line","title":"Distance on the number line",'
                           '"params":{"center":c,"radius":r,"relation":"le"}} with the actual numbers and le, lt, ge or gt. '
                           'Only use this widget when the actual inequality has that form. Explain the zero or negative radius directly when appropriate.')
-    if not worked_visual and not unaided and _HTML_ACTIVITY_FALLBACK.search(user_message) and not _DECLINES_HTML.search(user_message):
+    if not worked_visual and not native_activity and not unaided and _HTML_ACTIVITY_FALLBACK.search(user_message) and not _DECLINES_HTML.search(user_message):
         direction += (" If the requested activity cannot run using an installed control and the learner asked for "
                       "a standalone HTML alternative, write one complete `html` code block that the learner can save "
                       "and open locally. Authoring HTML as text does not require the ability to attach a file or run "
