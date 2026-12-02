@@ -4,6 +4,7 @@ import pathlib
 import sys
 
 import pytest
+from playwright.sync_api import expect
 
 LH = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(LH / 'tests' / 'ui'))
@@ -48,11 +49,15 @@ def test_guided_mode_pill_show_full_answer_and_clickable_chips(harness, tmp_path
         timeout=10000,
     )
 
-    # Clicking a chip triggers a tutor action or prefills the composer
-    before_calls = len(calls(page))
+    # A recorded send can precede the end of the Tutor turn.
+    expect(mode_btn).to_be_enabled(timeout=10000)
     chips.nth(0).click()
-    box = page.locator('#lh-panel-tutor textarea')
-    assert box.input_value().startswith('Walk me through Step 1') or len(calls(page)) > before_calls
+    page.wait_for_function(
+        """label => document.querySelector('#lh-panel-tutor textarea').value.startsWith(label)
+            || window.__g4.calls.some(c => c.method === 'POST' && c.path.includes('/send') && c.body.message === label)""",
+        arg='Walk me through Step 1',
+        timeout=10000,
+    )
     assert_clean(h)
 
 
