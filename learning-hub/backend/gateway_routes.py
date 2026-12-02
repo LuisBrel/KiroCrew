@@ -40,6 +40,7 @@ from . import tutor_iterator as _tutor_iterator
 from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
+from . import tutor_fraction_bars as _tutor_fraction_bars
 from . import tutor_german_ticket as _tutor_german_ticket
 from . import tutor_ser_estar as _tutor_ser_estar
 from . import tutor_fold as _tutor_fold
@@ -54,6 +55,7 @@ importlib.reload(_tutor_iterator)
 importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
+importlib.reload(_tutor_fraction_bars)
 importlib.reload(_tutor_german_ticket)
 importlib.reload(_tutor_ser_estar)
 importlib.reload(_tutor_fold)
@@ -834,6 +836,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubIterator"] = iterator
             elif closure := _tutor_closure.select(course, message, mode, approach, getattr(slot, 'messages', [])):
                 reply_metadata["learningHubClosure"] = closure
+            elif fractions := _tutor_fraction_bars.select(course, message, mode, approach):
+                reply_metadata["learningHubFractionBars"] = fractions
             elif extrema := _tutor_extrema.select(course, message, mode, approach):
                 reply_metadata["learningHubExtrema"] = extrema
             elif fold := _tutor_fold.select(course, message, mode, approach):
@@ -853,7 +857,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         native_activity = reply_metadata is not None and any(
             key in reply_metadata for key in (
                 'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold',
-                'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket',
+                'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket', 'learningHubFractionBars',
             )
         )
         tail += _tutor_modes.coaching_frame(
@@ -879,6 +883,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_iterator.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubClosure"):
             tail += _tutor_closure.GUIDANCE
+        if reply_metadata and reply_metadata.get("learningHubFractionBars"):
+            tail += _tutor_fraction_bars.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubExtrema"):
             tail += _tutor_extrema.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubFold"):

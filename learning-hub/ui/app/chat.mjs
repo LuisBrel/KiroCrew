@@ -12,6 +12,7 @@ import {validSequencePractice} from './artifacts/sims/sequence-practice.mjs';
 import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
+import {normalizeFractionBars} from './artifacts/tutor-fraction-bars.mjs';
 import {normalizeGermanTicket} from './artifacts/tutor-german-ticket.mjs';
 import {normalizeSerEstar} from './artifacts/tutor-ser-estar.mjs';
 import {normalizeFold} from './artifacts/tutor-fold.mjs';
@@ -294,6 +295,10 @@ export function normalizeRows(data) {
       if (!row.workedVisual && !row.sequencePractice && !row.extremaPractice && !row.iteratorPractice && !row.closurePractice) {
         const fold = normalizeFold(m.meta?.learningHubFold, row.content);
         if (fold) row.foldPractice = fold;
+      }
+      if (!row.workedVisual && !row.sequencePractice) {
+        const fractions = normalizeFractionBars(m.meta?.learningHubFractionBars, row.content);
+        if (fractions) row.fractionBars = fractions;
       }
       const windowRanks = normalizeWindowRanks(m.meta?.learningHubWindowRanks, row.content, latestLearnerText);
       if (windowRanks) row.windowRanks = windowRanks;

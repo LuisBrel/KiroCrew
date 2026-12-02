@@ -2517,3 +2517,16 @@
 .lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
 .lh-app .lh-interval-equation math{margin:0;font-size:1.3em}
 .lh-interval-equation small{color:var(--lh-muted)}
+
+.lh-app .lh-tutor-fraction-bars { min-width: 0; gap: 12px; }
+.lh-app .lh-fraction-example { display: grid; gap: 4px; min-width: 0; }
+.lh-app .lh-fraction-bar {
+  display: grid; grid-template-columns: repeat(var(--lh-fraction-parts), minmax(0, 1fr));
+  min-height: 28px; border: 1px solid var(--lh-muted); border-radius: var(--lh-r-sm); overflow: hidden;
+}
+.lh-app .lh-fraction-bar > span + span { border-inline-start: 1px solid var(--lh-muted); }
+.lh-app .lh-fraction-bar > .is-shaded { background: var(--lh-accent); }
+.lh-app .lh-tutor-fraction-bars .lh-btn { min-height: 44px; justify-self: start; }
+@media (forced-colors: active) {
+  .lh-app .lh-fraction-bar > .is-shaded { forced-color-adjust: none; background: Highlight; }
+}
