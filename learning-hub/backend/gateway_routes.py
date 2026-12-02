@@ -37,6 +37,7 @@ from . import tutor_images as _tutor_images
 from . import tutor_worked_visual as _tutor_worked_visual
 from . import tutor_chronology as _tutor_chronology
 from . import tutor_iterator as _tutor_iterator
+from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
@@ -45,6 +46,7 @@ importlib.reload(_tutor_images)
 importlib.reload(_tutor_worked_visual)
 importlib.reload(_tutor_chronology)
 importlib.reload(_tutor_iterator)
+importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
@@ -801,6 +803,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubChronology"] = chronology
             elif iterator := _tutor_iterator.select(course, message, mode, approach):
                 reply_metadata["learningHubIterator"] = iterator
+            elif closure := _tutor_closure.select(course, message, mode, approach, getattr(slot, 'messages', [])):
+                reply_metadata["learningHubClosure"] = closure
             else:
                 available_tools = brief.get("available_tools") or {}
                 if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
@@ -827,6 +831,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_area.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubIterator"):
             tail += _tutor_iterator.GUIDANCE
+        if reply_metadata and reply_metadata.get("learningHubClosure"):
+            tail += _tutor_closure.GUIDANCE
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

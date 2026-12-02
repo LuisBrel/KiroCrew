@@ -46,6 +46,7 @@ import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
 import {chronologyReply} from '../artifacts/tutor-chronology.mjs';
 import {appendIterator} from '../artifacts/tutor-iterator.mjs';
+import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
 
@@ -1380,25 +1381,23 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const archiveSeen = new Set(activeKeys);
       function addRow(row, item) {
         ordered.push(item.li);
-        const spec = row.iteratorPractice;
-        if (spec) {
-          if (item.iteratorPractice?.binding !== spec.binding) {
-            const activity = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
-            appendIterator(activity, spec);
-            item.iteratorPractice = {binding: spec.binding, activity};
+        const spec = row.iteratorPractice || row.closurePractice || row.sequencePractice;
+        if (!spec) {
+          delete item.activity;
+          return;
+        }
+        const binding = JSON.stringify(spec);
+        if (item.activity?.binding !== binding) {
+          const node = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
+          if (row.iteratorPractice) appendIterator(node, spec);
+          else if (row.closurePractice) appendClosure(node, spec);
+          else {
+            appendWorkedVisual(node, spec);
+            hydrateSimulators(node);
           }
-          ordered.push(item.iteratorPractice.activity);
-        } else {
-          delete item.iteratorPractice;
+          item.activity = {binding, node};
         }
-        if (!row.sequencePractice) return;
-        if (!item.sequencePractice) {
-          const activity = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
-          appendWorkedVisual(activity, row.sequencePractice);
-          hydrateSimulators(activity);
-          if (activity.firstElementChild) item.sequencePractice = activity;
-        }
-        if (item.sequencePractice) ordered.push(item.sequencePractice);
+        if (item.activity.node.firstElementChild) ordered.push(item.activity.node);
       }
       archive.forEach((row, i) => {
         const key = archiveKeys[i];

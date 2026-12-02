@@ -8,6 +8,7 @@
 import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
 import {normalizeChronology} from './artifacts/tutor-chronology.mjs';
 import {normalizeIterator} from './artifacts/tutor-iterator.mjs';
+import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
@@ -227,6 +228,7 @@ export function normalizeRows(data) {
   const out = [];
   let latestReply = null;
   let chronology = false;
+  let latestLearnerText = null;
   for (const m of rows) {
     if (!m || typeof m !== 'object') continue;
     if (m.role === 'done' && latestReply && !latestReply.completion) latestReply.completion = 'complete';
@@ -273,6 +275,11 @@ export function normalizeRows(data) {
         const iterator = normalizeIterator(m.meta?.learningHubIterator, row.content);
         if (iterator) row.iteratorPractice = iterator;
       }
+      if (!row.workedVisual && !row.iteratorPractice) {
+        const closure = normalizeClosure(m.meta?.learningHubClosure, row.content, latestLearnerText);
+        if (closure) row.closurePractice = closure;
+      }
+      latestLearnerText = row.content;
       chronology = row.workedVisual?.kind === 'chronology';
       const scenario = m.meta?.learningHubRequestedScenario;
       if (!row.workedVisual && ['compare', 'reveal', 'proportion'].includes(scenario)) {

@@ -11,6 +11,9 @@ const keyword = new Set(('False None True and as assert async await break class 
   + 'finally for from global if import in is lambda nonlocal not or pass raise return try while with yield').split(' '));
 const request = /^(?:stepper|step[- ]through|interactive|buttons?|controls?)$/i;
 
+export {name as pythonIdentifier, item as pythonLiteral};
+export const isReservedPythonName = value => value === '__debug__' || keyword.has(value);
+
 export function normalizeIterator(raw, learnerText) {
   if (typeof raw?.binding !== 'string' || Array.from(raw.binding).length > 1000 || typeof raw.request !== 'string'
       || !request.test(raw.request) || typeof learnerText !== 'string' || !learnerText.includes(raw.request)) return null;
@@ -18,7 +21,7 @@ export function normalizeIterator(raw, learnerText) {
   if (!match) return null;
   const [, sequence, source, first, second] = match;
   const names = [sequence, first, second];
-  if (new Set(names).size !== 3 || names.some(value => ['iter', 'next', '__debug__'].includes(value) || keyword.has(value))) return null;
+  if (new Set(names).size !== 3 || names.some(value => value === 'iter' || value === 'next' || isReservedPythonName(value))) return null;
 
   const span = learnerText.indexOf(raw.binding);
   if (span < 0 || learnerText.indexOf(raw.binding, span + 1) >= 0) return null;
