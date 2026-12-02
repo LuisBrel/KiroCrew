@@ -1409,11 +1409,13 @@ def coaching_frame(
         snap = "{}"  # defensive for callers that do not go through the brief builder
     selection = (f"Selected teaching approach for this turn: {current_mode} ({policy}, {decision_trigger}).\n"
                  if decision_trigger else "")
+    anchor = ("Use the registered Unit 0 anchor when it supports the requested foundations lesson. "
+              if teaching_depth == "foundations" else
+              "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. ")
     return (
         "<tutor_coaching>\n" + selection + direction + "\n"
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
-        "Use the registered Unit 0 anchor for a requested foundations lesson or a demonstrated prerequisite gap. "
-        "Avoid narrating app internals or tool calls. "
+        + anchor + "Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
         "Use at most one relevant lh-sim and up to two lh-check blocks when an activity serves this request. "
         "Use the exact fence label, `lh-sim` or `lh-check`, with its installed JSON schema. A generic JSON fence "
