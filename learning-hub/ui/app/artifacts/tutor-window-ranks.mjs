@@ -22,15 +22,31 @@ export function appendWindowRanks(root, {cutoff, rows, amended}) {
   const cutoffToggle = h('input', {type: 'checkbox', checked: amended, attrs: {'aria-label': `Keep ranks at most ${cutoff}`}});
   const body = h('tbody');
   const result = h('p', {class: 'lh-small', attrs: {role: 'status', 'aria-atomic': 'true'}});
+  const query = h('code');
 
   function draw() {
     const index = Number(method.value);
+    const windowOrder = index === 0 ? 'score DESC, name ASC' : 'score DESC';
     const visible = cutoffToggle.checked ? rows.filter(row => row[index + 2] <= cutoff) : rows;
     body.replaceChildren(...visible.map(row => h('tr', null,
       h('th', {text: row[0], attrs: {scope: 'row'}, style: {'overflow-wrap': 'anywhere'}}),
       h('td', {text: row[1]}), h('td', {text: row[index + 2]}))));
     result.textContent = cutoffToggle.checked
       ? `${methods[index]} ≤ ${cutoff} keeps ${visible.length} of ${rows.length} players.` : `Showing all ${rows.length} players.`;
+    query.textContent = [
+      'WITH ranked AS (',
+      '  SELECT name, score,',
+      `         ${methods[index]}() OVER (`,
+      '           PARTITION BY division',
+      `           ORDER BY ${windowOrder}`,
+      '         ) AS place',
+      '  FROM leaderboard',
+      ')',
+      'SELECT name, score, place',
+      'FROM ranked',
+      ...(cutoffToggle.checked ? [`WHERE place <= ${cutoff}`] : []),
+      'ORDER BY score DESC, name ASC;',
+    ].join('\n');
   }
 
   method.addEventListener('change', draw);
@@ -42,6 +58,7 @@ export function appendWindowRanks(root, {cutoff, rows, amended}) {
       h('label', {class: 'lh-row'}, cutoffToggle, `Keep ranks at most ${cutoff}`)),
     result, h('table', {class: 'lh-sim-matrix', attrs: {'aria-label': 'Leaderboard'}},
       h('thead', null, h('tr', null, h('th', {text: 'Name', attrs: {scope: 'col'}}),
-        h('th', {text: 'Score', attrs: {scope: 'col'}}), h('th', {text: 'Rank', attrs: {scope: 'col'}}))), body)));
+        h('th', {text: 'Score', attrs: {scope: 'col'}}), h('th', {text: 'Rank', attrs: {scope: 'col'}}))), body),
+    h('details', null, h('summary', {text: 'SQL query'}), h('pre', {class: 'md-code'}, query))));
   draw();
 }

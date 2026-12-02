@@ -1,3 +1,5 @@
+import sqlite3
+
 from playwright.sync_api import expect
 
 from backend.tutor_window_ranks import select
@@ -32,5 +34,17 @@ def test_repeated_score_updates_each_operator_and_stays_within_phone_width(harne
     toggle.focus()
     page.keyboard.press('Space')
     expect(card.get_by_role('row', name='Kai 60 5')).to_be_visible()
+    card.get_by_text('SQL query', exact=True).click()
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE leaderboard (division, name, score)')
+        db.executemany('INSERT INTO leaderboard VALUES (1, ?, ?)', [('Fran', 90), ('Mo', 70), ('Kai', 60), ('Una', 70), ('Al', 70)])
+        for label in ('ROW_NUMBER', 'RANK', 'DENSE_RANK'):
+            method.select_option(label=label)
+            for enabled in (False, True):
+                toggle.set_checked(enabled)
+                query = card.locator('pre code').inner_text()
+                assert query.endswith('ORDER BY score DESC, name ASC;')
+                visible = card.locator('tbody tr').evaluate_all('rows => rows.map(row => [...row.cells].map(cell => cell.textContent))')
+                assert visible == [[name, str(score), str(rank)] for name, score, rank in db.execute(query)]
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     assert_clean(ctx)
