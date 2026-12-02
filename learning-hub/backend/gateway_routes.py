@@ -40,6 +40,7 @@ from . import tutor_chronology as _tutor_chronology
 from . import tutor_iterator as _tutor_iterator
 from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
+from . import tutor_distributions as _tutor_distributions
 from . import tutor_extrema as _tutor_extrema
 from . import tutor_fraction_bars as _tutor_fraction_bars
 from . import tutor_sequence_foundations as _tutor_sequence_foundations
@@ -58,6 +59,7 @@ importlib.reload(_tutor_chronology)
 importlib.reload(_tutor_iterator)
 importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
+importlib.reload(_tutor_distributions)
 importlib.reload(_tutor_extrema)
 importlib.reload(_tutor_fraction_bars)
 importlib.reload(_tutor_sequence_foundations)
@@ -867,6 +869,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubClosure"] = closure
             elif fractions := _tutor_fraction_bars.select(course, message, mode, approach):
                 reply_metadata["learningHubFractionBars"] = fractions
+            elif distribution := _tutor_distributions.select(course, message, mode, approach, slot_rows):
+                reply_metadata["learningHubDistribution"] = distribution
             elif sequence := _tutor_sequence_foundations.select(course, message, mode, approach, depth):
                 reply_metadata["learningHubSequenceFoundations"] = sequence
             elif extrema := _tutor_extrema.select(course, message, mode, approach):
@@ -889,7 +893,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             key in reply_metadata for key in (
                 'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold',
                 'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket', 'learningHubFractionBars',
-                'learningHubSequenceFoundations',
+                'learningHubSequenceFoundations', 'learningHubDistribution',
             )
         )
         tail += _tutor_modes.coaching_frame(
@@ -915,6 +919,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_iterator.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubClosure"):
             tail += _tutor_closure.GUIDANCE
+        if reply_metadata and (distribution := reply_metadata.get("learningHubDistribution")):
+            tail += _tutor_distributions.guidance(distribution)
         if reply_metadata and (fractions := reply_metadata.get("learningHubFractionBars")):
             tail += _tutor_fraction_bars.guidance(fractions)
         if reply_metadata and reply_metadata.get("learningHubSequenceFoundations"):

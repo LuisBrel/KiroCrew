@@ -11,6 +11,7 @@ import {normalizeIterator} from './artifacts/tutor-iterator.mjs';
 import {validSequencePractice} from './artifacts/sims/sequence-practice.mjs';
 import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
+import {normalizeDistribution} from './artifacts/tutor-distributions.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
 import {normalizeFractionBars} from './artifacts/tutor-fraction-bars.mjs';
 import {normalizeFirstLesson} from './artifacts/tutor-first-lesson.mjs';
@@ -216,6 +217,7 @@ export function workedVisuals(rows, busy, onCompletedReply, onReply) {
     } else if (row.role === 'assistant' || row.role === 'streaming') {
       if (question) onReply?.(row, question);
       if (spec?.kind === 'interval-entry' && spec.solo) byReply.set(row, {kind: 'interval-pending'});
+      if (spec?.stage === 'predict') byReply.set(row, {kind: 'distribution-pending'});
       if (spec?.kind === 'chronology') {
         byReply.set(row, {kind: row.role === 'streaming' && !row.stopped ? 'chronology-pending' : 'chronology-notes'});
       }
@@ -237,6 +239,7 @@ export function normalizeRows(data, courseId) {
   let latestReply = null;
   let chronology = false;
   let latestLearnerText = null;
+  let latestDistribution = null;
   for (const m of rows) {
     if (!m || typeof m !== 'object') continue;
     if (m.role === 'done' && latestReply && !latestReply.completion) latestReply.completion = 'complete';
@@ -282,6 +285,11 @@ export function normalizeRows(data, courseId) {
         const area = normalizeArea(m.meta?.learningHubArea, row.content);
         if (area) row.workedVisual = area;
       }
+      if (!row.workedVisual) {
+        const distribution = normalizeDistribution(m.meta?.learningHubDistribution, row.content, courseId, latestDistribution);
+        latestDistribution = distribution;
+        if (distribution) row.workedVisual = distribution;
+      } else latestDistribution = null;
       if (!row.workedVisual) {
         const iterator = normalizeIterator(m.meta?.learningHubIterator, row.content);
         if (iterator) row.iteratorPractice = iterator;

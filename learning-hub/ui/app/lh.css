@@ -900,6 +900,45 @@
 .lh-app .lh-area-modes button { min-block-size: 44px; }
 .lh-app .lh-area-modes button[aria-pressed="true"] { color: var(--lh-accent); border-color: currentColor; background: var(--lh-card); }
 .lh-app .lh-area-result { font-weight: 650; }
+.lh-app .lh-distribution {
+  display: grid; gap: 12px; min-inline-size: 0; margin: 0 0 14px; padding: 14px;
+  background: var(--lh-soft); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
+  font-variant-numeric: tabular-nums;
+}
+.lh-app .lh-distribution :is(figure, p, dl, dd) { margin: 0; }
+.lh-app .lh-distribution-title { font-size: 1.05rem; }
+.lh-app .lh-distribution-givens { color: var(--lh-muted); }
+.lh-app .lh-distribution-fields, .lh-app .lh-distribution-moments {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 8px;
+}
+.lh-app .lh-distribution :is(label, .lh-distribution-values) { display: grid; gap: 7px; min-inline-size: 0; }
+.lh-app .lh-distribution [hidden] { display: none; }
+.lh-app .lh-distribution :is(input, select) {
+  min-block-size: 44px; inline-size: 100%; padding: 6px 9px; font: inherit; color: var(--lh-text);
+  background: var(--lh-card); border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
+}
+.lh-app .lh-distribution-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.lh-app .lh-distribution :is(button, summary) { min-block-size: 44px; }
+.lh-app .lh-distribution summary { align-content: center; cursor: pointer; }
+.lh-app .lh-distribution-result { font-weight: 650; }
+.lh-app .lh-distribution-result:empty { display: none; }
+.lh-app .lh-distribution-original { border-inline-start: 2px solid var(--lh-accent); padding-inline-start: 8px; }
+.lh-app .lh-distribution-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
+.lh-app .lh-distribution-table caption { text-align: start; font-weight: 650; margin-block: 4px; }
+.lh-app .lh-distribution-table :is(td, th) { padding: 5px 7px; border-bottom: 1px solid var(--lh-border); overflow-wrap: anywhere; text-align: start; }
+.lh-app .lh-distribution-table :is(td, th):not(:first-child) { text-align: end; }
+.lh-app .lh-distribution-table-scroll { max-block-size: 16rem; overflow: auto; overscroll-behavior: contain; }
+.lh-app .lh-distribution-moments > div { background: var(--lh-card); padding: 8px; border-radius: var(--lh-r-sm); }
+.lh-app .lh-distribution-moments dd { font-weight: 750; font-size: 1.12rem; }
+.lh-app .lh-distribution-bars {
+  display: flex; align-items: flex-end; gap: var(--lh-bar-gap, 1px); block-size: 108px;
+  border-block-end: 1px solid var(--lh-border); background: var(--lh-card);
+}
+.lh-app .lh-distribution-bars span { flex: 1 1 0; min-inline-size: 0; background: var(--lh-accent); block-size: var(--lh-mass); }
+.lh-app .lh-distribution-axis { display: flex; justify-content: space-between; color: var(--lh-muted); }
+@media (forced-colors: active) {
+  .lh-app .lh-distribution-bars span { background: CanvasText; forced-color-adjust: none; }
+}
 .lh-app .lh-chat-footer-tools { gap: 5px 8px; }
 .lh-app .lh-chat-footer-tools .lh-btn { font-size: 12px; padding: 4px 8px; box-shadow: none; }
 .lh-app .lh-chat-footer-tools a.lh-btn { text-decoration: none; }

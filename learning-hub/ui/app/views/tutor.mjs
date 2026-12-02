@@ -48,6 +48,7 @@ import {chronologyReply} from '../artifacts/tutor-chronology.mjs';
 import {appendIterator} from '../artifacts/tutor-iterator.mjs';
 import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
+import {prependDistribution} from '../artifacts/tutor-distributions.mjs';
 import {appendExtrema} from '../artifacts/tutor-extrema.mjs';
 import {appendFractionBars} from '../artifacts/tutor-fraction-bars.mjs';
 import {appendFirstLesson} from '../artifacts/tutor-first-lesson.mjs';
@@ -1270,7 +1271,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (!current()) return;
       lastRenderAt = Date.now();
       const id = ++version;
-      const markdown = next.practiceMarkdown ?? next.content;
+      const markdown = next.replyVisual?.stage === 'predict' ? '' : next.practiceMarkdown ?? next.content;
       const incomplete = !hydrate || next.stopped || next.completion === 'incomplete';
       const options = next.preserveOptionSource ? {markdown, labels: []} : extractQuickReplies(markdown, incomplete);
       if (['chronology', 'chronology-notes'].includes(next.replyVisual?.kind)) {
@@ -1302,6 +1303,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
               else if (next.replyVisual.kind === 'signed-area') prependArea(staged, next.replyVisual);
+              else if (['geometric-series', 'binomial-distribution'].includes(next.replyVisual.kind)) {
+                prependDistribution(staged, next.replyVisual);
+              }
               else if (!scenario) appendWorkedVisual(staged, next.replyVisual, next.content);
             }
             if (next.foldModelSimulatorSource && next.replyVisual?.sim_id !== 'conv2d-stepper' && !staged.dataset.truncated) {
@@ -1372,7 +1376,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const optionSources = new Set();
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
       (answer, question) => {
-        if (exclusiveActivity(question)) return;
+        if (exclusiveActivity(question) || question.workedVisual?.stage === 'predict') return;
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         if (/<(?:lh-sim|simulator)(?=[\s>])/.test(answer.content)) modelSources.add(answer);
         const practice = legacyCheckPractice(practices.get(answer) ?? answer.content);
@@ -1383,7 +1387,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           exclusiveCompanions.add(answer);
           return;
         }
-        if (nativeActivity(question)) nativeCompanions.add(answer);
+        if (question.workedVisual?.stage === 'predict') return;
+        if (nativeActivity(question) || ['geometric-series', 'binomial-distribution'].includes(question.workedVisual?.kind)) {
+          nativeCompanions.add(answer);
+        }
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         const practice = legacyJsonCheckPractice(answer.content, answer.role === 'streaming' && !answer.stopped);
         if (practice !== answer.content) practices.set(answer, practice);
@@ -1393,6 +1400,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       let row = raw;
       if (replyVisual?.kind === 'interval-pending') {
         row = {...raw, content: raw.stopped ? 'The interval exercise stopped.' : 'Waiting for the complete exercise.'};
+      } else if (replyVisual?.kind === 'distribution-pending') {
+        row = {...raw, content: raw.stopped ? 'The prediction activity stopped.' : 'Preparing the prediction activity.'};
       } else if (replyVisual?.kind === 'chronology-pending') {
         row = {...raw, content: 'Preparing the chronology exercise.'};
       } else if (replyVisual) {
