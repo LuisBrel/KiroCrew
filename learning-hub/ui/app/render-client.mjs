@@ -196,6 +196,34 @@ export function enhanceCode(root, {win = globalThis, onWorksheet = null} = {}) {
   return root;
 }
 
+/** Present wide reply tables as labeled rows on phones while preserving table navigation. */
+export function enhanceTutorTables(root) {
+  for (const table of root.querySelectorAll('.md-table > table')) {
+    const header = table.tHead?.rows[0];
+    if (!header || header.cells.length < 3) continue;
+    const labels = Array.from(header.cells, cell => cell.textContent.trim());
+    table.classList.add('lh-tutor-wide-table');
+    table.setAttribute('role', 'table');
+    for (const group of [table.tHead, ...table.tBodies]) {
+      group.setAttribute('role', 'rowgroup');
+      for (const row of group.rows) {
+        row.setAttribute('role', 'row');
+        for (const [index, cell] of Array.from(row.cells).entries()) {
+          if (group === table.tHead) {
+            cell.setAttribute('role', 'columnheader');
+            cell.scope = 'col';
+            continue;
+          }
+          cell.setAttribute('role', 'cell');
+          const label = h('span', {class: 'lh-tutor-table-label', text: labels[index], attrs: {'aria-hidden': 'true'}});
+          const value = h('div', {class: 'lh-tutor-table-value'}, ...cell.childNodes);
+          cell.replaceChildren(label, value);
+        }
+      }
+    }
+  }
+}
+
 /** Add the reader/chat stylesheet once per document (constructable sheet first, so a
  * host CSP without 'unsafe-inline' styles still applies it). */
 const STYLED = new WeakSet();
@@ -254,6 +282,23 @@ const CSS_RICH = `
 .lh-app .lh-rich table, .lh-app .lh-reader table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .lh-app .lh-rich th, .lh-app .lh-rich td, .lh-app .lh-reader th, .lh-app .lh-reader td { padding: 6px 10px; border-bottom: 1px solid var(--lh-border); text-align: left; vertical-align: top; }
 .lh-app .lh-rich th, .lh-app .lh-reader th { font-weight: 650; color: var(--lh-muted); font-size: 12px; }
+.lh-app .lh-tutor-table-label { display: none; }
+@container (max-width: 560px) {
+  .lh-app .lh-tutor-wide-table { display: block; }
+  .lh-app .lh-tutor-wide-table thead {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .lh-app .lh-tutor-wide-table :is(tbody, tr) { display: block; }
+  .lh-app .lh-tutor-wide-table tbody tr { padding-block: 6px; border-block-end: 1px solid var(--lh-border); }
+  .lh-app .lh-tutor-wide-table tbody td {
+    display: grid; grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+    gap: 8px; padding: 3px 4px; border: 0;
+  }
+  .lh-app .lh-tutor-table-label {
+    display: block; color: var(--lh-muted); font-size: 12px; font-weight: 650; line-height: 1.5; text-align: start;
+  }
+  .lh-app .lh-tutor-table-value { text-align: start; }
+}
 .lh-app math { font-size: 1.12em; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; line-height: 1.25; }
 .lh-app math .md-math-cases mtd { padding-block: .12em; }
 .lh-app math .md-math-cases mtd + mtd { padding-inline-start: .7em; }

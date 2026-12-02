@@ -1382,7 +1382,7 @@ def coaching_frame(
         elif withheld:
             direction += (" For a new exercise that tests production of a language form, keep the noun in an "
                           "article-only blank and supply any other inputs needed to determine the form. "
-                          "For a blank that changes the word itself, supply its base form. "
+                          "To test inflection, pair each blank with its own uninflected prompt word. "
                           "For free production, give the requested situation and wait for the original response. "
                           "Check that the number of "
                           "blanks, prompt words, and requested answers agree. Keep the context neutral and omit "

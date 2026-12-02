@@ -67,6 +67,14 @@ def test_number_only_suppresses_anchored_method_notes():
     assert 'Law of large numbers' not in result
 
 
+def test_german_article_practice_keeps_the_noun_and_withholds_the_case():
+    q = 'Gib mir eine Lückenaufgabe mit einer Wechselpräposition. Lass nur den Artikel leer. Keine Lösung und keine Hinweise.'
+    result = prompt('german', q, 's-6-2')
+    assert 'keep the noun in an article-only blank' in result
+    assert 'omit completed forms' in result
+    assert 'course method context' not in result
+
+
 def test_native_prediction_does_not_get_a_method_reference():
     from backend.tutor_worked_visual import select
     q = ("Plot the sequence aₙ = (−1)ⁿ·2/n, n ≥ 1. Start at ε = 1/2 and let me switch between ε = 1/2 and 1/3. "

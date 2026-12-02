@@ -7,6 +7,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - Organize a requested formula overview by what the learner needs to find, what they know, and the applicable conditions. Show reverse operations, same-example alternatives, and the checks that distinguish a unique answer from an ambiguous case.
 - Ground Math Analysis and Statistics teaching in section-specific method references. Reuse the same decision pattern for code, languages, and applied courses.
 - Keep hints, formulas, and setup out of independent attempts. Follow explicit source-only and answer-only requests.
+- Reflow wide reply tables into labeled rows on phones. Larger screens retain the comparison columns.
 - Keep Reveal in view on a phone when changing the interval in an extrema activity whose answer was already open.
 
 ## 0.27.5 — 2026-12-02 · Math explanations and Tutor models

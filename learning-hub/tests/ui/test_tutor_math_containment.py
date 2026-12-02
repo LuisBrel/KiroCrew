@@ -35,3 +35,37 @@ def test_full_equation_stays_inside_reply_and_scrolls_with_keyboard(harness, tmp
     page.set_viewport_size({'width': 1440, 'height': 1000})
     expect(message.get_by_role('region', name='Scrollable equation')).to_have_count(0)
     assert_clean(ctx)
+
+
+def test_wide_formula_table_reflows_into_readable_rows_on_a_phone(harness, tmp_path, shots_dir):
+    answer = (
+        '| Purpose | Givens / Inputs | Formula | Validity check |\n'
+        '| --- | --- | --- | --- |\n'
+        r'| Find the common difference | Consecutive terms | $d=a_{n+1}-a_n$ | Same for each pair |' '\n'
+        r'| Find the position of a term | Seed and difference | $n=1+\frac{a_n-a_1}{d}$ | $d\ne0$ |'
+        '\n\n| Result | Value |\n| --- | --- |\n| Fifth term | 16 |'
+    )
+    rows = [{'role': 'user', 'seq': 1, 'content': 'Give a reference that I can read on my phone.'},
+            {'role': 'assistant', 'seq': 2, 'content': answer, 'meta': {'stop_reason': 'stop'}}]
+    ctx, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    message = page.locator('.lh-msg[data-role="assistant"] .lh-chat-message-content')
+    wide, short = message.get_by_role('table').all()
+    assert wide.get_by_role('columnheader').all_text_contents() == [
+        'Purpose', 'Givens / Inputs', 'Formula', 'Validity check',
+    ]
+    assert wide.get_by_role('row').count() == 3
+    first = wide.get_by_role('cell', name='Find the common difference')
+    label = first.locator('.lh-tutor-table-label')
+    expect(label).to_be_visible()
+    assert label.get_attribute('aria-hidden') == 'true'
+    assert first.locator('.lh-tutor-table-value').bounding_box()['width'] > 160
+    assert wide.locator('math').count() == 3
+    assert wide.evaluate('el => el.parentElement.scrollWidth === el.parentElement.clientWidth')
+    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    assert short.evaluate('el => getComputedStyle(el).display') == 'table'
+    wide.screenshot(path=shots_dir/'formula-reference-390.png')
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    expect(label).to_be_hidden()
+    assert wide.evaluate('el => getComputedStyle(el).display') == 'table'
+    wide.screenshot(path=shots_dir/'formula-reference-desktop.png')
+    assert_clean(ctx)

@@ -24,7 +24,7 @@ import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPE
   PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool,
   isLocalTutorModel, isAntigravityTutorModel, isAppManagedTutorModel, workedVisuals} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
-import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
+import {createRenderClient, ensureStyles, enhanceCode, enhanceTutorTables} from '../render-client.mjs';
 import {containTutorMath, learnerMathFragment, mathSpans, updateTutorMathOverflow} from '../tutor-math.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
@@ -1343,6 +1343,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           });
           if (hydrate && writable) appendActions(out.render, staged);
           if (next.nativeActivity) staged.querySelectorAll('.lh-sim-error').forEach(node => node.remove());
+          enhanceTutorTables(staged);
           containTutorMath(staged);
           content.replaceChildren(...staged.childNodes);
           updateTutorMathOverflow(content);
