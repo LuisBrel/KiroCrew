@@ -99,7 +99,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("0.27.4", "foundations", "concrete example", "prerequisite", "mistake", "unsolved"):
+    for needle in ("0.27.4", "foundations", "concrete example", "prerequisite", "mistake", "unsolved", "fraction bars"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
