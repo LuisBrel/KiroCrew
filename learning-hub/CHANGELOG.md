@@ -6,7 +6,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 
 - Step through both operand orders in a subtraction fold and reveal each final total separately.
 - Start German ordering exercises with unsolved cards. Explain V2 in terms of constituents and compare directional and locative cases at the same landmark. Continue a ticket role-play with the details the learner supplied.
-- Explain Spanish venue and display meanings in ser and estar examples. Follow the learner’s requested feedback timing and recognize standalone HTML requests in German and Spanish.
+- Explain Spanish venue and display meanings in ser and estar examples. Check supported place and size cards individually after each choice. Follow the learner’s requested feedback timing and recognize standalone HTML requests in German and Spanish.
 - When the app provides an exact sequence activity, point to the available controls and ask for the learner’s prediction.
 - Keep the working activity and its companion reply free of errors from extra simulator blocks.
 - Switch between exact SQL window ranks and compare their cutoffs. A supported leaderboard retains its rows and tie order when the learner adds a player in the next turn.
