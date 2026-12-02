@@ -2477,6 +2477,20 @@
 .lh-app .lh-tutor-closure pre code { padding: 0; background: none; }
 .lh-app .lh-tutor-closure .lh-btn[aria-disabled="true"] { opacity: .55; cursor: default; }
 .lh-app .lh-tutor-closure .lh-closure-results:empty { margin: 0; min-height: 0; }
+.lh-app .lh-tutor-extrema { min-width: 0; gap: 10px; }
+.lh-app :is(.lh-extrema-heading, .lh-extrema-intervals) { flex-wrap: wrap; }
+.lh-app .lh-extrema-heading { gap: 6px 12px; align-items: baseline; }
+.lh-app .lh-tutor-extrema .lh-btn { min-height: 44px; justify-self: start; }
+.lh-app .lh-extrema-intervals .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); }
+.lh-app .lh-extrema-plot { display: block; width: min(100%, 340px); color: var(--lh-text); }
+.lh-app .lh-extrema-plot text { fill: currentColor; font-size: 13px; }
+.lh-app .lh-extrema-axis { stroke: var(--lh-muted); stroke-width: 1; }
+.lh-app .lh-extrema-curve { fill: none; stroke: var(--lh-accent); stroke-width: 2; }
+.lh-app .lh-extrema-marker { fill: var(--lh-accent); stroke: var(--lh-accent); stroke-width: 2; }
+.lh-app .lh-extrema-marker.is-open { fill: var(--lh-card); }
+.lh-app .lh-tutor-extrema table { width: 100%; max-width: 100%; border-collapse: collapse; font-size: 13px; }
+.lh-app .lh-tutor-extrema :is(th, td) { padding: 5px 4px; text-align: left; border-bottom: 1px solid var(--lh-border); }
+.lh-app .lh-extrema-results p { margin-block: 4px; }
 .lh-interval-practice p{margin:0}
 .lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
 .lh-app .lh-interval-equation math{margin:0;font-size:1.3em}
