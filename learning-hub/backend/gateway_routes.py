@@ -41,6 +41,7 @@ from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
 from . import tutor_fold as _tutor_fold
+from . import tutor_window_ranks as _tutor_window_ranks
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
@@ -52,6 +53,7 @@ importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
 importlib.reload(_tutor_fold)
+importlib.reload(_tutor_window_ranks)
 importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
@@ -817,6 +819,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubExtrema"] = extrema
             elif fold := _tutor_fold.select(course, message, mode, approach):
                 reply_metadata["learningHubFold"] = fold
+            elif window_ranks := _tutor_window_ranks.select(course, message, mode, approach, getattr(slot, 'messages', [])):
+                reply_metadata["learningHubWindowRanks"] = window_ranks
             else:
                 available_tools = brief.get("available_tools") or {}
                 if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
@@ -824,7 +828,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 elif scenario := _tutor_modes.requested_scenario(course, message, available_tools):
                     reply_metadata["learningHubRequestedScenario"] = scenario
         native_activity = reply_metadata is not None and any(
-            key in reply_metadata for key in ('learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold')
+            key in reply_metadata for key in (
+                'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold', 'learningHubWindowRanks',
+            )
         )
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual",
@@ -852,6 +858,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_extrema.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubFold"):
             tail += _tutor_fold.GUIDANCE
+        if reply_metadata and (window_ranks := reply_metadata.get("learningHubWindowRanks")):
+            tail += _tutor_window_ranks.guidance(window_ranks)
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

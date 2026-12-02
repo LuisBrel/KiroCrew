@@ -1184,7 +1184,8 @@ def coaching_frame(
                               "or another phrase. In an Ich + finite verb example the subject precedes that verb. "
                               "Check the actual subject position in each example before describing it.")
             if not withheld and _GERMAN_LOCATION.search(user_message):
-                direction += (" Contrast direction to the learner's stated landmark with position at that same landmark. "
+                direction += (" First correct the learner's sentence using their original two-way preposition when it fits. "
+                              "Contrast direction to the stated landmark with position at that same landmark, using that preposition in both lines. "
                               "For the same two-way preposition such as an, use the accusative for direction and the "
                               "dative for location. If also offering idiomatic zu, note that it takes the dative even "
                               "for a destination. Leave out unrelated verb-position commentary.")

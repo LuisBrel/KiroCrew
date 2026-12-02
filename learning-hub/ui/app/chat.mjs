@@ -13,6 +13,7 @@ import {normalizeClosure} from './artifacts/tutor-closure.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 import {normalizeExtrema} from './artifacts/tutor-extrema.mjs';
 import {normalizeFold} from './artifacts/tutor-fold.mjs';
+import {normalizeWindowRanks} from './artifacts/tutor-window-ranks.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
 
@@ -292,6 +293,8 @@ export function normalizeRows(data) {
         const fold = normalizeFold(m.meta?.learningHubFold, row.content);
         if (fold) row.foldPractice = fold;
       }
+      const windowRanks = normalizeWindowRanks(m.meta?.learningHubWindowRanks, row.content, latestLearnerText);
+      if (windowRanks) row.windowRanks = windowRanks;
       latestLearnerText = row.content;
       chronology = row.workedVisual?.kind === 'chronology';
       const scenario = m.meta?.learningHubRequestedScenario;

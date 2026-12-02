@@ -9,7 +9,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - Explain Spanish venue and display meanings in ser and estar examples. Follow the learner’s requested feedback timing and recognize standalone HTML requests in German and Spanish.
 - When the app provides an exact sequence activity, point to the available controls and ask for the learner’s prediction.
 - Keep the working activity and its companion reply free of errors from extra simulator blocks.
-- Check the full SQL window rank across ties before applying a cutoff.
+- Switch between exact SQL window ranks and compare their cutoffs. A supported leaderboard retains its rows and tie order when the learner adds a player in the next turn.
 
 ## 0.27.2 — 2026-12-02 · Tutor practice and reply clarity
 
