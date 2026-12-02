@@ -7,7 +7,7 @@ from backend import gateway_routes
 from backend.course_catalog import COURSES
 
 
-INTRO = 'I want to learn this course from scratch. Please start teaching me.'
+INTRO = "I'm new to this course. Teach me the first useful idea with a small example."
 
 
 def user(content):

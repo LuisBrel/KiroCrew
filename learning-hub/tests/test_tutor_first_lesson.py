@@ -181,3 +181,20 @@ def test_new_location_new_topic_and_unsigned_history_keep_normal_scope(prompt):
         text, meta = prompt(course, question, messages, scope=scope)
         assert not meta.get(starter.CONTINUATION_KEY) and '<shown_first_lesson>' not in text
         assert 'Use only my current message' in question or MARKER in text
+
+
+def test_second_followup_keeps_the_starter_scope_and_independent_task_boundary(prompt):
+    course = 'math-analysis'
+    opening = OPENERS[course]
+    _, meta = prompt(course, opening)
+    first = {'role': 'user', 'content': opening, 'meta': meta}
+    _, continuation = prompt(course, FOLLOWUPS[course], [first])
+    second = {'role': 'user', 'content': FOLLOWUPS[course], 'meta': continuation}
+    request = ('Show how to keep track of eight buttons, two more and then three removed. '
+               'Give me one fresh one to do on my own.')
+    text, condition = prompt(course, request, [first, second])
+    assert condition.get(starter.CONTINUATION_KEY) is True
+    assert '<shown_first_lesson>' in text and MARKER not in text
+    assert "Keep the new task's method, setup, hints and solution out" in text
+    text, _ = prompt(course, 'What is the next topic?', [first, second, {'role': 'user', 'content': request, 'meta': condition}])
+    assert '<shown_first_lesson>' not in text

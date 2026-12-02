@@ -171,7 +171,7 @@ def companion_guidance(card, *, followup=False):
     visible = {key: value for key, value in card.items() if key not in ('course', 'request', 'scope')}
     lesson = json.dumps(visible, ensure_ascii=False)
     if followup:
-        return ('\nThe immediately preceding learner request was answered by the app with this first lesson. '
+        return ('\nThe app began this conversation with the first lesson below. '
                 'Treat this as the lesson the learner saw. Answer their current request. '
                 'If they answer the check, give brief feedback without repeating the full lesson. '
                 'If they ask about their own example, make the smallest correction using their numbers or wording. '
@@ -184,14 +184,20 @@ def companion_guidance(card, *, followup=False):
 
 
 def previous_card(course, message, rows, selected):
-    """Recover only the lesson attached to the immediately preceding learner turn."""
+    """Recover a starter from the preceding learner turn or one signed continuation."""
     if _NEW_SCOPE.search(message):
         return None
+    continuation = False
     for row in reversed(rows):
         if not isinstance(row, dict) or row.get('role') != 'user':
             continue
         meta = row.get('meta')
-        stored = meta.get(KEY) if isinstance(meta, dict) else None
+        if not isinstance(meta, dict):
+            return None
+        if meta.get(CONTINUATION_KEY) is True and not continuation:
+            continuation = True
+            continue
+        stored = meta.get(KEY)
         text = row.get('content')
         if not isinstance(text, str) or not isinstance(stored, dict):
             return None

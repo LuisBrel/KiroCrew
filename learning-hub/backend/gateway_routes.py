@@ -670,13 +670,15 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     prior_lesson = None
     if (depth is None and not resource and not supplied_source_only and not single_roleplay and not writing
             and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
-            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}
-            and not _tutor_modes.unassisted_practice(message, course_id=course)):
-        depth = _coaching_engine.teaching_depth(message, slot_rows)
-        if (depth != "direct" and reply_metadata is not None and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT}
+            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}):
+        unaided = _tutor_modes.unassisted_practice(message, course_id=course)
+        requested_depth = _coaching_engine.teaching_depth(message, slot_rows)
+        if not unaided:
+            depth = requested_depth
+        if (requested_depth != "direct" and reply_metadata is not None and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT}
                 and not _tutor_modes.EXPLICIT_DIAGNOSTIC_RE.search(message)):
             prior_lesson = _tutor_first_lesson.previous_card(course, message, slot_rows, selected)
-            if prior_lesson:
+            if prior_lesson and not unaided:
                 depth = "foundations"
     foundations = depth == "foundations"
     if prior_lesson:
@@ -1003,7 +1005,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             f"{_tutor_engine.RETENTION_DELAY_DAYS} days. A date suggestion does not book an appointment. "
         )
     lesson_pace = ""
-    if foundations:
+    if foundations and not first_lesson:
         lesson_pace = (
             "Teach the current example or missing step in plain language. Keep the reply on that one idea. "
             "Omit syllabus IDs, guide-coverage commentary, previews and alternative lesson paths unless the learner asks. "

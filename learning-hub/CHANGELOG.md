@@ -4,6 +4,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 
 ## 0.27.4 — 2026-12-02 · Foundations tutoring
 
+- For an explicit fresh beginner start, show a short first lesson in each course with one worked example and one unanswered question. Keep an unrelated active study section out of early follow-ups.
 - Start requested foundations lessons with one concrete example and explain the prerequisite each worked step needs. Keep the recent learner pace within the chat and follow an explicit request to advance or step back.
 - Use the learner’s own example to correct a first mistake and keep a separate independent practice task unsolved.
 - Show requested fraction bars with equal-sized wholes and the learner’s supplied pieces. Offer matching partitions when requested and keep the sum for the learner to work out.
