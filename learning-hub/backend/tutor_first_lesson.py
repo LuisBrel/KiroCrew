@@ -77,7 +77,7 @@ _LESSONS = {
     'interdisciplinary-knowledge': {
         'title': 'One problem, different questions',
         'idea': 'Different subjects can answer different parts of the same problem.',
-        'example': 'To cool a schoolyard, science asks how much shade changes the temperature; budgeting asks what new trees cost.',
+        'example': 'To cool a schoolyard, science asks how much shade changes the temperature. Budgeting asks what new trees cost.',
         'check': 'Which of those fields would help estimate the cost of a shade canopy?',
     },
     'communication-business': {
