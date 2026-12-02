@@ -30,6 +30,16 @@
   ],
   "artificial-intelligence": [
     {
+      "id": "uniform-cost-search-goal",
+      "unit": "u4",
+      "section": "s-4-2",
+      "terms": ["uniform cost search", "ucs"],
+      "title": "When uniform-cost search certifies the cheapest route",
+      "text": "Uniform-cost search examines queued routes in order of total cost from the start. With nonnegative edge costs, the cheapest goal is certified when it is removed from the priority queue. BFS instead finds a route with the fewest edges.",
+      "check": "State the nonnegative-edge-cost condition beside the UCS optimality claim. If a costlier goal is discovered first in this graph, distinguish enqueueing it from popping the lowest-cost goal. Check the edge sum along both returned routes.",
+      "url": "https://inst.eecs.berkeley.edu/~cs188/textbook/search/uninformed.html"
+    },
+    {
       "id": "mdp-reward-and-value",
       "unit": "u5",
       "section": "s-5-2",
@@ -51,6 +61,17 @@
     }
   ],
   "german": [
+    {
+      "id": "german-present-person-and-number",
+      "unit": "u3",
+      "section": "s-3-2",
+      "terms": ["person und numerus", "sein und haben", "verb agreement"],
+      "signal_groups": [[["ergänze", "ergänzen", "vervollständige"], ["erkläre", "begründe", "conjugate", "konjugiere"]]],
+      "title": "Person and number in the German present",
+      "text": "A finite German verb agrees with its subject in both person and number. A singular subject headed by a noun uses third-person singular, a plural subject headed by a noun uses third-person plural, and ich uses first-person singular. For sein and haben, identify which verb fits the meaning first and then choose its matching present form.",
+      "check": "For each blank, name the subject's person and number explicitly, using labels such as 3. Person Plural. A label such as plural or ich alone does not give both features. Explain the verb choice and omit unrelated paradigms and word-order commentary.",
+      "url": "https://grammis.ids-mannheim.de/systematische-grammatik/379"
+    },
     {
       "id": "german-verb-second",
       "unit": "unit-0-foundations",
@@ -76,6 +97,50 @@
       "url": "https://grammis.ids-mannheim.de/sgt/2278?termini=term"
     }
   ],
+  "spanish": [
+    {
+      "id": "spanish-gustar-indirect-object",
+      "unit": "u7",
+      "section": "s-7-1",
+      "terms": ["gustar", "gusta", "gustan", "siente el gusto"],
+      "title": "El sujeto y el complemento indirecto con gustar",
+      "text": "En la construcción «A alguien le gusta algo», el sujeto gramatical es la afición, persona o cosa que le gusta a alguien. Quien siente el gusto es el complemento indirecto. Si ese complemento pasa al plural, le pasa a les y el verbo sigue concordando con su propio sujeto.",
+      "check": "Si el mensaje llama sujeto a quien siente el gusto, aclara su función como complemento indirecto. Usa «lo que le gusta a alguien» para identificar el sujeto. Revisa las dos cláusulas y preserva su negación al cambiar únicamente a quienes sienten el gusto.",
+      "url": "https://www.rae.es/dpd/gustar"
+    },
+    {
+      "id": "spanish-alegrar-grammatical-roles",
+      "unit": "u18",
+      "section": "s-18-2",
+      "terms": ["me alegra que", "nos alegra que", "evaluative subjunctive", "subjuntivo evaluativo"],
+      "title": "Los sujetos y el pronombre átono con alegrar",
+      "text": "En «Me alegra que Clara vuelva», me es el pronombre de complemento que identifica a quien siente alegría. La cláusula que Clara vuelva es el sujeto de alegra y Clara es el sujeto de vuelva. El predicado principal es evaluativo y selecciona el subjuntivo en esta construcción.",
+      "check": "Nombra cada verbo con su propio sujeto. Llama a me pronombre de complemento y conserva la persona, el verbo y el momento dados. Los participantes distintos por sí solos no determinan el modo. Sitúa la alegría en el predicado principal.",
+      "url": "https://www.rae.es/dpd/alegrar"
+    },
+    {
+      "id": "spanish-reported-motion-destination",
+      "unit": "u28",
+      "section": "s-28-3",
+      "terms": ["estilo indirecto", "discurso indirecto", "reported speech", "referencias espaciales"],
+      "title": "Lugar de la cita y destino en estilo indirecto",
+      "text": "Distingue dónde se dijo la frase, desde dónde se cuenta ahora y adónde iba el desplazamiento. Si se narra desde otro lugar, «traeré los objetos aquí» puede trasladarse como «dijo que llevaría los objetos a [lugar original]». En la oración, «en» sitúa un hecho y «a» indica el destino.",
+      "check": "Conserva el día y lugar del acto de decir junto a dijo. Calcula el día de la acción desde el momento de la cita. En la frase transformada, escribe el destino con a o allí. Si mencionas el día y lugar de la narración actual, vincúlalos explícitamente a quien cuenta el hecho.",
+      "url": "https://dle.rae.es/llevar"
+    }
+  ],
+  "statistics": [
+    {
+      "id": "statistics-standardized-moments",
+      "unit": "u4",
+      "section": "s-4-3",
+      "terms": ["kurtosis", "skewness", "fourth central moment", "excess kurtosis"],
+      "title": "Interpreting the standardized fourth moment",
+      "text": "Ordinary kurtosis is the fourth standardized central moment, and excess kurtosis subtracts 3. A normal distribution has values 3 and 0 respectively. A bounded distribution can have ordinary kurtosis above 3 and zero tail probability beyond its support. The sign of excess kurtosis compares standardized fourth moments and does not order tail probabilities against a normal distribution.",
+      "check": "If the Study excerpt calls kurtosis above 3 heavier-tailed, use the precise statement larger standardized fourth moment. Avoid heavier or lighter tail labels based only on the sign of excess kurtosis. Include the finite third absolute moment condition for skewness. A verbal sketch of spikes leaves the fourth moment and tail probabilities unknown.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4321753/"
+    }
+  ],
   "german-c1": [
     {
       "id": "german-salutation-capitalization",
@@ -93,6 +158,16 @@
     }
   ],
   "cloud-computing": [
+    {
+      "id": "cloud-idempotent-retry-intent",
+      "unit": "unit-0-foundations",
+      "section": "CC0.2",
+      "terms": ["idempotency key", "client request id", "retry token"],
+      "title": "Retry keys and matching request intent",
+      "text": "Reuse a caller-scoped key for the same operation. The server stores its effective request parameters or a fingerprint, the execution state, and the final reply or result reference. Atomically claim the key so overlapping retries cannot create two results. Replay the saved outcome for matching intent and reject an existing key with mismatched parameters.",
+      "check": "Cover both possible timeout outcomes and overlapping retries. Explain that the fingerprint checks intent and is stored alongside the key, rather than treating identical payloads as inherently the same independent request.",
+      "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+    },
     {
       "id": "cloud-recovery-time-objective",
       "unit": "u1",

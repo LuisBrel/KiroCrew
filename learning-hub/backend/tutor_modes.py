@@ -820,6 +820,10 @@ _PYTHON_HIDDEN_IMPLEMENTATION = re.compile(
 _PYTHON_VERIFICATION_PLAN = re.compile(
     r"\bindependent (?:rerun|verification)|\b(?:verify|reproduce)\b[^.!?\n]{0,55}\bfrom scratch\b", re.I,
 )
+_BRIEF_BUSINESS_REWRITE = re.compile(
+    r"^(?:please )?(?:rewrite|rephrase)\b[^.!?\n]{0,180}\b(?:as|into) a (?:brief|short|concise) "
+    r"(?:note|message|email)\b", re.I,
+)
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
 _GERMAN_ARTICLE_SENTENCE = re.compile(
     r"\b(?:genau )?ein(?:en)? (?:[\w-]+ ){0,3}satz\b", re.I,
@@ -1255,6 +1259,17 @@ def coaching_frame(
     unaided = unassisted_practice(user_message, course_id=course_id)
     withheld = withholds_teaching_reference(user_message, course_id=course_id)
     supplied_only = uses_only_supplied_source(user_message)
+    if (course_id == "communication-business" and current_mode not in ASSESSMENT_MODES
+            and not (supplied_only or withheld or worked_visual or native_activity or handoff_available)
+            and _BRIEF_BUSINESS_REWRITE.search(user_message.strip())):
+        return (
+            "<tutor_coaching>\n"
+            "Write the requested brief note. Lead with the specific impact and its stated limits. "
+            "Use the facts supplied after the quoted draft to replace its vague or alarmed wording. "
+            "If the learner supplies an approval request and date, state that request once and keep it "
+            "conditional. Return only the note.\n"
+            "</tutor_coaching>\n"
+        )
     if (course_id in {"german", "german-c1"} and withheld and not (writing or supplied_only)
             and current_mode not in ASSESSMENT_MODES
             and not (worked_visual or native_activity or handoff_available)

@@ -459,7 +459,9 @@ _METHODS = {
             "bucket once. Include empty buckets, which break consecutive runs. The current streak through "
             "a closed period is the consecutive qualifying run ending at that period. It is zero if that "
             "period is empty. The longest streak is the maximum across the history. When an ending period "
-            "is explicitly still open, state how it is treated.",
+            "is explicitly still open, state how it is treated. When comparing an original example with a "
+            "changed completion, give the current and longest streak before and after if the learner asks "
+            "what changed, unless they requested only one measure.",
         ),
         _method(
             "s-1-2 OOP0.3", r"inheritance|composition|delegation|method resolution order|formatter|subclass",

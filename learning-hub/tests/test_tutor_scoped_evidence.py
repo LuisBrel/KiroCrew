@@ -498,6 +498,36 @@ def test_python_independent_verification_prompt_keeps_one_actual_rerun(isolated_
     assert "<section_reference>" not in prompt
 
 
+@pytest.mark.parametrize(("course", "unit", "section", "question", "expected"), (
+    ("statistics", "u4", "s-4-3", "Explain the ordinary and excess kurtosis benchmarks.", "does not order tail probabilities"),
+    ("german", "u3", "s-3-2", "Ergänze und erkläre die Formen im Präsens.", "name the subject's person and number"),
+    ("spanish", "u7", "s-7-1", "Explica la concordancia si la persona que siente el gusto es plural.",
+     "complemento indirecto"),
+    ("spanish", "u18", "s-18-2", "Transforma la oración con «Me alegra que» y justifica el modo.",
+     "Nombra cada verbo con su propio sujeto"),
+    ("spanish", "u28", "s-28-3", "Pásalo a estilo indirecto con las referencias temporales y espaciales claras.",
+     "escribe el destino con a o allí"),
+    ("artificial-intelligence", "u4", "s-4-2", "Compare BFS and uniform-cost search on this graph.", "nonnegative"),
+    ("cloud-computing", "unit-0-foundations", "CC0.2", "What do I store when retrying with an idempotency key?",
+     "reject an existing key with mismatched parameters"),
+))
+def test_source_notes_keep_their_lesson_scope_for_lingering_misconceptions(course, unit, section, question, expected):
+    select = gateway_routes._tutor_references.select
+    note, = select(course, unit, section, question, "teaching")
+    assert expected in note["text"] + note["check"]
+    assert not select(course, unit, "different-lesson", question, "teaching")
+    assert not select(course, unit, section, "Give me an exercise about this. No hints or answers. " + question, "practice")
+
+
+def test_brief_business_rewrite_replaces_the_alarm_with_the_specific_facts():
+    frame = gateway_routes._tutor_modes.coaching_frame
+    question = ("Rewrite “The integration is broken; please look” as a brief note to the product owner. "
+                "The new report is delayed a day, current reports work, and you need approval to move the launch to Thursday.")
+    guidance = frame("default", "manual", course_id="communication-business", user_message=question)
+    assert "Lead with the specific impact and its stated limits" in guidance
+    assert "state that request once" in guidance and "Return only the note" in guidance
+
+
 def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_when_relevant():
     frame = gateway_routes._tutor_modes.coaching_frame
     settings = {"course_id": "python", "turn_count": 1}

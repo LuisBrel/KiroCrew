@@ -9,6 +9,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - Give a standalone problem when the learner asks for one without hints. Keep requested Python self-check examples separate from implementation, and count current calendar streaks through the last closed period.
 - Ground explanations of graph search, camera projection, cloud retries and experiment reproducibility in their actual assumptions. Preserve the facts, scope and ask in requested business drafts.
 - Preserve grammatical roles, register, causal direction and attribution when giving German and Spanish feedback.
+- Show focused source notes for standardized moments, graph search, safe retries, grammatical agreement and reported speech.
 
 ## 0.27.7 — 2026-12-02 · Tutor follow-ups and probability controls
 
