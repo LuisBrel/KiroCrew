@@ -51,6 +51,19 @@ def test_statistics_section_fallback_requires_a_method_or_contextual_request():
         assert method_reference("statistics", question, "s-5-2").startswith("Law of large numbers.")
 
 
+@pytest.mark.parametrize(("section_id", "title"), (
+    ("S0.1", "Observations and averages."),
+    ("S0.2", "Events and complements."),
+    ("S0.3", "Counting."),
+    ("S0.4", "Average, spread and standard scores."),
+    ("S0.5", "PMF, PDF and CDF."),
+    ("S0.6", "Conditional probability."),
+))
+def test_published_statistics_foundations_have_relevant_method_notes(section_id, title):
+    guidance = method_reference("statistics", "Make a method map here.", section_id)
+    assert guidance.startswith(title)
+
+
 def test_conditional_event_notation_can_select_the_method_without_an_anchor():
     guidance = method_reference("statistics", "Is P(A|B) defined when B is impossible?")
     assert guidance.startswith("Conditional probability.") and "positive" in guidance

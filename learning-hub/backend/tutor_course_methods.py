@@ -22,6 +22,22 @@ def _method(sections: str, signal: str, guidance: str) -> _Method:
 
 _STATISTICS = (
     _method(
+        "S0.1", r"arithmetic mean|weighted average|(?:recover|find) (?:a |the )?(?:missing|unknown) (?:observation|data value)",
+        "Observations and averages. Count the observations, keeping repeated values. Find the mean by dividing "
+        "their sum by the positive count. With a frequency table, multiply each value by its frequency and "
+        "divide the summed products by the total frequency. To recover one missing observation, multiply the "
+        "mean by the total count and subtract the sum of the known observations. If several values are missing, "
+        "the mean gives their sum. Check the original sum and keep the original measurement units.",
+    ),
+    _method(
+        "S0.4", r"z scores?|standard scores?|standardi[sz](?:e|ing|ation)|average and spread",
+        "Average, spread and standard scores. Central values and standard deviation use the measurement's units. "
+        "Variance uses squared units. Use the stated population or sample convention when computing variance. "
+        "For positive standard deviation σ, the standard score z=(x−μ)/σ counts standard deviations from the "
+        "mean μ. Recover x=μ+zσ and verify the sign against whether x is above or below the mean. At σ=0 all "
+        "values coincide and z is undefined. Standardizing values does not establish a normal distribution.",
+    ),
+    _method(
         "", r"(?:which|what) (?:probability )?(?:distribution|model)|choose (?:a |the )?distribution|distribution (?:choice|selection)",
         "Distribution choice. Identify what X records and what stops the experiment. Fixed number of independent binary "
         "trials with constant p gives a binomial count. Stopping at success r gives a negative binomial count. Fixed draws "
@@ -110,8 +126,8 @@ _STATISTICS = (
         "or dependent arrivals require checking the process model.",
     ),
     _method(
-        "s-2-5 S0.4", r"normally distributed|normal distribution|normal quantiles?|normal approximation|standardi[sz](?:e|ing|ation)|"
-        r"z scores?|standard normal|bell curve|gaussian",
+        "s-2-5", r"normally distributed|normal distribution|normal quantiles?|normal approximation|"
+        r"standard normal|bell curve|gaussian",
         "Normal distribution. Read μ and the standard deviation σ, or take the square root of the given variance. "
         "For σ>0 standardize x to (x−μ)/σ. Use a left-tail CDF, its complement for a right tail, or the "
         "difference of two CDF values. For a top-q cutoff take the (1−q) standard normal quantile and "
@@ -193,7 +209,7 @@ _STATISTICS = (
         "claim needs a design or assumptions that account for confounding.",
     ),
     _method(
-        "s-4-1 S0.1", r"expected (?:value|profit|payoff)|conditional expectation|linearity of expectation|expected return|"
+        "s-4-1", r"expected (?:value|profit|payoff)|conditional expectation|linearity of expectation|expected return|"
         r"expectation of|arithmetic mean|weighted (?:mean|average)",
         "Expectation. Identify the outcome, its units and weights. Sum g(x)P(X=x) or integrate g(x)f(x) on the "
         "support when the expectation exists. For E[X|Y=y] obtain the conditional distribution and average within "
