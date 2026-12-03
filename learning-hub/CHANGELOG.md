@@ -8,6 +8,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 - Give both route costs and check for the applicable breadth-first and uniform-cost search guarantees before saving the reply.
 - Keep a standalone unaided exercise to one problem. Distinguish matching Study material from adjacent and off-syllabus explanations.
 - Show exact telescoping partial sums and a separate limit in pointer, keyboard, touch and accessible chart readouts.
+- Keep learner state revisions stable when reopening a Tutor chat with the same binding.
 
 ## 0.27.9 — 2026-12-02 · Tutor precision on scoped teaching checks
 

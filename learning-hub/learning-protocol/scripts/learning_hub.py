@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 import uuid
 from datetime import datetime, timedelta, timezone
-from state_store import StateStore, StateStoreError, bounded_path, read_json, utc_now, require_safe_id
+from state_store import StateStore, StateStoreError, bounded_path, digest_json, read_json, utc_now, require_safe_id
 from tutor_handoff import STAGES, RESULTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,6 +155,12 @@ class LearningHub:
             result = action(data)
             if any(len(json.dumps(value).encode("utf-8")) > 1900000 for value in data.values()):
                 raise ValueError("Course state reached its bounded record capacity; archive through an owner-reviewed migration")
+            unchanged = all(
+                digest_json(value) == current["objects"][domain]
+                for domain, value in data.items()
+            )
+            if unchanged:
+                return {**result, "revision": current["revision"]}
             updated = store.commit_locked(data, expected_revision=current["revision"], metadata={"adapter": "learning-hub"})
             return {**result, "revision": updated["revision"]}
 

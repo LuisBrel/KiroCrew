@@ -133,6 +133,20 @@ class LearningHubTests(unittest.TestCase):
         self.assertEqual(reloaded["progress"]["sessions"][0]["slot_key"], "slot-123")
         self.assertEqual(self.hub.resume("computer-vision")["progress"]["sessions"], [])
 
+    def test_rebinding_same_session_preserves_current_snapshot_and_transaction_log(self):
+        course = "math-analysis"
+        binding = self.hub.bind_session(course, self.session, "slot-123", "math-tutor")
+        canonical = self.root / "state" / course / ".learning-state"
+        pointer = canonical / "CURRENT.json"
+        before = pointer.read_bytes()
+        transactions = {file.name: file.read_bytes() for file in (canonical / "transactions").glob("*.json")}
+
+        reopened = LearningHub(self.root / "state").bind_session(course, self.session, "slot-123", "math-tutor")
+
+        self.assertEqual(reopened, binding)
+        self.assertEqual(pointer.read_bytes(), before)
+        self.assertEqual({file.name: file.read_bytes() for file in (canonical / "transactions").glob("*.json")}, transactions)
+
     def test_proposal_has_no_evidence_until_confirmation(self):
         attempt = self.attempt(confidence=4)
         self.assertEqual(self.hub.resume("math-analysis")["progress"]["evidence"], [])
