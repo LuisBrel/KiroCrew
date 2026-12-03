@@ -276,7 +276,7 @@ def write_effort_choice(course, slot_key, effort_value, provider=""):
         os.replace(tmp, path)
 
 
-def check_slot(slot, course, verified, project):
+def check_slot(slot, course, verified, project, *, check_backend=True):
     alias, _ = course_identity(course)
     if (getattr(slot, "_app", None) != APP or slot.agent != alias
         or getattr(slot, "agent_kind", "") != "template"
@@ -285,6 +285,14 @@ def check_slot(slot, course, verified, project):
         or str(getattr(slot, "project", "")) != str(project)
         or (getattr(slot, "memory_store", "") or "") != (verified["memory_store"] or "")):
         raise IsolationError("Course session identity changed; refusing to adopt it")
+    if check_backend:
+        pin = verified.get("backend_pin")
+        selected = getattr(slot, "backend", "")
+        if pin and selected != pin:
+            raise IsolationError("Course session backend changed; resume to restore its verified backend")
+        backend = verified.get("backend")
+        if not pin and selected and selected != ("kiro" if backend == "" else backend):
+            raise IsolationError("Course session backend differs from the verified course backend")
     if "model" in verified and not verified.get("local_model") and getattr(slot, "model", "") != verified["model"]:
         raise IsolationError("Course session model changed; resume to restore its verified model")
 
@@ -417,6 +425,8 @@ async def _slot(request, course, verified, key, *, create):
         slot.project = str(project)
         slot.memory_store = verified["memory_store"]
         slot.model = verified["model"]
+        if pin := verified.get("backend_pin"):
+            slot.backend = pin
         slot.title = "Learning — " + course.replace("-", " ").title()
         check_slot(slot, course, verified, project)
         slot.folder_id = folder_id
@@ -430,29 +440,50 @@ async def _slot(request, course, verified, key, *, create):
         # clear instruction rather than the generic identity-changed message. resume()
         # migrates it to a fresh template session.
         raise IsolationError("This tutor session predates the current memory model; resume the course to continue in a fresh session")
+    pin = verified.get("backend_pin")
+    repair_backend = bool(pin and getattr(slot, "backend", "") != pin)
     if create and not slot.running and str(getattr(slot, "project", "")) == str(legacy_project):
         # Migrate only an identified idle app session's workspace path; preserve its
         # transcript. ``check_slot`` already requires the template kind and shared
         # store, so a legacy member-bound session is refused here (its data migration
         # is handled separately) and never silently adopted. Never adopt arbitrary
         # projects.
-        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, legacy_project)
+        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, legacy_project,
+                   check_backend=not repair_backend)
         await asyncio.to_thread(project.mkdir, parents=True, exist_ok=True)
         # Both disk awaits may yield to a native chat starter or reassignment.
         # Check immediately before mutation, never migrate a now-running slot.
         if slot.running:
             raise IsolationError("Wait for the current tutor response before moving its workspace")
-        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, legacy_project)
+        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, legacy_project,
+                   check_backend=not repair_backend)
         slot.project = str(project)
         if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
             raise IsolationError("Course workspace migration could not be saved")
-    if create and not slot.running and not verified.get("local_model") and getattr(slot, "model", "") != verified["model"]:
-        # Resume may repair only the app-owned session's model after all other
-        # identity checks; send alone cannot overwrite a changed model.
-        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, project)
-        slot.model = verified["model"]
-        if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
-            raise IsolationError("Course model pin could not be saved")
+    repair_model = ("model" in verified and not verified.get("local_model")
+                    and getattr(slot, "model", "") != verified["model"])
+    task = getattr(slot, "task", None)
+    if create and not slot.running and not (task and not task.done()) and (repair_backend or repair_model):
+        # A resumed app-owned slot may have followed the old gateway default.
+        # Verify ownership before repairing either pin, and keep the transcript.
+        check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, project,
+                   check_backend=not repair_backend)
+        previous_backend, previous_model = getattr(slot, "backend", ""), slot.model
+        if repair_backend:
+            slot.backend = pin
+        if repair_model:
+            slot.model = verified["model"]
+        saved = False
+        try:
+            saved = await save_slot_off_loop(state, slot, force=True, best_effort=False)
+        finally:
+            if not saved:
+                if repair_backend and slot.backend == pin:
+                    slot.backend = previous_backend
+                if repair_model and slot.model == verified["model"]:
+                    slot.model = previous_model
+        if not saved:
+            raise IsolationError("Course model and backend pins could not be saved")
     check_slot(slot, course, verified, project)
     if create and not slot.running:
         folder_id = getattr(slot, "folder_id", "")

@@ -35,6 +35,11 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 
 ### Optional Antigravity Tutor
 
+When the gateway defaults to Antigravity or another backend outside course isolation,
+course conversations use the configured Claude Code member backend for their native
+session. The gateway's default still applies outside Learning Hub. The course Tutor
+picker can then select a separately approved Antigravity model for text turns.
+
 The owner can add an `antigravity_tutor` object to the installed app’s
 `data/config.json`. Set `home` to an absolute, private directory dedicated to the
 Tutor’s Antigravity CLI login and `models` to the approved families
@@ -48,8 +53,10 @@ Choosing an Antigravity model sends the current text conversation and relevant
 course excerpts to that account. The Tutor excludes earlier study and accepts
 text turns only on this route. One turn runs at a time with a deadline, a pinned
 model/effort slug, strict tool permissions and AI credit top-ups disabled. The
-current choices are Low, Medium, High and XHigh, with Medium as the default. The
-conversation’s native host model stays available in the picker. See
+current choices are Low, Medium, High and XHigh, with Medium as the default. With
+local Tutor models enabled, a requested explorer missing from an Antigravity reply
+can be formatted by the local Inkling model. The explanation stays in the original
+reply, and the conversation's native host model stays available in the picker. See
 [Antigravity CLI headless mode](https://antigravity.google/docs/cli/headless/) and
 [CLI settings](https://antigravity.google/docs/settings?tab=cli).
 

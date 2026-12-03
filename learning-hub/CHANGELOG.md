@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.13 — 2026-12-03 · Tutor gateway compatibility and interactive teaching
+
+- Keep native course sessions on the verified Claude Code member route when the gateway defaults to Antigravity or another backend outside course isolation.
+- Make explicit interactive examples available across all 13 courses. Recover a missing Antigravity explorer through the opted-in local formatter.
+- Space the columns of matrices in Tutor replies.
+
 ## 0.27.12 — 2026-12-03 · Exact convolution comparisons
 
 - Compute paired pixel and kernel products for explicit top-left cross-correlation and mathematical convolution comparisons.

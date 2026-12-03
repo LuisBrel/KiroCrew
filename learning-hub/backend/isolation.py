@@ -89,6 +89,9 @@ def _same_program(actual, expected) -> bool:
     return os.path.realpath(actual) == os.path.realpath(expected)
 
 
+NATIVE_COURSE_BACKENDS = frozenset({"", "kiro", "kas", "claude"})
+
+
 def verify(course, spec, ambient, member, stores, backend, sandbox_supported, expected_launch=None,
            *, knowledge_search=False, host_model=None):
     alias, server = course_identity(course)
@@ -97,7 +100,7 @@ def verify(course, spec, ambient, member, stores, backend, sandbox_supported, ex
         expected.append(KNOWLEDGE_TOOL)
     if spec.get("name") != alias:
         raise IsolationError("Course native mode name does not match its registered member")
-    if backend not in ("", "kiro", "kas", "claude"):
+    if backend not in NATIVE_COURSE_BACKENDS:
         raise IsolationError("Course isolation currently requires the Kiro, KAS or Claude Code backend")
     # Existing course pins are authoritative. New course templates run directly on
     # Core 0.13, which refuses to create a member with an installed template's name.
@@ -172,6 +175,24 @@ def declared_launch_command(root, course):
         raise IsolationError("Course MCP launch command is invalid")
     return command
 
+def _course_backend(course, policy):
+    from kiro_crew.members import select_provider_backend
+
+    backend = select_provider_backend("dashboard:learning-" + course, policy.member_acp_backend, policy.acp_backend)
+    if backend not in NATIVE_COURSE_BACKENDS:
+        if policy.member_acp_backend != "claude":
+            raise IsolationError("Configure Claude Code as the member backend to use course tutoring with this gateway")
+        # Course templates are not member DMs. Explicitly select the owner's
+        # member route and require the host to accept it without degrading.
+        backend = "claude"
+    if backend == "claude":
+        from kiro_crew.agent_sdk.backends import resolve_selected_backend
+
+        if resolve_selected_backend("claude") != "claude":
+            raise IsolationError("Claude Code is unavailable for course tutoring under this gateway configuration")
+    return backend
+
+
 def inspect_host(course):
     """Inspect current host configuration through host-owned path/config helpers."""
     from dataclasses import asdict
@@ -187,8 +208,7 @@ def inspect_host(course):
     if path is None:
         raise IsolationError("Course agent template unavailable")
     spec = json.loads(Path(path).read_text())
-    from kiro_crew.members import select_provider_backend
-    backend = select_provider_backend("dashboard:learning-" + course, cfg.agent.member_acp_backend, cfg.agent.acp_backend)
+    backend = _course_backend(course, cfg.agent)
     root = Path(__file__).resolve().parents[1]
     if member is None:
         # Only this installed app's tutor may bootstrap without a legacy member.
@@ -216,6 +236,8 @@ def inspect_host(course):
                       backend, execution_confined(cfg, backend), expected_launch=expected, host_model=cfg.agent.model,
                       knowledge_search=KNOWLEDGE_TOOL in (_manifest(root).get("permissions") or {}).get("mcpTools", []))
     verified["tool_grants"] = tuple(ref for ref in spec["allowedTools"] if ref in spec["tools"])
+    if backend == "claude":
+        verified["backend_pin"] = "claude"
     member_effort = str(getattr(member, "reasoning_effort", "") or "").strip().lower()
     if member_effort:
         verified["reasoning_effort"] = member_effort

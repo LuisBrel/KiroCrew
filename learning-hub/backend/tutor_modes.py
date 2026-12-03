@@ -678,17 +678,17 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(closure|decorator|generator|immutable|pure|lambda|shallow|deep copy)\b", re.I), "lh-sim:scope-frame-stepper"),
     ],
     "computer-vision": [
-        (re.compile(r"\b(conv|kernel|filter|stride|padding|edge|sobel|output size|pixel)\b", re.I), "lh-sim:conv2d-stepper"),
+        (re.compile(r"\b(conv(?:2d|olutions?)?|cross[- ]correlation|kernels?|filters?|stride|padding|edge|sobel|output size|pixels?)\b", re.I), "lh-sim:conv2d-stepper"),
     ],
     "artificial-intelligence": [
         (re.compile(r"\b(bfs|dfs|a\*|astar|heuristic|search|frontier|mdp|bellman|gamma|markov)\b", re.I), "lh-sim:search-mdp-stepper"),
         (re.compile(r"\b(bayes|prior|conditional|posterior|uncertainty)\b", re.I), "lh-sim:bayes-explorer"),
     ],
     "cloud-computing": [
-        (re.compile(r"\b(sla|availability|redundan|replica|tier|scaling|throughput|rps|cap)\b", re.I), "lh-sim:cloud-sla-architecture-sim"),
+        (re.compile(r"\b(sla|availability|redundan(?:t|cy)|replicas?|tiers?|scaling|throughput|rps|cap)\b", re.I), "lh-sim:cloud-sla-architecture-sim"),
     ],
     "communication-business": [
-        (re.compile(r"\b(4-ears|four ears|appeal|relationship|batna|zopa|negotiat|feedback|i-message)\b", re.I), "lh-sim:comm-framework-studio"),
+        (re.compile(r"\b(4-ears|four ears|appeal|relationship|batna|zopa|negotiat(?:e|ing|ions?)|feedback|i-message)\b", re.I), "lh-sim:comm-framework-studio"),
         (re.compile(r"\b(claim|evidence|warrant|rebuttal|toulmin|argument)\b", re.I), "lh-sim:argument-evidence-mapper"),
     ],
     "interdisciplinary-knowledge": [
@@ -782,9 +782,11 @@ def requests_supplied_conv2d(course_id, message):
 
 
 def requested_explorer(course_id, message, tools, approach):
-    """Select an explorer for the auxiliary formatter after an affirmative request."""
-    if (approach != "default" or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
+    """Select an installed explorer after an affirmative teaching request."""
+    if (approach not in {DEFAULT, "guided", "coach", "apply"}
+            or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
             or withholds_teaching_reference(message) or uses_only_supplied_source(message)
+            or _WAIT_FOR_CHAT_RESPONSE.search(message)
             or requests_supplied_conv2d(course_id, message)):
         return None
     artifact = match_artifact_binding(course_id, message) or ""

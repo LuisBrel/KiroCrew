@@ -6,8 +6,36 @@ from types import SimpleNamespace
 import pytest
 
 from backend import gateway_routes
+from backend import coaching_engine
 from backend import render_bridge as rb
 from backend import tutor_modes
+
+
+@pytest.mark.parametrize(("course", "topic", "simulator"), [
+    ("math-analysis", "geometric series", "series-ratio-plot"),
+    ("statistics", "Bayes", "bayes-explorer"),
+    ("computer-vision", "convolution", "conv2d-stepper"),
+    ("sql-databases", "left join", "sql-join-explorer"),
+    ("python", "scope", "scope-frame-stepper"),
+    ("oop-functional-python", "MRO", "mro-dispatch-stepper"),
+    ("artificial-intelligence", "BFS", "search-mdp-stepper"),
+    ("german", "word order", "german-syntax-builder"),
+    ("german-c1", "Satzklammer", "german-syntax-builder"),
+    ("spanish", "ser and estar", "spanish-contrast-lab"),
+    ("cloud-computing", "redundancy", "cloud-sla-architecture-sim"),
+    ("interdisciplinary-knowledge", "evidence and inference", "argument-evidence-mapper"),
+    ("communication-business", "negotiation", "comm-framework-studio"),
+])
+def test_explicit_course_explorers_work_without_an_open_section(course, topic, simulator):
+    features = coaching_engine._course_features(
+        course, outline=None, section=None, unit=None, history=False, tool_grants=(f"@learning-hub:{course}",))
+    assert "open_section" not in features["allowlisted_actions"]
+    message = f"Give me an interactive example of {topic}."
+    for approach in ("default", "guided", "coach", "apply"):
+        assert tutor_modes.requested_explorer(course, message, features, approach) == simulator
+    assert tutor_modes.requested_explorer(course, message + " Wait for my answer.", features, "guided") is None
+    assert tutor_modes.requested_explorer(course, message, features, "case_study") is None
+    assert tutor_modes.requested_explorer(course, message, {}, "default") is None
 
 
 SWITCH = ('Let me switch between a vent fully open and fully closed on a greenhouse airflow diagram. '

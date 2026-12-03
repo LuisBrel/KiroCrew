@@ -877,6 +877,9 @@
 .lh-app .lh-chat-message-content .lh-tutor-math-scroll { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
 .lh-app .lh-chat-message-content span.lh-tutor-math-scroll { display: inline-block; vertical-align: middle; }
 .lh-app .lh-chat-message-content .lh-tutor-math-scroll:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: -2px; }
+.lh-app .lh-chat-message-content math mo[fence="true"] + mtable:has(+ mo[fence="true"]) > mtr > mtd {
+  padding-inline: .35em;
+}
 .lh-app .lh-area-visual {
   display: grid; gap: 8px; min-inline-size: 0; margin: 0 0 14px; padding: 12px;
   background: var(--lh-soft); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);

@@ -345,7 +345,8 @@ def _course_features(course_id, *, outline, section, unit, history, due=None, vo
     return {
         "teaching_styles": ["analogy", "simpler_words", "step_by_step", "picture", "story", "questions", "exam_answer"],
         "allowlisted_actions": sorted(actions),
-        "simulators": [sim for sim in SIMULATORS_BY_COURSE.get(course_id, []) if sim in render_sims.SIM_IDS] if bound else [],
+        # Offline controls teach the user's example without reading a lesson.
+        "simulators": [sim for sim in SIMULATORS_BY_COURSE.get(course_id, []) if sim in render_sims.SIM_IDS] if granted else [],
         "inline_checks": ["mcq", "numeric", "cloze"],
         "worksheet_language": language if "open_worksheet" in actions else None,
         "assessment": assessment,

@@ -400,6 +400,25 @@ async def _format_explorer(client, model, explorer, question, answer, redact):
     return {"sim_id": explorer, "status": "unavailable"}, usage
 
 
+async def _format_antigravity_explorer(config, explorer, question, answer, redact):
+    """Recover a missing widget through the already opted-in loopback Tutor."""
+    from . import render_bridge
+
+    if not render_bridge.can_append_simulator(answer, explorer):
+        return None
+    unavailable = {"sim_id": explorer, "status": "unavailable"}
+    if config.get("local_tutor_models") is not True:
+        return unavailable
+    try:
+        async with completion_client() as client:
+            async with asyncio.timeout(_CATALOG_TIMEOUT.total):
+                await _catalog(client, _INKLING_2_MINI)
+            formatted, _usage = await _format_explorer(client, _INKLING_2_MINI, explorer, question, answer, redact)
+            return formatted
+    except (LocalTutorError, aiohttp.ClientError, TimeoutError, OSError, TypeError, ValueError):
+        return unavailable
+
+
 def discard_wire_rows(slot):
     slot.messages = [row for row in slot.messages if row.get("role") != "chunk"]
     slot.release_pending_chunks()
@@ -448,12 +467,17 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             answer, usage = await tutor_antigravity.reply(config, model, antigravity_effort, prompt_messages)
             if search_cost_comparison:
                 answer = tutor_search_costs.complete(answer)
-            slot.append("assistant", redact(answer), meta={"turn_stats": {
+            meta = {"turn_stats": {
                 "model": model, "provider": tutor_antigravity.PROVIDER,
                 "provider_model": tutor_antigravity.model_slug(provider_model, antigravity_effort),
                 "reasoning_effort": antigravity_effort or tutor_antigravity.DEFAULT_EFFORT,
                 "stop_reason": "stop", "provider_attempts": 1, **usage,
-            }})
+            }}
+            if explorer and learner_message and not (unaided or supplied_source_only):
+                artifact = await _format_antigravity_explorer(config, explorer, learner_message, answer, redact)
+                if artifact:
+                    meta["learningHubFormattedExplorer"] = artifact
+            slot.append("assistant", redact(answer), meta=meta)
             return
         provider_model = require_model(config, model)
         require_chat(provider_model)

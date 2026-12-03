@@ -118,7 +118,8 @@ class NativeBindingTests(unittest.IsolatedAsyncioTestCase):
         # Regression for the "app's session cannot run as a Bot" refusal: a new course
         # slot must be stamped agent_kind="template" on the SHARED store, with no
         # private-store binding, and never bind member memory.
-        verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "claude-sonnet-5"}
+        verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "occamy",
+                    "backend": "claude", "backend_pin": "claude"}
         slot = types.SimpleNamespace(key="learning-math-analysis-session-123", _app="learning-hub", agent=verified["agent"], agent_kind="", linked_session_key="", executor="", messages=[], running=False, memory_store="", model="")
         state = types.SimpleNamespace(get_slot=lambda key: None, get_or_create_slot=lambda **kw: slot, conversation_log=object())
         request = types.SimpleNamespace(app={"state": state})
@@ -134,6 +135,22 @@ class NativeBindingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(slot.agent_kind, "template")
         self.assertEqual(slot.memory_store, "")
         self.assertEqual(slot.folder_id, "folder-id")
+        from kiro_crew.dashboard.chat_turn.model_fallback import _slot_backend_allocation_kwargs
+        self.assertEqual(_slot_backend_allocation_kwargs(slot), {"backend_override": "claude"})
+        for gateway, member, confirmed, expected in (
+            ("antigravity", "claude", "claude", "claude"),
+            ("codex", "claude", "claude", "claude"),
+            ("antigravity", "claude", "", None),
+            ("antigravity", "antigravity", "claude", None),
+        ):
+            with self.subTest(gateway=gateway, member=member, confirmed=confirmed):
+                settings = types.SimpleNamespace(acp_backend=gateway, member_acp_backend=member)
+                with patch("kiro_crew.agent_sdk.backends.resolve_selected_backend", return_value=confirmed):
+                    if expected is None:
+                        with self.assertRaises(m.IsolationError):
+                            m._isolation._course_backend("math-analysis", settings)
+                    else:
+                        self.assertEqual(m._isolation._course_backend("math-analysis", settings), expected)
 
     @needs_kiro_crew
     async def test_new_course_tutor_saves_unfiled_when_legacy_parent_is_user_owned(self):
@@ -170,14 +187,18 @@ class NativeBindingTests(unittest.IsolatedAsyncioTestCase):
         verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "model-1"}
         with tempfile.TemporaryDirectory() as home:
             project = str(Path(home).resolve() / "tutor-workspaces" / course)
-            for case in ("orphaned", "valid", "foreign", "starts-running", "save-fails"):
+            for case in ("orphaned", "valid", "foreign", "starts-running", "save-fails", "backend-resume",
+                         "backend-busy", "backend-save-fails", "backend-send"):
                 with self.subTest(case=case):
+                    backend_case = case.startswith("backend-")
+                    admitted = {**verified, "backend": "claude", "backend_pin": "claude"} if backend_case else verified
                     slot = types.SimpleNamespace(_app="other" if case == "foreign" else m.APP,
                                                  agent=verified["agent"], agent_kind="template", project=project,
-                                                 memory_store="", model="model-1", running=False, folder_id="old")
+                                                 memory_store="", model="model-1", running=case == "backend-busy",
+                                                 backend="", folder_id="old", messages=["earlier lesson"])
 
                     async def read_folders(read):
-                        return read([{"id": "old"}] if case == "valid" else [])
+                        return read([{"id": "old"}] if backend_case or case == "valid" else [])
 
                     async def repair(*args):
                         slot.running = case == "starts-running"
@@ -185,19 +206,21 @@ class NativeBindingTests(unittest.IsolatedAsyncioTestCase):
 
                     request = types.SimpleNamespace(app={"state": types.SimpleNamespace(
                         get_slot=lambda key: slot, read_folders=read_folders)})
-                    save = AsyncMock(return_value=case != "save-fails")
+                    save = AsyncMock(return_value=case not in ("save-fails", "backend-save-fails"))
                     with patch("kiro_crew.dashboard.chat_persistence.save_slot_off_loop", save), \
                          patch.object(m, "_course_folder", AsyncMock(side_effect=repair)) as folder, \
                          patch.object(m, "load_hub", return_value=(None, {"state_root": home})):
-                        if case in ("foreign", "save-fails"):
+                        if case in ("foreign", "save-fails", "backend-busy", "backend-save-fails", "backend-send"):
                             with self.assertRaises(m.IsolationError):
-                                await m._slot(request, course, verified, "slot-key", create=True)
+                                await m._slot(request, course, admitted, "slot-key", create=case != "backend-send")
                         else:
-                            await m._slot(request, course, verified, "slot-key", create=True)
+                            await m._slot(request, course, admitted, "slot-key", create=True)
 
                     self.assertEqual(slot.folder_id, "new" if case == "orphaned" else "old")
-                    self.assertEqual(save.await_count, int(case in ("orphaned", "save-fails")))
-                    self.assertEqual(folder.await_count, int(case not in ("valid", "foreign")))
+                    self.assertEqual(slot.backend, "claude" if case == "backend-resume" else "")
+                    self.assertEqual(slot.messages, ["earlier lesson"])
+                    self.assertEqual(save.await_count, int(case in ("orphaned", "save-fails", "backend-resume", "backend-save-fails")))
+                    self.assertEqual(folder.await_count, int(not backend_case and case not in ("valid", "foreign")))
 
     @needs_kiro_crew
     async def test_host_does_not_refuse_template_shared_bindings_as_bot(self):

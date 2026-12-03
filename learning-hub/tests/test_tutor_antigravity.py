@@ -1,9 +1,10 @@
+import asyncio
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from backend import gateway_routes, tutor_antigravity as ag
+from backend import gateway_routes, local_tutor, tutor_antigravity as ag
 
 FAMILY = 'gemini-4-hydrogen'
 MODEL = f'antigravity-cli::{FAMILY}'
@@ -40,6 +41,33 @@ def test_tutor_transport_leaves_the_native_pin_as_the_default(configured):
     with patch.object(gateway_routes, 'read_model_choice', return_value=MODEL):
         bound = gateway_routes.with_model_choice(verified, 'learning-math-analysis-test', configured)
     assert bound == {**verified, 'local_model': MODEL, 'default_model': 'occamy'}
+
+
+def test_missing_antigravity_widget_uses_only_the_opted_in_local_formatter(monkeypatch):
+    explorer = 'bayes-explorer'
+    unavailable = {'sim_id': explorer, 'status': 'unavailable'}
+    options = (explorer, 'Vary the base rate.', 'Use counts over the same population.', str)
+    completion = MagicMock()
+    catalog = AsyncMock()
+    formatted = {'sim_id': explorer, 'status': 'ready'}
+    formatter = AsyncMock(return_value=(formatted, {'total_tokens': 25}))
+    monkeypatch.setattr(local_tutor, 'completion_client', completion)
+    monkeypatch.setattr(local_tutor, '_catalog', catalog)
+    monkeypatch.setattr(local_tutor, '_format_explorer', formatter)
+
+    assert asyncio.run(local_tutor._format_antigravity_explorer({}, *options)) == unavailable
+    completion.assert_not_called()
+    config = {'local_tutor_models': True}
+    assert asyncio.run(local_tutor._format_antigravity_explorer(config, *options)) == formatted
+    catalog.assert_awaited_once()
+    assert formatter.await_args.args[1] == 'inkling-2-mini-oq4e-mtp'
+    from backend.render_sims import teaching_example
+    assert asyncio.run(local_tutor._format_antigravity_explorer(
+        config, explorer, options[1], teaching_example(explorer), str)) is None
+    formatter.assert_awaited_once()
+    catalog.side_effect = local_tutor.LocalTutorError('Unavailable')
+    assert asyncio.run(local_tutor._format_antigravity_explorer(config, *options)) == unavailable
+    formatter.assert_awaited_once()
 
 
 def completed_turn():
