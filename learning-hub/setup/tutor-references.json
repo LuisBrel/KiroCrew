@@ -102,7 +102,7 @@
       "terms": ["zur abstimmung", "abstimmen lassen", "put to a vote", "put something to a vote"],
       "title": "Eine Abstimmung veranlassen",
       "text": "Wer etwas zur Abstimmung bringt, veranlasst eine Abstimmung darüber. Mit über etwas abstimmen lassen bleibt offen, wer die Stimmen abgibt und wie das Ergebnis ausfällt. Wer selbst über etwas abstimmt, gibt eine Stimme ab. Wer einer Sache zustimmt, billigt sie. Daraus geht nicht hervor, ob eine Abstimmung veranlasst oder durchgeführt wurde oder wie sie ausging.",
-      "check": "Gib für das Einleiten der Abstimmung die Fassung mit abstimmen lassen, sofern die Aufgabe diese Form zulässt. Behalte Subjekt und Gegenstand bei. Erkläre zustimmen eigenständig als Billigung. Der Ausdruck macht keine Aussage darüber, ob eine Abstimmung eingeleitet oder durchgeführt wurde oder wie sie ausging. Weise dem Subjekt keine Stimme zu.",
+      "check": "Gib für das Einleiten der Abstimmung die Fassung mit abstimmen lassen, sofern die Aufgabe diese Form zulässt. Behalte Subjekt und Gegenstand bei. Erkläre zustimmen eigenständig als Billigung. Der Ausdruck macht keine Aussage darüber, ob eine Abstimmung eingeleitet oder durchgeführt wurde oder wie sie ausging. Sag ausdrücklich, dass offenbleibt, ob das Subjekt selbst mit abstimmt.",
       "url": "https://grammis.ids-mannheim.de/sgt/2201?termini=term"
     },
     {
@@ -135,10 +135,11 @@
       "id": "spanish-gustar-indirect-object",
       "unit": "u7",
       "section": "s-7-1",
-      "terms": ["gustar", "gusta", "gustan", "siente el gusto"],
+      "terms": ["gustar", "gusta", "gustan", "siente el gusto", "sienten el gusto"],
+      "signal_groups": [[["sujeto", "concordancia"], ["le", "les"]]],
       "title": "El sujeto y el complemento indirecto con gustar",
       "text": "En la construcción «A alguien le gusta algo», el sujeto gramatical es la afición, persona o cosa que le gusta a alguien. Quien siente el gusto es el complemento indirecto. Si ese complemento pasa al plural, le pasa a les y el verbo sigue concordando con su propio sujeto.",
-      "check": "Aclara con tacto qué es el sujeto gramatical en cada cláusula. Para explicar el caso plural, escribe «Si son varias personas» y mantén la etiqueta complemento indirecto. Puedes decir «lo que les gusta a esas personas» para el sujeto. Muestra le → les, conserva gusta/gustan y la negación. Los sujetos siguen siendo las cosas que les gustan.",
+      "check": "Nombra los sujetos y el complemento indirecto aunque el alumno solo pregunte por el sujeto. En el plural, escribe «Si son varias personas» y vuelve a nombrar el complemento indirecto. Puedes decir «lo que les gusta a esas personas» para el sujeto. Al pasar al plural, muestra le → les. Los sujetos, gusta/gustan y la negación se mantienen.",
       "url": "https://www.rae.es/dpd/gustar"
     },
     {

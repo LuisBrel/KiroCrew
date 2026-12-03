@@ -445,7 +445,8 @@ _METHODS = {
         _method(
             "s-20-2", r"zur abstimmung|verbalstil.{0,45}abstimm\w*",
             "German voting language. In a concrete action phrase, preserve who starts, carries out or approves "
-            "the action. Zur Abstimmung bringen says who initiates a vote and leaves the voter and outcome open. "
+            "the action. Zur Abstimmung bringen says who initiates a vote. Say that whether the same person also "
+            "votes is open, along with who else votes and what the result is. "
             "Give the causative über etwas abstimmen lassen as the meaning-preserving rewrite when the task allows it. "
             "Keep the source subject and the matter being voted on. Selber über etwas abstimmen assigns voting to "
             "that subject and belongs only in a contrast. Say what zustimmen asserts in its own sentence: "
@@ -565,7 +566,7 @@ _METHODS = {
             "Match the verb and associated pronouns to the chosen form.",
         ),
         _method(
-            "s-7-1", r"gustar|(?:me|te|le|nos|les) gust[ae]\w*|siente el gusto|concordancia.{0,100}gusto",
+            "s-7-1", r"gustar|(?:me|te|le|nos|les) gust[ae]\w*|sienten? el gusto|concordancia.{0,100}gusto",
             "Spanish gustar. The liked item (lo que le gusta a alguien) is the grammatical subject and "
             "controls the verb's number. The experiencer is an indirect object. When the learner changes "
             "only the experiencer from singular to plural, replace le with les while preserving the original "
