@@ -485,7 +485,7 @@ _METHODS = {
         _method(
             "s-4-2", r"breadth first search|bfs|uniform cost search|ucs|a star|admissible heuristic|consistent heuristic|"
             r"overestimat\w+.{0,60}?heuristic|heuristic.{0,60}?overestimat\w+",
-            "When comparing BFS and UCS on a supplied graph, start with each route and its total edge cost. "
+            "Search. When comparing BFS and UCS on a supplied graph, start with each route and its total edge cost. "
             "Then give the two BFS cost statements together: equal positive edge costs guarantee that its "
             "minimum-hop route is cheapest. With unequal costs that same route may still be cheapest on a "
             "particular graph. State both even if the example already shows disagreement. UCS assumes "
@@ -572,7 +572,8 @@ _METHODS = {
             "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit. "
             "Gently correct a learner who calls the person the subject. Use el complemento indirecto and "
             "la persona or las personas for the experiencer throughout, including headings and the plural "
-            "follow-up. Reserve sujeto for the liked thing and check both clauses before replying.",
+            "follow-up. Phrase the plural follow-up as Si son varias personas. Reserve sujeto for the liked thing "
+            "and check both clauses before replying.",
         ),
         _method(
             "s-18-2",
