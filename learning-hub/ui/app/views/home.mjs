@@ -165,10 +165,20 @@ export function mount(el, ctx) {
   // R17 K13 G8: today's slice of the exam plan; hidden until the plan route answers.
   const planHead = uid('lh-home-plan');
   const planCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': planHead}, dataset: {part: 'plan', state: 'loading'}});
+  const researchHead = uid('lh-home-research');
+  const researchCard = h('section', {class: 'lh-card', hidden: true, attrs: {'aria-labelledby': researchHead}, dataset: {part: 'research-workspace'}},
+    h('p', {class: 'lh-kicker', text: 'Project workspace'}),
+    h('h2', {id: researchHead, text: 'Run a real research project'}),
+    h('p', {class: 'lh-small', text: 'Research Studio is your separate single-operator workspace for private source screening, bounded experiments, research runs, and traceable manuscripts.'}),
+    h('div', {class: 'lh-row'},
+      button('Open Research Studio', {icon: 'arrow', primary: true, onClick: () => {
+        const win = el.ownerDocument.defaultView || window;
+        win.location.assign('/apps/research-studio');
+      }})));
   const plans = new Map(), planSeq = new Map();
   el.appendChild(h('div', {class: 'lh-stack lh-home'}, degreeCard,
     h('div', {class: 'lh-home-cols'},
-      h('div', {class: 'lh-stack lh-home-main'}, nextCard, modesCard, planCard, progressCard),
+      h('div', {class: 'lh-stack lh-home-main'}, nextCard, modesCard, researchCard, planCard, progressCard),
       h('div', {class: 'lh-stack lh-home-side'}, germanCard)),
     weakCard, howto));
 
@@ -451,6 +461,7 @@ export function mount(el, ctx) {
 
   function render(s) {
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
+    researchCard.hidden = s.course.id !== 'research-methods';
     renderDegree(); renderGerman(); renderNext(s); renderProgress(s); renderWeak(s); renderPlan(s);
     loadWeak(s.course.id);
     loadPlan(s.course.id);

@@ -25,6 +25,7 @@
     "agents/sql-databases.json",
     "agents/german-c1.json",
     "agents/spanish.json",
+    "agents/research-methods.json",
     "agents/interdisciplinary-knowledge.json",
     "agents/communication-business.json"
   ],
@@ -184,6 +185,14 @@
         "mcp/course.py",
         "--course",
         "spanish"
+      ]
+    },
+    "research-methods": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "research-methods"
       ]
     },
     "interdisciplinary-knowledge": {

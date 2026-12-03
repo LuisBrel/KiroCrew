@@ -31,6 +31,8 @@
     {"path": "Learning Hub/Courses/German B2 to C1", "default_agent": "german-c1"},
     {"path": "Learning Hub/Courses/German B2 to C1/Tutor chats", "default_agent": "german-c1"},
     {"path": "Learning Hub/Courses/Spanish A1 to B2", "default_agent": "spanish"},
-    {"path": "Learning Hub/Courses/Spanish A1 to B2/Tutor chats", "default_agent": "spanish"}
+    {"path": "Learning Hub/Courses/Spanish A1 to B2/Tutor chats", "default_agent": "spanish"},
+    {"path": "Learning Hub/Courses/Research Methods", "default_agent": "research-methods"},
+    {"path": "Learning Hub/Courses/Research Methods/Tutor chats", "default_agent": "research-methods"}
   ]
 }

@@ -11,6 +11,7 @@ COURSE_TITLES = {
     "sql-databases": "SQL and Relational Databases",
     "german-c1": "German B2 to C1",
     "spanish": "Spanish A1 to B2",
+    "research-methods": "Research Methods",
     "interdisciplinary-knowledge": "Broad Interdisciplinary Knowledge",
     "communication-business": "Communication & Business Practice",
 }
