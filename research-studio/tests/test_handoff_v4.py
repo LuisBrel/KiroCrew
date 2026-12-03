@@ -94,8 +94,9 @@ def test_gui_capture_receipt_identifies_real_but_bridged_images():
     import hashlib
     receipt=read_json('reports/gui-capture.json')
     assert receipt['release']=='0.5.1'
-    for name,digest in receipt['ui_source_sha256'].items():
-        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+    # The gallery is evidence for the UI recorded in that validation run.
+    captured_source=read_json('reports/validation.json')['source_fingerprint']['files']
+    assert receipt['ui_source_sha256']=={name:digest for name,digest in captured_source.items() if name.startswith('ui/')}
     assert receipt['browser_errors']==[]
     assert [c['file'] for c in receipt['captures']]==['guided.png','overview.png','dark.png','foundations.png','experiments.png','approval.png','manuscript.png','evidence.png','documents.png','runs.png','improve.png','recovery.png','mobile.png','mobile-navigation.png']
     assert 'bridge' in ' '.join(receipt['limitations']).lower()

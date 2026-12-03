@@ -82,31 +82,65 @@ export function statusTone(value) {
 }
 
 export function overview({project, snapshot, steps, records}) {
-  const e = escapeHTML, p = project, count = kind => snapshot.record_counts?.[kind] ?? records(kind).length;
-  const s = steps[Math.min(p.phase, steps.length - 1)];
-  const active = records('job').filter(j => ['queued','running','pausing','cancelling'].includes(j.status));
-  const uncertain = records('job').filter(j => j.status === 'interrupted' && !j.resolution);
+  const e = escapeHTML, p = project || {}, count = kind => snapshot.record_counts?.[kind] ?? (records(kind) || []).length;
+  const phase = Number(p.phase) || 0;
+  const totalSteps = steps.length || 12;
+  const s = steps[Math.min(phase, steps.length - 1)] || {title: 'Start your investigation'};
+  const complete = phase >= steps.length;
+  const jobs = records('job') || [];
+  const active = jobs.filter(j => ['queued','running','pausing','cancelling'].includes(j.status));
+  const uncertain = jobs.filter(j => j.status === 'interrupted' && j.resolution?.confirmed_stopped !== true);
   const events = (snapshot.events || []).slice(0,5);
   const go = (view, text, primary = false) => `<button type="button" class="rs-btn ${primary ? 'primary' : ''}" data-jump="${view}">${e(text)}${icon('arrow')}</button>`;
+  const tally = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
+  const stages = [
+    {title: 'Question & Sources', counts: [['document', 'document'], ['source', 'source']], links: [['documents', 'Documents'], ['evidence', 'Evidence']]},
+    {title: 'Method & Design', counts: [['protocol', 'protocol'], ['investigation', 'investigation']], links: [['methods', 'Methods']]},
+    {title: 'Experiments & Runs', counts: [['run', 'execution record'], ['job', 'research job']], links: [['experiments', 'Experiments'], ['runs', 'Research runs']]},
+    {title: 'Manuscript', counts: [['manuscript', 'manuscript revision']], links: [['manuscript', 'Manuscript']]}
+  ];
+  const followUpJobs = [
+    active.length && tally(active.length, 'active job'),
+    uncertain.length && tally(uncertain.length, 'uncertain job')
+  ].filter(Boolean).join(' · ');
   return `<div class="rs-stack">
     <section class="rs-card rs-overview-hero">
       <div class="rs-overview-copy"><div class="rs-kicker">The research workspace</div>
         <h2>Good questions.<br><em>Visible progress.</em></h2>
-        <p>Your next checkpoint is <strong>${e(s.title.toLowerCase())}</strong>. Work through it yourself, or inspect the evidence and work already recorded.</p>
-        <div class="rs-row">${go('guide', p.phase >= 12 ? 'Review your practice' : 'Continue learning', true)}${go('runs', 'Inspect research runs')}</div>
+        <p>${complete ? 'Review your completed practice or inspect the evidence and work already recorded.' : `Your next checkpoint is <strong>${e(s.title.toLowerCase())}</strong>. Work through it yourself, or inspect the evidence and work already recorded.`}</p>
+        <div class="rs-row">${go('guide', complete ? 'Review your practice' : 'Continue learning', true)}${go('runs', 'Inspect research runs')}</div>
       </div>
-      <div class="rs-compass" aria-label="${p.phase} of 12 guided checkpoints completed">
-        <div class="rs-compass-ring" style="--rs-progress:${p.phase / 12 * 100}%"><div><strong>${p.phase}<small>/12</small></strong><span>guided checkpoints</span></div></div>
+      <div class="rs-compass" aria-label="${phase} of ${totalSteps} guided checkpoints completed">
+        <div class="rs-compass-ring" style="--rs-progress:${phase / totalSteps * 100}%"><div><strong>${phase}<small>/${totalSteps}</small></strong><span>guided checkpoints</span></div></div>
         <p>Practice recorded.<br>Not a competence score.</p>
       </div>
     </section>
-    ${uncertain.length ? `<div class="rs-banner rs-error" role="status">${icon('warning')}<div><strong>Execution needs your review.</strong> ${uncertain.length} interrupted run(s) have no recorded resolution. Do not assume remote work stopped. ${go('runs', 'Inspect uncertainty')}</div></div>` : ''}
+    <section class="rs-card rs-investigation-flow">
+      <h2>Investigation flow &amp; follow-up</h2>
+      ${uncertain.length ? `<div class="rs-banner rs-error" role="status">${icon('warning')}<div><strong>Execution needs your review.</strong> ${uncertain.length} interrupted run(s) have no recorded resolution. Do not assume remote work stopped. ${go('runs', 'Inspect uncertainty')}</div></div>` : ''}
+      <ol class="rs-investigation-stages">
+        ${stages.map(({title, counts, links}) => `<li>
+          <h3>${e(title)}</h3>
+          <p class="rs-small rs-muted">${counts.map(([kind, label]) => tally(count(kind), label)).join(' · ')}</p>
+          <div class="rs-row">${links.map(([view, label]) => go(view, label)).join('')}</div>
+        </li>`).join('')}
+      </ol>
+      <div class="rs-follow-up rs-row rs-between">
+        <div>
+          <h3>Next follow-up</h3>
+          <p>${complete ? 'Guided checkpoints complete.' : `Next checkpoint · <strong>${e(s.title)}</strong>`}</p>
+          ${followUpJobs ? `<p class="rs-small rs-muted">${followUpJobs}</p>` : ''}
+          ${count('job') > jobs.length ? `<p class="rs-small rs-muted">Job statuses shown for the latest ${jobs.length} of ${count('job')} jobs.</p>` : ''}
+        </div>
+        ${go('practice', 'Review prerequisites')}
+      </div>
+    </section>
     <section class="rs-metrics" aria-label="Research record counts">
       ${[['source','Source records','evidence'],['run','Execution records','experiments'],['claim','Claims to evaluate','evidence'],['manuscript','Manuscript revisions','manuscript']].map(([kind,title,v]) => `<button type="button" class="rs-card rs-metric rs-metric-link" data-jump="${v}"><span class="rs-row rs-between"><span class="rs-small rs-muted">${title}</span>${icon(v)}</span><strong>${count(kind)}</strong><span class="rs-small rs-muted">Open records ${icon('arrow')}</span></button>`).join('')}
     </section>
     <div class="rs-two"><section class="rs-card"><div class="rs-section-heading">${icon('guide')}<h2>A method, not a shortcut</h2></div>
       <div class="rs-next-step"><span class="rs-stage-number">${String(Math.min(p.phase + 1,12)).padStart(2,'0')}</span><div><h3>${e(s.title)}</h3><p>${e(s.task)}</p></div></div>
-      <div class="rs-row">${go('guide', 'Open this checkpoint')}${go('practice','Build a prerequisite')}</div>
+      <div class="rs-row">${go('guide', complete ? 'Review final checkpoint' : 'Open this checkpoint')}${go('practice','Build a prerequisite')}</div>
       <div class="rs-inline-note">${icon('shield')}Agent outputs never award independent learning credit.</div>
     </section><section class="rs-card"><div class="rs-row rs-between"><div class="rs-section-heading">${icon('activity')}<h2>Recent activity</h2></div><span class="rs-badge">${active.length} active run(s)</span></div>
       ${events.length ? `<ol class="rs-timeline">${events.map(ev=>`<li><span class="rs-timeline-dot"></span><div><strong>${e(humanize(ev.action))}</strong><time class="rs-small rs-muted" datetime="${e(ev.at)}">${e(readableDate(ev.at))} · ${e(ev.actor)}</time></div></li>`).join('')}</ol>` : '<div class="rs-empty">Your decisions and work will appear here.</div>'}
@@ -498,8 +532,7 @@ export const TUTORIAL = /* TUTORIAL-JSON-BEGIN */{
 }/* TUTORIAL-JSON-END */;
 
 /** Tour progress is the only tutorial state kept, and it holds no research text: a status
- * and a step index. It sits beside the appearance preference; storage denial falls back to
- * an in-memory first run. */
+ * and a step index. The app supplies browser storage when available. */
 export const TOUR_KEY = 'research-studio:tour:v1';
 const TOUR_STATUSES = ['new', 'active', 'skipped', 'done'];
 export function readTourState(storage, total = TUTORIAL.tour.length) {

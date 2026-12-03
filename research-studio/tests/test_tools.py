@@ -149,8 +149,10 @@ def test_encrypted_backup_cli_explains_a_missing_terminal(monkeypatch,capsys,tmp
     ``EOFError`` traceback from ``getpass``, which says nothing about what to do.
     """
     import getpass
+    from backend import backup_crypto
     from tools import data as data_tool
     monkeypatch.setattr(sys,'argv',['data.py','backup','--home',str(tmp_path),'--output',str(tmp_path/'x.rsb'),'--encrypted'])
+    monkeypatch.setattr(backup_crypto, 'require_available', lambda: None)
     monkeypatch.setattr(getpass,'getpass',lambda *a,**k:(_ for _ in ()).throw(EOFError()))
     with pytest.raises(SystemExit) as exit_info:data_tool.main()
     assert exit_info.value.code==1

@@ -4,7 +4,7 @@
 
 The left rail groups the application into Your workspace, The investigation and Studio. The project picker switches persistent projects; New project and Edit project are explicit actions. Jump to (magnifier or **Alt+/**) searches views and project names without changing records. No search result is a tool-execution shortcut.
 
-Workspace shows real snapshot counts, recent events and the next guided checkpoint. Its 0–12 ring measures recorded checkpoint completion only, not competence. Counts such as source records do not imply all sources were inspected. Learn by doing remains the default opening view.
+Workspace shows record counts, recent events and the next guided checkpoint. The **Investigation flow & follow-up** card links each stage to its workspace. **Next follow-up** shows the next checkpoint, any active or uncertain jobs visible in the snapshot, and a shortcut to prerequisite practice. The 0–12 ring measures recorded checkpoint completion. Learn by doing remains the default opening view.
 
 On narrow host panels the layout responds to the container width, not just the browser viewport. Navigation becomes a scrollable view rail; the menu button reveals project controls and groups. The working mode and controller states remain visible. Focus mode hides secondary navigation/guide panels without changing mode, data or approvals; its exit control remains available.
 
@@ -16,9 +16,9 @@ Controls have visible focus outlines. Modals are centered within the current vie
 
 ## The guided path
 
-On first run a banner above the view offers **Take the guided tour** or **Skip tour**. It is an invitation, not an auto-opened dialog, so it never takes focus or blocks the page. **Close** or Escape in the tour keeps your place: the banner then reads "Guided tour paused at step N of 6" with **Resume the tour**, and How it works offers **Resume the tour at step N of 6** beside **Start guided walkthrough**. Each step says where its controls are and can open that view. **Skip tour** or **End the tour** hides the banner; finishing marks the tour done. Progress is kept in browser storage where it is allowed, otherwise for this tab only. Focus mode hides the banner.
+On first run a banner above the view offers **Take the guided tour** or **Skip tour**. It appears without moving focus. Closing the tour or pressing Escape preserves your place. The banner and How it works both let you resume. Each step says where its controls are and can open that view. Skipping, ending or finishing the tour hides the banner. Tour progress uses localStorage when available and sessionStorage when local storage fails. If both are blocked, it lasts until the app reloads or unmounts. Focus mode hides the banner.
 
-Non-obvious controls have tooltips. Hover one or reach it with Tab to see what it does; Escape hides the tip without closing the dialog under it, and the pointer can move onto the tip. Screen readers get the same text as the control's description. Tour steps, How it works, field help and tooltips all come from `TUTORIAL` in `ui/presentation.mjs`, and docs/TUTORIAL.md is generated from it (`python tools/tutorial_doc.py --write`), so the app and the document cannot drift. A disabled control keeps its prerequisite title, and each gated group also shows that reason in one visible line beside it, so keyboard and touch users can read it.
+Non-obvious controls have tooltips. Hover one or reach it with Tab to see what it does. Escape hides the tip, and the pointer can move onto it. Screen readers get the same text as the control's description. Tour steps, How it works, field help and tooltips come from `TUTORIAL` in `ui/presentation.mjs`, which also generates docs/TUTORIAL.md (`python tools/tutorial_doc.py --write`). Gated buttons with a visible reason stay in the Tab order and expose that reason to screen readers. Activating them leaves the action blocked until its prerequisite is met.
 
 **Start guided walkthrough** in How it works opens one of six steps at a time, with Back, Next and a link to the relevant workspace. It can be reopened at any time; it never saves records, starts a run or awards learning credit. Navigation preserves this tab's existing drafts. Finishing or dismissing the walkthrough returns keyboard focus to its original help control. With no project, its action opens the normal project form for your review.
 
@@ -62,4 +62,4 @@ Activity exposes actual records and diagnostics. Large bodies use exact-record d
 
 ## Screenshots
 
-GUI_GALLERY.html is an offline gallery of actual interface captures made with a real isolated HTTP controller and executed Iris teaching data. It is not an interactive app or proof of native integration. Run the application for interaction. The capture bridge and browser restrictions are described in GUI_VALIDATION.md.
+GUI_GALLERY.html shows the earlier 0.5.1 interface captured with an isolated HTTP controller and executed Iris teaching data. Open the running app to see the Investigation flow & follow-up card and updated gated controls. The capture bridge and browser restrictions are described in GUI_VALIDATION.md.

@@ -1,3 +1,4 @@
+import importlib.util
 import json,os,sqlite3
 from pathlib import Path
 import pytest
@@ -68,6 +69,7 @@ def test_crash_before_database_commit_restores_staged_workspace(store,project):
     assert store.workspace(project['id']).exists()
 
 
+@pytest.mark.skipif(importlib.util.find_spec('cryptography') is None, reason='optional cryptography dependency not installed')
 def test_crypto_roundtrip_randomness_tamper_wrong_password():
     plain=b'private project data';pw='four unrelated words and 47'
     a=seal(plain,pw);b=seal(plain,pw)
@@ -77,6 +79,7 @@ def test_crypto_roundtrip_randomness_tamper_wrong_password():
     with pytest.raises(StudioError):unseal(a,'a different passphrase entirely')
 
 
+@pytest.mark.skipif(importlib.util.find_spec('cryptography') is None, reason='optional cryptography dependency not installed')
 def test_encrypted_backup_restore_actually_reopens(store,project,command,tmp_path):
     from tools.data import encrypted_backup,encrypted_restore
     command('note.save',{'content':'Keep this private content.'})

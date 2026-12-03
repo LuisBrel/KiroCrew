@@ -25,7 +25,7 @@ The expanded suite also retains all prior backend, data lifecycle, admission, au
 
 ## Visual verification
 
-Ten current screenshots come from the actual source UI with a real isolated HTTP controller and executed Iris teaching data. The [capture receipt](../reports/gui-capture.json) includes UI source hashes, image hashes, viewports, no observed horizontal page overflow and zero observed browser script errors in those captured states. Desktop light, dark and narrow views plus approval and recovery surfaces were inspected. [Open the gallery](GUI_GALLERY.html).
+The gallery was captured from the earlier 0.5.1 UI with an isolated HTTP controller and executed Iris teaching data. It predates the Investigation flow & follow-up card. The capture receipt records the UI source hashes, image hashes and viewports for those captures. [Capture receipt](../reports/gui-capture.json) · [Open the gallery](GUI_GALLERY.html).
 
 ## Not established by these results
 

@@ -121,15 +121,15 @@ def test_model_help_says_what_the_note_under_the_picker_says():
 
 # ------------------------------------------------------------------- N1 --
 def gated_btn_lines():
-    """Every UI line with a btn(...) given a disabled-reason (5th argument) or an inline disabled title."""
+    """Every UI line that renders a focusable gated button."""
     out = []
     for n, line in enumerate(APP.splitlines(), 1):
         if line.lstrip().startswith('const btn='):
             continue
-        gated = 'disabled title=' in line or "?'disabled title=" in line
+        gated = '?gated(' in line
         for m in re.finditer(r"\bbtn\(", line):
             args = call_args(line, m.end() - 1)
-            if len(args) == 5 and args[4] not in ("''", '""'):
+            if len(args) == 4 and 'rs-gate-' in args[3]:
                 gated = True
         if gated:
             out.append((n, line))
@@ -145,16 +145,25 @@ def test_every_gated_group_renders_a_visible_reason_line():
 
 
 @pytest.mark.parametrize('call', [
-    'gateReason(!a&&SAVE_ATTEMPT_FIRST)',
-    'gateReason(p.phase<11&&LOCKED_STEPS)',
-    "gateReason(project().mode!=='autonomous'&&AUTONOMOUS_ONLY)",
-    'gateReason(runControlReason(j.status))',
-    'gateReason(!project().active_policy&&NO_ACTIVE_CANDIDATE)',
-    'gateReason(!ev.eligible&&NOT_ELIGIBLE)',
-    'gateReason(d.step===0&&FIRST_STEP)',
+    "gateReason('rs-gate-attempt',!a&&SAVE_ATTEMPT_FIRST)",
+    "gateReason('rs-gate-checkpoints',p.phase<11&&LOCKED_STEPS)",
+    "gateReason('rs-gate-mode',project().mode!=='autonomous'&&AUTONOMOUS_ONLY)",
+    'gateReason(reasonId,runControlReason(j.status))',
+    "gateReason('rs-gate-rollback',!project().active_policy&&NO_ACTIVE_CANDIDATE)",
+    'gateReason(reasonId,!ev.eligible&&NOT_ELIGIBLE)',
+    "gateReason('rs-gate-tour-back',d.step===0&&FIRST_STEP)",
 ])
 def test_each_gated_group_names_its_own_reason(call):
     assert APP.count(call) == 1, call
+
+
+def test_aria_disabled_controls_reference_the_reason_and_block_activation():
+    assert 'aria-disabled="true" aria-describedby="${esc(id)}"' in APP
+    assert "el?.getAttribute('aria-disabled')==='true'" in APP
+    click = APP.split('async function click(e)', 1)[1]
+    submit = APP.split('async function submit(e)', 1)[1]
+    assert 0 < click.index('if(isAriaDisabled(b)){e.preventDefault();return;}') < click.index('b.dataset.jump')
+    assert 0 < submit.index('if(isAriaDisabled(e.submitter??') < submit.index('ext.submit(')
 
 
 @pytest.mark.skipif(not NODE, reason='Node is not available to import the UI module.')
@@ -162,10 +171,9 @@ def test_reason_line_helpers():
     script = r"""
 import {gateReason, runControlReason} from '%s';
 const out = {
-  none: gateReason(false, '', null),
-  one: gateReason('Save your attempt first.'),
-  dedup: gateReason('A.', 'A.', false, 'B.'),
-  escaped: gateReason('<b>x</b>'),
+  none: gateReason('rs-gate-attempt', false),
+  one: gateReason('rs-gate-attempt', 'Save your attempt first.'),
+  escaped: gateReason('"test"', '<b>x</b>'),
   statuses: Object.fromEntries(['queued','running','pausing','paused','completed','failed','blocked','cancelled','interrupted'].map(s => [s, runControlReason(s)])),
 };
 console.log(JSON.stringify(out));
@@ -174,9 +182,8 @@ console.log(JSON.stringify(out));
     assert run.returncode == 0, run.stderr
     o = json.loads(run.stdout)
     assert o['none'] == ''
-    assert o['one'] == '<p class="rs-small rs-muted rs-gate-reason">Save your attempt first.</p>'
-    assert o['dedup'] == '<p class="rs-small rs-muted rs-gate-reason">A. B.</p>'
-    assert o['escaped'] == '<p class="rs-small rs-muted rs-gate-reason">&lt;b&gt;x&lt;/b&gt;</p>'
+    assert o['one'] == '<p id="rs-gate-attempt" class="rs-small rs-muted rs-gate-reason">Save your attempt first.</p>'
+    assert o['escaped'] == '<p id="&quot;test&quot;" class="rs-small rs-muted rs-gate-reason">&lt;b&gt;x&lt;/b&gt;</p>'
     assert o['statuses'] == {
         'queued': 'Unavailable while this run is queued: Resume.',
         'running': 'Unavailable while this run is running: Resume.',

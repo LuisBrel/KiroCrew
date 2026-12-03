@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import importlib.util
 import io
 import json
 import subprocess
@@ -112,6 +113,10 @@ async def test_pdf_worker_missing_dependency_names_the_dependency(monkeypatch,tm
     present, must still be that 422.
     """
     from backend import documents
+
+    find_spec = importlib.util.find_spec
+    monkeypatch.setattr(importlib.util, 'find_spec',
+                        lambda name, *args, **kwargs: object() if name == 'pypdf' else find_spec(name, *args, **kwargs))
 
     async def dependent(argv, payload, seconds, env=None):
         return {'returncode': 3, 'stdout': '', 'stderr': 'optional dependency unavailable: pypdf'}

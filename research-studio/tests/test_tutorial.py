@@ -116,3 +116,43 @@ console.log(JSON.stringify(out));
     assert o['badStatus'] == {'status': 'new', 'step': 0} and o['badJson'] == {'status': 'new', 'step': 0}
     assert o['denied'] is False
     assert o['text'] == 'Guided tour paused at step 3 of 6.'
+
+
+@pytest.mark.skipif(not NODE, reason='Node is unavailable to exercise browser storage fallback.')
+def test_tour_survives_remount_with_session_storage():
+    script = r"""
+import assert from 'node:assert/strict';
+import {tourStorage} from '%s';
+import {readTourState, writeTourState, TOUR_KEY} from '%s';
+const makeStorage = () => {
+  const values = new Map();
+  return {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)};
+};
+const denied = () => { throw new Error('Storage denied'); };
+const active = {status: 'active', step: 2};
+const skipped = {status: 'skipped', step: 2};
+const normal = {localStorage: makeStorage(), sessionStorage: makeStorage()};
+assert(writeTourState(tourStorage(normal), active));
+assert.deepEqual(readTourState(normal.localStorage), active);
+assert.equal(normal.sessionStorage.getItem(TOUR_KEY), null);
+for (const local of [
+  {},
+  {get localStorage() { return denied(); }},
+  {localStorage: {getItem: denied, setItem: denied}},
+  {localStorage: {getItem: () => '{"status":"active","step":0}', setItem: denied}},
+]) {
+  const browser = Object.defineProperties({sessionStorage: makeStorage()}, Object.getOwnPropertyDescriptors(local));
+  const store = tourStorage(browser);
+  readTourState(store);
+  assert(writeTourState(store, active));
+  const reloaded = tourStorage(browser);
+  assert.deepEqual(readTourState(reloaded), active);
+  assert(writeTourState(reloaded, skipped));
+  assert.deepEqual(readTourState(tourStorage(browser)), skipped);
+}
+const blocked = tourStorage({get localStorage() { return denied(); }, get sessionStorage() { return denied(); }});
+assert.deepEqual(readTourState(blocked), {status: 'new', step: 0});
+assert.equal(writeTourState(blocked, active), false);
+""" % ((ROOT / 'ui/app.mjs').as_uri(), (ROOT / 'ui/presentation.mjs').as_uri())
+    run = subprocess.run([NODE, '--input-type=module', '-e', script], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
