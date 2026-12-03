@@ -17,14 +17,18 @@ PADDED = ("Let me use a native stepper for cross-correlation with no flip. Input
 RECTANGULAR = ("Show an interactive cross-correlation stepper with the kernel as written. "
                "Image = [[3,1,2,5,4], [0,6,7,1,3], [8,2,0,4,9]]. "
                "Kernel [[1,0,-1], [2,-1,0]], stride=2, padding=0. Please let me advance to the second window.")
+WRITTEN_ORDER = ("Give me an interactive cross-correlation stepper with image [[1,2,0],[3,4,0],[0,0,0]], "
+                 "kernel [[1,2],[0,0]], stride 1 and zero padding 0. Keep the kernel in written order, "
+                 "start at the top-left window and say which products give its result.")
 VALUES = [
     {"input": [[1,2,1,0],[0,3,4,2],[3,1,2,1],[4,5,0,2]], "kernel": [[1,0],[0,-1]], "stride": 2, "padding": 0},
     {"input": [[2,-1,0,3],[1,4,2,-2],[0,3,5,1]], "kernel": [[0,2],[-1,0.5]], "stride": 1, "padding": 1},
     {"input": [[3,1,2,5,4],[0,6,7,1,3],[8,2,0,4,9]], "kernel": [[1,0,-1],[2,-1,0]], "stride": 2, "padding": 0},
+    {"input": [[1,2,0],[3,4,0],[0,0,0]], "kernel": [[1,2],[0,0]], "stride": 1, "padding": 0},
 ]
 
 
-@pytest.mark.parametrize("question,params", zip((ORIGINAL, PADDED, RECTANGULAR), VALUES))
+@pytest.mark.parametrize("question,params", zip((ORIGINAL, PADDED, RECTANGULAR, WRITTEN_ORDER), VALUES))
 def test_supplied_inputs_reach_tutor_metadata_without_rotation(monkeypatch, question, params):
     metadata = {}
     monkeypatch.setattr(gateway_routes, "course_outline", lambda *_args, **_kwargs: {})

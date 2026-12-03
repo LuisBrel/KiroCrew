@@ -101,7 +101,8 @@ _CONV_MATRIX_TRANSFORM = re.compile(r"^\s*(?:[+*/×]|[-−]\s*\d|transpose|\*?\s
 _CONV_CROSS_CORRELATION = re.compile(r"\bcross[- ]correlation\b", re.I)
 _CONV_NO_FLIP = re.compile(
     r"\b(?:without (?:any )?(?:flipping|rotating|reversing)|no (?:kernel )?(?:flip(?:ping)?|rotation)|"
-    r"(?:do not|don['’]t) (?:flip|rotate|reverse)|unflipped|kernel as (?:given|written)|kernel as[- ]is)\b", re.I,
+    r"(?:do not|don['’]t) (?:flip|rotate|reverse)|unflipped|kernel as (?:given|written)|kernel as[- ]is|"
+    r"kernel in (?:the |its )?(?:written|stored|original) order)\b", re.I,
 )
 _CONV_OUTSIDE_WIDGET = re.compile(
     r"\b(?:(?:true|strict|mathematical|flipped) convolution|flip(?:ped|ping)?|rotat\w*|revers\w*|"
