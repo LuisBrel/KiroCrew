@@ -106,6 +106,8 @@ _METHODS = (
         "m≠−1. Use ln|x|+C for m=−1 on intervals avoiding zero. For a composition with its inner derivative present "
         "up to a factor, set u=g(x) and du=g′(x)dx. Without that factor, the direct chain-rule pattern fails. "
         "The substitution can still be valid if all remaining x terms can be expressed in u on a suitable branch. "
+        "In a comparison table, label the matching derivative as the condition for the direct shortcut used here. "
+        "Avoid stating it as a requirement for substitution in general. "
         "For a product with one factor simplified by differentiation "
         "and the other easy to integrate, use ∫u dv=uv−∫v du if it simplifies the remaining integral. "
         "If the same integrand can be expanded into a short polynomial or treated by substitution, show the "

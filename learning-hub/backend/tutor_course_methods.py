@@ -424,7 +424,8 @@ _METHODS = {
             "the learner asks to change them or their intended force. Check the visible rewrite for the particle "
             "before explaining it. The finite modal agrees with the subject. In an ordinary declarative main "
             "clause it takes second position and the dependent infinitive goes to the end. Keep any separable "
-            "prefix attached to that infinitive. Name the exact finite form in the explanation, such as könntest with du.",
+            "prefix attached to that infinitive. Name the exact finite form in the explanation, such as könntest with du. "
+            "For one rewrite in a specified register, give just that version. Omit alternatives with another form of address.",
         ),
         _method(
             "s-4-1", r"fahrplan.{0,66}alltagsgespräch|(?:offizielle|umgangssprachliche) uhrzeit|uhrzeit.{0,32}aussprech\w*|"
