@@ -174,8 +174,8 @@ _BRIEF_EXPLANATION = re.compile(
     r"\b(?:give me|give|i want|i need) (?:a |one )(?:brief|short|concise) "
     r"(?:explanation|answer|summary|check|comparison)\b|"
     r"\bkeep (?:it|the (?:answer|explanation|reply)) (?:brief|short|concise)\b|"
-    r"^(?:bitte )?erklär(?:e|en sie)? (?:mir )?kurz\b|"
-    r"^(?:por favor,? )?explica(?:me)? brevemente\b", re.I | re.M,
+    r"(?:^|[.!?]\s+)(?:(?:bitte )?erklär(?:e|en sie)? (?:mir )?kurz|"
+    r"(?:por favor,? )?explica(?:me)? brevemente)\b", re.I | re.M,
 )
 _ONE_HINT = re.compile(
     r"\b(?:give me|give|i want|i need|offer|just|only) (?:only |just |exactly )?"
@@ -193,15 +193,17 @@ def response_pacing(message):
     if brief:
         guidance += (
             "For the part they asked you to explain or check briefly, lead with its conclusion and include only "
-            "the reason or calculation needed to understand it. Use one compact paragraph by default. Keep "
-            "essential assumptions and any separate deliverable the learner requests. A requested sentence count "
-            "or layout takes priority. Omit optional examples, alternative methods, recaps and follow-up offers. "
+            "the decisive reason or calculation needed to understand it. Use one compact paragraph of at most "
+            "three short sentences by default, with no headings or optional activity blocks. Include an essential "
+            "assumption when the result depends on it. Keep any separate deliverable, explicit example, sentence "
+            "count or layout the learner requests. Omit optional derivations, alternatives, recaps and follow-up offers. "
         )
     if single_hint:
         guidance += (
             "Give exactly one actionable hint for the requested problem and stop there. For a requested new "
-            "problem, provide its necessary givens before the hint. Leave calculations, later steps, solutions "
-            "and extra submission instructions for a later turn. "
+            "problem, provide its necessary givens before the hint. Preserve any separately requested feedback "
+            "on the learner's previous work. Keep the new task to its problem statement and one hint. Leave out "
+            "calculations, subsequent steps, answers, extra submission instructions and offers to continue. "
         )
     return guidance + "\n"
 
@@ -1339,6 +1341,17 @@ def coaching_frame(
             "Retain the requested noun. For a follow-up asking for the other article, privately compare with "
             "the last sentence and choose the other use of the same preposition. Return only the one sentence "
             "with its article blank. Leave solutions, grammatical labels and instructions out.\n"
+            "</tutor_coaching>\n"
+        )
+    if (not (writing or worked_visual or native_activity or handoff_available)
+            and current_mode not in ASSESSMENT_MODES
+            and intent in {*_METHOD_TEACHING_INTENTS, "practice"}
+            and response_pacing(user_message)):
+        return (
+            "<tutor_coaching>\n"
+            "Use the learner's current example and the relevant conditions in the supplied materials. If they "
+            "gave an answer, say whether it holds and explain the first decisive step. Stay within the "
+            "explicit reply scope below. Leave out optional teaching steps, checks and activities.\n"
             "</tutor_coaching>\n"
         )
     worked_practice = worked_visual and "practice" in worked_visual["params"]

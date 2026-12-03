@@ -1328,6 +1328,7 @@ def test_native_resume_persists_only_verified_guide_location(isolated_data, monk
     ("Change p to zero. Is 1/3 right? Explain briefly.", "one compact paragraph"),
     ("Give me one new similar problem. I want only one small hint.", "exactly one actionable hint"),
     ("Erkläre kurz den Unterschied.", "one compact paragraph"),
+    ("Formuliere den Satz um. Erkläre kurz den Unterschied.", "one compact paragraph"),
     ("Explain what a short circuit does.", None),
     ("Now derive the complete result and explain each calculation.", None),
 ])
@@ -1342,6 +1343,7 @@ def test_native_response_pacing_is_scoped_to_the_current_request(isolated_data, 
         assert "one compact paragraph" not in end and "exactly one actionable hint" not in end
     else:
         assert expected in end
+        assert "Use at most one relevant lh-sim" not in end
     assert prompt.endswith(message)
 
 
