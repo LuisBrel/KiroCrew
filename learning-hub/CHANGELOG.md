@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.12 — 2026-12-03 · Exact convolution comparisons
+
+- Compute paired pixel and kernel products for explicit top-left cross-correlation and mathematical convolution comparisons.
+- Preserve the learner’s matrices and zero-padding choices when teaching the two kernel orientations.
+
 ## 0.27.11 — 2026-12-03 · Short Tutor explanations and hints
 
 - Keep requested brief explanations and answer checks focused, with enough reasoning to understand the result.

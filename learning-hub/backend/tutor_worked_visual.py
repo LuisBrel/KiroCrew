@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
+from fractions import Fraction
 import json
 import re
 import unicodedata
@@ -120,6 +121,16 @@ _CONV_SCALAR_END = r"(?!\w|\.\d|\s*(?:[×*/]|x\s*\d|[-–]\s*\d|(?:and|or|to)\s+
 _CONV_STRIDE = re.compile(r"\bstride\s*(?:[:=]\s*|of\s+|is\s+)?([0-9]+)" + _CONV_SCALAR_END, re.I)
 _CONV_PADDING = re.compile(r"\bpadding\s*(?:[:=]\s*|of\s+|is\s+)?([0-9]+)" + _CONV_SCALAR_END, re.I)
 _CONV_NO_PADDING = re.compile(r"\b(?:no|without) (?:any )?padding\b", re.I)
+_CONV_MATHEMATICAL = re.compile(r"\b(?:(?:mathematical|true|strict) convolution|convolution with (?:the )?kernel flipped)\b", re.I)
+_CONV_TOP_LEFT = re.compile(r"\btop[- ]left\b", re.I)
+_CONV_VALID = re.compile(r"\bvalid(?:[\s,]+(?:padding|stride|mode|convolution|window|output)|[.!?])", re.I)
+_CONV_COMPARISON_CONSTRAINT = re.compile(
+    r"\b(?:dilat\w*|transpos\w*|(?:multi[- ]?|multiple )channels?|circular|reflect\w*|replicate\w*|"
+    r"asymmetric|one[- ]sided|constant|same padding|(?:vertical|horizontal) padding|"
+    r"padding (?:with|of) ones|padding [^.!?]{0,20}(?:on top|on bottom|left only|right only)|"
+    r"(?:scale|normali[sz]e|negate) (?:the )?(?:input|image|kernel)|"
+    r"(?:no|not|instead of|avoid|do not use|don['’]t use) (?:using )?cross[- ]correlation)\b", re.I,
+)
 _NUMERIC_JSON = json.JSONDecoder()
 
 
@@ -152,13 +163,7 @@ def _conv_matrix(text, label):
     return rows, start, end
 
 
-def _conv2d_problem(message):
-    if (not _CONV_CROSS_CORRELATION.search(message) or not _CONV_NO_FLIP.search(message)
-            or tutor_modes.uses_only_supplied_source(message)):
-        return None
-    directives = _CONV_NO_FLIP.sub("", message)
-    if _DECLINES_CONTROL.search(directives) or _CONV_OUTSIDE_WIDGET.search(directives):
-        return None
+def _conv_matrices(message):
     text = message.replace("−", "-").replace("`", "")
     image, kernel = _conv_matrix(text, _CONV_INPUT), _conv_matrix(text, _CONV_KERNEL)
     if not image or not kernel:
@@ -166,17 +171,88 @@ def _conv2d_problem(message):
     outside = text
     for start, end in sorted(((image[1], image[2]), (kernel[1], kernel[2])), reverse=True):
         outside = outside[:start] + " " + outside[end:]
+    if "[" in outside or "]" in outside:
+        return None
+    return image[0], kernel[0], outside
+
+
+def _comparison_padding(text):
+    if _CONV_COMPARISON_CONSTRAINT.search(text):
+        return None
+    values = set(_CONV_PADDING.findall(text))
+    if _CONV_NO_PADDING.search(text) or _CONV_VALID.search(text):
+        values.add("0")
+    return int(next(iter(values))) if len(values) == 1 else None
+
+
+def convolution_comparison(message, previous_question=""):
+    """Ground a requested top-left comparison in exactly paired input and kernel cells."""
+    if (len(message) > 1500 or not _CONV_TOP_LEFT.search(message)
+            or not _CONV_CROSS_CORRELATION.search(message) or not _CONV_MATHEMATICAL.search(message)
+            or tutor_modes.uses_only_supplied_source(message)
+            or tutor_modes.withholds_teaching_reference(message, course_id="computer-vision")):
+        return ""
+    matrices = _conv_matrices(message)
+    if not matrices:
+        return ""
+    image, kernel, outside = matrices
+    padding = _comparison_padding(outside)
+    if (padding is None and not re.search(r"\b(?:padding|valid)\b", outside, re.I)
+            and re.search(r"\b(?:same|as before|unchanged)\b", outside, re.I)):
+        padding = _comparison_padding(previous_question)
+    if padding not in (0, 1) or _CONV_COMPARISON_CONSTRAINT.search(outside):
+        return ""
+    params = {"input": image, "kernel": kernel, "padding": padding}
+    if not render_sims.parse_sim(json.dumps({"sim_id": "conv2d-stepper", "params": params})):
+        return ""
+    rows, cols = len(kernel), len(kernel[0])
+    if len(image) + 2 * padding < rows or len(image[0]) + 2 * padding < cols:
+        return ""
+    window = [[image[r - padding][c - padding] if 0 <= r - padding < len(image)
+               and 0 <= c - padding < len(image[0]) else 0
+               for c in range(cols)] for r in range(rows)]
+    flipped = [row[::-1] for row in kernel[::-1]]
+    pixels = [Fraction(str(value)) for row in window for value in row]
+
+    def weighted_sum(weights):
+        values = [Fraction(str(value)) for row in weights for value in row]
+        pairs = list(zip(pixels, values, strict=True))
+        terms = " + ".join(f"({pixel} × {weight})" for pixel, weight in pairs)
+        return f"{terms} = {sum(pixel * weight for pixel, weight in pairs)}"
+
+    return (
+        "Verified arithmetic for the learner's top-left output cell. Pair each input cell with the weight "
+        "in the same row and column of the chosen kernel orientation. Use these exact sums to check your "
+        "explanation and any answer supplied by the learner.\n"
+        f"Input window with padding {padding}: {json.dumps(window)}.\n"
+        f"Cross-correlation with the stored kernel {json.dumps(kernel)}: {weighted_sum(kernel)}.\n"
+        f"Mathematical convolution with the kernel reversed on both axes {json.dumps(flipped)}: "
+        f"{weighted_sum(flipped)}.\n"
+    )
+
+
+def _conv2d_problem(message):
+    if (not _CONV_CROSS_CORRELATION.search(message) or not _CONV_NO_FLIP.search(message)
+            or tutor_modes.uses_only_supplied_source(message)):
+        return None
+    directives = _CONV_NO_FLIP.sub("", message)
+    if _DECLINES_CONTROL.search(directives) or _CONV_OUTSIDE_WIDGET.search(directives):
+        return None
+    matrices = _conv_matrices(message)
+    if not matrices:
+        return None
+    image, kernel, outside = matrices
     stride = _CONV_STRIDE.findall(outside)
     padding = _CONV_PADDING.findall(outside) + ["0"] * len(_CONV_NO_PADDING.findall(outside))
-    if "[" in outside or "]" in outside or len(stride) != 1 or len(padding) != 1:
+    if len(stride) != 1 or len(padding) != 1:
         return None
-    params = {"input": image[0], "kernel": kernel[0], "stride": int(stride[0]), "padding": int(padding[0])}
+    params = {"input": image, "kernel": kernel, "stride": int(stride[0]), "padding": int(padding[0])}
     visual = {"sim_id": "conv2d-stepper", "params": params}
     if not render_sims.parse_sim(json.dumps(visual)):
         return None
     # A single output cell cannot demonstrate stepping between windows.
     output_shape = [(n + 2 * params["padding"] - k) // params["stride"] + 1
-                    for n, k in ((len(image[0]), len(kernel[0])), (len(image[0][0]), len(kernel[0][0])))]
+                    for n, k in ((len(image), len(kernel)), (len(image[0]), len(kernel[0])))]
     return visual if output_shape[0] * output_shape[1] >= 2 else None
 
 

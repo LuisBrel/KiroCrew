@@ -90,3 +90,63 @@ def test_scoped_fallback_remains_text_and_preserves_generic_conv2d():
                                          brief["available_tools"], "default") == SIM
     assert tutor_worked_visual.select("python", ORIGINAL, "default", "default") is None
     assert tutor_worked_visual.select("computer-vision", ORIGINAL, "default", "recall") is None
+
+
+COMPARE = ("Go deeper with the same sizes. Use image [[1,2,0],[3,4,0],[0,0,0]] and kernel [[1,2],[0,0]]. "
+           "My top-left cross-correlation value is 5. Check it, then compute the top-left mathematical "
+           "convolution with the kernel flipped.")
+VALID_PREVIOUS = "Briefly explain a 2×2 valid stride-1 output so I understand the geometry."
+RECT_COMPARE = (
+    "Use image [[2,-1,4,0],[3,5,-2,7],[1,0,6,-3]] and kernel [[2,-1,0],[1,3,-2]], no padding. "
+    "What are the top-left cross-correlation and mathematical convolution values?"
+)
+PAD_COMPARE = (
+    "Use image [[2,-1,3,4],[0,5,-2,1],[7,2,1,-1]] and kernel [[2,0,-1],[1.5,-0.5,3]], "
+    "padding 1 and stride 2. Compare the top-left cross-correlation and mathematical convolution."
+)
+
+
+@pytest.mark.parametrize("question,prior,correlation,convolution", [
+    (COMPARE, VALID_PREVIOUS, "(1 × 1) + (2 × 2) + (3 × 0) + (4 × 0) = 5",
+     "(1 × 0) + (2 × 0) + (3 × 2) + (4 × 1) = 10"),
+    (RECT_COMPARE, "", "(2 × 2) + (-1 × -1) + (4 × 0) + (3 × 1) + (5 × 3) + (-2 × -2) = 27",
+     "(2 × -2) + (-1 × 3) + (4 × 1) + (3 × 0) + (5 × -1) + (-2 × 2) = -12"),
+    (PAD_COMPARE, "", "(0 × 2) + (0 × 0) + (0 × -1) + (0 × 3/2) + (2 × -1/2) + (-1 × 3) = -4",
+     "(0 × 3) + (0 × -1/2) + (0 × 3/2) + (0 × -1) + (2 × 0) + (-1 × 2) = -2"),
+])
+def test_exact_top_left_math_is_grounded_in_the_requested_orientation(question, prior, correlation, convolution):
+    guidance = tutor_worked_visual.convolution_comparison(question, prior)
+    assert correlation in guidance and convolution in guidance
+
+
+@pytest.mark.parametrize("question,prior", [
+    (COMPARE, ""),
+    (COMPARE.replace("same sizes", "new example"), VALID_PREVIOUS),
+    (COMPARE + " Give me only a hint, no answer.", VALID_PREVIOUS),
+    (COMPARE + " Use reflection padding 1.", VALID_PREVIOUS),
+    (RECT_COMPARE.replace("no padding", "no padding or padding 1"), ""),
+    (RECT_COMPARE.replace("[-1", "[true").replace("[2,-1,4,0]", "[2,true,4,0]"), ""),
+    (RECT_COMPARE.replace("[[2,-1,0],[1,3,-2]]", "[[2,-1,0],[1,3,-2]] / 2"), ""),
+    (PAD_COMPARE.replace("padding 1", "vertical padding 1"), ""),
+])
+def test_comparison_respects_ambiguous_scopes_and_withheld_answers(question, prior):
+    assert not tutor_worked_visual.convolution_comparison(question, prior)
+
+
+def test_native_tutor_prompt_checks_the_original_convolution_error(monkeypatch):
+    metadata = {}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *_args, **_kwargs: {})
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda *_args, **_kwargs: {})
+    slot = SimpleNamespace(key="learning-computer-vision-fresh", messages=[
+        {"role": "user", "content": VALID_PREVIOUS},
+        {"role": "assistant", "content": "The filter fits twice along each axis."},
+    ])
+    prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
+        None, "computer-vision", {}, {"id": "fresh", "carry_context": False},
+        slot, "default", COMPARE, local_source={}, reply_metadata=metadata,
+    ))
+    assert "Mathematical convolution with the kernel reversed on both axes [[0, 0], [2, 1]]" in prompt
+    assert "(1 × 0) + (2 × 0) + (3 × 2) + (4 × 1) = 10" in prompt
+    assert "learningHubWorkedVisual" not in metadata
+    assert prompt.endswith("Learner message:\n" + COMPARE)

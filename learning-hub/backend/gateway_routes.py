@@ -1056,6 +1056,11 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         )
     if not resource and approach not in _tutor_modes.ASSESSMENT_MODES:
         lesson_pace += _tutor_modes.response_pacing(message)
+        if course == "computer-vision" and not supplied_source_only:
+            previous_question = next((row["content"] for row in reversed(slot_rows)
+                                      if isinstance(row, dict) and row.get("role") == "user"
+                                      and isinstance(row.get("content"), str)), "")
+            lesson_pace += _tutor_worked_visual.convolution_comparison(message, previous_question)
     prompt = (
         "Answer the learner's objective and preserve their requested response language. " + grounding +
         "Check hypotheses and exceptions before saying "
