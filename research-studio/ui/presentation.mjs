@@ -69,6 +69,7 @@ export const VIEW_META = {
 };
 export const humanize = text => String(text || '').replace(/[_.-]/g, ' ').replace(/\b\w/g, x => x.toUpperCase());
 export function readableDate(value) {
+  if (value == null || value === '' || typeof value === 'boolean') return 'No date recorded';
   const d = new Date(value);
   if (!Number.isFinite(d.getTime())) return String(value || 'No date recorded');
   return new Intl.DateTimeFormat('en', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(d);
@@ -82,16 +83,17 @@ export function statusTone(value) {
 }
 
 export function overview({project, snapshot, steps, records}) {
-  const e = escapeHTML, p = project || {}, count = kind => snapshot.record_counts?.[kind] ?? (records(kind) || []).length;
-  const phase = Number(p.phase) || 0;
-  const totalSteps = steps.length || 12;
-  const s = steps[Math.min(phase, steps.length - 1)] || {title: 'Start your investigation'};
+  const e = escapeHTML, p = project || {};
+  const count = kind => Math.max(0, Number(snapshot.record_counts?.[kind] ?? (records(kind) || []).length) || 0);
+  const totalSteps = Math.max(1, steps.length);
+  const phase = Math.min(Math.max(0, Number(p.phase) || 0), totalSteps);
+  const s = steps[Math.min(phase, totalSteps - 1)] || {title: 'Start your investigation', task: 'Begin with a clear question.'};
   const complete = phase >= steps.length;
   const jobs = records('job') || [];
   const active = jobs.filter(j => ['queued','running','pausing','cancelling'].includes(j.status));
   const uncertain = jobs.filter(j => j.status === 'interrupted' && j.resolution?.confirmed_stopped !== true);
   const events = (snapshot.events || []).slice(0,5);
-  const go = (view, text, primary = false) => `<button type="button" class="rs-btn ${primary ? 'primary' : ''}" data-jump="${view}">${e(text)}${icon('arrow')}</button>`;
+  const go = (view, text, primary = false) => `<button type="button" class="rs-btn ${primary ? 'primary' : ''}" data-jump="${e(view)}">${e(text)}${icon('arrow')}</button>`;
   const tally = (n, label) => `${n} ${label}${n === 1 ? '' : 's'}`;
   const stages = [
     {title: 'Question & Sources', counts: [['document', 'document'], ['source', 'source']], links: [['documents', 'Documents'], ['evidence', 'Evidence']]},

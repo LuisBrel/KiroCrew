@@ -286,7 +286,7 @@
   "ui/icon.svg": "2f7c34a7fc93855dd85d7c8282f3ae9f0d7c7fbbcef6b7dd82ab2c146a398f37",
   "ui/index.html": "09fbed2de78bf82ef31023d1cf524e3598ede477acc51f4e359d3a0a0e078eaa",
   "ui/index.mjs": "9914edf439155acf3ee259e213f51ef6287b2d153d60968a58520e0abcd9b15d",
-  "ui/presentation.mjs": "e1765368f8c365068a8072ccc80b8b23e8de175c421fc78d2e58e53888f2f78a",
+  "ui/presentation.mjs": "490a8fbbd4474aa19606582100ef33bf1605bfd502725bfd09c6fae61568f4d3",
   "ui/standalone.mjs": "d686271bbc3daf7a434722e6b2c0dcb7677bba0c9834cae42d44f088790f807e",
   "ui/studio.css": "d27a89efc955b62549c678f2067dfdc900d5cf6dd60f453e54c92ce74b2688d6",
   "workflows/one_step.py": "c16522851ee7aefeb20119eeffc9bb9486b31d07b9466051d0e4f14f11dd3a1d"
