@@ -32,6 +32,7 @@ importlib.reload(_tutor_decisions)
 from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
+from . import tutor_search_costs as _tutor_search_costs
 from . import local_tutor as _local_tutor
 from . import tutor_antigravity as _antigravity
 from . import tutor_images as _tutor_images
@@ -1237,6 +1238,7 @@ async def send(request, ctx=None):
                                         study=local_source, prompt=prompt, prior_rows=prior_rows,
                                         supplied_source_only=source_scope is not None,
                                         unaided=_tutor_modes.unassisted_practice(message, course_id=course),
+                                        search_cost_comparison=_tutor_search_costs.requested(message, references),
                                         **({"explorer": metadata["learningHubRequestedExplorer"], "learner_message": message}
                                            if "learningHubRequestedExplorer" in metadata else {}),
                                         **({'image': image} if image else {}),

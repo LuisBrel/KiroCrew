@@ -8,7 +8,7 @@ import logging
 
 import aiohttp
 
-from . import tutor_antigravity
+from . import tutor_antigravity, tutor_search_costs
 
 _LOG = logging.getLogger(__name__)
 _BASE = "http://127.0.0.1:8095/v1"
@@ -406,7 +406,8 @@ def discard_wire_rows(slot):
 
 
 async def run(state, slot, *, model, config, course, study, prompt, prior_rows, image=None,
-              supplied_source_only=False, unaided=False, explorer=None, learner_message=None, antigravity_effort=None):
+              supplied_source_only=False, unaided=False, explorer=None, learner_message=None,
+              antigravity_effort=None, search_cost_comparison=False):
     """Publish on the existing signed slot; the learner row was saved by dispatch."""
     from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
     from kiro_crew.dashboard.chat_utils import chunk_generation
@@ -445,6 +446,8 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             record_study()
             prompt_messages = dialogue(prior_rows, prompt, course, supplied_source_only=supplied_source_only, unaided=unaided)
             answer, usage = await tutor_antigravity.reply(config, model, antigravity_effort, prompt_messages)
+            if search_cost_comparison:
+                answer = tutor_search_costs.complete(answer)
             slot.append("assistant", redact(answer), meta={"turn_stats": {
                 "model": model, "provider": tutor_antigravity.PROVIDER,
                 "provider_model": tutor_antigravity.model_slug(provider_model, antigravity_effort),
@@ -462,6 +465,8 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             prompt_messages = dialogue(prior_rows, prompt, course, image=image,
                                        supplied_source_only=supplied_source_only, unaided=unaided)
             answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit)
+            if search_cost_comparison and finish == "stop":
+                answer = tutor_search_costs.complete(answer)
             tail = redactor.flush()
             if tail:
                 emit(tail)

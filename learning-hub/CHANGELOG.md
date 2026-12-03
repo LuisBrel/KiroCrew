@@ -5,7 +5,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 ## 0.27.10 — 2026-12-03 · Tutor explanations and independent practice
 
 - Preserve German voting roles and modal particles. Keep the grammatical subject and indirect object distinct in Spanish agreement explanations.
-- Give both route costs and the applicable breadth-first and uniform-cost search guarantees.
+- Give both route costs and check for the applicable breadth-first and uniform-cost search guarantees before saving the reply.
 - Keep a standalone unaided exercise to one problem. Distinguish matching Study material from adjacent and off-syllabus explanations.
 - Show exact telescoping partial sums and a separate limit in pointer, keyboard, touch and accessible chart readouts.
 

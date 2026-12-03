@@ -572,8 +572,8 @@ _METHODS = {
             "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit. "
             "Gently correct a learner who calls the person the subject. Use el complemento indirecto and "
             "la persona or las personas for the experiencer throughout, including headings and the plural "
-            "follow-up. Phrase the plural follow-up as Si son varias personas. Reserve sujeto for the liked thing "
-            "and check both clauses before replying.",
+            "follow-up. Phrase the plural follow-up as Si son varias personas. In that part, call what is liked "
+            "los mismos sujetos or las cosas que les gustan. Check that you never label the liked items objetos.",
         ),
         _method(
             "s-18-2",
