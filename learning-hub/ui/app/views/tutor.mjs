@@ -54,6 +54,7 @@ import {appendFractionBars} from '../artifacts/tutor-fraction-bars.mjs';
 import {appendFirstLesson} from '../artifacts/tutor-first-lesson.mjs';
 import {appendGermanTicket} from '../artifacts/tutor-german-ticket.mjs';
 import {appendSequenceFoundations} from '../artifacts/tutor-sequence-foundations.mjs';
+import {appendTelescoping} from '../artifacts/tutor-telescoping.mjs';
 import {appendSerEstar} from '../artifacts/tutor-ser-estar.mjs';
 import {appendFold} from '../artifacts/tutor-fold.mjs';
 import {appendWindowRanks} from '../artifacts/tutor-window-ranks.mjs';
@@ -1303,6 +1304,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
               else if (next.replyVisual.kind === 'signed-area') prependArea(staged, next.replyVisual);
+              else if (next.replyVisual.kind === 'telescoping-partial-sums') appendTelescoping(staged);
               else if (['geometric-series', 'binomial-distribution'].includes(next.replyVisual.kind)) {
                 prependDistribution(staged, next.replyVisual);
               }

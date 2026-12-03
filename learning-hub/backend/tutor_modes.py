@@ -804,15 +804,22 @@ _WITHHOLDS_ANSWER = re.compile(
     re.I,
 )
 _STANDALONE_MATH_EXERCISE = re.compile(
-    r"(?:please )?(?:give|write|create|pose|set) (?:me )?(?:a|one) "
-    r"(?:new |fresh )?[^.!?\n]{0,80}\b(?:problem|exercise)"
-    r"(?: (?:for me )?to (?:try|solve|attempt)(?: (?:alone|independently|unaided|on my own))?)?"
-    r"(?:, (?:suitable|appropriate) for [^.?!\n]{1,60})?[.!?]\s+"
-    r"(?:only give (?:the )?(?:problem|exercise)|"
-    r"(?:do not|don['’]t) include (?:any )?(?:hints? or (?:an )?answers?|hints?|(?:an )?answer)|"
-    r"no hints? or (?:an )?answers?)[.!?]?",
+    r"(?:please |now )?(?:give|write|create|pose|set) (?:me )?(?:a|one|one more|another) "
+    r"[^.!?\n]{0,80}\b(?:problem|exercise)(?: of the same (?:kind|type))?"
+    r"(?: (?:that )?(?:I can |for me to |to )(?:try|solve|attempt)"
+    r"(?: (?:alone|independently|unaided|on my own|by myself))?)?"
+    r"(?:, (?:suitable|appropriate) for [^.?!\n]{1,60})?"
+    r"(?:[.!?]\s+(?:only give (?:the )?(?:problem|exercise)|"
+    r"(?:do not|don['’]t) include (?:any )?(?:hints? or (?:an )?answer|hints?|(?:an )?answer)|"
+    r"no hints?(?: or (?:an )?answers?)?))?[.!?]?",
     re.I,
 )
+_EXERCISE_EXTRA_REQUEST = re.compile(
+    r"\b(?:and|then|also|with)\b[^.!?\n]{0,25}\b"
+    r"(?:explain|show|check my|include|compare|give me (?:a|one)|hints?|solutions?|worked steps?)\b", re.I,
+)
+_EXERCISE_ONLY = re.compile(r"\b(?:only give (?:the )?(?:problem|exercise)|try alone|solve alone|attempt alone)\b", re.I)
+
 _PYTHON_CHECK_EXAMPLES = re.compile(r"\b(?:input\s*/\s*output contract|examples? (?:i can use )?to check)\b", re.I)
 _PYTHON_HIDDEN_IMPLEMENTATION = re.compile(
     r"\b(?:keep|leave|hide|withhold)\b[^.!?\n]{0,55}\b(?:implementation|formula)\b", re.I,
@@ -1066,6 +1073,15 @@ def unassisted_practice(message, *, course_id=""):
     ))
 
 
+def standalone_math_exercise(course, message):
+    """Recognize a single Math Analysis problem request with an explicit reveal boundary."""
+    message = message.strip()
+    return (course == "math-analysis" and bool(_STANDALONE_MATH_EXERCISE.fullmatch(message))
+            and not _EXERCISE_EXTRA_REQUEST.search(message)
+            and bool(_EXERCISE_ONLY.search(message) or unassisted_practice(message, course_id=course)
+                     or _WITHHOLDS_ANSWER.search(message)))
+
+
 def withholds_teaching_reference(message, *, course_id=""):
     if writing := free_writing_request(course_id, message):
         return writing == "standalone"
@@ -1244,13 +1260,14 @@ def coaching_frame(
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if (course_id == "math-analysis" and current_mode not in ASSESSMENT_MODES
             and not (worked_visual or native_activity or handoff_available)
-            and _STANDALONE_MATH_EXERCISE.fullmatch(user_message.strip())):
+            and standalone_math_exercise(course_id, user_message)):
         return (
             "<tutor_coaching>\n"
             "Give exactly one new, standalone problem statement. Use the earlier work privately to check "
             "that the problem is different, solvable and suitable for the requested topic and methods. "
             "The reply consists of the givens and the result to find. Omit method names, method counts, "
-            "hints, verification steps, the answer, and follow-up offers.\n"
+            "hints, verification steps, the answer, and follow-up offers. Use plain text with math notation, "
+            "with no heading, extra question, diagram, widget or attachment. End at the problem.\n"
             "</tutor_coaching>\n"
         )
     if not isinstance(brief, dict):

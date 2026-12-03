@@ -17,6 +17,7 @@ import {normalizeFractionBars} from './artifacts/tutor-fraction-bars.mjs';
 import {normalizeFirstLesson} from './artifacts/tutor-first-lesson.mjs';
 import {normalizeGermanTicket} from './artifacts/tutor-german-ticket.mjs';
 import {normalizeSequenceFoundations} from './artifacts/tutor-sequence-foundations.mjs';
+import {normalizeTelescoping} from './artifacts/tutor-telescoping.mjs';
 import {normalizeSerEstar} from './artifacts/tutor-ser-estar.mjs';
 import {normalizeFold} from './artifacts/tutor-fold.mjs';
 import {normalizeWindowRanks} from './artifacts/tutor-window-ranks.mjs';
@@ -290,6 +291,10 @@ export function normalizeRows(data, courseId) {
         latestDistribution = distribution;
         if (distribution) row.workedVisual = distribution;
       } else latestDistribution = null;
+      if (!row.workedVisual) {
+        const telescoping = normalizeTelescoping(m.meta?.learningHubTelescoping, row.content, courseId);
+        if (telescoping) row.workedVisual = telescoping;
+      }
       if (!row.workedVisual) {
         const iterator = normalizeIterator(m.meta?.learningHubIterator, row.content);
         if (iterator) row.iteratorPractice = iterator;

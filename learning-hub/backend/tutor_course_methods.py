@@ -420,10 +420,11 @@ _METHODS = {
         _method(
             "s-10-2", r"modalverb\w*|modal verbs?|könnte(?:st|n|t)?",
             "German modal verbs. In a rewrite, preserve the original form of address unless asked to "
-            "change register. A polite suggestion can keep informal du. The finite modal agrees with that "
-            "subject and a dependent infinitive goes to the end of an ordinary declarative main clause. "
-            "In every explanation or word-order diagram, name the finite form actually used, such as könntest "
-            "with du, and name the complete infinitive, including any separable prefix.",
+            "change register. A friendly suggestion can keep informal du. Keep meaning-bearing particles such as doch unless "
+            "the learner asks to change them or their intended force. Check the visible rewrite for the particle "
+            "before explaining it. The finite modal agrees with the subject. In an ordinary declarative main "
+            "clause it takes second position and the dependent infinitive goes to the end. Keep any separable "
+            "prefix attached to that infinitive. Name the exact finite form in the explanation, such as könntest with du.",
         ),
         _method(
             "s-4-1", r"fahrplan.{0,66}alltagsgespräch|(?:offizielle|umgangssprachliche) uhrzeit|uhrzeit.{0,32}aussprech\w*|"
@@ -447,8 +448,9 @@ _METHODS = {
             "the action. Zur Abstimmung bringen says who initiates a vote and leaves the voter and outcome open. "
             "Give the causative über etwas abstimmen lassen as the meaning-preserving rewrite when the task allows it. "
             "Keep the source subject and the matter being voted on. Selber über etwas abstimmen assigns voting to "
-            "that subject and belongs only in a contrast. Zustimmen states approval and takes "
-            "the dative when the thing approved is named, as in dem Antrag zustimmen.",
+            "that subject and belongs only in a contrast. Say what zustimmen asserts in its own sentence: "
+            "the subject approves. Approval in itself says nothing about whether anyone called or held a vote "
+            "or what its result was. Use the dative for the thing approved, as in dem Antrag zustimmen.",
         ),
         _method(
             "s-30-1", r"indirekte wertung|nebenbedeutung|erstaunlich.{0,35}entwurf|"
@@ -483,12 +485,12 @@ _METHODS = {
         _method(
             "s-4-2", r"breadth first search|bfs|uniform cost search|ucs|a star|admissible heuristic|consistent heuristic|"
             r"overestimat\w+.{0,60}?heuristic|heuristic.{0,60}?overestimat\w+",
-            "Search. BFS pops paths in depth order and minimizes hop count. Equal positive edge costs "
-            "guarantee that a minimum-hop path is also a minimum-cost path. With varying costs, the BFS "
-            "path could still be cheapest on a particular graph. Uniform-cost search assumes nonnegative "
-            "edge costs. It pops the path with lowest cumulative cost g and tests for the goal at that pop. "
-            "A goal discovered and added to the queue can still be improved. In a worked example, distinguish "
-            "first discovery of the goal from the actual pop that certifies the cheapest route. "
+            "When comparing BFS and UCS on a supplied graph, start with each route and its total edge cost. "
+            "Then give the two BFS cost statements together: equal positive edge costs guarantee that its "
+            "minimum-hop route is cheapest. With unequal costs that same route may still be cheapest on a "
+            "particular graph. State both even if the example already shows disagreement. UCS assumes "
+            "nonnegative edge costs and tests for the goal when popping a lowest-cumulative-cost path. "
+            "A goal on the queue can still be improved before that pop. "
             "A* pops the minimum g+h. An admissible h never "
             "overestimates remaining cost, and consistency supports closing graph states without reopening. "
             "With an admissible inconsistent heuristic, allow reopening on an improved g. State termination "
@@ -568,8 +570,9 @@ _METHODS = {
             "controls the verb's number. The experiencer is an indirect object. When the learner changes "
             "only the experiencer from singular to plural, replace le with les while preserving the original "
             "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit. "
-            "Name the actual grammatical subject or use lo que les gusta a esas personas for the plural "
-            "experiencer. A reflexive se changes the construction being taught.",
+            "Gently correct a learner who calls the person the subject. Use el complemento indirecto and "
+            "la persona or las personas for the experiencer throughout, including headings and the plural "
+            "follow-up. Reserve sujeto for the liked thing and check both clauses before replying.",
         ),
         _method(
             "s-18-2",

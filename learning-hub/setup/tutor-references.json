@@ -36,7 +36,7 @@
       "terms": ["uniform cost search", "ucs"],
       "title": "When uniform-cost search certifies the cheapest route",
       "text": "BFS finds a fewest-edge route. Equal positive edge costs guarantee that a fewest-edge route is also cheapest. With unequal costs it may still be cheapest on a particular graph. Uniform-cost search with nonnegative edge costs certifies a cheapest goal when it removes that goal from the priority queue.",
-      "check": "State both guarantees in the final reply: equal positive edge costs for the BFS guarantee and nonnegative costs for UCS. Note that unequal costs remove the BFS guarantee while allowing a coincidence. If a costlier goal was found first, distinguish enqueueing it from popping the cheapest goal. Add the edges along both returned routes.",
+      "check": "Give each route and total. State equal positive edge costs for the BFS guarantee and nonnegative costs for UCS. Add a separate sentence that BFS can still be cheapest on particular graphs with unequal costs. For UCS distinguish inserting the goal into the queue from removing it at the current lowest cumulative cost.",
       "url": "https://inst.eecs.berkeley.edu/~cs188/textbook/search/uninformed.html"
     },
     {
@@ -78,8 +78,8 @@
       "section": "s-10-2",
       "terms": ["modalverb", "modalverben", "modal verb", "könnte", "könntest", "könnten", "könntet"],
       "title": "Das flektierte Modalverb und der Infinitiv",
-      "text": "Das finite Modalverb richtet sich nach dem Subjekt. Aus einer Vorgabe wie könnte wird mit du die Form könntest. In einem gewöhnlichen Hauptsatz steht das finite Modalverb an zweiter Stelle und der zugehörige Infinitiv am Ende. Beim Infinitiv eines trennbaren Verbs bleibt der Verbzusatz am Verb, etwa bei mitkommen.",
-      "check": "Nenne in der Erklärung als finites Verb genau die Wortform, die im formulierten Satz steht, etwa könntest bei du. Prüfe jede Aufzählung oder Positionsangabe darauf. Benenne den vollständigen Infinitiv am Satzende und behalte die Anrede der Vorlage bei.",
+      "text": "Das finite Modalverb richtet sich nach dem Subjekt. Aus einer Vorgabe wie könnte wird mit du die Form könntest. In einem gewöhnlichen Hauptsatz steht das finite Modalverb an zweiter Stelle und der zugehörige Infinitiv am Ende. Beim Infinitiv eines trennbaren Verbs bleibt der Verbzusatz am Verb, etwa bei mitkommen. Ein doch kann einen Vorschlag als naheliegend darstellen.",
+      "check": "Nenne in der Erklärung als finites Verb genau die Wortform, die im formulierten Satz steht, etwa könntest bei du. Benenne den vollständigen Infinitiv am Satzende. Behalte die Anrede und eine passende Modalpartikel wie doch in der Umformulierung bei, sofern die Aufgabe sie nicht ändert.",
       "url": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3600"
     },
     {
@@ -101,8 +101,8 @@
       "section": "s-20-2",
       "terms": ["zur abstimmung", "abstimmen lassen", "put to a vote", "put something to a vote"],
       "title": "Eine Abstimmung veranlassen",
-      "text": "Wer etwas zur Abstimmung bringt, veranlasst eine Abstimmung darüber. Mit über etwas abstimmen lassen bleibt offen, wer die Stimmen abgibt und wie das Ergebnis ausfällt. Wer selbst über etwas abstimmt, gibt eine Stimme ab. Wer einer Sache zustimmt, billigt sie.",
-      "check": "Gib für das Einleiten der Abstimmung die Fassung mit abstimmen lassen, sofern die Aufgabe diese Form zulässt. Behalte Subjekt und Gegenstand bei. Behandle selbst abstimmen und zustimmen nur als Bedeutungsunterschiede. Weise dem Subjekt keine Stimme und der Abstimmung kein Ergebnis zu.",
+      "text": "Wer etwas zur Abstimmung bringt, veranlasst eine Abstimmung darüber. Mit über etwas abstimmen lassen bleibt offen, wer die Stimmen abgibt und wie das Ergebnis ausfällt. Wer selbst über etwas abstimmt, gibt eine Stimme ab. Wer einer Sache zustimmt, billigt sie. Daraus geht nicht hervor, ob eine Abstimmung veranlasst oder durchgeführt wurde oder wie sie ausging.",
+      "check": "Gib für das Einleiten der Abstimmung die Fassung mit abstimmen lassen, sofern die Aufgabe diese Form zulässt. Behalte Subjekt und Gegenstand bei. Erkläre zustimmen eigenständig als Billigung. Der Ausdruck macht keine Aussage darüber, ob eine Abstimmung eingeleitet oder durchgeführt wurde oder wie sie ausging. Weise dem Subjekt keine Stimme zu.",
       "url": "https://grammis.ids-mannheim.de/sgt/2201?termini=term"
     },
     {
@@ -138,7 +138,7 @@
       "terms": ["gustar", "gusta", "gustan", "siente el gusto"],
       "title": "El sujeto y el complemento indirecto con gustar",
       "text": "En la construcción «A alguien le gusta algo», el sujeto gramatical es la afición, persona o cosa que le gusta a alguien. Quien siente el gusto es el complemento indirecto. Si ese complemento pasa al plural, le pasa a les y el verbo sigue concordando con su propio sujeto.",
-      "check": "Aclara que quien siente el gusto es el complemento indirecto. Nombra los sujetos de las frases, o di «lo que le gusta a alguien» / «lo que les gusta a esas personas». Conserva le o les, porque usar el reflexivo se cambia la construcción. Revisa las dos cláusulas y conserva la negación al cambiar a quienes sienten el gusto.",
+      "check": "Aclara con tacto qué es el sujeto gramatical en cada cláusula. Llama a la persona o a las personas complemento indirecto también en el apartado del plural. Puedes decir «lo que les gusta a esas personas» para el sujeto. Muestra le → les en las dos cláusulas y conserva gusta/gustan y la negación.",
       "url": "https://www.rae.es/dpd/gustar"
     },
     {

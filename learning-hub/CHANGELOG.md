@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.10 — 2026-12-03 · Tutor explanations and independent practice
+
+- Preserve German voting roles and modal particles. Keep the grammatical subject and indirect object distinct in Spanish agreement explanations.
+- Give both route costs and the applicable breadth-first and uniform-cost search guarantees.
+- Keep a standalone unaided exercise to one problem. Distinguish matching Study material from adjacent and off-syllabus explanations.
+- Show exact telescoping partial sums and a separate limit in pointer, keyboard, touch and accessible chart readouts.
+
 ## 0.27.9 — 2026-12-02 · Tutor precision on scoped teaching checks
 
 - Count calendar streaks from the actual final bucket, and distinguish both possible comparisons between interval and point probabilities.

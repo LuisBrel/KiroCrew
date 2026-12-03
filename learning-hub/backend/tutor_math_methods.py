@@ -212,7 +212,9 @@ _METHODS = (
         "A geometric series with a₁≠0 converges for |q|<1 to a₁/(1−q). At q=1 the sums are na₁, "
         "and at q=−1 they alternate between a₁ and 0. A zero seed gives the zero series under the recurrence. "
         "A p-series Σ1/n^p converges for p>1. "
-        "Use partial sums for telescoping. For alternating signs, check whether magnitudes eventually decrease to zero. "
+        "Use partial sums for telescoping. Label finite sample values and the limit separately. Keep exact "
+        "fractions and mark rounded decimals with an approximation sign. For a meaningful chart or illustration, "
+        "state what it shows in words and name the axes. For alternating signs, check whether magnitudes eventually decrease to zero. "
         "For ratio or root tests, limit L<1 gives absolute convergence, "
         "L>1 divergence and L=1 is inconclusive. To shift a finite index, update both bounds and the summand.",
     ),

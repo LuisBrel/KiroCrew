@@ -44,6 +44,7 @@ from . import tutor_distributions as _tutor_distributions
 from . import tutor_extrema as _tutor_extrema
 from . import tutor_fraction_bars as _tutor_fraction_bars
 from . import tutor_sequence_foundations as _tutor_sequence_foundations
+from . import tutor_telescoping as _tutor_telescoping
 from . import tutor_first_lesson as _tutor_first_lesson
 from . import tutor_german_ticket as _tutor_german_ticket
 from . import tutor_ser_estar as _tutor_ser_estar
@@ -661,8 +662,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
     supplied_source_only = source_scope is not None
     slot_rows = getattr(slot, "messages", []) or ()
+    problem_only = (not (resource or supplied_source_only) and mode not in _tutor_modes.ASSESSMENT_MODES
+                    and _tutor_modes.standalone_math_exercise(course, message))
     first_lesson = (_tutor_first_lesson.select(course, message, mode, slot_rows, selected)
-                    if reply_metadata is not None and not resource and not supplied_source_only else None)
+                    if reply_metadata is not None and not (resource or supplied_source_only or problem_only) else None)
     if first_lesson:
         reply_metadata[_tutor_first_lesson.KEY] = first_lesson
     roleplay_allowed = not resource and not supplied_source_only and mode not in _tutor_modes.ASSESSMENT_MODES
@@ -678,7 +681,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
     depth = "foundations" if first_lesson else None
     prior_lesson = None
-    if (depth is None and not resource and not supplied_source_only and not single_roleplay and not writing
+    if (depth is None and not (resource or supplied_source_only or problem_only or single_roleplay or writing)
             and not verification_plan
             and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}):
@@ -773,7 +776,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and writing is None and not single_roleplay:
+        if (approach not in _tutor_modes.ASSESSMENT_MODES and writing is None
+                and not (create_flashcards or single_roleplay or problem_only)):
             try:
                 response_type = (_spanish_practice.requested_type(message, intent)
                                  if reply_metadata is not None and section
@@ -795,7 +799,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
             and not supplied_source_only and not single_roleplay
-            and not verification_plan
+            and not (verification_plan or problem_only)
             and not _tutor_modes.withholds_teaching_reference(message, course_id=course)
             and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
@@ -812,6 +816,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                               "When the learner asks for an explanation, use a matching course definition for the first explanation of that term. ")
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
+                    "Apply it only to claims it actually supports. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
                     "Start a misconception repair with the supplied correction when it matches the learner’s claim. State its qualification where the rule is first introduced. "
                     + definition + "Preserve every qualification when translating it or adapting it for the learner.\n"
@@ -851,6 +856,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail = (ticket_followup or _tutor_modes.ROLEPLAY_QUESTION) + "\n"
     elif first_lesson:
         tail = _tutor_first_lesson.companion_guidance(first_lesson)
+    elif problem_only:
+        tail = _tutor_modes.coaching_frame(
+            approach, "auto" if mode == _tutor_modes.AUTO else "manual", course_id=course, user_message=message)
     else:
         tail = _tutor_modes.frame(approach, teaching_depth=depth)
         worked_visual = None
@@ -874,6 +882,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubFractionBars"] = fractions
             elif distribution := _tutor_distributions.select(course, message, mode, approach, slot_rows):
                 reply_metadata["learningHubDistribution"] = distribution
+            elif telescoping := _tutor_telescoping.select(course, message, mode, approach):
+                reply_metadata["learningHubTelescoping"] = telescoping
             elif sequence := _tutor_sequence_foundations.select(course, message, mode, approach, depth):
                 reply_metadata["learningHubSequenceFoundations"] = sequence
             elif extrema := _tutor_extrema.select(course, message, mode, approach):
@@ -896,7 +906,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             key in reply_metadata for key in (
                 'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold',
                 'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket', 'learningHubFractionBars',
-                'learningHubSequenceFoundations', 'learningHubDistribution',
+                'learningHubSequenceFoundations', 'learningHubDistribution', 'learningHubTelescoping',
             )
         )
         tail += _tutor_modes.coaching_frame(
@@ -926,6 +936,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_distributions.guidance(distribution)
         if reply_metadata and (fractions := reply_metadata.get("learningHubFractionBars")):
             tail += _tutor_fraction_bars.guidance(fractions)
+        if reply_metadata and reply_metadata.get("learningHubTelescoping"):
+            tail += _tutor_telescoping.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubSequenceFoundations"):
             tail += _tutor_sequence_foundations.GUIDANCE
         if reply_metadata and reply_metadata.get("learningHubExtrema"):
@@ -980,7 +992,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         scope = {"use_earlier_study": False}
     context = json.dumps(scope, ensure_ascii=False).replace("<", "\\u003c")
     grounding = (
-        "Use the supplied course material. If needed information is missing, say so. Use earlier study only "
+        "Use matching supplied course material. If needed information is missing, say so. Use earlier study only "
         "where the supplied record permits it. You cannot call tools or save material yourself. " if local else
         "The course-tutor guidance is already loaded. Use only the granted course tools and approved sources. "
         "Use relevant facts from the current study section. For missing course details, "
@@ -1002,6 +1014,13 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     elif writing == "standalone":
         grounding = ("Use the learner's directions and relevant details from this conversation. "
                      "Leave lesson examples and teaching notes out of the writing prompt. ")
+    if not (resource or supplied_source_only or single_roleplay or first_lesson or prior_lesson or problem_only):
+        grounding += (
+            "The selected Study location does not establish that it covers the current question. When asked "
+            "about coverage, distinguish directly applicable course material, an extension of related material, "
+            "and explanation from general knowledge. If course coverage cannot be confirmed, say so. For an "
+            "unrelated topic, explain it using general knowledge where the learner permits. "
+        )
     if supplied_source_only:
         grounding = (
             "Use only the material the learner designated for this answer. Do not add facts from course notes, "

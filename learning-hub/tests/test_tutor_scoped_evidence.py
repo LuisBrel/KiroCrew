@@ -450,6 +450,7 @@ def test_one_question_roleplay_keeps_current_scene_out_of_lesson_mode(isolated_d
 @pytest.mark.parametrize("question", (
     "Give me one fresh problem to try alone, suitable for the same two methods. Do not include any hint or answer.",
     "Give me one fresh reverse-percentage exercise to solve alone. Only give the problem.",
+    "Now give me one fresh practice problem of the same kind that I can solve unaided. No hint or answer.",
 ))
 def test_standalone_math_exercise_omits_teaching_methods(question):
     frame = gateway_routes._tutor_modes.coaching_frame

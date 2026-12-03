@@ -205,7 +205,10 @@ def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, un
             "that material and omit unsolicited follow-ups. "
         )
     else:
-        grounding = "Keep your answer grounded in the current lesson and the learner's question. "
+        grounding = (
+            "Answer the learner's current question. Use the current lesson when it applies and label an "
+            "extension or general-knowledge explanation when the learner asks about coverage. "
+        )
         guidance = _PEDAGOGY.get(course, "")
         if unaided and course == "cloud-computing":
             guidance = (
