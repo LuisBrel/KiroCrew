@@ -38,6 +38,21 @@ def test_explicit_course_explorers_work_without_an_open_section(course, topic, s
     assert tutor_modes.requested_explorer(course, message, {}, "default") is None
 
 
+def test_brief_explanation_keeps_the_explicit_explorer_deliverable():
+    message = ("Give me an interactive geometric series ratio explorer with first term 1, "
+               "starting ratio 0.5 and 12 terms. Keep the explanation brief.")
+    brief = {"available_tools": {"simulators": ["series-ratio-plot"]}}
+    frame = tutor_modes.coaching_frame("default", "manual", brief, course_id="math-analysis",
+                                      user_message=message, intent="teaching")
+    assert "explicit reply scope" in frame
+    assert "working fenced JSON block" in frame
+    assert '"sim_id"' in frame and "series-ratio-plot" in frame
+
+    plain = tutor_modes.coaching_frame("default", "manual", brief, course_id="math-analysis",
+                                      user_message=message + " No widgets.", intent="teaching")
+    assert "lh-sim" not in plain
+
+
 SWITCH = ('Let me switch between a vent fully open and fully closed on a greenhouse airflow diagram. '
           'Assume outside air is cooler and the fan is off.')
 REVEAL = ('Ask me to predict first which spoon handle feels warm sooner in the same cup of warm water. '

@@ -658,7 +658,7 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(select|where|group by|having|count|query)\b", re.I), "worksheet:sql-starter"),
     ],
     "german": [
-        (re.compile(r"\b(v2|verb position|inversion|word order|nebensatz|weil|dass|heute)\b", re.I), "lh-sim:german-syntax-builder"),
+        (re.compile(r"\b(v2|verb position|inversion|word order|wortstellung|verbstellung|verbzweit|nebensatz|weil|dass|heute)\b", re.I), "lh-sim:german-syntax-builder"),
         (re.compile(r"\b(umlaut|ä|ö|ü|ß|pronunciation|ei|ie|ch|sch|sie|du)\b", re.I), "lh-check:phonology-contrast"),
     ],
     "german-c1": [
@@ -1283,6 +1283,18 @@ def independent_python_verification(course_id: str, message: str, intent: str) -
             and bool(_PYTHON_VERIFICATION_PLAN.search(message)))
 
 
+def _explorer_guidance(simulator):
+    guidance = (" Include the requested explorer as one working fenced JSON block beside the step it explains. "
+                "Use the actual inputs, labels and units from the question. Set the starting state before the "
+                "learner's requested move. Give the requested explanation beside the block. The values in "
+                "this example illustrate the format. When this explorer cannot represent the task, give a labeled "
+                "calculation or table and describe the limitation.\n"
+                + render_sims.teaching_example(simulator) + "\n")
+    if requirements := render_sims.language_teaching_requirements(simulator):
+        guidance += requirements + "\n"
+    return guidance
+
+
 def coaching_frame(
     current_mode: str,
     policy: str,
@@ -1349,12 +1361,14 @@ def coaching_frame(
             and current_mode not in ASSESSMENT_MODES
             and intent in {*_METHOD_TEACHING_INTENTS, "practice"}
             and response_pacing(user_message)):
+        simulator = requested_explorer(course_id, user_message, brief.get("available_tools") or {}, current_mode)
         return (
             "<tutor_coaching>\n"
             "Use the learner's current example and the relevant conditions in the supplied materials. If they "
             "gave an answer, say whether it holds and explain the first decisive step. Stay within the "
             "explicit reply scope below. Leave out optional teaching steps, checks and activities.\n"
-            "</tutor_coaching>\n"
+            + (_explorer_guidance(simulator) if simulator else "")
+            + "</tutor_coaching>\n"
         )
     worked_practice = worked_visual and "practice" in worked_visual["params"]
     short_answer = _ANSWER_ONLY.search(user_message)
@@ -1665,16 +1679,9 @@ def coaching_frame(
           (intent not in {"lookup", "in_chat"} or requested_explorer(course_id, user_message, tools, current_mode))):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
         if _VISUAL_REQUEST.search(user_message):
-            direction += (" When this explorer models the requested example, include one working block beside the "
-                          "step it explains. Use this exact fenced JSON format with the actual inputs, labels and "
-                          "units from the question. Set the starting state before the learner's requested move. "
-                          "For a learner asking to operate the exercise here, the fenced widget is the deliverable. "
-                          "Give a short explanation beside it. Supply application source code only when the learner "
-                          "explicitly asks to program it. These are sample values. If the explorer cannot represent the "
-                          "task, use a labeled sketch or table in the reply. Raw HTML tags display as text.\n"
-                          + render_sims.teaching_example(simulator) + "\n")
-            if requirements := render_sims.language_teaching_requirements(simulator):
-                direction += requirements + "\n"
+            direction += _explorer_guidance(simulator)
+            direction += ("Supply application source code only when the learner explicitly asks to program it. "
+                          "Raw HTML tags display as text.\n")
         if simulator == "sequence-tolerance":
             direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '
                           'with sim_id "sequence-tolerance" and params {"preset":"reciprocal","epsilon":0.05}. '
