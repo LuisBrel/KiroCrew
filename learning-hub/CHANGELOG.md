@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.11 — 2026-12-03 · Short Tutor explanations and hints
+
+- Keep requested brief explanations and answer checks focused, with enough reasoning to understand the result.
+- Give one hint when asked and preserve the separate case requirements of German approval verbs.
+
 ## 0.27.10 — 2026-12-03 · Tutor explanations and independent practice
 
 - Preserve German voting roles and modal particles. Keep the grammatical subject and indirect object distinct in Spanish agreement explanations.

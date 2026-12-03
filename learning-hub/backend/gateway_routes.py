@@ -1054,6 +1054,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             "Return only the requested result or derivation in the learner’s format. Check any boundary example against "
             "the stated input domain. Leave out a recap, practice and alternative methods.\n"
         )
+    if not resource and approach not in _tutor_modes.ASSESSMENT_MODES:
+        lesson_pace += _tutor_modes.response_pacing(message)
     prompt = (
         "Answer the learner's objective and preserve their requested response language. " + grounding +
         "Check hypotheses and exceptions before saying "

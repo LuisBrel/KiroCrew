@@ -168,6 +168,44 @@ _ANSWER_ONLY = re.compile(
     r"(?:only|just) (?:give |show )?(?:me )?(?:the )?(?:answer|result|number|value)|no explanation|"
     r"nur (?:das ergebnis|die antwort)|solo (?:el resultado|la respuesta))\b", re.I,
 )
+_BRIEF_EXPLANATION = re.compile(
+    r"\bbriefly (?:explain|check|describe|compare|summari[sz]e|tell me)\b|"
+    r"\b(?:explain|check|describe|compare|answer) (?:it |that |this )?briefly\b|"
+    r"\b(?:give me|give|i want|i need) (?:a |one )(?:brief|short|concise) "
+    r"(?:explanation|answer|summary|check|comparison)\b|"
+    r"\bkeep (?:it|the (?:answer|explanation|reply)) (?:brief|short|concise)\b|"
+    r"^(?:bitte )?erklär(?:e|en sie)? (?:mir )?kurz\b|"
+    r"^(?:por favor,? )?explica(?:me)? brevemente\b", re.I | re.M,
+)
+_ONE_HINT = re.compile(
+    r"\b(?:give me|give|i want|i need|offer|just|only) (?:only |just |exactly )?"
+    r"(?:one|1|a single) (?:small |short |brief )?hint\b", re.I,
+)
+
+
+def response_pacing(message):
+    """Apply explicit brevity and hint requests to this turn only."""
+    brief = _BRIEF_EXPLANATION.search(message)
+    single_hint = _ONE_HINT.search(message)
+    if not (brief or single_hint):
+        return ""
+    guidance = ""
+    if brief:
+        guidance += (
+            "For the part they asked you to explain or check briefly, lead with its conclusion and include only "
+            "the reason or calculation needed to understand it. Use one compact paragraph by default. Keep "
+            "essential assumptions and any separate deliverable the learner requests. A requested sentence count "
+            "or layout takes priority. Omit optional examples, alternative methods, recaps and follow-up offers. "
+        )
+    if single_hint:
+        guidance += (
+            "Give exactly one actionable hint for the requested problem and stop there. For a requested new "
+            "problem, provide its necessary givens before the hint. Leave calculations, later steps, solutions "
+            "and extra submission instructions for a later turn. "
+        )
+    return guidance + "\n"
+
+
 _METHOD_TEACHING_INTENTS = {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
 METHOD_SELECTION_CONTRACT = (
     "For a method explanation, begin with the learner’s target and givens. Name the feature that makes each "

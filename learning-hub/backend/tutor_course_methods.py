@@ -452,7 +452,9 @@ _METHODS = {
             "Keep the source subject and the matter being voted on. Selber über etwas abstimmen assigns voting to "
             "that subject and belongs only in a contrast. Say what zustimmen asserts in its own sentence: "
             "the subject approves. Approval in itself says nothing about whether anyone called or held a vote "
-            "or what its result was. Use the dative for the thing approved, as in dem Antrag zustimmen.",
+            "or what its result was. Use the dative for the thing approved, as in dem Antrag zustimmen. "
+            "Use zustimmen alone to explain that verb. If the learner asks for billigen too, give it its own "
+            "complete example with the accusative, den Antrag billigen. Keep the two case frames separate.",
         ),
         _method(
             "s-30-1", r"indirekte wertung|nebenbedeutung|erstaunlich.{0,35}entwurf|"

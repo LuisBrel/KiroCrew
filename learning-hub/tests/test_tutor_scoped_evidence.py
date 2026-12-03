@@ -558,6 +558,8 @@ def test_native_vote_rewrite_checks_keep_initiator_and_topic_in_the_actual_promp
     checks = json.loads(prompt.split("<source_accuracy_checks>\n", 1)[1].split("\n</source_accuracy_checks>", 1)[0])
     assert len(checks) == 1 and f"„{expected}“" in checks[0]
     assert "Erfinde keine Abstimmenden und kein Ergebnis" in checks[0]
+    assert "eigenes Beispiel mit Akkusativ" in checks[0]
+    assert "dem Entwurf zustimmen" in references[0]["text"] and "billigt" not in references[0]["text"]
     assert references[0]["id"] == "german-vote-causative" and "check" not in references[0]
     assert expected not in references[0]["text"] and prompt.endswith(question)
 
@@ -1318,6 +1320,29 @@ def test_native_resume_persists_only_verified_guide_location(isolated_data, monk
     assert response.status == 200
     assert json.loads(response.body)["guide_location"] == expected
     assert hub.resume(course)["progress"]["sessions"][0]["guide_location"] == expected
+
+
+
+@pytest.mark.parametrize("message, expected", [
+    ("Briefly explain the independence assumption, then give one example.", "separate deliverable"),
+    ("Change p to zero. Is 1/3 right? Explain briefly.", "one compact paragraph"),
+    ("Give me one new similar problem. I want only one small hint.", "exactly one actionable hint"),
+    ("Erkläre kurz den Unterschied.", "one compact paragraph"),
+    ("Explain what a short circuit does.", None),
+    ("Now derive the complete result and explain each calculation.", None),
+])
+def test_native_response_pacing_is_scoped_to_the_current_request(isolated_data, message, expected):
+    selected = {"id": "fresh", "carry_context": False}
+    slot = SimpleNamespace(key="learning-statistics-fresh", messages=[
+        {"role": "user", "content": "Keep it brief."},
+    ])
+    prompt, *_ = asyncio.run(gateway_routes._turn_prompt(None, "statistics", {}, selected, slot, "default", message))
+    end = prompt.split("<course_record>", 1)[1]
+    if expected is None:
+        assert "one compact paragraph" not in end and "exactly one actionable hint" not in end
+    else:
+        assert expected in end
+    assert prompt.endswith(message)
 
 
 def test_short_definition_with_worked_followup_keeps_both_requests():
