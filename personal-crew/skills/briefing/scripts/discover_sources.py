@@ -80,7 +80,7 @@ def infer_fetch(candidate: dict) -> str:
     url = str(candidate.get("feed_url") or candidate.get("url") or "").casefold()
     host = _host(url)
     if host.endswith("youtube.com"):
-        return "atom"
+        return "ego-browser"
     if host == "github.com" and len([p for p in urlsplit(url).path.split("/") if p]) >= 2:
         return "atom"
     if re.search(r"(\.xml|\.rss|\.atom|/feed/?|/rss/?|/atom/?)(\?|$)", url):

@@ -220,26 +220,16 @@ feeds:
       - "llm"
       - "reasoning"
   youtube:
-    # Read through the Data API (gapi); the channel Atom feed is the fallback
-    # (YouTube's feed endpoint has answered 404 since 2026-10-13). transcripts:
-    # true pulls captions via yt-dlp for the newest transcript_limit videos per
-    # channel and adds bullet highlights to the item body.
+    # Bounded reads use Ego Lite through Laya and return only visible page rows.
+    # Automatic transcript retrieval is disabled; use a visible transcript in
+    # Ego Lite or provide authorized transcript text for local summarization.
     # The CHANNEL LIST is not here (round 13): it is the user's file
     # <app>/data/briefing/youtube-channels.json, seeded once from the youtube
     # entries of config/source-registry.yaml and edited from the dashboard.
     # Schema: references/youtube-channels.schema.json.
     enabled: true
     max_items: 20
-    transcripts: true
-    # captions are pulled for this many newest videos per channel; kept low on
-    # purpose — yt-dlp's caption downloads are rate-limited (HTTP 429). Raise
-    # it (and `channels`) as the watch list grows.
-    transcript_limit: 1
-    # caption languages tried, in preference order (yt-dlp --sub-langs);
-    # Spanish added so Spanish-language channels get takeaways too.
-    transcript_langs:
-      - "en"
-      - "es"
+    transcripts: false
   reddit:
     # Keyless subreddit Atom listings (the .json endpoints are 403 without a
     # key). Requests are spaced; the lane rate-limits, so keep this list short.

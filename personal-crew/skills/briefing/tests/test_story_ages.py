@@ -175,9 +175,12 @@ ARXIV_RSS_XML = """<?xml version="1.0" encoding="UTF-8"?>
 
 class YouTubeAndArxivTest(unittest.TestCase):
     def test_youtube_published_at_is_utc(self) -> None:
-        dated, undated = youtube.fetch_youtube_from_xml(YT_XML)
-        self.assertEqual(dated.raw["published_at"], "2026-10-03T13:30:00+00:00")
-        self.assertIsNone(undated.raw["published_at"])
+        row = {"kind": "video", "title": "Visible video",
+               "url": "https://www.youtube.com/watch?v=abcdefghijk"}
+        item = youtube._visible_video(row, "UC" + "A" * 22, "2026-10-03T13:30:00+00:00")
+        self.assertIsNotNone(item)
+        self.assertIsNone(item.raw["published_at"])
+        self.assertEqual(item.raw["via"], "ego_lite_laya_visible_page")
 
     def test_arxiv_api_published(self) -> None:
         dated, garbage = arxiv.fetch_arxiv_from_xml(ARXIV_API_XML)

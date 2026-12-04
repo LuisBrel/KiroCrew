@@ -79,7 +79,8 @@ def load_history(out_dir: Path, *, now: datetime, window_days: int = WINDOW_DAYS
 def _news_of(data: dict) -> list[dict]:
     brief = data.get("brief") or {}
     news = brief.get("news", []) if isinstance(brief, dict) else []
-    return [item for item in news if isinstance(item, dict)]
+    other = brief.get("other_news", []) if isinstance(brief, dict) and data.get("slot") == "Personal Crew Radar" else []
+    return [item for item in list(news or []) + list(other or []) if isinstance(item, dict)]
 
 
 def compare_with_history(current: list[dict[str, object]], history: History,
@@ -106,7 +107,7 @@ def compare_with_history(current: list[dict[str, object]], history: History,
         if old is None:
             new_count += 1
             visible.append(dict(item, change_status="new"))
-        elif fingerprint(item) != fingerprint(old):
+        elif fingerprint(item) != fingerprint(old) or (item.get("matched_topics") and not old.get("matched_topics")):
             updated_count += 1
             visible.append(dict(item, change_status="updated", previous_summary=old.get("summary", "")))
         else:

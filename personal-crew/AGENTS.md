@@ -36,8 +36,11 @@
   and use the session ledger; this does not authorise another app, another agent,
   session creation or an unapproved external action. `crons/`
   is host-schedule source only: do not declare it in `app.json`
-  (`permissions.cron` stays false). The Google inbox triage and research radar
-  remain unregistered. On 2026-10-22 Luis explicitly approved one generic,
+  (`permissions.cron` stays false). The Google inbox triage and Protocol research
+  radar remain unregistered. On 2026-11-28 Luis requested four separate Personal
+  Crew Radar schedule lanes; keep them disabled until one manual run per lane is
+  reviewed, then register each independently if its evidence passes. On
+  2026-10-22 Luis explicitly approved one generic,
   zero-model `opportunity_watch` host job covering only public watches under
   `data/alerts/`; that approval does not extend to Apple or Google polling. Private
   state stays in `skills/<name>/state/` and `data/` (the LinkedIn desk's records:

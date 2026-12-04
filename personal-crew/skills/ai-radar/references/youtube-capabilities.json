@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "updated": "2026-12-02",
+  "account_write_policy": "YouTube reads use Ego Lite via local Laya. Supported account changes require an exact one-use preview and readback; unsupported actions use a manual Ego Lite handoff. No Google API, feed, hidden endpoint or third-party scraper is allowed for Radar.",
+  "capabilities": [
+    {
+      "id": "search",
+      "area": "Discover",
+      "route": "Laya → Ego Lite visible YouTube search page",
+      "access": "Public page visible to the authorized Ego Lite browser",
+      "result": "Returns a bounded visible subset with source links; every result set is partial and unsupplied filters are rejected.",
+      "undo": "Run the same query again.",
+      "evidence": "A live Ego Lite/Laya channel search returned a bounded visible subset on 2026-11-30. Other layouts and complete results remain unverified; see private audit/live-youtube-20261130.json.",
+      "status": "verified_live"
+    },
+    {
+      "id": "channel-tracking",
+      "area": "Discover",
+      "route": "Radar private local state",
+      "access": "No YouTube account access",
+      "result": "Track/untrack and assign local topic groups.",
+      "undo": "Toggle tracking or clear group.",
+      "evidence": "Local state round-trip tests.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "channel-discovery",
+      "area": "Discover",
+      "route": "Saved query → laya.sh ego-read → visible YouTube channel search cards",
+      "access": "Public pages visible to Ego Lite; max 25 visible cards per query",
+      "result": "Stores stable channel identifiers from visible links and marks every page partial.",
+      "undo": "Dismiss result, mute locally, or rerun query.",
+      "evidence": "A live manual run completed all three saved filters; a repeated run added zero duplicates on 2026-11-30. After a YouTube filter layout change was fixed, a one-shot KiroCrew host job completed successfully with trigger scheduled on 2026-12-02. Results remain partial.",
+      "status": "verified_live"
+    },
+    {
+      "id": "subscription-list",
+      "area": "Library",
+      "route": "Laya → Ego Lite → YouTube /feed/channels",
+      "access": "Signed-in Ego Lite browser; visible subscriptions only",
+      "result": "Shows visible cards; list completeness and hidden items are unknown.",
+      "undo": "Reopen the native subscriptions page.",
+      "evidence": "A live Ego Lite/Laya read returned five visible subscriptions on 2026-11-30. On 2026-12-02 the installed Radar panel completed its subscription and playlist read through Ego Lite/Laya. Account identity and list completeness were not verified.",
+      "status": "verified_live"
+    },
+    {
+      "id": "subscription-change",
+      "area": "Review changes",
+      "route": "Signed-in account and target preview → one-use review → Laya and Ego Lite → reload verification",
+      "access": "Signed-in Ego Lite browser; one exact action requires a reviewed preview",
+      "result": "Applies one reviewed subscription change and checks the account, exact channel and resulting button after reload. Uncertain outcomes require inspection.",
+      "undo": "Opposite native action.",
+      "evidence": "On 2026-11-30 Ego Lite drove the Radar panel review dialog and a real-account subscribe/unsubscribe round trip; both changes were verified after reload and the original state was restored. The panel's search and subscription lists used fixture data during this test.",
+      "status": "verified_live"
+    },
+    {
+      "id": "notification-bell",
+      "area": "Review changes",
+      "route": "Exact channel page opened in Ego Lite through Laya",
+      "access": "Signed-in Ego Lite browser; Luis applies native control",
+      "result": "Set All, Personalized or None for one channel.",
+      "undo": "Set the prior bell value.",
+      "evidence": "Native UI step; no app-side click.",
+      "status": "manual"
+    },
+    {
+      "id": "playlist-list",
+      "area": "Library",
+      "route": "Laya → Ego Lite → YouTube /feed/playlists",
+      "access": "Signed-in Ego Lite browser; visible list only",
+      "result": "Visible playlists are returned with unknown completeness/privacy where not displayed.",
+      "undo": "Open the playlist page again.",
+      "evidence": "A live Ego Lite/Laya read returned six visible playlists on 2026-11-30. On 2026-12-02 the installed Radar panel completed a live library read and showed seven visible playlists as partial. Account identity and library completeness were not verified.",
+      "status": "verified_live"
+    },
+    {
+      "id": "playlist-create",
+      "area": "Review changes",
+      "route": "Exact preview → Ego Lite playlist library handoff",
+      "access": "Signed-in Ego Lite browser; Luis creates the playlist",
+      "result": "Private playlist proposal with exact title/description; current account confirmed in browser.",
+      "undo": "Delete the exact new playlist in YouTube.",
+      "evidence": "A private disposable playlist was created through an owner-authorized Ego Lite probe on 2026-11-30 and verified by read-back. Radar itself still hands this action to the owner; it does not create playlists.",
+      "status": "manual"
+    },
+    {
+      "id": "playlist-metadata-privacy",
+      "area": "Review changes",
+      "route": "Reviewed private rename → Laya and Ego Lite; description and privacy → Ego Lite handoff",
+      "access": "Signed-in Ego Lite browser; one exact reviewed change",
+      "result": "Rename one private playlist with reload verification; description and privacy changes remain manual handoffs.",
+      "undo": "Restore the previous values in YouTube.",
+      "evidence": "On 2026-11-30 the Radar backend renamed a disposable private playlist and restored it, verifying both after reload. Ego Lite also drove the panel review and applied a real rename using a fixture library list; a fresh page later confirmed the original private title after restoration. Description and privacy remain manual.",
+      "status": "manual"
+    },
+    {
+      "id": "playlist-add-remove",
+      "area": "Review changes",
+      "route": "Exact preview → Laya and Ego Lite executor for eligible additions and removals",
+      "access": "Signed-in Ego Lite browser; owned private playlist with complete, unique video rows; maximum 99 before adding and 100 before removal",
+      "result": "Add or remove one exact video with reviewed account and playlist order and reload verification; addition checks picker thumbnail identity before the final click.",
+      "undo": "Re-add a removed video.",
+      "evidence": "On 2026-11-30 Radar added an exact video through the verified picker, then removed it; both results were verified after reload. It also removed the final video from a disposable playlist and restored it separately. The panel add path was exercised with fixture library data and a real private playlist.",
+      "status": "verified_live"
+    },
+    {
+      "id": "playlist-copy-move",
+      "area": "Review changes",
+      "route": "Exact two-playlist preview → Laya and Ego Lite → verified destination copy → verified source removal; durable partial-state review",
+      "access": "Signed-in Ego Lite browser; owned private playlists with complete, unique video rows",
+      "result": "Copy or move one video. Move checkpoints the verified destination before removing the source; partial moves can be explicitly continued or closed with both copies kept. A recovered worker must pass the liveness and browser-space checks.",
+      "undo": "Move the video back after reviewing both playlists, or keep both copies if the move is partial.",
+      "evidence": "On 2026-11-30 the source CLI and UI completed live moves on disposable private playlists; the UI used fixture library cards with real account previews and writes. A controlled source-side interruption after the copy checkpoint and before removal was reconciled after the real settling period and explicitly continued. The installed CLI later completed forward and reverse moves, and both private playlists were independently reread in their original order. A separate partial move was closed after verifying both copies. Interruption during a dispatched browser action remains fixture tested, not live fault-injected.",
+      "status": "verified_live"
+    },
+    {
+      "id": "playlist-reorder",
+      "area": "Review changes",
+      "route": "Exact preview → Laya and Ego Lite executor for top/bottom; native handoff for other positions",
+      "access": "Signed-in Ego Lite browser; owned private playlist with 2–100 complete, unique video rows for top/bottom",
+      "result": "Move one video to top or bottom with reviewed order and reload verification; other positions remain manual.",
+      "undo": "Move back to its previous displayed position.",
+      "evidence": "On 2026-11-30 Radar moved one video to the top and then to the bottom of a private disposable playlist, verifying both orders after reload and restoring the original order. Arbitrary positions remain manual.",
+      "status": "manual"
+    },
+    {
+      "id": "playlist-delete",
+      "area": "Review changes",
+      "route": "Exact playlist preview → Ego Lite playlist page handoff",
+      "access": "Signed-in Ego Lite browser; Luis confirms native delete",
+      "result": "Delete one named playlist only.",
+      "undo": "Unavailable in YouTube after confirmation.",
+      "evidence": "Radar never clicks delete; user reviews exact title in native UI.",
+      "status": "manual"
+    },
+    {
+      "id": "watch-later-liked-history",
+      "area": "Library",
+      "route": "Radar panel or CLI → Laya → Ego Lite native YouTube pages",
+      "access": "Signed-in Ego Lite browser",
+      "result": "Read visible Watch Later, liked-video or history cards; results are bounded and incomplete.",
+      "undo": "Use native YouTube controls.",
+      "evidence": "On 2026-11-30 installed Radar read visible Watch Later, liked-video and history cards using Ego Lite via Laya. Panel read buttons have offline fixture coverage. Results were bounded to the viewport; account identity and list completeness were not verified. Account controls remain native.",
+      "status": "verified_live"
+    },
+    {
+      "id": "radar-mute",
+      "area": "Review changes",
+      "route": "Radar private local state",
+      "access": "No account access",
+      "result": "Immediately hides one selected channel/video from Radar only.",
+      "undo": "Unmute locally.",
+      "evidence": "Local state tests.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "recommendation-feedback",
+      "area": "Review changes",
+      "route": "Exact target → Ego Lite handoff",
+      "access": "Signed-in Ego Lite browser; Luis applies native feedback",
+      "result": "Not interested or Don’t recommend channel for one target.",
+      "undo": "Use YouTube feedback undo when offered.",
+      "evidence": "Proposal and owner report are stored separately; app does not click.",
+      "status": "manual"
+    },
+    {
+      "id": "upload-alerts",
+      "area": "Research",
+      "route": "Rotating Videos, Shorts and Live tabs → bounded tracked channels → laya.sh ego-read → visible cards",
+      "access": "Public pages visible in Ego Lite; up to four channels and 25 visible cards per channel per run",
+      "result": "One format tab per run; separate per-channel/tab baselines avoid catch-up alerts. Possible recent uploads require a prior overlap and compatible visible age evidence. One anchored candidate per scan may be checked against its exact video page, visible owner and a date bounded across possible time zones; ambiguous unseen cards remain review candidates without notification. Relative ages are approximate and bounded scans can miss uploads.",
+      "undo": "Mark local alert reviewed or muted.",
+      "evidence": "Fixture tests cover age intervals, overlap, candidates, idempotent detection, mutes and outbox recovery. A live-page replay showed three month-old newly visible cards being seeded without alerts. An earlier 2026-12-02 one-shot host test used the previous classifier to detect a TED Short showing a 1 December date against an isolated copy of the 30 November baseline; its publication time and timezone were not verified; the baseline was restored unchanged before that scheduled test and the host accepted one labeled test notification. A 2026-12-02 scheduled isolated host test of the current age-and-overlap classifier used a real visible Videos card and a simulated 40-day baseline: one labeled test notification was accepted and a repeat produced no duplicate. This is not a genuine new-upload event. A TED Shorts read exposed no card dates. The exact-video date reader was tested against that live Short: the original baseline stayed ambiguous, while a simulated earlier baseline made it a pending alert in isolated state; no notification was sent in that scan. A separate scheduled host test using the simulated earlier baseline accepted one labeled test notification and a repeat produced no duplicate. The current age-and-overlap classifier has not yet been verified end to end for a genuine new upload; delivery for the production tracked channel is unverified. Tracked-channel Shorts and Streams coverage is unknown. No YouTube API or transcript download was used.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "channel-format-tabs",
+      "area": "Discover",
+      "route": "Discover panel or CLI channel_videos → Laya → Ego Lite channel Videos, Shorts or Live tab",
+      "access": "Public channel page; one requested tab at a time",
+      "result": "Returns a bounded visible subset tagged with its source tab. Empty results do not prove the tab is empty; scheduled reads rotate formats.",
+      "undo": "Rerun the read or open the native channel page.",
+      "evidence": "On 2026-11-30 two isolated live scanner rotations read visible Videos, Shorts and Live cards from a public channel without duplicate alerts. The tracked channel exposed neither Shorts nor Live, so its coverage remains unknown; complete coverage is unverified.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "transcripts",
+      "area": "Research",
+      "route": "Experimental Ego Lite/Laya visible transcript read or authorized supplied text → owner review and local import → optional scheduled local draft for a matching observed video",
+      "access": "One selected video; user chooses language, source and verifies visible segments",
+      "result": "A partial visible transcript can be placed in the review form. After owner review, supplied text and an optional summary can be saved locally. A scheduled upload check can draft a matching previously imported authorized transcript; local-model drafts remain separately labelled.",
+      "undo": "Delete local transcript record.",
+      "evidence": "On 2026-11-30 a live Ego Lite/Laya read returned visible YouTube transcript segments with language and completeness unverified. On 2026-12-02 a one-shot KiroCrew host job ran on schedule against the installed production app, matched a visible NASA/JPL video to its publisher-provided transcript and saved a local draft with a verified source hash. The temporary test channel, transcript and seeded alerts were archived and removed; prior Radar records were preserved. Source completeness and draft accuracy remain unverified; full draft coverage describes the supplied text only. Visible YouTube transcript capture remains manual review only. No caption API, media download or audio transcription.",
+      "status": "manual"
+    },
+    {
+      "id": "watch-history-recommendation-control",
+      "area": "Review changes",
+      "route": "Ego Lite handoff to native YouTube settings",
+      "access": "Signed-in Ego Lite browser; user changes settings",
+      "result": "Open history, Shorts or recommendation controls.",
+      "undo": "Restore prior value where YouTube supports it.",
+      "evidence": "Manual native step.",
+      "status": "manual"
+    },
+    {
+      "id": "creator-studio-publishing",
+      "area": "Out of scope",
+      "route": "Separate Creator Studio project",
+      "access": "Not enabled in Radar",
+      "result": "No upload, title, visibility, moderation or ownership actions in Radar.",
+      "undo": "Not applicable.",
+      "evidence": "Scope boundary.",
+      "status": "unavailable"
+    },
+    {
+      "id": "saved-filters-and-discovery-review",
+      "area": "Discover",
+      "route": "Radar local state + visible Ego Lite search",
+      "access": "No YouTube account access for local changes; public browser read for searches",
+      "result": "Save/remove filters and persist/dismiss stable-ID visible search results.",
+      "undo": "Restore filter or rerun query.",
+      "evidence": "Local route and UI fixture coverage; saved filters only preserve query and visible result type.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "upload-alert-review",
+      "area": "Review changes",
+      "route": "Radar local state",
+      "access": "No account access",
+      "result": "Review an uncertain upload candidate, queue its notification, or mark an upload reviewed or locally muted.",
+      "undo": "Set status back to new.",
+      "evidence": "Radar state and browser route fixtures.",
+      "status": "fixture_tested"
+    },
+    {
+      "id": "local-people-enrichment",
+      "area": "People to connect",
+      "route": "Public arXiv/GitHub metadata → local Laya → loopback local summary model",
+      "access": "Public sources only; no LinkedIn profile scraping",
+      "result": "Source-derived bios and separate labelled local model drafts; suggestions require review.",
+      "undo": "Remove or resolve candidate locally.",
+      "evidence": "A public-source discovery run produced six candidates with Laya classifications and local summaries on 2026-11-29. A later synthetic fixture passed through both real local models and private storage, keeping the source bio separate from the draft. Actual recommendations still need owner review.",
+      "status": "fixture_tested"
+    }
+  ]
+}

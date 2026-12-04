@@ -8,14 +8,22 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 import pytest
 
-from pc_harness import ROUTE_HITS
+from pc_harness import APP, ROUTE_HITS
 
 pytest.importorskip("playwright.sync_api")
 from playwright.sync_api import expect  # noqa: E402
+
+
+def review_token_fields():
+    issued = datetime.now(timezone.utc)
+    return {"reviewToken": f"{int(issued.timestamp() * 1_000_000)}." + "a" * 64,
+            "reviewTokenExpiresAt": (issued + timedelta(minutes=15)).isoformat().replace("+00:00", "Z")}
+
 
 VIEWS = [  # nav label, view id, page heading
     ("Overview", "overview", "Overview"), ("Daily brief", "brief", "Daily brief"),
@@ -24,6 +32,9 @@ VIEWS = [  # nav label, view id, page heading
     ("Discover", "discover", "Discover proposals"), ("Source health", "health", "Source health"),
     ("Skills", "skills", "Skills"), ("Parameters", "params", "Parameters"), ("Your edits", "edits", "Your edits"),
     ("LinkedIn", "linkedin", "LinkedIn"), ("Mail & Browser", "status", "Mail & Browser"),
+    ("Research", "radar-research", "Personal Crew Radar · Research"),
+    ("YouTube", "radar-youtube", "Personal Crew Radar · YouTube"),
+    ("People to connect", "radar-people", "Personal Crew Radar · People to connect"),
 ]
 
 
@@ -132,6 +143,33 @@ def test_a_load_error_shows_retry_and_retry_recovers(pc):
     err.get_by_role("button", name="Retry").click()
     wait_loaded(page)
     expect(page.locator("main")).to_contain_text("Warnings from the last brief")
+
+
+def test_delayed_overview_does_not_render_after_navigation(pc):
+    import threading
+
+    started, release, finished = threading.Event(), threading.Event(), threading.Event()
+    def delayed(_original):
+        started.set()
+        try:
+            if not release.wait(5):
+                raise RuntimeError("delayed overview fixture was not released")
+            return {"app": {"version": "STALE-OVERVIEW"}, "pending_edits": 0,
+                    "warnings": [], "last_brief": None, "briefs": [], "skills": [], "paths": []}
+        finally:
+            finished.set()
+
+    pc.server.overview_stub = delayed
+    page = pc.open("overview")
+    assert started.wait(5), "overview request did not reach the delayed fixture"
+    nav(page, "Research")
+    heading(page, "Personal Crew Radar · Research")
+    wait_loaded(page)
+    release.set()
+    assert finished.wait(5), "overview fixture did not complete"
+    page.wait_for_timeout(100)
+    expect(page.locator("main .pc-overview")).to_have_count(0)
+    expect(page.locator("nav .pc-nav-ver")).not_to_contain_text("STALE-OVERVIEW")
 
 
 
@@ -705,28 +743,19 @@ def test_parameters_forms_review_save_and_links(pc):
     page = pc.open("params")
     wait_loaded(page)
     yt = page.locator("section.pc-card", has=page.locator("h3", has_text="YouTube in the brief"))
-    sw = yt.get_by_role("switch", name="Read transcripts")
-    was = sw.get_attribute("aria-checked")
-    sw.click()
-    expect(sw).to_have_attribute("aria-checked", "false" if was == "true" else "true")
     yt.get_by_label("Videos per brief").fill("12")
-    langs = yt.get_by_label("Add to Transcript languages, in order")
-    langs.fill("english!!")
-    langs.press("Enter")
-    expect(yt.locator(".pc-field", has=page.get_by_label("Add to Transcript languages, in order")).locator(".pc-err")).to_contain_text("Use a short language code")
-    langs.fill("pt-BR")
-    langs.press("Enter")
+    expect(yt).not_to_contain_text("Read transcripts")
+    expect(yt).not_to_contain_text("Transcript languages")
     yt.get_by_role("button", name="Review changes").click()
     dlg = page.locator("dialog.pc-dialog")
     expect(dlg.locator("h3")).to_have_text("Review: YouTube in the brief")
-    expect(dlg.locator(".pc-diff")).to_contain_text("pt-BR")
+    expect(dlg.locator(".pc-diff")).to_contain_text("12")
     dlg.get_by_role("button", name="Save").click()
     toast(page, "Saved")
     after = yaml.safe_load(read(pc.root, INT))
     y0, y1 = before["feeds"]["youtube"], after["feeds"]["youtube"]
-    assert y1["max_items"] == 12 and y1["transcripts"] is (was != "true") and y1["transcript_langs"][-1] == "pt-BR"
-    assert {k: v for k, v in y1.items() if k not in ("max_items", "transcripts", "transcript_langs")} == \
-        {k: v for k, v in y0.items() if k not in ("max_items", "transcripts", "transcript_langs")}
+    assert y1["max_items"] == 12 and y1["transcripts"] is False
+    assert {k: v for k, v in y1.items() if k != "max_items"} == {k: v for k, v in y0.items() if k != "max_items"}
     wait_loaded(page)
     rank = page.locator("section.pc-card", has=page.locator("h3", has_text="Ranking and duplicates"))
     rank.get_by_label("Stories per brief").fill("99")
@@ -802,6 +831,900 @@ def test_mail_and_browser_status_reads_disk_only(pc):
     expect(ego).to_contain_text("NOT CHECKED" if sys.platform != "darwin" else re.compile("FOUND|NOT FOUND"))
     expect(ego).to_contain_text("The panel never opens or drives it.")
     expect(page.locator("main button")).to_have_count(0)
+
+
+def test_uncertain_youtube_action_reconciles_through_panel(pc, monkeypatch):
+    from backend import youtube_ego
+    from backend.radar import Radar
+    from backend.youtube_transactions import YouTubeTransactions
+
+    ledger = YouTubeTransactions(Radar(pc.root))
+    intent = {"action": "subscribe", "account": "@example", "target": "@channel",
+              "target_label": "Example Channel", "current": "Subscribe", "proposed": "Subscribed"}
+    row = ledger.prepare(intent)
+    space = "Personal Crew · YouTube native " + "a" * 16
+    claim = ledger.claim(row["id"], row["digest"], operation_space=space)
+    ledger.finish(row["id"], claim["claim"])
+    def age(doc):
+        doc["youtube"]["execution_transactions"][0]["finished_at"] = (datetime.now(timezone.utc) - timedelta(minutes=3)).isoformat()
+    ledger.radar._mutate(age)
+    monkeypatch.setattr(youtube_ego, "_channel_url", lambda *args: "https://www.youtube.com/@channel/videos")
+    def read(url, kind, *, root, guard_space):
+        assert guard_space == space
+        return {"account": "@example", "label": "Example Channel", "state": "Subscribed"}
+    monkeypatch.setattr(youtube_ego, "native_observation", read)
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    page.get_by_role("tab", name="Review changes").click()
+    page.get_by_role("button", name="Recheck in Ego Lite").click()
+    expect(page.locator(".pc-toast")).to_contain_text("proposed state was verified")
+    assert ledger.radar._read()["youtube"]["execution_transactions"][0]["status"] == "verified"
+
+
+def test_research_refresh_runs_radar_lane_and_shows_its_progress(pc):
+    page = pc.open('radar-research')
+    wait_loaded(page)
+    calls = []
+    running = {'status': 'running', 'slot': 'Personal Crew Radar', 'mode': 'radar_research',
+               'message': 'Running the reviewed Radar research lane.'}
+    def start(route):
+        calls.append(route.request.post_data_json)
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(running))
+    page.route('**/briefing/run', start)
+    page.route('**/briefing/run/status', lambda route: route.fulfill(
+        status=200, content_type='application/json', body=json.dumps(running)))
+    page.get_by_role('button', name='Refresh public research').click()
+    expect(page.locator('.pc-brief-run-state')).to_contain_text('Radar research')
+    assert calls == [{'slot': 'radar-research'}]
+
+
+def test_research_history_opens_unique_report_with_source_excerpt_label(pc):
+    now = datetime.now(timezone.utc)
+    ident = 'a' * 32
+    path = pc.root / f'data/briefs/{now.date().isoformat()}-personal-crew-radar-{ident}.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({'slot': 'Personal Crew Radar', 'run_id': ident,
+        'publication': {'status': 'published'}, 'generated_at': now.isoformat(),
+        'brief': {'news': [{'card_id': 'fixture', 'title': 'Fixture research story',
+            'summary': 'A public source provides a specific observation.',
+            'why': 'A public source provides a specific observation.',
+            'why_source': 'model', 'why_kind': 'source_excerpt',
+            'source_ref': 'https://example.org/research', 'verification': 'verified_curated_feed'}]}}))
+    page = pc.open('radar-research')
+    wait_loaded(page)
+    history = page.locator('section.pc-card', has=page.get_by_role('heading', name='Radar research history'))
+    history.get_by_role('button', name='Open brief').first.click()
+    expect(page.locator('main')).to_contain_text('Fixture research story')
+    expect(page.locator('main')).to_contain_text('Source excerpt · verify source.')
+
+
+def test_research_refresh_opens_the_report_from_its_completion_receipt(pc):
+    now = datetime.now(timezone.utc)
+    ident = 'b' * 32
+    rel = f'data/briefs/{now.date().isoformat()}-personal-crew-radar-{ident}.json'
+    path = pc.root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({'slot': 'Personal Crew Radar', 'run_id': ident,
+        'publication': {'status': 'published'}, 'generated_at': now.isoformat(),
+        'brief': {'news': [{'card_id': 'selected', 'title': 'Exact refreshed Radar result',
+                            'summary': 'A distinct source result for this completed run.'}]}}))
+    (path.parent / f'{now.date().isoformat()}-night.json').write_text(json.dumps({
+        'slot': 'night', 'generated_at': now.isoformat(),
+        'brief': {'news': [{'card_id': 'other', 'title': 'Ordinary night brief'}]}}))
+    page = pc.open('radar-research')
+    wait_loaded(page)
+    running = {'status': 'running', 'slot': 'Personal Crew Radar', 'mode': 'radar_research',
+               'message': 'Running the reviewed Radar research lane.'}
+    seen = []
+    page.route('**/briefing/run', lambda route: route.fulfill(
+        status=200, content_type='application/json', body=json.dumps(running)))
+    def status(route):
+        seen.append(True)
+        result = running if len(seen) == 1 else {**running, 'status': 'completed', 'brief_file': rel}
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(result))
+    page.route('**/briefing/run/status', status)
+    page.get_by_role('button', name='Refresh public research').click()
+    expect(page.locator('main')).to_contain_text('Ordinary night brief')
+    expect(page.locator('main')).to_contain_text('Exact refreshed Radar result', timeout=10000)
+    assert len(seen) >= 2
+
+
+def test_timestamped_transcript_paste_is_saved_and_searchable(pc):
+    from backend.radar import Radar
+
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    page.get_by_label("Video ID", exact=True).fill("abcdefghijk")
+    page.get_by_label("Title", exact=True).fill("Pasted talk")
+    page.get_by_label("Language (use und when unknown)", exact=True).fill("en")
+    page.get_by_label("Your summary (optional)", exact=True).fill("A user-supplied summary.")
+    page.get_by_label("Timestamped transcript or JSON segments").fill("0:00\nIntroduction\n1:23 A useful result\ncontinued here")
+    page.get_by_role("button", name="Save transcript locally").click()
+    from playwright.sync_api import expect
+    expect(page.get_by_text("Pasted talk")).to_be_visible()
+    saved = Radar(pc.root).transcript("abcdefghijk", "en")
+    assert saved["segments"] == [{"start_ms": 0, "text": "Introduction"},
+                                  {"start_ms": 83000, "text": "A useful result continued here"}]
+    assert Radar(pc.root).transcript_search("abcdefghijk", "continued", "en")["matches"][0]["time"] == "00:01:23"
+
+
+def test_timestamped_transcript_parser_rejects_missing_or_invalid_times(pc):
+    page = pc.open("radar-research")
+    parsed = page.evaluate("""async () => {
+      const {parseTranscriptSegments: parse} = await import('/ui/panel.mjs');
+      const invalid = ['No timestamp', '0:99 invalid', '1:00', '0:00 okay\\n1:00'];
+      return {json: parse('[{"start_ms":0,"text":"hi"}]'),
+              errors: invalid.map(value => { try { parse(value); return false; } catch (_) { return true; } })};
+    }""")
+    assert parsed["json"] == [{"start_ms": 0, "text": "hi"}]
+    assert parsed["errors"] == [True, True, True, True]
+
+
+def test_panel_imports_supplied_captions_with_exact_times(pc):
+    from backend.radar import Radar
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    page.get_by_label("Video ID", exact=True).fill("abcdefghijk")
+    page.get_by_label("Language (use und when unknown)", exact=True).fill("en")
+    page.get_by_label("Timestamped transcript or JSON segments").fill(
+        "WEBVTT\n\nNOTE supplied by owner\n\ncue-1\n00:01.250 --> 00:02.500 align:start\n<v Speaker>Hello &amp; welcome</v>\n\n00:03.000 --> 00:04.000\nSecond line")
+    page.get_by_role("button", name="Save transcript locally").click()
+    expect(page.get_by_text("abcdefghijk", exact=True).first).to_be_visible()
+    radar = Radar(pc.root)
+    assert radar.transcript_search("abcdefghijk", "hello", "en")["matches"][0]["start_ms"] == 1250
+    parsed = page.evaluate("""async () => {
+      const {parseTranscriptSegments: parse} = await import('/ui/panel.mjs');
+      const srt = parse('1\\n00:00:01,250 --> 00:00:02,500\\nHello &amp; welcome');
+      const invalid = ['WEBVTT\\n\\n00:99.000 --> 01:00.000\\nBad',
+                       'WEBVTT\\n\\n00:01.000 --> 00:00.000\\nBad',
+                       'WEBVTT\\n\\n00:01.000 --> 00:02.000'];
+      return {srt, errors: invalid.map(value => { try { parse(value); return false; } catch (_) { return true; } })};
+    }""")
+    assert parsed["srt"] == [{"start_ms": 1250, "text": "Hello & welcome"}]
+    assert parsed["errors"] == [True, True, True]
+
+
+def test_panel_reads_visible_transcript_for_review_before_saving(pc):
+    from backend.radar import Radar
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    def fake_read(route):
+        body = route.request.post_data_json
+        assert body["action"] == "transcript" and body["args"]["video_id"] == "abcdefghijk"
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({
+            "ok": True, "video_id": "abcdefghijk", "segments": [{"start_ms": 123000, "text": "Visible fixture"}], "complete": False, "language": None}))
+    page.route("**/radar/youtube/ego", fake_read)
+    page.get_by_label("Video ID", exact=True).fill("abcdefghijk")
+    page.get_by_label("Language (use und when unknown)", exact=True).fill("en")
+    page.get_by_role("button", name="Read visible transcript with Ego Lite").click()
+    expect(page.get_by_label("Timestamped transcript or JSON segments")).to_have_value(re.compile("Visible fixture"))
+    assert Radar(pc.root).transcript_index() == []
+    page.get_by_label("Transcript source").select_option("authorized")
+    page.get_by_label("Video ID", exact=True).fill("lmnopqrstuv")
+    page.get_by_role("button", name="Save transcript locally").click()
+    expect(page.locator(".pc-toast")).to_contain_text("video ID changed")
+    assert Radar(pc.root).transcript_index() == []
+    page.get_by_label("Video ID", exact=True).fill("abcdefghijk")
+    page.get_by_role("button", name="Save transcript locally").click()
+    expect(page.locator(".pc-toast")).to_contain_text("visible review-only")
+    assert Radar(pc.root).transcript_index() == []
+    page.get_by_label("Transcript source").select_option("youtube_visible_review")
+    page.get_by_role("button", name="Save transcript locally").click()
+    expect(page.get_by_text("abcdefghijk", exact=True).first).to_be_visible()
+    assert Radar(pc.root).transcript_search("abcdefghijk", "fixture", "en")["matches"][0]["start_ms"] == 123000
+    assert Radar(pc.root).transcript("abcdefghijk", "en")["source_coverage"] == "partial"
+    assert Radar(pc.root).transcript("abcdefghijk", "en")["provenance"] == "youtube_visible_review"
+    expect(page.locator("main")).to_contain_text("source coverage partial")
+
+
+def test_transcript_read_does_not_overwrite_changes_made_while_waiting(pc):
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    page.evaluate("""() => {
+      const original = window.fetch;
+      window.fetch = (...args) => {
+        if (String(args[0]).includes('/radar/youtube/ego')) {
+          window.__readStarted = true;
+          return new Promise(resolve => { window.__finishRead = () => resolve(new Response(JSON.stringify({
+            ok: true, video_id: 'abcdefghijk', segments: [{start_ms: 1000, text: 'First video'}], complete: false
+          }), {status: 200, headers: {'Content-Type': 'application/json'}})); });
+        }
+        return original(...args);
+      };
+    }""")
+    page.get_by_label("Video ID", exact=True).fill("abcdefghijk")
+    page.get_by_role("button", name="Read visible transcript with Ego Lite").click()
+    page.wait_for_function("window.__readStarted === true")
+    page.get_by_label("Video ID", exact=True).fill("lmnopqrstuv")
+    page.get_by_label("Timestamped transcript or JSON segments").fill("0:00 User text")
+    page.evaluate("window.__finishRead()")
+    expect(page.locator(".pc-toast")).to_contain_text("Nothing was replaced")
+    expect(page.get_by_label("Timestamped transcript or JSON segments")).to_have_value("0:00 User text")
+
+
+def test_transcript_summary_does_not_claim_partial_source_is_full_video(pc):
+    from backend.radar import Radar
+    radar = Radar(pc.root)
+    radar.import_transcript({"video_id": "abcdefghijk", "language": "en", "provenance": "authorized",
+                             "source_coverage": "partial", "segments": [{"start_ms": 0, "text": "Only one part."}]})
+    row = radar.transcript("abcdefghijk", "en")
+    radar.save_transcript_draft("abcdefghijk", "en", radar.transcript_source_hash(row), "A draft about the saved excerpt.", "full")
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("source coverage partial")
+    expect(page.locator("main")).to_contain_text("Local model draft (all saved text)")
+    expect(page.locator("main")).not_to_contain_text("full transcript")
+
+
+def test_people_panel_warns_about_legacy_duplicate_without_merging(pc):
+    from backend.radar import Radar
+    radar = Radar(pc.root)
+    candidate = {"name": "alice", "category": "applied_ai_peer", "mini_bio": "Public contributor.",
+                 "fit": "Works on MLX.", "starter": "Ask about inference.",
+                 "source_url": "https://github.com/alice/project", "source_note": "GitHub public repository search · repository owner"}
+    ident = radar.import_people([candidate])["added"][0]
+    radar.person_decision(ident, "saved")
+    def add_legacy(doc):
+        doc["people"]["candidates"].append({**doc["people"]["candidates"][0], "id": "a" * 24,
+            "name": "Alice Example", "public_identity_url": "https://github.com/alice", "decision": "new"})
+    radar._mutate(add_legacy)
+    page = pc.open("radar-people")
+    wait_loaded(page)
+    expect(page.get_by_text("Possible duplicate:", exact=False)).to_contain_text("alice (saved)")
+    assert radar.people()["saved"][0]["id"] == ident
+
+
+def test_uncertain_upload_notification_is_visible_and_can_be_confirmed(pc):
+    from backend.radar import Radar
+    radar = Radar(pc.root)
+    radar.record_upload_alerts([{"video_id": "abcdefghijk", "title": "Uncertain upload"}])
+    radar.reserve_upload_notifications(["abcdefghijk"])
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    page.get_by_role("tab", name="Review changes").click()
+    expect(page.locator("main")).to_contain_text("Uncertain upload")
+    expect(page.get_by_text("Notification delivery is unconfirmed.", exact=False)).to_be_visible()
+    page.get_by_role("button", name="I received the notification").click()
+    expect(page.get_by_text("Notification delivery is unconfirmed.", exact=False)).to_have_count(0)
+    assert radar._read()["youtube"]["upload_alerts"][0]["notification_status"] == "sent"
+
+
+def test_personal_crew_radar_panels_and_local_routes_work_offline(pc):
+    from backend.radar import Radar
+
+    radar = Radar(pc.root)
+    candidate = {"name": "Ada Example", "category": "applied_ai_peer",
+        "mini_bio": "Builds evaluated language models.", "fit": "Matches the applied AI goal.",
+        "local_summary_draft": "An unverified model interpretation.",
+        "starter": "Ask about evaluation methods.", "source_url": "https://example.org/ada",
+        "source_note": "Conference biography"}
+    candidate_id = radar.import_people([candidate])["added"][0]
+    (pc.root / "data/personal-crew-radar/networking-inbox.json").write_text(json.dumps([candidate]), encoding="utf-8")
+    transcript = {"video_id": "abcdefghijk", "title": "A public talk", "language": "en",
+        "provenance": "user_supplied", "summary": "A local fixture summary.",
+        "segments": [{"start_ms": 1000, "text": "A local transcript segment."}]}
+    radar.import_transcript(transcript)
+    (pc.root / "data/ai-radar").mkdir(parents=True, exist_ok=True)
+    (pc.root / "data/ai-radar/history.html").write_text("<h1>Historical report</h1>", encoding="utf-8")
+
+    page = pc.open("radar-research")
+    heading(page, "Personal Crew Radar · Research")
+    wait_loaded(page)
+    nav(page, "YouTube")
+    heading(page, "Personal Crew Radar · YouTube")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("Europe/Madrid")
+    expect(page.locator("main")).to_contain_text("The host may delay scheduled starts")
+    expect(page.locator("main")).not_to_contain_text("undefined")
+    nav(page, "People to connect")
+    heading(page, "Personal Crew Radar · People to connect")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("1 proposal queued privately")
+    expect(page.locator("main")).to_contain_text("Builds evaluated language models.")
+    expect(page.locator("main")).to_contain_text("Local model draft · verify source:")
+    expect(page.locator("main")).to_contain_text("An unverified model interpretation.")
+
+    base = pc.server.BASE
+    results = page.evaluate("""async ({base, candidateId}) => {
+      async function call(method, path, body) {
+        const response = await fetch(base + path, {method, headers: body ? {'Content-Type': 'application/json'} : {},
+          body: body ? JSON.stringify(body) : undefined});
+        return [method, path.split('?')[0], response.status];
+      }
+      const key = 'UC' + 'A'.repeat(22);
+      const transcript = {video_id:'abcdefghijk', title:'A public talk', language:'en', provenance:'user_supplied',
+        summary:'A local fixture summary.', segments:[{start_ms:1000, text:'A local transcript segment.'}]};
+      return [
+        await call('GET', '/radar/research'),
+        await call('GET', '/radar/research/report?file=history.html'),
+        await call('GET', '/radar/youtube'),
+        await call('GET', '/radar/people'),
+        await call('GET', '/radar/jobs/artifact?lane=research&run_id=missing'),
+        await call('GET', '/radar/transcripts/item?video_id=abcdefghijk'),
+        await call('GET', '/radar/transcripts/search?video_id=abcdefghijk&q=local'),
+        await call('POST', '/radar/youtube/tracking', {key, tracked:true, name:'Fixture channel'}),
+        await call('POST', '/radar/youtube/group', {key, group:'Fixture topic'}),
+        await call('POST', '/radar/youtube/mute', {kind:'channel', target:key, title:'Fixture channel'}),
+        await call('POST', '/radar/youtube/unmute', {kind:'channel', target:key}),
+        await call('POST', '/radar/youtube/filter', {name:'Fixture channels', filters:{query:'fixture', type:'channel'}}),
+        await call('POST', '/radar/youtube/filter/delete', {id:'missing-filter'}),
+        await call('POST', '/radar/youtube/discovery/dismiss', {key:'UC' + 'B'.repeat(22)}),
+        await call('POST', '/radar/youtube/upload/review', {video_id:'abcdefghijk', status:'reviewed'}),
+        await call('POST', '/radar/youtube/feedback', {kind:'video', target:'abcdefghijk', action:'not_interested', proposed:true}),
+        await call('POST', '/radar/youtube/feedback', {kind:'video', target:'abcdefghijk', action:'not_interested', proposed:false}),
+        await call('POST', '/radar/transcripts/import', transcript),
+        await call('POST', '/radar/transcripts/delete', {id:'0'.repeat(24)}),
+        await call('POST', '/radar/transcripts/summarize', {video_id:'zzzzzzzzzzz', language:'en'}),
+        await call('POST', '/radar/people/decision', {id:candidateId, decision:'skipped'}),
+        await call('POST', '/radar/jobs/approve', {lane:'research', run_id:'missing'}),
+        await call('POST', '/radar/youtube/ego', {action:'not-a-supported-action'})
+      ];
+    }""", {"base": base, "candidateId": candidate_id})
+    assert all(status in (200, 404) for _, _, status in results), results
+    assert next(status for method, path, status in results if path == "/radar/youtube/ego") == 404
+    nav(page, "People to connect")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("1 resolved people")
+    page.get_by_role("button", name="Archive", exact=True).click()
+    toast(page, "archived privately")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("0 resolved people")
+    expect(page.locator("main")).to_contain_text("1 archived records remain in private Radar memory")
+    pc.shot("personal-crew-radar")
+
+
+def test_legacy_structured_youtube_filter_is_not_silently_run(pc):
+    from backend.radar import Radar
+
+    radar = Radar(pc.root)
+    radar._mutate(lambda doc: doc["youtube"]["filters"].append({
+        "id": "legacy-date-filter", "name": "Old date filter",
+        "filters": {"query": "AI", "type": "video", "published_after": "2026-11-01T08:15:17Z"},
+        "updated_at": "2026-11-29T09:00:00Z"}))
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("Unavailable in the visible Ego Lite search: published_after")
+    expect(page.get_by_role("button", name="Unavailable", exact=True)).to_be_disabled()
+
+
+def test_legacy_handle_mute_hides_aliased_youtube_search_result(pc):
+    from backend.radar import Radar
+
+    channel_id, handle = "UC" + "Z" * 22, "@mutedfixture"
+    channels_path = pc.root / CH
+    channels_path.parent.mkdir(parents=True, exist_ok=True)
+    channels = {"schema": 1, "channels": [{"handle": handle, "channel_id": channel_id,
+        "url": "https://www.youtube.com/" + handle, "name": "Muted legacy channel",
+        "enabled": True, "added_at": "2026-11-29T09:00:00Z", "source": "luis"}]}
+    channels_path.write_text(json.dumps(channels), encoding="utf-8")
+    radar = Radar(pc.root)
+    radar._mutate(lambda doc: doc["youtube"]["mutes"].append({"kind": "channel", "key": handle,
+        "title": "Muted legacy channel", "reason": "Fixture legacy alias", "active": True}))
+
+    def search(action, args, apply):
+        assert action == "search" and not apply
+        return {"results": [{"type": "channel", "id": channel_id, "title": "Muted legacy channel",
+            "url": "https://www.youtube.com/channel/" + channel_id}], "count": 1, "incomplete": False}
+
+    pc.server.youtube_ego_stub = search
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    page.get_by_label("Type").select_option("channel")
+    page.get_by_label("Search").fill("muted fixture")
+    page.get_by_role("button", name="Search", exact=True).click()
+    expect(page.locator("main")).to_contain_text("0 visible results · partial page · 1 hidden by local mutes")
+    expect(page.locator(".pc-radar-result")).to_have_count(0)
+
+
+def test_stale_manual_review_is_visible_without_approval_controls(pc):
+    import hashlib
+    from backend.radar import Radar
+
+    schedule = pc.root / "crons/personal-crew-radar.schedule.json"
+    schedule.parent.mkdir(parents=True, exist_ok=True)
+    schedule.write_text((APP / "crons/personal-crew-radar.schedule.json").read_text(encoding="utf-8"),
+                        encoding="utf-8")
+    radar = Radar(pc.root)
+    run_id = "fixture-stale-run"
+    rel = f"data/personal-crew-radar/runs/research-{run_id}.json"
+    path = pc.root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    artifact = {"schema_version": 1, "lane": "research", "run_id": run_id, "status": "success",
+        "app_version": radar.app_version(), "review_fingerprint": radar.review_fingerprint("research")}
+    raw = json.dumps(artifact, sort_keys=True).encode()
+    path.write_bytes(raw)
+    radar.record_job_run("research", "success", "Fixture", run_id=run_id, review_artifact=rel,
+        review_sha256=hashlib.sha256(raw).hexdigest(), review_fingerprint=artifact["review_fingerprint"],
+        review_app_version=artifact["app_version"], manual_review=True)
+    manifest = json.loads((pc.root / "app.json").read_text(encoding="utf-8"))
+    manifest["version"] = "fixture-new-version"
+    (pc.root / "app.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("STALE · RE-RUN REVIEW")
+    expect(page.get_by_role("button", name="Review run")).to_have_count(0)
+
+
+def test_youtube_tracked_channel_shows_its_own_check_time(pc):
+    from backend.radar import Radar
+    channel = "UC" + "A" * 22
+    Radar(pc.root).tracking(channel, True, "Fixture tracked channel")
+    state = pc.root / "data/personal-crew-radar/youtube-upload-state.json"
+    state.write_text(json.dumps({"channel_checked_at": {channel: "2026-11-29T09:00:00+00:00"}}), encoding="utf-8")
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("Fixture tracked channel")
+    expect(page.locator("main")).to_contain_text("Last Videos check")
+    expect(page.locator("main")).to_contain_text("Shorts check time unknown")
+    expect(page.locator("main")).to_contain_text("Live check time unknown")
+
+
+def test_youtube_channel_tab_reader_displays_partial_results_and_model_provenance(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    calls = []
+    def ego(action, args, apply):
+        calls.append((action, args.copy(), apply))
+        if action == "open_saved_target":
+            return {"ok": True, "verified": True, "mode": "opened_in_ego", "handed_off": True}
+        return {"ok": True, "verified": True, "mode": "read", "source_tab": args["tab"],
+                "summary": "A local model draft.", "incomplete": True,
+                "results": [{"type": "video", "id": "abcdefghijk", "title": "Visible short",
+                             "url": "https://www.youtube.com/watch?v=abcdefghijk",
+                             "native_url": "https://www.youtube.com/shorts/abcdefghijk"}]}
+    pc.server.youtube_ego_stub = ego
+    page.get_by_label("Channel handle or ID").fill("@example")
+    page.get_by_label("Channel tab").select_option("shorts")
+    page.get_by_role("button", name="Read channel tab").click()
+    dialog = page.locator("dialog.pc-dialog")
+    expect(dialog).to_contain_text("shorts tab")
+    expect(dialog).to_contain_text("Visible short")
+    expect(dialog).to_contain_text("Local model draft · verify in Ego Lite")
+    assert calls == [("channel_videos", {"target": "@example", "tab": "shorts", "limit": 25}, False)]
+    dialog.get_by_role("button", name="Open exact page in Ego Lite").click()
+    expect(page.locator(".pc-toast")).to_contain_text("opened the exact YouTube page")
+    assert calls[-1] == ("open_saved_target", {"target_url": "https://www.youtube.com/shorts/abcdefghijk"}, True)
+
+
+def test_youtube_visible_search_and_reviewed_subscription_use_ego_laya(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    channel = "UC" + "B" * 22
+    calls = []
+
+    def ego(action, args, apply):
+        calls.append((action, args.copy(), apply))
+        if action == "search" and not apply:
+            return {"ok": True, "verified": True, "mode": "read", "source": "Ego Lite visible page via Laya",
+                "summary": "Visible search cards; result set is partial.", "incomplete": True,
+                "results": [{"type": "channel", "id": channel, "title": "Fixture AI channel",
+                    "url": "https://www.youtube.com/channel/" + channel, "description": "Fixture visible description"}]}
+        raise AssertionError(f"unexpected Ego/Laya fixture action: {action}, apply={apply}")
+
+    pc.server.youtube_ego_stub = ego
+    native_calls = []
+    def preview(action, args):
+        native_calls.append(("preview", action, args))
+        return {"status": "prepared", "id": "fixture-id", "digest": "fixture-digest",
+                "intent": {"action": action, "account": "@owner", "target": channel,
+                           "target_label": "Fixture AI channel", "current": "Subscribe", "proposed": "Subscribed"}}
+    def apply(ident, digest):
+        native_calls.append(("apply", ident, digest))
+        return {"status": "verified"}
+    pc.server.youtube_native_preview_stub = preview
+    pc.server.youtube_native_apply_stub = apply
+    page.get_by_label("Type").select_option("channel")
+    page.get_by_label("Search").fill("fixture AI channel")
+    page.locator(".pc-radar-search button[type='submit']").click()
+    expect(page.locator(".pc-radar-result")).to_contain_text("Fixture AI channel")
+    expect(page.locator("main")).to_contain_text("1 visible results · partial page")
+    expect(page.locator("main")).to_contain_text("Visible search cards; result set is partial.")
+
+    page.get_by_role("button", name="Review subscribe").click()
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("@owner")
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("Fixture AI channel")
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("Subscribe → Subscribed")
+    page.locator("dialog.pc-dialog").get_by_role("button", name="Subscribe", exact=True).click()
+    expect(page.locator(".pc-toast")).to_contain_text("verified after reload")
+    assert calls == [("search", {"query": "fixture AI channel", "type": "channel", "max": 25}, False)]
+    assert native_calls == [("preview", "subscribe", {"channel": channel}), ("apply", "fixture-id", "fixture-digest")]
+    pc.shot("radar-youtube-subscription-review")
+
+
+def test_transcript_cleanup_can_be_retried_from_panel(pc):
+    from unittest import mock
+    from backend.radar import Radar
+    radar = Radar(pc.server.root)
+    ident = radar.import_transcript({"video_id": "abcdefghijk", "language": "en", "provenance": "authorized",
+                                     "segments": [{"start_ms": 0, "text": "Private test transcript"}]})["id"]
+    with mock.patch.object(radar, "_remove_transcript_files", return_value=False):
+        radar.delete_transcript(ident)
+    page = pc.open("radar-research")
+    wait_loaded(page)
+    expect(page.locator("main")).to_contain_text("private files awaiting cleanup")
+    page.get_by_role("button", name="Retry transcript cleanup").click()
+    expect(page.locator("main")).not_to_contain_text("private files awaiting cleanup")
+    assert radar.research()["transcript_cleanup_pending"] == []
+
+
+def test_uncertain_upload_requires_explicit_notification_review(pc):
+    from backend.radar import Radar
+    radar = Radar(pc.root)
+    radar.record_upload_alerts([{'video_id': 'abcdefghijk', 'title': 'Uncertain visible upload',
+        'observed_age': '1 hour ago'}], initial_status='candidate')
+    page = pc.open('radar-youtube')
+    wait_loaded(page)
+    page.get_by_role('tab', name='Review changes').click()
+    expect(page.locator('main')).to_contain_text('Freshness is unverified; no notification was queued.')
+    assert radar.pending_upload_alerts() == []
+    page.get_by_role('button', name='Queue notification').click()
+    expect(page.locator('.pc-toast')).to_contain_text('Notification queued')
+    assert [row['video_id'] for row in radar.pending_upload_alerts()] == ['abcdefghijk']
+
+
+def test_youtube_playlist_move_review_keeps_owner_reported_progress(pc):
+    from backend.radar import Radar
+    radar = Radar(pc.server.root)
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    item = radar.record_youtube_action(
+        "playlist_move", "https://www.youtube.com/playlist?list=PL1234",
+        {"source_playlist_id": "PL1234", "destination_playlist_id": "PL5678", "video_id": "abcdefghijk"})
+    page.reload()
+    wait_loaded(page)
+    page.get_by_role("tab", name="Review changes").click()
+    page.on("dialog", lambda dialog: dialog.accept())
+    expect(page.locator("main")).to_contain_text("awaiting copy")
+    page.get_by_role("button", name="I copied the video").click()
+    expect(page.locator("main")).to_contain_text("copy reported")
+    page.get_by_role("button", name="I checked the destination").click()
+    expect(page.locator("main")).to_contain_text("destination reported")
+    page.get_by_role("button", name="I removed the source item").click()
+    expect(page.locator("main")).to_contain_text("source removal reported")
+    assert radar._read()["youtube"]["account_actions"][0]["id"] == item["id"]
+
+
+def test_youtube_library_reads_are_sequential_and_partial(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    channel = "UC" + "C" * 22
+    playlist = "PLfixture123"
+    calls = []
+
+    def ego(action, args, apply):
+        calls.append((action, args, apply))
+        if action == "subscriptions":
+            return {"ok": True, "verified": True, "mode": "read", "summary": "Visible subscription cards.",
+                "subscriptions": [{"channelId": channel, "title": "Visible subscription",
+                    "url": "https://www.youtube.com/channel/" + channel}]}
+        if action == "playlists":
+            return {"ok": True, "verified": True, "mode": "read", "summary": "Visible playlist cards.",
+                "playlists": [{"playlistId": playlist, "title": "Visible playlist",
+                    "url": "https://www.youtube.com/playlist?list=" + playlist}]}
+        if action == "playlist_items":
+            return {"ok": True, "verified": True, "mode": "read", "summary": "Visible video rows.",
+                "items": [{"videoId": "abcdefghijk", "title": "Visible video",
+                    "url": "https://www.youtube.com/watch?v=abcdefghijk"}]}
+        raise AssertionError(f"unexpected Ego/Laya fixture action: {action}")
+
+    pc.server.youtube_ego_stub = ego
+    page.get_by_role("tab", name="Library").click()
+    page.get_by_role("button", name="Read subscriptions and playlists with Ego Lite").click()
+    expect(page.locator("main")).to_contain_text("Visible subscription")
+    expect(page.locator("main")).to_contain_text("Visible playlist")
+    expect(page.locator("main").get_by_text("Local model draft of the initial view · verify in Ego Lite", exact=False)).to_have_count(2)
+    assert calls[:2] == [("subscriptions", {"max": 50}, False), ("playlists", {"max": 50}, False)]
+    page.get_by_role("button", name="Read visible contents").click()
+    expect(page.locator("main")).to_contain_text("Visible video")
+    expect(page.locator("main")).to_contain_text("Visible contents are partial")
+    assert calls[-1] == ("playlist_items", {"playlist_id": playlist, "max": 25}, False)
+    assert all(not apply for _, _, apply in calls)
+
+
+def test_youtube_library_prevents_overlapping_reads_and_shows_progress(pc):
+    import threading
+
+    started, release = threading.Event(), threading.Event()
+    calls = []
+
+    def ego(action, args, apply):
+        calls.append(action)
+        if action == 'subscriptions':
+            started.set()
+            if not release.wait(10):
+                raise RuntimeError('library fixture was not released')
+            return {'ok': True, 'verified': True, 'subscriptions': []}
+        if action == 'playlists':
+            return {'ok': True, 'verified': True, 'playlists': []}
+        raise AssertionError(f'unexpected action: {action}')
+
+    pc.server.youtube_ego_stub = ego
+    page = pc.open('radar-youtube')
+    wait_loaded(page)
+    page.get_by_role('tab', name='Library').click()
+    page.get_by_role('button', name='Read subscriptions and playlists with Ego Lite').click()
+    try:
+        assert started.wait(5), 'the library request did not start'
+        busy = page.get_by_role('button', name='Reading YouTube library…')
+        expect(busy).to_be_disabled()
+        expect(busy).to_have_attribute('aria-busy', 'true')
+        busy.evaluate("button => button.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+        assert calls == ['subscriptions']
+    finally:
+        release.set()
+    expect(page.get_by_role('button', name='Read subscriptions and playlists with Ego Lite')).to_be_enabled()
+    assert calls == ['subscriptions', 'playlists']
+
+
+def test_youtube_advisory_remains_visible_for_human_review(pc):
+    page = pc.open('radar-youtube')
+    wait_loaded(page)
+    message = ('Ego Lite handed the page to you for review. Radar did not click a YouTube control. '
+               'Unverified Inkling suggestion from the earlier page snapshot: Research. Verify it yourself.')
+    page.route('**/radar/youtube/ego', lambda route: route.fulfill(
+        status=409, content_type='application/json', body=json.dumps({'error': message, 'code': 'ego_handoff_required'})))
+    page.get_by_role('tab', name='Library').click()
+    page.get_by_role('button', name='Read subscriptions and playlists with Ego Lite').click()
+    dialog = page.locator('dialog[open]')
+    expect(dialog).to_contain_text('Unverified Inkling suggestion')
+    expect(dialog).to_contain_text('Verify it yourself')
+    assert dialog.get_by_role('button', name='Close').count() == 2
+    dialog.get_by_role('button', name='Close').first.click()
+    expect(dialog).to_have_count(0)
+
+
+def test_channel_advice_form_requests_handoff(pc):
+    page = pc.open('radar-youtube')
+    wait_loaded(page)
+    calls = []
+    message = ('Ego Lite handed the page to you for review. Radar did not click a YouTube control. '
+               'Unverified Inkling suggestion from the earlier page snapshot: December skywatching. Verify it yourself.')
+    def respond(route):
+        calls.append(route.request.post_data_json)
+        route.fulfill(status=409, content_type='application/json',
+                      body=json.dumps({'error': message, 'code': 'ego_handoff_required'}))
+    page.route('**/radar/youtube/ego', respond)
+    page.get_by_label('Channel for advice').fill('@NASAJPL')
+    page.get_by_label('What are you looking for?').fill('Find December skywatching')
+    page.get_by_role('button', name='Get review-only suggestion').click()
+    dialog = page.locator('dialog[open]')
+    expect(dialog).to_contain_text('Unverified Inkling suggestion')
+    expect(dialog).to_contain_text('December skywatching')
+    assert calls == [{'action': 'channel_advice', 'args': {'target': '@NASAJPL',
+                     'goal': 'Find December skywatching'}, 'apply': False}]
+    dialog.get_by_role('button', name='Close').first.click()
+    expect(dialog).to_have_count(0)
+
+
+def test_youtube_library_busy_state_clears_after_navigation(pc):
+    import threading
+
+    started, release = threading.Event(), threading.Event()
+    calls = []
+
+    def ego(action, args, apply):
+        calls.append(action)
+        started.set()
+        if not release.wait(10):
+            raise RuntimeError('library fixture was not released')
+        return {'ok': True, 'verified': True, 'subscriptions': []}
+
+    pc.server.youtube_ego_stub = ego
+    page = pc.open('radar-youtube')
+    wait_loaded(page)
+    page.get_by_role('tab', name='Library').click()
+    page.get_by_role('button', name='Read subscriptions and playlists with Ego Lite').click()
+    try:
+        assert started.wait(5), 'the library request did not start'
+        nav(page, 'Research')
+        nav(page, 'YouTube')
+        expect(page.get_by_role('button', name='Reading YouTube library…')).to_be_disabled()
+    finally:
+        release.set()
+    expect(page.get_by_role('button', name='Read subscriptions and playlists with Ego Lite')).to_be_enabled()
+    assert calls == ['subscriptions']
+
+
+def test_youtube_library_visible_reads_stay_partial_and_do_not_handoff(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    calls = []
+
+    def ego(action, args, apply):
+        calls.append((action, apply))
+        return {"ok": True, "verified": True, "mode": "read", "incomplete": True,
+                "results": [{"type": "video", "id": "abcdefghijk", "title": "Visible fixture video",
+                             "url": "https://www.youtube.com/watch?v=abcdefghijk"}]}
+
+    pc.server.youtube_ego_stub = ego
+    page.get_by_role("tab", name="Library").click()
+    for label, action in (("Read visible Watch Later", "watch_later"),
+                          ("Read visible liked videos", "liked"),
+                          ("Read visible watch history", "history")):
+        page.get_by_role("button", name=label).click()
+        modal = page.get_by_role("dialog", name="YouTube page read")
+        expect(modal).to_contain_text("Visible fixture video")
+        expect(modal).to_contain_text("partial result set")
+        modal.get_by_role("button", name="Close").first.click()
+        assert calls[-1] == (action, False)
+
+
+def test_youtube_library_opens_full_playlist_page_for_owner_review(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    calls = []
+    def ego(action, args, apply):
+        calls.append((action, args, apply))
+        return {"ok": True, "verified": True, "handed_off": True}
+    pc.server.youtube_ego_stub = ego
+    page.get_by_role("tab", name="Library").click()
+    page.get_by_role("button", name="Open playlists in Ego Lite").click()
+    expect(page.get_by_text("Ego Lite opened the exact YouTube page and handed it to you.")).to_be_visible()
+    assert calls == [("playlists", {}, True)]
+
+
+def test_youtube_copy_review_binds_video_source_and_destination(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    source = {"title": "Source", "privacy": "private", "video_ids": ["abcdefghijk"]}
+    dest = {"title": "Destination", "privacy": "private", "video_ids": ["lmnopqrstuv"]}
+    before = {"source_id": "PLsource", "source_label": "Source", "source": source,
+              "destination": dest, "video_id": "abcdefghijk"}
+    after = {**before, "destination": {**dest, "video_ids": ["lmnopqrstuv", "abcdefghijk"]}}
+    def ego(action, args, apply):
+        if action == "subscriptions":
+            return {"ok": True, "verified": True, "mode": "read", "subscriptions": []}
+        if action == "playlists":
+            return {"ok": True, "verified": True, "mode": "read", "playlists": [
+                {"playlistId": "PLsource", "title": "Source"}, {"playlistId": "PLdest", "title": "Destination"}]}
+        if action == "playlist_items":
+            return {"ok": True, "verified": True, "mode": "read", "items": [{"videoId": "abcdefghijk", "title": "Visible video"}]}
+        raise AssertionError(action)
+    calls = []
+    def preview(action, args):
+        calls.append((action, args))
+        return {"status": "prepared", "id": "fixture-id", "digest": "fixture-digest", "intent": {
+            "action": "playlist_copy", "account": "@owner", "target": "PLdest", "target_label": "Destination",
+            "current": before, "proposed": after}}
+    def apply(ident, digest):
+        calls.append((ident, digest))
+        return {"status": "verified"}
+    pc.server.youtube_ego_stub = ego
+    pc.server.youtube_native_preview_stub = preview
+    pc.server.youtube_native_apply_stub = apply
+    page.get_by_role("tab", name="Library").click()
+    page.get_by_role("button", name="Read subscriptions and playlists with Ego Lite").click()
+    page.get_by_role("button", name="Read visible contents").first.click()
+    page.get_by_role("button", name="Review copy", exact=True).click()
+    page.locator("dialog.pc-dialog").get_by_role("button", name="Review copy").click()
+    review = page.locator("dialog.pc-dialog")
+    expect(review).to_contain_text("@owner")
+    expect(review).to_contain_text("Source · PLsource")
+    expect(review).to_contain_text("Destination · PLdest")
+    expect(review).to_contain_text("abcdefghijk")
+    expect(review).to_contain_text("Source remains unchanged")
+    review.get_by_role("button", name="Copy video").click()
+    expect(page.locator(".pc-toast")).to_contain_text("Video copy verified after reload")
+    assert calls == [("playlist_copy", {"source_playlist_id": "PLsource", "destination_playlist_id": "PLdest",
+                                        "video_id": "abcdefghijk"}), ("fixture-id", "fixture-digest")]
+
+
+def test_youtube_move_review_explains_destination_verification(pc):
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    def ego(action, args, apply):
+        if action == "subscriptions":
+            return {"ok": True, "verified": True, "mode": "read", "subscriptions": []}
+        if action == "playlists":
+            return {"ok": True, "verified": True, "mode": "read", "playlists": [
+                {"playlistId": "PLsource", "title": "Source"},
+                {"playlistId": "PLdest", "title": "Destination"}]}
+        if action == "playlist_items":
+            return {"ok": True, "verified": True, "mode": "read", "items": [
+                {"videoId": "abcdefghijk", "title": "Visible video"}]}
+        raise AssertionError(f"unexpected action: {action}, apply={apply}")
+    pc.server.youtube_ego_stub = ego
+    src = {"title": "Source", "privacy": "private", "video_ids": ["abcdefghijk"]}
+    dst = {"title": "Destination", "privacy": "private", "video_ids": []}
+    before = {"source_id": "PLsource", "source_label": "Source", "source": src,
+              "destination": dst, "video_id": "abcdefghijk"}
+    after = {**before, "source": {**src, "video_ids": []}, "destination": {**dst, "video_ids": ["abcdefghijk"]}}
+    pc.server.youtube_native_preview_stub = lambda action, args: {"status": "prepared", "id": "fixture-id", "digest": "fixture-digest",
+        "intent": {"action": "playlist_move", "account": "@owner", "target": "PLdest", "target_label": "Destination",
+                   "current": before, "proposed": after}}
+    page.get_by_role("tab", name="Library").click()
+    page.get_by_role("button", name="Read subscriptions and playlists with Ego Lite").click()
+    page.get_by_role("button", name="Read visible contents").first.click()
+    expect(page.locator("main")).to_contain_text("Visible video")
+    page.get_by_role("button", name="Review move").click()
+    page.locator("dialog.pc-dialog").get_by_role("button", name="Review move").click()
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("Verify the destination copy before removing the source.")
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("@owner")
+    expect(page.locator("dialog.pc-dialog")).to_contain_text("abcdefghijk")
+
+
+def test_partial_move_requires_explicit_review_before_continuing(pc):
+    from backend.radar import Radar
+    from backend.youtube_transactions import YouTubeTransactions
+    ledger = YouTubeTransactions(Radar(pc.root))
+    src = {"title": "Source", "privacy": "private", "video_ids": ["abcdefghijk"]}
+    dst = {"title": "Destination", "privacy": "private", "video_ids": []}
+    before = {"source_id": "PLsource", "source_label": "Source", "source": src,
+              "destination": dst, "video_id": "abcdefghijk"}
+    after = {**before, "source": {**src, "video_ids": []}, "destination": {**dst, "video_ids": ["abcdefghijk"]}}
+    intent = {"action": "playlist_move", "account": "@owner", "target": "PLdest", "target_label": "Destination",
+              "current": before, "proposed": after}
+    row = ledger.prepare(intent); claim = ledger.claim(row["id"], row["digest"])
+    ledger.checkpoint_move_copy(row["id"], claim["claim"], {"account": "@owner", "target": "PLdest",
+        "state": {**before, "destination": after["destination"]}})
+    assert ledger.finish(row["id"], claim["claim"], pre_dispatch_failure=True)["status"] == "partial"
+    calls = []
+    pc.server.youtube_native_continue_stub = lambda ident, digest: calls.append((ident, digest)) or {"status": "verified"}
+    page = pc.open("radar-youtube"); wait_loaded(page)
+    page.get_by_role("tab", name="Review changes").click()
+    page.get_by_role("button", name="Review and continue move").click()
+    review = page.locator("dialog.pc-dialog")
+    expect(review).to_contain_text("@owner")
+    expect(review).to_contain_text("Source · PLsource")
+    expect(review).to_contain_text("Destination · PLdest")
+    expect(review).to_contain_text("abcdefghijk")
+    assert calls == []
+    review.get_by_role("button", name="Continue move").click()
+    expect(page.locator(".pc-toast")).to_contain_text("Video move verified after reload")
+    assert calls == [(row["id"], row["digest"])]
+
+
+def test_partial_move_can_keep_both_copies_via_real_route(pc, monkeypatch):
+    from backend import youtube_ego
+    from backend.radar import Radar
+    from backend.youtube_transactions import YouTubeTransactions
+    ledger = YouTubeTransactions(Radar(pc.root))
+    src = {"title": "Source", "privacy": "private", "video_ids": ["abcdefghijk"]}
+    dst = {"title": "Destination", "privacy": "private", "video_ids": []}
+    before = {"source_id": "PLsource", "source_label": "Source", "source": src,
+              "destination": dst, "video_id": "abcdefghijk"}
+    after = {**before, "source": {**src, "video_ids": []}, "destination": {**dst, "video_ids": ["abcdefghijk"]}}
+    row = ledger.prepare({"action": "playlist_move", "account": "@owner", "target": "PLdest",
+                          "target_label": "Destination", "current": before, "proposed": after})
+    space = "Personal Crew · YouTube native " + "a" * 16
+    claim = ledger.claim(row["id"], row["digest"], operation_space=space)
+    ledger.checkpoint_move_copy(row["id"], claim["claim"], {"account": "@owner", "target": "PLdest", "state": {**before, "destination": after["destination"]}})
+    ledger.finish(row["id"], claim["claim"], pre_dispatch_failure=True)
+    monkeypatch.setattr(youtube_ego, "_route", lambda action, args, root: (args["playlist_id"], ""))
+    def read(url, kind, *, root, guard_space):
+        assert guard_space == space
+        return {"account": "@owner", "label": "Source" if url == "PLsource" else "Destination",
+                "state": src if url == "PLsource" else after["destination"]}
+    monkeypatch.setattr(youtube_ego, "native_observation", read)
+    page = pc.open("radar-youtube"); wait_loaded(page)
+    page.get_by_role("tab", name="Review changes").click()
+    page.get_by_role("button", name="Keep both copies", exact=True).click()
+    page.locator("dialog.pc-dialog").get_by_role("button", name="Keep both copies", exact=True).click()
+    expect(page.locator(".pc-toast")).to_contain_text("Both copies verified")
+    assert ledger.radar._read()["youtube"]["execution_transactions"][0]["status"] == "copied_only"
+
+
+def test_youtube_account_page_does_not_infer_identity_and_old_api_route_is_gone(pc):
+    from backend.core import PanelError
+
+    page = pc.open("radar-youtube")
+    wait_loaded(page)
+    seen = []
+
+    def ego(action, args, apply):
+        seen.append((action, args, apply))
+        if action == "account":
+            return {"ok": True, "verified": True, "mode": "read", "summary": "Account page is open; check the signed-in identity in Ego Lite.", "results": []}
+        raise PanelError("bad_action", "Unsupported action.", 404)
+
+    pc.server.youtube_ego_stub = ego
+    page.get_by_role("button", name="Read account page with Ego Lite").click()
+    expect(page.locator(".pc-toast")).to_contain_text("visible YouTube account page")
+    expect(page.locator("main")).to_contain_text("save its handle privately with the reviewed action")
+    assert seen == [("account", {}, False)]
+    status = page.evaluate("fetch('/api/apps/personal-crew/radar/youtube/api', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({action:'search',args:{query:'x'}})}).then(r=>r.status)")
+    assert status == 404
 
 
 

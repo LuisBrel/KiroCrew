@@ -96,11 +96,32 @@ def pick_consequence(summary: str, title: str = "") -> str | None:
 
 
 def grounded(why: str, title: str, summary: str) -> bool:
-    """A model line may only use numbers the source itself states (Gate 4)."""
+    """Check numerical consistency only; this does not prove factual grounding."""
     return _numbers(why) <= _numbers(f"{title} {summary}")
 
 
-def curate_news(news: list[dict[str, Any]], curator: Any | None) -> dict[str, int]:
+def sufficient_source_summary(summary: str) -> bool:
+    """Do not ask the model to invent context from a title or boilerplate alone."""
+    text = " ".join(str(summary or "").split())
+    return len(text) >= 40 and len(re.findall(r"\b[A-Za-z][A-Za-z'-]{2,}\b", text)) >= 6
+
+
+def verified_source_excerpt(line: str, summary: str) -> str | None:
+    """Accept only a complete source sentence, allowing a missing final period."""
+    if not isinstance(line, str):
+        return None
+    candidate = " ".join(line.split()).strip()
+    for raw in _SENTENCE_RE.split(summary.strip()):
+        sentence = " ".join(raw.split()).strip()
+        if not 25 <= len(sentence) <= 300 or sentence.endswith(("…", "...")):
+            continue
+        if candidate == sentence or (not sentence.endswith(('.', '!', '?')) and candidate == sentence + '.'):
+            return sentence if sentence.endswith(('.', '!', '?')) else sentence + '.'
+    return None
+
+
+def curate_news(news: list[dict[str, Any]], curator: Any | None, *, fallback_curator: Any | None = None,
+                fallback_model: str = "", source_extractive: bool = False) -> dict[str, int]:
     """Attach ``why`` and ``why_source`` (model | summary | none) to each item, in place.
 
     ``curator`` is a reachable ``engine.brief.curate.LocalCurator`` or None. A
@@ -110,15 +131,28 @@ def curate_news(news: list[dict[str, Any]], curator: Any | None) -> dict[str, in
     counts = {"model": 0, "summary": 0, "none": 0}
     for item in news:
         title = str(item.get("title") or "")
-        summary = str(item.get("summary") or "")
+        summary = str(item.get("curation_context") or item.get("summary") or "")
         why, source = None, "none"
-        if curator is not None:
-            try:
-                line = curator.why_it_matters(title, summary)
-            except Exception:  # an unreachable model is normal; fall back
-                line = None
-            if line and grounded(line, title, summary):
-                why, source = line.strip(), "model"
+        item.pop("why_requested_model", None)
+        item.pop("why_kind", None)
+        if sufficient_source_summary(summary):
+            for candidate in (curator, fallback_curator):
+                if candidate is None:
+                    continue
+                try:
+                    line = (candidate.source_excerpt(summary) if source_extractive or candidate is fallback_curator
+                            else candidate.why_it_matters(title, summary))
+                except Exception:  # an unreachable model is normal; fall back
+                    line = None
+                if source_extractive or candidate is fallback_curator:
+                    line = verified_source_excerpt(line, summary)
+                if line and grounded(line, title, summary):
+                    why, source = line.strip(), "model"
+                    if source_extractive or candidate is fallback_curator:
+                        item["why_kind"] = "source_excerpt"
+                    if candidate is fallback_curator and fallback_model:
+                        item["why_requested_model"] = fallback_model
+                    break
         if why is None:
             picked = pick_consequence(summary, title)
             if picked:
@@ -187,6 +221,8 @@ def render_item(item: dict[str, Any], as_of: str) -> str | None:
     if item.get("why_source") == "model" and not has_consequence(why):
         why = "this matters because " + why[0].lower() + why[1:]
     first = why if why.casefold().startswith(title.casefold()) else f"{title}: {why}"
+    if item.get("why_source") == "model":
+        first += " [Model draft; verify source.]"
     return f"- {first}\n  ({_source_label(str(item.get('source_ref') or ''))}, as of {as_of})."
 
 
@@ -323,10 +359,64 @@ def slot_for(name: str, now: datetime) -> str:
     return "morning" if now.hour < 12 else "afternoon" if now.hour < 18 else "night"
 
 
+def compose_radar(result: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Keep a readable, source-linked record of every item in a Radar run."""
+    payload = result.get("brief") if isinstance(result.get("brief"), dict) else {}
+    news = payload.get("news") if isinstance(payload.get("news"), list) else []
+    lines = ["# Personal Crew Radar · Research", "", f"Generated: {_clean(result.get('generated_at'))}", ""]
+    errors = result.get("errors") if isinstance(result.get("errors"), list) else []
+    if errors:
+        lines.extend(["**Partial run: one or more sources failed.**", ""])
+    count = 0
+    other = payload.get("other_news") if isinstance(payload.get("other_news"), list) else []
+    pending = payload.get("pending_source_review") if isinstance(payload.get("pending_source_review"), list) else []
+    for index, item in enumerate(news + other + pending):
+        if index == len(news) and other:
+            lines.extend(["# Other discoveries", "", "No configured interest keyword matched these items; review them separately.", ""])
+        if index == len(news) + len(other) and pending:
+            lines.extend(["# Needs source review", "", "These items still need a grounded explanation and will be retried.", ""])
+        if not isinstance(item, dict) or not _clean(item.get("title")):
+            continue
+        title = _clean(item.get("title"))
+        lines.extend([f"## {title}", ""])
+        topics = item.get("matched_topics")
+        if isinstance(topics, list) and topics:
+            lines.extend(["Matched interests: " + ", ".join(_clean(topic) for topic in topics), ""])
+        url = str(item.get("source_ref") or "").strip()
+        try:
+            parsed = urlsplit(url)
+            valid_url = (parsed.scheme in ("http", "https") and bool(parsed.hostname)
+                         and not parsed.username and not parsed.password
+                         and not any(ch.isspace() or ch in "<>" for ch in url))
+        except ValueError:
+            valid_url = False
+        if valid_url:
+            lines.extend([f"Source: <{url}>", ""])
+        why = _clean(item.get("why"))
+        if why:
+            label = "Model draft; verify source" if item.get("why_source") == "model" else "Source summary"
+            if item.get("why_source") == "model" and item.get("why_kind") == "source_excerpt":
+                label = ("Source excerpt selected with Inkling; verify source"
+                         if item.get("why_requested_model") == "inkling-2-mini-oq4e-mtp"
+                         else "Locally selected source excerpt; verify source")
+            lines.extend([f"{label}: {why}.", ""])
+        else:
+            lines.extend(["Open the source for details; no interpretation was generated.", ""])
+        count += 1
+    if not count:
+        lines.extend(["No new or changed items in this run.", ""])
+    return "\n".join(lines), {"slot": "radar", "items": count, "errors": len(errors), "warnings": 0}
+
+
 def compose_file(json_path: Path, slot: str | None = None, *, tz: str = "",
                  state_root: str | None = None) -> tuple[Path, dict[str, Any]]:
     """Compose next to the JSON: <date>-<slot>.md. Returns (path, stats incl. lint)."""
     result = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    if result.get("slot") == "Personal Crew Radar":
+        text, stats = compose_radar(result)
+        out = Path(json_path).with_suffix(".md")
+        write_atomic(out, text)
+        return out, stats
     generated = str(result.get("generated_at") or "")
     try:
         when = datetime.fromisoformat(generated)

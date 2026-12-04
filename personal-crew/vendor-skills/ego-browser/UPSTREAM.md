@@ -18,10 +18,22 @@ refreshed from Ego Lite 2.1.0. On 2026-11-11 the vendor files were refreshed to
 2.2.0 with `tools/refresh_ego_browser.py --from ~/.local/share/ego/ego-skills`
 (`references/vendor-SKILL.md` and `references/install.md` changed; the router,
 site packs, LinkedIn desk, posting controls and private records were preserved).
-The same day the three discovery links the Ego Lite installer creates
+The same day the three discovery links then known from the Ego Lite installer
 (`~/.agents/skills`, `~/.claude/skills`, `~/.kiro/skills`) were repointed from the
 raw vendor folder to this guarded router, which is the one alias the preflight
 accepts; the originals are recorded in `~/.ego-browser-links-backup-20261111/`.
+
+On 2026-11-28, preflight found additional Antigravity discovery paths and five
+aliases still resolving to the raw vendor copy. `repair_discovery_links.py`
+backed up and reconciled those links to the guarded router. The Codex and
+KiroCrew crew-skill aliases already pointed to that same router. The reversible
+backup is `~/Library/Application Support/ChatWorkspaceSafety/backups/ego-browser-links-20261128T195219Z/`.
+The preflight now checks both `~/.gemini/config/skills` and
+`~/.gemini/antigravity-cli/skills`. The live preflight passed with Ego Lite
+0.6.3.17 and vendor skill 2.2.1.
+
+The site-pack linter was run on 2026-11-28 against all 17 site recipe files:
+150 table actions, zero findings.
 
 ## Where it came from
 
@@ -49,6 +61,47 @@ live beside them in `data/ego-browser/`.
 
 ## Local changes
 
+- 2026-11-30 (Personal Crew): propagate an explicitly inherited YouTube move
+  lease descriptor through the bounded runner to its browser client, so recovery
+  cannot mistake an orphaned command for a finished worker.
+- 2026-11-30 (Personal Crew): update YouTube private playlist create, rename,
+  reorder and add/remove recipes from a live Ego Lite probe on an owner-approved disposable
+  playlist; verify the exact target, privacy and video after changes.
+- 2026-11-30 (Personal Crew): record the observed YouTube subscription menu and
+  confirmation flow, verified after reload with the original state restored.
+- 2026-11-30 (Personal Crew): the site-pack linter distinguishes JavaScript
+  fences from JSON, checks documented numbered-page aliases such as `p1`, and
+  rejects pacing waits over 30 seconds. Fixture coverage checks each rule.
+- 2026-11-29 (Personal Crew): match explicit site names as whole terms instead
+  of routing generic words such as `report`, `booking`, `inbox`, or `electricity bill`
+  to a named provider. An exploratory two-stage Laya grouping was not adopted:
+  on synthetic probes it confidently mapped a bus timetable to SJ and a cloud
+  bill to Pepe Energy. Smaller unclamped buckets are not proof of calibration;
+  the 11+ bucket warning remains unresolved and ambiguous routes fall back.
+- 2026-11-29 (Personal Crew): distinguish verified page readback from an
+  unverified local-model summary. A public-page smoke test produced a claim
+  absent from its source; callers must check draft claims against the page.
+- 2026-11-29 (Personal Crew): Laya browser decisions reject unoffered choices
+  and invalid confidence values, and escalate when the selected choice bucket's
+  temperature was clamped. This preserves the separate action permission gate.
+- 2026-11-29 (Personal Crew): preflight recognizes only this router or the
+  canonical installed router as managed discovery targets, and compares the
+  vendor skill, references, installer and learning files against the installed
+  vendor copy even when its version is unchanged. It reports drift without modifying vendor or local recipes,
+  and warns when the installed vendor skill is unavailable so the comparison cannot be performed.
+- 2026-11-29 (Personal Crew): bounded `ego-read` output to a short result from a
+  loopback-only local summarizer; raw DOM stays inside the local executor and
+  its bundled Briefing dependencies are available from Laya's Python runtime.
+  Resolve all host A/AAAA answers before a real read and use a proxy-free client
+  for page summaries.
+  Verified page text is screened before TaskSpace finish or hand-off. URL and
+  action candidates now reject Chromium numeric loopback forms and normalized
+  write labels. Site routing and the assistant preview wording were corrected.
+- 2026-11-29 (Personal Crew): the shared `laya.sh ego-read` executor now owns
+  authorized read-only page actions. The router and site guidance distinguish
+  it from `route-site` and `laya_driver.py run-loop`, which only select. The
+  personal-assistant prompt routes reads through the executor; account writes
+  remain behind the site's existing exact-target approval gate.
 - 2026-11-26 (Personal Crew): documented the local vision and Laya text
   classification workflow in `references/sites/vision/guide.md` and
   linked it from the local router. This does not modify the vendor skill.
@@ -169,6 +222,13 @@ live beside them in `data/ego-browser/`.
   update when onboarding re-creates vendor discovery links. The local router now
   documents the dry-run, apply and preflight sequence.
 
+- 2026-11-30 (Personal Crew): corrected the YouTube private-playlist reorder
+  note to record the already documented top and bottom read-backs, including
+  the fixture-library limitation. Arbitrary positions remain unverified.
+- 2026-11-30 (Personal Crew): recorded the observed modern YouTube library
+  card layout used by the Radar extractor for liked videos and history. The
+  read remains viewport-bounded and does not establish list completeness.
+
 ## Where the installer and the app write
 
 From `scripts/install.sh` (v1.5) and `references/install.md`: the installer
@@ -185,11 +245,15 @@ into their skill directories", including `~/.agents/skills` and
 says agent integrations are re-synced after every browser update. Issue
 `https://github.com/citrolabs/ego-lite/issues/393` reports that a stale copy in
 another harness folder shadows the new one and "silently fail[s]" on the old API.
-None of those copies is this folder, and none links to it. The preflight lists
-each one it finds (`WARN second ego-browser copy ...`), prints the refresh command
-when its version is newer than ours, and refuses to continue with exit 78 until
-the unmanaged copy is moved. Moving one aside needs the user's yes. A symlink back
-to this guarded router is the one accepted alias.
+The discovery locations on this host are managed symlinks to the installed guarded
+router; the vendor's own source remains separate. Preflight warns about unmanaged
+copies, compares the vendor files for drift, and refuses to continue with exit 78
+when a competing copy can bypass the router. Moving a real directory aside needs
+the user's yes. `tools/repair_discovery_links.py` only repoints existing symlinks
+and keeps a backup; it refuses real directories.
+Before applying a repair plan it also rechecks the planned link targets and
+refuses stale plans. This is a pre-application check, not an atomic lock against
+another process changing a link during the repair itself.
 
 Three guards make an overwrite or bypass of this folder loud instead of silent:
 `tools/preflight_ego_browser.py` stops with exit 78 when `SKILL.md` lacks the
@@ -200,14 +264,15 @@ the app's `tests/test_ego_browser.py` fails on the same conditions.
 
 - `https://lite.ego.app/document/en/docs/ego-browser` still documents the
   pre-2.0 helper API (`useOrCreateTaskSpace`, `openOrReuseTab`, `snapshotText`,
-  `js()`, `cliLog`, `wait()` and `timeout` in seconds). `references/api.md`
-  (2.0.0, generated from the package's public API schema) wins: every time there
-  is milliseconds, and those helpers do not exist.
+  `js()`, `cliLog`, `wait()` and `timeout` in seconds). The bundled v2 API
+  reference (`references/api.md`, generated from the package's public API schema)
+  is the source used by current recipes and the linter; the legacy helper names
+  are not used in the recipes.
 - The same page says not to preflight when the user asked for ego-browser. The
   router keeps its preflight, because it also guards against an overwritten router.
 - The same page says the runtime reads site learnings from its own skill bundle,
   or from `EGO_BROWSER_AGENT_WORKSPACE`; so this folder's `learnings/` is likely
-  not what the runtime reads (inferred from a pre-2.0 page, NOT CHECKED on 2.0.0).
+  not what the runtime reads (inferred from that page; still not checked).
 
 ## Refreshing
 

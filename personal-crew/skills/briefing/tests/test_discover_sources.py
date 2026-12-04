@@ -63,7 +63,7 @@ class ScoreTests(unittest.TestCase):
         self.assertIn("Nothing is added until Luis says yes", table)
 
     def test_fetch_is_inferred(self) -> None:
-        self.assertEqual(ds.infer_fetch({"url": "https://www.youtube.com/@x"}), "atom")
+        self.assertEqual(ds.infer_fetch({"url": "https://www.youtube.com/@x"}), "ego-browser")
         self.assertEqual(ds.infer_fetch({"url": "https://github.com/o/r"}), "atom")
         self.assertEqual(ds.infer_fetch({"url": "https://ex.org/api/v1/items"}), "api")
         self.assertEqual(ds.infer_fetch({"url": "https://ex.org/about"}), "page")

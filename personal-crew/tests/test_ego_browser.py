@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -125,6 +126,17 @@ class RouterTests(unittest.TestCase):
             "tools/refresh_ego_browser.py",
         ):
             self.assertIn(rule, self.TEXT, rule)
+
+    def test_shared_laya_executor_is_distinguished_from_selectors(self) -> None:
+        common = (SKILL / "references" / "sites" / "common.md").read_text(encoding="utf-8")
+        agent = json.loads((ROOT / "agents" / "personal-assistant.json").read_text(encoding="utf-8"))
+        self.assertIn("laya.sh ego-read", self.TEXT)
+        self.assertIn("run-loop` only select", self.TEXT)
+        self.assertIn("laya.sh ego-read", common)
+        self.assertIn("loopback-configured local summarizer", common)
+        self.assertIn("never DOM", self.TEXT)
+        self.assertIn("run-loop` is a selector, not a browser executor", agent["prompt"])
+        self.assertIn("`mailctl.py` previews without `--confirm`", agent["prompt"])
 
 
 class PreflightTests(unittest.TestCase):
@@ -373,16 +385,64 @@ class PreflightLookupTests(unittest.TestCase):
         entry.mkdir()
         self.assertEqual(self.mod.other_copies(skill_dir=entry, dirs=[str(self.copies)]), [])
 
-    def test_a_link_to_a_managed_router_is_not_an_unmanaged_copy(self) -> None:
-        managed = self.copies / "installed-router"
-        managed.mkdir()
-        (managed / "SKILL.md").write_text(
-            f"---\nname: ego-browser\n---\n{self.mod.ROUTER_MARKER}\n",
-            encoding="utf-8",
-        )
+    def test_only_canonical_router_alias_is_managed(self) -> None:
+        managed = Path(self.home.name) / ".kiro/crew/apps/personal-crew/vendor-skills/ego-browser"
+        managed.mkdir(parents=True)
+        (managed / "SKILL.md").write_text(self.mod.ROUTER_MARKER, encoding="utf-8")
         entry = self.copies / "ego-browser"
         entry.symlink_to(managed, target_is_directory=True)
-        self.assertEqual(self.mod.other_copies(skill_dir=self.copies / "ours", dirs=[str(self.copies)]), [])
+        with mock.patch.object(self.mod.Path, "home", return_value=Path(self.home.name)):
+            self.assertEqual(self.mod.other_copies(skill_dir=self.copies / "ours", dirs=[str(self.copies)]), [])
+            entry.unlink()
+            other = self.copies / "other-router"
+            other.mkdir()
+            (other / "SKILL.md").write_text(self.mod.ROUTER_MARKER, encoding="utf-8")
+            entry.symlink_to(other, target_is_directory=True)
+            found = self.mod.other_copies(skill_dir=self.copies / "ours", dirs=[str(self.copies)])
+            self.assertEqual(len(found), 1)
+            self.assertTrue(found[0]["router"])
+
+    def test_vendor_content_drift_is_detected_without_version_change(self) -> None:
+        vendor = Path(self.home.name) / "vendor.md"
+        local = Path(self.home.name) / "shared"
+        (local / "references").mkdir(parents=True)
+        content = '---\nname: ego-browser\nmetadata:\n  version: "2.2.1"\n---\n'
+        vendor.write_text(content + "old", encoding="utf-8")
+        (local / "references/vendor-SKILL.md").write_text(content + "old", encoding="utf-8")
+        self.assertEqual(self.mod.vendor_drift(local, vendor), [])
+        vendor.write_text(content + "changed", encoding="utf-8")
+        self.assertIn("differs", self.mod.vendor_drift(local, vendor)[0])
+
+    def test_missing_vendor_skill_reports_that_drift_was_not_checked(self) -> None:
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            warnings = self.mod.vendor_drift(root / "shared", root / "missing" / "SKILL.md")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("drift could not be checked", warnings[0])
+
+    def test_vendor_reference_and_learning_drift_is_detected(self) -> None:
+        vendor_root = Path(self.home.name) / "vendor"
+        shared = Path(self.home.name) / "shared"
+        (vendor_root / "references").mkdir(parents=True)
+        (vendor_root / "learnings").mkdir()
+        (shared / "references").mkdir(parents=True)
+        (shared / "learnings").mkdir()
+        (vendor_root / "SKILL.md").write_text("same")
+        (shared / "references/vendor-SKILL.md").write_text("same")
+        (vendor_root / "references/api.md").write_text("api v2")
+        (shared / "references/api.md").write_text("api v1")
+        (vendor_root / "learnings/new.md").write_text("new recipe")
+        warning = self.mod.vendor_drift(shared, vendor_root / "SKILL.md")[0]
+        self.assertIn("references/api.md", warning)
+        self.assertIn("learnings/new.md", warning)
+        (shared / "references/api.md").write_text("api v2")
+        (shared / "learnings/new.md").write_text("new recipe")
+        self.assertEqual(self.mod.vendor_drift(shared, vendor_root / "SKILL.md"), [])
+        (vendor_root / "learnings/new.md").unlink()
+        warning = self.mod.vendor_drift(shared, vendor_root / "SKILL.md")[0]
+        self.assertIn("learnings/new.md (removed upstream)", warning)
+        self.assertTrue((shared / "learnings/new.md").exists())
 
     def test_version_compare(self) -> None:
         key = self.mod.version_key
@@ -497,6 +557,12 @@ class RunEgoRetryTests(unittest.TestCase):
         self.assertIn("async function reuseOrGoto(page, url, options = {})", self.mod.HELPERS)
         # Idempotent reuse: navigate only when the Page is elsewhere.
         self.assertIn("if ((await page.url()) === want) return { reused: true, url: want };", self.mod.HELPERS)
+
+    def test_move_lease_is_inherited_by_browser_client(self) -> None:
+        with tempfile.TemporaryFile() as lease, mock.patch.dict(os.environ, {"PERSONAL_CREW_YOUTUBE_LEASE_FD": str(lease.fileno())}):
+            code, out, popen, _ = self.go([], [(0, "ok\n", "")])
+            self.assertEqual(code, 0, out)
+            self.assertEqual(popen.call_args.kwargs["pass_fds"], (lease.fileno(),))
 
     def test_helpers_are_sent_before_the_script(self) -> None:
         proc = mock.Mock(pid=1, returncode=0)

@@ -36,16 +36,10 @@ feeds:
       label: "Example"
       category: "engineering"
   youtube:
-    # Public channel Atom feeds — no API key.
+    # Visible browser page rows through Ego Lite via Laya.
     enabled: true
     max_items: 20
-    transcripts: true
-    # captions are pulled for this many newest videos per channel;
-    transcript_limit: 10
-    # caption languages tried, in preference order
-    transcript_langs:
-      - "en"
-      - "es"
+    transcripts: false
   reddit:
     enabled: true
 
@@ -78,14 +72,15 @@ sources:
   - id: yt-worldofai
     name: "WorldofAI (@intheworldofai)"
     category: youtube
-    fetch: atom
-    url: "https://www.youtube.com/feeds/videos.xml?channel_id={CID}"
+    fetch: ego-browser
+    url: "https://www.youtube.com/@intheworldofai"
     handle: "@intheworldofai"
+    channel_id: "{CID}"
     status: enabled
   - id: yt-two-minute-papers
     name: "Two Minute Papers"
     category: youtube
-    fetch: atom
+    fetch: ego-browser
     handle: "@TwoMinutePapers"
     url: "https://www.youtube.com/@TwoMinutePapers"
     status: candidate
@@ -212,7 +207,8 @@ class ChannelStoreTests(Base):
         v = c.view()
         self.assertTrue(v["seeded"])
         self.assertEqual([(e["handle"], e["channel_id"], e["enabled"], e["source"]) for e in v["channels"]],
-                         [("@intheworldofai", CID, True, "default"), ("@TwoMinutePapers", None, False, "default")])
+                         [("@intheworldofai", CID, True, "default"),
+                          ("@TwoMinutePapers", None, False, "default")])
         self.assertEqual(v["channels"][0]["name"], "WorldofAI")
         for e in list(v["channels"]):
             c.remove(e["handle"])
@@ -741,7 +737,7 @@ class DiscoverAcceptTests(Base):
         {"name": "Robot feed", "url": "https://robots.example.com/feed", "fetch": "rss", "score": 8, "propose": True, "reasons": ["relevance 3/3"]},
         {"name": "Ars again", "url": "https://example.org/feed", "fetch": "rss", "score": 0, "propose": False,
          "reasons": ["excluded: already in the registry as ars"]},
-        {"name": "New Tuber", "url": "https://www.youtube.com/@NewTuber", "fetch": "atom", "score": 7, "propose": True, "reasons": []},
+        {"name": "New Tuber", "url": "https://www.youtube.com/@NewTuber", "fetch": "ego-browser", "score": 7, "propose": True, "reasons": []},
         {"name": "Lab page", "url": "https://lab.example.com/news", "fetch": "page", "score": 6, "propose": True, "reasons": []},
         {"name": "Some API", "url": "https://api.example.com/v1/items", "fetch": "api", "score": 6, "propose": True, "reasons": []},
         {"name": "flask", "url": "https://github.com/pallets/flask", "fetch": "atom", "score": 9, "propose": True, "reasons": []},
@@ -941,7 +937,7 @@ class RealFileTests(Base):
         groups = {g["id"]: g for g in self.panel.params.groups()["groups"]}
         yt = groups["briefing.youtube"]
         if not yt.get("error") and all(not f.get("readonly") for f in yt["fields"]):
-            v = dict(yt["value"], transcript_limit=min(20, yt["value"]["transcript_limit"] + 1), transcript_langs=["en", "es", "fr"])
+            v = dict(yt["value"], max_items=min(50, yt["value"]["max_items"] + 1))
             p = self.panel.params.preview("briefing.youtube", v, yt["base_sha"])
             self.assertEqual(p["errors"], [], p["diff"])
         rk = groups["briefing.ranking"]
@@ -981,7 +977,7 @@ class ParamsTests(Base):
         v["muted_terms"].append("NFT")
         self.panel.params.save("briefing.topics", v, g["base_sha"])
         text = (self.root / "skills/briefing/config/interests.yaml").read_text(encoding="utf-8")
-        for comment in ("# Interests config", "# General technology", "# captions are pulled", "# caption languages tried"):
+        for comment in ("# Interests config", "# General technology"):
             self.assertIn(comment, text)
         import yaml
         tree = yaml.safe_load(text)
@@ -992,14 +988,14 @@ class ParamsTests(Base):
 
     def test_scalar_and_list_edits_keep_comments(self):
         g = self.group("briefing.youtube")
-        v = dict(g["value"], transcript_limit=6, transcript_langs=["es", "en", "pt-BR"], transcripts=False)
+        v = dict(g["value"], max_items=6)
         p = self.panel.params.preview("briefing.youtube", v, g["base_sha"])
         self.assertEqual(p["errors"], [])
-        self.assertIn("+    transcript_limit: 6", p["diff"])
+        self.assertIn("+    max_items: 6", p["diff"])
         self.panel.params.save("briefing.youtube", v, g["base_sha"])
         text = (self.root / "skills/briefing/config/interests.yaml").read_text(encoding="utf-8")
-        self.assertIn("    # captions are pulled for this many newest videos per channel;\n    transcript_limit: 6\n", text)
-        self.assertIn('    transcript_langs:\n      - "es"\n      - "en"\n      - "pt-BR"\n  reddit:', text)
+        self.assertIn("    max_items: 6\n    transcripts: false", text)
+        self.assertIn("Visible browser page rows through Ego Lite via Laya", text)
         r = self.group("briefing.ranking")
         self.panel.params.save("briefing.ranking", dict(r["value"], cosine_threshold=0.9, top_n=20), r["base_sha"])
         import yaml
@@ -1009,8 +1005,7 @@ class ParamsTests(Base):
     def test_bad_values_are_refused(self):
         g = self.group("briefing.youtube")
         base = g["value"]
-        bad = [dict(base, transcript_limit=21), dict(base, transcript_limit=2.5), dict(base, transcript_limit=True),
-               dict(base, transcript_langs=[]), dict(base, transcript_langs=["english"]), dict(base, transcript_langs=["en", "EN"]),
+        bad = [dict(base, max_items=0), dict(base, max_items=51), dict(base, max_items=2.5),
                dict(base, enabled="yes"), dict(base, surprise=1), dict(base, max_items=float("nan"))]
         for v in bad:
             with self.subTest(v=v):
@@ -1300,6 +1295,77 @@ class RouteTests(Base):
         self.assertEqual(st, 200)
         self.assertEqual(body["channels"][-1]["handle"], "@newchannel")
 
+    def test_local_transcript_summary_is_separate_and_rejects_stale_results(self):
+        payload = {"video_id": "abcdefghijk", "language": "en", "provenance": "user_supplied",
+                   "segments": [{"start_ms": 0, "text": "A public transcript."}]}
+        self.assertEqual(self.call("POST", "/radar/transcripts/import", payload)[0], 200)
+        completed = mock.Mock(returncode=0, stdout=json.dumps({"ok": True, "summary": "A local draft based on the transcript."}))
+        with mock.patch("backend.panel.subprocess.run", return_value=completed) as runner:
+            status, result = self.call("POST", "/radar/transcripts/summarize", {"video_id": "abcdefghijk", "language": "en"})
+        self.assertEqual(status, 200)
+        self.assertEqual(result["draft_coverage"], "full")
+        self.assertEqual(result["source_coverage"], "unknown")
+        saved = self.panel.radar.transcript("abcdefghijk", "en")
+        self.assertEqual(saved["summary"], "")
+        self.assertEqual(saved["draft_summary"], "A local draft based on the transcript.")
+        self.assertIn("transcript_summary.py", runner.call_args.args[0][-1])
+        self.assertIn("[00:00:00]", json.loads(runner.call_args.kwargs["input"])["text"])
+        def changed(*args, **kwargs):
+            self.panel.radar.import_transcript({**payload, "segments": [{"start_ms": 0, "text": "Changed."}], "replace": True})
+            return completed
+        with mock.patch("backend.panel.subprocess.run", side_effect=changed):
+            status, result = self.call("POST", "/radar/transcripts/summarize", {"video_id": "abcdefghijk", "language": "en"})
+        self.assertEqual((status, result["code"]), (409, "transcript_changed"))
+        self.assertNotIn("draft_summary", self.panel.radar.transcript("abcdefghijk", "en"))
+
+    def test_transcript_route_accepts_confirmed_replacement(self):
+        payload = {"video_id": "abcdefghijk", "language": "en", "provenance": "user_supplied",
+                   "summary": "Original notes", "segments": [{"start_ms": 0, "text": "Original"}]}
+        self.assertEqual(self.call("POST", "/radar/transcripts/import", payload)[0], 200)
+        changed = {**payload, "summary": "New notes"}
+        self.assertEqual(self.call("POST", "/radar/transcripts/import", changed)[1]["code"], "transcript_exists")
+        self.assertEqual(self.call("POST", "/radar/transcripts/import", {**changed, "replace": True})[0], 200)
+        self.assertEqual(self.panel.radar.transcript("abcdefghijk", "en")["summary"], "New notes")
+
+    def test_youtube_ego_route_validates_typed_arguments_before_dispatch(self):
+        with mock.patch.object(self.panel, "radar_youtube_ego", return_value={"mode": "read"}) as dispatch:
+            self.assertEqual(self.call("POST", "/radar/youtube/ego", {"action": "search", "args": {"query": "AI"}, "apply": False}),
+                             (200, {"mode": "read"}))
+            dispatch.assert_called_once_with("search", {"query": "AI"}, False)
+
+            for body in (
+                {"action": "search", "args": [], "apply": False},
+                {"action": [], "args": {}, "apply": False},
+                {"action": {}, "args": {}, "apply": False},
+                {"action": "search", "args": {}, "apply": "true"},
+                {"action": "search", "args": {}, "apply": 1},
+            ):
+                with self.subTest(body=body):
+                    status, payload = self.call("POST", "/radar/youtube/ego", body)
+                    self.assertEqual(status, 400)
+                    self.assertEqual(payload["code"], "bad_input")
+            dispatch.assert_called_once()
+
+    def test_native_youtube_routes_require_review_identifiers_and_dispatch_exact_values(self):
+        with mock.patch.object(self.panel, "radar_youtube_native_preview", return_value={"status": "prepared"}) as preview, \
+                mock.patch.object(self.panel, "radar_youtube_native_apply", return_value={"status": "verified"}) as apply, \
+                mock.patch.object(self.panel, "radar_youtube_native_reconcile", return_value={"status": "not_applied"}) as reconcile:
+            body = {"action": "unsubscribe", "args": {"channel": "@example"}}
+            self.assertEqual(self.call("POST", "/radar/youtube/native-preview", body), (200, {"status": "prepared"}))
+            preview.assert_called_once_with("unsubscribe", {"channel": "@example"})
+            self.assertEqual(self.call("POST", "/radar/youtube/native-apply", {"id": "one", "digest": "two"}),
+                             (200, {"status": "verified"}))
+            apply.assert_called_once_with("one", "two")
+            self.assertEqual(self.call("POST", "/radar/youtube/native-reconcile", {"id": "one"}), (200, {"status": "not_applied"}))
+            reconcile.assert_called_once_with("one")
+            for path, bad in (("/radar/youtube/native-preview", {"action": "subscribe", "args": []}),
+                              ("/radar/youtube/native-apply", {"id": [], "digest": "two"}),
+                              ("/radar/youtube/native-reconcile", {"id": []})):
+                self.assertEqual(self.call("POST", path, bad)[0], 400)
+            preview.assert_called_once()
+            apply.assert_called_once()
+            reconcile.assert_called_once()
+
     def test_file_routes_refuse_traversal(self):
         for q in ("?path=../app.json", "?path=skills%2F..%2Fapp.json", "?path=%2Fetc%2Fpasswd", "?path=skills/demo/state/private.json", ""):
             with self.subTest(q=q):
@@ -1456,9 +1522,9 @@ class ConductorAgentTests(unittest.TestCase):
         self.assertIn("personal-crew-conductor", [f["default_agent"] for f in folders["folders"]])
         self.assertIn("setup/session-folders", self.manifest["skills"])
 
-    def test_same_keys_as_the_other_app_conductors_and_no_silent_grants(self):
+    def test_only_supported_keys_and_no_silent_grants(self):
         self.assertEqual(set(self.agent), {"name", "description", "model", "includeMcpJson", "prompt", "skills", "resources",
-                                           "tools", "allowedTools", "mcpServers"})
+                                           "tools", "allowedTools", "mcpServers", "managedToolPolicy"})
         self.assertEqual(self.agent["mcpServers"], {})
         self.assertNotIn("execute_bash", self.agent["allowedTools"], "every shell call (every configure.py apply) prompts")
         self.assertTrue(set(self.agent["allowedTools"]) <= set(self.agent["tools"]) |
@@ -1467,6 +1533,19 @@ class ConductorAgentTests(unittest.TestCase):
         self.assertNotIn("@kirocrew-dashboard", self.agent["allowedTools"], "only the two folder verbs are pre-approved")
         import re
         self.assertIsNone(re.search(r"\{[A-Z][A-Z0-9_]*\}", json.dumps(self.agent)), "a {PLACEHOLDER} would leave it unregistered")
+
+    def test_managed_mcp_grants_are_enforced_as_exact_references(self):
+        self.assertIs(self.agent["managedToolPolicy"]["honourToolRefs"], True)
+        self.assertNotIn("*", self.agent["tools"])
+        grants = [tool for tool in self.agent["tools"] if tool.startswith("@")]
+        self.assertTrue(grants)
+        declared = set(self.manifest["permissions"]["mcpTools"])
+        for grant in grants:
+            server, _, tool = grant.partition("/")
+            with self.subTest(grant=grant):
+                self.assertRegex(server, r"^@kirocrew-[a-z0-9-]+$")
+                self.assertRegex(tool, r"^[a-z][a-z0-9_]*$")
+                self.assertIn(tool, declared)
 
     def test_prompt_keeps_the_rules(self):
         p = self.agent["prompt"]

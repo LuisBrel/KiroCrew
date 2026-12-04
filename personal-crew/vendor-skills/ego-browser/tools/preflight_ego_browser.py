@@ -25,6 +25,7 @@ never opens one.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import plistlib
@@ -51,7 +52,8 @@ APP_BUNDLES = ("/Applications/ego lite.app", "~/Applications/ego lite.app")
 # Where the Ego Lite app and `npx skills add` put their own ego-browser copy
 # (lite.ego.app quick start; citrolabs/ego-lite issue #393). Read, never written.
 OTHER_COPY_DIRS = ("~/.agents/skills", "~/.claude/skills", "~/.codex/skills",
-                   "~/.pi/agent/skills", "~/.kiro/skills", "~/.kiro/crew/skills")
+                   "~/.pi/agent/skills", "~/.kiro/skills", "~/.kiro/crew/skills",
+                   "~/.gemini/config/skills", "~/.gemini/antigravity-cli/skills")
 
 
 def router_problem(skill_dir: Path = SKILL_DIR) -> str:
@@ -139,9 +141,10 @@ def other_copies(skill_dir: Path = SKILL_DIR, dirs=None) -> list[dict]:
             pass
         skill = entry / "SKILL.md"
         text = skill.read_text(encoding="utf-8", errors="replace") if skill.is_file() else ""
-        if entry.is_symlink() and ROUTER_MARKER in text:
-            # Ego Lite and KiroCrew create discovery links to the installed Personal
-            # Crew router. They are a managed alias, not an unguarded vendor copy.
+        installed = Path.home() / ".kiro" / "crew" / "apps" / "personal-crew" / "vendor-skills" / "ego-browser"
+        if (entry.is_symlink() and installed.is_dir() and not installed.is_symlink()
+                and entry.resolve() == installed.resolve() and ROUTER_MARKER in text):
+            # Source-tree preflight may see the canonical installed router.
             continue
         found.append({"path": str(entry), "version": front_matter_version(skill),
                       "router": ROUTER_MARKER in text})
@@ -159,6 +162,53 @@ def warnings(skill_dir: Path = SKILL_DIR, copies=None) -> list[str]:
             out.append(f"vendor {copy['version']} at {copy['path']} is newer than ours ({ours}): "
                        f"python3 tools/refresh_ego_browser.py --from {copy['path']}")
     return out
+
+
+def vendor_drift(skill_dir: Path = SKILL_DIR, vendor_path: Path | None = None) -> list[str]:
+    """Report changed vendor-owned files, including changes without a version bump."""
+    vendor_path = vendor_path or Path.home() / ".local" / "share" / "ego" / "ego-skills" / "SKILL.md"
+    current = skill_dir / "references" / "vendor-SKILL.md"
+    if not vendor_path.is_file():
+        return ["Ego vendor skill is unavailable; vendor drift could not be checked."]
+    vendor_root = vendor_path.parent
+    pairs = [(vendor_path, current, "SKILL.md")]
+    for rel in ("references/api.md", "references/install.md", "references/clearing-state.md", "scripts/install.sh"):
+        upstream = vendor_root / rel
+        if upstream.is_file():
+            pairs.append((upstream, skill_dir / rel, rel))
+    tree = vendor_root / "learnings"
+    try:
+        if tree.is_dir():
+            for upstream in sorted(tree.rglob("*")):
+                if upstream.is_file():
+                    rel = upstream.relative_to(vendor_root)
+                    pairs.append((upstream, skill_dir / rel, rel.as_posix()))
+                    if len(pairs) > 500:
+                        return ["Vendor skill has too many files to compare; inspect it before refreshing."]
+        changed = []
+        if tree.is_dir():
+            local_tree = skill_dir / "learnings"
+            for local in sorted(local_tree.rglob("*")) if local_tree.is_dir() else ():
+                if local.is_file() and not (tree / local.relative_to(local_tree)).is_file():
+                    changed.append("learnings/" + local.relative_to(local_tree).as_posix() + " (removed upstream)")
+                    if len(changed) > 500:
+                        return ["Vendor skill has too many files to compare; inspect it before refreshing."]
+        for upstream, local, label in pairs:
+            if not local.is_file():
+                changed.append(label)
+                continue
+            if upstream.stat().st_size > 1_000_000 or local.stat().st_size > 1_000_000:
+                return ["Vendor skill contains a file too large to compare; inspect it before refreshing."]
+            if hashlib.sha256(upstream.read_bytes()).digest() != hashlib.sha256(local.read_bytes()).digest():
+                changed.append(label)
+    except OSError:
+        return ["Vendor skill comparison failed; inspect the installed vendor copy."]
+    if changed:
+        names = ", ".join(changed[:8]) + (f" (+{len(changed) - 8} more)" if len(changed) > 8 else "")
+        return [f"Ego vendor content differs from the shared copy ({names}; vendor {front_matter_version(vendor_path) or '?'}; "
+                f"shared {front_matter_version(current) or '?'}). Review with "
+                f"python3 tools/refresh_ego_browser.py --from {vendor_root}"]
+    return []
 
 
 def linkedin_records(skill_dir: Path = SKILL_DIR) -> tuple[str, list[str]]:
@@ -205,7 +255,7 @@ def check(no_connect: bool, timeout: float) -> dict:
     result.update(
         binary=binary,
         app_version=app_version(),
-        warnings=result["warnings"] + warnings(copies=copies),
+        warnings=result["warnings"] + warnings(copies=copies) + vendor_drift(),
     )
     if copies:
         result.update(

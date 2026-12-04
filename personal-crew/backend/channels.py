@@ -218,10 +218,14 @@ class Channels:
                 continue
             handle = s.get("handle") if isinstance(s.get("handle"), str) and HANDLE_RE.match(s["handle"]) else None
             cid = None
+            configured_id = s.get("channel_id")
+            if isinstance(configured_id, str) and CHANNEL_RE.fullmatch(configured_id):
+                cid = configured_id
             url = str(s.get("url") or "")
-            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("channel_id")
-            if q and CHANNEL_RE.match(q[0]):
-                cid = q[0]
+            if cid is None:
+                q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("channel_id")
+                if q and CHANNEL_RE.fullmatch(q[0]):
+                    cid = q[0]
             if not handle and not cid:
                 try:
                     got = parse_input(url)

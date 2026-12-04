@@ -19,7 +19,7 @@ import html
 import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Callable
 
 from engine.brief.fetchers.base import FetchedItem
 
@@ -34,7 +34,7 @@ _ENTRY_ID_RE = re.compile(r"(t3_[A-Za-z0-9]+)")
 _ALLOWED_LISTINGS = {"top", "hot", "new", "rising"}
 _ALLOWED_WINDOWS = {"hour", "day", "week", "month", "year", "all"}
 _INTER_REQUEST_DELAY = 2.5  # be gentle with the keyless lane
-_RETRY_STATUSES = {429, 503}
+_RETRY_STATUSES = {503}  # A 429 is a rate-limit signal; wait for the next run.
 _MAX_RETRIES = 2
 
 
@@ -117,11 +117,12 @@ async def fetch_reddit_live(
     listing: str = "top",
     window: str = "day",
     max_items: int = 10,
+    on_subreddit: Callable[[str, str], None] | None = None,
 ) -> list[FetchedItem]:
     """Fetch the latest posts from each subreddit via the keyless Atom lane.
 
-    Sequential with a delay between subreddits; a 429/403 simply ends that
-    subreddit's contribution (never raises) so the rest of the brief proceeds.
+    Sequential with a delay between subreddits; failed sources do not prevent
+    other sources from contributing. Report sanitized outcomes to the caller.
     """
     import httpx
 
@@ -137,14 +138,28 @@ async def fetch_reddit_live(
             for attempt in range(_MAX_RETRIES + 1):
                 try:
                     resp = await client.get(url)
-                except Exception:
+                except Exception as exc:
+                    if on_subreddit:
+                        on_subreddit(sub, f"error:{type(exc).__name__}")
                     break
                 if resp.status_code == 200:
+                    try:
+                        root = ET.fromstring(resp.content)
+                        if root.tag != f"{{{_NS['a']}}}feed":
+                            raise ValueError("not an Atom feed")
+                    except (ET.ParseError, ValueError):
+                        if on_subreddit:
+                            on_subreddit(sub, "error:invalid_feed")
+                        break
                     out.extend(_parse_rss(resp.content, sub, url, max_items))
+                    if on_subreddit:
+                        on_subreddit(sub, "ok")
                     break
                 if resp.status_code in _RETRY_STATUSES and attempt < _MAX_RETRIES:
-                    # the keyless lane rate-limits; back off and try once more
+                    # A temporary service failure can be retried with backoff.
                     await asyncio.sleep(_INTER_REQUEST_DELAY * (attempt + 2))
                     continue
+                if on_subreddit:
+                    on_subreddit(sub, f"error:http_{resp.status_code}")
                 break
     return out

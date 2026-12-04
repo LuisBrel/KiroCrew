@@ -77,6 +77,77 @@ export function errMsg(e) {
   return raw;
 }
 
+/** Parse JSON, caption cues or pasted transcript text without inventing times. */
+export function parseTranscriptSegments(input) {
+  const text = String(input || '').trim();
+  if (!text) throw new Error('Paste timestamped text, WebVTT, SRT or a JSON array.');
+  if (text.startsWith('[') && /^\[\s*[\{\]]/.test(text)) {
+    let data;
+    try { data = JSON.parse(text); } catch (_) { throw new Error('Transcript JSON is invalid.'); }
+    if (!Array.isArray(data)) throw new Error('Transcript JSON must be an array.');
+    return data;
+  }
+  if (/^WEBVTT(?:\s|$)/.test(text) || /^\s*(?:\d{2}:)?\d{2}:\d{2}[,.]\d{3}\s+-->/m.test(text)) {
+    const normalized = text.replace(/\r\n?/g, '\n');
+    const webvtt = /^WEBVTT(?:[ \t]|\n|$)/.test(normalized);
+    const blocks = normalized.split(/\n[ \t]*\n/);
+    if (webvtt) blocks.shift();
+    const timing = /^(?:(\d{2,}):)?(\d{2}):(\d{2})[,.](\d{3})\s+-->\s+(?:(\d{2,}):)?(\d{2}):(\d{2})[,.](\d{3})(?:\s+.*)?$/;
+    const millis = parts => {
+      const [hours, minutes, seconds, fraction] = parts.map(v => Number(v || 0));
+      const value = ((hours * 60 + minutes) * 60 + seconds) * 1000 + fraction;
+      if (minutes > 59 || seconds > 59 || value > 86400000)
+        throw new Error('Caption timestamps must be valid and within one day.');
+      return value;
+    };
+    const rows = [];
+    for (const block of blocks) {
+      const lines = block.split('\n');
+      if (webvtt && /^(?:NOTE(?:\s|$)|STYLE\s*$|REGION\s*$)/.test(lines[0])) continue;
+      const index = lines[0].includes('-->') ? 0 : 1;
+      const match = timing.exec((lines[index] || '').trim());
+      if (!match || (index && (!lines[0].trim() || (!webvtt && !/^\d+$/.test(lines[0].trim())))))
+        throw new Error('Each caption cue needs a valid start and end timestamp.');
+      const start = millis(match.slice(1, 5)), end = millis(match.slice(5, 9));
+      if (end <= start) throw new Error('A caption cue must end after it starts.');
+      const entities = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', lrm: '\u200e', rlm: '\u200f'};
+      const caption = lines.slice(index + 1).join(' ').replace(/<[^>]*>/g, '')
+        .replace(/&(#(?:x[0-9a-f]+|\d+)|[a-z]+);/gi, (original, entity) => {
+          if (entity[0] !== '#') return entities[entity] ?? original;
+          const number = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+          return number > 0 && number <= 0x10ffff && !(number >= 0xd800 && number <= 0xdfff)
+            ? String.fromCodePoint(number) : '\ufffd';
+        }).replace(/\s+/g, ' ').trim();
+      if (!caption) throw new Error('Each caption cue needs text.');
+      rows.push({start_ms: start, text: caption});
+    }
+    if (!rows.length) throw new Error('No timestamped caption cues were found.');
+    return rows;
+  }
+  const rows = [];
+  let current = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const match = /^(?:\[)?(\d{1,2}:\d{2}(?::\d{2})?)(?:\])?(?:\s+|$)(.*)$/.exec(line);
+    if (match) {
+      if (current && !current.text) throw new Error('Each timestamp needs transcript text.');
+      const parts = match[1].split(':').map(Number);
+      if (parts[parts.length - 1] > 59 || (parts.length === 3 && parts[1] > 59))
+        throw new Error('Use valid timestamps such as 1:23 or 01:02:03.');
+      const seconds = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+      if (seconds > 86400) throw new Error('Transcript timestamps must be within one day.');
+      current = {start_ms: seconds * 1000, text: match[2].trim()};
+      rows.push(current);
+    } else {
+      if (!current) throw new Error('Start each excerpt with a timestamp such as 0:00.');
+      current.text = (current.text ? current.text + ' ' : '') + line;
+    }
+  }
+  if (!rows.length || rows.some(row => !row.text)) throw new Error('Each timestamp needs transcript text.');
+  return rows;
+}
+
 /* --------------------------------------------- channel input (mirrors server) */
 export const HANDLE_RE = /^@[A-Za-z0-9._-]{3,30}$/;
 export const CHANNEL_RE = /^UC[A-Za-z0-9_-]{22}$/;
@@ -233,6 +304,7 @@ export function diffView(diffText) {
 /* ----------------------------------------------------------------- mount */
 const NAV = [
   {heading: null, items: [{id: 'overview', label: 'Overview'}, {id: 'brief', label: 'Daily brief', child: true}, {id: 'portfolio', label: 'Projects & Goals'}, {id: 'finance', label: 'Finance & Energy'}]},
+  {heading: 'Personal Crew Radar', items: [{id: 'radar-research', label: 'Research'}, {id: 'radar-youtube', label: 'YouTube'}, {id: 'radar-people', label: 'People to connect'}]},
   {heading: 'Briefing', items: [{id: 'sources', label: 'Sources'}, {id: 'topics', label: 'Topics'}, {id: 'discover', label: 'Discover'},
     {id: 'health', label: 'Source health'}]},
   {heading: 'Configure', items: [{id: 'skills', label: 'Skills'}, {id: 'params', label: 'Parameters'}, {id: 'edits', label: 'Your edits'}]},
@@ -243,7 +315,9 @@ NAV.forEach(g => g.items.forEach(i => { KICKER[i.id] = g.heading || 'Personal Cr
 
 export function mountPanel(root, opts) {
   const api = opts.api;
-  const state = {view: opts.initialView || 'overview', version: opts.version || '', alive: true, skillSel: null, badges: {},
+  const state = {view: opts.initialView || 'overview', version: opts.version || '', alive: true, skillSel: null, badges: {}, radarYtTab: 'discover',
+    navigationEpoch: 0, radarLibraryRequestId: 0, radarLibraryBusy: false,
+    radarPlaylistRequestIds: {}, radarWriteBusy: false, selectedBriefFile: null,
     briefRunEpoch: 0, briefRunPoll: null};
   root.classList.add('pc');
   root.replaceChildren();
@@ -307,6 +381,7 @@ export function mountPanel(root, opts) {
     fn();
   }
   function go(view, focus) {
+    state.navigationEpoch++;
     state.briefRunEpoch++;
     clearTimeout(state.briefRunPoll);
     state.briefRunPoll = null;
@@ -322,18 +397,20 @@ export function mountPanel(root, opts) {
     const box = h('div', {'aria-busy': 'true'}, h('span', {class: 'pc-sr'}, 'Loading ' + (label || '') + '…'),
       h('div', {class: 'pc-skel', style: 'width:40%'}), h('div', {class: 'pc-skel'}), h('div', {class: 'pc-skel', style: 'width:80%'}));
     el.append(box);
+    const navigationEpoch = state.navigationEpoch;
+    const current = () => state.alive && state.navigationEpoch === navigationEpoch && box.isConnected;
     const run = () => get(path).then(data => {
-      if (!state.alive) return;
+      if (!current()) return;
       box.replaceWith(render(data));
       if (state.refocus) {   // put focus back on the control that triggered a reload
         const key = state.refocus;
         const put = () => { const t = root.querySelector('[data-focus="' + CSS.escape(key) + '"]'); if (t && document.activeElement !== t) t.focus(); return t; };
         // Cleared only by the load that holds the control: another section finishing first must not eat it.
         // Again on the next frame: a reopened <details> may not be focusable until it has been laid out.
-        if (put()) { state.refocus = null; requestAnimationFrame(() => { if (state.alive) put(); }); }
+        if (put()) { state.refocus = null; requestAnimationFrame(() => { if (current()) put(); }); }
       }
     })
-      .catch(e => { if (!state.alive) return; const err = h('div', {class: 'pc-state pc-error', role: 'alert'},
+      .catch(e => { if (!current()) return; const err = h('div', {class: 'pc-state pc-error', role: 'alert'},
         h('p', null, h('strong', null, 'Could not load ' + (label || 'this section') + '.')), h('p', {class: 'pc-mono'}, errMsg(e)),
         h('button', {class: 'pc-btn', type: 'button', onclick: () => { err.replaceWith(box); run(); }}, 'Retry')); box.replaceWith(err); });
     run();
@@ -394,7 +471,7 @@ export function mountPanel(root, opts) {
       h('div', {class: 'pc-story-tags'}, h('span', {class: 'pc-story-category'}, cat),
         pill(verificationTone(story.verification), VERIFY_LABEL[story.verification] || story.verification || 'Not recorded')),
       story.summary ? h('p', {class: 'pc-reader-summary'}, story.summary) : h('p', {class: 'pc-small pc-muted'}, 'This brief did not save a summary for the story.'),
-      story.why ? h('div', {class: 'pc-story-why'}, h('strong', null, 'Why it matters. '), story.why) : null,
+      story.why ? h('div', {class: 'pc-story-why'}, h('strong', null, briefWhyLabel(story)), story.why) : null,
       story.published_at ? h('p', {class: 'pc-small pc-muted'}, 'Brief publication date: ' + fmtDate(story.published_at)) : null);
     const dlg = h('dialog', {class: 'pc-dialog pc-story-reader-dialog', 'aria-labelledby': titleId},
       h('div', {class: 'pc-story-reader-shell'},
@@ -525,7 +602,10 @@ export function mountPanel(root, opts) {
     load(el, '/overview', d => {
       state.version = d.app && d.app.version || state.version;
       renderNav();
-      return h('div', {class: 'pc-daily-brief'}, briefReader(d.last_brief, d.briefs || []));
+      const selectedBrief = state.selectedBriefFile;
+      state.selectedBriefFile = null;
+      return h('div', {class: 'pc-daily-brief'}, briefReader(
+        selectedBrief ? {file: selectedBrief} : d.last_brief, d.briefs || []));
     }, 'your daily brief');
   };
 
@@ -568,7 +648,7 @@ export function mountPanel(root, opts) {
               pill(verificationTone(feature.verification), VERIFY_LABEL[feature.verification] || feature.verification || 'Not recorded')),
             h('h4', null, feature.title),
             feature.summary ? h('p', null, feature.summary) : null,
-            feature.why ? h('p', {class: 'pc-story-why'}, h('strong', null, 'Why it matters. '), feature.why) : null,
+            feature.why ? h('p', {class: 'pc-story-why'}, h('strong', null, briefWhyLabel(feature)), feature.why) : null,
             h('div', {class: 'pc-row'},
               h('button', {class: 'pc-btn', type: 'button', onclick: event => openStoryReader(feature, selected, event.currentTarget)}, 'Read lead in app'),
               feature.source_ref ? h('a', {class: 'pc-btn pc-ghost', href: feature.source_ref, target: '_blank', rel: 'noopener noreferrer'}, 'Open original ↗') : null))
@@ -636,7 +716,7 @@ export function mountPanel(root, opts) {
       const elapsed = r.elapsed_seconds != null ? ' · ' + fmtDuration(r.elapsed_seconds) : '';
       const finished = !active && r.finished_at ? ' · ' + relativeAge(r.finished_at).toLowerCase() : '';
       const detail = h('div', {class: 'pc-brief-run-copy'},
-        h('strong', null, (SLOT_LABEL[r.slot] || 'Fresh') + ' brief'),
+        h('strong', null, r.mode === 'radar_research' ? 'Radar research' : (SLOT_LABEL[r.slot] || 'Fresh') + ' brief'),
         h('p', null, (r.message || '') + elapsed + finished),
         active ? h('p', {class: 'pc-small pc-muted'}, 'Sources are being fetched in the background. You can leave this view.') : null);
       const log = status === 'failed' && r.log_tail
@@ -667,7 +747,8 @@ export function mountPanel(root, opts) {
       renderRun(result, wasWatching || !initial);
       if (watching) schedule(2000);
       else if (wasWatching && result.status === 'completed') {
-        toast('Fresh ' + (SLOT_LABEL[result.slot] || '').toLowerCase() + ' brief saved.');
+        toast(result.mode === 'radar_research' ? 'Radar research brief saved.' : 'Fresh ' + (SLOT_LABEL[result.slot] || '').toLowerCase() + ' brief saved.');
+        if (result.brief_file) state.selectedBriefFile = result.brief_file;
         setTimeout(() => { if (state.alive && state.briefRunEpoch === epoch) go('brief', false); }, 650);
       }
     };
@@ -892,6 +973,13 @@ export function mountPanel(root, opts) {
     return isNaN(d) ? String(value || '—') : d.toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
   }
 
+  function briefWhyLabel(story) {
+    if (story.why_source === 'model' && story.why_kind === 'source_excerpt') return 'Source excerpt · verify source. ';
+    if (story.why_source === 'model') return 'Why it matters · model draft, verify source. ';
+    if (story.why_source === 'summary') return 'Source summary. ';
+    return 'Brief note · verify source. ';
+  }
+
   function briefStory(s, index, featured = false, file = null) {
     const cat = CATEGORY_LABEL[String(s.category || '').toLowerCase()] || s.category || 'Update';
     const open = event => openStoryReader(s, file, event.currentTarget);
@@ -905,7 +993,7 @@ export function mountPanel(root, opts) {
           pill(verificationTone(s.verification), VERIFY_LABEL[s.verification] || s.verification || 'Not recorded')),
         featured ? h('h4', {class: 'pc-story-title'}, title) : h('h5', {class: 'pc-story-title'}, title),
         s.summary ? h('p', {class: 'pc-story-summary'}, s.summary) : null,
-        s.why ? h('p', {class: 'pc-story-why'}, h('strong', null, 'Why it matters. '), s.why) : null,
+        s.why ? h('p', {class: 'pc-story-why'}, h('strong', null, briefWhyLabel(s)), s.why) : null,
         h('div', {class: 'pc-story-meta'}, s.published_at ? h('span', null, 'Published ' + fmtDate(s.published_at)) : null,
           s.source_type ? h('span', null, 'via ' + s.source_type) : null,
           h('button', {class: 'pc-story-read', type: 'button', onclick: open}, 'Read in app'),
@@ -951,7 +1039,7 @@ export function mountPanel(root, opts) {
       h('div', {id: 'pc-ch-hint', class: 'pc-hint'}, full ? 'The list is full (' + limit + '). Remove a channel to add another.' : 'Accepted: youtube.com/@name (also www. and m.), youtube.com/channel/UC…, or a bare @handle.'),
       err,
       list.length ? channelTable(list, redraw) : h('div', {class: 'pc-state', style: 'margin-top:12px'}, h('p', null, 'No channels yet.'),
-        h('p', {class: 'pc-small'}, 'Paste a channel address above. The brief reads the newest videos and keeps only the news in their transcripts.')),
+        h('p', {class: 'pc-small'}, 'Paste a channel address above. The brief reviews visible video cards; transcripts can be added separately.')),
       h('p', {class: 'pc-small pc-muted', style: 'margin:10px 0 0'}, 'Saved to ', h('span', {class: 'pc-mono'}, d.path || 'data/briefing/youtube-channels.json'), d.seeded ? ' (first opened: seeded from the registry)' : ''));
     return form;
   }
@@ -1454,6 +1542,948 @@ export function mountPanel(root, opts) {
           h('tbody', null, d.audit.map(a => h('tr', null, h('td', {class: 'pc-small'}, fmtDate(a.time)), h('td', null, h('strong', null, a.event)), h('td', {class: 'pc-mono'}, a.action || '—'), h('td', {class: 'pc-small'}, a.detail || '—'))))))
           : h('div', {class: 'pc-state'}, 'No posting events recorded.'));
     }, 'the LinkedIn desk');
+  };
+
+  /* ---- Personal Crew Radar: public research, YouTube viewer tools, people review */
+  VIEWS['radar-research'] = el => {
+    el.append(...header('Personal Crew Radar · Research', 'Public research and project sources, with the historical Radar reports kept readable. LinkedIn is not used as a research source.'));
+    const actions = h('div', {class: 'pc-row pc-radar-actions'},
+      h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async ev => {
+        ev.currentTarget.disabled = true;
+        try {
+          const result = await post('/briefing/run', {slot: 'radar-research'});
+          toast(result && result.status === 'running' ? 'Public research brief started.' : 'Public research request accepted.');
+          go('brief', true);
+        } catch (e) { toast(errMsg(e), true); ev.currentTarget.disabled = false; }
+      }}, 'Refresh public research'),
+      h('span', {class: 'pc-small pc-muted'}, 'Runs the reviewed Radar research lane with public sources.'));
+    el.append(actions);
+    load(el, '/radar/research', d => {
+      const wrap = h('div', {class: 'pc-grid pc-radar-grid'});
+      const publicBriefs = h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Public-source research'),
+        h('h3', null, 'Radar research history'),
+        (d.briefs || []).length ? (d.briefs || []).map(b => h('div', {class: 'pc-radar-list-row'},
+          h('div', null, h('strong', null, b.slot || 'Brief'), h('div', {class: 'pc-small pc-muted'}, fmtDate(b.generated_at || b.at || b.date))),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => {
+            state.selectedBriefFile = b.file;
+            go('brief', true);
+          }}, 'Open brief'))) :
+          h('p', {class: 'pc-muted'}, 'No saved public briefs yet.'));
+      wrap.append(publicBriefs);
+      const old = h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Preserved history'),
+        h('h3', null, 'Historical AI Radar reports'),
+        h('p', {class: 'pc-small pc-muted'}, 'These reports are preserved from earlier Radar runs. They remain available as history; new Radar collection uses public feeds.'),
+        (d.reports || []).length ? (d.reports || []).map(report => h('div', {class: 'pc-radar-list-row'},
+          h('div', null, h('strong', null, report.title), h('div', {class: 'pc-small pc-muted'}, fmtDate(report.modified))),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            const opener = ev.currentTarget;
+            try {
+              const saved = await get('/radar/research/report?file=' + encodeURIComponent(report.file));
+              const frame = h('iframe', {class: 'pc-radar-report-frame', title: report.title,
+                sandbox: ''});
+              frame.srcdoc = '<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src \'none\'; connect-src \'none\'; media-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">' + saved.content;
+              await dialog({title: report.title, body: frame, ok: 'Close', cancel: 'Close', opener, wide: true});
+            } catch (e) { toast(errMsg(e), true); }
+          }}, 'Read report'))) : h('p', {class: 'pc-muted'}, 'No historical Radar HTML reports found.'));
+      wrap.append(old);
+      wrap.append(radarTranscriptCard(d.transcripts || [], d.transcript_cleanup_pending || []));
+      wrap.append(radarJobsCard(d.jobs));
+      return wrap;
+    }, 'Radar research');
+  };
+
+  const radarApi = async (action, args = {}, apply = false) => {
+    const navigationEpoch = state.navigationEpoch;
+    try { return await post('/radar/youtube/ego', {action, args, apply}); }
+    catch (e) {
+      const message = errMsg(e);
+      if (state.alive && state.navigationEpoch === navigationEpoch && message.startsWith('Ego Lite handed the page to you for review.')) {
+        await dialog({title: 'Review the open page', body: h('p', null, message), ok: 'Close', cancel: 'Close'});
+      }
+      throw e;
+    }
+  };
+  async function radarRead(action, args = {}, ev) {
+    const opener = ev && ev.currentTarget;
+    const navigationEpoch = state.navigationEpoch;
+    try {
+      const result = await radarApi(action, args, false);
+      if (!state.alive || state.view !== 'radar-youtube' || state.navigationEpoch !== navigationEpoch) return null;
+      const rows = (result.results || []).slice(0, 25).map(row => h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, row.title || 'Untitled'), h('div', {class: 'pc-small pc-muted'}, [row.type, row.channel, row.metadata].filter(Boolean).join(' · '))),
+        row.url ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen(row.native_url ? 'open_saved_target' : row.type === 'video' ? 'video' : row.type === 'playlist' ? 'open_playlist' : 'channel', row.native_url ? {target_url: row.native_url} : row.type === 'video' ? {video_id: row.id} : row.type === 'playlist' ? {playlist_id: row.id} : {target: row.id}, ev)}, 'Open exact page in Ego Lite') : null));
+      const body = h('div', {class: 'pc-radar-review'},
+        h('p', {class: 'pc-small pc-muted'}, 'Source: Ego Lite through Laya · visible page only · partial result set' + (result.source_tab ? ' · ' + result.source_tab + ' tab' : '')),
+        h('p', null, result.summary ? 'Local model draft · verify in Ego Lite: ' + result.summary : 'No summary was available.'),
+        rows.length ? h('div', {class: 'pc-radar-results'}, rows) : h('p', {class: 'pc-small pc-muted'}, 'No visible rows were extracted; this does not prove the page is empty.'));
+      await dialog({title: 'YouTube page read', body, ok: 'Close', cancel: 'Close', wide: true, opener});
+      return result;
+    } catch (e) { toast(errMsg(e), true); return null; }
+  }
+  async function radarOpen(action, args = {}, ev) {
+    try {
+      const result = await radarApi(action, args, true);
+      if (result && result.handed_off && result.verified) toast('Ego Lite opened the exact YouTube page and handed it to you.');
+      else toast('Ego Lite could not verify the exact YouTube page.', true);
+      return result;
+    } catch (e) { toast(errMsg(e), true); return null; }
+  }
+  function radarJobsCard(jobs) {
+    const labels = {research: 'Research', youtube_uploads: 'YouTube upload checks',
+      channel_discovery: 'Channel discovery', networking: 'People to connect'};
+    return h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Schedules'),
+      h('h3', null, 'Independent Radar lanes'),
+      h('p', {class: 'pc-small pc-muted'}, 'The host may delay scheduled starts. Check KiroCrew Schedules for the current job state.'),
+      ...(jobs || []).map(job => {
+        const states = {awaiting_manual_review: ['info', 'AWAITING MANUAL REVIEW'],
+          stale_manual_review: ['warn', 'STALE · RE-RUN REVIEW'],
+          approved_ready: ['manual', 'REVIEWED · CHECK SCHEDULES'],
+          paused_manual_review: ['manual', 'PAUSED · REVIEW REQUIRED'],
+          failed: ['off', 'FAILED · REVIEW'], paused: ['manual', 'PAUSED'], success: ['ok', 'SUCCESS'], enabled: ['ok', 'ENABLED']};
+        const [tone, label] = states[job.status] || [job.enabled ? 'ok' : 'manual', job.enabled ? 'ENABLED' : 'PAUSED'];
+        const row = h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, labels[job.id] || job.id),
+          h('div', {class: 'pc-small pc-muted'}, [job.cadence, job.timezone].filter(Boolean).join(' · '))),
+        h('div', null, pill(tone, label),
+          h('div', {class: 'pc-small pc-muted'}, job.last_successful_run ? 'Last success ' + fmtDate(job.last_successful_run) : 'No successful run yet')));
+        if (job.status === 'awaiting_manual_review' && job.last_run_id) {
+          const runId = job.last_run_id;
+          const artifactUrl = BASE + '/radar/jobs/artifact?lane=' + encodeURIComponent(job.id) + '&run_id=' + encodeURIComponent(runId);
+          row.append(h('div', {class: 'pc-row pc-gap'},
+            h('a', {class: 'pc-btn pc-ghost', href: artifactUrl, target: '_blank', rel: 'noopener noreferrer'}, 'Open run report ↗'),
+            h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async ev => {
+              try {
+                const artifact = await get('/radar/jobs/artifact?lane=' + encodeURIComponent(job.id) + '&run_id=' + encodeURIComponent(runId));
+                const body = h('div', {class: 'pc-radar-review'},
+                  h('p', null, 'Review the source results in this artifact. Approval records your review; the lane stays paused until you resume it in KiroCrew Schedules.'),
+                  h('pre', {style: 'max-height:55vh;overflow:auto'}, JSON.stringify(artifact, null, 2).slice(0, 30000)),
+                  h('a', {class: 'pc-btn pc-ghost', href: artifactUrl, target: '_blank', rel: 'noopener noreferrer'}, 'Open the complete report ↗'));
+                if (await dialog({title: 'Review ' + (labels[job.id] || job.id) + ' run', body,
+                    ok: 'Approve reviewed run', cancel: 'Keep paused', opener: ev.currentTarget})) {
+                  await post('/radar/jobs/approve', {lane: job.id, run_id: runId, note: 'Reviewed in Personal Crew Radar'});
+                  toast('Manual run reviewed. Resume or pause this lane in KiroCrew Schedules.');
+                  go(state.view, false);
+                }
+              } catch (e) { toast(errMsg(e), true); }
+            }}, 'Review run')));
+        }
+        return row;
+      }));
+  }
+  function radarTranscriptCard(transcripts, pendingCleanup) {
+    let video, title, language, provenance, summary, segments;
+    let sourceCoverage = 'unknown', readVideoId = null;
+    const form = h('form', {class: 'pc-radar-create', onsubmit: async ev => {
+      ev.preventDefault();
+      if (readVideoId && video.value.trim() !== readVideoId)
+        return toast('The video ID changed after the read. Restore it, or clear the transcript and read again.', true);
+      if (readVideoId && provenance.value !== 'youtube_visible_review')
+        return toast('A transcript read from YouTube must be saved as visible review-only text. Clear the text to import a different source.', true);
+      let parsed;
+      try { parsed = parseTranscriptSegments(segments.value); } catch (e) { return toast(errMsg(e), true); }
+      try {
+        const existing = (transcripts || []).find(item => item.video_id === video.value.trim() &&
+          String(item.language || '').toLowerCase() === language.value.trim().toLowerCase());
+        if (existing && !await dialog({title: 'Replace saved transcript?',
+          body: h('p', null, 'This replaces the saved transcript and summary for ' + (existing.title || existing.video_id) + ' (' + existing.language + ').'),
+          ok: 'Replace transcript', cancel: 'Keep existing', danger: true})) return;
+        const saved = await post('/radar/transcripts/import', {video_id: video.value.trim(), title: title.value.trim(),
+          language: language.value.trim(), provenance: provenance.value, source_coverage: sourceCoverage, summary: summary.value.trim(), segments: parsed,
+          replace: !!existing});
+        toast(saved.storage_cleanup === 'pending' ? 'Transcript saved; an older private file needs cleanup.' : 'Transcript saved privately.'); go('radar-research', false);
+      } catch (e) { toast(errMsg(e), true); }
+    }},
+      h('label', null, 'Video ID', video = h('input', {required: '', maxlength: '11', placeholder: '11-character YouTube ID'})),
+      h('label', null, 'Title', title = h('input', {maxlength: '300'})),
+      h('label', null, 'Language (use und when unknown)', language = h('input', {required: '', maxlength: '35', placeholder: 'en, es-ES or und'})),
+      h('label', null, 'Transcript source', provenance = h('select', {required: ''},
+        h('option', {value: 'user_supplied'}, 'User-supplied'), h('option', {value: 'creator_provided'}, 'Creator-provided'), h('option', {value: 'authorized'}, 'Authorized'),
+        h('option', {value: 'youtube_visible_review'}, 'Visible on YouTube · manual review only'))),
+      h('label', null, 'Your summary (optional)', summary = h('textarea', {maxlength: '6000', rows: '3'})),
+      h('label', null, 'Timestamped transcript or JSON segments', segments = h('textarea', {required: '', rows: '6', placeholder: 'Paste timestamped text, WebVTT, SRT or JSON segments',
+        oninput: ev => { if (!ev.currentTarget.value.trim()) { sourceCoverage = 'unknown'; readVideoId = null; } }})),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+        const button = ev.currentTarget;
+        if (!/^[A-Za-z0-9_-]{11}$/.test(video.value.trim())) return toast('Enter the exact 11-character video ID first.', true);
+        if (segments.value.trim() && !await dialog({title: 'Replace unsaved transcript text?',
+          body: h('p', null, 'Reading the video replaces the text currently in this form.'),
+          ok: 'Read video transcript', cancel: 'Keep text', opener: button})) return;
+        const requestedVideo = video.value.trim(), priorText = segments.value;
+        button.disabled = true;
+        try {
+          const result = await radarApi('transcript', {video_id: requestedVideo});
+          if (!result || result.video_id !== requestedVideo || !Array.isArray(result.segments) || !result.segments.length)
+            throw new Error('No verified transcript segments were returned for this video.');
+          if (video.value.trim() !== requestedVideo || segments.value !== priorText)
+            return toast('The video or transcript text changed during the read. Nothing was replaced.', true);
+          segments.value = JSON.stringify(result.segments, null, 2);
+          sourceCoverage = 'partial'; readVideoId = requestedVideo;
+          provenance.value = 'youtube_visible_review';
+          if (!language.value.trim()) language.value = 'und';
+          toast('Visible segments loaded for manual review. Language and complete coverage are unverified.');
+        } catch (e) { toast(errMsg(e), true); }
+        finally { button.disabled = false; }
+      }}, 'Read visible transcript with Ego Lite'),
+      h('button', {class: 'pc-btn pc-primary', type: 'submit'}, 'Save transcript locally'));
+    const rows = (transcripts || []).map(item => {
+      const query = h('input', {type: 'search', maxlength: '120', placeholder: 'Find a phrase in this transcript'});
+      const matches = h('div', {class: 'pc-radar-results'});
+      const search = h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+        if (!query.value.trim()) return;
+        try {
+          const result = await get('/radar/transcripts/search?video_id=' + encodeURIComponent(item.video_id) + '&language=' + encodeURIComponent(item.language) + '&q=' + encodeURIComponent(query.value.trim()));
+          matches.replaceChildren(...(result.matches || []).map(hit => h('div', {class: 'pc-radar-list-row'},
+            h('span', {class: 'pc-mono'}, hit.time), h('span', null, hit.text),
+            h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('video', {video_id: item.video_id, t: Math.floor(hit.start_ms / 1000)})}, 'Open at time in Ego Lite'))));
+          if (!result.matches.length) matches.replaceChildren(h('p', {class: 'pc-small pc-muted'}, 'No matching segments.'));
+        } catch (e) { toast(errMsg(e), true); }
+      }}, 'Search segments');
+      return h('article', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, item.title || item.video_id),
+          h('div', {class: 'pc-small pc-muted'}, (item.language === 'und' ? 'Language unknown (und)' : item.language) + ' · ' + (item.provenance === 'youtube_visible_review' ? 'YouTube visible · manual review only' : item.provenance) + ' · ' + item.segment_count + ' segments · source coverage ' + (item.source_coverage === 'partial' ? 'partial' : 'unknown') + ' · ' + fmtDate(item.imported_at)),
+          item.summary ? h('p', {class: 'pc-small'}, item.summary) : null,
+          item.draft_summary ? h('p', {class: 'pc-small'}, 'Local model draft (' + (item.draft_coverage === 'full' ? 'all saved text' : 'excerpt of saved text') + '): ' + item.draft_summary) : null),
+        h('div', {class: 'pc-radar-transcript-search'}, query, search, matches),
+        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+          const button = ev.currentTarget; button.disabled = true;
+          try { await post('/radar/transcripts/summarize', {video_id: item.video_id, language: item.language});
+            toast('Local summary draft saved.'); go('radar-research', false); }
+          catch (e) { toast(errMsg(e), true); button.disabled = false; }
+        }}, 'Draft summary locally'),
+        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+          if (!await dialog({title: 'Delete saved transcript?', body: h('p', null, 'This removes the local transcript notes for ' + (item.title || item.video_id) + '.'),
+              ok: 'Delete transcript', cancel: 'Keep transcript', danger: true})) return;
+          try { const result = await post('/radar/transcripts/delete', {id: item.id});
+            toast(result.storage_cleanup === 'pending' ? 'Removed from Radar; a private file still needs cleanup.' : 'Transcript removed locally.'); go('radar-research', false); }
+          catch (e) { toast(errMsg(e), true); }
+        }}, 'Delete local transcript'));
+    });
+    return h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Transcripts'), h('h3', null, 'Saved transcript notes'),
+      h('p', {class: 'pc-small pc-muted'}, 'Paste a visible, creator-provided, authorized or user-supplied transcript. Radar does not download captions.'),
+      form, rows.length ? rows : h('p', {class: 'pc-small pc-muted'}, 'No local transcripts saved yet.'),
+      ...pendingCleanup.map(id => h('div', {class: 'pc-radar-list-row'},
+        h('span', {class: 'pc-small'}, 'A deleted transcript still has private files awaiting cleanup (' + id + ').'),
+        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+          try { const result = await post('/radar/transcripts/delete', {id});
+            toast(result.storage_cleanup === 'pending' ? 'Private file cleanup is still pending.' : 'Private transcript files removed.');
+            go('radar-research', false);
+          } catch (e) { toast(errMsg(e), true); }
+        }}, 'Retry transcript cleanup'))));
+  }
+  async function radarWrite(action, args, ev) {
+    if (state.radarWriteBusy) return null;
+    state.radarWriteBusy = true;
+    const opener = ev && ev.currentTarget || null;
+    try {
+      const nativeRename = action === 'playlist_update' && typeof args.title === 'string'
+        && !Object.prototype.hasOwnProperty.call(args, 'description') && !Object.prototype.hasOwnProperty.call(args, 'privacy');
+      const nativeRemove = action === 'playlist_remove' && typeof args.video_id === 'string';
+      const nativeAdd = action === 'playlist_add' && typeof args.video_id === 'string';
+      const nativeCopy = action === 'playlist_copy' && typeof args.video_id === 'string';
+      const nativeMove = action === 'playlist_move' && typeof args.video_id === 'string';
+      const nativeTransfer = nativeCopy || nativeMove;
+      const nativeReorder = action === 'playlist_reorder' && typeof args.video_id === 'string' && ['top', 'bottom'].includes(args.position);
+      if (action === 'subscribe' || action === 'unsubscribe' || nativeRename || nativeAdd || nativeRemove || nativeReorder || nativeTransfer) {
+        const prepared = await post('/radar/youtube/native-preview', {action, args});
+        if (!state.alive || state.view !== 'radar-youtube') return null;
+        const intent = prepared && prepared.intent;
+        if (!prepared || prepared.status !== 'prepared' || typeof prepared.id !== 'string' || typeof prepared.digest !== 'string'
+            || !intent || intent.action !== (nativeRename ? 'playlist_rename' : nativeReorder ? 'playlist_move_' + args.position : action) || !intent.account || !intent.target || !intent.target_label
+            || (nativeTransfer ? (!intent.current || !intent.proposed || intent.current.source_id !== args.source_playlist_id
+                || intent.target !== args.destination_playlist_id || intent.current.video_id !== args.video_id
+                || !intent.current.source || !intent.current.destination || !intent.proposed.destination
+                || intent.current.source.privacy !== 'private' || intent.current.destination.privacy !== 'private'
+                || intent.proposed.destination.privacy !== 'private' || !Array.isArray(intent.current.source.video_ids)
+                || !Array.isArray(intent.current.destination.video_ids) || !Array.isArray(intent.proposed.destination.video_ids)
+                || !intent.current.source.video_ids.includes(args.video_id)
+                || intent.proposed.destination.video_ids.filter(id => !intent.current.destination.video_ids.includes(id)).join('') !== args.video_id
+                || (nativeMove && (!intent.proposed.source || intent.proposed.source.privacy !== 'private'
+                  || !Array.isArray(intent.proposed.source.video_ids)
+                  || JSON.stringify(intent.proposed.source.video_ids) !== JSON.stringify(intent.current.source.video_ids.filter(id => id !== args.video_id)))))
+              : nativeAdd ? (!intent.current || !intent.proposed || intent.current.privacy !== 'private' || intent.proposed.privacy !== 'private'
+                || !Array.isArray(intent.current.video_ids) || !Array.isArray(intent.proposed.video_ids)
+                || intent.proposed.video_ids.filter(id => !intent.current.video_ids.includes(id)).join('') !== args.video_id)
+              : nativeReorder ? (!intent.current || !intent.proposed || intent.current.privacy !== 'private' || intent.proposed.privacy !== 'private'
+                || !Array.isArray(intent.current.video_ids) || !Array.isArray(intent.proposed.video_ids)
+                || (args.position === 'top' ? intent.proposed.video_ids[0] : intent.proposed.video_ids[intent.proposed.video_ids.length - 1]) !== args.video_id)
+              : nativeRemove ? (!intent.current || !intent.proposed || intent.current.privacy !== 'private' || intent.proposed.privacy !== 'private'
+                || !Array.isArray(intent.current.video_ids) || !Array.isArray(intent.proposed.video_ids)
+                || intent.current.video_ids.filter(id => !intent.proposed.video_ids.includes(id)).join('') !== args.video_id)
+              : nativeRename ? (!intent.current || !intent.proposed || intent.current.privacy !== 'private' || intent.proposed.privacy !== 'private'
+                || typeof intent.current.title !== 'string' || typeof intent.proposed.title !== 'string')
+              : (!['Subscribe', 'Subscribed'].includes(intent.current) || !['Subscribe', 'Subscribed'].includes(intent.proposed)))) {
+          toast('The signed-in account and exact target could not be verified. No change was made.', true);
+          return null;
+        }
+        const details = h('div', {class: 'pc-radar-review'},
+          h('p', null, 'Review this single YouTube change. Radar will recheck the account and target, apply it through Ego Lite, and verify the result after reloading.'),
+          h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Signed-in account'), h('pre', null, intent.account)),
+          nativeTransfer ? h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Source private playlist'), h('pre', null, intent.current.source_label + ' · ' + intent.current.source_id + '\n' + intent.current.source.video_ids.join(', '))) : null,
+          h('div', {class: 'pc-radar-review-row'}, h('strong', null, nativeTransfer ? 'Destination private playlist' : nativeRename || nativeAdd || nativeRemove || nativeReorder ? 'Private playlist' : 'Channel'), h('pre', null, intent.target_label + ' · ' + intent.target)),
+          h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Current → proposed'), h('pre', null,
+            nativeTransfer ? (nativeMove ? 'Move video ' : 'Copy video ') + args.video_id + '\nDestination: ' + intent.current.destination.video_ids.join(', ') + '\n→ ' + intent.proposed.destination.video_ids.join(', ') + (nativeMove ? '\nVerify the destination copy before removing the source.\nSource: ' + intent.current.source.video_ids.join(', ') + '\n→ ' + intent.proposed.source.video_ids.join(', ') : '\nSource remains unchanged.') :
+            nativeAdd || nativeRemove || nativeReorder ? (nativeAdd ? 'Add video ' : nativeRemove ? 'Remove video ' : 'Move video to ' + args.position + ': ') + args.video_id + '\n' + intent.current.video_ids.join(', ') + '\n→ ' + intent.proposed.video_ids.join(', ')
+              : nativeRename ? intent.current.title + ' → ' + intent.proposed.title : intent.current + ' → ' + intent.proposed)),
+          h('p', {class: 'pc-small pc-muted'}, 'This preview expires after five minutes.'));
+        const yes = await dialog({title: nativeMove ? 'Review playlist move' : nativeCopy ? 'Review playlist copy' : nativeAdd ? 'Review playlist addition' : nativeReorder ? 'Review playlist order' : nativeRemove ? 'Review playlist removal' : nativeRename ? 'Review playlist rename' : 'Review YouTube subscription', body: details,
+          ok: nativeMove ? 'Move video' : nativeCopy ? 'Copy video' : nativeAdd ? 'Add video' : nativeReorder ? 'Move video' : nativeRemove ? 'Remove video' : nativeRename ? 'Rename playlist' : action === 'subscribe' ? 'Subscribe' : 'Unsubscribe', cancel: 'Keep current state',
+          danger: action === 'unsubscribe' || nativeRemove || nativeMove, wide: true, opener});
+        if (!yes || !state.alive || state.view !== 'radar-youtube') return null;
+        const result = await post('/radar/youtube/native-apply', {id: prepared.id, digest: prepared.digest});
+        if (result && result.status === 'verified') {
+          toast(nativeMove ? 'Video move verified after reload.' : nativeCopy ? 'Video copy verified after reload.' : nativeAdd ? 'Video addition verified after reload.' : nativeReorder ? 'Playlist order verified after reload.' : nativeRemove ? 'Video removal verified after reload.' : nativeRename ? 'Playlist rename verified after reload.' : 'YouTube subscription change verified after reload.');
+          go('radar-youtube', false);
+        } else if (result && result.status === 'aborted') {
+          toast('The account or channel changed before the action. No change was made.', true);
+        } else if (result && result.status === 'partial') {
+          toast('The copy was verified and the source remains. Open Review changes to continue the move.', true);
+          go('radar-youtube', false);
+        } else {
+          toast('The outcome is uncertain. Open Review changes to recheck before trying another change.', true);
+        }
+        return result;
+      }
+      const preview = await radarApi(action, args, false);
+      if (!state.alive || state.view !== 'radar-youtube') return null;
+      const valid = preview && preview.mode === 'manual_preview' && preview.verified === true
+        && typeof preview.target === 'object' && typeof preview.target.url === 'string'
+        && preview.proposed && typeof preview.proposed === 'object'
+        && preview.current && typeof preview.current === 'object';
+      if (!valid) {
+        toast('Ego Lite did not return a complete exact-target preview. No change was made.', true);
+        return null;
+      }
+      const details = h('div', {class: 'pc-radar-review'},
+        h('p', null, 'Radar will not change YouTube. After you confirm, Ego Lite opens this exact page and hands it to you for the final native action.'),
+        h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Exact target'), h('pre', null, preview.target.url)),
+        action === 'subscribe' || action === 'unsubscribe' ? h('div', {class: 'pc-radar-review-row'},
+          h('strong', null, 'Visible subscription button · account not verified'),
+          h('pre', null, ['Subscribe', 'Subscribed'].includes(preview.current.subscription_button) ? preview.current.subscription_button : 'Unknown · check in Ego Lite')) : null,
+        h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Local model draft · check in Ego Lite'), h('pre', null, preview.current.observed || 'No page details were available.')),
+        h('div', {class: 'pc-radar-review-row'}, h('strong', null, 'Proposed action'), h('pre', null, JSON.stringify(preview.proposed, null, 2))),
+        action === 'playlist_move' ? h('p', {class: 'pc-small'}, 'Copy the exact item first. Verify it is in the destination playlist before removing it from the source.') : null,
+        h('p', {class: 'pc-small pc-muted'}, 'Confirm your signed-in YouTube account and the exact target inside Ego Lite. Radar has not verified account identity or performed the change.'));
+      const yes = await dialog({title: 'Review YouTube action', body: details,
+        ok: 'Open exact page in Ego Lite', cancel: 'Keep current state',
+        danger: action.includes('delete') || action.includes('remove'), wide: true, opener});
+      if (!yes || !state.alive || state.view !== 'radar-youtube') return null;
+      const result = await radarApi(action, args, true);
+      if (!state.alive) return result;
+      if (result && result.mode === 'awaiting_user' && result.handed_off === true && result.review_id) {
+        toast('Ego Lite opened the exact page and handed it to you. No YouTube control was clicked by Radar.');
+        go('radar-youtube', false);
+        return result;
+      }
+      toast('Ego Lite did not verify the exact target handoff. No YouTube change was made.', true);
+      return null;
+    } catch (e) {
+      toast(errMsg(e) + ' Check the visible Ego Lite page before retrying.', true);
+      return null;
+    } finally {
+      state.radarWriteBusy = false;
+    }
+  }
+
+  function accountControls(host) {
+    host.append(h('section', {class: 'pc-card pc-radar-account'},
+      h('div', null, h('div', {class: 'pc-kicker'}, 'YouTube account'),
+        h('p', {class: 'pc-small pc-muted'}, 'Automated action reviews check the visible account in Ego Lite and save its handle privately with the reviewed action.')),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+        const button = ev.currentTarget;
+        button.disabled = true;
+        try {
+          const data = await radarApi('account');
+          toast('Ego Lite read the visible YouTube account page. Check the current account again before any action.');
+          go('radar-youtube', false);
+        } catch (e) { toast(errMsg(e), true); }
+        finally { button.disabled = false; }
+      }}, 'Read account page with Ego Lite')));
+  }
+
+  VIEWS['radar-youtube'] = el => {
+    el.append(...header('Personal Crew Radar · YouTube', 'Discover channels, organize your viewer library and review changes one exact target at a time. Account state is read only when you ask for it.'));
+    load(el, '/radar/youtube', d => {
+      const wrap = h('div', {class: 'pc-radar-wrap'});
+      accountControls(wrap, () => go('radar-youtube', false));
+      wrap.append(radarJobsCard(d.jobs));
+      const tabs = h('div', {class: 'pc-brief-tabs', role: 'tablist', 'aria-label': 'YouTube views'},
+        ['discover', 'library', 'review'].map((id, i) => h('button', {class: 'pc-brief-tab', role: 'tab',
+          'aria-selected': state.radarYtTab === id ? 'true' : 'false', onclick: () => { state.radarYtTab = id; go('radar-youtube', false); }},
+          ['Discover', 'Library', 'Review changes'][i])));
+      wrap.append(tabs);
+      if (state.radarYtTab === 'discover') renderYtDiscover(wrap, d);
+      else if (state.radarYtTab === 'library') renderYtLibrary(wrap, d);
+      else renderYtReview(wrap, d);
+      return wrap;
+    }, 'YouTube controls');
+  };
+
+  function renderYtDiscover(wrap, data) {
+    let channelTarget, channelTab;
+    const channelForm = h('form', {class: 'pc-radar-create', onsubmit: async ev => {
+      ev.preventDefault();
+      const button = channelForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try { await radarRead('channel_videos', {target: channelTarget.value.trim(), tab: channelTab.value, limit: 25}, ev); }
+      finally { button.disabled = false; }
+    }},
+      h('label', null, 'Channel handle or ID', channelTarget = h('input', {required: '', maxlength: '40', placeholder: '@channel or UC…'})),
+      h('label', null, 'Channel tab', channelTab = h('select', null,
+        h('option', {value: 'videos'}, 'Videos'), h('option', {value: 'shorts'}, 'Shorts'), h('option', {value: 'streams'}, 'Live'))),
+      h('button', {class: 'pc-btn pc-primary', type: 'submit'}, 'Read channel tab'));
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Channel formats'),
+      h('h3', null, 'Inspect a channel tab'), channelForm,
+      h('p', {class: 'pc-small pc-muted'}, 'Reads only visible cards. Upload checks rotate Videos, Shorts and Live across runs. Check KiroCrew Schedules for the live schedule state; layouts can vary by channel.')));
+    let adviceTarget, adviceGoal;
+    const adviceForm = h('form', {class: 'pc-radar-create', onsubmit: async ev => {
+      ev.preventDefault();
+      const button = adviceForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try { await radarApi('channel_advice', {target: adviceTarget.value.trim(), goal: adviceGoal.value.trim()}); }
+      catch (e) { toast(errMsg(e), true); }
+      finally { button.disabled = false; }
+    }},
+      h('label', null, 'Channel for advice', adviceTarget = h('input', {required: '', maxlength: '40', placeholder: '@channel or UC…'})),
+      h('label', null, 'What are you looking for?', adviceGoal = h('input', {required: '', maxlength: '300', placeholder: 'For example, a skywatching guide for December'})),
+      h('button', {class: 'pc-btn pc-ghost', type: 'submit'}, 'Get review-only suggestion'));
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Human review'),
+      h('h3', null, 'Find a video on a channel'), adviceForm,
+      h('p', {class: 'pc-small pc-muted'}, 'Opens the channel page in Ego Lite and may suggest a visible link. The suggestion is unverified; review the current page yourself. Radar will not open a suggested video.')));
+    let q, kind;
+    let searchRequestId = 0;
+    const form = h('form', {class: 'pc-radar-search', onsubmit: async ev => {
+      ev.preventDefault();
+      const query = q.value.trim();
+      if (!query) return;
+      const requestId = ++searchRequestId;
+      const navigationEpoch = state.navigationEpoch;
+      const current = () => state.alive && state.view === 'radar-youtube'
+        && state.navigationEpoch === navigationEpoch && requestId === searchRequestId && results.isConnected;
+      results.replaceChildren(h('p', {class: 'pc-muted'}, 'Searching YouTube…'));
+      try {
+        const type = kind.value;
+        const found = await radarApi('search', {query, type, max: 25});
+        if (!current()) return;
+        const activeMutes = data.mutes || [];
+        const muted = (targetKind, key) => activeMutes.some(m => m.active && m.kind === targetKind &&
+          (m.key === key || (targetKind === 'channel' && (data.channels || []).some(ch => {
+            const matches = [ch.radar_key, ch.channel_id, ch.handle].filter(Boolean)
+              .some(identity => String(identity).toLowerCase() === String(key).toLowerCase());
+            return matches && (ch.muted || ch.radar_key === m.key
+              || String(ch.handle || '').toLowerCase() === String(m.key).toLowerCase());
+          }))));
+        const visibleResults = (found.results || []).filter(row => (type === 'video' || row.type === type)
+          && !muted(row.type === 'channel' ? 'channel' : 'video', row.id || ''));
+        const hiddenMutes = (found.results || []).length - visibleResults.length;
+        results.replaceChildren(h('p', {class: 'pc-small pc-muted'}, visibleResults.length + ' visible results · partial page' + (hiddenMutes ? ' · ' + hiddenMutes + ' hidden by local mutes' : '')),
+          found.summary ? h('p', {class: 'pc-radar-ego-summary'}, 'Local model draft · verify in Ego Lite: ' + found.summary) : null,
+          ...visibleResults.map(row => {
+            const key = row.id || '';
+            const known = row.type === 'channel' && (data.channels || []).find(ch => ch.radar_key === key || ch.channel_id === key || (ch.handle || '').toLowerCase() === key.toLowerCase());
+            const card = h('article', {class: 'pc-card pc-radar-result'},
+              h('div', {class: 'pc-row pc-between'}, h('div', null, h('h4', null, row.title || 'Untitled'),
+                h('p', {class: 'pc-small pc-muted'}, [row.channel, row.metadata].filter(Boolean).join(' · '))),
+                row.url ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen(
+                  row.native_url ? 'open_saved_target' : row.type === 'video' ? 'video' : row.type === 'playlist' ? 'open_playlist' : 'channel',
+                  row.native_url ? {target_url: row.native_url} : row.type === 'video' ? {video_id: row.id} : row.type === 'playlist' ? {playlist_id: row.id} : {target: row.id})}, row.type === 'video' ? 'Open video / transcript in Ego Lite' : 'Open source in Ego Lite') : null),
+              row.type === 'channel' ? h('div', {class: 'pc-row pc-gap'},
+                pill(known && known.tracked ? 'ok' : 'manual', known && known.tracked ? 'TRACKED' : 'NOT TRACKED'),
+                pill(known && known.muted ? 'off' : 'manual', known && known.muted ? 'MUTED IN RADAR' : 'NOT MUTED')) : null,
+              row.description ? h('p', {class: 'pc-small'}, row.description.slice(0, 350)) : null,
+              h('div', {class: 'pc-row pc-gap'},
+                row.type === 'channel' && key ? h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async () => {
+                  try { await post('/radar/youtube/tracking', {key, name: row.title || key, tracked: true}); toast('Channel tracked in Radar.'); go('radar-youtube', false); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, 'Track in Radar') : null,
+                row.type === 'channel' && key ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => {
+                  radarWrite('subscribe', {channel: key}, ev);
+                }}, 'Review subscribe') : null,
+                row.type === 'channel' && key ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('bell_settings', {channel: key}, ev)}, 'Review notification bell') : null,
+                row.type === 'video' && key ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+                  try { await post('/radar/youtube/feedback', {kind: 'video', target: key, action: 'not_interested', proposed: true}); toast('Not interested added to Review changes.'); go('radar-youtube', false); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, 'Review not interested') : null,
+                row.type === 'channel' && key ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+                  try { await post('/radar/youtube/feedback', {kind: 'channel', target: key, action: 'dont_recommend_channel', proposed: true}); toast('Don’t recommend channel added to Review changes.'); go('radar-youtube', false); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, 'Review don’t recommend') : null,
+                key && row.type === 'video' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+                  try { await post('/radar/youtube/mute', {kind: 'video', target: key, title: row.title || '', reason: 'Muted from Discover'}); toast('Muted in Radar only.'); go('radar-youtube', false); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, 'Mute in Radar') : null,
+                row.type === 'video' && state.radarLibrary && (state.radarLibrary.playlists || []).length ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => {
+                  const playlists = state.radarLibrary.playlists;
+                  const choice = prompt('Playlist ID to add this video to:\n' + playlists.map(p => p.title + ' · ' + p.playlistId).join('\n'));
+                  if (choice) {
+                    const destination = playlists.find(item => item.playlistId === choice.trim());
+                    if (!destination) return toast('Choose one of the owned playlists shown in the prompt.', true);
+                    radarWrite('playlist_add', {playlist_id: destination.playlistId, video_id: row.id}, ev);
+                  }
+                }}, 'Review add to playlist') : null));
+            return card;
+          }));
+      } catch (e) { if (current()) results.replaceChildren(h('p', {class: 'pc-state pc-error'}, errMsg(e))); }
+    }},
+      h('label', null, 'Search', q = h('input', {type: 'search', maxlength: '200', placeholder: 'AI engineering, research channels…'})),
+      h('label', null, 'Type', kind = h('select', null, ['video', 'channel', 'playlist'].map(x => h('option', {value: x}, x)))),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+        const name = prompt('Name this saved filter:'); if (!name || !name.trim()) return;
+        const filters = {query: q.value.trim(), type: kind.value};
+        try { await post('/radar/youtube/filter', {name: name.trim(), filters}); toast('Filter saved locally.'); go('radar-youtube', false); }
+        catch (e) { toast(errMsg(e), true); }
+      }}, 'Save filter'),
+      h('button', {class: 'pc-btn pc-primary', type: 'submit'}, 'Search'));
+    const results = h('div', {class: 'pc-radar-results', 'aria-live': 'polite'});
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Discover'), h('h3', null, 'Search YouTube'),
+      form, h('p', {class: 'pc-small pc-muted'}, 'Search runs in the visible Ego Lite browser through Laya. Results contain only fields visible on the current page; the list is partial.'), results));
+    const savedFilters = (data.filters || []).map(f => {
+      const spec = f.filters || {};
+      const unsupported = Object.keys(spec).filter(key => !['query', 'type'].includes(key) && spec[key] !== '' && spec[key] != null);
+      const runnable = !unsupported.length && typeof spec.query === 'string' && !!spec.query.trim()
+        && ['video', 'channel', 'playlist'].includes(spec.type || 'video');
+      return h('div', {class: 'pc-radar-list-row'},
+      h('div', null, h('strong', null, f.name), h('div', {class: 'pc-small pc-muted'}, spec.query || 'No query'),
+        !runnable ? h('div', {class: 'pc-small pc-warn'}, unsupported.length
+          ? 'Unavailable in the visible Ego Lite search: ' + unsupported.join(', ')
+          : 'Unavailable: this saved filter has no valid visible-search query/type.') : null),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', disabled: !runnable, onclick: () => {
+        if (!runnable) return;
+        q.value = spec.query; kind.value = spec.type || 'video';
+        form.requestSubmit();
+      }}, runnable ? 'Run visible search' : 'Unavailable'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+        try { await post('/radar/youtube/filter/delete', {id: f.id}); toast('Saved filter removed.'); go('radar-youtube', false); }
+        catch (e) { toast(errMsg(e), true); }
+      }}, 'Remove filter'));
+    });
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Saved locally'), h('h3', null, 'Saved filters'),
+      savedFilters.length ? savedFilters : h('p', {class: 'pc-small pc-muted'}, 'No saved filters yet.')));
+    const discoveries = (data.discoveries || []).filter(row => !row.muted);
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Channel discovery'),
+      h('h3', null, discoveries.length + ' saved public search results'),
+      discoveries.length > 30 ? h('p', {class: 'pc-small pc-muted'},
+        'Showing the first 30 of ' + discoveries.length + ' saved discoveries.') : null,
+      discoveries.length ? discoveries.slice(0, 30).map(ch => h('article', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, ch.name),
+          h('div', {class: 'pc-small pc-muted'}, [ch.filter, fmtDate(ch.discovered_at), ch.incomplete ? 'partial search results' : ''].filter(Boolean).join(' · ')),
+          ch.description ? h('p', {class: 'pc-small'}, ch.description) : null),
+        h('div', {class: 'pc-row pc-gap'},
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/tracking', {key: ch.key, name: ch.name, tracked: true}); toast('Channel tracked in Radar.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Track'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/mute', {kind: 'channel', target: ch.key, title: ch.name, reason: 'Muted from discovery'}); toast('Muted in Radar only.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Mute in Radar'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/discovery/dismiss', {key: ch.key}); toast('Discovery removed from the local list.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Dismiss'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('channel', {target: ch.key})}, 'Open channel in Ego Lite')))) :
+        h('p', {class: 'pc-small pc-muted'}, 'Save a channel-type filter and run the weekly channel discovery lane to keep a local shortlist here.')));
+    const track = (data.channels || []).filter(ch => ch.tracked);
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Tracked channels'), h('h3', null, track.length + ' in Radar'),
+      track.length ? track.map(ch => h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, ch.name), h('div', {class: 'pc-small pc-muted'}, (ch.handle || ch.channel_id) + (ch.group ? ' · ' + ch.group : '')),
+          ...[['videos', 'Videos'], ['shorts', 'Shorts'], ['streams', 'Live']].map(([tab, label]) =>
+            h('div', {class: 'pc-small pc-muted'}, (ch.last_tab_checks || {})[tab] ? 'Last ' + label + ' check ' + fmtDate(ch.last_tab_checks[tab]) : label + ' check time unknown'))),
+        h('span', null, ch.muted ? pill('off', 'MUTED') : pill('ok', 'TRACKED')))) : h('p', {class: 'pc-muted'}, 'Track a channel from search or the current channel list below.')));
+    if ((data.channels || []).length) wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Known and tracked channels'),
+      h('div', {class: 'pc-radar-list'}, data.channels.map(ch => h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, ch.name), h('div', {class: 'pc-small pc-muted'}, ch.handle || ch.channel_id)),
+        h('div', {class: 'pc-row pc-gap'},
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/tracking', {key: ch.radar_key, name: ch.name || '', tracked: !ch.tracked}); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, ch.tracked ? 'Untrack' : 'Track'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            const group = prompt('Local topic group (leave empty to clear):', ch.group || '');
+            if (group === null) return;
+            try { await post('/radar/youtube/group', {key: ch.radar_key, group}); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Set group'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/mute', {kind: 'channel', target: ch.radar_key, title: ch.name, reason: 'Muted from channel list'}); toast('Muted in Radar only.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, ch.muted ? 'Update mute' : 'Mute in Radar'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('bell_settings', {channel: ch.channel_id || ch.handle || ch.radar_key}, ev)}, 'Review notification bell')))))));
+  }
+
+  function syncYtLibraryButton() {
+    root.querySelectorAll('[data-radar-library-read]').forEach(button => {
+      button.disabled = state.radarLibraryBusy;
+      button.setAttribute('aria-busy', String(state.radarLibraryBusy));
+      button.textContent = state.radarLibraryBusy ? 'Reading YouTube library…' : 'Read subscriptions and playlists with Ego Lite';
+    });
+  }
+
+  async function loadYtLibrary() {
+    if (state.radarLibraryBusy) return;
+    state.radarLibraryBusy = true;
+    syncYtLibraryButton();
+    const navigationEpoch = state.navigationEpoch;
+    const requestId = ++state.radarLibraryRequestId;
+    const current = () => state.alive && state.view === 'radar-youtube'
+      && state.navigationEpoch === navigationEpoch && state.radarLibraryRequestId === requestId;
+    try {
+      // Laya/Ego Lite work is serialized because both tasks use the same visible browser.
+      const subs = await radarApi('subscriptions', {max: 50});
+      if (!current()) return;
+      const playlists = await radarApi('playlists', {max: 50});
+      if (!current()) return;
+      state.radarLibrary = {subscriptions: subs.subscriptions || [], playlists: playlists.playlists || [],
+        subscriptionsSummary: subs.summary || '', playlistsSummary: playlists.summary || '', incomplete: true};
+      state.radarPlaylistItems = {};
+      go('radar-youtube', false);
+    } catch (e) { if (current()) toast(errMsg(e), true); }
+    finally { state.radarLibraryBusy = false; syncYtLibraryButton(); }
+  }
+
+  function renderYtLibrary(wrap, data) {
+    const controls = h('div', {class: 'pc-row pc-gap'},
+      h('button', {class: 'pc-btn pc-primary', type: 'button', 'data-radar-library-read': '',
+        disabled: state.radarLibraryBusy, 'aria-busy': String(state.radarLibraryBusy), onclick: () => loadYtLibrary()},
+        state.radarLibraryBusy ? 'Reading YouTube library…' : 'Read subscriptions and playlists with Ego Lite'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('subscriptions')}, 'Manage subscriptions in Ego Lite'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('playlists')}, 'Open playlists in Ego Lite'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarRead('watch_later', {}, ev)}, 'Read visible Watch Later'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarRead('liked', {}, ev)}, 'Read visible liked videos'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarRead('history', {}, ev)}, 'Read visible watch history'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('watch_later')}, 'Watch Later ↗'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('liked')}, 'Liked videos ↗'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('history')}, 'Watch history ↗'));
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Library'), h('h3', null, 'Your YouTube library'),
+      h('p', {class: 'pc-small pc-muted'}, 'All reads open YouTube in Ego Lite through Laya. Results are bounded to visible cards and marked partial. Confirm the signed-in account in Ego Lite before any native action.'), controls));
+    if (!state.radarLibrary) {
+      wrap.append(h('section', {class: 'pc-card'}, h('p', {class: 'pc-muted'}, 'Read the visible subscriptions and playlist pages to load a local review list.')));
+      return;
+    }
+    const lib = state.radarLibrary;
+    wrap.append(h('div', {class: 'pc-banner', role: 'note'}, 'These are visible-page results, not a complete library snapshot. Confirm the exact account and item in Ego Lite before acting.'));
+    let title, description;
+    const createForm = h('form', {class: 'pc-radar-create', onsubmit: async ev => {
+      ev.preventDefault();
+      await radarWrite('playlist_create', {title: title.value.trim(), description: description.value.trim(), privacy: 'private'}, ev);
+    }},
+      h('label', null, 'Private playlist name', title = h('input', {required: '', maxlength: '120'})),
+      h('label', null, 'Description', description = h('textarea', {maxlength: '5000', rows: '2'})),
+      h('button', {class: 'pc-btn pc-primary', type: 'submit'}, 'Review private playlist'));
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Create'), h('h3', null, 'New playlist'), createForm));
+    const subscriptions = lib.subscriptions || [];
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Subscriptions'), h('h3', null, subscriptions.length + ' visible channels · partial page'),
+      lib.subscriptionsSummary ? h('p', {class: 'pc-small pc-muted'}, 'Local model draft of the initial view · verify in Ego Lite: ' + lib.subscriptionsSummary) : null,
+      subscriptions.length ? subscriptions.map(sub => h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, sub.title || sub.channelId || 'Channel'), h('div', {class: 'pc-small pc-muted'}, sub.channelId || 'No stable visible channel ID')),
+        sub.channelId ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('unsubscribe', {channel: sub.channelId}, ev)}, 'Review unsubscribe') : null))
+        : h('p', {class: 'pc-small pc-muted'}, 'No subscription cards were extracted. Manage the visible list in Ego Lite.')));
+    const playlists = lib.playlists || [];
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Playlists'), h('h3', null, playlists.length + ' visible playlists · partial page'),
+      lib.playlistsSummary ? h('p', {class: 'pc-small pc-muted'}, 'Local model draft of the initial view · verify in Ego Lite: ' + lib.playlistsSummary) : null,
+      playlists.length ? playlists.map(pl => playlistCard(pl, playlists)) : h('p', {class: 'pc-small pc-muted'}, 'No playlist cards were extracted. Open the visible playlist library in Ego Lite.')));
+  }
+
+  function playlistCard(pl, playlists = []) {
+    const card = h('article', {class: 'pc-radar-playlist'});
+    const playlistId = pl.playlistId || pl.id;
+    const tools = h('div', {class: 'pc-row pc-gap'},
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('open_playlist', {playlist_id: playlistId})}, 'Open in Ego Lite'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+        try {
+          const detail = await radarApi('playlist_items', {playlist_id: playlistId, max: 25});
+          state.radarPlaylistItems = {...(state.radarPlaylistItems || {}), [playlistId]: detail};
+          go('radar-youtube', false);
+        } catch (e) { toast(errMsg(e), true); }
+      }}, 'Read visible contents'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+        const name = prompt('New playlist name:', pl.title || ''); if (name === null) return;
+        await radarWrite('playlist_update', {playlist_id: playlistId, title: name}, ev);
+      }}, 'Rename'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+        const description = prompt('Playlist description:'); if (description === null) return;
+        await radarWrite('playlist_update', {playlist_id: playlistId, description}, ev);
+      }}, 'Edit description'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => {
+        const privacy = prompt('Set privacy to private, unlisted or public:');
+        if (!privacy) return;
+        if (!['private', 'unlisted', 'public'].includes(privacy)) return toast('Choose private, unlisted or public.', true);
+        radarWrite('playlist_update', {playlist_id: playlistId, privacy}, ev);
+      }}, 'Set privacy'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('playlist_delete', {playlist_id: playlistId}, ev)}, 'Review delete'),
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+        const input = h('input', {maxlength: '11', placeholder: '11-character YouTube ID', 'aria-label': 'Video ID'});
+        const yes = await dialog({title: 'Add a video', body: h('label', null, 'Exact YouTube video ID', input),
+          ok: 'Review video', cancel: 'Cancel', opener: ev.currentTarget});
+        if (!yes) return;
+        const videoId = input.value.trim();
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return toast('Enter an exact 11-character YouTube video ID.', true);
+        await radarWrite('playlist_add', {playlist_id: playlistId, video_id: videoId}, ev);
+      }}, 'Review add video'));
+    card.append(h('div', {class: 'pc-row pc-between'},
+      h('div', null, h('h4', null, pl.title || 'Untitled playlist'),
+        h('p', {class: 'pc-small pc-muted'}, (pl.items ?? 'Unknown') + ' videos · ' + (pl.privacy || 'privacy unknown') + ' · visible data only')),
+      tools));
+    const detail = state.radarPlaylistItems && state.radarPlaylistItems[playlistId];
+    if (detail) {
+      card.append(h('p', {class: 'pc-small pc-muted'}, 'Visible contents are partial; positions and playlist-item IDs are not inferred.'));
+      const itemRows = (detail.items || []).slice(0, 25).map(item => {
+        const videoId = item.videoId || item.id;
+        const actions = h('div', {class: 'pc-row pc-gap'},
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('video', {video_id: videoId})}, 'Open video in Ego Lite'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('playlist_remove', {playlist_id: playlistId, video_id: videoId}, ev)}, 'Review remove'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('playlist_reorder', {playlist_id: playlistId, video_id: videoId, position: 'top'}, ev)}, 'Move to top'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite('playlist_reorder', {playlist_id: playlistId, video_id: videoId, position: 'bottom'}, ev)}, 'Move to bottom'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            const destinations = playlists.filter(dest => (dest.playlistId || dest.id) !== playlistId);
+            if (!destinations.length) return toast('Read or create another playlist first.', true);
+            const picker = h('select', {'aria-label': 'Destination playlist'}, destinations.map(dest =>
+              h('option', {value: dest.playlistId || dest.id}, (dest.title || 'Playlist') + ' · ' + (dest.playlistId || dest.id))));
+            const yes = await dialog({title: 'Choose destination playlist', body: h('label', null, 'Destination', picker),
+              ok: 'Review copy', cancel: 'Cancel', opener: ev.currentTarget});
+            if (!yes) return;
+            const destination = destinations.find(dest => (dest.playlistId || dest.id) === picker.value);
+            if (destination) await radarWrite('playlist_copy', {source_playlist_id: playlistId,
+              destination_playlist_id: destination.playlistId || destination.id, video_id: videoId}, ev);
+          }}, 'Review copy'),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            const destinations = playlists.filter(dest => (dest.playlistId || dest.id) !== playlistId);
+            if (!destinations.length) return toast('Read or create another playlist first.', true);
+            const picker = h('select', {'aria-label': 'Destination playlist'}, destinations.map(dest =>
+              h('option', {value: dest.playlistId || dest.id}, (dest.title || 'Playlist') + ' · ' + (dest.playlistId || dest.id))));
+            const yes = await dialog({title: 'Choose destination playlist', body: h('label', null, 'Destination', picker),
+              ok: 'Review move', cancel: 'Cancel', opener: ev.currentTarget});
+            if (!yes) return;
+            const destination = destinations.find(dest => (dest.playlistId || dest.id) === picker.value);
+            if (destination) await radarWrite('playlist_move', {source_playlist_id: playlistId,
+              destination_playlist_id: destination.playlistId || destination.id, video_id: videoId}, ev);
+          }}, 'Review move'));
+        return h('div', {class: 'pc-radar-list-row'},
+          h('div', null, h('strong', null, item.title || videoId), h('div', {class: 'pc-small pc-muted'}, videoId || 'Video ID unavailable')),
+          actions);
+      });
+      if (itemRows.length) card.append(...itemRows);
+      else card.append(h('p', {class: 'pc-small pc-muted'}, 'No video cards were extracted from this visible page.'));
+    }
+    return card;
+  }
+
+  function renderYtReview(wrap, data) {
+    const card = h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Review changes'),
+      h('h3', null, 'Radar mutes and YouTube feedback'),
+      h('p', {class: 'pc-small'}, 'Radar mutes are local. YouTube changes are opened in Ego Lite for your final native action; saved statuses distinguish pending handoffs from owner-reported completion.'));
+    const native = data.native_transactions || [];
+    if (native.length) {
+      card.append(h('h4', null, 'Unresolved automated changes'));
+      for (const item of native) {
+        card.append(h('div', {class: 'pc-radar-list-row'},
+          h('div', null, h('strong', null, item.target_label || item.target || 'YouTube target'),
+            h('div', {class: 'pc-small pc-muted'}, [item.action, item.account, item.status].filter(Boolean).join(' · ')),
+            h('div', {class: 'pc-small'}, item.status === 'partial'
+              ? 'The copy is verified and the source remains. Continue only after reviewing the exact move.' : item.status === 'executing'
+              ? 'The action is still running or was interrupted. Do not repeat it.'
+              : 'The outcome is uncertain. Rechecking only reads YouTube; it will not repeat the change.')),
+          ['uncertain', 'executing'].includes(item.status) && item.recoverable ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try {
+              const result = await post('/radar/youtube/native-reconcile', {id: item.id});
+              toast(result.status === 'verified' ? 'The proposed state was verified.' : result.status === 'partial' ? 'The copy is verified and the source remains. Review the move to continue.' : 'The original state was verified. Create a new preview to try again.');
+              go('radar-youtube', false);
+            } catch (e) { toast(errMsg(e), true); }
+          }}, 'Recheck in Ego Lite') : null,
+          item.status === 'partial' && item.action === 'playlist_move' && item.digest ? h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async ev => {
+            if (state.radarWriteBusy) return;
+            const body = h('div', null,
+              h('p', null, 'Radar will recheck both playlists and remove the source item only if the destination copy still matches.'),
+              h('pre', null, 'Account: ' + item.account + '\nSource: ' + item.source_label + ' · ' + item.source_id + '\nDestination: ' + item.target_label + ' · ' + item.target + '\nVideo: ' + item.video_id));
+            const yes = await dialog({title: 'Continue playlist move', body, ok: 'Continue move', cancel: 'Keep both copies', danger: true, opener: ev.currentTarget});
+            if (!yes || !state.alive || state.view !== 'radar-youtube') return;
+            state.radarWriteBusy = true;
+            try {
+              const result = await post('/radar/youtube/native-continue', {id: item.id, digest: item.digest});
+              toast(result.status === 'verified' ? 'Video move verified after reload.' : result.status === 'partial' ? 'The copy remains; the source was not removed.' : 'The outcome is uncertain. Recheck before another write.', result.status !== 'verified');
+              go('radar-youtube', false);
+            } catch (e) { toast(errMsg(e), true); }
+            finally { state.radarWriteBusy = false; }
+          }}, 'Review and continue move') : null,
+          item.status === 'partial' && item.action === 'playlist_move' && item.digest ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            const body = h('p', null, 'Recheck both playlists and close this move while keeping video ' + item.video_id + ' in both. No source item will be removed.');
+            if (!await dialog({title: 'Keep both copies?', body, ok: 'Keep both copies', cancel: 'Cancel', opener: ev.currentTarget})) return;
+            try {
+              await post('/radar/youtube/native-keep-copy', {id: item.id, digest: item.digest});
+              toast('Both copies verified; the move was closed.'); go('radar-youtube', false);
+            } catch (e) { toast(errMsg(e), true); }
+          }}, 'Keep both copies') : null));
+      }
+    }
+    const activeMutes = (data.mutes || []).filter(m => m.active);
+    if (activeMutes.length) {
+      for (const m of activeMutes) card.append(h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, m.title || m.key), h('div', {class: 'pc-small pc-muted'}, m.kind + ' · Radar only')),
+        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+          try { await post('/radar/youtube/unmute', {kind: m.kind, target: m.key}); go('radar-youtube', false); }
+          catch (e) { toast(errMsg(e), true); }
+        }}, 'Unmute')));
+    } else card.append(h('p', {class: 'pc-muted'}, 'No active Radar mutes.'));
+    for (const r of (data.review || [])) {
+      const actions = h('div', {class: 'pc-row pc-gap'},
+        r.status === 'proposed' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: ev => radarWrite(
+          r.kind === 'video' ? 'not_interested' : 'dont_recommend_channel',
+          r.kind === 'video' ? {target: r.target} : {channel: r.target}, ev)}, 'Review exact action in Ego Lite') : null,
+        r.status === 'proposed' ? h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async () => {
+          try { await post('/radar/youtube/feedback', {kind: r.kind, target: r.target, action: r.action, proposed: false}); toast('Recorded as owner-reported; Radar did not verify the account change.'); go('radar-youtube', false); }
+          catch (e) { toast(errMsg(e), true); }
+        }}, 'Mark owner-reported') : pill('manual', 'OWNER REPORTED'));
+      card.append(h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, r.action.replaceAll('_', ' ')), h('div', {class: 'pc-small pc-muted'}, r.kind + ' · ' + r.target + ' · ' + r.status)), actions));
+    }
+    const accountActions = data.account_actions || [];
+    card.append(h('h3', null, 'YouTube account actions'));
+    if (!accountActions.length) card.append(h('p', {class: 'pc-small pc-muted'}, 'No account-action handoffs are waiting for review.'));
+    for (const item of accountActions.slice(0, 100)) {
+      const moving = item.action === 'playlist_move';
+      const stage = item.move_stage || 'awaiting_copy';
+      const moveStep = stage === 'awaiting_copy' ? ['copy_reported', 'I copied the video', 'Confirm you copied the exact video to the destination playlist in the correct YouTube account.'] :
+        stage === 'copy_reported' ? ['destination_reported', 'I checked the destination', 'Confirm you opened the destination playlist in the correct account and verified the exact video is present. Keep the source item until this check is complete.'] :
+        ['owner_reported', 'I removed the source item', 'Confirm you checked the correct account and both playlists, and removed the exact source item only after verifying the destination copy.'];
+      const report = async (status) => {
+        try { await post('/radar/youtube/action/review', {id: item.id, status}); toast('Saved as owner-reported; Radar did not perform or verify the change.'); go('radar-youtube', false); }
+        catch (e) { toast(errMsg(e), true); }
+      };
+      const actions = h('div', {class: 'pc-row pc-gap'},
+        h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('open_saved_target', {target_url: item.target_url})}, 'Open exact target in Ego Lite'),
+        moving && /^[A-Za-z0-9_-]{2,64}$/.test(item.proposed?.destination_playlist_id || '') ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('open_playlist', {playlist_id: item.proposed.destination_playlist_id})}, 'Open destination in Ego Lite') : null,
+        item.status === 'pending' ? h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: () => {
+          if (!moving || window.confirm(moveStep[2])) report(moving ? moveStep[0] : 'owner_reported');
+        }}, moving ? moveStep[1] : 'Mark owner-reported') : null,
+        item.status === 'pending' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+          if (!moving || stage === 'awaiting_copy' || window.confirm('Stop this review? Any changes you already made remain on YouTube.')) await report('skipped');
+        }}, moving ? 'Stop review' : 'Mark not done') : pill(item.status === 'owner_reported' ? 'manual' : 'info', item.status.replaceAll('_', ' ')));
+      card.append(h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, item.action.replaceAll('_', ' ')),
+          h('div', {class: 'pc-small pc-muted'}, item.target_url),
+          h('pre', {class: 'pc-small'}, JSON.stringify(item.proposed || {}, null, 2)),
+          moving ? h('div', {class: 'pc-small'}, 'Move progress (owner-reported, not verified by Radar): ' + stage.replaceAll('_', ' ')) : null,
+          h('div', {class: 'pc-small pc-muted'}, item.status + ' · ' + fmtDate(item.updated_at))), actions));
+    }
+    const uploads = data.upload_alerts || [];
+    card.append(h('h3', null, 'Upload alerts'),
+      ...(uploads.length ? uploads.map(item => h('div', {class: 'pc-radar-list-row'},
+        h('div', null, h('strong', null, item.title || item.video_id),
+          h('div', {class: 'pc-small pc-muted'}, [item.channel_id, item.published_at, item.status].filter(Boolean).join(' · ')),
+          item.status === 'candidate' ? h('div', {class: 'pc-small'}, 'Freshness is unverified; no notification was queued.' + (item.observed_age ? ' Visible metadata: ' + item.observed_age : '')) : null,
+          item.notification_status === 'uncertain' ? h('div', {class: 'pc-small'}, 'Notification delivery is unconfirmed. Check your notifications before choosing whether to retry.') : null,
+          ...(item.highlights || []).slice(0, 3).map(line => h('div', {class: 'pc-small'}, line))),
+        h('div', {class: 'pc-row pc-gap'},
+          item.notification_status === 'uncertain' && item.status === 'new' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'notification_confirmed'}); toast('Delivery marked as confirmed.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'I received the notification') : null,
+          item.notification_status === 'uncertain' && item.status === 'new' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            if (!await dialog({title: 'Retry notification?', body: h('p', null, 'Delivery is unconfirmed. Retrying may send a duplicate if the first notification arrived.'),
+              ok: 'Queue retry', cancel: 'Keep for review', opener: ev.currentTarget})) return;
+            try { await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'notification_retry'}); toast('Notification queued for the next upload check.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Retry notification') : null,
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('video', {video_id: item.video_id})}, 'Open video in Ego Lite'),
+          item.status === 'candidate' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'new'}); toast('Notification queued for the next upload check.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Queue notification') : null,
+          item.status === 'new' || item.status === 'candidate' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try { await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'reviewed'}); toast('Upload alert reviewed.'); go('radar-youtube', false); }
+            catch (e) { toast(errMsg(e), true); }
+          }}, 'Mark reviewed') : null,
+          item.status !== 'muted' ? h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try {
+              await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'muted'});
+              toast('Upload muted in Radar only.'); go('radar-youtube', false);
+            } catch (e) { toast(errMsg(e), true); }
+          }}, 'Mute in Radar') : h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+            try {
+              await post('/radar/youtube/upload/review', {video_id: item.video_id, status: 'new'});
+              toast('Upload restored to Radar.'); go('radar-youtube', false);
+            } catch (e) { toast(errMsg(e), true); }
+          }}, 'Restore')))) : [h('p', {class: 'pc-small pc-muted'}, 'No saved upload alerts yet.')]));
+    const propose = h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+      const target = (prompt('Exact YouTube video ID or channel ID to review:') || '').trim(); if (!target) return;
+      const kind = /^UC[A-Za-z0-9_-]{22}$/.test(target) || /^@[A-Za-z0-9._-]{3,30}$/.test(target) ? 'channel' : 'video';
+      const action = kind === 'channel' ? 'dont_recommend_channel' : 'not_interested';
+      try { await post('/radar/youtube/feedback', {kind, target, action, proposed: true}); toast('Recommendation action added to review.'); go('radar-youtube', false); }
+      catch (e) { toast(errMsg(e), true); }
+    }}, 'Propose recommendation cleanup');
+    card.append(h('div', {class: 'pc-row pc-gap', style: 'margin-top:12px'}, propose,
+      h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: () => radarOpen('history')}, 'Open YouTube history in Ego Lite')),
+      h('p', {class: 'pc-small pc-muted'}, 'For a transcript, open a video and use YouTube’s Show transcript control. Radar does not download captions automatically; scheduled processing is limited to authorized or user-supplied transcript files.'));
+    wrap.append(card);
+    const matrix = data.capabilities || [];
+    const matrixRows = matrix.map(m => h('tr', null,
+      h('td', null, m.area + ' · ' + m.id), h('td', {class: 'pc-small'}, m.route),
+      h('td', {class: 'pc-small'}, m.undo)));
+    const table = h('table', null,
+      h('thead', null, h('tr', null, ['Control', 'Route', 'Status', 'Undo / limit'].map(x => h('th', null, x)))),
+      h('tbody', null, matrixRows));
+    wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Capability matrix'), h('h3', null, matrix.length + ' controls and limits'), h('div', {class: 'pc-tablecard'}, table)));
+  }
+
+  VIEWS['radar-people'] = el => {
+    el.append(...header('Personal Crew Radar · People to connect', 'A short, sourced shortlist across applied AI peers, career contacts and research collaborators. You review each person; invitations stay in LinkedIn for you to send.'));
+    load(el, '/radar/people', d => {
+      const wrap = h('div', {class: 'pc-radar-wrap'});
+      wrap.append(radarJobsCard(d.jobs));
+      wrap.append(h('div', {class: 'pc-card pc-radar-note'}, h('strong', null, 'Public sources only. '), d.policy,
+        h('p', {class: 'pc-small pc-muted'}, 'Maximum six new recommendations per week. A supplied profile link is marked unverified until you open it.')));
+      if (d.queued_proposals && d.queued_proposals.status === 'pending') wrap.append(h('div', {class: 'pc-banner', role: 'note'},
+        d.queued_proposals.count + (d.queued_proposals.count === 1 ? ' proposal' : ' proposals') + ' queued privately. They can be imported when the weekly limit allows and the networking lane runs. Check its schedule and review status above.'));
+      else if (d.queued_proposals && d.queued_proposals.status === 'unavailable') wrap.append(h('div', {class: 'pc-banner', role: 'note'},
+        'The private proposal queue could not be read. Review the networking lane before running it.'));
+      const candidates = d.candidates || [];
+      const fresh = candidates.filter(c => c.decision === 'new');
+      if (!fresh.length) wrap.append(h('div', {class: 'pc-state'}, h('p', null, 'No new candidates are waiting for review.'),
+        h('p', {class: 'pc-small'}, 'The public-source discovery lane is staged; its weekly schedule remains paused until one manual run is reviewed. Saved decisions remain in Radar memory.')));
+      const labels = {applied_ai_peer: 'Applied AI peer', career_contact: 'Career contact', research_collaborator: 'Research collaborator'};
+      for (const person of candidates) wrap.append(h('article', {class: 'pc-card pc-radar-person'},
+        h('div', {class: 'pc-row pc-between'}, h('div', null, h('div', {class: 'pc-kicker'}, labels[person.category] || person.category), h('h3', null, person.name), person.topic ? h('div', {class: 'pc-small pc-muted'}, 'Laya topic · ' + person.topic) : null), pill(person.decision === 'new' ? 'info' : 'ok', (person.decision || 'new').replaceAll('_', ' '))),
+        h('p', null, person.bio_is_legacy_draft ? h('strong', null, 'Earlier local model draft · verify source: ') : null, person.mini_bio), person.local_summary_draft ? h('p', null, h('strong', null, 'Local model draft · verify source: '), person.local_summary_draft) : null, h('p', null, h('strong', null, 'Why this fits: '), person.fit),
+        (person.possible_duplicates || []).length ? h('p', {class: 'pc-small pc-muted'},
+          'Possible duplicate: ', person.possible_duplicates.map(other => other.name + ' (' + other.decision.replaceAll('_', ' ') + ')').join(', '),
+          '. Check the source and each decision; records have not been merged.') : null,
+        person.starter ? h('p', null, h('strong', null, 'Conversation starter: '), person.starter) : null,
+        h('p', {class: 'pc-small pc-muted'}, person.source_note || 'Source'),
+        h('div', {class: 'pc-row pc-gap'},
+          h('a', {class: 'pc-btn pc-ghost', href: person.source_url, target: '_blank', rel: 'noopener noreferrer'}, 'Source ↗'),
+          person.profile_url ? h('a', {class: 'pc-btn pc-ghost', href: person.profile_url, target: '_blank', rel: 'noopener noreferrer'}, 'Open profile · verify ↗') : null,
+          person.public_identity_url ? h('a', {class: 'pc-btn pc-ghost', href: person.public_identity_url, target: '_blank', rel: 'noopener noreferrer'}, 'Open GitHub profile · verify ↗') : null,
+          ...(['saved', 'skipped', 'already_connected'].includes(person.decision) ? [] : [
+            ['saved', 'Save'], ['skipped', 'Skip'], ['already_connected', 'Already connected']].map(([decision, label]) => h('button', {class: 'pc-btn ' + (decision === 'saved' ? 'pc-primary' : 'pc-ghost'), type: 'button', onclick: async () => {
+              try { await post('/radar/people/decision', {id: person.id, decision}); toast('Review decision saved.'); go('radar-people', false); }
+              catch (e) { toast(errMsg(e), true); }
+            }}, label))))));
+      const saved = d.saved || [];
+      wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Saved'),
+        h('h3', null, saved.length + ' saved people'),
+        saved.length ? saved.map(person => h('article', {class: 'pc-radar-person'},
+          h('div', {class: 'pc-row pc-between'}, h('div', null,
+            h('div', {class: 'pc-kicker'}, labels[person.category] || person.category), h('h4', null, person.name), person.topic ? h('div', {class: 'pc-small pc-muted'}, 'Laya topic · ' + person.topic) : null), pill('ok', 'SAVED')),
+          h('p', null, person.bio_is_legacy_draft ? h('strong', null, 'Earlier local model draft · verify source: ') : null, person.mini_bio), person.local_summary_draft ? h('p', null, h('strong', null, 'Local model draft · verify source: '), person.local_summary_draft) : null, h('p', null, h('strong', null, 'Why this fits: '), person.fit),
+          person.starter ? h('p', null, h('strong', null, 'Conversation starter: '), person.starter) : null,
+          h('p', {class: 'pc-small pc-muted'}, person.source_note || 'Source'),
+          h('a', {class: 'pc-btn pc-ghost', href: person.source_url, target: '_blank', rel: 'noopener noreferrer'}, 'Source ↗'),
+          person.profile_url ? h('a', {class: 'pc-btn pc-ghost', href: person.profile_url, target: '_blank', rel: 'noopener noreferrer'}, 'Open profile · verify ↗') : null,
+          person.public_identity_url ? h('a', {class: 'pc-btn pc-ghost', href: person.public_identity_url, target: '_blank', rel: 'noopener noreferrer'}, 'Open GitHub profile · verify ↗') : null)) :
+          h('p', {class: 'pc-small pc-muted'}, 'People you save will stay here across weekly runs.')));
+      const resolved = d.resolved || [];
+      wrap.append(h('section', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Resolved'),
+        h('h3', null, resolved.length + ' resolved people'),
+        resolved.length ? resolved.map(person => h('article', {class: 'pc-row pc-between pc-radar-person'},
+          h('div', null, h('strong', null, person.name), h('p', {class: 'pc-small pc-muted'}, (person.decision || '').replaceAll('_', ' '))),
+          h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async ev => {
+            const button = ev.currentTarget;
+            button.disabled = true;
+            try { await post('/radar/people/archive', {ids: [person.id]}); toast('Resolved card archived privately.'); go('radar-people', false); }
+            catch (e) { toast(errMsg(e), true); button.disabled = false; }
+          }}, 'Archive'))) : h('p', {class: 'pc-small pc-muted'}, 'Skipped and already-connected decisions stay here until you archive them.'),
+        h('p', {class: 'pc-small pc-muted'}, (d.archived_count || 0) + ' archived records remain in private Radar memory.')));
+      return wrap;
+    }, 'networking candidates');
   };
 
   /* ---- Mail & Browser (status only) */

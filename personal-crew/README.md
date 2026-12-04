@@ -1,6 +1,6 @@
 # Personal Crew
 
-Version 0.17.15 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.21.1 ([CHANGELOG.md](CHANGELOG.md)).
 
 A KiroCrew App Kit package that installs Luis's personal-assistant skills, four
 agents (`personal-assistant`, which performs general selected work, `travel-agent`,
@@ -10,15 +10,39 @@ the single front door that runs phases, starts bounded background tasks, records
 durable state and configures the app), and the
 mail-triage and venue-verification SOPs the skills share. It has a dashboard page (`ui/`) whose routes run
 in-gateway through `backend.hooks` (`backend/routes.py`); it has no MCP server and
-registers no cron. The conductor has scoped host background-spawn access for
+declares no app-owned cron jobs in its source manifest. Older installed manifests may
+retain four paused legacy Radar jobs pending safe migration. The conductor has scoped host background-spawn access for
 Personal Crew agents only; the page's routes write files (the
 brief's sources and channels, your own skills' text, parameters), so they answer
 only the authenticated dashboard user. It bundles the `personal-protocol` source
 tree, the shared libraries in `lib/`, one third-party skill, one vendor-managed
-skill and host cron source. The Google and research schedules remain
-unregistered; one generic zero-model opportunity watcher may be registered.
+skill and host cron source. Google triage and Protocol research remain
+unregistered. Four independent Personal Crew Radar host jobs may be enabled after
+one manual run per lane is reviewed; the generic zero-model opportunity watcher
+is registered separately as a host cron.
+
+## Personal Crew Radar
+
+For an explicitly requested LinkedIn AI-news scan, ask the Personal Crew conductor to run the `ai-radar` skill. It runs only on demand and writes a private versioned artifact; public Research and its schedules remain separate.
+
+The existing Radar area now has Research, YouTube, and People to connect. Research
+uses public Briefing sources and keeps older AI Radar report history readable.
+YouTube has Discover, Library, and Review changes, with local channel groups,
+tracking, mutes and filters. All YouTube reads and exact-page handoffs use Ego Lite
+through Laya; no Google YouTube API, feed, direct scraper, or caption downloader is
+used. Supported subscription and private-playlist changes require an exact reviewed
+preview and verification; unsupported actions use manual handoffs. Visible results
+are partial. People recommendations are limited to six sourced
+public-source cards per week; there is no LinkedIn profile scraping or invitation
+sending. Radar preferences and transcript notes stay private under
+`data/personal-crew-radar/`.
 
 **Runs executable code: trust this app alone.** It ships in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `personal-crew` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
+
+Local transcript drafts select complete sentences from the saved input and
+check each sentence against the transcript before saving. A draft can omit
+material. Its input coverage and the original transcript's source coverage are
+reported separately.
 
 ## Single-conductor mode
 
@@ -65,7 +89,7 @@ own capability-specific dependency profiles.
 | Resource | What it does | Runs on |
 |---|---|---|
 | `skills/apple` | iCloud Mail, Calendar, Reminders and Notes through self-contained scripts | macOS only: Keychain credentials, the Shortcuts bridge, `osacompile` |
-| `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts, Forms and YouTube through the `gapi` CLI: the API fallback, since the browser-first path is ego-browser's site packs | macOS only: OAuth secrets live in the Keychain |
+| `skills/google-workspace` | Gmail, Drive, Docs, Sheets, Slides, Calendar, Tasks, Contacts and Forms through the `gapi` CLI. YouTube is explicitly excluded from `gapi` and uses Ego Lite via Laya | macOS only: OAuth secrets live in the Keychain |
 | `skills/briefing` | Morning, afternoon and night briefs from a data-driven section registry; bundled news engine | Portable source; the engine imports the app's `lib/` (below) |
 | `skills/ai-radar` | Owner-authorized bounded LinkedIn discovery pilot: fixed read-only capture, local vision and Laya classification, private versioned reports and exact deduplication | Requires Ego Lite, the local vision endpoint and an app-owned Laya checkpoint installed explicitly with `skills/personal-crew/scripts/bootstrap_laya.py`; LinkedIn restricts automated access |
 | `skills/date-planner` | Dates and outings with verified venues, timing, budget and a weather fallback | Portable |
@@ -91,7 +115,7 @@ own capability-specific dependency profiles.
 | `skills/personal-crew` | The conductor's own skill: how the app works, the first-run setup (who does each step) and every `backend/configure.py` action with its arguments. Read-only on the page and to `skill.save`, so the conductor cannot loosen its own posting guard; `tests/test_conductor_coverage.py` fails when an action is missing from it | Any host |
 | `agents/personal-crew-conductor.json` | Single front door: owns phases, starts bounded app-owned background tasks, records progress in KiroCrew's session ledger, explains the app and configures it through `backend/configure.py` after a diff and Luis's yes | — |
 | `ui/` (`index.mjs`, `panel.mjs`, `panel.css`) | The dashboard page **Apps › Personal Crew**: an Overview with a latest-edition preview, a dedicated **Daily brief** page directly beneath it, background run status, tabbed Overview/News/Weather/Changes/Evidence reading, an in-app public-source story reader, history, readiness and setup shortcuts; plus brief sources and channels, Discover, skills, parameters, LinkedIn (read-only posting safety) and the edit journal | Any host with the KiroCrew dashboard; no build step |
-| `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; a gateway restart loads it |
+| `backend/` | The page's routes (`backend.hooks.routes`, dashboard user only) and `configure.py`, the same validated writes as a CLI | Inside the KiroCrew gateway; verify the running hook has reloaded after backend changes |
 | `setup/session-folders`, `setup/session-folders.json` | First-run skill that adds Personal, Conductor, personal-assistant, travel-agent with an Unsorted child, finance-analyst and the collapsed Assistant-runs archive to the session sidebar (creates only). Travel chats add one trip child under their agent folder. The Conductor is the normal finance path; a direct finance chat must still prove the exact local model before reading data | Any host |
 | `sops/mail-triage.md` | The one copy of the mail rules shared by `apple` and `google-workspace` | — |
 | `sops/venue-verification.md` | The one copy of the venue-verification contract (five facts, source ladder, recording rule, unverified label, no override) shared by `date-planner` and `trip-planner` | — |
@@ -113,9 +137,9 @@ six reference files, no model arithmetic. On first use it seeds
 `data/life-os/` (preserved across updates) with the active sprint, the sprint
 queue and an empty lesson log; `scripts/lifeos.py status|log|plan|sprint|review|learn`
 do the rest. The four check-in crons are agent-mode and are registered on the host
-with the exact commands in `skills/life-os/references/06-checkins.md` — they are
-deliberately not declared in `app.json`, so an app update cannot create a
-scheduled job silently.
+with the exact commands in `skills/life-os/references/06-checkins.md`; they and
+the independent Radar host jobs are not declared in the source `app.json`.
+An older installed manifest may still preserve the paused legacy Radar records.
 
 Memory is layered on purpose: KiroCrew's episodic store captures the
 conversation, `data/life-os/memory.md` holds the durable lessons, and
@@ -128,13 +152,30 @@ the local runtime is up.
 
 ## Setup
 
-0. **Install, and restart the gateway.** This package is source until it is installed:
+0. **Install and verify the running app.** This package is source until it is installed:
    `POST http://localhost:5476/api/apps/install` with `{"source": "<path to this folder>"}`
    (or the dashboard's App Store → install from a local path), then
-   `POST /api/apps/personal-crew/enable`. The gateway keeps serving the previous build
-   until it is restarted, so a skill added here — like `trip-planner` — is not registered
-   anywhere until then. The trust setting in the note above is required first: an
-   untrusted app's route hooks do not run.
+   `POST /api/apps/personal-crew/enable`. Before updating an existing installation,
+   inspect and preserve its app-owned schedule records: this source manifest omits
+   the four older Radar jobs and a reload or reinstall can retire their IDs and
+   history. Do not overwrite the installed legacy manifest until there is a verified
+   preservation plan. The trust setting above is required: untrusted app hooks do
+   not run.
+
+   The gateway can keep an older imported backend even when installed files match
+   source. Verify the live panel and review fingerprints after deployment; file
+   parity alone does not establish that running code changed. On the host build
+   checked on 2026-12-02, the app hook reconciler watched the declared routes hook,
+   not its transitive imports. A scoped reload after checking the installed manifest
+   and existing jobs restored the live backend while retaining the four declared,
+   unchanged paused legacy jobs. Host behavior can change; verify the current host's
+   reload and job-preservation rules before repeating this: app reload may also stop
+   and remove durable app job runs. Pause and re-review any affected independent
+   Radar lanes before resuming them.
+
+   Never start or restart a KiroCrew home configured with `acp_backend: "kas"` or
+   `"kiro"`; do not launch Kiro-billed models without the user's explicit approval
+   for that command. Check both host and member backend settings before any restart.
 1. **iCloud.** Enroll the two Keychain items in `skills/apple/references/setup.md` →
    "One-time setup", then import the signed Shortcuts bridge for Notes and app
    Reminders.
@@ -159,7 +200,8 @@ the local runtime is up.
    `data/.deps/briefing/`. Installation is explicit, never an enable-time
    network side effect.
 4. **Crons.** `crons/` holds host-schedule source only. Google triage and the
-   research radar remain unregistered. The owner approved one generic
+   Protocol research radar remain unregistered; Personal Crew Radar has four
+   separately managed host jobs. The owner approved one generic
    `opportunity_watch` job on 2026-10-22; it checks only enabled watches under
    `data/alerts/`, uses no model, and tries native iMessage, the signed bridge,
    then a dashboard notification. See [`crons/README.md`](crons/README.md). Create a watch with

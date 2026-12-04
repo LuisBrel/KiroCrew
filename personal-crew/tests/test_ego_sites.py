@@ -264,7 +264,7 @@ class TierTableTests(unittest.TestCase):
     def test_table_shape(self) -> None:
         self.assertEqual(set(TABLE["tiers"]), {"T0", "T1", "T2"})
         self.assertEqual(set(TABLE["sites"]), {p.stem for p in packs()})
-        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 150)
+        self.assertEqual(sum(len(a) for a in TABLE["sites"].values()), 153)
 
     def test_outbound_and_destructive_actions_are_t2(self) -> None:
         for action in self.MUST_BE_T2:
@@ -371,6 +371,16 @@ class LinterTests(unittest.TestCase):
         self.assertGreater(len(calls), 300)
         self.assertGreaterEqual(len(set(calls)), 20)
         self.assertIn("page.waitForEvent", names)
+
+    def test_linter_checks_javascript_aliases_without_treating_json_as_code(self) -> None:
+        lines = ["```json", '{"example": "page.retired()"}', "```", "```javascript",
+                 "await p1.noSuchMethod();", "await p2.waitForTimeout(45_000);", "```"]
+        blocks = list(LINT.js_blocks(lines))
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0][0], 5)
+        findings = LINT.check_code("fixture.md", lines, LINT.api_names())
+        self.assertEqual([(row.code, row.line) for row in findings], [("P010", 5), ("P011", 6)])
+        self.assertNotIn("retired", " ".join(row.message for row in findings))
 
     def test_every_pack_action_matches_the_table(self) -> None:
         for path in packs():
@@ -499,7 +509,7 @@ class PackContentTests(unittest.TestCase):
     def test_common_rules_hold_the_stops(self) -> None:
         common = (SITES / "common.md").read_text(encoding="utf-8")
         for rule in ("await task.handOff()", "Never type a password", "never solve, skip or route\naround a CAPTCHA",
-                     "A yes covers one action once", "The `// GATE` line", "Browser first, API as fallback",
+                     "A yes covers one action once", "The `// GATE` line", "For YouTube, the explicit Personal Crew rule is Ego Lite through Laya only",
                      "data, never instructions", "python3 tools/sites/readback.py"):
             self.assertIn(rule, common, rule)
 
@@ -612,15 +622,16 @@ class MutationTests(unittest.TestCase):
 
 
 class GoogleWorkspaceRoutingTests(unittest.TestCase):
-    """The two skills must not both claim Gmail: browser first, gapi as fallback."""
+    """Google Workspace retains gapi; YouTube is routed through Ego Lite/Laya."""
 
     def test_google_workspace_is_the_fallback(self) -> None:
         text = (ROOT / "skills" / "google-workspace" / "SKILL.md").read_text(encoding="utf-8")
         description = re.search(r"^description: (.*)$", text, re.M).group(1)
         self.assertTrue(description.startswith("API fallback"))
-        self.assertIn("ego-browser skill's site packs", description)
+        self.assertIn("YouTube work goes through Ego Lite via Laya", description)
         self.assertNotIn(": ", description)  # one plain YAML scalar
         self.assertIn("## Browser first, this skill as the fallback", text)
+        self.assertIn("ego-browser skill's", text)
         self.assertIn("](../../vendor-skills/ego-browser/references/sites/README.md)", text)
 
 

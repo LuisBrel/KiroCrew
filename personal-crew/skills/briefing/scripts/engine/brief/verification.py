@@ -147,6 +147,14 @@ def verify_item(
     trusted = trusted_domains or set()
     if not has_curated_anchor(item, trusted):
         return VerificationResult(False, "no_curated_source_anchor")
+    raw = item.raw or {}
+    if (raw.get("ego_visible_page_verified") is True
+            and raw.get("via") == "ego_lite_laya_visible_page"
+            and _is_public_https(item.source_ref)
+            and _host(item.source_ref) in {"youtube.com", "www.youtube.com"}):
+        # Ego/Laya already checked the exact current browser page and source row.
+        # Do not make a second direct HTTP request to YouTube.
+        return VerificationResult(True, "verified_ego_visible_page")
     if _provider_feed_verified(item):
         # The item was parsed directly from the provider's own HTTPS feed, so
         # membership in that feed IS the evidence. This is deliberately weaker

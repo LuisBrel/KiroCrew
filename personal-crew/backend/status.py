@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -32,7 +33,8 @@ EGO_BUNDLES = ("/Applications/ego lite.app", "~/Applications/ego lite.app")
 BRIEFING_DEPS = "data/.deps/briefing/current"
 BRIEFING_LOCK = "scripts/requirements-briefing.lock"
 GOOGLE_VENV = "~/.local/share/kiro-google-auth/.venv/bin/python"
-_BRIEF_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|afternoon|night)\.json$")
+_BRIEF_SLOT_ORDER = ("morning", "personal-crew-radar", "afternoon", "night")
+_BRIEF_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-(morning|personal-crew-radar|afternoon|night)(?:-([a-f0-9]{32}))?\.json$")
 
 
 class BriefError(ValueError):
@@ -80,19 +82,40 @@ def brief_index(root: Path) -> list[dict]:
             continue
         for f in files:
             m = _BRIEF_RE.match(f.name)
-            if not m or not f.is_file() or f.is_symlink():
+            if not m or (m.group(3) and m.group(2) != "personal-crew-radar") or not f.is_file() or f.is_symlink():
                 continue
             try:
-                stat = f.stat()
+                file_stat = f.stat()
             except OSError:
                 continue
+            if m.group(3):
+                # Unique Radar runs are written before publication. Keep failed,
+                # incomplete and manually corrected runs on disk but out of the
+                # normal reader and automatic latest-brief selection.
+                try:
+                    fd = os.open(f, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+                    with os.fdopen(fd, "rb") as stream:
+                        info = os.fstat(stream.fileno())
+                        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BRIEF_BYTES:
+                            continue
+                        raw = json.loads(stream.read(MAX_BRIEF_BYTES + 1))
+                    brief = raw.get("brief") if isinstance(raw, dict) else None
+                    publication = raw.get("publication") if isinstance(raw, dict) else None
+                    warnings = brief.get("warnings", []) if isinstance(brief, dict) else []
+                    if (not isinstance(raw, dict) or raw.get("slot") != "Personal Crew Radar"
+                            or raw.get("run_id") != m.group(3) or not isinstance(publication, dict)
+                            or publication.get("status") != "published" or not isinstance(warnings, list)
+                            or any(str(w).startswith("manual_correction:") for w in warnings)):
+                        continue
+                except (OSError, ValueError, UnicodeDecodeError, TypeError):
+                    continue
             found.append({
                 "date": m.group(1),
                 "slot": m.group(2),
                 "file": rel + "/" + f.name,
-                "at": datetime.fromtimestamp(stat.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "size": stat.st_size,
-                "_order": ((m.group(1), ("morning", "afternoon", "night").index(m.group(2))), stat.st_mtime),
+                "at": datetime.fromtimestamp(file_stat.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "size": file_stat.st_size,
+                "_order": ((m.group(1), _BRIEF_SLOT_ORDER.index(m.group(2))), file_stat.st_mtime),
             })
     found.sort(key=lambda item: item["_order"], reverse=True)
     for item in found:
@@ -158,6 +181,9 @@ def brief_detail(root: Path, rel: str | None = None) -> dict:
             "title": _short(row.get("title"), 240) or "Untitled update",
             "summary": _short(row.get("summary"), 900),
             "why": _short(row.get("why"), 400),
+            "why_source": row.get("why_source") if isinstance(row.get("why_source"), str)
+                          and row.get("why_source") in {"model", "summary", "none"} else "unknown",
+            "why_kind": row.get("why_kind") if row.get("why_kind") == "source_excerpt" else "unknown",
             "source_ref": _public_url(row.get("source_ref")),
             "source_type": _short(row.get("source_type"), 60),
             "category": _short(row.get("category"), 60) or "other",
@@ -289,10 +315,10 @@ def warnings(root: Path) -> list[dict]:
     out.append({"status": "ok" if vb.is_file() else "bad", "what": "voice_brief.py " + ("present" if vb.is_file() else "missing"),
                 "effect": "The voice brief works." if vb.is_file() else "The voice brief stops with a message.",
                 "fix": "—" if vb.is_file() else "Copy skills/voice-brief/scripts/voice_brief.py in from the host."})
-    yt = shutil.which("yt-dlp")
-    out.append({"status": "ok" if yt else "warn", "what": "yt-dlp " + ("on PATH" if yt else "not on PATH"),
-                "effect": "Transcript takeaways work." if yt else "YouTube videos are listed without transcript takeaways.",
-                "fix": "—" if yt else "Install yt-dlp (needs your yes)."})
+    laya = root / "skills" / "personal-crew" / "scripts" / "laya.sh"
+    out.append({"status": "ok" if laya.is_file() else "bad", "what": "YouTube via Ego Lite/Laya " + ("available" if laya.is_file() else "launcher missing"),
+                "effect": "YouTube pages use the visible Ego Lite route; automatic caption downloads are disabled." if laya.is_file() else "Radar YouTube reads and handoffs are unavailable until the shared launcher is restored.",
+                "fix": "—" if laya.is_file() else "Restore skills/personal-crew/scripts/laya.sh."})
     modules = ("feedparser", "httpx", "yaml", "pydantic_settings")
     missing = [m for m in modules if not _has(m) and not _managed_has(root, m)]
     managed = managed_profile_matches_lock(root)

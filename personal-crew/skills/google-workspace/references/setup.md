@@ -16,14 +16,15 @@ stay in `../SKILL.md`; read them first.
 | Sheets | OK | create, tabs, add-tab, rename-tab, get (ranges), update (gated), append |
 | Slides | OK | create, add-slide (--title/--layout), replace (find -> replace), thumb (PNG url), get |
 | Forms | OK | create, add-question (text/paragraph/choice/checkbox), accepting on/off, get (items), get --responses |
-| YouTube | OK | search, video (+ stats), channel, playlists, playlist-create, playlist-add, rate (gated), captions (verified), upload (verified live: private 2s test clip, then removed) |
+| YouTube | EGO_ONLY | Reads and exact-page handoffs go through Ego Lite via Laya; `gapi` is blocked. |
 | raw | OK | any discovery method; non-GET gated (see below) |
 | Contacts | OK | list, search, add, update; `other` verified live (5 other contacts) |
-| YouTube Analytics | OK | `analytics` (--metrics / --dimensions / --sort / --max-results / --filters, `--days`) |
 | Postmaster | v2 wired | `postmaster domains` -- Google RETIRED v1/v1beta1 (HTTP 429); the verb now targets **v2** and needs `postmaster.traffic.readonly` at the NEXT consent (see below) |
 
-The 2026-09-17 sweep recorded the listed APIs enabled in project `<your-project-number>`. The 18-scope
-consent ran 2026-09-17; six new capabilities were verified live the same hour.
+The 2026-09-17 sweep is a historical record, not current YouTube authorization.
+YouTube API scopes were removed from the app's requested OAuth scope set on
+2026-11-29. Existing tokens may retain older grants until revoked or replaced;
+`gapi` blocks YouTube service construction before making a Google client call.
 
 ## Layout & lifecycle
 
@@ -48,7 +49,7 @@ re-run `google-auth-setup.sh` (no file picker: the client config comes from the
 Keychain) and complete the browser consent. To stop the weekly re-consent,
 publish the app (OAuth consent screen -> Publish) in project `<your-project-number>`.
 
-**Scope state (2026-09-17)**: the token holds **18 scopes**; the six added in
+**Historical scope state (2026-09-17, before the YouTube API shutdown)**: the token held **18 scopes**; the six added in
 the evening expansion (gmail.settings.basic, contacts.other.readonly,
 youtube.upload, youtube.force-ssl, full `calendar`, postmaster.readonly) were
 verified live. Exception: Google **retired Postmaster v1/v1beta1** mid-race, so

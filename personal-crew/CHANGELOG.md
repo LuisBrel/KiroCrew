@@ -3,6 +3,258 @@
 This is the Personal Crew app's change log. Earlier versions are described in the
 consolidation round reports, not here.
 
+## 0.21.1 — 2026-12-03: On-demand LinkedIn AI radar
+
+- Expose the bounded LinkedIn AI feed scanner through a dedicated on-demand skill and the Personal Crew agents; retain local evidence, deduplication history and versioned reports. No LinkedIn schedule is registered.
+
+## 0.21.0 follow-up — 2026-12-02: Live checks and safety fixes
+
+- Tested a genuine new-upload notification with an isolated, restored baseline
+  through a scheduled host job; production tracked-channel delivery remains unverified.
+- Tested a scheduled production transcript draft from a matching publisher-provided
+  source; source completeness and draft accuracy remain unverified.
+- Expanded bounded library reads and added a native playlist-page handoff. Results
+  remain partial; the 11-or-more-choice Laya bucket remains uncalibrated.
+- Fixed stop-marker confusion and blocked common purchase controls in the Laya
+  read path. These lexical guards do not identify every side-effecting link.
+
+## 0.21.0 follow-up — 2026-12-02: Review and host-schedule corrections
+
+- Keep Radar's four reviewed schedules independently managed on the host; the
+  source app manifest does not declare cron jobs. Existing paused legacy app jobs need
+  a separate preservation plan before updating an installation that has them.
+- Support the current visible YouTube Channels filter layout, while retaining
+  URL and uniqueness checks, and keep visible results explicitly partial.
+- Support individually reviewed subscription and private-playlist actions with
+  readback and explicit recovery; unsupported account changes use handoffs.
+- Keep clamped or unverified Laya confidence gated. At this checkpoint, real
+  new-upload delivery and a production transcript run remained unverified.
+
+## 0.21.0 — 2026-11-29: Route all YouTube work through Ego Lite and Laya
+
+- Replace Radar and Briefing YouTube collection with bounded visible-page reads
+  through the shared local Laya launcher and Ego Lite site pack.
+- Remove the Google API bridge, remove YouTube OAuth scopes from new consent,
+  and block curated, raw and service-construction YouTube API routes in `gapi`.
+- Retire YouTube feeds, direct HTTP scraping and `yt-dlp` caption retrieval;
+  transcript notes now accept visible or otherwise authorized supplied text.
+- Keep native account changes as exact Ego Lite page handoffs for Luis to perform;
+  no app or scheduled lane clicks YouTube controls.
+- Reject or mark legacy structured search filters unavailable unless the current
+  visible Ego Lite search can run them. Keep all Radar schedules paused.
+- Exercise the Ego/Laya boundary in backend and browser fixtures.
+
+## 0.20.16 — 2026-11-29: Close the second YouTube write-safety review
+
+- Stop channel-bound writes when OAuth exposes multiple channels; bind subscription
+  previews and read-backs to the subscriber channel returned by YouTube.
+- Fail closed on malformed consumed-token ledgers, reject FIFO/symlink state
+  paths, keep review-token formats ASCII-stable, and retain an extra minute for
+  clock skew.
+- Cap every YouTube list page and pagination loop, report incomplete results,
+  and distinguish a still-present target from an incomplete read-back.
+- Put leading-dash search text and video IDs after argparse option terminators;
+  reject untyped actions and arguments at both the route and bridge.
+- Add regressions for multi-channel writes, corrupted ledgers, partial read-backs,
+  repeated/oversized pages and parser edge cases. Keep Radar schedules paused.
+
+## 0.20.15 — 2026-11-29: Close networking and review-path gaps
+
+- Make YouTube review previews 15-minute, one-use tokens bound to the freshly
+  checked account and target state; store only consumed-token hashes in a private,
+  locked local state file and refuse writes if that ledger is unsafe or corrupt.
+- Respect the requested subscription and playlist list limits, report truncated
+  pages, reject malformed YouTube route payloads before dispatch, and keep every
+  write result `partial` when read-back cannot verify the proposed state.
+- Reject whitespace-only local summaries and keep public candidate evidence
+  summaries clean before persisting them.
+- Exercise GitHub owner-profile enrichment in the public-source fixture and keep
+  same-name records distinct when they have separate source evidence.
+- Verify manual-review approval round trips for every Radar scheduled lane.
+- Keep all four Radar schedules disabled pending owner-reviewed live evidence.
+
+## 0.20.14 — 2026-11-29: Close the Radar cross-harness audit
+
+- Keep the installed panel cache aligned with the Radar code by publishing this
+  release version consistently in the manifest and package README.
+- Fix playlist creation argument ordering, verify scoped YouTube write results,
+  and retain uncertain outcomes for review after an interrupted response.
+- Avoid merging distinct people who share a name, canonicalize versioned arXiv
+  identities, validate public profile links, and reject incomplete enrichment.
+- Harden private report/state writes, feedback-action pairs, run identity, and
+  historical-report ordering; expand backend and browser regressions.
+- Keep all four Radar schedules disabled pending reviewed manual evidence.
+
+## 0.20.13 — 2026-11-29: Preserve the tested LinkedIn approval wording
+
+- Keep the router below its byte cap while retaining the established sentence
+  that autopost skips only hand-off and still requires exact-draft approval. The
+  router is 8,034 bytes, leaving 158 bytes below the 8 KiB limit.
+
+## 0.20.12 — 2026-11-29: Leave room in the Ego router byte budget
+
+- Tighten repeated router wording while preserving vendor provenance, the local
+  summary privacy boundary, approval rules and recovery guidance. The router is
+  now 8,002 bytes, leaving 190 bytes below the 8 KiB limit.
+
+## 0.20.11 — 2026-11-29: Keep page summaries local and reject private DNS answers
+
+- Check every resolved A/AAAA address before a real browser read and reject a
+  hostname if any answer is private or reserved.
+- Use an HTTP client with environment proxy discovery disabled for page summaries,
+  so visible DOM is sent only to the validated loopback model endpoint.
+- Added regressions for mixed public/private DNS answers and the proxy-free summary
+  client; verified the public-page Ego→Laya→local-summary flow again.
+
+## 0.20.10 — 2026-11-29: Load the local page summarizer from the shared runtime
+
+- Add the app's pinned Briefing dependency bundle to the import path when an
+  Ego/Laya read requests a local summary. This keeps the summarizer usable from
+  Laya's separate Python environment while preserving the loopback-only check.
+- Re-tested a real public-page read through the installed Ego Lite executor.
+
+## 0.20.9 — 2026-11-29: Close Ego read privacy and safety findings
+
+- Keep page snapshots inside the local executor, screen the verified page before
+  releasing its TaskSpace, and return only a bounded summary from a loopback model.
+  Fail closed when the local summarizer is unavailable; redact credential-like
+  query parameters from returned URLs.
+- Reject browser-canonical local IP spellings and intranet names, normalize
+  Unicode/underscore action candidates, and block more account-changing links.
+- Verify path and query parity after both page reads and link navigation. Correct
+  Google Flights/Pepe Energy routing and clarify the mailctl preview prompt.
+- Added regressions for privacy, post-readback injection, TaskSpace hand-off and
+  cleanup, routing, URL parsing, and normalized write-action labels.
+
+## 0.20.8 — 2026-11-29: Align Ego Lite reads with the shared Laya executor
+
+- Route authorized read-only Ego pages through `laya.sh ego-read`; clarify that
+  `route-site` and `laya_driver.py run-loop` select actions but do not execute them.
+- Added a regression check across the router, site guidance and assistant prompt.
+
+## 0.20.7 — 2026-11-29: Normalize YouTube feed channel IDs
+
+- Restore YouTube's `UC` prefix when the public Atom feed supplies only the
+  22-character channel-ID suffix, so Radar accepts upload alerts from real
+  channel scans and builds canonical feed links.
+- Added a regression for the observed live-feed ID shape.
+
+## 0.20.6 — 2026-11-29: Complete the Radar end-to-end audit
+
+- Initialize and reuse one Radar state snapshot in Research; read historical
+  reports through no-follow, regular-file and size checks. Grouping or muting a
+  channel now resolves all known handle/ID aliases, and people/transcript/
+  discovery order is normalized to UTC.
+- Manual review writes the lane result once, after its durable artifact is
+  saved. Failed upload-notification acknowledgements now fail the lane, while
+  pending alerts can still be delivered and acknowledged when a full outbox
+  pauses scanning. Scanner staging descriptors close safely on errors and the
+  final state rename syncs its directory.
+- Reject incomplete subscription reads before unsubscribe; paginate channel
+  and playlist discovery with honest incompleteness at the raw item cap; accept
+  the supported `caption=none` filter; report post-write read-back failures as
+  partial and verify the exact inserted playlist item. Reject negative reorder
+  positions.
+- Prevent stale panel loads from rendering after navigation or view removal.
+- Added regressions for these paths, including the Research panel flow that
+  caught and fixed an uninitialized snapshot during browser testing.
+
+## 0.20.5 — 2026-11-29: Close end-to-end audit findings
+
+- Playlist deletion now reports verification as incomplete when pagination reaches its cap. Playlist moves retain recovery details on post-write read-back errors, verify the exact inserted copy, and report unknown source retention honestly.
+- Subscription-library reads are now filtered to the selected owned channel, matching the account shown in the YouTube panel.
+- Upload notifications now use a durable local outbox. A failed scanner-state commit can replay a pending notification; successful delivery is marked, channel/video mutes suppress pending notices, and pending records are preserved until reviewed or delivered.
+- Reject invalid or over-precise timestamps, falsy playlist privacy values and empty rename titles; reject empty successful API responses. Sort upload alerts by their UTC instant.
+- Prevent stale YouTube reads from overwriting write refreshes, guard stale error messages, and describe partial write refresh failures accurately. Reordering to the current position is a no-op and rechecks the exact item state.
+- Use no-follow research report discovery, deterministic UTC handling for naive timestamps, bounded scanner-state reads from one snapshot, close scanner temp descriptors on permission errors, and fsync review artifacts before recording them.
+- Recheck the latest scheduled approval snapshot after artifact verification and avoid redundant version/state reads.
+- Added regressions for pagination caps, interrupted playlist moves, alert outbox recovery, state commit failures, stale responses, invalid inputs, timestamp offsets, scanner FD cleanup, and research symlinks.
+
+## 0.20.4 — 2026-11-29: Close Neon High Radar review findings
+
+- Guard YouTube library loads, playlist contents, account checks and post-write
+  refreshes against account switches, view changes, and stale responses.
+- Reject reversed saved-filter date ranges and video-only filters on non-video
+  searches; require strict RFC-3339 timestamps and validate playlist privacy
+  types before building YouTube CLI arguments.
+- Serialize manual and scheduled runs per lane, fail stale review state closed
+  when the installed app version is unknown, and avoid redundant state reads.
+- Harden scanner state, networking inbox and review-artifact reads against
+  symlinks, FIFOs and oversized files; write scanner state atomically with
+  private permissions and seed a valid first-run state.
+- Suppress channel-muted uploads even when a mute is added during a scan,
+  rebuild safe watch links from video IDs, and report only alertable uploads.
+- Added delayed-response browser coverage for account switching and post-write
+  refreshes, plus regression cases for filter validation, lane serialization,
+  muted uploads, scanner state and notifications.
+
+## 0.20.3 — 2026-11-29: Harden Radar lanes and complete control-panel review
+
+- Deduplicated weekly networking counts across active and archived records,
+  validate complete inbox queues before import, and preserve lane approval for
+  successful weekly-cap no-ops.
+- Bound lane approval checks to the state snapshot while holding its lock,
+  include effective YouTube channel targets and aliases in upload approvals,
+  and reject unknown app versions.
+- Serialize upload-cursor and networking-inbox jobs, bound state reads before
+  loading, reject nonregular archives, and harden local Radar reads.
+- Stop upload notices for catch-up, muted, or already-recorded videos; handle
+  handle-based channel seeds using scanner state; and complete stricter YouTube
+  search argument validation.
+- Show stale review status, restore saved YouTube date filters, prevent archive
+  double-submits, and isolate historical Radar report HTML in its iframe.
+- Added fixture and browser coverage for approval drift, archive crash windows,
+  full candidate validation, date-filter replay, stale review display, and
+  notification filtering.
+
+## 0.20.2 — 2026-11-29: Close Radar review and upload-scan edges
+
+- Fixed sourced candidate imports, counted weekly recommendations across active
+  and archived Radar records, and made resolved-card archiving idempotent after
+  interrupted writes. Added a private archive count and archive controls.
+- Bound manual schedule review to the installed app version and lane inputs;
+  stale, failed or missing artifacts revoke approval and fail closed.
+- Bounded upload scans to 20 rotating channels and 100 items, seeded each
+  channel on its own first scan without catch-up notifications, and commit scanner
+  state only after Radar stores the alerts. Oversized or unsafe scanner state
+  leaves the cursor untouched.
+- Channel discovery now records partial failures as failed while preserving
+  successful results. Added full artifact-to-approval-to-scheduled-gate and
+  browser route coverage.
+
+## 0.20.1 — 2026-11-29: Register paused Radar schedules
+
+- Registered four independent KiroCrew Radar schedules in Europe/Madrid, all
+  paused until their manual run has been reviewed. Each uses the app's checked
+  Python launcher and deterministic scheduled-run mode; scheduled runs cannot
+  change YouTube or LinkedIn account state.
+- Added explicit host job IDs to the Radar schedule definitions and corrected
+  the app, README, and cron docs to distinguish app-managed paused Radar jobs
+  from unrelated host schedules.
+- Fixed stale BriefRunner recovery attribution and made the Personal Crew Radar
+  Research report appear in the shared brief history.
+- Tightened Research lane success checks to require a fresh saved report.
+
+## 0.20.0 — 2026-11-28: Personal Crew Radar and YouTube review panel
+
+- Expanded the existing AI Radar dashboard into Research, YouTube, and People to
+  connect, while preserving the prior `data/ai-radar/` HTML reports and brief history.
+- Added private Radar state for tracked channels, topic groups, local mutes, saved
+  filters, recommendation review decisions, public-source candidate cards, and
+  independent lane run status. Candidate imports use stable IDs and a six-per-week
+  cap; LinkedIn profile/feed scraping and invitation sending remain outside the flow.
+- Added YouTube Discover, Library, and Review changes with supported search filters,
+  current account selection, subscription and playlist reads, and exact preview/recheck
+  gates for account writes. Playlist copy and move verify the destination before any
+  source removal; native-only controls are shown as manual.
+- Added a capability matrix and four disabled Europe/Madrid schedule definitions.
+  Schedules remain off until one manual run of each lane is reviewed.
+- Reconciled Ego Lite discovery links to the guarded router with reversible backups,
+  expanded preflight checks to Antigravity's two skill locations, and added the
+  shared local Laya launcher and checkpoint/inference health check.
+- Added fixture tests for private Radar state, candidate validation and deduplication,
+  saved filters, reversible mutes, and the narrow YouTube command bridge.
+
 ## 0.19.7 — 2026-11-16: Canonical Folder/Label Routing & Reliable Ego Lite Gmail Moves
 
 - Upgraded `laya_driver.py` 4-`noul` relative-margin classifier and `mailctl.py` Stage-0

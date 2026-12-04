@@ -1,47 +1,19 @@
-"""Offline tests for the YouTube and Reddit brief fetchers.
-
-No network: every payload is a recorded/fixture-shaped string, matching the
-convention used by the other fetchers' fixture paths.
-"""
-
+"""Offline regressions for Ego/Laya YouTube rows and Reddit feeds."""
 from __future__ import annotations
 
 import sys
 import unittest
+from unittest import mock
+from types import SimpleNamespace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from engine.brief.fetchers.reddit import _parse_rss as parse_reddit, listing_url  # noqa: E402
+from engine.brief.fetchers.reddit import _parse_rss as parse_reddit, listing_url, fetch_reddit_live  # noqa: E402
 from engine.brief.fetchers.youtube import (  # noqa: E402
-    _extract_channel_id,
-    _is_promo,
-    _vtt_to_text,
-    extract_highlights,
-    fetch_youtube_from_xml,
-    is_channel_id,
-    links_from_description,
+    _is_promo, _visible_video, extract_highlights, is_channel_id, links_from_description,
 )
 from engine.brief.verification import has_curated_anchor, verify_item  # noqa: E402
-
-YT_FEED = """<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
-      xmlns:media="http://search.yahoo.com/mrss/"
-      xmlns="http://www.w3.org/2005/Atom">
-  <title>WorldofAI</title>
-  <yt:channelId>UC2WmuBuFq6gL08QYG-JjXKw</yt:channelId>
-  <entry>
-    <id>yt:video:VID123</id>
-    <yt:videoId>VID123</yt:videoId>
-    <title>Big AI News</title>
-    <link rel="alternate" href="https://www.youtube.com/watch?v=VID123"/>
-    <published>2026-09-13T06:15:12+00:00</published>
-    <media:group>
-      <media:description>Sources: https://example.com/paper and https://github.com/x/y</media:description>
-    </media:group>
-  </entry>
-</feed>
-"""
 
 REDDIT_FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -56,60 +28,37 @@ REDDIT_FEED = """<?xml version="1.0" encoding="UTF-8"?>
 </feed>
 """
 
-CHANNEL_PAGE = """
-<html><head>
-<link rel="canonical" href="https://www.youtube.com/channel/UC2WmuBuFq6gL08QYG-JjXKw">
-</head><body>
-"channelId":"UCYwLV1gDwzGbg7jXQ52bVnQ"
-</body></html>
-"""
-
 
 class YouTubeTests(unittest.TestCase):
-    def test_feed_parses_title_links_and_anchor(self) -> None:
-        items = fetch_youtube_from_xml(YT_FEED.encode(), "yt", 10)
-        self.assertEqual(len(items), 1)
-        item = items[0]
-        self.assertEqual(item.source_type, "youtube")
-        self.assertEqual(item.title, "Big AI News")
-        self.assertEqual(item.source_ref, "https://www.youtube.com/watch?v=VID123")
-        self.assertEqual(len(item.links), 2)
+    def test_visible_ego_row_is_partial_and_verifies_without_second_http_request(self):
+        item = _visible_video(
+            {"type": "video", "title": "Big AI News",
+             "url": "https://www.youtube.com/watch?v=abcdefghijk",
+             "description": "Sources https://example.org/paper"},
+            "UC" + "A" * 22, "2026-11-29T10:00:00+00:00",
+        )
+        self.assertIsNotNone(item)
         self.assertTrue(has_curated_anchor(item, set()))
-        self.assertEqual(item.raw["channel_id"], "UC2WmuBuFq6gL08QYG-JjXKw")
-
-    def test_provider_feed_verification_label(self) -> None:
-        item = fetch_youtube_from_xml(YT_FEED.encode(), "yt", 10)[0]
         result = verify_item(item, trusted_domains=set())
         self.assertTrue(result.ok)
-        self.assertEqual(result.reason, "verified_provider_feed")
+        self.assertEqual(result.reason, "verified_ego_visible_page")
+        self.assertFalse(item.raw["complete"])
+        self.assertIsNone(item.raw["published_at"])
 
-    def test_channel_id_extraction_prefers_canonical_over_recommended(self) -> None:
-        # the page embeds a *different* (recommended) channel first; canonical wins
-        self.assertEqual(_extract_channel_id(CHANNEL_PAGE), "UC2WmuBuFq6gL08QYG-JjXKw")
+    def test_bad_targets_are_not_accepted_as_visible_video_rows(self):
+        for url in ("https://evil.example/watch?v=abcdefghijk",
+                    "https://www.youtube.com/watch?v=short",
+                    "http://www.youtube.com/watch?v=abcdefghijk"):
+            self.assertIsNone(_visible_video({"type": "video", "title": "x", "url": url},
+                                             "@example_channel", "now"))
 
-    def test_is_channel_id(self) -> None:
+    def test_channel_id_validation_and_description_links(self):
         self.assertTrue(is_channel_id("UC2WmuBuFq6gL08QYG-JjXKw"))
         self.assertFalse(is_channel_id("@intheworldofai"))
-
-    def test_description_links_deduped_and_trimmed(self) -> None:
         links = links_from_description("see https://a.com/x, and https://a.com/x; plus https://b.org")
-        urls = [u for _l, u in links]
-        self.assertEqual(urls, ["https://a.com/x", "https://b.org"])
+        self.assertEqual([url for _label, url in links], ["https://a.com/x", "https://b.org"])
 
-    def test_vtt_to_text_and_highlights(self) -> None:
-        vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHello world\n\n00:00:02.000 --> 00:00:04.000\nHello world\n"
-        text = _vtt_to_text(vtt)
-        self.assertEqual(text, "Hello world")
-        long_a = "This is a reasonably long sentence about a new model release coming soon."
-        long_b = "Another longer sentence that mentions a benchmark result for the new model."
-        picks = extract_highlights(f"{long_a} {long_b}", keywords=["model"], limit=2)
-        self.assertEqual(len(picks), 2)
-
-    def test_promo_lines_are_filtered_from_takeaways(self) -> None:
-        # channel housekeeping must not crowd out the signal
-        self.assertTrue(_is_promo("Take a look at the second channel, join the newsletter, join the Discord."))
-        self.assertTrue(_is_promo("Check out the link in the description for the free trial."))
-        self.assertFalse(_is_promo("Google released a new flash model that improves reasoning benchmarks."))
+    def test_local_transcript_highlights_filter_promotion(self):
         transcript = (
             "Google released a new flash model that improves reasoning benchmarks substantially. "
             "Join the Discord and subscribe for more AI news every day. "
@@ -119,6 +68,7 @@ class YouTubeTests(unittest.TestCase):
         joined = " ".join(picks).casefold()
         self.assertNotIn("discord", joined)
         self.assertIn("flash model", joined)
+        self.assertTrue(_is_promo("Take a look at the second channel and join the Discord."))
 
 
 class RedditTests(unittest.TestCase):
@@ -136,6 +86,37 @@ class RedditTests(unittest.TestCase):
         self.assertIn("/r/LocalLLaMA/top.rss", url)
         self.assertIn("t=day", url)
         self.assertIn("limit=100", url)
+
+
+class RedditLiveTests(unittest.IsolatedAsyncioTestCase):
+    async def test_unavailable_feed_does_not_hide_successful_feed(self):
+        responses = [SimpleNamespace(status_code=404, content=b""),
+                     SimpleNamespace(status_code=200, content=REDDIT_FEED.encode())]
+        class Client:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_args): pass
+            async def get(self, _url): return responses.pop(0)
+        outcomes = {}
+        with mock.patch("httpx.AsyncClient", return_value=Client()), \
+             mock.patch("asyncio.sleep", new_callable=mock.AsyncMock):
+            items = await fetch_reddit_live(["missing", "LocalLLaMA"], on_subreddit=outcomes.__setitem__)
+        self.assertEqual(outcomes, {"missing": "error:http_404", "LocalLLaMA": "ok"})
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].source_type, "reddit")
+
+    async def test_rate_limit_and_invalid_feed_are_not_reported_as_empty_successes(self):
+        responses = [SimpleNamespace(status_code=429, content=b""),
+            SimpleNamespace(status_code=200, content=b"<html>not a feed</html>")]
+        class Client:
+            async def __aenter__(self): return self
+            async def __aexit__(self, *_args): pass
+            async def get(self, _url): return responses.pop(0)
+        outcomes = {}
+        with mock.patch("httpx.AsyncClient", return_value=Client()), \
+             mock.patch("asyncio.sleep", new_callable=mock.AsyncMock):
+            items = await fetch_reddit_live(["limited", "invalid"], on_subreddit=outcomes.__setitem__)
+        self.assertEqual(items, [])
+        self.assertEqual(outcomes, {"limited": "error:http_429", "invalid": "error:invalid_feed"})
 
 
 if __name__ == "__main__":

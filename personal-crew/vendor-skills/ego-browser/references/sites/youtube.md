@@ -1,8 +1,30 @@
 # YouTube and YouTube Studio site pack
 
-Browser recipes for YouTube and Luis's YouTube Studio. Read `references/sites/common.md`
-first. Fallback: `gapi yt` (`google-workspace` skill), which also holds what the
-browser cannot reach cheaply (YouTube Analytics queries).
+Browser recipes for YouTube and YouTube Studio. Read `references/sites/common.md`
+first. Personal Crew Radar uses Ego Lite through local Laya for every YouTube
+read and page handoff. Do not use `gapi yt`, a YouTube API, Atom feeds,
+third-party scraping services, hidden endpoints, or an alternate YouTube data
+transport for Radar. If Ego Lite cannot verify a visible page, stop and report it.
+
+Personal Crew Radar's YouTube panel covers discovery, viewer-library review and
+tracked-channel checks. These existing Studio recipes remain separate browser
+workflows; Creator Studio management and publishing are not part of Radar or its
+scheduled lanes.
+
+## Bounded public-data report
+
+For a small, finite list of public video, channel or playlist URLs, follow the
+[ego(lite) YouTube scraper workflow](https://lite.ego.app/solutions/youtube-scraper):
+use the visible page in an authorized browser Space, copy only fields the current
+page actually displays, and return Markdown or CSV rows with the source URL,
+check time and access status. Keep unavailable fields explicit; never infer
+counts or claim a partial playlist is complete. Stop and report a sign-in,
+consent, age, region, CAPTCHA or rate-limit gate for Luis to handle. Do not bypass
+the gate, download media, engage with videos, or expand beyond the URL list he
+provided. Keep collection bounded to the user-selected pages and the small
+tracked-channel batch configured by Radar. If a requested task exceeds
+visible-page limits, report the gap and wait for a smaller list; do not switch
+to another transport.
 
 ## Before you start
 
@@ -85,6 +107,15 @@ await reuseOrGoto(page, "<urls.py yt_channel @<handle> videos>");
 await page.waitForLoadState("load", { timeout: 20_000 });
 console.log(await page.snapshot());
 ```
+Notes: On 2026-11-29, a read-only check of the public NASA Videos tab showed
+`ytd-rich-item-renderer` cards with the title in
+`.ytLockupMetadataViewModelTitle` and visible metadata in
+`yt-content-metadata-view-model`. The thumbnail's text was a duration, not the
+title. Radar's shared Laya executor handles this layout. On the same date a
+read-only NASA Shorts check required one bounded scroll to reveal titles in
+`.shortsLockupViewModelHostOutsideMetadataEndpoint`; a Live-tab check returned
+three visible cards. These are single-channel observations, not completeness
+guarantees. Each read extracts only the current viewport after any scroll.
 
 ### youtube.playlist-view - Open a playlist
 Tier: T0
@@ -105,7 +136,11 @@ await reuseOrGoto(page, "<urls.py yt_feed watch_later>");
 await page.waitForLoadState("load", { timeout: 20_000 });
 console.log(await page.snapshot());
 ```
-Notes: history is private viewing data: report only what was asked.
+Notes: history is private viewing data: report only what was asked. On
+2026-11-30, visible liked-video and history cards used
+`yt-lockup-view-model` with `.ytLockupMetadataViewModelTitle`; Radar's
+extractor returned a bounded viewport subset. Empty results do not establish
+that a list is empty or that the account identity has been verified.
 
 ### youtube.studio-view - Studio dashboard, Content list, comments or analytics
 Tier: T0
@@ -116,7 +151,7 @@ await reuseOrGoto(page, "<urls.py studio_url dashboard>");
 await page.waitForLoadState("load", { timeout: 30_000 });
 console.log(await page.snapshot());
 ```
-Notes: for numbers over time, `gapi yt analytics` costs fewer tokens than reading charts.
+Notes: Analytics is outside Personal Crew Radar. Review it in the visible Studio UI.
 
 ### youtube.watch-later-add - Save to Watch later
 Tier: T1
@@ -134,30 +169,70 @@ Read-back: `yt_feed watch_later`, `--expect "<video title>"`.
 Tier: T1
 Recipe:
 ```js
-await page.click("<ref: More (...) under the video>", { label: "more actions" });
-await page.click("<ref: Save>", { label: "open save menu" });
-await page.click("<ref: Create new playlist>", { label: "new playlist" });
-await page.fill("<ref: playlist name>", "<name>");
-await page.selectOption("<ref: privacy select>", { label: "Private" });
-await page.click("<ref: Create>", { label: "create playlist" });
+await page.click("<ref: Save to playlist on the exact video>", { label: "open save menu" });
+await page.click("<ref: Create a new playlist>", { label: "new playlist" });
+await page.fill("<ref: Choose a title>", "<name>");
+// Snapshot and verify that visibility says Private before creating.
+await page.click("<ref: Create in new playlist dialog>", { label: "create playlist" });
 await page.waitForTimeout(2_000);
 console.log(await page.snapshot());
 ```
-Read-back: `yt_feed playlists`, `--expect "<name>"`, and the playlist shows Private.
-Notes: if the privacy control is not a select, click the Private option's ref instead.
+Read-back: `yt_feed playlists`, confirm the exact name and Private, then open the playlist and confirm the selected video.
+Notes: observed 2026-11-30 in Ego Lite. The library's global Create menu did not offer playlists; the video's Save flow created the private playlist with that video. Never retry an uncertain Create; inspect the library first.
+
+### youtube.playlist-rename-private - Rename a private playlist
+Tier: T1
+Recipe:
+```js
+await reuseOrGoto(page, "<urls.py yt_playlist exact playlist id>");
+console.log(await page.snapshot());
+await page.click("<ref: Edit playlist>", { label: "edit playlist" });
+await page.fill("<ref: Choose a title>", "<new title>");
+// Snapshot and verify the exact target, new title and Private visibility before Save.
+await page.click("<ref: Save in edit dialog>", { label: "save playlist title" });
+await page.reload({ timeout: 30_000, waitUntil: "domcontentloaded" });
+console.log(await page.snapshot());
+```
+Read-back: after reload, check exact playlist ID, new title and Private visibility; an uncertain Save must be inspected before any retry.
+Notes: observed and verified after reload in an owner-authorized private disposable playlist on 2026-11-30.
+
+### youtube.playlist-reorder-private - Move a video to the top or bottom of a private playlist
+Tier: T1
+Recipe:
+```js
+await reuseOrGoto(page, "<urls.py yt_playlist exact playlist id>");
+console.log(await page.snapshot());
+await page.click("<ref: Action menu for the exact video>", { label: "open video menu" });
+await page.click("<ref: Move to top or Move to bottom>", { label: "reorder test video" });
+await page.reload({ timeout: 30_000, waitUntil: "domcontentloaded" });
+console.log(await page.snapshot());
+```
+Read-back: after reload, confirm the exact playlist, its Private visibility and the order of the intended video IDs.
+Notes: moves to the top and bottom were verified after reload on an owner-authorized private disposable playlist on 2026-11-30; the panel's library rows were fixtures during that test. Arbitrary positions have not been live verified. Never repeat an uncertain move before reading the current order.
 
 ### youtube.playlist-add-remove - Add to or remove from a private playlist
 Tier: T1
 Recipe:
 ```js
-await page.click("<ref: More (...) under the video>", { label: "more actions" });
-await page.click("<ref: Save>", { label: "open save menu" });
-await page.click("<ref: checkbox of the private playlist>", { label: "toggle playlist" });
+await page.click("<ref: Save to playlist on the exact video>", { label: "open save menu" });
+// Snapshot; select the unique exact private playlist only if it is Not selected.
+await page.click("<ref: exact private playlist>", { label: "add to playlist" });
 await page.waitForTimeout(2_000);
 console.log(await page.snapshot());
 ```
-Read-back: `yt_playlist <list id>`, `--expect` (or `--absent`) `"<video title>"`.
-Notes: on a public or unlisted playlist this is visible to others: use `playlist-visibility` rules (T2).
+Read-back: `yt_playlist <list id>`, verify the exact video after adding; for removal verify it is absent after a fresh reload.
+Notes: observed 2026-11-30 in Ego Lite. To remove, open the exact video's Action menu on the exact private playlist, select the uniquely labeled Remove from that playlist, and reload to verify. On a public or unlisted playlist this is visible to others: use `playlist-visibility` rules (T2). A click receipt alone is not a successful change.
+
+The playlist page also exposes an **Add videos** picker. Its accessible result
+does not itself expose a video ID. Radar's native add executor identifies the
+picker as the exact page's child frame through Ego Lite's documented CDP
+interface, and verifies that the sole visible option's `i.ytimg.com/vi/VIDEO_ID/`
+thumbnail matches the reviewed video, both before selection and immediately
+before the final add. It rechecks the resulting playlist after reload. A live
+owner-authorized test added a video and restored the test playlist on 2026-11-30.
+If frame linkage, thumbnail identity, selection, or post-write state is
+ambiguous, stop; never repeat an uncertain add. The separate save menu's title
+alone does not bind it to a playlist ID and must not be used for automated adds.
 
 ### youtube.playlist-visibility - Make a playlist public or unlisted, or edit a public one
 Tier: T2
@@ -205,8 +280,26 @@ console.log(await page.snapshot());
 // GATE: show the channel and the change (subscribe, unsubscribe, bell: all, personalized, none); wait for Luis's yes
 await page.click("<ref: Subscribe / Subscribed button>", { label: "change subscription" });
 ```
-Read-back: snapshot shows "Subscribed" (or "Subscribe"), `--expect "<state>"`.
+Read-back: reload the exact channel page and check "Subscribed" (or the exact channel's "Subscribe" button).
 Approval: the channel and the exact change.
+Notes: observed 2026-11-30 in an owner-authorized Ego Lite test. The subscribed button opened a notification menu; Unsubscribe opened a confirmation dialog naming the channel. Check that exact name before confirming. Never repeat an uncertain change before reading current state.
+
+### youtube.recommendation-feedback - Mark a video or channel as not interesting
+Tier: T2
+Recipe:
+```js
+console.log(await page.snapshot());
+// GATE: show the exact video/channel and the selected feedback; wait for Luis to apply it.
+// Radar's local mute is separate and can be applied locally without changing YouTube.
+await task.handOff();
+// Luis chooses "Not interested" for a video or "Don't recommend channel" for a channel.
+await page.waitForTimeout(1_000);
+console.log(await page.snapshot());
+```
+Read-back: inspect the exact target's menu/state or the YouTube feedback confirmation.
+Record the Radar proposal as confirmed only after Luis reports or the page confirms the native action.
+Approval: the exact video or channel and the exact feedback action. The recipe never clicks a
+recommendation-feedback control itself; Luis applies the account-level change in YouTube.
 
 ### youtube.comment - Post, reply to, edit or delete a comment
 Tier: T2

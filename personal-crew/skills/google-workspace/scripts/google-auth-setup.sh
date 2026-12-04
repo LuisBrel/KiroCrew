@@ -3,8 +3,7 @@
 #
 # Saved copy of the setup Luis ran on 2026-09-17, so it can be re-run when:
 #   - Google expires the refresh token (Testing-mode apps: every 7 days)
-#   - scopes need to change (e.g. the 2026-09-17 expansion: youtube.upload,
-#     youtube.force-ssl, contacts.other.readonly, gmail.settings.basic, full
+#   - scopes need to change (e.g. contacts.other.readonly, gmail.settings.basic, full
 #     calendar, postmaster.readonly)
 #   - the OAuth client credentials are replaced
 #
@@ -120,11 +119,6 @@ SCOPES = [
     # Forms
     "https://www.googleapis.com/auth/forms.body",
     "https://www.googleapis.com/auth/forms.responses.readonly",
-    # YouTube
-    "https://www.googleapis.com/auth/youtube",
-    "https://www.googleapis.com/auth/youtube.upload",           # video upload
-    "https://www.googleapis.com/auth/youtube.force-ssl",        # captions, moderation
-    "https://www.googleapis.com/auth/yt-analytics.readonly",
     # Postmaster Tools
     "https://www.googleapis.com/auth/postmaster.traffic.readonly",
 ]

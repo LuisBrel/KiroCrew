@@ -10,6 +10,8 @@ from unittest import mock
 
 from backend.brief_runner import BriefRunner, current_slot
 from backend.core import PanelError
+from backend.radar import Radar
+from backend.status import brief_detail
 
 
 class FakeProcess:
@@ -31,6 +33,9 @@ class BriefRunnerTests(unittest.TestCase):
         run = self.root / "skills/briefing/scripts/run_brief.py"
         run.parent.mkdir(parents=True)
         run.write_text("# fixture\n", encoding="utf-8")
+        cron = self.root / "crons/personal_crew_radar.py"
+        cron.parent.mkdir(parents=True)
+        cron.write_text("# fixture\n", encoding="utf-8")
         self.runner = BriefRunner(self.root)
         self.proc = FakeProcess()
 
@@ -49,6 +54,43 @@ class BriefRunnerTests(unittest.TestCase):
         self.assertEqual(current_slot(datetime(2026, 1, 1, 8, tzinfo=timezone.utc)), "morning")
         self.assertEqual(current_slot(datetime(2026, 1, 1, 14, tzinfo=timezone.utc)), "afternoon")
         self.assertEqual(current_slot(datetime(2026, 1, 1, 21, tzinfo=timezone.utc)), "night")
+
+    def test_personal_crew_research_report_appears_in_brief_history(self):
+        day = datetime.now().astimezone().strftime("%Y-%m-%d")
+        rel = f"data/briefs/{day}-personal-crew-radar.json"
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "slot": "Personal Crew Radar", "generated_at": datetime.now(timezone.utc).isoformat(),
+            "brief": {"news": [{"title": "Public research item", "summary": "Grounded source text.",
+                                  "source_ref": "https://example.org/paper"}]},
+        }), encoding="utf-8")
+        self.assertIn(rel, [row["file"] for row in Radar(self.root).research()["briefs"]])
+        detail = brief_detail(self.root, rel)
+        self.assertTrue(detail["available"])
+        self.assertEqual(detail["slot"], "Personal Crew Radar")
+
+    def test_only_published_uncorrected_unique_radar_reports_enter_history(self):
+        day = datetime.now().astimezone().strftime('%Y-%m-%d')
+        folder = self.root / 'data/briefs'
+        folder.mkdir(parents=True, exist_ok=True)
+        good_id, pending_id, corrected_id, wrong_id = (c * 32 for c in 'abcd')
+        def write(ident, status, warnings=(), declared=None):
+            path = folder / f'{day}-personal-crew-radar-{ident}.json'
+            path.write_text(json.dumps({'slot': 'Personal Crew Radar', 'run_id': declared or ident,
+                'publication': {'status': status}, 'generated_at': datetime.now(timezone.utc).isoformat(),
+                'brief': {'warnings': list(warnings), 'news': [{'title': 'Source', 'why': 'Exact source text.',
+                    'why_source': 'model', 'why_kind': 'source_excerpt'}]}}), encoding='utf-8')
+            return path.relative_to(self.root).as_posix()
+        good = write(good_id, 'published')
+        pending = write(pending_id, 'not_published')
+        corrected = write(corrected_id, 'published', ['manual_correction:removed'])
+        mismatched = write(wrong_id, 'published', declared='e' * 32)
+        found = [row['file'] for row in Radar(self.root).research()['briefs']]
+        self.assertIn(good, found)
+        self.assertTrue(all(path not in found for path in (pending, corrected, mismatched)))
+        story = brief_detail(self.root, good)['stories'][0]
+        self.assertEqual((story['why_source'], story['why_kind']), ('model', 'source_excerpt'))
 
     def test_start_is_serialized_and_completion_finds_the_new_brief(self):
         with (
@@ -76,6 +118,51 @@ class BriefRunnerTests(unittest.TestCase):
         finished = self.runner.status()
         self.assertEqual(finished["status"], "completed")
         self.assertEqual(finished["brief_file"], f"data/briefs/{day}-morning.json")
+
+    def test_radar_refresh_runs_reviewed_lane_and_uses_its_exact_receipt(self):
+        with (mock.patch("backend.brief_runner.subprocess.Popen", return_value=self.proc) as popen,
+              mock.patch.object(self.runner, "_process_identity", return_value="proc-token")):
+            started = self.runner.start("radar-research")
+        self.assertEqual((started["status"], started["slot"], started["mode"]),
+                         ("running", "Personal Crew Radar", "radar_research"))
+        command = popen.call_args.args[0]
+        self.assertEqual(command[1:], [str(self.root / "crons/personal_crew_radar.py"),
+                                      "--lane", "research", "--scheduled"])
+        self.assertEqual(popen.call_args.kwargs["env"]["PERSONAL_CREW_APP_ROOT"], str(self.root))
+        self.assertEqual(popen.call_args.kwargs["env"]["RUN_LIVE"], "0")
+        day = datetime.now().astimezone().strftime("%Y-%m-%d")
+        run_id = 'a' * 32
+        rel = f"data/briefs/{day}-personal-crew-radar-{run_id}.json"
+        report = self.root / rel
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps({"slot": "Personal Crew Radar", "run_id": run_id,
+                                      "publication": {"status": "published"},
+                                      "generated_at": datetime.now(timezone.utc).isoformat(),
+                                      "brief": {"news": []}}), encoding="utf-8")
+        self.runner.log_path.write_text(json.dumps({"schema_version": 1, "lane": "research", "status": "success", "ok": True,
+                                                     "file": rel}) + "\n", encoding="utf-8")
+        self.proc.returncode = 0
+        finished = self.runner.status()
+        self.assertEqual((finished["status"], finished["brief_file"]), ("completed", rel))
+
+    def test_radar_refresh_cannot_claim_an_unrelated_fresh_report(self):
+        with (mock.patch("backend.brief_runner.subprocess.Popen", return_value=self.proc),
+              mock.patch.object(self.runner, "_process_identity", return_value="proc-token")):
+            self.runner.start("radar-research")
+        day = datetime.now().astimezone().strftime("%Y-%m-%d")
+        other_id, missing_id = 'b' * 32, 'c' * 32
+        report = self.root / f"data/briefs/{day}-personal-crew-radar-{other_id}.json"
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps({"slot": "Personal Crew Radar", "run_id": other_id,
+                                      "publication": {"status": "published"},
+                                      "generated_at": datetime.now(timezone.utc).isoformat(),
+                                      "brief": {"news": []}}), encoding="utf-8")
+        self.runner.log_path.write_text(json.dumps({"schema_version": 1, "lane": "research", "status": "success", "ok": True,
+            "file": f"data/briefs/{day}-personal-crew-radar-{missing_id}.json"}) + "\n", encoding="utf-8")
+        self.proc.returncode = 0
+        finished = self.runner.status()
+        self.assertEqual(finished["status"], "failed")
+        self.assertIsNone(finished["brief_file"])
 
     def test_runtime_refusal_is_reported_with_tail(self):
         with (
@@ -140,6 +227,26 @@ class BriefRunnerTests(unittest.TestCase):
         with mock.patch.object(self.runner, "_pid_alive", return_value=False):
             recovered = self.runner.status()
         self.assertEqual(recovered["status"], "failed")
+        self.assertIn("saved no new brief", recovered["message"])
+
+    def test_recovery_does_not_claim_a_report_written_days_after_an_abandoned_run(self):
+        started = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+        self.runner._write({
+            "status": "running", "slot": "morning", "started_at": started,
+            "finished_at": None, "pid": 424242, "process_identity": "old-process",
+            "exit_code": None, "brief_file": None,
+        })
+        day = datetime.now().astimezone().strftime("%Y-%m-%d")
+        brief = self.root / f"data/briefs/{day}-morning.json"
+        brief.parent.mkdir(parents=True)
+        brief.write_text(json.dumps({
+            "slot": "morning", "generated_at": datetime.now(timezone.utc).isoformat(),
+            "brief": {"news": []},
+        }), encoding="utf-8")
+        with mock.patch.object(self.runner, "_pid_alive", return_value=False):
+            recovered = self.runner.status()
+        self.assertEqual(recovered["status"], "failed")
+        self.assertIsNone(recovered.get("brief_file"))
         self.assertIn("saved no new brief", recovered["message"])
 
     def test_overdue_process_is_not_reported_as_running_after_restart(self):

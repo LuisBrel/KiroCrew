@@ -36,7 +36,8 @@ class HeuristicQuarClient(ChatClient):
 
 def run_brief_payload(settings: Settings, interests_path: Path, *,
                       youtube_channels_path: Path | None = None,
-                      source_overrides_path: Path | None = None) -> dict[str, Any]:
+                      source_overrides_path: Path | None = None,
+                      include_youtube: bool = True) -> dict[str, Any]:
     """Collect + run the brief pipeline; return the structured result dict.
 
     ``source_outcomes`` (one "ok" / "error:<reason>" per source attempted) feeds
@@ -45,7 +46,7 @@ def run_brief_payload(settings: Settings, interests_path: Path, *,
     inputs = asyncio.run(collect_live_brief_inputs(
         settings=settings, interests_path=interests_path,
         youtube_channels_path=youtube_channels_path,
-        source_overrides_path=source_overrides_path))
+        source_overrides_path=source_overrides_path, include_youtube=include_youtube))
     output = run_brief_pipeline(
         quar_client=HeuristicQuarClient(),
         interests_path=interests_path,

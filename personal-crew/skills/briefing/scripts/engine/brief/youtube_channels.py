@@ -41,7 +41,6 @@ HANDLE_RE = re.compile(r"^@[A-Za-z0-9._-]{3,30}$")
 CHANNEL_ID_RE = re.compile(r"^UC[A-Za-z0-9_-]{22}$")
 SOURCES = ("default", "luis")
 _FIELDS = ("handle", "channel_id", "url", "name", "enabled", "added_at", "source")
-_FEED_ID_RE = re.compile(r"channel_id=(UC[A-Za-z0-9_-]{22})")
 
 
 def is_iso(value: object) -> bool:
@@ -133,8 +132,8 @@ def seed_from_registry(registry_path: Path, *, now: datetime | None = None) -> d
             continue
         handle = source.get("handle")
         handle = handle if isinstance(handle, str) and HANDLE_RE.match(handle) else None
-        match = _FEED_ID_RE.search(str(source.get("url") or ""))
-        cid = match.group(1) if match else None
+        configured_id = source.get("channel_id")
+        cid = configured_id if isinstance(configured_id, str) and CHANNEL_ID_RE.fullmatch(configured_id) else None
         if handle is None and cid is None:
             continue
         channels.append({

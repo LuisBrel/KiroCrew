@@ -111,19 +111,13 @@ gapi slides thumb PRES_ID SLIDE_ID [--size SMALL|MEDIUM|LARGE]
 ```
 
 ### YouTube
-```bash
-gapi yt search QUERY [--max 10]
-gapi yt channel [--id CHANNEL_ID]          # own channel when no --id
-gapi yt video VIDEO_ID
-gapi yt captions VIDEO_ID                  # caption tracks (verified live)
-gapi yt upload PATH [--title T] [--description D] [--privacy private|unlisted|public] [--tags a,b] [--confirm]
-                                           # private by default; 1600 of the 10,000 daily quota units (verified live)
-gapi yt playlists [--max 25]
-gapi yt playlist-create TITLE [--description D] [--privacy private|public|unlisted]
-gapi yt playlist-add PLAYLIST_ID VIDEO_ID
-gapi yt rate VIDEO_ID like|dislike|none [--confirm]
-gapi yt analytics [--days 28] [--metrics M] [--dimensions D] [--sort=-views] [--max-results N] [--filters F]
-```
+
+YouTube commands are disabled in `gapi`, including the generic `raw` escape
+hatch. Use Personal Crew Radar or the Ego Lite YouTube site pack through Laya.
+Reads are bounded to the currently visible page and labeled partial. Account
+changes open the exact validated page in Ego Lite and wait for Luis to perform
+the native action. If Ego Lite/Laya is unavailable, stop; do not use a Google API,
+Atom feed, direct scraper or `yt-dlp` fallback.
 
 ### Contacts (People API)
 ```bash

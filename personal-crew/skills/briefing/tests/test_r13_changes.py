@@ -94,10 +94,55 @@ class TrendingOneGetTest(unittest.TestCase):
 
 
 # ------------------------------------------------------------------ D2 (live wiring)
-class ChannelFileDrivesTheFetchTest(unittest.TestCase):
-    """R12-B-D2 + the channel file: the fetch reads the user's file and caches resolved ids."""
+class RedditHealthWiringTest(unittest.TestCase):
+    def test_partial_failure_is_visible_and_other_leads_are_retained(self):
+        from engine.brief import live
 
-    def test_enabled_channels_are_fetched_and_ids_cached(self) -> None:
+        async def reddit(_subs, **kwargs):
+            kwargs["on_subreddit"]("missing", "error:http_404")
+            kwargs["on_subreddit"]("available", "ok")
+            return [_item("https://reddit.com/r/available/comments/a/b/", "A lead", source_type="reddit")]
+
+        async def no_weather(*_args, **_kwargs):
+            raise OSError("offline")
+
+        config = {"feeds": {"rss": [], "hackernews": {"enabled": False}, "arxiv": {"enabled": False},
+                            "github_trending": {"enabled": False},
+                            "reddit": {"enabled": True, "subreddits": ["missing", "available"]}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "interests.yaml"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with mock.patch.object(live, "fetch_reddit_live", reddit), \
+                    mock.patch.object(live, "fetch_weather_live", no_weather):
+                out = asyncio.run(live.collect_live_brief_inputs(settings=_settings(), interests_path=path))
+        self.assertEqual(out.source_outcomes["reddit"], "error:partial_or_unavailable")
+        self.assertEqual(out.source_outcomes["reddit:missing"], "error:http_404")
+        self.assertEqual(out.source_outcomes["reddit:available"], "ok")
+        self.assertIn("reddit_unavailable:missing:error:http_404", out.warnings)
+        self.assertNotIn("source_empty:reddit", out.warnings)
+        self.assertTrue(is_lead(out.items[0]))
+
+
+class ChannelFileDrivesTheFetchTest(unittest.TestCase):
+    """The configured channel file drives visible Ego reads without inferring IDs."""
+
+    def test_research_can_skip_youtube_without_changing_the_saved_configuration(self) -> None:
+        from engine.brief import live
+        async def no_weather(*_args, **_kwargs):
+            raise OSError("offline")
+        config = {"feeds": {"rss": [], "hackernews": {"enabled": False}, "arxiv": {"enabled": False},
+                            "github_trending": {"enabled": False}, "youtube": {"enabled": True}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "interests.yaml"
+            original = json.dumps(config)
+            path.write_text(original, encoding="utf-8")
+            with mock.patch.object(live, "fetch_youtube_live", side_effect=AssertionError("YouTube must not run")), \
+                    mock.patch.object(live, "fetch_weather_live", no_weather):
+                out = asyncio.run(live.collect_live_brief_inputs(settings=_settings(), interests_path=path, include_youtube=False))
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+        self.assertIn("youtube_skipped:separate_radar_lane", out.warnings)
+
+    def test_enabled_channels_are_fetched_without_caching_inferred_ids(self) -> None:
         from engine.brief import live
 
         seen: dict = {}
@@ -130,9 +175,8 @@ class ChannelFileDrivesTheFetchTest(unittest.TestCase):
         self.assertEqual(seen["channels"], ["UC2WmuBuFq6gL08QYG-JjXKw", "@aiexplained-official", "@TwoMinutePapers"])
         self.assertIn("youtube_channels_seeded_from_registry", out.warnings)
         cached = {e["handle"]: e["channel_id"] for e in doc["channels"]}
-        self.assertEqual(cached["@aiexplained-official"], resolved, "the first resolved handle is cached")
-        self.assertIsNone(cached["@TwoMinutePapers"], "an id already used by another entry is never written")
-        # health keys stay on the handle, so caching an id does not reset a failure count
+        self.assertIsNone(cached["@aiexplained-official"], "page reads do not infer or cache channel IDs")
+        self.assertIsNone(cached["@TwoMinutePapers"], "page reads do not infer or cache channel IDs")
         self.assertIn("youtube:@intheworldofai", out.source_outcomes)
         self.assertIn("youtube:@aiexplained-official", out.source_outcomes)
 
@@ -243,6 +287,15 @@ class CurateNewsTest(unittest.TestCase):
         news = [{"title": "T", "summary": "The release drops CUDA 11.8 wheels, so your old images break."}]
         compose_brief.curate_news(news, None)
         self.assertEqual(news[0]["why_source"], "summary")
+
+    def test_insufficient_source_summary_never_reaches_the_model(self) -> None:
+        curator = mock.Mock()
+        news = [{"title": "So, I rewrote my game in C3", "summary": "Comments"}]
+        counts = compose_brief.curate_news(news, curator)
+        curator.why_it_matters.assert_not_called()
+        self.assertEqual(news[0]["why"], "")
+        self.assertEqual(news[0]["why_source"], "none")
+        self.assertEqual(counts["none"], 1)
 
     def test_picker_skips_hype_and_titles(self) -> None:
         self.assertIsNone(compose_brief.pick_consequence("This breakthrough changes the game for you all.", ""))
@@ -534,15 +587,37 @@ class RunBriefEndToEndTest(unittest.TestCase):
             "source_outcomes": {"rss:Broken feed": "error:ConnectError", "arxiv": "ok"},
             "brief": {"warnings": [], "leads": [], "news": [
                 {"card_id": "1", "source_type": "arxiv", "source_ref": "https://arxiv.org/abs/2610.00001",
-                 "title": "Speculative decoding drafter", "category": "research", "score": 1.0,
+                 "title": "Speculative decoding drafter", "category": "research", "score": 1.0, "matched_topics": ["ai_ml"],
                  "summary": "A 1B drafter reports 2.1x throughput above batch 8, so it does not help interactive serving.",
                  "verification": "verified_primary_source"},
                 {"card_id": "2", "source_type": "rss", "source_ref": "https://github.com/pytorch/pytorch/releases/tag/v2.9.1",
-                 "title": "PyTorch 2.9.1", "category": "releases", "score": 0.9,
+                 "title": "PyTorch 2.9.1", "category": "releases", "score": 0.9, "matched_topics": ["tools"],
                  "summary": "PyTorch 2.9.1 drops CUDA 11.8 wheels, so build images on 11.8 break.",
                  "verification": "verified_primary_source"},
             ]},
         }
+
+    def test_radar_recommendations_follow_final_published_cards(self) -> None:
+        import run_brief
+        news = self._payload()["brief"]["news"]
+        brief = {"planner_source": "offline-fake-orch",
+                 "weather": {"one_liner": "Dry", "rain_windows": []},
+                 "recommendations": [{"title": "Skim the top news card", "rationale": "Start with 1."}]}
+        run_brief._reconcile_radar_recommendations(brief, news, news[1:])
+        self.assertIn("2", brief["recommendations"][1]["rationale"])
+        self.assertNotIn("1:", brief["recommendations"][1]["rationale"])
+        run_brief._reconcile_radar_recommendations(brief, news, [])
+        self.assertEqual([r["title"] for r in brief["recommendations"]], ["Use the weather window"])
+
+    def test_radar_withholds_model_recommendations_when_cards_were_filtered(self) -> None:
+        import run_brief
+        news = self._payload()["brief"]["news"]
+        brief = {"planner_source": "orch:local", "recommendations": [{"title": "Read a story", "rationale": "Read it."}]}
+        run_brief._reconcile_radar_recommendations(brief, news, news)
+        self.assertEqual(len(brief["recommendations"]), 1)
+        run_brief._reconcile_radar_recommendations(brief, news, news[1:])
+        self.assertEqual(brief["recommendations"], [])
+        self.assertIn("planner_recommendations_withheld:news_filtered", brief["warnings"])
 
     def test_three_runs_write_json_markdown_and_flag_the_failing_source(self) -> None:
         import run_brief
@@ -579,6 +654,246 @@ class RunBriefEndToEndTest(unittest.TestCase):
         self.assertIn("(Europe/Madrid)", markdown.splitlines()[0])
         findings = brief_lint.lint_brief(brief_lint.Brief(markdown, f"{day}-morning.md"), None, None)
         self.assertEqual([f.rule for f in findings if f.severity == "ERROR"], [])
+
+    def test_radar_curator_uses_loopback_default_and_refuses_remote(self) -> None:
+        import run_brief
+        from types import SimpleNamespace
+        local = SimpleNamespace(orch_base_url="http://127.0.0.1:8199/v1", orch_model="", model_api_key="secret")
+        run_brief._configure_radar_curator(local)
+        self.assertEqual(local.orch_model, "occamy-1.0-oq6e-mtp")
+        self.assertEqual(local.model_api_key, "not-needed")
+        remote = SimpleNamespace(orch_base_url="https://example.com/v1", orch_model="remote")
+        with self.assertRaises(ValueError):
+            run_brief._configure_radar_curator(remote)
+
+    def test_unique_research_runs_preserve_each_report_and_skip_youtube(self) -> None:
+        import run_brief
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(run_brief, "BRIEFS_DIR", root / "briefs"), \
+                    mock.patch.object(run_brief, "SOURCE_HEALTH_PATH", root / "health.json"), \
+                    mock.patch.object(run_brief, "APP_ROOT", root), \
+                    mock.patch.object(run_brief, "get_settings", return_value=_settings()), \
+                    mock.patch.object(run_brief, "_publish_artifact"), \
+                    mock.patch.object(run_brief, "run_brief_payload", return_value=self._payload()) as collect, \
+                    mock.patch.object(compose_brief.brief_lint, "DEFAULT_STATE_ROOT", str(root / "state")), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO):
+                for _ in range(2):
+                    self.assertEqual(run_brief.main(["Personal Crew Radar", "--no-curate", "--exclude-youtube", "--unique-run"]), 0)
+                self.assertTrue(all(call.kwargs["include_youtube"] is False for call in collect.call_args_list))
+            reports = list((root / "briefs").glob("*.json"))
+            self.assertEqual(len(reports), 2)
+            self.assertTrue(all(json.loads(path.read_text())["slot"] == "Personal Crew Radar" for path in reports))
+
+    def test_repeated_research_removes_recommendation_for_deduplicated_card(self) -> None:
+        import run_brief
+        def payload():
+            data = self._payload()
+            data["brief"].update(planner_source="offline-fake-orch",
+                weather={"one_liner": "Dry", "rain_windows": []},
+                recommendations=[{"title": "Skim the top news card", "rationale": "Start with 1."}])
+            return data
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(run_brief, "BRIEFS_DIR", root / "briefs"), \
+                    mock.patch.object(run_brief, "SOURCE_HEALTH_PATH", root / "health.json"), \
+                    mock.patch.object(run_brief, "APP_ROOT", root), \
+                    mock.patch.object(run_brief, "get_settings", return_value=_settings()), \
+                    mock.patch.object(run_brief, "_publish_artifact", return_value=True), \
+                    mock.patch.object(run_brief, "run_brief_payload", side_effect=[payload(), payload()]), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO):
+                args = ["Personal Crew Radar", "--no-curate", "--exclude-youtube", "--unique-run"]
+                self.assertEqual(run_brief.main(args), 0)
+                # This test is about the final output after filtering, independent of publication eligibility.
+                with mock.patch.object(run_brief, "_research_complete", return_value=True):
+                    self.assertEqual(run_brief.main(args), 0)
+            reports = [json.loads(p.read_text()) for p in (root / "briefs").glob("*.json")]
+            filtered = next(report for report in reports if not report["brief"]["news"])
+            self.assertEqual([r["title"] for r in filtered["brief"]["recommendations"]], ["Use the weather window"])
+
+    def test_failed_research_is_not_published_or_used_to_suppress_retry(self) -> None:
+        import run_brief
+        fake = FakeCurator({"Speculative decoding drafter": "It does not help interactive serving for you."})
+        fake.close = lambda: None
+        first = self._payload()
+        first["errors"] = ["fixture source failed"]
+        second = self._payload()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            briefs = root / "briefs"
+            briefs.mkdir()
+            existing = briefs / f"{datetime.now().strftime('%Y-%m-%d')}-night.md"
+            existing.write_text("existing unrelated brief")
+            with mock.patch.object(run_brief, "BRIEFS_DIR", briefs), \
+                    mock.patch.object(run_brief, "SOURCE_HEALTH_PATH", root / "health.json"), \
+                    mock.patch.object(run_brief, "APP_ROOT", root), \
+                    mock.patch.object(run_brief, "get_settings", return_value=_settings()), \
+                    mock.patch.object(run_brief, "_publish_artifact") as publish, \
+                    mock.patch.object(run_brief, "_curator", return_value=(fake, "ready")), \
+                    mock.patch.object(run_brief, "run_brief_payload", side_effect=[first, second]), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO), \
+                    mock.patch("sys.stderr", new_callable=io.StringIO):
+                args = ["Personal Crew Radar", "--exclude-youtube", "--unique-run"]
+                self.assertEqual(run_brief.main(args), 0)
+                publish.assert_not_called()
+                self.assertEqual(run_brief.main(args), 0)
+                publish.assert_called_once()
+                self.assertFalse(publish.call_args.kwargs["no_curate"])
+                self.assertTrue(publish.call_args.kwargs["exclude_youtube"])
+                self.assertTrue(publish.call_args.kwargs["brief_file"].is_file())
+            reports = sorted(briefs.glob("*-personal-crew-radar-*.json"))
+            self.assertEqual(len(reports), 2)
+            self.assertTrue(all(len(json.loads(p.read_text())["brief"]["news"]) == 2 for p in reports))
+            for report in reports:
+                markdown = report.with_suffix(".md").read_text()
+                self.assertIn("Speculative decoding drafter", markdown)
+                self.assertIn("https://arxiv.org/abs/2610.00001", markdown)
+                self.assertIn("Model draft; verify source", markdown)
+            self.assertEqual(existing.read_text(), "existing unrelated brief")
+
+    def test_corrected_report_cannot_suppress_retry(self) -> None:
+        import run_brief
+        result = self._payload()
+        result["brief"]["curation"] = {"model_state": "ready", "model": 1}
+        for item in result["brief"]["news"]:
+            item.update(why_source="model", why="A complete grounded sentence.")
+        result["publication"] = {"status": "published"}
+        self.assertTrue(run_brief._research_complete(result))
+        result["brief"]["warnings"].append("manual_correction:unsupported_model_claim_removed")
+        self.assertFalse(run_brief._research_complete(result))
+
+    def test_radar_retries_failed_curator_and_keeps_model_provenance(self) -> None:
+        import run_brief
+        payload = self._payload()
+        payload['brief']['news'] = [{
+            'card_id': '1', 'title': 'Embassy damaged in attack',
+            'source_ref': 'https://example.org/news', 'matched_topics': ['geopolitics'],
+            'summary': 'Officials said the attack killed eight people and damaged the embassy.',
+            'verification': 'verified_curated_feed'}]
+        primary = mock.Mock()
+        primary.source_excerpt.return_value = 'The attack killed 14 people.'
+        fallback = mock.Mock()
+        fallback.source_excerpt.return_value = 'Officials said the attack killed eight people and damaged the embassy.'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(run_brief, 'BRIEFS_DIR', root / 'briefs'), \
+                 mock.patch.object(run_brief, 'SOURCE_HEALTH_PATH', root / 'health.json'), \
+                 mock.patch.object(run_brief, 'APP_ROOT', root), \
+                 mock.patch.object(run_brief, 'get_settings', return_value=_settings()), \
+                 mock.patch.object(run_brief, '_configure_radar_curator'), \
+                 mock.patch.object(run_brief, '_enrich_research_context'), \
+                 mock.patch.object(run_brief, '_curator', return_value=(primary, 'ready')), \
+                 mock.patch.object(run_brief, '_radar_fallback_curator', return_value=fallback), \
+                 mock.patch.object(run_brief, '_publish_artifact', return_value=True) as publish, \
+                 mock.patch.object(run_brief, 'run_brief_payload', return_value=payload), \
+                 mock.patch('sys.stdout', new_callable=io.StringIO):
+                self.assertEqual(run_brief.main(['Personal Crew Radar', '--local-curator', '--unique-run']), 0)
+            path = next((root / 'briefs').glob('*.json'))
+            result = json.loads(path.read_text())
+            self.assertTrue(run_brief._research_complete(result))
+            self.assertEqual(result['brief']['curation']['model'], 1)
+            self.assertEqual(result['brief']['news'][0]['why_requested_model'], 'inkling-2-mini-oq4e-mtp')
+            self.assertIn('local_inkling_fallback:source_excerpt_verify_source', result['brief']['warnings'])
+            self.assertIn('Source excerpt selected with Inkling; verify source', path.with_suffix('.md').read_text())
+            publish.assert_called_once()
+            primary.close.assert_called_once()
+            fallback.close.assert_called_once()
+
+    def test_radar_retains_and_retries_items_without_grounded_explanations(self) -> None:
+        import run_brief
+        from engine.brief.history import compare_with_history
+        payload = self._payload()
+        pending = {"title": "Unspecified model", "source_ref": "https://example.org/model",
+                   "summary": "updated: 2026-11-30", "matched_topics": ["ai_ml"]}
+        uncurated = {"title": "Collection index", "source_ref": "https://example.org/index",
+                     "summary": "The collection contains recorded presentations, workshop notes, archived photographs and session descriptions.",
+                     "matched_topics": ["ai_ml"]}
+        self.assertTrue(compose_brief.sufficient_source_summary(uncurated["summary"]))
+        self.assertIsNone(compose_brief.pick_consequence(uncurated["summary"], uncurated["title"]))
+        payload["brief"]["news"].extend([pending, uncurated])
+        fake = FakeCurator({"Speculative decoding drafter": "It does not help interactive serving for you."})
+        fake.close = lambda: None
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(run_brief, "BRIEFS_DIR", root / "briefs"), \
+                 mock.patch.object(run_brief, "SOURCE_HEALTH_PATH", root / "health.json"), \
+                 mock.patch.object(run_brief, "APP_ROOT", root), \
+                 mock.patch.object(run_brief, "get_settings", return_value=_settings()), \
+                 mock.patch.object(run_brief, "_publish_artifact", return_value=True), \
+                 mock.patch.object(run_brief, "_curator", return_value=(fake, "ready")), \
+                 mock.patch.object(run_brief, "run_brief_payload", return_value=payload), \
+                 mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(run_brief.main(["Personal Crew Radar", "--unique-run", "--exclude-youtube"]), 0)
+            path = next((root / "briefs").glob("*.json"))
+            result = json.loads(path.read_text())
+            waiting = result["brief"]["pending_source_review"]
+            self.assertEqual([item["title"] for item in waiting], [pending["title"], uncurated["title"]])
+            self.assertNotIn(uncurated["title"], [item["title"] for item in result["brief"]["news"]])
+            self.assertTrue(run_brief._research_complete(result))
+            self.assertIn("Needs source review", path.with_suffix(".md").read_text())
+            visible, _ = compare_with_history([pending, uncurated], [(datetime.now(timezone.utc), path, result)])
+            self.assertEqual(len(visible), 2)
+
+    def test_radar_separates_unmatched_discoveries_without_losing_them(self) -> None:
+        import run_brief
+        payload = self._payload()
+        payload["brief"]["news"].append({"title": "Interesting but unmatched discovery", "source_ref": "https://example.org/unmatched", "summary": "A source with no configured interest keywords.", "matched_topics": []})
+        fake = FakeCurator({"Speculative decoding drafter": "It does not help interactive serving for you."})
+        fake.close = lambda: None
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch.object(run_brief, "BRIEFS_DIR", root / "briefs"), \
+                    mock.patch.object(run_brief, "SOURCE_HEALTH_PATH", root / "health.json"), \
+                    mock.patch.object(run_brief, "APP_ROOT", root), \
+                    mock.patch.object(run_brief, "get_settings", return_value=_settings()), \
+                    mock.patch.object(run_brief, "_publish_artifact", return_value=True), \
+                    mock.patch.object(run_brief, "_curator", return_value=(fake, "ready")), \
+                    mock.patch.object(run_brief, "run_brief_payload", return_value=payload), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(run_brief.main(["Personal Crew Radar", "--exclude-youtube", "--unique-run"]), 0)
+            path = next((root / "briefs").glob("*.json"))
+            result = json.loads(path.read_text())
+            self.assertEqual(len(result["brief"]["news"]), 2)
+            self.assertEqual(len(result["brief"]["other_news"]), 1)
+            text = path.with_suffix(".md").read_text()
+            self.assertIn("Matched interests: ai_ml", text)
+            self.assertIn("# Other discoveries", text)
+            self.assertIn("https://example.org/unmatched", text)
+
+    def test_previously_unmatched_story_can_be_promoted_after_interest_changes(self) -> None:
+        from engine.brief.history import compare_with_history
+        old = {"source_ref": "https://example.org/item", "title": "Story", "summary": "Same", "matched_topics": []}
+        new = {**old, "matched_topics": ["ai_ml"]}
+        history = [(datetime.now(timezone.utc), Path("old.json"), {"slot": "Personal Crew Radar", "brief": {"news": [], "other_news": [old]}})]
+        selected, _ = compare_with_history([new], history)
+        self.assertEqual(selected[0]["change_status"], "updated")
+
+    def test_publication_requires_matching_current_and_versioned_run(self) -> None:
+        import subprocess
+        import run_brief
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = Path(tmp) / "artifact"
+            (artifact / "versions").mkdir(parents=True)
+            report = Path(tmp) / "report.json"
+            run_id = "a" * 32
+            report.write_text(json.dumps({"slot": "Personal Crew Radar", "run_id": run_id}))
+            (artifact / "meta.json").write_text(json.dumps({"version": 1}))
+            content = f"<!-- personal-crew-research-run:{run_id} -->\n<html></html>"
+            current = artifact / "current.html"
+            version = artifact / "versions/v1.html"
+            current.write_text(content)
+            version.write_text(content)
+            with mock.patch.object(run_brief, "ARTIFACT_DIR", artifact), \
+                    mock.patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, "", "")):
+                self.assertTrue(run_brief._publish_artifact(brief_file=report))
+                version.write_text("stale")
+                self.assertFalse(run_brief._publish_artifact(brief_file=report))
+                version.write_text(content)
+                current.write_text(content.replace(run_id, "b" * 32))
+                self.assertFalse(run_brief._publish_artifact(brief_file=report))
+            with mock.patch.object(run_brief, "ARTIFACT_DIR", artifact), \
+                    mock.patch("subprocess.run", return_value=subprocess.CompletedProcess([], 3, "", "failure")):
+                self.assertFalse(run_brief._publish_artifact(brief_file=report))
 
     def test_the_curator_runs_inside_run_brief(self) -> None:
         import run_brief

@@ -130,11 +130,17 @@ class BriefRunner:
         token = state.get("process_identity")
         return bool(token) and self._process_identity(state.get("pid")) == token
 
-    def _fresh_brief(self, started_at: str | None, slot: str | None) -> dict | None:
+    def _fresh_brief(self, started_at: str | None, slot: str | None, *, expected_file: str | None = None) -> dict | None:
         started = _as_epoch(started_at)
+        # A fresh report must belong to this bounded run window. Without the
+        # upper bound, an abandoned `running` record from days ago can claim a
+        # newer report from a separate Research cron when status is recovered.
+        deadline = started + MAX_RUNTIME_SECONDS if started else 0.0
+        index_slot = "personal-crew-radar" if slot == "Personal Crew Radar" else slot
         for item in brief_index(self.root):
             if (not item.get("file", "").startswith("data/briefs/")
-                    or item.get("slot") != slot
+                    or (expected_file is not None and item.get("file") != expected_file)
+                    or item.get("slot") != index_slot
                     or _as_epoch(item.get("at")) < max(0, started - 2)):
                 continue
             try:
@@ -144,8 +150,25 @@ class BriefRunner:
             if not isinstance(payload, dict) or payload.get("slot") != slot:
                 continue
             generated = _as_epoch(payload.get("generated_at"))
-            if generated >= max(0, started - 2):
+            if generated >= max(0, started - 2) and generated <= deadline + 2:
                 return item
+        return None
+
+    def _radar_receipt_file(self) -> str | None:
+        """Accept only the successful research runner's structured output."""
+        for line in reversed(self._tail().splitlines()):
+            try:
+                result = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(result, dict):
+                continue
+            if (result.get("schema_version") == 1 and result.get("lane") == "research"
+                    and result.get("status") == "success" and result.get("ok") is True
+                    and isinstance(result.get("file"), str)
+                    and result["file"].startswith("data/briefs/")):
+                return result["file"]
+            return None
         return None
 
     def _kill_timed_out(self, proc: subprocess.Popen) -> None:
@@ -158,7 +181,10 @@ class BriefRunner:
     def _finish(self, state: dict, returncode: int | None, *, recovered: bool = False) -> dict:
         state = dict(state)
         state["finished_at"] = _utc_now()
-        fresh = self._fresh_brief(state.get("started_at"), state.get("slot"))
+        radar = state.get("mode") == "radar_research"
+        receipt_file = self._radar_receipt_file() if radar else None
+        fresh = (self._fresh_brief(state.get("started_at"), state.get("slot"), expected_file=receipt_file)
+                 if not radar or receipt_file else None)
         if fresh:
             state["brief_file"] = fresh["file"]
         if returncode == 0 and fresh:
@@ -224,10 +250,12 @@ class BriefRunner:
 
     def start(self, slot: str | None = None) -> dict:
         slot = str(slot or current_slot()).strip().lower()
-        if slot not in SLOTS:
-            raise PanelError("bad_slot", "Choose morning, afternoon or night.", 400)
+        radar = slot == "radar-research"
+        if slot not in SLOTS and not radar:
+            raise PanelError("bad_slot", "Choose morning, afternoon, night or Radar research.", 400)
         launcher = self.root / "scripts" / "personal_python.sh"
-        script = self.root / "skills" / "briefing" / "scripts" / "run_brief.py"
+        script = (self.root / "crons" / "personal_crew_radar.py" if radar else
+                  self.root / "skills" / "briefing" / "scripts" / "run_brief.py")
         if not launcher.is_file() or not script.is_file():
             raise PanelError("runner_missing", "The briefing launcher or runner is missing.", 409)
 
@@ -245,7 +273,8 @@ class BriefRunner:
             state = {
                 "status": "starting",
                 "run_id": uuid.uuid4().hex,
-                "slot": slot,
+                "slot": "Personal Crew Radar" if radar else slot,
+                "mode": "radar_research" if radar else "brief",
                 "started_at": _utc_now(),
                 "finished_at": None,
                 "pid": None,
@@ -256,7 +285,13 @@ class BriefRunner:
             }
             self._write(state)
             env = os.environ.copy()
-            if not env.get("KIROCREW_RUNTIME_PYTHON") and sys.version_info >= (3, 11):
+            if radar:
+                env["PERSONAL_CREW_APP_ROOT"] = str(self.root)
+                env["RUN_LIVE"] = "0"
+                runtime = Path("/opt/homebrew/bin/python3.13")
+                if not env.get("KIROCREW_RUNTIME_PYTHON") and runtime.is_file():
+                    env["KIROCREW_RUNTIME_PYTHON"] = str(runtime)
+            elif not env.get("KIROCREW_RUNTIME_PYTHON") and sys.version_info >= (3, 11):
                 env["KIROCREW_RUNTIME_PYTHON"] = sys.executable
             env["PYTHONUNBUFFERED"] = "1"
             try:
@@ -267,8 +302,10 @@ class BriefRunner:
                 except OSError:
                     pass
                 with os.fdopen(fd, "wb") as output:
+                    command = ([sys.executable, str(script), "--lane", "research", "--scheduled"] if radar
+                               else ["/bin/sh", str(launcher), str(script), slot])
                     proc = subprocess.Popen(
-                        ["/bin/sh", str(launcher), str(script), slot],
+                        command,
                         cwd=str(self.root),
                         env=env,
                         stdin=subprocess.DEVNULL,
@@ -288,7 +325,8 @@ class BriefRunner:
                 pass
             state.update(status="running", pid=proc.pid,
                          process_identity=self._process_identity(proc.pid),
-                         message="Fetching configured sources and composing the brief.")
+                         message="Running the reviewed Radar research lane." if radar
+                                 else "Fetching configured sources and composing the brief.")
             try:
                 self._write(state)
             except Exception:

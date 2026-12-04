@@ -86,6 +86,21 @@ class DiscoveryRepairTests(unittest.TestCase):
                  for link in self.links}
         self.assertEqual(after, before)
 
+    def test_stale_plan_refuses_without_overwriting_other_changes(self) -> None:
+        records = self.mod.inspect(self.links, self.target)
+        changed_target = self.root / "other-agent-target"
+        changed_target.mkdir()
+        changed_link = self.links[1]
+        changed_link.unlink()
+        changed_link.symlink_to(changed_target, target_is_directory=True)
+        result = self.mod.apply_repairs(records, backup_root=self.root / "backups")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["changed"], 0)
+        self.assertIn("changed since inspection", result["error"])
+        self.assertEqual(changed_link.resolve(), changed_target.resolve())
+        self.assertEqual(self.links[0].resolve(), self.vendor.resolve())
+        self.assertFalse((self.root / "backups").exists())
+
     def test_a_non_router_target_is_refused(self) -> None:
         broken = self.root / "broken"
         broken.mkdir()

@@ -1,4 +1,4 @@
-# Google API coverage — `gapi` vs the full discovery surface (2026-09-17)
+# Google API coverage — `gapi` vs the full discovery surface (historical, 2026-09-17)
 
 Generated from Google's own discovery documents on 2026-09-17: **345 methods
 across 11 APIs**. The raw method inventories live in
@@ -17,7 +17,6 @@ run `google-auth-setup.sh` sooner); **✗** = deliberately not exposed (see reas
   `gmail.settings.basic`, `drive`, `drive.activity.readonly`, `documents`,
   `spreadsheets`, `presentations`, `calendar` (full), `tasks`, `contacts`,
   `contacts.other.readonly`, `forms.body`, `forms.responses.readonly`,
-  `youtube`, `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`,
   `postmaster.readonly` (v1 — Google retired it mid-race; superseeded below).
 - Awaiting the next consent: `postmaster.traffic.readonly` (the v2 Postmaster
   scope; both scope lists already request it).
@@ -106,22 +105,14 @@ run `google-auth-setup.sh` sooner); **✗** = deliberately not exposed (see reas
   `sheets.deleteSheet`, `slides.deleteObject` — all destroy content; keep the
   recoverable `drive trash` as the only removal path.
 
-## YouTube Data v3 (83 methods)
+## YouTube Data v3 and YouTube Analytics v2 (disabled)
 
-- **curated**: `search.list`, `videos.list` (+`statistics`), `channels.list`,
-  `playlists.list/insert`, `playlistItems.insert`, `videos.rate` (gated; real
-  write exercised with `rating none`); `captions.list` (`yt captions`, verified
-  live) and `videos.insert` (`yt upload`, gated — verified live with a private
-  2-second test clip that was then removed).
-- **raw**: `playlistItems.list/update`, `subscriptions.list/insert`,
-  `commentThreads.list/insert`, `comments.*`, `videoCategories.list`,
-  `activities.list`, `thumbnails.set`.
-- **✗**: every `delete` on YouTube (videos, playlists, comments, captions —
-  permanent). `videos.delete` was used once, with explicit `--confirm`, to
-  remove the agent-uploaded test clip; it is not a verb. Live streaming stack,
-  channel memberships, watermarks stay unwired.
-- **Quota**: 10,000 units/day — `search.list` 100, writes ~50, `list` 1,
-  upload 1600. Curated verbs keep normal use in the tens of units.
+The 2026-09-17 sweep below is retained as history only. YouTube and YouTube
+Analytics OAuth scopes were removed from new consent requests on 2026-11-29.
+`gapi` rejects YouTube service construction and blocks `yt` and raw YouTube
+commands before Google client code runs. All current YouTube work must use Ego
+Lite through Laya, with visible-page partial results and owner-performed account
+changes. No Google API, feed, direct scraper or downloader fallback is allowed.
 
 ## Gmail Postmaster Tools (v1: 10 methods — **retired**; v2: current)
 
@@ -142,10 +133,3 @@ removed, test task/contact/playlist/forms/sheets/slides/note all removed, no
 test labels in Gmail, the uploaded test video deleted. Account baseline intact:
 3 calendars, 20 playlists. Remaining Drive forms: only the user's own 'Source
 Data'.
-
-## YouTube Analytics v2 (8 methods)
-
-- **curated**: `reports.query` with `--dimensions/--sort/--max-results/--filters`.
-- **raw**: `groups.*` + `groupItems.*` (asset groups, content owners).
-- **Notes**: data lags ~2 days (the verb shifts the window); the channel
-  currently has no view data, so `rows` come back empty — that is not an error.

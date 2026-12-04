@@ -61,6 +61,10 @@ def build_app(tmp: Path, *, version: str = "0.2.0") -> Path:
     for top in COPY:
         if (APP / top).is_dir():
             shutil.copytree(APP / top, root / top, ignore=SKIP)
+    schedule = APP / "crons/personal-crew-radar.schedule.json"
+    if schedule.is_file():
+        (root / "crons").mkdir()
+        shutil.copyfile(schedule, root / "crons/personal-crew-radar.schedule.json")
     manifest = json.loads((APP / "app.json").read_text(encoding="utf-8"))
     manifest["version"] = version
     _w(root / "app.json", json.dumps(manifest, indent=2))
@@ -78,7 +82,7 @@ def build_app(tmp: Path, *, version: str = "0.2.0") -> Path:
          "reasons": ["relevant", "has a feed"]},
         {"name": "Robot Lab News", "url": "https://lab.example.org/news", "fetch": "page", "score": 6, "propose": True, "reasons": ["page"]},
         {"name": "Robot API", "url": "https://api.example.org/robots", "fetch": "api", "score": 7, "propose": True, "reasons": ["api"]},
-        {"name": "Robots TV", "url": "https://www.youtube.com/@robotstv", "fetch": "atom", "score": 7, "propose": True, "reasons": ["channel"]},
+        {"name": "Robots TV", "url": "https://www.youtube.com/@robotstv", "fetch": "ego-browser", "score": 7, "propose": True, "reasons": ["channel"]},
         {"name": "Old Robots", "url": "https://old.example.org/rss", "fetch": "rss", "score": 2, "propose": False,
          "reasons": ["excluded: already in the registry"]},
     ]}))
@@ -205,6 +209,11 @@ class PanelServer:
         self.hits: list[tuple[str, str, int]] = []
         self.port = None
         self._loop = self._runner = self._thread = None
+        self.youtube_ego_stub = None
+        self.youtube_native_preview_stub = None
+        self.youtube_native_apply_stub = None
+        self.youtube_native_continue_stub = None
+        self.overview_stub = None
 
     def _app(self):
         from aiohttp import web
@@ -223,6 +232,33 @@ class PanelServer:
 
         app = web.Application(middlewares=[dashboard_user])
         panel = Panel(self.root)
+        original_overview = panel.overview
+        def overview():
+            if self.overview_stub is not None:
+                return self.overview_stub(original_overview)
+            return original_overview()
+        panel.overview = overview
+        original_youtube_ego = panel.radar_youtube_ego
+
+        def youtube_ego(action, args=None, apply=False):
+            if self.youtube_ego_stub is not None:
+                result = self.youtube_ego_stub(action, args or {}, apply)
+                if isinstance(result, dict) and result.get("mode") == "awaiting_user":
+                    saved = panel.radar.record_youtube_action(action, result.get("target"), result.get("proposed", {}))
+                    result["review_id"] = saved["id"]
+                    result["review_status"] = saved["status"]
+                return result
+            return original_youtube_ego(action, args, apply)
+
+        panel.radar_youtube_ego = youtube_ego
+        original_native_preview, original_native_apply = panel.radar_youtube_native_preview, panel.radar_youtube_native_apply
+        panel.radar_youtube_native_preview = lambda action, args: (self.youtube_native_preview_stub(action, args)
+            if self.youtube_native_preview_stub is not None else original_native_preview(action, args))
+        panel.radar_youtube_native_apply = lambda ident, digest: (self.youtube_native_apply_stub(ident, digest)
+            if self.youtube_native_apply_stub is not None else original_native_apply(ident, digest))
+        original_native_continue = panel.radar_youtube_native_continue
+        panel.radar_youtube_native_continue = lambda ident, digest: (self.youtube_native_continue_stub(ident, digest)
+            if self.youtube_native_continue_stub is not None else original_native_continue(ident, digest))
         # Finance refresh normally invokes a KiroCrew artifact publisher in a
         # subprocess. Browser fixtures must never publish outside this copy.
         panel.finance.refresh_artifact = lambda: {"ok": True, "overview": panel.finance.overview()}

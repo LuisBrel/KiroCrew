@@ -91,10 +91,20 @@ class ManifestTests(unittest.TestCase):
             self.assertTrue(set(agent["skills"]) <= SKILL_NAMES, agent["skills"])
             self.assertEqual(agent.get("mcpServers"), {})
 
-    def test_no_schedule_and_explicit_scoped_spawn_authority(self) -> None:
+    def test_radar_schedules_are_host_managed_and_scoped(self) -> None:
+        schedule = json.loads((ROOT / "crons" / "personal-crew-radar.schedule.json").read_text(encoding="utf-8"))
+        self.assertIs(MANIFEST["permissions"]["cron"], False)
         self.assertNotIn("crons", MANIFEST)
+        self.assertIn("execute_bash", MANIFEST["permissions"]["mcpTools"])
+        self.assertEqual({job["id"] for job in schedule["jobs"]},
+                         {"research", "youtube_uploads", "channel_discovery", "networking"})
+        for job in schedule["jobs"]:
+            self.assertFalse(job["enabled"])
+            self.assertTrue(job["manual_review_required"])
+            self.assertTrue((ROOT / job["entrypoint"].split(":", 1)[0]).is_file())
+            self.assertTrue(job["schedule"])
+        self.assertEqual(schedule["timezone"], "Europe/Madrid")
         self.assertNotIn("mcpServers", MANIFEST)
-        self.assertFalse(MANIFEST["permissions"]["cron"])
         self.assertTrue(MANIFEST["permissions"]["spawn"])
         # apple (and the Keychain-backed gapi) only work on macOS.
         self.assertEqual(MANIFEST["platform"]["os"], ["macos"])

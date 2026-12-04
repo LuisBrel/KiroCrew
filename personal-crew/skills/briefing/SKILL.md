@@ -4,8 +4,9 @@ description: >
   Three daily briefings assembled from configurable sources — morning (plan the
   day), afternoon (course-correct), night (close the day and set up tomorrow).
   Covers AI news and labs, research (arXiv, Hugging Face), GitHub trending and
-  releases, the YouTube channels Luis set (transcripts reduced to the news in
-  them), tech, security, world, economy and local news, plus inbox, calendar and
+  releases, the YouTube channels Luis set (read through Ego Lite via Laya; only
+  visible page rows are included; transcripts are opened or supplied manually),
+  tech, security, world, economy and local news, plus inbox, calendar and
   task state when an adapter is available. Use for: "morning brief", "afternoon
   brief", "night brief", "what's my day look like", "catch me up", "what
   happened while I was asleep", "what's trending", "what's new on GitHub",
@@ -51,9 +52,7 @@ enforces this. It is `scripts/brief.py lint`. Composition and section order are 
 | **C. Deep dive** | "tell me more about item 3" | `references/sources.md` §8 |
 | **D. Review** | "weekly review", "what did I actually do" | `references/review.md` |
 | **E. Schedule** | "send me this every morning" | `references/scheduling.md` (runbook only: this app registers no cron) |
-| **F. YouTube** | "scan my channels", "what's new on <channel>" | `references/live-sources.md` (YouTube) |
-| **G. GitHub** | "what's trending", "new releases" | `references/live-sources.md` (GitHub) |
-| **H. Discover** | "find good sources on X" | `references/live-sources.md` (Discover mode) |
+| **F. Live sources** | "scan my channels", "what's new on <channel>", "what's trending", "new releases", "find good sources on X" | `references/live-sources.md` |
 | **Engine** | Live fetch → quarantine → rank → dedupe → JSON + slot markdown (`scripts/run_brief.py`) | `references/news-brief-engine.md` |
 
 ## Where things live
@@ -68,12 +67,10 @@ enforces this. It is `scripts/brief.py lint`. Composition and section order are 
 - `state/` (git-ignored) holds the section registry `config.json`, `profile.md`
   and `seen.jsonl`. `brief.py` finds it from its own location, not from the
   working directory.
-- The app's `data/briefs/` (git-ignored) holds the engine's JSON runs, the
-  composed `<date>-<slot>.md` (`scripts/compose_brief.py`) and the arXiv
-  candidate lists. `data/briefing/` holds the user's YouTube channel list
-  (`youtube-channels.json`, schema `references/youtube-channels.schema.json`),
-  his source switches and added sources (`source-overrides.json`, schema
-  `references/source-overrides.schema.json`) and `source-health.json`.
+- The app's `data/briefs/` (git-ignored) holds JSON runs, slot Markdown and
+  arXiv candidates. `data/briefing/` holds `youtube-channels.json`
+  (`references/youtube-channels.schema.json`), `source-overrides.json`
+  (`references/source-overrides.schema.json`) and `source-health.json`.
 - Forum threads and digests are **leads**: never ranked, never cited, never in
   the markdown (`references/live-sources.md`, Leads).
 - `references/conventions.md` holds Gate P, the evidence words, the schema rules,
@@ -100,9 +97,9 @@ every brief. If `state/profile.md` is missing, ask the five questions in
 - **Gate 4, no invented facts, ever.** An unreachable source prints `unavailable`.
 - **Gate 5, nothing outbound.** A brief is read-only; it may only propose actions.
 - Every section degrades independently and names its gap with the rung it reached.
-- Sources are read only through free public feeds and APIs: RSS, Atom, the arXiv
-  API, the GitHub API and `releases.atom`, YouTube channel feeds, and gapi for bulk
-  YouTube metadata (rule W9-D2). A public page with no feed gets one plain GET.
+- Sources use RSS/Atom, arXiv/GitHub APIs and `releases.atom`. Every YouTube
+  read uses visible Ego Lite pages through Laya, never an API, feed, scraper or
+  direct HTTP. Other feedless public pages may get one GET.
   ego-browser site packs are only for pages that need a login or a rendered
   browser. Google Scholar is never a feed source: read it by hand or through
   ego-browser, at a person's pace.
@@ -118,7 +115,7 @@ python scripts/run_brief.py [SLOT]                       # live run -> data/brie
 python scripts/compose_brief.py data/briefs/<file>.json  # re-compose the slot markdown
 python scripts/capture_live_fixture.py list              # collector candidates and their captures
 python scripts/arxiv_triage.py                           # arXiv abstracts pre-ranked for reading
-python scripts/youtube_scan.py scan --state data/youtube-state.json --transcripts
+python scripts/youtube_scan.py scan --state data/youtube-state.json
 python scripts/discover_sources.py score --topic "X" --candidates found.json
 python scripts/render_brief_artifact.py --publish $HOME/.kiro/crew/artifacts/news-brief
 python scripts/brief.py self-test                        # 117 linter/registry cases
@@ -127,7 +124,8 @@ python -m pytest tests -q                                # offline; no network i
 
 All engine commands need the app's `lib/agent-core` and `lib/sloplib`. They stop
 with a message naming the path if those are missing. The interpreter needs PyYAML,
-httpx, feedparser and pydantic-settings; transcripts also need `yt-dlp` on PATH.
+httpx, feedparser and pydantic-settings. YouTube reads additionally require the
+shared Ego Lite/Laya launcher. Automatic caption downloading is disabled.
 
 ## Runtime Python
 

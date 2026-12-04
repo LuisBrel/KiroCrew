@@ -53,13 +53,9 @@ from engine.brief.curate import LocalCurator  # noqa: E402
 from engine.brief.textutil import strip_html  # noqa: E402
 from engine.brief.fetchers.rss import fetch_rss_live  # noqa: E402
 from engine.brief.fetchers.youtube import (  # noqa: E402
-    TRANSCRIPT_PAUSE_S,
-    extract_highlights,
-    fetch_transcript,
     fetch_youtube_live,
-    rate_limited,
 )
-from engine.brief.interests import topic_keywords, transcript_langs  # noqa: E402
+from compose_brief import grounded, sufficient_source_summary  # noqa: E402
 
 THEME = SCRIPTS_DIR.parent / "assets" / "brief-theme.css"
 
@@ -246,6 +242,7 @@ def _latest_brief(briefs_dir: Path) -> dict | None:
 def _news_rows(brief: dict, curator: LocalCurator | None) -> list[dict]:
     rows = []
     items = [i for i in brief.get("news", []) if isinstance(i, dict)]
+    items += [dict(i, _pending_source_review=True) for i in brief.get("pending_source_review", []) if isinstance(i, dict)]
     total = len(items)
     for pos, item in enumerate(items, 1):
         verification = str(item.get("verification") or "")
@@ -257,17 +254,23 @@ def _news_rows(brief: dict, curator: LocalCurator | None) -> list[dict]:
             "change": str(item.get("change_status") or "new"),
             "evidence": _EVIDENCE_GLOSS.get(verification, verification or "unverified"),
             "why": "",
+            "why_source": str(item.get("why_source") or ""),
+            "why_requested_model": str(item.get("why_requested_model") or ""),
+            "why_kind": str(item.get("why_kind") or ""),
             "category_hint": str(item.get("category") or ""),
+            "pending_source_review": item.get("_pending_source_review") is True,
             # What an updated story said before, and (0.3.1) the source's publish
             # date, UTC ISO, for the row's age chip; "" when the source gave none.
             "previous_summary": strip_html(item.get("previous_summary")),
             "published": str(item.get("published_at") or item.get("published") or ""),
         }
         row["category"] = _category(row)
-        if item.get("why_source") == "model" and item.get("why"):
+        if item.get("why_source") in {"model", "summary"} and item.get("why"):
             row["why"] = strip_html(item["why"])  # run_brief already asked the model
-        elif curator is not None and curator.configured:
-            row["why"] = curator.why_it_matters(row["title"], row["summary"]) or ""
+        elif not item.get("why_source") and curator is not None and curator.configured and sufficient_source_summary(row["summary"]):
+            draft = curator.why_it_matters(row["title"], row["summary"]) or ""
+            if draft and grounded(draft, row["title"], row["summary"]):
+                row["why"], row["why_source"] = draft, "model"
         rows.append(row)
         if pos == 1 or pos % 5 == 0 or pos == total:
             print(f"[news] {pos}/{total} why-it-matters done", flush=True)
@@ -370,37 +373,10 @@ async def _youtube_rows(channels: list[str], limit: int, curator: LocalCurator |
     items = await fetch_youtube_live(list(channels), max_items=limit, fetch_transcripts=False)
     rows = []
     curated_used = False
-    fetched = 0
-    # transcript_limit is per channel, as in live.py and interests.yaml; it was
-    # global here, so a second channel never got a transcript.
-    per_channel: dict[str, int] = {}
     for index, item in enumerate(items):
         raw = item.raw or {}
         takeaways: list[str] = []
-        channel_key = str(raw.get("channel_id") or raw.get("channel_name") or "")
-        # Once captions 429 twice in this process, stop asking for the rest of
-        # the run (fetchers/youtube.py holds the flag); the rows stay, with
-        # description-only content.
-        wants_transcript = (per_channel.get(channel_key, 0) < transcript_limit
-                            and not rate_limited())
-        print(f"[youtube] {index + 1}/{len(items)} "
-              f"{'transcript+curate' if wants_transcript else 'feed-only'}", flush=True)
-        if wants_transcript:
-            per_channel[channel_key] = per_channel.get(channel_key, 0) + 1
-            vid = str(raw.get("video_id") or "")
-            if fetched and TRANSCRIPT_PAUSE_S > 0:
-                # Space caption downloads: yt-dlp's subtitle endpoint
-                # rate-limits back-to-back fetches with HTTP 429 (see
-                # fetchers/youtube.py).
-                await asyncio.sleep(TRANSCRIPT_PAUSE_S)
-            fetched += 1
-            text = fetch_transcript(vid, langs=langs) if vid else None
-            if text:
-                if curator is not None and curator.configured:
-                    takeaways = curator.takeaways(item.title, text, limit=6) or []
-                    curated_used = curated_used or bool(takeaways)
-                if not takeaways and deterministic_fallback:
-                    takeaways = extract_highlights(text, keywords=keywords, limit=6)
+        print(f"[youtube] {index + 1}/{len(items)} visible page · transcript manual", flush=True)
         rows.append({
             "title": strip_html(item.title),
             "channel": str(raw.get("channel_name") or raw.get("channel_id") or ""),
@@ -409,6 +385,7 @@ async def _youtube_rows(channels: list[str], limit: int, curator: LocalCurator |
             "takeaways": takeaways,
             "sections": _group_highlights(takeaways),
             "links": [{"label": l, "url": u} for l, u in item.links][:8],
+            "transcript_status": "manual_only",
         })
     return rows, curated_used
 
@@ -499,8 +476,17 @@ def _news_row(item: dict, now: datetime) -> str:
     cat = CATEGORY_LABELS.get(item["category"], "Other")
     tone = _CAT_TONE.get(item["category"], "accent")
     age, age_title = _row_age(item, now)
-    if item.get("why"):
-        why = f'<span class="why"><b>Why it matters:</b> {_esc(item["why"])}</span>'
+    if item.get("pending_source_review"):
+        why = '<span class="why ev"><b>Needs source review:</b> This item still needs a grounded explanation and will be retried.</span>'
+    elif item.get("why"):
+        draft = '<em>Model draft; verify source.</em> ' if item.get("why_source") == "model" else ""
+        if item.get("why_source") == "model" and item.get("why_kind") == "source_excerpt":
+            label = ("Source excerpt selected with Inkling; verify source"
+                     if item.get("why_requested_model") == "inkling-2-mini-oq4e-mtp"
+                     else "Locally selected source excerpt; verify source")
+            why = f'<span class="why"><b>{label}:</b> {_esc(item["why"])}</span>'
+        else:
+            why = f'<span class="why"><b>Why it matters:</b> {draft}{_esc(item["why"])}</span>'
     else:
         why = f'<span class="why ev"><b>Evidence:</b> {_esc(item["evidence"])}</span>'
     before = ""
@@ -824,7 +810,7 @@ def _render(news: list[dict], youtube: list[dict], brief: dict, *, generated: st
         + _filters_html(news) +
         '</header>\n<main>' + "\n".join(sections) + '</main>\n'
         '<footer class="footer">Generated ' + _esc(generated) + ' from ' + origin + ' · news and weather via the brief '
-        'engine · YouTube via the Data API through gapi, with the channel feed as fallback.'
+        'engine · YouTube visible-page reads through Ego Lite via Laya.'
         '</footer>\n'
         '</div></div>\n<script>' + _SCRIPT + '</script>\n</body></html>\n'
     )
@@ -876,9 +862,8 @@ def _publish(html_text: str, *, artifact_dir: Path) -> Path:
         "Daily brief, 15-second layout: a one-line verdict and counts, then fixed sections (Needs "
         "attention, News, Local, Economy, Weather, YouTube, Changes, Leads), one row per item with "
         "source, age, link and why it matters, detail collapsed; light and dark. News is latest-only "
-        "and page-verified. YouTube is read through the Data API via gapi (channel Atom feed as "
-        "fallback) and curates "
-        "takeaways from captions. Playback is link-out only (the dashboard strips iframe)."
+        "and page-verified. YouTube is read from visible Ego Lite pages through Laya; results are "
+        "partial and transcripts are manual-only. Playback is link-out only (the dashboard strips iframe)."
     )
     meta.setdefault("events", []).append(
         {"by": "agent", "session_id": "dashboard", "ts": now, "type": "iterated", "version": version}
@@ -891,14 +876,16 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--briefs-dir", default=str(APP_ROOT / "data" / "briefs") if APP_ROOT else None,
                     help="brief JSON directory; defaults to the app's data/briefs")
+    ap.add_argument("--brief-file", help="render this exact brief JSON instead of the latest report")
     ap.add_argument("--channels", default=None,
                     help="comma-separated; defaults to the enabled channels in data/briefing/youtube-channels.json")
     ap.add_argument("--yt-limit", type=int, default=12)
-    ap.add_argument("--no-transcripts", action="store_true")
-    ap.add_argument("--transcript-limit", type=int, default=2,
-                    help="captions are pulled for this many newest videos per "
-                         "channel; kept low because yt-dlp's caption downloads "
-                         "are rate-limited")
+    ap.add_argument("--exclude-youtube", action="store_true",
+                    help="do not scan YouTube while rendering")
+    # Deprecated flags remain accepted for old launcher compatibility. The
+    # current Ego Lite/Laya lane never downloads transcripts or captions.
+    ap.add_argument("--no-transcripts", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--transcript-limit", type=int, default=0, help=argparse.SUPPRESS)
     ap.add_argument("--no-curate", action="store_true", help="skip the local model entirely")
     # 1500 s covers a full slate (12 news + 12 videos); observed ~21 min.
     ap.add_argument("--time-budget", type=float, default=1500.0,
@@ -929,7 +916,16 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:
             model_state = "unavailable"
 
-    brief_data = _latest_brief(Path(args.briefs_dir).expanduser())
+    if args.brief_file:
+        try:
+            brief_data = json.loads(Path(args.brief_file).expanduser().read_text(encoding="utf-8"))
+            if not isinstance(brief_data, dict) or not isinstance(brief_data.get("brief"), dict):
+                raise ValueError("brief JSON has no brief object")
+        except (OSError, ValueError) as exc:
+            print(f"brief render FAILED: {exc}", file=sys.stderr)
+            return 1
+    else:
+        brief_data = _latest_brief(Path(args.briefs_dir).expanduser())
     brief = brief_data.get("brief", {}) if brief_data else {}
     news = _news_rows(brief, curator)
     slot = str(brief_data.get("slot") or "brief") if brief_data else "no brief found"
@@ -941,9 +937,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     if not channels:
         print("[youtube] no enabled channel in the channel file; YouTube section left empty", flush=True)
-    youtube, curated_used = asyncio.run(_youtube_rows(
-        channels, args.yt_limit, curator, args.transcript_limit, not args.no_transcripts,
-        langs=transcript_langs(_interests()), keywords=topic_keywords(_interests())))
+    if args.exclude_youtube:
+        youtube, curated_used = [], False
+    else:
+        youtube, curated_used = asyncio.run(_youtube_rows(
+            channels, args.yt_limit, curator, 0, False))
 
     # Local / Economy panels: use the ranked items when they are there, else the
     # configured feeds directly, so neither panel can render empty.
@@ -956,6 +954,9 @@ def main(argv: list[str] | None = None) -> int:
     html_text = _render(news, youtube, brief, generated=generated, slot=slot,
                         curated=curated_used, extras=extras,
                         built_at=str(brief_data.get("generated_at") or "") if brief_data else "")
+    run_id = brief_data.get("run_id") if brief_data else None
+    if slot == "Personal Crew Radar" and isinstance(run_id, str) and re.fullmatch(r"[0-9a-f]{32}", run_id):
+        html_text = f"<!-- personal-crew-research-run:{run_id} -->\n" + html_text
     if curator is not None and curator.expired():
         print(f"[budget] curation hit the {args.time_budget:.0f}s cap; the rest used the fallback",
               flush=True)

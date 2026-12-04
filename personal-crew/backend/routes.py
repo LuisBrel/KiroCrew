@@ -183,6 +183,125 @@ def _ops(panel: Panel):
     async def fin_artifact_get(r):
         return await t(panel.finance.read_artifact, r.query.get("id") or None)
 
+    async def radar_report(r):
+        return await t(panel.radar_report, r.query.get("file", ""))
+
+    async def radar_tracking(r):
+        b = await read_json(r, {"key", "tracked", "name"}, {"key", "tracked"})
+        return await t(panel.radar.tracking, b["key"], b["tracked"], b.get("name", ""))
+
+    async def radar_group(r):
+        b = await read_json(r, {"key", "group"}, {"key", "group"})
+        return await t(panel.radar.group, b["key"], b["group"])
+
+    async def radar_mute(r):
+        b = await read_json(r, {"kind", "target", "title", "reason"}, {"kind", "target"})
+        return await t(panel.radar.mute, b["kind"], b["target"], b.get("title", ""), b.get("reason", ""))
+
+    async def radar_unmute(r):
+        b = await read_json(r, {"kind", "target"}, {"kind", "target"})
+        return await t(panel.radar.unmute, b["kind"], b["target"])
+
+    async def radar_filter(r):
+        b = await read_json(r, {"name", "filters"}, {"name", "filters"})
+        return await t(panel.radar.save_filter, b["name"], b["filters"])
+
+    async def radar_filter_delete(r):
+        b = await read_json(r, {"id"}, {"id"})
+        return await t(panel.radar.delete_filter, b["id"])
+
+    async def radar_discovery_dismiss(r):
+        b = await read_json(r, {"key"}, {"key"})
+        return await t(panel.radar.dismiss_discovery, b["key"])
+
+    async def radar_upload_review(r):
+        b = await read_json(r, {"video_id", "status"}, {"video_id", "status"})
+        return await t(panel.radar.review_upload_alert, b["video_id"], b["status"])
+
+    async def radar_feedback(r):
+        b = await read_json(r, {"kind", "target", "action", "proposed"}, {"kind", "target", "action"})
+        return await t(panel.radar.review_feedback, b["kind"], b["target"], b["action"], b.get("proposed", True))
+
+    async def radar_person_decision(r):
+        b = await read_json(r, {"id", "decision"}, {"id", "decision"})
+        return await t(panel.radar.person_decision, b["id"], b["decision"])
+
+    async def radar_people_archive(r):
+        b = await read_json(r, {"ids"}, {"ids"})
+        return await t(panel.radar.archive_people, b["ids"])
+
+    async def radar_job_artifact(r):
+        return await t(panel.radar.job_artifact, r.query.get("lane", ""), r.query.get("run_id", ""))
+
+    async def radar_job_approve(r):
+        b = await read_json(r, {"lane", "run_id", "note"}, {"lane", "run_id"})
+        return await t(panel.radar.approve_lane, b["lane"], b["run_id"], b.get("note", ""))
+
+    async def radar_transcript_import(r):
+        b = await read_json(r, {"video_id", "title", "language", "provenance", "source_coverage", "segments", "summary", "replace"},
+                            {"video_id", "language", "provenance", "segments"})
+        return await t(panel.radar_transcript_import, b)
+
+    async def radar_transcript_summarize(r):
+        b = await read_json(r, {"video_id", "language"}, {"video_id", "language"})
+        return await t(panel.radar_transcript_summarize, b["video_id"], b["language"])
+
+    async def radar_transcript_delete(r):
+        b = await read_json(r, {"id"}, {"id"})
+        return await t(panel.radar.delete_transcript, b["id"])
+
+    async def radar_transcript_search(r):
+        return await t(panel.radar.transcript_search, r.query.get("video_id", ""), r.query.get("q", ""), r.query.get("language"))
+
+    async def radar_transcript_get(r):
+        return await t(panel.radar.transcript, r.query.get("video_id", ""), r.query.get("language"))
+
+    async def radar_youtube_ego(r):
+        b = await read_json(r, {"action", "args", "apply"}, {"action"})
+        if not isinstance(b["action"], str):
+            raise PanelError("bad_input", "action must be text.")
+        if "apply" in b and not isinstance(b["apply"], bool):
+            raise PanelError("bad_input", "apply must be true or false.")
+        if "args" in b and not isinstance(b["args"], dict):
+            raise PanelError("bad_input", "args must be an object.")
+        return await t(panel.radar_youtube_ego, b["action"], b.get("args", {}), b.get("apply", False))
+
+    async def radar_youtube_action_review(r):
+        b = await read_json(r, {"id", "status"}, {"id", "status"})
+        if not isinstance(b["id"], str) or not isinstance(b["status"], str):
+            raise PanelError("bad_input", "id and status must be text.")
+        return await t(panel.radar_youtube_action_review, b["id"], b["status"])
+
+    async def radar_youtube_native_preview(r):
+        b = await read_json(r, {"action", "args"}, {"action", "args"})
+        if not isinstance(b["action"], str) or not isinstance(b["args"], dict):
+            raise PanelError("bad_input", "Provide an action and its exact arguments.")
+        return await t(panel.radar_youtube_native_preview, b["action"], b["args"])
+
+    async def radar_youtube_native_apply(r):
+        b = await read_json(r, {"id", "digest"}, {"id", "digest"})
+        if not isinstance(b["id"], str) or not isinstance(b["digest"], str):
+            raise PanelError("bad_input", "Provide the reviewed action identifier and digest.")
+        return await t(panel.radar_youtube_native_apply, b["id"], b["digest"])
+
+    async def radar_youtube_native_reconcile(r):
+        b = await read_json(r, {"id"}, {"id"})
+        if not isinstance(b["id"], str):
+            raise PanelError("bad_input", "Provide the uncertain action identifier.")
+        return await t(panel.radar_youtube_native_reconcile, b["id"])
+
+    async def radar_youtube_native_continue(r):
+        b = await read_json(r, {"id", "digest"}, {"id", "digest"})
+        if not isinstance(b["id"], str) or not isinstance(b["digest"], str):
+            raise PanelError("bad_input", "Provide the reviewed move identifier and digest.")
+        return await t(panel.radar_youtube_native_continue, b["id"], b["digest"])
+
+    async def radar_youtube_native_keep_copy(r):
+        b = await read_json(r, {"id", "digest"}, {"id", "digest"})
+        if not isinstance(b["id"], str) or not isinstance(b["digest"], str):
+            raise PanelError("bad_input", "Provide the reviewed move identifier and digest.")
+        return await t(panel.radar_youtube_native_keep_copy, b["id"], b["digest"])
+
     def by_id(fn):
         async def go(r):
             b = await read_json(r, {"id"}, {"id"})
@@ -251,6 +370,35 @@ def _ops(panel: Panel):
         ("GET", "/finance", plain(panel.finance.overview)),
         ("GET", "/finance/artifact", fin_artifact_get),
         ("POST", "/finance/refresh", plain(panel.finance.refresh_artifact)),
+        ("GET", "/radar/research", plain(panel.radar_research)),
+        ("GET", "/radar/research/report", radar_report),
+        ("GET", "/radar/youtube", plain(panel.radar_youtube)),
+        ("POST", "/radar/youtube/tracking", radar_tracking),
+        ("POST", "/radar/youtube/group", radar_group),
+        ("POST", "/radar/youtube/mute", radar_mute),
+        ("POST", "/radar/youtube/unmute", radar_unmute),
+        ("POST", "/radar/youtube/filter", radar_filter),
+        ("POST", "/radar/youtube/filter/delete", radar_filter_delete),
+        ("POST", "/radar/youtube/discovery/dismiss", radar_discovery_dismiss),
+        ("POST", "/radar/youtube/upload/review", radar_upload_review),
+        ("POST", "/radar/youtube/feedback", radar_feedback),
+        ("POST", "/radar/youtube/ego", radar_youtube_ego),
+        ("POST", "/radar/youtube/native-preview", radar_youtube_native_preview),
+        ("POST", "/radar/youtube/native-apply", radar_youtube_native_apply),
+        ("POST", "/radar/youtube/native-reconcile", radar_youtube_native_reconcile),
+        ("POST", "/radar/youtube/native-continue", radar_youtube_native_continue),
+        ("POST", "/radar/youtube/native-keep-copy", radar_youtube_native_keep_copy),
+        ("POST", "/radar/youtube/action/review", radar_youtube_action_review),
+        ("GET", "/radar/people", plain(panel.radar_people)),
+        ("POST", "/radar/people/decision", radar_person_decision),
+        ("POST", "/radar/people/archive", radar_people_archive),
+        ("GET", "/radar/jobs/artifact", radar_job_artifact),
+        ("POST", "/radar/jobs/approve", radar_job_approve),
+        ("POST", "/radar/transcripts/import", radar_transcript_import),
+        ("POST", "/radar/transcripts/delete", radar_transcript_delete),
+        ("POST", "/radar/transcripts/summarize", radar_transcript_summarize),
+        ("GET", "/radar/transcripts/search", radar_transcript_search),
+        ("GET", "/radar/transcripts/item", radar_transcript_get),
     ]
 
 

@@ -155,13 +155,10 @@ class SmallFixTests(unittest.TestCase):
         body = service.forms.return_value.setPublishSettings.call_args.kwargs["body"]
         self.assertEqual(body["publishSettings"]["publishState"], {"isPublished": True, "isAcceptingResponses": True})
 
-    def test_yt_analytics_days_counts_both_ends(self) -> None:
-        from datetime import date
-        service = mock.MagicMock()
-        call(["yt", "analytics", "--days", "28"], service, lambda r: {})
-        kw = service.reports.return_value.query.call_args.kwargs
-        span = (date.fromisoformat(kw["endDate"]) - date.fromisoformat(kw["startDate"])).days + 1
-        self.assertEqual(span, 28)
+    def test_youtube_analytics_api_is_disabled(self) -> None:
+        with self.assertRaises(SystemExit) as caught:
+            GAPI.api("youtubeAnalytics")
+        self.assertEqual(caught.exception.code, 1)
 
     def test_vacation_on_and_off_cannot_be_combined(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:

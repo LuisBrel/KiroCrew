@@ -28,13 +28,7 @@ _CTRL = re.compile(r"[\x00-\x1f\x7f]")
 
 YT_FIELDS = [
     {"key": "enabled", "path": ("feeds", "youtube", "enabled"), "label": "Read YouTube channels", "type": "bool"},
-    {"key": "transcripts", "path": ("feeds", "youtube", "transcripts"), "label": "Read transcripts", "type": "bool",
-     "help": "Needs yt-dlp on PATH. Without it videos are listed without takeaways."},
-    {"key": "transcript_limit", "path": ("feeds", "youtube", "transcript_limit"), "label": "Transcripts per channel per brief", "type": "int", "min": 0, "max": 20},
     {"key": "max_items", "path": ("feeds", "youtube", "max_items"), "label": "Videos per brief", "type": "int", "min": 1, "max": 50},
-    {"key": "transcript_langs", "path": ("feeds", "youtube", "transcript_langs"), "label": "Transcript languages, in order", "type": "list",
-     "pattern": LANG_RE, "pattern_msg": "Use a short language code such as en, es or pt-BR.", "max_items": 5, "min_items": 1, "max_len": 12,
-     "help": "Captions are tried in this order."},
 ]
 RANK_FIELDS = [
     {"key": "top_n", "path": ("ranking", "top_n"), "label": "Stories per brief", "type": "int", "min": 5, "max": 50},

@@ -1,34 +1,40 @@
 # Live sources, YouTube, GitHub and the dashboard artifact
 
 Moved from SKILL.md on 2026-10-01 (R12-B). Corrections made in R12 are marked
-`(R12)`; everything else is verbatim.
+`(R12)`. Historical YouTube feed and caption instructions below were superseded
+on 2026-11-29: every current YouTube read goes through Ego Lite via Laya, and
+automatic caption retrieval is disabled.
 
 ## Live sources and the dashboard artifact (2026-09-13)
 
 
 The live collector now reads two more sources, both keyless and cookieless:
 
-- **YouTube** (`scripts/engine/brief/fetchers/youtube.py`) — channel Atom feeds. Accepts a channel id
-  (`UC…`), an `@handle`, or a channel URL; handles are resolved from the public
-  channel page (the resolver prefers the canonical link, so a *recommended*
-  channel's id can never be mistaken for the page's own). Each entry carries the
-  title, the full description (with its links) and the publish time; captions can
-  be pulled via `yt-dlp` and reduced to bullet takeaways.
+- **YouTube** (`scripts/engine/brief/fetchers/youtube.py`) — current reads go
+  through `laya.sh ego-read` into Ego Lite's YouTube site pack. The collector
+  accepts a supplied channel ID, `@handle`, or YouTube channel URL and keeps only
+  bounded rows visible on the currently verified page. Results are marked
+  partial; absent fields stay unknown. It does not resolve IDs through a second request, read Atom feeds, call YouTube/Google APIs, scrape hidden page data, or
+  download captions. Transcripts are manually supplied from visible, creator-
+  provided, or otherwise authorized text.
 - **Reddit** (`scripts/engine/brief/fetchers/reddit.py`) — subreddit Atom listings
   (`/r/<sub>/top.rss`). The `.json` endpoints are 403 without a key, and the
-  keyless lane rate-limits hard, so requests are spaced and back off on 429.
+  keyless lane rate-limits hard, so requests are spaced and a 429 stops retries
+  for that feed until the next run. Failed reads are reported separately from
+  empty feeds, and successful subreddit results remain available as leads.
 
-Both are configured under `feeds.youtube` / `feeds.reddit` in
-`config/interests.yaml` (in this skill) and are **enabled** there. (R13) The
-YouTube channel LIST is the user's channel file (below), and Reddit threads are
-leads, not news (Leads, below).
+Reddit is configured under `feeds.reddit` in `config/interests.yaml`. The
+YouTube channel list is kept in the user's channel file below; YouTube is no
+longer a feed source. Reddit threads are leads, not news (Leads, below).
 
-**Verification label.** A YouTube watch page is a client-rendered app, so the
-page-verification gate (title match ≥ 0.5) cannot apply — a real video page
-scores ~0.33. Items from these two providers are therefore accepted as
-`verified_provider_feed`: the evidence is *membership in the provider's own
-HTTPS feed*, and the label rides with the item so it is never presented as
-page-verified. See `verification._provider_feed_verified`.
+**Verification label.** YouTube items carry `verified_ego_visible_page` only
+when Ego Lite/Laya confirms the expected current YouTube page and returns visible
+rows. This label means page provenance, not a complete result set, current
+account identity, or independent fact corroboration. Every result remains
+partial and links back to its exact YouTube page.
+
+Channel scans diffs bounded visible video rows; dates, view counts and transcript
+availability remain unknown when they are not shown on the verified page.
 
 **Ranking note (R12).** `rank_items` scores by the `topics` keyword lists. Since the
 `model_releases` topic was added, those lists do contain modern model and lab names
@@ -71,19 +77,19 @@ the run. A sample page built from `assets/fixtures/sample-brief.json` is covered
   strips tags and unescapes entities in the fetchers, and the renderer applies it
   again defensively, so no `<span style=...>` is ever shown as literal text.
 
-**One-command channel scan** (the brief's own scan, replacing the retired desk's four-step flow):
+**One-command channel scan** (Ego Lite and Laya required; no feed or caption downloader):
 
 ```bash
-python scripts/youtube_scan.py resolve "@intheworldofai"
 python scripts/youtube_scan.py scan "@intheworldofai" \
-    --state data/youtube-state.json --transcripts --limit 5
+    --state data/youtube-state.json --limit 5
 ```
 
-It chains resolve → feed → diff against the state file → transcript →
-highlights → description links, and writes only to the state path you name.
+It reads the visible channel page through Ego Lite via Laya, diffs bounded visible
+video rows against the state file, and writes only to the state path you name.
+Missing captions and publish dates remain missing rather than inferred.
 
 (R13) Omit the channel to scan every enabled channel in the channel file:
-`python scripts/youtube_scan.py scan --state data/youtube-state.json --transcripts`.
+`python scripts/youtube_scan.py scan --state data/youtube-state.json`.
 
 ## YouTube channels and "interesting news" extraction (R12)
 
@@ -94,17 +100,16 @@ highlights → description links, and writes only to the state path you name.
   Luis removed never comes back. Each entry has a handle or a channel id, no
   duplicates, at most 100. A missing or broken file falls back to the registry
   defaults with a warning and is never overwritten. Writes are atomic. The fetch
-  caches a handle's resolved channel id in the file, so later runs skip the
-  channel-page read. Only `run_brief.py` seeds the file; the renderer and
+  retains only identifiers the user or a visible result supplied. It never
+  caches IDs inferred through feeds or a second lookup. Only `run_brief.py` seeds the file; the renderer and
   `youtube_scan.py` only read it.
   Enabled (Luis, 2026-10-01, R12-B-D2): `@intheworldofai` (`UC2WmuBuFq6gL08QYG-JjXKw`),
   `@aiexplained-official` and `@TwoMinutePapers` (ids resolved on the Mac).
   Yannic Kilcher and Dwarkesh Patel stay `candidate` (seeded switched off).
-- **Transcripts** come from `yt-dlp` (no cookies), trying `feeds.youtube.transcript_langs`
-  in order (`en`, then `es`). The caption file is picked in that order too. They are
-  pulled for at most `transcript_limit` newest videos **per channel**, in the
-  collector and in the renderer alike. With no `yt-dlp` on PATH a video simply has no
-  takeaways, which is stated, never faked.
+- **Transcripts** are manual-only. Open the selected video in Ego Lite and use
+  YouTube's visible transcript panel, or provide creator-provided, authorized, or
+  user-supplied timestamped text. Radar and Briefing do not call caption APIs,
+  download media/captions, or run `yt-dlp`.
 - **Takeaways**: when a local model is reachable, `curate.LocalCurator` condenses
   the transcript (no tools). Otherwise `extract_highlights` scores each sentence on
   concrete information (numbers, model names, release and benchmark verbs) plus 2
@@ -208,8 +213,9 @@ it, and Luis says yes. `tests/test_source_registry.py` fails on an enabled
 collector source with no capture, and the live run refuses to fetch one
 (`collector_without_live_fixture:` warning).
 
-Out of scope (G13): bulk YouTube metadata through gapi. It needs the
-google-workspace skill's credentials; the Atom feeds stay the lane.
+Historical note (G13): older versions planned bulk YouTube metadata through
+gapi and Atom feeds. That lane is retired. All current YouTube work uses Ego Lite
+via Laya, including visible-page briefing reads.
 
 ## Source health (R13)
 

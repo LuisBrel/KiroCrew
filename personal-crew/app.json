@@ -1,15 +1,38 @@
 {
   "name": "personal-crew",
-  "version": "0.19.9",
+  "version": "0.21.1",
   "displayName": "Personal Crew",
-  "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter.",
+  "description": "Personal Crew is Luis's private single-conductor household assistant: iCloud and Google Workspace, briefings, event and opportunity alerts, dates, deep cultural travel planning with clickable places, and local-only household finance and energy oversight. The conductor starts bounded research workers, asks research-informed customization questions, records durable progress, keeps detailed sources in protected app data, tracks bills, consumption, budgets, debts and instalments, and produces full reports only after explicit approval. It also covers LinkedIn, voice briefs, Protocol source and the vendor-managed Ego Lite adapter. Personal Crew Radar adds public-source research, Ego Lite via Laya YouTube page reads and owner-reviewed native-action handoffs, tracked-channel workflows, sourced networking shortlists, and independently pausable scheduled lanes.",
   "author": "luisbrel",
   "minKiroCrewVersion": "0.12.0",
-  "tags": ["personal", "assistant", "mail", "calendar", "briefing", "linkedin", "alerts", "travel", "finance", "energy", "budgets", "life-os", "study", "health"],
+  "tags": [
+    "personal",
+    "assistant",
+    "mail",
+    "calendar",
+    "briefing",
+    "linkedin",
+    "alerts",
+    "travel",
+    "finance",
+    "energy",
+    "budgets",
+    "life-os",
+    "study",
+    "health",
+    "radar",
+    "youtube",
+    "networking",
+    "research"
+  ],
   "highlights": [
+    "Personal Crew Radar brings Research, YouTube and People to connect into the existing dashboard. It preserves old report history, stores private review memory locally, and keeps public research separate from LinkedIn browsing.",
+    "Run a separate bounded LinkedIn AI news scan on demand with local Laya and Inkling; reports and deduplication history remain private, with no automatic LinkedIn schedule.",
+    "YouTube Discover, Library and Review changes use Ego Lite through Laya for every YouTube read and exact-page handoff. Radar does not call Google/YouTube APIs, feeds, direct scrapers or caption downloaders; Luis confirms the signed-in account and performs native account actions in Ego Lite.",
+    "Four independent Europe/Madrid host schedules cover research at 09:00, YouTube uploads every three hours from 09:00 to 21:00, channel discovery Saturday at 10:00, and people discovery Monday at 09:30. Review each lane before enabling its host job.",
     "iCloud Mail, Calendar, Reminders and Notes through self-contained scripts",
-    "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals), with the Keychain-backed gapi CLI as the fallback for Google",
-    "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, YouTube channel transcripts reduced to the news in them, and a topic source finder (Discover mode) that never adds a source without your yes",
+    "Gmail, Google Workspace, Google Scholar, arXiv and YouTube in the browser through ego-browser site packs (one pack per site, T0/T1/T2 approvals); YouTube is Ego Lite/Laya only, while the Keychain-backed gapi CLI is limited to supported Google Workspace services",
+    "Morning, afternoon and night briefs from a data-driven section registry, plus GitHub trending by stars gained and releases, bounded visible YouTube channel rows through Ego Lite via Laya, and a topic source finder (Discover mode) that never adds a source without your yes",
     "Date and outing plans with verified venues, timing, budget and a weather fallback",
     "One Personal Crew conductor owns the user-visible task and starts bounded app-owned background research. Broad discovery across all lanes comes before three to six customized probing questions, three complete routes, selected-route detail, verification and a compact pocket review. The detailed sources and decisions stay in KiroCrew trip data, required accounts/registrations/companies/contacts are inventoried, and the full HTML, evidence appendix or PDF requires an owner-approved, hash-locked final gate",
     "Destination-agnostic city cards: researched hooks, plan-specific pitches, known-for cues, activity links and licensed embedded photos or clearly labelled image sources",
@@ -21,17 +44,18 @@
     "Session hygiene: the Conductor uses ephemeral workers, files itself into Personal/Conductor, and archives idle personal-assistant canaries under Personal/Archive/Assistant runs without deleting substantive history",
     "Private household finance and energy oversight: imported bills and usage, local PDF/image OCR and review drafts, bill-change causes, consumption patterns, expenses, commitments, debts, instalments and budgets, deterministic calculations, one stable owner-only HTML dashboard and versioned evidence; sensitive interpretation is pinned to a verified local model and no account is scanned unless Luis separately approves",
     "Bundles personal-protocol: the Buzz Protocol runtime (launch paths retired), the sealed LifeOS engine and the knowledge library",
-    "Keeps host cron source inside crons/. The Google inbox triage and Protocol research radar remain unregistered; the AI radar uses a separate owner-requested host command. app.json still registers no cron",
+    "Keeps host schedules as source in crons/. The Google inbox triage and Protocol research radar remain unregistered. Personal Crew Radar has four independently pausable host jobs, each requiring a reviewed manual run before it is enabled.",
     "Vendor-managed ego-browser adapter for the Ego Lite browser under vendor-skills/, behind a local router with a preflight, hard timeouts and an upgrade refresh tool; it posts only when Luis asks, after his yes on the exact draft",
     "Pepe Energy read-only site pack with selected API capture, native PDF downloads, login/2FA/CAPTCHA stops and no payment or contract-change controls in the workflow",
     "A disabled-by-default, zero-model finance threshold watcher source with owner-configured thresholds, deduplication, cooldown, last-good state and owner-only iMessage fallback; the app registers no cron",
     "Third-party i-have-adhd output skill (MIT, ayghri/i-have-adhd) under github-public-skills/, always-on once installed",
     "Writes are gated, not all previewed: the apple scripts refuse every write without --confirm; gapi previews its sends, deletes, shares (drive share --user and --anyone), invitations (cal create --attendees, a notifying cal update), ratings, uploads, sheets update and non-GET raw calls unless --confirm, while its other writes (for example tasks add, docs create, cal create without attendees) run at once and need Luis's yes before they are run. The full list is in skills/google-workspace/SKILL.md (Write-path gates); --confirm and --approved are execution latches, never approval",
-    "A dashboard page to manage the brief's sources (switch any registry source on or off, add RSS, Atom, GitHub releases, web pages and YouTube channels, accept Discover proposals), read every skill, edit your own skills' text and the main parameters with a diff and checks before each save, and keep an edit journal that survives app updates; posting safety is shown read-only",
+    "A dashboard page to manage the brief's sources (switch any registry source on or off, add RSS, Atom, GitHub releases, web pages and YouTube channels), read every skill, edit your own skills' text and the main parameters with a diff and checks before each save, and keep an edit journal that survives app updates; posting safety is shown read-only",
     "One personal-crew-conductor front door owns phases, starts bounded app-owned research tasks, records durable progress, asks informed customization questions and configures sources, topics, channels and your LinkedIn voice only through validated files after showing the diff and getting your yes",
     "A local-first Life OS conductor: computes GREEN/YELLOW/RED from sleep and stress, names the single next action from the calibrated Barcelona week, tracks the 14-day IU module sprint and ECTS pace, logs the daily KPIs in Google Sheet column order, and keeps an append-only lessons file. Deterministic engine, no model arithmetic, health and relationship detail never leaves the machine"
   ],
   "useCases": [
+    "Review public AI research, tune a tracked YouTube library one exact change at a time, and shortlist six sourced people to connect with each week.",
     "Triage an inbox, prepare a reply, check the day's calendar and capture reminders or notes.",
     "Get a morning brief, plan a Saturday, or draft and publish a LinkedIn post.",
     "Compare three complete trip shapes with routes, activities, providers and costs before choosing one.",
@@ -46,9 +70,9 @@
     "ego-browser needs the Ego Lite app (macOS); run vendor-skills/ego-browser/tools/preflight_ego_browser.py before browser work, and install Ego Lite only with Luis's yes. Its LinkedIn drafting, linting and records need no browser and run on any OS",
     "Finance and energy analysis is local-only: finance-analyst is pinned to the advertised Qwen local backend, and refuses remote fallbacks. No Pepe Energy or bank scan runs during setup; later Ego Lite reads need the exact site and action approved first. Private records stay under data/finance/ with directory mode 0700 and file mode 0600",
     "personal-protocol/lifeos-engine is sealed: its MANIFEST.sha256 must verify; run its own preflight before use",
-    "crons/ is host-schedule source only: google_workspace_triage and the research radar remain unregistered. The separate AI radar keeps private versioned reports under data/ai-radar/ (see crons/README.md)",
+    "crons/ holds host runner source. Personal Crew Radar host jobs stay paused until one manual run per lane has been reviewed; use KiroCrew Schedules to resume or pause each lane. Historical AI Radar reports remain under data/ai-radar/.",
     "Private state stays in each skill's state/ folder and is never committed",
-    "YouTube transcripts need yt-dlp on PATH",
+    "YouTube reads in Personal Crew Radar and Briefing use Ego Lite through Laya. No Google/YouTube APIs, feeds, direct scrapers, yt-dlp, or automatic caption downloads are used; transcript notes accept visible, authorized, creator-provided or user-supplied text.",
     "The dashboard page's routes run inside the gateway (backend.hooks); after installing or updating the app, restart the gateway (or disable and re-enable the app from the dashboard) so the page and its routes load. It writes only inside this app's skills/ and data/ folders"
   ],
   "agents": [
@@ -78,18 +102,29 @@
     "vendor-skills/ego-browser",
     "setup/session-folders"
   ],
-  "sops": ["sops/mail-triage.md", "sops/venue-verification.md"],
+  "sops": [
+    "sops/mail-triage.md",
+    "sops/venue-verification.md"
+  ],
   "ui": {
     "entry": "index.mjs",
     "pages": [
-      {"route": "/apps/personal-crew", "label": "Personal Crew", "icon": "User"}
+      {
+        "route": "/apps/personal-crew",
+        "label": "Personal Crew",
+        "icon": "User"
+      }
     ]
   },
   "backend": {
-    "hooks": {"routes": "backend.routes:register_routes"}
+    "hooks": {
+      "routes": "backend.routes:register_routes"
+    }
   },
   "permissions": {
-    "api": ["/api/apps/personal-crew"],
+    "api": [
+      "/api/apps/personal-crew"
+    ],
     "events": [],
     "mcpTools": [
       "execute_bash",
@@ -142,10 +177,14 @@
   },
   "dependencies": {
     "managedBy": "gateway",
-    "commands": ["python3"]
+    "commands": [
+      "python3"
+    ]
   },
   "platform": {
-    "os": ["macos"],
+    "os": [
+      "macos"
+    ],
     "arch": []
   }
 }

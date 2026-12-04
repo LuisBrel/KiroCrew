@@ -12,7 +12,7 @@ skill's `gapi` CLI is the fallback, or the path when he asks for the API.
 | Calendar, Tasks, Contacts, Forms | `references/sites/google-calendar-tasks-contacts-forms.md` | `gapi cal`, `tasks`, `contacts`, `forms` |
 | Google Scholar | `references/sites/google-scholar.md` | none: Scholar has no API |
 | arXiv | `references/sites/arxiv.md` | arXiv API or RSS, 1 request per 3 s |
-| YouTube and YouTube Studio | `references/sites/youtube.md` | `gapi yt` |
+| YouTube and YouTube Studio | `references/sites/youtube.md` (`youtube.recommendation-feedback`) | Ego Lite via Laya only; no API fallback |
 | SJ (Swedish rail, sj.se) | `references/sites/sj.md` | none offered: browse the site |
 | GitHub | `references/sites/github.md` | `gh` CLI (in a session) |
 | LinkedIn | the desk, not a sites pack: `references/linkedin/desk.md` (browser steps: `references/linkedin/browser-ops.md`) | none: the desk's own gates |

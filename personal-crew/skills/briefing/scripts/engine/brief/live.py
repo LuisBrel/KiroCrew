@@ -20,8 +20,7 @@ from engine.brief.fetchers.hackernews import fetch_hn_live
 from engine.brief.fetchers.huggingface import fetch_huggingface_live
 from engine.brief.fetchers.reddit import fetch_reddit_live
 from engine.brief.fetchers.rss import fetch_rss_live
-from engine.brief.fetchers.youtube import fetch_youtube_live, transcripts_available
-from engine.brief.interests import topic_keywords, transcript_langs
+from engine.brief.fetchers.youtube import fetch_youtube_live
 from engine.brief.weather import NamedWeatherReport, WeatherReport, fetch_weather_live
 
 
@@ -45,6 +44,7 @@ async def collect_live_brief_inputs(
     interests_path: Path,
     youtube_channels_path: Path | None = None,
     source_overrides_path: Path | None = None,
+    include_youtube: bool = True,
 ) -> LiveBriefInputs:
     """Collect current RSS, HN, arXiv, GitHub, Hugging Face, YouTube, Reddit,
     registry collectors and weather, with sanitized failures.
@@ -227,7 +227,9 @@ async def collect_live_brief_inputs(
                 output.source_outcomes["huggingface"] = f"error:{type(exc).__name__}"
 
     yt = feeds.get("youtube", {})
-    if isinstance(yt, dict) and bool(yt.get("enabled", False)):
+    if not include_youtube and isinstance(yt, dict) and bool(yt.get("enabled", False)):
+        output.warnings.append("youtube_skipped:separate_radar_lane")
+    if include_youtube and isinstance(yt, dict) and bool(yt.get("enabled", False)):
         # The channel list is the user's file (engine/brief/youtube_channels.py),
         # seeded once from the registry; interests.yaml keeps only the settings.
         try:
@@ -237,8 +239,8 @@ async def collect_live_brief_inputs(
             channel_warnings = [f"youtube_channels_unreadable:{type(exc).__name__}"]
         output.warnings.extend(channel_warnings)
         channels = youtube_channels.enabled_targets(channel_doc)
-        # health key per channel: its handle when it has one, so caching the
-        # resolved id later does not reset the failure count
+        # Keep health keys stable on configured handles. Ego rows are partial;
+        # this collector does not infer or cache channel IDs from page markup.
         health_key = {
             str(e.get("channel_id") or e.get("handle")): str(e.get("handle") or e.get("channel_id"))
             for e in channel_doc.get("channels") or [] if isinstance(e, dict)
@@ -246,23 +248,15 @@ async def collect_live_brief_inputs(
 
         def on_channel(target: str, channel_id: str | None, outcome: str) -> None:
             output.source_outcomes[f"youtube:{health_key.get(target, target)}"] = outcome
-            if outcome == "ok" and channel_id and target.startswith("@"):
-                youtube_channels.record_resolved(youtube_channels_path, target, channel_id)
 
-        if bool(yt.get("transcripts", False)) and not transcripts_available():
-            # Without yt-dlp every video silently lacked takeaways; say so instead.
-            output.warnings.append("youtube_transcripts_unavailable:yt-dlp_not_on_path")
+        if bool(yt.get("transcripts", False)):
+            output.warnings.append("youtube_transcripts_manual_only:open_video_in_ego_lite_or_supply_authorized_text")
         if channels:
             try:
                 items = await fetch_youtube_live(
                     channels,
                     max_items=_bounded_int(yt.get("max_items"), 10),
-                    fetch_transcripts=bool(yt.get("transcripts", False)),
-                    transcript_limit=max(0, min(
-                        int(yt.get("transcript_limit", 3))
-                        if isinstance(yt.get("transcript_limit"), int) else 3, 20)),
-                    transcript_langs=transcript_langs(raw),
-                    keywords=topic_keywords(raw),
+                    fetch_transcripts=False,
                     on_channel=on_channel,
                 )
                 output.items.extend(items)
@@ -278,16 +272,23 @@ async def collect_live_brief_inputs(
         subs = [str(s) for s in subs_obj if isinstance(s, str)] if isinstance(subs_obj, list) else []
         if subs:
             try:
+                reddit_outcomes: dict[str, str] = {}
                 items = await fetch_reddit_live(
                     subs,
                     listing=str(rd.get("listing", "top")),
                     window=str(rd.get("window", "day")),
                     max_items=_bounded_int(rd.get("max_items"), 10),
+                    on_subreddit=lambda sub, outcome: reddit_outcomes.update({sub: outcome}),
                 )
                 output.items.extend(items)
                 output.source_counts["reddit"] = len(items)
-                output.source_outcomes["reddit"] = "ok"
-                if not items:
+                failures = {sub: outcome for sub, outcome in reddit_outcomes.items() if outcome != "ok"}
+                output.source_outcomes["reddit"] = "error:partial_or_unavailable" if failures else "ok"
+                for sub, outcome in sorted(reddit_outcomes.items()):
+                    output.source_outcomes[f"reddit:{sub}"] = outcome
+                    if outcome != "ok":
+                        output.warnings.append(f"reddit_unavailable:{sub}:{outcome}")
+                if not items and not failures:
                     output.warnings.append("source_empty:reddit")
             except Exception as exc:
                 output.errors.append(f"reddit:{type(exc).__name__}")

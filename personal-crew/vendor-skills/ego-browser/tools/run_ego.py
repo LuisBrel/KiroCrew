@@ -88,8 +88,15 @@ def _write(stream, text) -> None:
 
 def attempt(binary: str, script: str, budget: float) -> tuple[str, int, str]:
     """One run. Returns (outcome, exit_code, combined_output); outcome is ok|failed|timeout."""
+    lease_arg = os.environ.get("PERSONAL_CREW_YOUTUBE_LEASE_FD")
+    lease_opts = {}
+    if lease_arg is not None:
+        if os.name != "posix" or not lease_arg.isdecimal() or int(lease_arg) < 3:
+            raise RuntimeError("Invalid inherited YouTube move lease")
+        os.fstat(int(lease_arg))
+        lease_opts["pass_fds"] = (int(lease_arg),)
     proc = subprocess.Popen([binary, "nodejs"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, start_new_session=(os.name == "posix"))
+                            stderr=subprocess.PIPE, text=True, start_new_session=(os.name == "posix"), **lease_opts)
     try:
         out, err = proc.communicate(script, timeout=budget)
     except subprocess.TimeoutExpired:

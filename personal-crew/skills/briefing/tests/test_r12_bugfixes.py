@@ -145,9 +145,9 @@ class PublishGuardTest(unittest.TestCase):
 
 
 class RendererTranscriptLimitTest(unittest.TestCase):
-    """Bug: the renderer's transcript limit was global, so only the first channel got transcripts."""
+    """The brief renderer never downloads transcripts; rows remain visible and partial."""
 
-    def test_limit_applies_per_channel(self) -> None:
+    def test_renderer_keeps_transcript_access_manual_only(self) -> None:
         import render_brief_artifact as r
 
         def video(channel: str, n: int) -> FetchedItem:
@@ -155,19 +155,14 @@ class RendererTranscriptLimitTest(unittest.TestCase):
                                title=f"{channel} video {n}", raw={"channel_id": channel, "video_id": f"{channel}{n}"})
 
         items = [video("A", 1), video("A", 2), video("B", 1), video("B", 2)]
-        asked: list[str] = []
-
         async def fake_fetch(*_args, **_kwargs):
             return items
 
-        def fake_transcript(video_id, langs=("en",)):
-            asked.append(video_id)
-            return None
-
-        with mock.patch.object(r, "fetch_youtube_live", fake_fetch), \
-                mock.patch.object(r, "fetch_transcript", fake_transcript):
-            asyncio.run(r._youtube_rows(["A", "B"], 5, None, 1, True))
-        self.assertEqual(asked, ["A1", "B1"])
+        with mock.patch.object(r, "fetch_youtube_live", fake_fetch):
+            rows, _curated = asyncio.run(r._youtube_rows(["A", "B"], 5, None, 1, True))
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(row["transcript_status"] == "manual_only" for row in rows))
+        self.assertTrue(all(not row["takeaways"] for row in rows))
 
 
 class YouTubeTranscriptTests(unittest.TestCase):
@@ -199,8 +194,8 @@ class YouTubeTranscriptTests(unittest.TestCase):
         self.assertEqual(topic_keywords(raw), ["LLM", "robotics", "CVE"])
 
 
-class MissingYtDlpWarningTest(unittest.TestCase):
-    """Gap: with transcripts on and no yt-dlp, every video silently had no takeaways."""
+class ManualTranscriptWarningTest(unittest.TestCase):
+    """Automatic caption fetch is disabled and the brief explains the manual route."""
 
     def test_collector_warns_instead_of_silently_skipping(self) -> None:
         from engine.brief import live
@@ -218,11 +213,10 @@ class MissingYtDlpWarningTest(unittest.TestCase):
             path.write_text(json.dumps(config), encoding="utf-8")  # JSON is valid YAML
             channels = Path(tmp) / "youtube-channels.json"
             channels.write_text(json.dumps({"schema": 1, "channels": []}), encoding="utf-8")
-            with mock.patch.object(live, "transcripts_available", return_value=False), \
-                    mock.patch.object(live, "fetch_weather_live", no_weather):
+            with mock.patch.object(live, "fetch_weather_live", no_weather):
                 out = asyncio.run(live.collect_live_brief_inputs(
                     settings=settings, interests_path=path, youtube_channels_path=channels))
-        self.assertIn("youtube_transcripts_unavailable:yt-dlp_not_on_path", out.warnings)
+        self.assertIn("youtube_transcripts_manual_only:open_video_in_ego_lite_or_supply_authorized_text", out.warnings)
         self.assertEqual(out.items, [])
 
 
@@ -253,7 +247,7 @@ class ChannelScanDefaultsTest(unittest.TestCase):
         self.assertIn("@aiexplained-official", seen["targets"])      # R12-B-D2
         self.assertIn("@TwoMinutePapers", seen["targets"])           # R12-B-D2
         self.assertNotIn("@YannicKilcher", seen["targets"])          # still a candidate
-        self.assertIn("en", seen["langs"])
+        self.assertIsNone(seen["langs"], "automatic caption-language retrieval is disabled for YouTube")
 
 
 class RssLazyImportTest(unittest.TestCase):

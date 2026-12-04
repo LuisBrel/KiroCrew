@@ -23,7 +23,7 @@ from engine.brief.fetchers.hackernews import fetch_hn_from_json
 from engine.brief.fetchers.rss import fetch_rss_from_xml
 from engine.brief.leads import lead_label, split_leads
 from engine.brief.published import parse_published, published_iso
-from engine.brief.ranker import RankedItem, RankerConfig, TopicConfig, rank_items
+from engine.brief.ranker import RankedItem, RankerConfig, TopicConfig, rank_items, _matching_topics, _score_against_topics
 from engine.brief.verification import (
     has_curated_anchor,
     is_primary_source,
@@ -108,6 +108,7 @@ class BriefOutput:
                         "title": n.title,
                         "summary": n.summary,
                         "score": round(n.score, 3),
+                        "matched_topics": list(n.matched_topics),
                         "verification": n.verification,
                         "category": str(getattr(n, "category", "") or ""),
                         "published_at": getattr(n, "published_at", None),
@@ -210,6 +211,7 @@ def _verify_ranked_news(
     primary_verified = 0
     curated_feed_verified = 0
     provider_feed_verified = 0
+    ego_visible_page_verified = 0
 
     for candidate in ranked:
         related = [
@@ -258,6 +260,9 @@ def _verify_ranked_news(
                 # feed, never a page-verified claim. Keep the label honest.
                 status = "verified_provider_feed"
                 provider_feed_verified += 1
+            elif getattr(chosen_result, "reason", "") == "verified_ego_visible_page":
+                status = "verified_ego_visible_page"
+                ego_visible_page_verified += 1
             else:
                 status = "verified_curated_feed"
                 curated_feed_verified += 1
@@ -277,6 +282,8 @@ def _verify_ranked_news(
             source_ref=chosen.source_ref,
             title=card.title,
             summary=card.summary,
+            score=_score_against_topics(f"{card.title} {card.summary}", config.topics),
+            matched_topics=sorted({name for name, _keyword, _weight in _matching_topics(f"{card.title} {card.summary}", config.topics)}),
             verification=status,
             category=str(chosen_raw.get("category") or ""),
         ))
@@ -288,8 +295,8 @@ def _verify_ranked_news(
             "primary source with claim evidence, or two independent supporting domains; "
             "a single page-verified source from a configured feed publishes as "
             "verified_curated_feed unless allow_single_curated_source is false; "
-            "youtube items publish as verified_provider_feed (provider-feed "
-            "membership, not page verification); forum threads and digests are "
+            "YouTube items use Ego Lite's verified visible-page row, not an API "
+            "or provider feed; forum threads and digests are "
             "leads, never published or counted as corroboration"
         ),
         "verified": len(verified),
@@ -297,6 +304,7 @@ def _verify_ranked_news(
         "cross_checked": cross_checked,
         "curated_feed_verified": curated_feed_verified,
         "provider_feed_verified": provider_feed_verified,
+        "ego_visible_page_verified": ego_visible_page_verified,
         "dropped": len(ranked) - len(verified),
         "failure_reasons": failures,
     }

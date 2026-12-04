@@ -81,9 +81,9 @@ be checked by each run.
 - GitHub releases of the watched repos, from each repo's `releases.atom`
   (`fetchers/github_releases.py`).
 - Hugging Face, Reddit and YouTube (`fetchers/huggingface.py`,
-  `fetchers/reddit.py`, `fetchers/youtube.py`). YouTube transcripts use
-  `feeds.youtube.transcript_langs`, and their takeaways are ranked by the topic
-  keywords. (R13) The channel list is the user's `data/briefing/youtube-channels.json`;
+  `fetchers/reddit.py`, `fetchers/youtube.py`). YouTube reads use Ego Lite via
+  Laya and only current visible page rows; results are partial, and transcripts
+  are manual-only. The channel list is the user's `data/briefing/youtube-channels.json`;
   Reddit threads are leads (`brief.leads`), never news.
 - (R13) Registry collectors (`fetchers/collectors.py`): AI-lab news and releases,
   newsletters and Hugging Face daily papers. All `candidate` until a live capture

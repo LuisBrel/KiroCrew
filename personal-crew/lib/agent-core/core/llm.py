@@ -26,6 +26,7 @@ class Completion:
     tool_calls: list[ToolCall] = field(default_factory=list)
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    finish_reason: str | None = None
 
     @property
     def total_tokens(self) -> int:
@@ -78,6 +79,7 @@ def parse_completion(data: dict[str, Any]) -> Completion:
         tool_calls=tool_calls,
         prompt_tokens=int(usage.get("prompt_tokens", 0)),
         completion_tokens=int(usage.get("completion_tokens", 0)),
+        finish_reason=choices[0].get("finish_reason"),
     )
 
 
@@ -91,10 +93,12 @@ class OpenAICompatClient:
         model: str,
         api_key: str = "not-needed",
         timeout: float = 120.0,
+        trust_env: bool = True,
     ) -> None:
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._model = model
-        self._client = httpx.Client(timeout=timeout, headers={"Authorization": f"Bearer {api_key}"})
+        self._client = httpx.Client(timeout=timeout, headers={"Authorization": f"Bearer {api_key}"},
+                                     trust_env=trust_env)
 
     def complete(
         self,

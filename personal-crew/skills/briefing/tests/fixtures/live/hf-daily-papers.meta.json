@@ -1,0 +1,10 @@
+{
+  "id": "hf-daily-papers",
+  "url": "https://huggingface.co/api/daily_papers",
+  "status": 200,
+  "fetched_at": "2026-12-02T16:00:36+01:00",
+  "bytes": 283322,
+  "sha256": "94166d166e1db7d0801b5a68cde431af8db2900195a6ce6923fd2a68e3268642",
+  "collector": "hf_daily_papers",
+  "approved": "Finish all pending items"
+}

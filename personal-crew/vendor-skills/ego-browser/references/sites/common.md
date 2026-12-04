@@ -5,14 +5,14 @@ packs is `references/sites/README.md`. The router (`SKILL.md`) still applies in
 full: preflight, `tools/run_ego.py`, timeouts, retries, verify-before-next, `finish`
 and `handOff`.
 
-## 1. Browser first, API as fallback
+## 1. Browser first, site-specific transport rules
 
 Luis chose the browser as the default path (2026-10-01). The `google-workspace`
-skill's `gapi` CLI stays as the fallback for Google sites: use it when Luis asks for
-the API, when the preflight stops (no Ego Lite, not connected, not macOS), or when
-the browser cannot reach the method (for example YouTube Analytics or Postmaster).
-Never switch path silently: say which one you used. arXiv's API and RSS are its
-sanctioned machine routes; Google Scholar has no API.
+skill's `gapi` CLI remains available for other Google Workspace services. **For YouTube, the explicit Personal Crew rule is Ego Lite through Laya only:** do not
+use `gapi yt`, a YouTube API, an Atom/feed endpoint, a hidden endpoint or another
+scraper as a fallback. If Ego Lite preflight or visible-page verification fails,
+stop and report the blocker. arXiv's API and RSS are its sanctioned machine
+routes; Google Scholar has no API.
 
 ## 2. Script shape
 
@@ -41,15 +41,34 @@ was written; read the snapshot rather than trusting them.
   keyboard shortcut. Gmail and Calendar shortcuts work only when switched on in
   their Settings, and switching them on is a T2 settings change.
 
-## 3a. Mandatory System-1 Laya Gate & Site-Pack Router
+## 3a. Shared System-1 Laya router and read-only executor
 
-- **Route before reading:** run `laya_driver.py route-site --goal "<task>" [--url <url>]`
-  to select the single matching site pack instead of loading all 16 packs into the main LLM.
-- **Keep raw DOM out of the main LLM:** use `laya_driver.py run-loop` (or `ego-step`) so
-  Rules + Laya (`aac6fef/laya-typed-decisions-mlx`) handles element clicks, filters,
-  pagination, CAPTCHA/2FA walls, and unapproved T1/T2 write stops locally (~13 ms/step,
-  ~96.8% context token savings); escalate to `Occamy` / `Antigravity` only on
-  `escalate_to_llm: true`, `stop_and_ask_human`, or free-form text typing.
+- **Route through the shared launcher:** use
+  `skills/personal-crew/scripts/laya.sh route-site --goal "<task>" [--url <url>]`.
+  An explicit URL is routed by hostname and path; without a URL, Laya selects a
+  site pack and the launcher falls back to `generic-site` if local inference is
+  unavailable.
+- **For a page read, execute and verify it:** use
+  `skills/personal-crew/scripts/laya.sh ego-read --goal "<specific read>" --url <https-url>`.
+  The executor checks the current page, allows only validated same-origin read
+  actions, runs the selected action in Ego Lite and verifies the resulting URL,
+  title and snapshot. Raw page text stays inside the local executor and is sent
+  only to a loopback-configured local summarizer; callers receive a bounded,
+  task-focused summary, never the DOM snapshot. If the local summarizer is
+  unavailable, the read fails closed. Page verification checks the target and
+  snapshot, not the local model's claims: its summary is an unverified draft and
+  must be checked against the page. A summary can contain task-relevant
+  facts from a signed-in page, so use it only for the exact authorized task and
+  keep private results out of cloud context. Before real navigation it rejects
+  any hostname whose current A/AAAA answers include a private or reserved address.
+  This is a point-in-time DNS check, not a browser-level DNS pin. It is read-only;
+  use the site's exact-preview and approval flow for any account change.
+- **Do not treat `laya_driver.py run-loop` as a browser executor.** It evaluates
+  supplied states and action candidates but does not operate Ego Lite or verify
+  a browser result. `route-site` selects a pack; it also does not operate a page.
+- A signed-in page can contain private account data even when its URL is public
+  HTTPS. Read it only when the user authorized that exact site and task. A
+  CAPTCHA, login, 2FA or approval wall stops the flow for the user.
 
 ## 4. Safety tiers
 

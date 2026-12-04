@@ -45,7 +45,13 @@ def run_cli(*argv: str):
     key = args.cmd if args.cmd in ("status", "raw") else args.cmd + "." + args.sub
     service = mock.MagicMock(name="service")
     api = mock.Mock(name="api", return_value=service)
-    run = mock.Mock(name="run", return_value={})
+    if argv[:2] == ("yt", "rate"):
+        run = mock.Mock(name="run", side_effect=[
+            {"items": [{"id": "UC" + "A" * 22, "snippet": {"title": "Owner"}}]},
+            {"items": []},
+        ])
+    else:
+        run = mock.Mock(name="run", return_value={})
     out, err, code = io.StringIO(), io.StringIO(), None
     with mock.patch.object(GAPI, "api", api), mock.patch.object(GAPI, "run", run), \
             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -155,8 +161,6 @@ class WriteGateTests(unittest.TestCase):
             "cal create --attendees": ["cal", "create", "--summary", "s", "--start", "2026-10-02",
                                        "--end", "2026-10-03", "--attendees", "a@example.com"],
             "cal update": ["cal", "update", "E1", "--summary", "s"],
-            "yt rate": ["yt", "rate", "V1", "like"],
-            "yt upload": ["yt", "upload", str(self.clip)],
         }
 
     def test_gated_commands_preview_without_confirm(self) -> None:
@@ -224,13 +228,6 @@ class WriteGateTests(unittest.TestCase):
         self.assertIsNone(code)
         self.assertEqual(service.events.return_value.patch.call_args.kwargs["sendUpdates"], "all")
         run.assert_called_once()
-
-    def test_yt_upload_previews_even_without_the_google_client_library(self) -> None:
-        with mock.patch.dict(sys.modules, {"googleapiclient": None, "googleapiclient.http": None}):
-            out, api, run, code, _service = run_cli("yt", "upload", str(self.clip))
-        self.assertIsNone(code)
-        self.assertEqual(json.loads(out)["mode"], "preview")
-
 
 class SkillCommandsParseTests(unittest.TestCase):
     """Every `gapi ...` line in SKILL.md's code blocks must parse with gapi's own parser."""

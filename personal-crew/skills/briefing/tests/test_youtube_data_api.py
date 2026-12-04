@@ -1,175 +1,107 @@
-"""Offline tests for the YouTube Data API read path and its Atom fallback.
-
-YouTube's public Atom feed (``feeds/videos.xml``) began answering 404 to every
-channel on 2026-10-13, so the fetcher reads the Data API through ``gapi``
-first and keeps the feed as the fallback. These tests pin both routes and the
-fallback between them, with no network, no CLI and no credentials.
-"""
-
+"""YouTube brief reads use only bounded Ego Lite pages through local Laya."""
 from __future__ import annotations
 
 import asyncio
-import shutil
+from pathlib import Path
 import sys
 import unittest
-from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from engine.brief.fetchers import youtube  # noqa: E402
+from engine.brief.verification import verify_item  # noqa: E402
 
 CHANNEL_ID = "UC" + "A" * 22
 
-PLAYLIST_PAYLOAD = {
-    "items": [
-        {
-            "snippet": {
-                "title": "Fresh Model Release &amp; Benchmarks",
-                "description": "Notes and a paper link https://example.org/paper",
-                "publishedAt": "2026-10-13T19:09:25Z",
-                "videoOwnerChannelTitle": "Example Channel",
-                "resourceId": {"videoId": "vid00000001"},
-            },
-            "contentDetails": {
-                "videoId": "vid00000001",
-                "videoPublishedAt": "2026-10-13T19:09:25Z",
-            },
-        },
-        {"snippet": {}, "contentDetails": {}},  # malformed entry: skipped
-    ]
-}
 
-FEED_XML = b"""<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"
-      xmlns:media="http://search.yahoo.com/mrss/">
-  <title>Feed Channel</title>
-  <entry>
-    <title>From the feed</title>
-    <link href="https://www.youtube.com/watch?v=vidFEED00001"/>
-    <yt:videoId>vidFEED00001</yt:videoId>
-    <published>2026-10-13T10:00:00Z</published>
-    <media:group><media:description>Feed description</media:description></media:group>
-  </entry>
-</feed>
-"""
+class _Ego:
+    def __init__(self, rows=None, *, fail=None):
+        self.rows = rows or []
+        self.fail = fail
+        self.calls = []
+
+    def run(self, action, args, *, apply, root):
+        self.calls.append((action, args, apply, root))
+        if self.fail:
+            raise RuntimeError(self.fail)
+        return {"verified": True, "access_status": "visible_page_partial",
+                "checked_at": "2026-11-29T10:00:00+00:00", "results": self.rows}
 
 
-class _Resp:
-    def __init__(self, content: bytes, status: int = 200) -> None:
-        self.content = content
-        self.status_code = status
+class EgoOnlyTests(unittest.TestCase):
+    def setUp(self):
+        self.ego = _Ego([
+            {"type": "video", "title": "Visible model release",
+             "url": "https://www.youtube.com/watch?v=abcdefghijk",
+             "channel": "Example", "metadata": "10K views", "description": "Paper https://example.org/paper"},
+            {"type": "video", "title": "Wrong-host row", "url": "https://evil.example/watch?v=abcdefghijk"},
+            {"type": "video", "title": "Malformed ID", "url": "https://www.youtube.com/watch?v=short"},
+        ])
+        self.root = Path("/source/personal-crew")
 
-    def raise_for_status(self) -> None:
-        if self.status_code >= 400:
-            raise RuntimeError(f"HTTP {self.status_code}")
+    def test_channel_scan_routes_through_ego_laya_and_keeps_partial_evidence(self):
+        outcomes = []
+        with mock.patch.object(youtube, "_youtube_ego", return_value=(self.root, self.ego)):
+            rows = asyncio.run(youtube.fetch_youtube_live(
+                [CHANNEL_ID, "@example_channel"], max_items=50,
+                on_channel=lambda target, cid, status: outcomes.append((target, cid, status)),
+            ))
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0].source_ref, "https://www.youtube.com/watch?v=abcdefghijk")
+        self.assertEqual(rows[0].raw["via"], "ego_lite_laya_visible_page")
+        self.assertIsNone(rows[0].raw["published_at"])
+        self.assertFalse(rows[0].raw["complete"])
+        self.assertTrue(verify_item(rows[0], trusted_domains=set()).reason == "verified_ego_visible_page")
+        self.assertEqual(self.ego.calls[0], ("channel_videos", {"target": CHANNEL_ID, "limit": 25}, False, self.root))
+        self.assertEqual(self.ego.calls[1][0:3], ("channel_videos", {"target": "@example_channel", "limit": 25}, False))
+        self.assertEqual(outcomes[0], (CHANNEL_ID, CHANNEL_ID, "ok"))
+        self.assertEqual(outcomes[1], ("@example_channel", None, "ok"))
 
+    def test_failure_is_isolated_per_channel_and_reported(self):
+        class OneFails:
+            def __init__(self):
+                self.calls = []
 
-class _Client:
-    """Stands in for httpx.AsyncClient: the feed answer is canned."""
+            def run(self, _action, args, **_kwargs):
+                self.calls.append(args["target"])
+                if args["target"] == "@bad_channel":
+                    raise RuntimeError("page unavailable")
+                return {"verified": True, "access_status": "visible_page_partial",
+                        "checked_at": "now", "results": []}
 
-    def __init__(self, *, status: int = 200, **_: object) -> None:
-        self._status = status
-        self.calls: list[str] = []
+        ego = OneFails()
+        outcomes = []
+        with mock.patch.object(youtube, "_youtube_ego", return_value=(self.root, ego)):
+            result = asyncio.run(youtube.fetch_youtube_live(
+                ["@bad_channel", CHANNEL_ID],
+                on_channel=lambda target, _cid, status: outcomes.append((target, status)),
+            ))
+        self.assertEqual(result, [])
+        self.assertEqual(ego.calls, ["@bad_channel", CHANNEL_ID])
+        self.assertEqual(outcomes[0], ("@bad_channel", "error:RuntimeError"))
+        self.assertEqual(outcomes[1], (CHANNEL_ID, "ok"))
 
-    async def __aenter__(self) -> "_Client":
-        return self
+    def test_unverified_receipt_cannot_contribute_rows(self):
+        ego = mock.Mock()
+        ego.run.return_value = {"verified": False, "access_status": "visible_page_partial", "results": self.ego.rows}
+        outcomes = []
+        with mock.patch.object(youtube, "_youtube_ego", return_value=(self.root, ego)):
+            result = asyncio.run(youtube.fetch_youtube_live([CHANNEL_ID], on_channel=lambda *args: outcomes.append(args)))
+        self.assertEqual(result, [])
+        self.assertTrue(outcomes[0][2].startswith("error:"))
 
-    async def __aexit__(self, *_: object) -> bool:
-        return False
+    def test_channel_id_resolution_and_transcripts_do_not_make_network_calls(self):
+        self.assertEqual(youtube.resolve_channel_id(CHANNEL_ID), CHANNEL_ID)
+        self.assertIsNone(youtube.resolve_channel_id("@example_channel"))
+        self.assertFalse(youtube.transcripts_available())
+        self.assertIsNone(youtube.fetch_transcript("abcdefghijk"))
 
-    async def get(self, url: str, **_k: object) -> _Resp:
-        self.calls.append(url)
-        return _Resp(FEED_XML, status=self._status)
-
-
-class DataApiTests(unittest.TestCase):
-    def test_uploads_map_to_the_feed_item_shape(self) -> None:
-        with mock.patch.object(youtube, "_gapi_json", lambda *a, **k: PLAYLIST_PAYLOAD):
-            items = youtube.uploads_from_data_api(CHANNEL_ID, "Example Channel", max_items=5)
-        self.assertEqual(len(items), 1)  # the malformed entry is skipped
-        item = items[0]
-        self.assertEqual(item.title, "Fresh Model Release & Benchmarks")
-        self.assertEqual(item.source_ref, "https://www.youtube.com/watch?v=vid00000001")
-        raw = item.raw or {}
-        self.assertEqual(raw.get("video_id"), "vid00000001")
-        self.assertEqual(raw.get("channel_id"), CHANNEL_ID)
-        self.assertEqual(raw.get("channel_name"), "Example Channel")
-        self.assertTrue(str(raw.get("published_at")).startswith("2026-10-13"))
-        self.assertTrue(raw.get("feed_verified"))
-        self.assertTrue(any(url == "https://example.org/paper" for _label, url in item.links))
-
-    def test_no_gapi_returns_empty_and_never_raises(self) -> None:
-        with mock.patch.object(youtube, "_gapi_exe", lambda: None):
-            self.assertEqual(youtube.uploads_from_data_api(CHANNEL_ID, "x"), [])
-        with mock.patch.object(youtube, "_gapi_json", mock.Mock(side_effect=RuntimeError)):
-            try:
-                result = youtube.uploads_from_data_api(CHANNEL_ID, "x")
-            except RuntimeError:  # pragma: no cover - would be a real defect
-                self.fail("uploads_from_data_api must not raise; the feed is the fallback")
-            self.assertEqual(result, [])
-
-    def test_non_channel_reference_returns_empty(self) -> None:
-        self.assertEqual(youtube.uploads_from_data_api("not-an-id", "x"), [])
-
-    def test_fetch_prefers_the_data_api(self) -> None:
-        canned = [youtube.FetchedItem(
-            source_type="youtube",
-            source_ref="https://www.youtube.com/watch?v=vid00000001",
-            title="From the API",
-            raw={"channel_id": CHANNEL_ID, "video_id": "vid00000001"},
-        )]
-        seen: dict[str, str] = {}
-
-        def fake(target: str, channel_id: str | None, outcome: str) -> None:
-            seen[target] = outcome
-
-        with mock.patch.object(youtube, "uploads_from_data_api", lambda *a, **k: canned), \
-                mock.patch("httpx.AsyncClient", lambda **kw: _Client(**kw)):
-            items = asyncio.run(youtube.fetch_youtube_live([CHANNEL_ID], on_channel=fake))
-        self.assertEqual([i.title for i in items], ["From the API"])
-        self.assertEqual(seen.get(CHANNEL_ID), "ok")
-
-    def test_falls_back_to_the_feed_when_the_api_is_empty(self) -> None:
-        client = _Client()
-        seen: dict[str, str] = {}
-
-        def fake(target: str, channel_id: str | None, outcome: str) -> None:
-            seen[target] = outcome
-
-        with mock.patch.object(youtube, "uploads_from_data_api", lambda *a, **k: []), \
-                mock.patch("httpx.AsyncClient", lambda **kw: client):
-            items = asyncio.run(youtube.fetch_youtube_live([CHANNEL_ID], on_channel=fake))
-        self.assertEqual([i.title for i in items], ["From the feed"])
-        self.assertTrue(any("feeds/videos.xml" in url for url in client.calls))
-        self.assertEqual(seen.get(CHANNEL_ID), "ok")
-
-
-class RateLimitTests(unittest.TestCase):
-    """A 429 burst must stop the run, not be mistaken for "no captions"."""
-
-    def test_429_with_retry_marks_the_host_limited(self) -> None:
-        calls: list[tuple] = []
-
-        class Done:
-            returncode = 1
-            stdout = ""
-            stderr = ("ERROR: Unable to download video subtitles for 'en': "
-                      "HTTP Error 429: Too Many Requests")
-
-        def fake_run(*a, **k):
-            calls.append(a)
-            return Done()
-
-        with mock.patch.object(shutil, "which", lambda name: "/fake/yt-dlp"), \
-                mock.patch.object(youtube.subprocess, "run", fake_run), \
-                mock.patch.object(youtube.time, "sleep", lambda *_: None), \
-                mock.patch.object(youtube, "_RATE_LIMITED", False):
-            self.assertIsNone(youtube.fetch_transcript("vidX"))
-            self.assertTrue(youtube.rate_limited())
-            self.assertEqual(len(calls), 2)  # one attempt + the paced retry
-            self.assertIsNone(youtube.fetch_transcript("vidY"))
-            self.assertEqual(len(calls), 2)  # limited: no further attempt
+    def test_fetcher_has_no_google_feed_scraper_or_downloader_route(self):
+        source = Path(youtube.__file__).read_text(encoding="utf-8")
+        for forbidden in ("youtube.googleapis.com", "feeds/videos.xml", "yt-dlp",
+                          "import httpx", "import subprocess"):
+            self.assertNotIn(forbidden, source)
 
 
 if __name__ == "__main__":

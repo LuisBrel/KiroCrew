@@ -44,6 +44,7 @@ WRITE_ALLOW = (
     ("data", "briefing", "brief-run.json"),
     ("data", "briefing", "brief-run.log"),
     ("data", "linkedin", "voice-profile.md"),
+    ("data", "personal-crew-radar"),
     ("data", "projects-goals"),
     ("data", "edits"),
 )
@@ -110,7 +111,12 @@ class PanelError(Exception):
 
 
 def lock_for(path: Path) -> _PathLock:
-    key = os.path.normcase(str(path))
+    # Resolve aliases in the parent directory while leaving the leaf name
+    # untouched. Resolving the full path would follow a leaf symlink before
+    # callers have had a chance to refuse it.
+    absolute = os.path.abspath(os.fspath(path))
+    key = os.path.normcase(os.path.join(os.path.realpath(os.path.dirname(absolute)),
+                                        os.path.basename(absolute)))
     with _locks_guard:
         return _locks.setdefault(key, _PathLock(key))
 

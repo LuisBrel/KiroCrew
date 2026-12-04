@@ -1,23 +1,19 @@
 #!/usr/bin/env python3
 """YouTube channel scan — one command, the whole chain.
 
-    resolve @handle -> channel id -> channel uploads (Data API, feed fallback)
-      -> diff against saved state -> (optional) transcript -> bullet highlights
-      -> description links
+    bounded Ego Lite page read through Laya -> diff against saved state
+      -> description links (transcripts are manual/user-supplied only)
 
-This replaces the retired world-updates desk's four-step ``scan-channel`` flow. It is read-only
-apart from the state file you name explicitly, and it reads through the Data
-API (gapi's read-only grant; the channel feed stays the fallback) — no API key
-of its own, no cookies.
+This replaces the retired world-updates desk's four-step ``scan-channel`` flow.
+It reads only visible page rows through Ego Lite and Laya, and is read-only
+apart from the state file you name explicitly. It has no API/feed/scraper or
+automatic transcript fallback.
 
 Examples
 --------
     # what is new on a channel since last time (seeds state on first run)
     python scripts/youtube_scan.py scan "@intheworldofai" \
-        --state data/youtube-state.json --transcripts --limit 5
-
-    # just resolve a handle to a channel id
-    python scripts/youtube_scan.py resolve "@intheworldofai"
+        --state data/youtube-state.json --limit 5
 
     # machine-readable
     python scripts/youtube_scan.py scan UC2WmuBuFq6gL08QYG-JjXKw --json
@@ -28,24 +24,22 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
+import stat
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from engine.brief.fetchers.youtube import (  # noqa: E402
-    attach_transcript,
-    fetch_transcript,
-    fetch_youtube_live,
-    resolve_channel_id,
-)
+from engine.brief.fetchers.youtube import fetch_youtube_live, resolve_channel_id  # noqa: E402
 from engine.brief import youtube_channels  # noqa: E402
-from engine.brief.interests import topic_keywords, transcript_langs  # noqa: E402
 
 # The user's channel list (see engine/brief/youtube_channels.py) is read, never seeded, here.
 from app_paths import INTERESTS_PATH, REGISTRY_PATH  # noqa: E402
 from app_paths import YOUTUBE_CHANNELS_PATH as CHANNELS_PATH  # noqa: E402
 STATE_VERSION = 1
+STATE_CAP = 5_000_000
 
 
 def _interests() -> dict:
@@ -71,24 +65,64 @@ def _configured_channels(raw: dict) -> list[str]:
 
 
 def _load_state(path: Path | None) -> dict:
-    if path is None or not path.exists():
+    if path is None:
         return {"version": STATE_VERSION, "seen": {}, "channels": {}}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    except FileNotFoundError:
+        return {"version": STATE_VERSION, "seen": {}, "channels": {}}
+    except OSError as exc:
+        raise ValueError("YouTube scan state could not be opened safely") from exc
+    try:
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > STATE_CAP:
+                raise ValueError("YouTube scan state must be a bounded regular file")
+            raw = stream.read(STATE_CAP + 1)
+        if len(raw) > STATE_CAP:
+            raise ValueError("YouTube scan state exceeds its size limit")
+        if not raw:
+            return {"version": STATE_VERSION, "seen": {}, "channels": {}}
+        data = json.loads(raw.decode("utf-8"))
         if isinstance(data, dict) and isinstance(data.get("seen"), dict):
             return data
-    except (OSError, json.JSONDecodeError):
-        pass
-    return {"version": STATE_VERSION, "seen": {}, "channels": {}}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("YouTube scan state is invalid") from exc
+    raise ValueError("YouTube scan state does not match its schema")
 
 
 def _save_state(path: Path | None, state: dict) -> None:
     if path is None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    payload = (json.dumps(state, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if len(payload) > STATE_CAP:
+        raise ValueError("YouTube scan state exceeds its size limit")
+    fd, tmp_name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    tmp = Path(tmp_name)
+    try:
+        try:
+            os.fchmod(fd, 0o600)
+            stream = os.fdopen(fd, "wb")
+            fd = -1
+        finally:
+            if fd >= 0:
+                os.close(fd)
+        with stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+        try:
+            dir_fd = os.open(path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 async def _scan(targets: list[str], *, limit: int, transcripts: bool, transcript_limit: int,
@@ -112,13 +146,6 @@ async def _scan(targets: list[str], *, limit: int, transcripts: bool, transcript
         fresh.append(item)
         seen[vid] = str((item.raw or {}).get("published_at") or "")
 
-    if transcripts and transcript_limit > 0:
-        for item in fresh[:transcript_limit]:
-            vid = str((item.raw or {}).get("video_id") or "")
-            text = fetch_transcript(vid, langs=langs) if vid else None
-            if text:
-                attach_transcript(item, text, keywords=keywords)
-
     for target in targets:
         cid = resolved.get(target)
         if cid:
@@ -132,6 +159,7 @@ async def _scan(targets: list[str], *, limit: int, transcripts: bool, transcript
         "new": len(fresh),
         "first_run": first_run,
         "state_path": str(state_path) if state_path else None,
+        "transcript_status": "manual_only",
         "items": [
             {
                 "channel_id": (item.raw or {}).get("channel_id"),
@@ -175,21 +203,21 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    r = sub.add_parser("resolve", help="resolve @handle / URL / id to a channel id")
+    r = sub.add_parser("resolve", help="validate a supplied channel ID; handles and URLs are not resolved offline")
     r.add_argument("target")
 
-    s = sub.add_parser("scan", help="resolve -> feed -> diff vs state -> transcript -> highlights -> links")
+    s = sub.add_parser("scan", help="read visible Ego Lite channel rows -> diff vs state -> links")
     s.add_argument("targets", nargs="*",
                    help="channels to scan; omit to scan every enabled channel in data/briefing/youtube-channels.json")
     s.add_argument("--state", help="state file (explicit; nothing is written without it)")
     s.add_argument("--limit", type=int, default=5)
-    s.add_argument("--transcripts", action="store_true")
-    s.add_argument("--transcript-limit", type=int, default=3)
+    s.add_argument("--transcripts", action="store_true", help="deprecated; automatic caption retrieval is disabled")
+    s.add_argument("--transcript-limit", type=int, default=3, help="deprecated compatibility option; ignored")
     s.add_argument("--json", action="store_true")
 
     args = ap.parse_args(argv)
     if args.cmd == "resolve":
-        print(resolve_channel_id(args.target) or "UNRESOLVED")
+        print(resolve_channel_id(args.target) or "UNRESOLVED (no network lookup; use the Ego Lite visible page)")
         return 0
 
     raw = _interests()
@@ -201,8 +229,9 @@ def main(argv: list[str] | None = None) -> int:
     result = asyncio.run(_scan(
         targets, limit=max(1, args.limit), transcripts=args.transcripts,
         transcript_limit=max(0, args.transcript_limit), state_path=state_path,
-        langs=transcript_langs(raw), keywords=topic_keywords(raw),
     ))
+    if args.transcripts:
+        result["transcript_note"] = "Automatic caption retrieval is disabled; use the visible transcript in Ego Lite or supply authorized text."
     print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else _render_markdown(result), end="")
     return 0
 

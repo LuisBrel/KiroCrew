@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "timezone": "Europe/Madrid",
+  "enable_policy": "Four KiroCrew jobs are registered paused. Run and review one manual job in each lane before resuming that lane. Each lane is independently pausable in KiroCrew Schedules.",
+  "jobs": [
+    {"id": "research", "host_job": "personal-crew-radar-research", "entrypoint": "crons/personal_crew_radar.py:research_main", "schedule": "0 9 * * *", "cadence": "Daily at 09:00", "enabled": false, "manual_review_required": true},
+    {"id": "youtube_uploads", "host_job": "personal-crew-radar-youtube-uploads", "entrypoint": "crons/personal_crew_radar.py:youtube_uploads_main", "schedule": "0 9,12,15,18,21 * * *", "cadence": "Every three hours from 09:00 through 21:00", "enabled": false, "manual_review_required": true},
+    {"id": "channel_discovery", "host_job": "personal-crew-radar-channel-discovery", "entrypoint": "crons/personal_crew_radar.py:channel_discovery_main", "schedule": "0 10 * * 6", "cadence": "Saturday at 10:00", "enabled": false, "manual_review_required": true},
+    {"id": "networking", "host_job": "personal-crew-radar-networking", "entrypoint": "crons/personal_crew_radar.py:networking_main", "schedule": "30 9 * * 1", "cadence": "Monday at 09:30", "enabled": false, "manual_review_required": true}
+  ]
+}

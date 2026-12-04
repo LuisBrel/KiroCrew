@@ -73,7 +73,7 @@ class RulePreservationTest(unittest.TestCase):
             if _norm(line) not in corpus:
                 lost.append(line)
         self.assertEqual(lost, [], f"{len(lost)} rule(s) from the old SKILL.md are gone")
-        self.assertLessEqual(superseded, 5, "too many rules marked superseded; review them")
+        self.assertLessEqual(superseded, 6, "too many rules marked superseded; review them")
 
 
 if __name__ == "__main__":

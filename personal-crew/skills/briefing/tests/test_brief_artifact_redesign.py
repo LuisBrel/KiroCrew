@@ -208,8 +208,18 @@ class LayoutContractTest(unittest.TestCase):
         for part in ("Kernel patch", "example.com", "new this run", 'href="https://example.com/kernel"',
                      "Why it matters:", "Operators can prioritize"):
             self.assertIn(part, summary)
+        self.assertIn("Model draft; verify source.", summary)
         self.assertIn("A concise summary remains readable", row.split("</summary>")[1])
         self.assertNotIn("<details open", self.page)
+
+    def test_renderer_does_not_regenerate_a_rejected_or_unsupported_model_line(self) -> None:
+        from unittest.mock import Mock
+        curator = Mock(configured=True)
+        items = [{"title": "Game in C3", "summary": "Comments", "why_source": "none", "why": ""},
+                 {"title": "Another game", "summary": "Comments"}]
+        rows = new._news_rows({"news": items}, curator)
+        curator.why_it_matters.assert_not_called()
+        self.assertEqual([row["why"] for row in rows], ["", ""])
 
     def test_a_row_without_a_model_line_shows_its_evidence_instead(self) -> None:
         row = re.search(r'id="story-05">.*?</summary>', self.page, re.S).group(0)

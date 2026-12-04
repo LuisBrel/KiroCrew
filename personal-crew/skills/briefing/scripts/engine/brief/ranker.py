@@ -45,14 +45,21 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     return dot / (norm_a * norm_b)
 
 
+def _matching_topics(text: str, topics: list[TopicConfig]) -> list[tuple[str, str, float]]:
+    """Return configured keyword matches, excluding matches inside other words."""
+    matches = []
+    for topic in topics:
+        for keyword in topic.keywords:
+            if keyword and re.search(r"(?<![A-Za-z])" + re.escape(keyword) + r"(?![A-Za-z])", text, re.IGNORECASE):
+                matches.append((topic.name, keyword, topic.weight))
+    return matches
+
+
 def _score_against_topics(text: str, topics: list[TopicConfig]) -> float:
     """Simple keyword-match score weighted by topic weight."""
-    text_lower = text.lower()
     score = 0.0
-    for topic in topics:
-        for kw in topic.keywords:
-            if kw.lower() in text_lower:
-                score += topic.weight * 0.1  # per-keyword contribution
+    for _name, _keyword, weight in _matching_topics(text, topics):
+        score += weight * 0.1
     return min(score, 1.0)
 
 
@@ -86,6 +93,7 @@ class RankedItem:
     category: str = ""
     # The source's publish date as UTC ISO (0.3.1); None when the source gave none.
     published_at: str | None = None
+    matched_topics: list[str] = field(default_factory=list)
 
 
 def rank_items(
@@ -125,11 +133,14 @@ def rank_items(
                     title=card.title,
                     summary=card.summary,
                     score=topic_score,
+                    matched_topics=sorted({name for name, _keyword, _weight in _matching_topics(full_text, config.topics)}),
                 ),
                 emb,
             )
         )
 
+    # Keep the strongest interest match when similar items are deduplicated.
+    scored.sort(key=lambda row: row[0].score, reverse=True)
     # Deduplicate by cosine similarity (greedy: keep first, skip near-duplicates)
     deduped: list[RankedItem] = []
     deduped_emb: list[list[float]] = []

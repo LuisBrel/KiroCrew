@@ -564,6 +564,33 @@
 .pc-pf-inline-form {margin-top: 6px;}
 .pc-pf-inline-form input {flex: 1; min-width: 160px;}
 .pc-pf-swap-list {display: grid; gap: 8px; margin-top: 8px;}
+.pc-radar-wrap, .pc-radar-grid {display: grid; gap: 14px; align-content: start;}
+.pc-radar-grid {grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));}
+.pc-radar-actions {margin: 0 0 12px; align-items: center;}
+.pc-radar-account {display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;}
+.pc-radar-account-state {font-weight: 600; margin-top: 3px; overflow-wrap: anywhere;}
+.pc-radar-search, .pc-radar-create {display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin: 10px 0;}
+.pc-radar-search label, .pc-radar-create label {display: grid; gap: 4px; color: var(--pc-muted); font-size: 12px; min-width: 120px;}
+.pc-radar-search label:first-child {flex: 1 1 240px;}
+.pc-radar-search input, .pc-radar-search select, .pc-radar-create input, .pc-radar-create textarea {min-width: 0; width: 100%;}
+.pc-radar-results, .pc-radar-list {display: grid; gap: 8px; margin-top: 12px;}
+.pc-radar-result, .pc-radar-playlist {display: grid; gap: 10px; padding: 12px 0; border-top: 1px solid var(--pc-border);}
+.pc-radar-result h4, .pc-radar-playlist h4, .pc-radar-person h3 {margin: 0;}
+.pc-radar-result p, .pc-radar-person p {margin: 4px 0;}
+.pc-radar-list-row {display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--pc-border);}
+.pc-radar-review-row {border-top: 1px solid var(--pc-border); padding: 10px 0;}
+.pc-radar-review-row pre {white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.45 var(--pc-mono-font); margin: 5px 0 0;}
+.pc-radar-report-frame {width: min(90vw, 920px); height: min(72vh, 800px); border: 1px solid var(--pc-border); border-radius: 8px; background: var(--pc-card);}
+.pc-radar-person {display: grid; gap: 8px;}
+.pc-radar-note {border-left: 3px solid var(--pc-accent);}
+.pc-radar-transcript-search {display: grid; grid-template-columns: minmax(160px, 1fr) auto; gap: 8px; flex: 1 1 100%;}
+.pc-radar-transcript-search .pc-radar-results {grid-column: 1 / -1;}
+@media (max-width: 720px) {
+  .pc-radar-search, .pc-radar-create {align-items: stretch; flex-direction: column;}
+  .pc-radar-search label, .pc-radar-create label {width: 100%;}
+  .pc-radar-report-frame {width: calc(100vw - 32px); height: 68vh;}
+  .pc-radar-transcript-search {grid-template-columns: minmax(0, 1fr);}
+}
 @media (max-width: 720px) {
   .pc-pf-stats, .pc-pf-form-row {grid-template-columns: minmax(0, 1fr);}
 }

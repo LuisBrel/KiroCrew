@@ -1,0 +1,10 @@
+{
+  "id": "deepseek-hf",
+  "url": "https://huggingface.co/api/models?author=deepseek-ai&sort=lastModified&direction=-1&limit=10",
+  "status": 200,
+  "fetched_at": "2026-12-02T16:00:36+01:00",
+  "bytes": 4367,
+  "sha256": "313f133ce7d0efd531030dd7527695126a2a4a1820941aa8197917fa6539e3f4",
+  "collector": "hf_org",
+  "approved": "Finish all pending items"
+}

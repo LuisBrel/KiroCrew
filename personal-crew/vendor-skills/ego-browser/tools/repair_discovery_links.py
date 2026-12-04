@@ -73,6 +73,18 @@ def apply_repairs(records: list[dict], *, backup_root: Path, now: datetime | Non
     if not changes:
         return {"ok": True, "changed": 0, "backup": None, "records": records}
 
+    # A different installer or agent may have changed a link after inspection.
+    # Refuse the entire stale plan before creating a backup or replacing links.
+    for record in changes:
+        link = Path(record["path"])
+        try:
+            unchanged = link.is_symlink() and os.readlink(link) == record["original"]
+        except OSError:
+            unchanged = False
+        if not unchanged:
+            return {"ok": False, "changed": 0, "backup": None,
+                    "error": f"discovery path changed since inspection: {link}", "records": records}
+
     stamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
     backup = backup_root.expanduser() / f"ego-browser-links-{stamp}"
     backup.mkdir(parents=True, exist_ok=False)

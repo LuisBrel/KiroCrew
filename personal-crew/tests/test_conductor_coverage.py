@@ -109,7 +109,7 @@ class ConductorKnowsEveryAction(unittest.TestCase):
     def test_setup_is_covered_and_every_doc_it_points_to_exists(self):
         self.assertIn("## Setup", SKILL)
         for word in ("session-folders", "chat_folder_tree", "chat_folder_create", "show overview", "Keychain",
-                     "gateway", "voice_brief.py", "yt-dlp", "Ego Lite", "from_template"):
+                     "gateway", "voice_brief.py", "manual-only", "Ego Lite", "from_template"):
             self.assertIn(word, SKILL, word)
         for rel in re.findall(r"`((?:skills|vendor-skills|setup)/[^`\s]+\.md)`", SKILL):
             self.assertTrue((APP / rel).is_file(), rel)
@@ -157,6 +157,10 @@ class ConductorKnowsEveryAction(unittest.TestCase):
         self.assertIn("@kirocrew-core/session_ledger_record", AGENT["allowedTools"])
         self.assertIn("session-hygiene", AGENT["skills"])
         self.assertIn("@kirocrew-dashboard/chat_folder_move_session", AGENT["tools"])
+        for field in ("tools", "allowedTools"):
+            self.assertNotIn("@kirocrew-dashboard/chat_folder_file_self", AGENT[field])
+        self.assertNotIn("@kirocrew-dashboard/chat_folder_move_session", AGENT["allowedTools"])
+        self.assertIn("Use the exact dashboard:<slot> key", PROMPT)
         self.assertIn("@kirocrew-dashboard/session_close", AGENT["tools"])
         self.assertNotIn("@kirocrew-dashboard/session_close", AGENT["allowedTools"])
         self.assertNotIn(

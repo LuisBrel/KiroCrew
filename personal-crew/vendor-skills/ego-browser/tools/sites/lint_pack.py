@@ -41,14 +41,15 @@ TABLE_PATH = Path(__file__).resolve().with_name("tiers.json")
 SHARED = ("common.md", "README.md")
 REQUIRED_SECTIONS = ("## Actions", "## Stop and hand over", "## Pacing", "## Research")
 LOCAL_HELPERS = {"reuseOrGoto"}
-# `popup` names a second Page (a popup or task.newPage()); it is checked as `page`.
-CALL = re.compile(r"\b((?:page|task|popup|download|fileChooser)(?:\.(?:mouse|keyboard))?\.[A-Za-z]\w*)\s*\(")
+# `popup` and numbered pages name a second Page; check them as `page`.
+CALL = re.compile(r"\b((?:page|p[1-9]\d*|task|popup|download|fileChooser)(?:\.(?:mouse|keyboard))?\.[A-Za-z]\w*)\s*\(")
 ENTRY = re.compile(r"(?<![\w.])(taskSpace|listTaskSpaces|claimTaskSpace|takeOverTaskSpace|profiles)\s*\(")
 HELPER = re.compile(r"(?<![\w.])([a-z]\w*)\(page\b")
 RETIRED = re.compile(r"\b(openOrReuseTab|snapshotText|typeText|fillInput|captureScreenshot|waitForElement"
                      r"|useOrCreateTaskSpace|cliLog|gotoAndWait|completeTaskSpace|closeTaskSpace|ensureRealTab)\b"
                      r"|(?<![\w.])(js|cdp|wait)\(")
 TIMEOUT = re.compile(r"timeout:\s*([\d_]+)")
+PACING_WAIT = re.compile(r"\b(?:page|p[1-9]\d*|popup)\.waitForTimeout\(\s*([\d_]+)\s*\)")
 ACTION = re.compile(r"^### ([a-z0-9-]+)\.([a-z0-9-]+)\b(.*)$")
 FIELD = re.compile(r"^(Tier|Read-back|Approval|Bulk|Link):\s*(.*)$")
 HOME_PATH = re.compile(r"/U[s]ers/|\\U[s]ers\\|/home/[a-z]")  # character class keeps this file clean for test_package
@@ -76,14 +77,18 @@ def api_names(path: Path = API_PATH) -> set[str]:
 
 
 def js_blocks(lines: list[str]):
-    """(first line number, block lines) for every ```js fence."""
-    block, start = None, 0
+    """(first line number, block lines) for JavaScript fences, excluding JSON."""
+    block, start, fenced = None, 0, False
     for n, line in enumerate(lines, 1):
-        if block is None and line.strip().startswith("```js"):
-            block, start = [], n + 1
-        elif block is not None and line.strip().startswith("```"):
-            yield start, block
-            block = None
+        stripped = line.strip()
+        if not fenced and stripped.startswith("```"):
+            fenced = True
+            if re.match(r"^```(?:js|javascript|mjs)(?:\s|$)", stripped, re.I):
+                block, start = [], n + 1
+        elif fenced and stripped.startswith("```"):
+            if block is not None:
+                yield start, block
+            block, fenced = None, False
         elif block is not None:
             block.append(line)
 
@@ -94,7 +99,7 @@ def check_code(label: str, lines: list[str], names: set[str]) -> list[Finding]:
         for offset, line in enumerate(block):
             n = start + offset
             for call in CALL.findall(line) + ENTRY.findall(line):
-                checked = "page" + call[len("popup"):] if call.startswith("popup.") else call
+                checked = re.sub(r"^(?:popup|p[1-9]\d*)(?=\.)", "page", call)
                 if checked not in names:
                     out.append(Finding(label, n, "P010", f"{call}() is not in references/api.md"))
             for helper in HELPER.findall(line):
@@ -106,6 +111,9 @@ def check_code(label: str, lines: list[str], names: set[str]) -> list[Finding]:
                 ms = int(value.replace("_", ""))
                 if not 1000 <= ms <= 30000:
                     out.append(Finding(label, n, "P011", f"timeout {value} ms is outside 1000-30000 ms"))
+            for value in PACING_WAIT.findall(line):
+                if int(value.replace("_", "")) > 30000:
+                    out.append(Finding(label, n, "P011", f"wait {value} ms exceeds 30000 ms"))
             if PASSWORD_INPUT.search(line):
                 out.append(Finding(label, n, "P015", "never type a password or code: hand off instead"))
     for n, line in enumerate(lines, 1):

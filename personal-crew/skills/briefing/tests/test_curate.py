@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "agent-core"))
 
 from engine.brief.curate import LocalCurator, _clean_bullets  # noqa: E402
 from engine.brief.fetchers.youtube import _knowledge_score, extract_highlights  # noqa: E402
@@ -89,6 +90,44 @@ class CuratorConfigTests(unittest.TestCase):
         self.assertTrue(c.configured)
         self.assertIsNone(c.takeaways("t", "some transcript text here"))
         c.close()
+
+    def test_source_summary_is_bounded_and_rejects_unsupported_numbers(self) -> None:
+        curator = LocalCurator(base_url="http://local", model="m", api_key="k")
+        curator._ask = lambda *args, **kwargs: "The repository provides local inference tools for Apple Silicon."  # type: ignore[method-assign]
+        self.assertIsNotNone(curator.summarize_source("MLX tools", "A repository for local inference on Apple Silicon."))
+        curator._ask = lambda *args, **kwargs: "The project reports a 99% improvement in local inference."  # type: ignore[method-assign]
+        self.assertIsNone(curator.summarize_source("MLX tools", "A repository for local inference on Apple Silicon."))
+
+    def test_source_summary_uses_type_and_rejects_a_misidentified_source(self) -> None:
+        curator = LocalCurator(base_url="http://local", model="m", api_key="k")
+        calls = []
+        def ask(_system, user, **_kwargs):
+            calls.append(user)
+            return "This repository documents comparative quantization experiments."
+        curator._ask = ask  # type: ignore[method-assign]
+        self.assertIsNone(curator.summarize_source("Quantization study", "An abstract describing experiments.", source_kind="paper"))
+        self.assertIn("Source type: paper", calls[0])
+        self.assertIsNotNone(curator.summarize_source("Quantization tool", "A repository describing experiments.", source_kind="repository"))
+
+    def test_source_summary_retries_incomplete_generation_and_never_accepts_truncated_text(self) -> None:
+        from core.llm import Completion, parse_completion
+        class FakeClient:
+            def __init__(self, replies):
+                self.replies = iter(replies)
+                self.budgets = []
+            def complete(self, **kwargs):
+                self.budgets.append(kwargs["max_tokens"])
+                return next(self.replies)
+        curator = LocalCurator(base_url="http://local", model="m", api_key="k")
+        incomplete = parse_completion({"choices": [{"finish_reason": "length", "message": {"content": "A plausible but incomplete summary"}}]})
+        complete = Completion(content="The repository provides local inference tools for Apple Silicon.", finish_reason="stop")
+        client = FakeClient([incomplete, complete])
+        curator._get_client = lambda: client  # type: ignore[method-assign]
+        self.assertEqual(curator.summarize_source("MLX tools", "A repository for local inference on Apple Silicon."), complete.content)
+        self.assertEqual(client.budgets, [4096, 8192])
+        client = FakeClient([incomplete, incomplete])
+        curator._get_client = lambda: client  # type: ignore[method-assign]
+        self.assertIsNone(curator.summarize_source("MLX tools", "A repository for local inference on Apple Silicon."))
 
 
 if __name__ == "__main__":

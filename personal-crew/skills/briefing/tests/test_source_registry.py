@@ -57,7 +57,11 @@ class SchemaTests(unittest.TestCase):
                     self.assertTrue(s.get("why"), "a candidate says why it is worth adding")
 
     def test_no_enabled_source_needs_a_browser(self) -> None:
-        self.assertEqual([s["id"] for s in _sources("enabled") if s["fetch"] == "ego-browser"], [])
+        browser_sources = [s for s in _sources("enabled") if s["fetch"] == "ego-browser"]
+        self.assertTrue(browser_sources)
+        self.assertEqual({s["category"] for s in browser_sources}, {"youtube"})
+        self.assertEqual({s["id"] for s in browser_sources},
+                         {"yt-worldofai", "yt-ai-explained", "yt-two-minute-papers"})
 
     def test_collector_sources_are_well_formed(self) -> None:
         from engine.brief.fetchers.collectors import COLLECTORS
@@ -121,6 +125,14 @@ class InterestsConsistencyTests(unittest.TestCase):
         for s in _sources("enabled", "youtube"):
             if s["id"] != "yt-worldofai":
                 self.assertIn("approved", s, s["id"])
+
+    def test_youtube_sources_only_use_visible_browser_pages(self) -> None:
+        youtube_sources = [s for s in REGISTRY["sources"] if s.get("category") == "youtube"]
+        self.assertTrue(youtube_sources)
+        for source in youtube_sources:
+            with self.subTest(source=source["id"]):
+                self.assertEqual(source["fetch"], "ego-browser")
+                self.assertNotIn("/feeds/", source["url"])
 
     def test_subreddits_match_both_ways(self) -> None:
         configured = {f"https://www.reddit.com/r/{sub}/top.rss" for sub in self.feeds["reddit"]["subreddits"]}

@@ -163,15 +163,15 @@ gapi slides replace PRES_ID FIND REPLACE [--match-case]
 gapi slides thumb PRES_ID SLIDE_ID [--size SMALL|MEDIUM|LARGE]
 ### YouTube
 gapi yt search QUERY [--max 10]
-gapi yt channel [--id CHANNEL_ID]          # own channel when no --id
+SUPERSEDED | gapi yt channel [--id CHANNEL_ID]          # own channel when no --id | disabled with the retired API lane; use the exact visible Ego page for owner review | references/commands.md "YouTube commands are disabled in `gapi`"
 gapi yt video VIDEO_ID
-gapi yt captions VIDEO_ID                  # caption tracks (verified live)
+SUPERSEDED | gapi yt captions VIDEO_ID                  # caption tracks (verified live) | the live verification claim was stale; Radar accepts only visible or user-supplied transcripts | references/commands.md "direct scraper or `yt-dlp` fallback"
 gapi yt upload PATH [--title T] [--description D] [--privacy private|unlisted|public] [--tags a,b] [--confirm]
                                            # private by default; 1600 of the 10,000 daily quota units (verified live)
 gapi yt playlists [--max 25]
 gapi yt playlist-create TITLE [--description D] [--privacy private|public|unlisted]
 gapi yt playlist-add PLAYLIST_ID VIDEO_ID
-gapi yt rate VIDEO_ID like|dislike|none [--confirm]
+SUPERSEDED | gapi yt rate VIDEO_ID like|dislike|none [--confirm] | API-based engagement is retired; YouTube account changes stay in the visible page for Luis | references/commands.md "wait for Luis to perform"
 gapi yt analytics [--days 28] [--metrics M] [--dimensions D] [--sort=-views] [--max-results N] [--filters F]
 ### Contacts (People API)
 gapi contacts list [--max 25]
@@ -202,7 +202,7 @@ still require the user's explicit authorization for the exact operation; do not
 interpret the absence of a CLI gate as permission to act:
 `docs create/append`, `sheets create/append/add-tab/rename-tab`,
 `slides create/add-slide/replace`, `forms create/add-question/accepting`,
-`contacts add/update`, `yt playlist-create/playlist-add`.
+SUPERSEDED | `contacts add/update`, `yt playlist-create/playlist-add`. | YouTube API playlist writes are retired; the current app prepares a visible page handoff for owner review | references/commands.md "exact validated page in Ego Lite"
 ### Known quirks & scope limits (learned live, 2026-09-17)
 - `--sort=-views` needs the equals form; `--sort -views` is parsed as a flag.
 - Google retired **Postmaster Tools v1/v1beta1** (HTTP 429); v2 is current and

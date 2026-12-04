@@ -32,15 +32,17 @@ stay in `../SKILL.md`; read them first.
 - Bound large reads: `--max`, specific ranges, `head -c 2000`.
 - Downloads default to the CURRENT WORKING DIRECTORY -- always pass `--out`
   into `$KIROCREW_SCRATCH` or a path the user named.
-- Scope set (consented 2026-09-17, 18 + 1 pending): `gmail.modify`,
+- Historical scope set (consented 2026-09-17): `gmail.modify`,
   `gmail.settings.basic`, `drive`, `drive.activity.readonly`, `documents`,
   `spreadsheets`, `presentations`, `calendar` (full), `tasks`, `contacts`,
   `contacts.other.readonly`, `forms.body`, `forms.responses.readonly`,
-  `youtube`, `youtube.upload`, `youtube.force-ssl`, `yt-analytics.readonly`,
   `postmaster.readonly` (v1, now dead; **`postmaster.traffic.readonly`** is the
   v2 replacement and lands at the next consent). If a task needs a scope that
   is NOT currently granted, report it and obtain explicit owner approval before
   changing the desired scopes or initiating consent.
+- YouTube is excluded from all `gapi` routes and current OAuth scopes. Use Ego
+  Lite through Laya; if that path is unavailable, stop rather than using an API,
+  feed, direct HTTP fetch or downloader.
 - Google Docs/Slides have no delete API -- retire them with `drive trash`.
 - Apple/iCloud mail and Notes stay on the separate Apple path (the `apple`
   skill's scripts). This skill is exclusively Google.
