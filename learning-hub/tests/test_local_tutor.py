@@ -9,6 +9,7 @@ import pytest
 from backend import local_tutor, tutor_images
 
 
+QWEN4 = "qwen4-35b-a3b-oq8e-mtp"
 INKLING = "inkling-2-mini-oq4e-mtp"
 OCCAMY = "occamy-1.0-oq6e-mtp"
 SOLSTICE = "solstice-27b-oQ6e"
@@ -163,16 +164,21 @@ def test_vision_models_get_pixels_in_the_current_message_only():
         {"type": "text", "text": "Read the screenshot"},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,dGVzdA=="}},
     ]}
-    assert all(local_tutor.supports_image(model) for model in (INKLING, OCCAMY))
+    assert all(local_tutor.supports_image(model) for model in (QWEN4, INKLING, OCCAMY))
     assert not any(local_tutor.supports_image(model) for model in (TIEL, SOLSTICE, OCR))
+    assert local_tutor.supports_effort(QWEN4) and local_tutor.default_effort(QWEN4) == "xhigh"
+    assert local_tutor.effort_state(QWEN4, "high")["effort_levels"] == ["low", "medium", "high", "xhigh"]
 
 
 def test_local_activities_and_the_terminal_stream_window_remain_bounded():
     brief = {"available_tools": {"course_tool_granted": True, "allowlisted_actions": [
-        "start_quiz", "review_flashcards", "start_mock_exam", "open_worksheet", "copy_gemini_prompt"]}}
+        "start_quiz", "review_flashcards", "start_mock_exam", "open_worksheet",
+        "copy_gemini_prompt", "open_guided_study", "arbitrary_shell"]}}
     scoped = local_tutor.restrict_activities(brief)["available_tools"]
     assert scoped == {"course_tool_granted": False,
-                      "allowlisted_actions": ["review_flashcards", "start_mock_exam", "start_quiz"]}
+                      "allowlisted_actions": [
+                          "copy_gemini_prompt", "open_guided_study", "open_worksheet",
+                          "review_flashcards", "start_mock_exam", "start_quiz"]}
     released = []
     slot = SimpleNamespace(messages=[{"role": role} for role in ("user", "tool", "chunk", "assistant")],
                            release_pending_chunks=lambda: released.append(True))
@@ -281,6 +287,21 @@ def test_a_visible_length_limited_reply_is_never_replayed():
     result = asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), OCCAMY, [], shown.append))
     assert result == ('Visible', {}, 'length', 1) and len(requests) == 1 and shown == ['Visible']
     assert 'reasoning_effort' not in requests[0]['json']
+
+
+def test_qwen4_defaults_to_xhigh_and_honors_explicit_effort():
+    requests, shown = [], []
+
+    def request(_url, **kwargs):
+        requests.append(kwargs['json'])
+        return _Response([{'model': QWEN4, 'choices': [{'delta': {'content': 'OK'}, 'finish_reason': 'stop'}]}])
+
+    asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append))
+    asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append, local_effort='low'))
+    assert [(r['thinking_budget'], r['max_tokens'], r['reasoning_effort']) for r in requests] == [
+        (16384, 20480, 'xhigh'),
+        (1024, 4096, 'low'),
+    ]
 
 
 def test_no_retry_on_unverified_completion_or_cancellation():

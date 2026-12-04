@@ -135,31 +135,49 @@ def read_retained(root, slot_key, digest):
     return data
 
 
-async def transcribe(image):
-    timeout = aiohttp.ClientTimeout(total=23, connect=2, sock_read=19)
-    request = {'model': OCR_MODEL, 'max_tokens': 1000, 'temperature': 0,
+QWEN4_VLM_MODEL = 'qwen4-35b-a3b-oq8e-mtp'
+
+
+async def _transcribe_with_model(client, model, prompt, image, *, max_tokens=1000):
+    request = {'model': model, 'max_tokens': max_tokens, 'temperature': 0,
                'messages': [{'role': 'user', 'content': [
                    {'type': 'image_url', 'image_url': {'url': image.data_url}},
-                   {'type': 'text', 'text': 'Text Recognition:'},
+                   {'type': 'text', 'text': prompt},
                ]}]}
+    if model == QWEN4_VLM_MODEL:
+        request['enable_thinking'] = False
+    async with client.post(LOCAL_VISION, json=request, allow_redirects=False) as response:
+        if response.status != 200:
+            raise ValueError('Local image transcription is unavailable. Try an image-capable Tutor or type the text.')
+        raw = bytearray()
+        async for chunk in response.content.iter_chunked(16_384):
+            raw.extend(chunk)
+            if len(raw) > 100_000:
+                raise ValueError('The local reading was too large. Crop the image to the relevant text.')
+    result = json.loads(raw)
+    choice = result['choices'][0]
+    text = choice['message']['content']
+    if result.get('model') != model or choice.get('finish_reason') != 'stop' or not isinstance(text, str):
+        raise ValueError('Local image transcription did not finish. Crop the text and try again.')
+    text = text.replace('\x00', '').strip()
+    if not text or len(text) > MAX_TRANSCRIPTION:
+        raise ValueError('The local reader could not produce usable text. Crop the image or enter the text yourself.')
+    return text
+
+
+async def transcribe(image):
+    timeout = aiohttp.ClientTimeout(total=28, connect=2, sock_read=24)
     try:
         async with local_tutor.completion_client(timeout) as client:
-            async with client.post(LOCAL_VISION, json=request, allow_redirects=False) as response:
-                if response.status != 200:
-                    raise ValueError('Local image transcription is unavailable. Try an image-capable Tutor or type the text.')
-                raw = bytearray()
-                async for chunk in response.content.iter_chunked(16_384):
-                    raw.extend(chunk)
-                    if len(raw) > 100_000:
-                        raise ValueError('The local reading was too large. Crop the image to the relevant text.')
-        result = json.loads(raw)
-        choice = result['choices'][0]
-        text = choice['message']['content']
-        if result.get('model') != OCR_MODEL or choice.get('finish_reason') != 'stop' or not isinstance(text, str):
-            raise ValueError('Local image transcription did not finish. Crop the text and try again.')
-        text = text.replace('\x00', '').strip()
-        if not text or len(text) > MAX_TRANSCRIPTION:
-            raise ValueError('The local reader could not produce usable text. Crop the image or enter the text yourself.')
-        return text
+            try:
+                return await _transcribe_with_model(client, OCR_MODEL, 'Text Recognition:', image)
+            except (ValueError, aiohttp.ClientError, TimeoutError, KeyError, IndexError, TypeError):
+                return await _transcribe_with_model(
+                    client,
+                    QWEN4_VLM_MODEL,
+                    'Transcribe all visible text, formulas (in LaTeX), tables, and key diagram labels from this image faithfully. Do not solve the problem.',
+                    image,
+                    max_tokens=1500,
+                )
     except (aiohttp.ClientError, TimeoutError, KeyError, IndexError, TypeError) as exc:
         raise ValueError('Local image transcription is unavailable. Try an image-capable Tutor or type the text.') from exc

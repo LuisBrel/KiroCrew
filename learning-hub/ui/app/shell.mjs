@@ -84,7 +84,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       onClick: () => chooseView(v.id)}, icon(v.icon), h('span', {text: v.label}))));
   const mobileModes = h('nav', {class: 'lh-mobile-modes', attrs: {'aria-label': 'Learning modes'}},
     h('p', {class: 'lh-kicker', text: 'Learning modes'}),
-    h('div', {class: 'lh-mobile-mode-grid'}, VIEWS.map(v => h('button', {
+    h('div', {class: 'lh-mobile-mode-grid'}, VIEWS.filter(v => v.placement !== 'alias').map(v => h('button', {
       type: 'button', dataset: {view: v.id}, attrs: {title: v.blurb},
       onClick: () => chooseView(v.id),
     }, icon(v.icon), h('span', {text: v.label})))));
@@ -504,8 +504,9 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   }
 
   function renderSideLinks(view) {
+    const activeView = viewById(view)?.aliasOf || view;
     for (const b of shell.querySelectorAll('.lh-side-links button, .lh-mobile-modes button')) {
-      if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.view === activeView) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
     if (SIDEBAR_ONLY_VIEWS.has(view)) toggle.dataset.subviewActive = 'true';
     else delete toggle.dataset.subviewActive;
@@ -639,7 +640,11 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   }
 
   function showView(s) {
-    const id = viewById(s.route.view) ? s.route.view : 'home';
+    const requested = viewById(s.route.view) || VIEWS[0];
+    const id = requested.aliasOf || requested.id;
+    if (requested.aliasOf && requested.subtab) {
+      store.set({practiceSubtab: requested.subtab});
+    }
     const active = panelFor(id);
     for (const {el} of panels.values()) el.hidden = el !== active;
     tabs.select(viewById(id).placement === 'tab' ? id : null);

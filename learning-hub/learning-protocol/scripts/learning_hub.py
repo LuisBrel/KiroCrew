@@ -222,6 +222,16 @@ class LearningHub:
             return {"session": session}
         return self._change(course_id, apply)
 
+    def archive_tutor_session(self, course_id, session_id):
+        """Archive one conversation in the owner-facing Learning Hub."""
+        def apply(data):
+            session = self._session(data, session_id)
+            if session.get("archived_at"):
+                return {"status": "already-archived", "session": session}
+            session["archived_at"] = utc_now()
+            return {"status": "archived", "session": session}
+        return self._change(course_id, apply)
+
     def checkpoint(self, course_id, session_id, exact_next_action, notes=""):
         text(exact_next_action, "exact_next_action", 2000)
         if not isinstance(notes, str) or len(notes) > MAX_TEXT:

@@ -7,13 +7,13 @@ export const API_BASE = '/apps/learning-hub/api';
 export const GATEWAY_BASE = '/api/apps/learning-hub';
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
 /** A tutor model id as the host lists it (no ':', so never auto:jev or provider::id). */
-export const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,127}$/;
+export const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._/@+\[\]-]{0,127}$/;
 /** A ROUTED model id the host serves beside the account's own: "<provider>::<model>"
  *  (e.g. deepseek::deepseek-flash, openrouter::deepseek/deepseek-v4-flash,
  *  qwen::qwen3.8-flash-next). The tutor picker must offer these too — they are the
  *  routes that do NOT spend the owner's Kiro allowance, and backend/isolation.py verify
  *  accepts any concrete id, qualified or not. */
-export const ROUTED_MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}::[A-Za-z0-9][A-Za-z0-9._/@+:-]{0,127}$/;
+export const ROUTED_MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}::[A-Za-z0-9][A-Za-z0-9._/@+:\[\]-]{0,127}$/;
 /** Whether the picker may offer *id*: a concrete account model or a routed one. */
 export const isSelectableModelId = id => typeof id === 'string' && (MODEL_ID.test(id) || ROUTED_MODEL_ID.test(id));
 const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
@@ -54,6 +54,7 @@ export const paths = Object.freeze({
   resume: id => `${course(id)}/resume`,
   sessions: id => `${course(id)}/sessions`,
   sessionTitle: (id, sessionId) => `${course(id)}/sessions/${seg(sessionId)}/title`,
+  sessionDelete: (id, sessionId) => `${course(id)}/sessions/${seg(sessionId)}/delete`,
   checkpoint: id => `${course(id)}/checkpoint`,
   attempts: id => `${course(id)}/attempts`,
   confirmAttempt: (id, attemptId) => `${course(id)}/attempts/${seg(attemptId)}/confirm`,

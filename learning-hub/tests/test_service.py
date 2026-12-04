@@ -242,3 +242,30 @@ def test_tutor_study_section_overview_is_bounded(monkeypatch):
     assert overview["section"]["content_lines"] == section["section"]["content_lines"][:len(overview["section"]["content_lines"])]
     assert len(json.dumps(overview)) < 5300
     assert overview["full_view_available"]
+
+
+def test_delete_tutor_session_archives_and_hides_from_course_view(tmp_path):
+    import sys
+    from pathlib import Path
+    scripts_dir = str(Path(__file__).resolve().parents[1] / "learning-protocol" / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from learning_hub import LearningHub
+    from server import dispatch
+    from service import course_view
+
+    hub = LearningHub(tmp_path)
+    hub.initialize("math-analysis", "learner-1")
+    topic_id = hub.courses["math-analysis"]["topics"][0]["id"]
+    started = hub.start_session("math-analysis", topic_id, "Test conversation")
+    sid = started["session"]["id"]
+
+    assert [s["id"] for s in course_view(hub, "math-analysis")["sessions"]] == [sid]
+
+    result = dispatch(hub, "POST", f"/courses/math-analysis/sessions/{sid}/delete", {})
+    assert result["status"] == "archived"
+    assert result["session"]["archived_at"]
+    assert course_view(hub, "math-analysis")["sessions"] == []
+
+    again = dispatch(hub, "POST", f"/courses/math-analysis/sessions/{sid}/delete", {})
+    assert again["status"] == "already-archived"

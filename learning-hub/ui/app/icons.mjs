@@ -37,6 +37,7 @@ const SHAPES = {
   close: [['path', {d: 'M6 6l12 12M18 6 6 18'}]],
   plus: [['path', {d: 'M12 5v14M5 12h14'}]],
   edit: [['path', {d: 'm14.5 5.5 4 4M5 19l4.5-1L20 7.5 16.5 4 6 14.5z'}]],
+  trash: [['path', {d: 'M4.5 7h15'}], ['path', {d: 'M9.5 4h5'}], ['path', {d: 'M7 7v12a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 19V7'}], ['path', {d: 'M10 11v5M14 11v5'}]],
   code: [['path', {d: 'm8 7-5 5 5 5m8-10 5 5-5 5m-3.5-12-3 14'}]],
   expand: [['path', {d: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'}]],
   collapse: [['path', {d: 'M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5'}]],

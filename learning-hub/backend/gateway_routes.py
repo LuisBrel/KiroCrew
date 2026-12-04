@@ -92,13 +92,13 @@ _SEND_LOCK = asyncio.Lock()
 # name a model the host accepted. No agent, member, global setting or other slot changes; every
 # isolation check is unchanged and "verified model" reads the pick for that slot alone.
 # Delete data/tutor/model-choice.json to undo every pick.
-MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,127}$")  # no ':' -> no auto:jev
+MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+\[\]-]{0,127}$")  # no ':' -> no auto:jev
 # A ROUTED id the host also serves: "<provider>::<model>" (deepseek::, openrouter::, qwen::,
 # lmstudio::, codex::). A learner may pin one of these for a conversation: the host accepts a
 # qualified route (dashboard/chat_handlers.py::_model_rejected_reason admits the routed
 # backends), and these are the routes that do NOT spend the owner's Kiro allowance. "auto" is
 # refused either way — a tutor answers on one concrete model.
-ROUTED_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}::[A-Za-z0-9][A-Za-z0-9._/@+:-]{0,127}$")
+ROUTED_MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}::[A-Za-z0-9][A-Za-z0-9._/@+:\[\]-]{0,127}$")
 
 
 def _selectable_model(value):
@@ -176,7 +176,7 @@ def with_model_choice(verified, slot_key, config=None):
 # ------------------------------------------------------------------ learner thinking effort choice
 EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
 _HAIKU_VERSION_RE = re.compile(r"haiku[-_.]?(\d{1,2})(?:[-_.](\d{1,2}))?(?!\d)")
-_EFFORT_CAPABLE_TOKENS = ("opus", "sonnet", "fable", "gpt", "o1", "o3", "o4", "reasoner", "r1", "qwq", "thinking")
+_EFFORT_CAPABLE_TOKENS = ("opus", "sonnet", "fable", "gpt", "o1", "o3", "o4", "reasoner", "r1", "qwq", "thinking", "qwen4", "inkling")
 
 
 def _model_supports_effort_fallback(model_id: str | None) -> bool:
@@ -229,7 +229,12 @@ def _selectable_effort(value) -> bool:
 
 def _effort_choice_path(provider="") -> Path:
     import study_timer
-    name = "antigravity-effort-choice.json" if provider == _antigravity.PROVIDER else "effort-choice.json"
+    if provider == _antigravity.PROVIDER:
+        name = "antigravity-effort-choice.json"
+    elif provider == "local-omlx":
+        name = "local-effort-choice.json"
+    else:
+        name = "effort-choice.json"
     return study_timer._app_data() / "tutor" / name
 
 
@@ -592,12 +597,16 @@ async def resume(request, ctx=None):
         _state, slot = await _slot(request, course, verified, key, create=True)
         active_model = verified.get("local_model") or getattr(slot, "model", "") or verified.get("model", "")
         antigravity = _antigravity.is_model(active_model)
-        effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model) or antigravity
+        local_omlx = _local_tutor.is_local(active_model) and not antigravity
+        effort_supported, effort_levels = ((False, []) if local_omlx or antigravity
                                            else _slot_effort_capabilities(_state, slot, active_model))
-        saved_effort = await asyncio.to_thread(read_effort_choice, key, _antigravity.PROVIDER) if antigravity else (
-            await asyncio.to_thread(read_effort_choice, key))
+        saved_effort = (
+            await asyncio.to_thread(read_effort_choice, key, _antigravity.PROVIDER) if antigravity
+            else await asyncio.to_thread(read_effort_choice, key, "local-omlx") if local_omlx
+            else await asyncio.to_thread(read_effort_choice, key)
+        )
         desired_effort = saved_effort if (effort_supported and saved_effort and saved_effort in effort_levels) else ""
-        if not antigravity and not getattr(slot, "running", False) and (
+        if not antigravity and not local_omlx and not getattr(slot, "running", False) and (
             (saved_effort is not None and effort_supported and getattr(slot, "reasoning_effort", "") != desired_effort)
             or (not effort_supported and getattr(slot, "reasoning_effort", ""))
         ):
@@ -624,6 +633,8 @@ async def resume(request, ctx=None):
                    "effort_levels": effort_levels}
         if antigravity:
             payload.update(_antigravity.effort_state(saved_effort))
+        elif local_omlx:
+            payload.update(_local_tutor.effort_state(active_model, saved_effort))
         if location is not None:
             payload["guide_location"] = location
         payload.update(await asyncio.to_thread(_tutor_decisions.read, slot.key))
@@ -1178,8 +1189,8 @@ async def send(request, ctx=None):
         antigravity = _antigravity.is_model(local_model)
         if antigravity:
             _antigravity.require_model(config, local_model)
-            if resource or "image" in body:
-                raise IsolationError("Antigravity Tutor accepts text chat. Choose a compatible model to attach an image or create resources.")
+            if resource:
+                raise IsolationError("Antigravity Tutor accepts text chat. Choose a compatible model to create resources.")
         elif local_model:
             _local_tutor.require_chat(_local_tutor.require_model(config, local_model))
             if resource:
@@ -1219,6 +1230,8 @@ async def send(request, ctx=None):
             if antigravity:
                 _antigravity.require_capacity()
                 antigravity_effort = await asyncio.to_thread(read_effort_choice, key, _antigravity.PROVIDER)
+            elif local_model:
+                local_omlx_effort = await asyncio.to_thread(read_effort_choice, key, "local-omlx")
             source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
             history = not resource and source_scope is None and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
@@ -1244,7 +1257,7 @@ async def send(request, ctx=None):
                     prompt = _tutor_images.reference(image_path) + '\n\n' + prompt
             if effort_supported and saved_effort is not None and saved_effort in effort_levels:
                 slot.reasoning_effort = saved_effort
-            elif not effort_supported and not antigravity:
+            elif not effort_supported and not local_model:
                 slot.reasoning_effort = ""
             if not resource:
                 decision = await asyncio.to_thread(_tutor_decisions.record_turn, key, approach, trigger, suggestion,
@@ -1280,7 +1293,7 @@ async def send(request, ctx=None):
                                         **({"explorer": metadata["learningHubRequestedExplorer"], "learner_message": message}
                                            if "learningHubRequestedExplorer" in metadata else {}),
                                         **({'image': image} if image else {}),
-                                        **({'antigravity_effort': antigravity_effort} if antigravity else {}))
+                                        **({'antigravity_effort': antigravity_effort} if antigravity else {'local_effort': local_omlx_effort}))
             else:
                 turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant, image_path=image_path)
             task = asyncio.create_task(bounded_chat_turn(turn, state=state, slot=slot))
@@ -1449,9 +1462,11 @@ async def model(request, ctx=None):
         if antigravity:
             saved = await asyncio.to_thread(read_effort_choice, body["slot_key"], _antigravity.PROVIDER)
             response.update(_antigravity.effort_state(saved))
+        elif _local_tutor.is_local(target):
+            saved = await asyncio.to_thread(read_effort_choice, body["slot_key"], "local-omlx")
+            response.update(_local_tutor.effort_state(target, saved))
         else:
-            supports, levels = ((False, []) if _local_tutor.is_local(target)
-                                else _slot_effort_capabilities(_state, slot, target))
+            supports, levels = _slot_effort_capabilities(_state, slot, target)
             response.update(effort_supported=supports, effort_levels=levels,
                             reasoning_effort=(getattr(slot, "reasoning_effort", "") if supports else ""),
                             default_reasoning_effort=(verified.get("reasoning_effort", "") if supports else ""))
@@ -1492,8 +1507,18 @@ async def effort(request, ctx=None):
                                               "error": "Choose one of the Antigravity thinking effort levels."}, status=400)
                 await asyncio.to_thread(write_effort_choice, course, slot.key, target or None, _antigravity.PROVIDER)
                 return web.json_response({"status": "ready", **_antigravity.effort_state(target)})
-            effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model)
-                                               else _slot_effort_capabilities(_state, slot, active_model))
+            if _local_tutor.is_local(active_model):
+                if not _local_tutor.supports_effort(active_model):
+                    return web.json_response({
+                        "status": "blocked",
+                        "error": f"{active_model or 'This model'} manages reasoning internally and does not support thinking effort.",
+                    }, status=400)
+                if target and target not in _local_tutor.EFFORT_LEVELS:
+                    return web.json_response({"status": "blocked",
+                                              "error": "Choose one of the local Tutor thinking effort levels."}, status=400)
+                await asyncio.to_thread(write_effort_choice, course, slot.key, target or None, "local-omlx")
+                return web.json_response({"status": "ready", **_local_tutor.effort_state(active_model, target)})
+            effort_supported, effort_levels = _slot_effort_capabilities(_state, slot, active_model)
             if target and (not effort_supported or target not in effort_levels):
                 return web.json_response({
                     "status": "blocked",

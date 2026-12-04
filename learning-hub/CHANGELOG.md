@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.14 — 2026-12-04 · Qwen 4 + Effort, Image Paste/OCR, Guided Study & Practice Consolidation
+
+- Add **Qwen 4 · Local** (`qwen4-35b-a3b-oq8e-mtp`, 1M ctx, native vision, `xhigh` effort default) and per-conversation thinking effort selection (`low`, `medium`, `high`, `xhigh`) for local oMLX models.
+- Expand local Tutor activity handoffs (Worksheet, Projects, Guided Study, Quiz, Flashcards, Exam Prep) and add proactive Guided Study coaching.
+- Enable image paste and attachment across all Tutor models including Gemini 4 Hydrogen/Neon (with GLM-OCR + Qwen 4 VLM transcription fallback) and native multimodal pixels for Qwen 4 / Inkling.
+- Widen the "Your conversations" rail, add a Delete button beside Rename (`POST /courses/<id>/sessions/<sid>/delete`), fix Guided Study inline layout/alignment, and clean up desktop and mobile composer/action bars.
+- Consolidate **Practice**, **Exam prep**, and **Progress** into a unified **Practice & Progress** tab (`practice-hub.mjs`) with kept-alive sub-tabs and route aliases.
+
 ## 0.27.13 — 2026-12-03 · Tutor gateway compatibility and interactive teaching
 
 - Keep native course sessions on the verified Claude Code member route when the gateway defaults to Antigravity or another backend outside course isolation.

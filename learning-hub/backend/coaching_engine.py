@@ -455,6 +455,8 @@ def _suggest_activity(brief, intent, available):
     independent = (evidence.get("confirmed_protocol") or {}).get("independent_attempts") or {}
     if assisted.get("attempts") and not independent.get("correct") and "start_quiz" in available:
         return "quiz", "You practised this objective with support. A new question can show what you can do independently."
+    if "open_guided_study" in available and not metrics.get("section_attempts"):
+        return "guided", "You have not tested this section yet. Guided study walks through warm-up, reading, discussion, and a quick check."
     return None, None
 
 
@@ -469,6 +471,7 @@ def choose_handoff(brief, intent, *, auto=False):
         "quiz": ("start_quiz", "Practice quiz", "Solve a fresh item independently and explain your reasoning."),
         "mock": ("start_mock_exam", "Timed practice exam", "Submit a complete paper within its stated time limit."),
         "recall": ("review_flashcards", "Flashcard review", "Recall each answer before revealing it and record your review."),
+        "guided": ("open_guided_study", "Guided study", "Work through warm-up, reading, tutor deep dive, quiz, and summary for this section."),
     }
     reason = "You requested this activity for your current learning goal."
     source = "requested"

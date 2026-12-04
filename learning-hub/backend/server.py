@@ -320,6 +320,10 @@ def dispatch(hub, method, target, payload):
         if set(payload) != {"title"} or not isinstance(payload["title"], str):
             raise ValueError("Enter a conversation title")
         return hub.rename_tutor_session(cid, parts[3], " ".join(payload["title"].split()))
+    if method == "POST" and action == "sessions" and len(parts) == 5 and parts[4] == "delete":
+        if payload:
+            raise ValueError("Delete conversation takes no body fields")
+        return hub.archive_tutor_session(cid, parts[3])
     if method == "POST" and action == "checkpoint" and len(parts) == 3:
         return call(hub,cid,"checkpoint",payload)
     if method == "POST" and action == "attempts" and len(parts) == 3:

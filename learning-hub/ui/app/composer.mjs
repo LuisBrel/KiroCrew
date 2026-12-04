@@ -416,12 +416,14 @@ export const COMPOSER_CSS = `
 .lh-app .lh-composer .lh-composer-input:focus-visible { outline: none; }
 .lh-app .lh-composer-box:has(.lh-composer-input:focus-visible) { outline: 2px solid var(--lh-focus); outline-offset: 2px; }
 .lh-app .lh-composer .lh-composer-input[readonly] { color: var(--lh-muted); }
-.lh-app .lh-composer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px 8px 10px; }
-.lh-app .lh-composer-tools, .lh-app .lh-composer-slot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lh-app .lh-composer-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 6px 8px 8px 10px; }
+.lh-app .lh-composer-tools { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.lh-app .lh-composer-slot { flex: 0 0 auto; display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
 .lh-app .lh-composer-slot:empty { display: none; }
-.lh-app .lh-composer-gap { flex: 1 1 auto; }
-.lh-app .lh-send, .lh-app .lh-stop { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px 0 10px;
-  border: 1px solid var(--lh-accent); border-radius: var(--lh-r-pill); background: var(--lh-accent); color: var(--lh-on-accent); font-weight: 600; font-size: 13px; }
+.lh-app .lh-composer-gap { display: none; }
+.lh-app .lh-send, .lh-app .lh-stop { flex: 0 0 auto; margin-inline-start: auto; align-self: flex-end;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px 0 10px;
+  border: 1px solid var(--lh-accent); border-radius: var(--lh-r-pill); background: var(--lh-accent); color: var(--lh-on-accent); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .lh-app .lh-send .lh-icon, .lh-app .lh-stop .lh-icon { width: 16px; height: 16px; }
 .lh-app .lh-send:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-accent) 88%, var(--lh-text)); }
 .lh-app .lh-send:disabled { background: var(--lh-bg); border-color: var(--lh-border); color: var(--lh-muted); }

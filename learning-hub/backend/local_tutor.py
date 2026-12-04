@@ -14,13 +14,29 @@ _LOG = logging.getLogger(__name__)
 _BASE = "http://127.0.0.1:8095/v1"
 _SUPERVISOR_CATALOG = "http://127.0.0.1:8199/v1/models"
 _PREFIX = "localmlx/"
+_QWEN4 = "qwen4-35b-a3b-oq8e-mtp"
 _INKLING_2_MINI = "inkling-2-mini-oq4e-mtp"
 _MODELS = {
+    _QWEN4: ("Qwen 4 · Local", 1_048_576, "qwen4[1m]", "vision"),
     _INKLING_2_MINI: ("Inkling 2 Mini · Local", 1_048_576, "inkling[1m]", "vision"),
     "occamy-1.0-oq6e-mtp": ("Occamy 1.0 · Local", 262_144, "occamy", "vision"),
     "tiel-coder-35b-a3b-oq6e-mtp": ("Tiel Coder · Local", 262_144, "tiel", "chat"),
     "solstice-27b-oQ6e": ("Solstice · Local", 250_000, "solstice", "chat"),
     "glm-ocr-mlx-8bit": ("GLM-OCR · Local document reading", 131_072, "glm-ocr", "ocr"),
+}
+EFFORT_LEVELS = ("low", "medium", "high", "xhigh")
+_EFFORT_MODELS = frozenset({
+    _QWEN4,
+    _INKLING_2_MINI,
+    "occamy-1.0-oq6e-mtp",
+    "tiel-coder-35b-a3b-oq6e-mtp",
+    "solstice-27b-oQ6e",
+})
+_EFFORT_BUDGETS = {
+    "low": (1024, 4096),
+    "medium": (2048, 6144),
+    "high": (8192, 12288),
+    "xhigh": (16384, 20480),
 }
 _ROUTE_NAMES = ("claude_code", "claude-code", "qwen", "omlx", "local")
 # The supervisor advertises routes that need not exist on a live inference server.
@@ -45,7 +61,13 @@ _TUTOR_THINKING_TOKENS = {
 }
 _MAX_HISTORY = 14_000
 _TERMINAL = {"stop", "length"}
-_LOCAL_ACTIVITIES = {"start_quiz", "review_flashcards", "start_mock_exam"}
+_LOCAL_ACTIVITIES = {
+    "open_section", "open_tab", "start_timer", "review_flashcards", "open_worksheet",
+    "copy_gemini_prompt", "open_voice_import", "start_quiz", "start_tense_contrast",
+    "open_guided_study", "run_worked_solution", "run_exam_exercise", "start_trivia",
+    "start_mixed_practice", "start_mock_exam", "start_exam_steps", "open_project_studio",
+    "show_weak_areas", "open_end_session",
+}
 _PEDAGOGY = {
     "statistics": ("Name the population or conditioning set, state the assumptions and keep the denominator visible. Check verbal "
                    "comparisons against the displayed counts. Distinguish what sampling supports about a population "
@@ -145,6 +167,33 @@ def supports_image(model):
     return row is not None and row[3] == "vision"
 
 
+def supports_effort(model):
+    target = model.removeprefix(_PREFIX) if isinstance(model, str) else None
+    return target in _EFFORT_MODELS
+
+
+def default_effort(model):
+    target = model.removeprefix(_PREFIX) if isinstance(model, str) else None
+    if target not in _EFFORT_MODELS:
+        return ""
+    if target == _QWEN4:
+        return "xhigh"
+    if target in (_INKLING_2_MINI, "occamy-1.0-oq6e-mtp"):
+        return "high"
+    return "medium"
+
+
+def effort_state(model, selected):
+    supported = supports_effort(model)
+    clean = selected if (supported and selected in EFFORT_LEVELS) else ""
+    return {
+        "reasoning_effort": clean,
+        "default_reasoning_effort": default_effort(model) if supported else "",
+        "effort_supported": supported,
+        "effort_levels": list(EFFORT_LEVELS) if supported else [],
+    }
+
+
 def completion_client(timeout=_TIMEOUT):
     return aiohttp.ClientSession(timeout=timeout, trust_env=False)
 
@@ -161,8 +210,9 @@ async def choices(config):
     for model, (label, _context, _registered, modality) in _MODELS.items():
         if model not in available:
             continue
-        row = {"model_name": _PREFIX + model, "display_name": label, "supports_effort": False,
-               "capability": modality}
+        prefixed = _PREFIX + model
+        row = {"model_name": prefixed, "display_name": label, "capability": modality,
+               "supports_effort": supports_effort(prefixed), **effort_state(prefixed, "")}
         if modality == "ocr":
             row.update({"disabled": True, "description": "Document images only. Choose a chat model for tutoring."})
         rows.append(row)
@@ -291,18 +341,22 @@ def _usage(value):
             if type(value.get(key)) is int and value[key] >= 0}
 
 
-async def _reply(client, model, messages, on_text, *, structured=False, thinking_budget=None):
+async def _reply(client, model, messages, on_text, *, structured=False, thinking_budget=None,
+                 reasoning_effort=None, max_tokens=None):
     request = {
         "model": model, "messages": messages, "stream": True,
         "stream_options": {"include_usage": True},
-        "max_tokens": 4096, "temperature": 0.3,
+        "max_tokens": max_tokens or 4096, "temperature": 0.3,
     }
     if structured:
         request.update(response_format={"type": "json_object"}, enable_thinking=False)
     elif thinking_budget is not None:
-        request.update(max_tokens=_TUTOR_REPLY_TOKENS, enable_thinking=thinking_budget > 0,
+        request.update(max_tokens=max_tokens or _TUTOR_REPLY_TOKENS,
+                       enable_thinking=thinking_budget > 0,
                        thinking_budget=thinking_budget)
-    if model == _INKLING_2_MINI and (structured or thinking_budget is not None):
+    if reasoning_effort is not None:
+        request["reasoning_effort"] = reasoning_effort
+    elif model == _INKLING_2_MINI and (structured or thinking_budget is not None):
         # Inkling's template uses its own effort setting, with high as the default.
         # Low pairs with the Tutor budget. Structured and answer-only calls use none.
         request["reasoning_effort"] = "none" if structured or not thinking_budget else "low"
@@ -351,15 +405,26 @@ async def _reply(client, model, messages, on_text, *, structured=False, thinking
     return "".join(parts), usage, finish
 
 
-async def _tutor_reply(client, model, messages, on_text):
+async def _tutor_reply(client, model, messages, on_text, *, local_effort=None):
     # Both requests share the turn deadline. A terminal blank answer has emitted
     # no text, so the app can make one answer-only request on the same slot.
+    effective_effort = local_effort if local_effort in EFFORT_LEVELS else (default_effort(model) if model == _QWEN4 else None)
+    if effective_effort is not None:
+        thinking_budget, max_tokens = _EFFORT_BUDGETS[effective_effort]
+        reasoning_effort = effective_effort
+    else:
+        thinking_budget = _TUTOR_THINKING_TOKENS.get(model)
+        max_tokens = None
+        reasoning_effort = None
     async with asyncio.timeout(_TIMEOUT.total):
         try:
             answer = await _reply(client, model, messages, on_text,
-                                  thinking_budget=_TUTOR_THINKING_TOKENS.get(model))
+                                  thinking_budget=thinking_budget,
+                                  reasoning_effort=reasoning_effort,
+                                  max_tokens=max_tokens)
         except _EmptyReply:
-            return (*await _reply(client, model, messages, on_text, thinking_budget=0), 2)
+            return (*await _reply(client, model, messages, on_text, thinking_budget=0,
+                                  reasoning_effort="none" if reasoning_effort is not None else None), 2)
         return (*answer, 1)
 
 
@@ -426,7 +491,7 @@ def discard_wire_rows(slot):
 
 async def run(state, slot, *, model, config, course, study, prompt, prior_rows, image=None,
               supplied_source_only=False, unaided=False, explorer=None, learner_message=None,
-              antigravity_effort=None, search_cost_comparison=False):
+              antigravity_effort=None, local_effort=None, search_cost_comparison=False):
     """Publish on the existing signed slot; the learner row was saved by dispatch."""
     from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
     from kiro_crew.dashboard.chat_utils import chunk_generation
@@ -488,7 +553,9 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
                 raise LocalTutorError("This local Tutor requires reviewed text for an image.")
             prompt_messages = dialogue(prior_rows, prompt, course, image=image,
                                        supplied_source_only=supplied_source_only, unaided=unaided)
-            answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit)
+            effective_effort = local_effort if local_effort in EFFORT_LEVELS else default_effort(provider_model)
+            answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit,
+                                                                 local_effort=effective_effort)
             if search_cost_comparison and finish == "stop":
                 answer = tutor_search_costs.complete(answer)
             tail = redactor.flush()
@@ -506,6 +573,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
         slot.append("assistant", redact(answer), meta={**({"learningHubFormattedExplorer": formatted} if formatted else {}),
                    "turn_stats": {
             "model": model, "provider": "local-omlx", "provider_model": provider_model,
+            **({"reasoning_effort": effective_effort} if effective_effort else {}),
             "stop_reason": finish, "context_window": context, **usage,
             "provider_attempts": attempts,
             **({"image_input": "native"} if image is not None else {}),

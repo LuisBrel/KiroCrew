@@ -109,7 +109,9 @@ export function modelSupportsEffort(modelId, modelRow = null, capabilities = nul
     if (Array.isArray(modelRow.effortLevels) && modelRow.effortLevels.length > 0) return true;
     if (Array.isArray(modelRow.effort_levels) && modelRow.effort_levels.length > 0) return true;
   }
-  if (isAppManagedTutorModel(modelId)) return false;
+  if (isAppManagedTutorModel(modelId)) {
+    return ['qwen4', 'inkling', 'occamy', 'tiel', 'solstice', 'antigravity-cli::'].some(tok => low.includes(tok));
+  }
   if (low.includes('haiku')) return haikuSupportsEffort(low);
   const bare = low.includes('::') ? low.split('::', 2)[1] : low;
   if (bare.includes('flash')) return false;
@@ -123,7 +125,8 @@ export function defaultEffortForModel(modelId, modelRow = null, fallback = '') {
   const recommended = effortValue(fallback) || effortValue(modelRow?.defaultEffort || modelRow?.default_effort);
   if (recommended) return recommended;
   const low = String(modelId || '').toLowerCase();
-  if (low.includes('opus') || low.includes('fable')) return 'xhigh';
+  if (low.includes('qwen4') || low.includes('opus') || low.includes('fable')) return 'xhigh';
+  if (low.includes('inkling') || low.includes('occamy')) return 'high';
   if (low.includes('sonnet') || low.includes('gpt') || low.includes('o1') || low.includes('o3') || low.includes('o4') || low.includes('deep')) return 'high';
   return 'medium';
 }
@@ -1028,6 +1031,37 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     return true;
   }
 
+  async function remove(sessionId) {
+    if (disposed || !isSafeId(sessionId)) return false;
+    const isCurrent = sessionId === s.sessionId;
+    if (isCurrent) {
+      try {
+        if (currentStorage?.getItem(LAST_SESSION_KEY + scope) === sessionId) {
+          currentStorage.removeItem(LAST_SESSION_KEY + scope);
+        }
+      } catch { /* storage denied */ }
+    }
+    await api.post(paths.sessionDelete(courseId, sessionId), {});
+    if (isCurrent) {
+      epoch += 1;
+      win.clearTimeout(timer);
+      Object.assign(s, {phase: 'idle', error: '', slot: null, sessionId: null, rows: [], pending: [], running: false,
+        awaiting: false, lock: null, notice: '', draft: '', resourceDraft: false, everRead: false, readError: '', known: null, inline: [], historyCursor: null,
+        model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortSupported: null, effortBusy: false, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false,
+        stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
+        autoApproved: new Set(), resolvedApprovals: new Set(),
+        suggestion: null, suggestionBusy: false, suggestionError: '', modeInvitation: null, guideLocation,
+        generation: s.generation + 1});
+      win.clearTimeout(stopTimer);
+      emit();
+      requested = null;
+      await bind(null, {remember: false});
+      return true;
+    }
+    await refreshArtifacts(true);
+    return true;
+  }
+
   async function refreshSelectionCapabilities(slotKey = s.slot, expectedModel = s.model) {
     if (!slotKey || !expectedModel || isAppManagedTutorModel(expectedModel) || disposed) return null;
     const gen = s.generation;
@@ -1124,7 +1158,6 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       s.model = result?.model || target;
       s.hostModel = result?.host_model || (managed ? beforeHost : target);
       applyModelEffort(result);
-      if (isLocalTutorModel(s.model)) s.effortSupported = false;
       refreshSelectionCapabilities();
       s.notice = `The tutor now answers with ${labelFor(target)}.`;
     } catch {
@@ -1317,7 +1350,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     canSend,
     canStop,
     busy,
-    bind, poll, readEarlier, send, stop, reopen, startNew, rename, loadModels, setModel, setEffort, setTutorMode,
+    bind, poll, readEarlier, send, stop, reopen, startNew, rename, remove, loadModels, setModel, setEffort, setTutorMode,
     decideSuggestion, decideApproval, dismissModeInvitation,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     setDraft(text, {resource = s.resourceDraft} = {}) {

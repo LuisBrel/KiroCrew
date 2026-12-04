@@ -77,7 +77,6 @@ const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'};
-const ANTIGRAVITY_IMAGE_REASON = 'Choose a compatible Tutor model to send an image.';
 const SUPPORTED_IMAGES = new Set(Object.values(IMAGE_TYPES));
 const IMAGE_QUESTION = 'What can you read in this image?';
 
@@ -437,7 +436,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     fileInput.value = '';
     readAttachment(file);
   });
-  input.addEventListener('paste', event => {
+  composer.box.addEventListener('paste', event => {
     if (attachButton.disabled) return;
     const clipboard = event.clipboardData;
     const file = [...(clipboard?.files || [])].find(item => attachmentMime(item)) ||
@@ -451,19 +450,20 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!file) return;
     const version = ++attachmentVersion;
     readingAttachment = true;
-    const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-    const textOnly = isAntigravityTutorModel(session?.state().model);
-    const nativeAttachments = textOnly ? 'Choose a supported text or code file.' : 'Use Open in full chat for other file types.';
+    const rawName = typeof file.name === 'string' ? file.name : '';
+    const dot = rawName.lastIndexOf('.');
+    const ext = dot >= 0 ? rawName.slice(dot).toLowerCase() : '';
+    const nativeAttachments = 'Use Open in full chat for other file types.';
     const tooLong = 'Choose a text file with at most 12,000 characters.';
     try {
       const mime = attachmentMime(file);
       if (mime) {
-        if (textOnly) throw new Error(ANTIGRAVITY_IMAGE_REASON);
         if (file.size > MAX_IMAGE_BYTES) throw new Error('Choose an image no larger than 4 MB.');
         const data = await imageData(win, file);
         if (!data) throw new Error('The image is empty.');
         if (version !== attachmentVersion) return;
-        const name = (file.name || 'Pasted image').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 100);
+        const fallbackExt = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
+        const name = (rawName || `Pasted image.${fallbackExt}`).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 100);
         showAttachment({name, image: {name, mime, data}});
         return;
       }
@@ -617,6 +617,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const morePanel = h('div', {class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'More tutor actions'}},
     h('div', {class: 'lh-chat-tools'},
       button('Flashcards', {icon: 'note', title: 'Review cards for this section and check your recall', onClick: () => practise('flashcards')}),
+      button('Practice & Exam prep', {icon: 'target', title: 'Open quizzes, Syntea exam prep, and mock exams', onClick: () => ctx.navigate({view: 'exam-prep'})}),
+      button('Progress & Timer', {icon: 'chart', title: 'Open study progress, weekly goals, and focus timer', onClick: () => ctx.navigate({view: 'progress'})}),
       button('Explain it differently', {icon: 'swap', title: 'Draft a request for another explanation of this topic', onClick: () => fill(ACTION_TEXT.differently(topicTitle()))}),
       button('My weak areas', {icon: 'chart', title: 'See topics to review based on saved practice', onClick: () => showWeakAreas()}),
       liveVoiceBtn,
@@ -627,7 +629,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const more = attachPopover(moreBtn, morePanel);
   morePanel.addEventListener('click', e => { if (e.target.closest('button, a[href]')) more.close(morePanel.contains(document.activeElement)); });
   const tools = h('div', {class: 'lh-chat-tools lh-chat-footer-tools', attrs: {role: 'group', 'aria-label': 'Conversation controls'}},
-    guidedBtn, worksheetBtn, projectBtn, chatsBtn, ideasBtn);
+    guidedBtn, worksheetBtn, projectBtn, h('span', {class: 'lh-pop-anchor'}, moreBtn, morePanel), chatsBtn, ideasBtn);
   const showFullBtn = button('Show full answer', {icon: 'arrow', title: 'Skip Socratic steps and show the complete worked explanation now',
     onClick: () => sendText('Show me the full explanation and worked solution now.')});
   showFullBtn.dataset.part = 'show-full-answer';
@@ -641,8 +643,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     button('Worked solution', {icon: 'check', title: 'Draft a request for a worked example and a check you can try', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
     button('Exam exercise', {icon: 'sparkle', title: 'Draft exam questions with marks and a worked review after you try',
       onClick: () => fill(ACTION_TEXT.exam(topicTitle()))}),
-    showFullBtn,
-    h('span', {class: 'lh-pop-anchor'}, moreBtn, morePanel));
+    showFullBtn);
   const guidedHost = h('div', {class: 'lh-tutor-guided-host', dataset: {part: 'guided-tutor'}});
   const guidedClose = button('Close', {icon: 'close', attrs: {title: 'Close Guided Study and keep this conversation'}});
   guidedClose.dataset.part = 'guided-study-close';
@@ -842,7 +843,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   log.addEventListener('wheel', stopGuidedAutoAlign, {passive: true});
   log.addEventListener('touchstart', stopGuidedAutoAlign, {passive: true});
 
-  const pin = () => { if (follower.following()) log.scrollTop = log.scrollHeight; else jump.hidden = false; };
+  const pin = () => {
+    if (guidedOpen && Date.now() < guidedAlignUntil) { alignGuided(); return; }
+    if (follower.following()) log.scrollTop = log.scrollHeight;
+    else jump.hidden = false;
+  };
 
   const EXPANDED_KEY = 'learning-hub:tutor-expanded:v1:';
   /** The Hub root (.lh-app). Study-focus mode sets data-tutor-focus on it so CSS can overlay
@@ -1730,6 +1735,27 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     });
   }
 
+  function deleteChat(row, title) {
+    const target = session;
+    const body = h('div', {class: 'lh-stack'},
+      h('p', {text: `Delete "${title}" from Your conversations?`}),
+      h('p', {class: 'lh-small', text: 'This removes the conversation from your course list. You can start a new conversation anytime.'}));
+    const confirm = dialog({
+      title: 'Delete conversation',
+      body: () => body,
+      actions: [{label: 'Cancel'}, {label: 'Delete', value: 'delete', primary: true}],
+    });
+    confirm.done.then(async action => {
+      if (action !== 'delete') return;
+      try {
+        await target.remove(row.id);
+        if (target === session && (chatExpanded || guidedOpen || !side.getClientRects().length)) openHistory();
+      } catch (error) {
+        toast?.(friendlyError(error));
+      }
+    });
+  }
+
   function renderHistory(s) {
     const {course, route} = store.get();
     const next = [course.detail?.sessions || s.history, course.outline, route, s.sessionId, session.busy()];
@@ -1785,6 +1811,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         title: 'Rename conversation', onClick: () => {
           historyDialog?.close();
           renameChat(row, title);
+        }}),
+      button(`Delete ${title}`, {icon: 'trash', iconOnly: true, cls: 'lh-history-delete',
+        title: 'Delete conversation', onClick: () => {
+          historyDialog?.close();
+          deleteChat(row, title);
         }}));
     }
     const unitNodes = [...groups.values()].map(({title, sections}) => {
@@ -1837,9 +1868,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock || s.readOnly;
     attachButton.disabled = s.phase !== 'ready' || input.readOnly;
-    const textOnly = isAntigravityTutorModel(s.model);
-    fileInput.accept = textOnly ? TEXT_ATTACHMENT_ACCEPT : allAttachments;
-    attachButton.title = textOnly ? 'Attach a text file' : 'Attach a text file or a PNG, JPEG or WebP image';
+    fileInput.accept = allAttachments;
+    attachButton.title = 'Attach a text file or a PNG, JPEG or WebP image (you can also paste an image)';
     newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
     worksheetBtn.disabled = !s.sessionId;
     const href = s.phase === 'ready' && !isAppManagedTutorModel(s.model) && fullChatHref(s.slot);
@@ -2031,10 +2061,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const message = text.trim() || IMAGE_QUESTION;
       const reviewing = !transcriptionReview.hidden;
       const reviewed = reviewing ? transcription.value.trim() : '';
-      if (!reviewing && isAntigravityTutorModel(target.state().model)) {
-        note.textContent = ANTIGRAVITY_IMAGE_REASON;
-        return false;
-      }
       if (reviewing && !reviewed) {
         note.textContent = 'Enter the reviewed image text or remove the attachment.';
         return false;

@@ -62,3 +62,29 @@ def test_native_route_uses_host_vision_announcement_for_the_verified_model():
     runtime.initialize_result = {}
     assert tutor_images.native_input(state, slot, verified) is False
     assert tutor_images.native_input(SimpleNamespace(), slot, verified) is False
+
+
+def test_transcribe_falls_back_to_qwen4_vlm_when_ocr_fails(monkeypatch):
+    import asyncio
+    image = tutor_images.unpack(png_payload())
+    calls = []
+
+    class FakeSession:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            pass
+
+    async def fake_transcribe_with_model(_client, model, _prompt, _image, **_kw):
+        calls.append(model)
+        if model == tutor_images.OCR_MODEL:
+            raise ValueError('OCR unavailable')
+        return 'y = x^2 + 1'
+
+    monkeypatch.setattr(tutor_images.local_tutor, 'completion_client', lambda _timeout: FakeSession())
+    monkeypatch.setattr(tutor_images, '_transcribe_with_model', fake_transcribe_with_model)
+
+    text = asyncio.run(tutor_images.transcribe(image))
+    assert text == 'y = x^2 + 1'
+    assert calls == [tutor_images.OCR_MODEL, tutor_images.QWEN4_VLM_MODEL]
