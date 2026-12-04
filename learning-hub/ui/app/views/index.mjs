@@ -38,8 +38,13 @@ export const VIEWS = Object.freeze([
 export const VIEW_IDS = Object.freeze(VIEWS.map(v => v.id));
 export function viewById(id) { return VIEWS.find(v => v.id === id) || null; }
 
-/** Resolve a view's module URL next to this registry file. */
-export function moduleUrl(view, base = import.meta.url) { return new URL(view.module, base).href; }
+/** Resolve a view's module URL next to this registry file, preserving any cache-bust query. */
+export function moduleUrl(view, base = import.meta.url) {
+  const url = new URL(view.module, base);
+  const v = new URL(base).searchParams.get('v');
+  if (v && !url.searchParams.has('v')) url.searchParams.set('v', v);
+  return url.href;
+}
 
 /** Load a view module; null when it is missing or exports no mount(). */
 export async function loadView(id, importer = url => import(url)) {

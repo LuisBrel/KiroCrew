@@ -2,7 +2,6 @@
  *  and Progress & Focus Timer in one unified workspace with a direct Tutor shortcut. */
 import {h, button} from '../dom.mjs';
 import {icon} from '../icons.mjs';
-import {mountView} from './index.mjs';
 import {mount as mountPractice} from './practice.mjs';
 import {mount as mountExamPrep} from './exam-prep.mjs';
 import {mount as mountProgress} from './progress.mjs';
@@ -51,7 +50,8 @@ export function createSubtabStore(parentStore, subId, getActive) {
 
 export function mount(el, ctx) {
   const {store, navigate} = ctx;
-  let active = 'practice';
+  let active = store.get()?.route?.view === 'exam-prep' ? 'exam-prep'
+    : store.get()?.route?.view === 'progress' ? 'progress' : 'practice';
   let disposed = false;
 
   const panels = new Map();
@@ -107,7 +107,12 @@ export function mount(el, ctx) {
       const cleanup = sub.mount(panel, childCtx);
       disposers.set(id, typeof cleanup === 'function' ? cleanup : null);
     } catch {
-      disposers.set(id, mountView(id, panel, childCtx));
+      panel.replaceChildren(h('section', {class: 'lh-banner error', attrs: {role: 'alert'}},
+        icon('alert'),
+        h('div', null,
+          h('h2', {text: `${sub.label} could not open`}),
+          h('p', {text: 'Something went wrong while opening this section. Your progress is safe.'}))));
+      disposers.set(id, null);
     }
   }
 
@@ -130,27 +135,22 @@ export function mount(el, ctx) {
     }
   }
 
-  function syncFromStore(s) {
+  function syncFromStore(s, prev) {
     for (const entry of subStores.values()) entry.notify(s);
     if (s?.practiceIntent) {
       select('practice');
       return;
     }
-    if (s?.practiceSubtab && SUBTABS.some(item => item.id === s.practiceSubtab)) {
-      const target = s.practiceSubtab;
-      store.set({practiceSubtab: null});
-      select(target);
+    const nextView = s?.route?.view;
+    const prevView = prev?.route?.view;
+    if (nextView !== prevView) {
+      if (nextView === 'exam-prep') select('exam-prep');
+      else if (nextView === 'progress') select('progress');
+      else if (nextView === 'practice' && prevView && !HUB_VIEWS.has(prevView)) select(active);
     }
   }
 
-  const initial = store.get();
-  if (initial?.practiceSubtab && SUBTABS.some(item => item.id === initial.practiceSubtab)) {
-    const target = initial.practiceSubtab;
-    store.set({practiceSubtab: null});
-    select(target);
-  } else {
-    select(active);
-  }
+  select(active);
 
   const unsub = store.subscribe(syncFromStore);
   return () => {

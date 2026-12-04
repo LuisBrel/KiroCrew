@@ -642,9 +642,6 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   function showView(s) {
     const requested = viewById(s.route.view) || VIEWS[0];
     const id = requested.aliasOf || requested.id;
-    if (requested.aliasOf && requested.subtab) {
-      store.set({practiceSubtab: requested.subtab});
-    }
     const active = panelFor(id);
     for (const {el} of panels.values()) el.hidden = el !== active;
     tabs.select(viewById(id).placement === 'tab' ? id : null);
@@ -665,7 +662,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       compactWidth.value = s.reading.width;
       if (prev.reading) writeReadingWidth(storage, s.reading.width);
     }
-    shell.dataset.view = s.route?.view || 'home';
+    shell.dataset.view = viewById(s.route?.view)?.aliasOf || s.route?.view || 'home';
     widthSeg.hidden = s.route.view !== 'study';
     compactWidthWrap.hidden = widthSeg.hidden;
     findTools.hidden = !['study', 'tutor'].includes(s.route.view);
