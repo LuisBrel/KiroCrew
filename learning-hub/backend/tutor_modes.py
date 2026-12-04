@@ -1431,8 +1431,11 @@ def coaching_frame(
                       "equation count, answer-only format or short limit applies to the whole reply.")
     if intent == "in_chat" and teaching_depth == "foundations":
         direction += " Keep the whole lesson and any learner response in this chat."
-    if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
-        direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project", "guided"):
+        if handoff_available:
+            direction += " Learning Hub is presenting a one-click Start activity button right below this reply; briefly invite the learner to click it rather than saying you cannot open tools."
+        else:
+            direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
     sequence_reference = (math_teaching and method_turn and not _SEQUENCE_SUM_OR_LIMIT.search(user_message)
                           and ((_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
                                or _GEOMETRIC_RATIO.search(user_message)))

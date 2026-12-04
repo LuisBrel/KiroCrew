@@ -1040,7 +1040,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     start_quiz: (p, opts) => practise('quiz', {...opts, sectionId: p.section_id}),
     start_tense_contrast: (p, opts) => p.section_id === TENSE_CONTRAST_SECTION &&
       opts?.current?.() && showTenseContrast(p.response_type),
-    open_guided_study: () => openGuided({focus: false}),
+    open_guided_study: () => { openGuided({focus: false}); return true; },
     run_worked_solution: p => fillWithoutHijack(ACTION_TEXT.worked(p.topic || topicTitle())),
     run_exam_exercise: p => fillWithoutHijack(ACTION_TEXT.exam(p.topic || topicTitle())),
     start_trivia: () => practise('trivia'),
@@ -1142,7 +1142,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const offer = s.suggestion;
     const actionable = offer?.state === 'proposed' || offer?.state === 'failed';
     const needsReceipt = !!offer && offer.id === pendingReceipt?.id && offer.attempt === pendingReceipt.attempt;
-    const show = !s.readOnly && Number.isSafeInteger(offer?.attempt) && NATIVE_HANDOFFS.has(offer.action?.kind)
+    const show = !s.readOnly && Number.isSafeInteger(offer?.attempt)
+      && (NATIVE_HANDOFFS.has(offer.action?.kind) || offer.action?.kind === 'open_guided_study')
       && (actionable || needsReceipt || offer.state === 'accepted');
     suggestionBox.hidden = !show;
     if (!show) {
