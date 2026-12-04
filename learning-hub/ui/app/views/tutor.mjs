@@ -437,7 +437,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     fileInput.value = '';
     readAttachment(file);
   });
-  composer.box.addEventListener('paste', event => {
+  composer.form.addEventListener('paste', event => {
     if (attachButton.disabled) return;
     const clipboard = event.clipboardData;
     const file = [...(clipboard?.files || [])].find(item => attachmentMime(item)) ||
