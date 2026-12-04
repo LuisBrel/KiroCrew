@@ -293,10 +293,10 @@ def test_mro_rejects_cycles_and_inconsistent_c3():
 
 def test_thirteen_course_frontier_parity():
     import re
-    assert len(coaching_engine.COURSES) == 13
+    assert len(coaching_engine.COURSES) == 14
     agents_dir = ROOT / "agents"
     conductor_prompt = json.loads((agents_dir / "learning-hub-conductor.json").read_text(encoding="utf-8"))["prompt"]
-    assert "thirteen courses" in conductor_prompt.lower()
+    assert "fourteen courses" in conductor_prompt.lower()
     assert "nine courses" not in conductor_prompt.lower()
 
     for cid in coaching_engine.COURSES:

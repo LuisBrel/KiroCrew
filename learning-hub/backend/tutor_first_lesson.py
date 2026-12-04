@@ -74,6 +74,12 @@ _LESSONS = {
         'example': 'You meet a neighbor and say “¡Hola!”',
         'check': 'Someone waves to you. What short Spanish greeting can you say back?',
     },
+    'research-methods': {
+        'title': 'Turn a broad topic into a testable question',
+        'idea': 'A research question names what you compare and what outcome you measure.',
+        'example': 'Instead of “Is sleep good?”, ask “Do students who sleep 8 hours score higher on a memory quiz than those who sleep 5?”',
+        'check': 'What outcome would you measure to test whether flashcards improve vocabulary recall?',
+    },
     'interdisciplinary-knowledge': {
         'title': 'One problem, different questions',
         'idea': 'Different subjects can answer different parts of the same problem.',
@@ -100,6 +106,7 @@ _SUBJECTS = {
     'sql-databases': r'sql(?: and (?:relational )?databases)?|(?:relational )?databases',
     'german-c1': r'c1 german|german c1|advanced german|german',
     'spanish': r'spanish',
+    'research-methods': r'research methods?|scientific methods?|research design',
     'interdisciplinary-knowledge': r'(?:broad )?interdisciplinary knowledge|interdisciplinary studies',
     'communication-business': r'communication (?:and|&) business(?: practice)?|business communication',
 }

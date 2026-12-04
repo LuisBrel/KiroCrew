@@ -35,7 +35,7 @@ MAX_SETTINGS_BYTES = 16 * 1024
 CODING_COURSES = frozenset({"python", "oop-functional-python", "sql-databases"})
 PYTHON_WORKSHEET_COURSES = frozenset({
     "python", "oop-functional-python", "statistics", "math-analysis",
-    "computer-vision", "artificial-intelligence", "cloud-computing",
+    "computer-vision", "artificial-intelligence", "cloud-computing", "research-methods",
 })
 SCRATCHPAD_WORKSHEET_COURSES = frozenset({"german", "german-c1", "spanish", "interdisciplinary-knowledge", "communication-business"})
 SIMULATORS_BY_COURSE = {
@@ -50,6 +50,7 @@ SIMULATORS_BY_COURSE = {
     "german-c1": ["german-syntax-builder"],
     "spanish": ["spanish-contrast-lab"],
     "cloud-computing": ["cloud-sla-architecture-sim"],
+    "research-methods": ["argument-evidence-mapper", "bayes-explorer"],
     "interdisciplinary-knowledge": ["argument-evidence-mapper"],
     "communication-business": ["comm-framework-studio", "argument-evidence-mapper"],
 }
@@ -166,9 +167,22 @@ def recommend_mode(
 
 _LOGGER = logging.getLogger(__name__)
 _EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error)
-_UNIT0_PREFIXES = dict(zip(COURSES, (
-    "P", "CV", "S", "AI", "DE", "PY", "CC", "OOP", "SQL", "DEC", "ES", "IK", "CB",
-)))
+_UNIT0_PREFIXES = {
+    "math-analysis": "P",
+    "computer-vision": "CV",
+    "statistics": "S",
+    "artificial-intelligence": "AI",
+    "german": "DE",
+    "python": "PY",
+    "cloud-computing": "CC",
+    "oop-functional-python": "OOP",
+    "sql-databases": "SQL",
+    "german-c1": "DEC",
+    "spanish": "ES",
+    "research-methods": "RM",
+    "interdisciplinary-knowledge": "IK",
+    "communication-business": "CB",
+}
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
 _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern in (
     ("mock", r"\b(mock exam|timed mock|prüfungssimulation|simulacro de examen)\b"),
@@ -352,7 +366,7 @@ def _course_features(course_id, *, outline, section, unit, history, due=None, vo
         "assessment": assessment,
         "mock_eligibility": mock_eligibility,
         "course_tool_granted": granted,
-        "foundation_anchor": ({"unit_id": foundation["id"], "section_pattern": f"{_UNIT0_PREFIXES[course_id]}0.*",
+        "foundation_anchor": ({"unit_id": foundation["id"], "section_pattern": f"{_UNIT0_PREFIXES.get(course_id, 'U')}0.*",
                                "first_section_id": next((x["id"] for x in foundation.get("sections", []) if x.get("id")), None)}
                               if granted and foundation else None),
     }
