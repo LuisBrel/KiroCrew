@@ -589,7 +589,7 @@
 
 /* ===== RESPONSIVE: container queries on .lh-app, so the layout fits a narrow KiroCrew pane ===== */
 .lh-app[data-embedded="true"] { --lh-embed-offset: 100px; min-height: 0; }
-@container (max-width: 1120px) {
+@container (max-width: 960px) {
   .lh-shell { grid-template-columns: 236px minmax(0, 1fr); }
   .lh-content { padding: 25px 23px 40px; }
   .lh-topbar { padding: 10px 23px; }
@@ -838,7 +838,7 @@
 .lh-grade-form input[type="date"] { flex: 0 1 165px; min-width: 145px; }
 
 /* ===== TUTOR CONTAINMENT, EXPANDED CHAT & APPROVAL OVERFLOW FIX (v0.24.6) ===== */
-.lh-app .lh-tutor { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 390px); gap: 20px; align-items: start; min-width: 0; }
+.lh-app .lh-tutor { display: grid; grid-template-columns: minmax(0, 1fr) clamp(310px, 27vw, 390px); gap: 20px; align-items: start; min-width: 0; }
 .lh-app .lh-tutor[data-guided-open="true"],
 .lh-app .lh-tutor[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
 .lh-app .lh-tutor .lh-chat {
@@ -1127,7 +1127,7 @@
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
   background: var(--lh-card); color: var(--lh-text); font: 12px/1.5 var(--lh-mono);
 }
-@container (max-width: 1120px) {
+@container (max-width: 960px) {
   .lh-app .lh-tutor { grid-template-columns: minmax(0, 1fr); }
   .lh-app .lh-tutor-side { display: none; }
   .lh-app .lh-tutor .lh-tutor-chats { display: inline-flex; }

@@ -188,7 +188,8 @@ _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern
     ("mock", r"\b(mock exam|timed mock|prüfungssimulation|simulacro de examen)\b"),
     ("voice", r"\b(gemini live|spoken practice|oral drill|mündlich üben|práctica oral)\b"),
     ("worksheet", r"\b(worksheet|scratchpad|arbeitsblatt|hoja de ejercicios)\b"),
-    ("project", r"\b(project studio|projektstudio|estudio de proyectos)\b"),
+    ("project", r"\b(project studio|projektstudio|estudio de proyectos|(?:build|start|open|suggest|give me|work on) (?:a |an )?(?:mini[- ]?|small |hands[- ]?on |practice )?project)\b"),
+    ("guided", r"\b(guided study|study loop|geführtes lernen|estudio guiado)\b"),
     ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
     ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),
     ("walkthrough", r"\b(?:explain(?: to me| me)? how to (?:solve|calculate|work out)|"
@@ -210,7 +211,7 @@ _DECLINE = re.compile(
     r"\b(?:no|without|decline|skip|avoid|do not|don[’']t|not|kein\w*|ohne|nicht|sin|rechazo)"
     r"(?:\s+(?:want|need|wish|to|use|open|start|take|do|give|me|a|an|any|the|"
     r"quiero|usar|hacer|un[ao]?|las?|los?|ein\w*|das|die|den))*\s*$", re.I)
-_ACTIVITY_INTENTS = frozenset({"mock", "voice", "worksheet", "project", "recall", "quiz"})
+_ACTIVITY_INTENTS = frozenset({"mock", "voice", "worksheet", "project", "guided", "recall", "quiz"})
 _QUESTION_OPENING = r"what|why|how|which|when|where|was|warum|wie|wann|wo|welch\w*|¿?(?:qué|cómo|cuándo|cuál|dónde|por qué)"
 _QUICK_QUESTION = re.compile(rf"^(?:{_QUESTION_OPENING})\b", re.I)
 _QUICK = re.compile(rf"^(?:{_QUESTION_OPENING}|define|explain|definiere|erkläre|explica)\b", re.I)
