@@ -1431,6 +1431,11 @@ def coaching_frame(
                       "equation count, answer-only format or short limit applies to the whole reply.")
     if intent == "in_chat" and teaching_depth == "foundations":
         direction += " Keep the whole lesson and any learner response in this chat."
+    if intent == "project":
+        direction += (" When suggesting or designing an example project for a topic or unit, give: "
+                      "(1) the real-world problem it solves and why this topic's exact math/concepts power it, "
+                      "(2) tiny concrete inputs and expected outputs, (3) 3 short build milestones, and "
+                      "(4) one check or test to verify it.")
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project", "guided"):
         if handoff_available:
             direction += " Learning Hub is presenting a one-click Start activity button right below this reply; briefly invite the learner to click it rather than saying you cannot open tools."

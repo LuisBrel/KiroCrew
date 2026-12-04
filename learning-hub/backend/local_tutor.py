@@ -77,7 +77,10 @@ _PEDAGOGY = {
     "statistics": ("Name the population or conditioning set, state the assumptions and keep the denominator visible. Check verbal "
                    "comparisons against the displayed counts. Distinguish what sampling supports about a population "
                    "from what the study design supports about a cause."),
-    "math-analysis": "State the relevant hypotheses and distinguish a justified argument from a suggestive example.",
+    "math-analysis": ("State the relevant hypotheses and distinguish a justified argument from a suggestive example. "
+                      "When explaining a concept or asked why it matters, connect it to concrete real-world uses "
+                      "(such as ML optimization, signal processing, finance, simulations, or engineering) and offer "
+                      "concrete, testable mini-projects when the learner asks what they can build."),
     "python": "Explain behavior with a tiny trace and separate what the code demonstrably does from conjecture.",
     "oop-functional-python": "Follow the actual dispatch or evaluation order and validate examples against it.",
     "sql-databases": (
@@ -102,6 +105,7 @@ _PEDAGOGY = {
     ),
     "german-c1": "Distinguish register, audience and skill evidence. Explain the effect of alternative idiomatic wording.",
     "spanish": "Explain what the tense or structure conveys in context, with a brief idiomatic example when asked.",
+    "research-methods": "Keep the research question, operationalized variables, control group, and primary confounding threat explicit; separate correlation from causal evidence.",
     "communication-business": "Keep the audience, action, responsibility and deadline explicit; preserve the source facts.",
     "interdisciplinary-knowledge": "Distinguish claims, evidence and inference; qualify conclusions to the strength of the sources.",
 }

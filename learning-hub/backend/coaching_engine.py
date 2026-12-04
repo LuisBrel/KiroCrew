@@ -188,7 +188,9 @@ _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern
     ("mock", r"\b(mock exam|timed mock|prüfungssimulation|simulacro de examen)\b"),
     ("voice", r"\b(gemini live|spoken practice|oral drill|mündlich üben|práctica oral)\b"),
     ("worksheet", r"\b(worksheet|scratchpad|arbeitsblatt|hoja de ejercicios)\b"),
-    ("project", r"\b(project studio|projektstudio|estudio de proyectos|(?:build|start|open|suggest|give me|work on) (?:a |an )?(?:mini[- ]?|small |hands[- ]?on |practice )?project)\b"),
+    ("project", r"\b(project studio|projektstudio|estudio de proyectos|"
+                r"(?:example|good|real[- ]?world|mini[- ]?|small|hands[- ]?on|practice|coding|applied)?\s*project\s+(?:idea|example|for\b|on\b|using\b|with\b|to\b)|"
+                r"(?:build|start|open|suggest|design|give me|show me|work on|recommend)\s+(?:an?\s+)?(?:example\s+(?:of\s+)?(?:an?\s+)?)?(?:good\s+|mini[- ]?|small\s+|hands[- ]?on\s+|real[- ]?world\s+|practice\s+|applied\s+)?project)\b"),
     ("guided", r"\b(guided study|study loop|geführtes lernen|estudio guiado)\b"),
     ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
     ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),

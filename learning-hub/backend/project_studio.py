@@ -348,6 +348,29 @@ TEMPLATES: dict[str, list[dict]] = {
             ],
         }
     ],
+    "research-methods": [
+        {
+            "id": "rm-study-protocol-lab",
+            "title": "Experimental Study Protocol & Confounder Audit Kit",
+            "runner": "python-tests",
+            "brief": "Operationalize variables, specify randomization and blinding controls, and run automated confounder/attrition checks.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Research Study Protocol Spec\n\n## 1. Testable Question & Variables\n- Independent variable (intervention), dependent outcome, and target population:\n\n## 2. Controls & Confounder Guards\n- Randomization, blinding, inclusion/exclusion rules, and pre-registered stopping criteria.\n",
+                },
+                {"path": "src/__init__.py", "content": ""},
+                {
+                    "path": "src/audit.py",
+                    "content": 'def retention_rate(enrolled: int, analyzed: int) -> float:\n    """TODO: Validate enrolled > 0 and 0 <= analyzed <= enrolled, then return analyzed / enrolled."""\n    raise NotImplementedError("Implement retention_rate")\n',
+                },
+                {
+                    "path": "tests/test_audit.py",
+                    "content": 'import unittest\nfrom src.audit import retention_rate\n\n\nclass AuditTests(unittest.TestCase):\n    def test_retention_rate_basic(self):\n        self.assertAlmostEqual(retention_rate(100, 88), 0.88)\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+                },
+            ],
+        }
+    ],
 }
 
 FALLBACK_TEMPLATE = {
