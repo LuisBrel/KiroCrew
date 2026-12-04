@@ -19,7 +19,10 @@ from urllib.parse import quote
 from aiohttp import web
 from multidict import CIMultiDict, CIMultiDictProxy, MultiDict, MultiDictProxy
 from yarl import URL
-from .finance import ScenarioError, calculate, parse_saved
+from .finance import (
+    ScenarioError, calculate, parse_saved,
+    calculate_subscriptions, parse_saved_subscriptions,
+)
 
 MAX_RESPONSE = 4 * 1024 * 1024
 MAX_BODY = 64 * 1024
@@ -400,9 +403,86 @@ async def scenario(request, ctx=None):
         return _failure(exc)
 
 
+async def create_subscriptions(request, ctx=None):
+    await _admit(request)
+    try:
+        if request.content_type != "application/json":
+            raise ScenarioError("use application/json")
+        data = bytearray()
+        async for chunk in request.content.iter_chunked(4096):
+            data.extend(chunk)
+            if len(data) > MAX_BODY:
+                raise ScenarioError("subscription request too large")
+        record = calculate_subscriptions(json.loads(data))
+        sub_id = "venture-finance-subs-" + hashlib.sha256(json.dumps(record["inputs"], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:27]
+        body = {"slug": sub_id, "name": record["inputs"]["name"], "kind": "json", "source": "manual",
+                "tags": ["venture", "venture:finance", "venture:subscriptions"],
+                "description": "Owner-entered recurring costs and discounts; not bank actuals or a financial commitment.",
+                "content": json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False)}
+        existing = False
+        try:
+            readback = await _native(request, "artifact", match={"slug": sub_id})
+            existing = True
+        except NativeFailure as exc:
+            if exc.status != 404:
+                raise
+            try:
+                await _native(request, "save_artifact", body=body)
+            except NativeFailure as write_exc:
+                if write_exc.status != 409:
+                    raise
+                existing = True
+            readback = await _native(request, "artifact", match={"slug": sub_id})
+        if not isinstance(readback, dict) or readback.get("slug") != sub_id:
+            raise ReadbackError("native subscription readback identity differs")
+        if "venture:finance" not in _tags(readback):
+            raise ReadbackError("subscription identity is already used by unrelated material")
+        try:
+            stored = parse_saved_subscriptions(readback.get("content"))
+        except (ScenarioError, ValueError, TypeError, RecursionError) as exc:
+            raise ReadbackError("stored subscription ledger cannot be read back: " + str(exc)) from exc
+        if stored != record:
+            raise ReadbackError("native subscription readback differs; do not retry blindly")
+        return _json({"status": "saved-and-read-back", "artifact": _artifact(readback),
+                      "ledger": record, "reused_existing": existing,
+                      "financial_commitment_authorized": False}, status=200 if existing else 201)
+    except ReadbackError as exc:
+        return _failure(exc)
+    except RecursionError:
+        return _json({"status": "rejected", "error": "subscription JSON is nested too deeply"}, status=400)
+    except ScenarioError as exc:
+        return _json({"status": "rejected", "error": str(exc)}, status=400)
+    except json.JSONDecodeError:
+        return _json({"status": "rejected", "error": "subscription body is not valid JSON"}, status=400)
+    except (ValueError, TypeError):
+        return _json({"status": "rejected", "error": "subscription input could not be validated"}, status=400)
+
+
+async def subscriptions_ledger(request, ctx=None):
+    await _admit(request)
+    try:
+        slug = request.match_info.get("slug", "")
+        if not SLUG.fullmatch(slug):
+            raise RequestError("invalid artifact identity")
+        record = await _native(request, "artifact", match={"slug": slug})
+        if not isinstance(record, dict) or record.get("slug") != slug:
+            raise ReadbackError("native subscription response differs from the selected identity")
+        if "venture:finance" not in _tags(record):
+            raise ReadbackError("not a Finance-tagged artifact")
+        try:
+            saved = parse_saved_subscriptions(record.get("content"))
+        except (ScenarioError, ValueError, TypeError, RecursionError) as exc:
+            raise ReadbackError("stored subscription ledger is not valid: " + str(exc)) from exc
+        return _json({"status": "live", "artifact": _artifact(record), "ledger": saved})
+    except (ReadbackError, RequestError, ValueError, TypeError, RecursionError) as exc:
+        return _failure(exc)
+
+
 def register_routes(ctx=None):
     from kiro_crew.apps.route_registry import AppRoute
     return [AppRoute("GET", "/records/artifacts", artifacts), AppRoute("GET", "/records/tasks", tasks),
             AppRoute("GET", "/records/sources", sources), AppRoute("GET", "/records/knowledge", knowledge),
             AppRoute("POST", "/records/finance/scenarios", create_scenario),
-            AppRoute("GET", "/records/finance/scenarios/{slug}", scenario)]
+            AppRoute("GET", "/records/finance/scenarios/{slug}", scenario),
+            AppRoute("POST", "/records/finance/subscriptions", create_subscriptions),
+            AppRoute("GET", "/records/finance/subscriptions/{slug}", subscriptions_ledger)]

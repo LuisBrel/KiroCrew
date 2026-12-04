@@ -2607,11 +2607,96 @@ function ScenarioResult({ saved }) {
     s.limitations.map((x) => /* @__PURE__ */ jsx3("p", { className: "text-xs text-muted", children: x }, x))
   ] });
 }
+function SubscriptionLedgerResult({ saved }) {
+  const l = saved.ledger, cur = l.inputs.currency;
+  return /* @__PURE__ */ jsxs3("div", { className: "space-y-3 rounded-lg border border-border p-4", children: [
+    /* @__PURE__ */ jsx3("h3", { className: "font-semibold", children: l.inputs.name }),
+    /* @__PURE__ */ jsxs3("p", { className: "text-xs text-muted", children: [
+      l.classification,
+      " \xB7 ",
+      l.active_count,
+      " active \xB7 ",
+      l.limited_count,
+      " limited \xB7 financial commitment authorized: no"
+    ] }),
+    /* @__PURE__ */ jsxs3("div", { className: "grid gap-2 text-sm sm:grid-cols-4", children: [
+      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly actual" }),
+        /* @__PURE__ */ jsxs3("div", { className: "font-semibold", children: [
+          cur,
+          " ",
+          l.monthly_actual_total
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly standard" }),
+        /* @__PURE__ */ jsxs3("div", { children: [
+          cur,
+          " ",
+          l.monthly_standard_total
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly savings" }),
+        /* @__PURE__ */ jsxs3("div", { className: "font-semibold", children: [
+          cur,
+          " ",
+          l.monthly_savings
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Annual actual" }),
+        /* @__PURE__ */ jsxs3("div", { children: [
+          cur,
+          " ",
+          l.annual_actual_total
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs3("table", { className: "w-full border-collapse text-left text-xs", children: [
+      /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Service" }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Cycle" }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Actual" }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Monthly eq." }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Status" }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Discount / limit" }),
+        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Renewal" })
+      ] }) }),
+      /* @__PURE__ */ jsx3("tbody", { children: l.items.map((it, i) => /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx3("td", { className: "p-2 font-medium", children: it.service }),
+        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.billing_cycle }),
+        /* @__PURE__ */ jsxs3("td", { className: "p-2", children: [
+          cur,
+          " ",
+          it.actual_cost
+        ] }),
+        /* @__PURE__ */ jsxs3("td", { className: "p-2", children: [
+          cur,
+          " ",
+          it.monthly_actual
+        ] }),
+        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.status }),
+        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.discount_note }),
+        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.renewal_date })
+      ] }, i)) })
+    ] })
+  ] });
+}
+var EMPTY_SUB_ITEM = { service: "", billing_cycle: "monthly", standard_cost: "0.00", actual_cost: "0.00", status: "active", discount_note: "", renewal_date: "" };
+var STARTER_SUB_ITEMS = [
+  { service: "AWS Route 53 Hosted Zone (luismachado.dev)", billing_cycle: "monthly", standard_cost: "0.50", actual_cost: "0.50", status: "active", discount_note: "fixed DNS zone", renewal_date: "monthly" },
+  { service: "AWS Route 53 Domain (luismachado.dev)", billing_cycle: "annual", standard_cost: "17.00", actual_cost: "17.00", status: "active", discount_note: "auto-renew", renewal_date: "2027-12-03" },
+  { service: "Google AI / Gemini Student Deal", billing_cycle: "monthly", standard_cost: "19.99", actual_cost: "0.00", status: "active", discount_note: "student discount (verify expiry)", renewal_date: "unknown" },
+  { service: "Limited AI / IDE Subscription", billing_cycle: "monthly", standard_cost: "0.00", actual_cost: "0.00", status: "limited", discount_note: "limited tier \u2014 enter actual price", renewal_date: "unknown" }
+];
 function Finance() {
   const api = useAppApi3(), mounted = useRef3(true), operation = useRef3(0);
   const records = useRead(recordPath("artifacts", { module: "finance" }));
   const [fields, setFields] = useState3({ name: "", currency: "", opening_cash: "", monthly_revenue: "", monthly_cost: "", months: 12, assumptions: "", sources: "" });
-  const [pending, setPending] = useState3(false), [notice, setNotice] = useState3(""), [scenario, setScenario] = useState3(null);
+  const [subName, setSubName] = useState3(""), [subCurrency, setSubCurrency] = useState3("USD"), [subNotes, setSubNotes] = useState3("");
+  const [subItems, setSubItems] = useState3([{ ...EMPTY_SUB_ITEM }]);
+  const [pending, setPending] = useState3(false), [notice, setNotice] = useState3(""), [scenario, setScenario] = useState3(null), [ledger, setLedger] = useState3(null);
   useEffect3(() => {
     mounted.current = true;
     return () => {
@@ -2621,6 +2706,13 @@ function Finance() {
   }, []);
   const change = (key, value) => setFields((v) => ({ ...v, [key]: value }));
   const lines = (text) => text.split("\n").map((x) => x.trim()).filter(Boolean);
+  const updateSubItem = (idx, key, value) => setSubItems((list) => list.map((it, i) => i === idx ? { ...it, [key]: value } : it));
+  const loadStarter = () => {
+    setSubName("Infra & Subscriptions Ledger");
+    setSubCurrency("USD");
+    setSubNotes("Owner-entered draft; verify actual billing amounts in AWS & provider consoles.");
+    setSubItems(STARTER_SUB_ITEMS.map((x) => ({ ...x })));
+  };
   const submit = async (e) => {
     e.preventDefault();
     if (pending) return;
@@ -2628,6 +2720,7 @@ function Finance() {
     setPending(true);
     setNotice("");
     setScenario(null);
+    setLedger(null);
     try {
       const payload = { ...fields, currency: fields.currency.toUpperCase(), assumptions: lines(fields.assumptions), sources: lines(fields.sources) };
       const response = await api.raw(base + "/records/finance/scenarios", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -2647,19 +2740,49 @@ function Finance() {
       if (mounted.current && op === operation.current) setPending(false);
     }
   };
+  const submitSubscriptions = async (e) => {
+    e.preventDefault();
+    if (pending) return;
+    const op = ++operation.current;
+    setPending(true);
+    setNotice("");
+    setScenario(null);
+    setLedger(null);
+    try {
+      const payload = { name: subName, currency: subCurrency.toUpperCase(), items: subItems, notes: lines(subNotes) };
+      const response = await api.raw(base + "/records/finance/subscriptions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const saved = parseBody(response.status, await response.text());
+      const problem = failure(response.ok, response.status, saved, "saved-and-read-back");
+      if (mounted.current && op === operation.current) {
+        if (problem) setNotice("Not saved: " + problem);
+        else {
+          setLedger(saved);
+          setNotice("Saved and read back: " + saved.artifact.slug);
+          records.refresh();
+        }
+      }
+    } catch (e2) {
+      if (mounted.current && op === operation.current) setNotice("Not confirmed: " + (e2 instanceof Error ? e2.message : "the save failed"));
+    } finally {
+      if (mounted.current && op === operation.current) setPending(false);
+    }
+  };
   const inspect = async (slug) => {
     if (pending) return;
     const op = ++operation.current;
     setNotice("Reading the latest version\u2026");
     setScenario(null);
+    setLedger(null);
     try {
-      const r = await api.raw(base + "/records/finance/scenarios/" + encodeURIComponent(slug), { method: "GET" });
+      const endpoint = slug.startsWith("venture-finance-subs-") ? "/records/finance/subscriptions/" : "/records/finance/scenarios/";
+      const r = await api.raw(base + endpoint + encodeURIComponent(slug), { method: "GET" });
       const value = parseBody(r.status, await r.text());
       const problem = failure(r.ok, r.status, value, "live");
       if (mounted.current && op === operation.current) {
         if (problem) setNotice("Not read: " + problem);
         else {
-          setScenario(value);
+          if (value?.ledger) setLedger(value);
+          else setScenario(value);
           setNotice("Showing Artifact " + slug);
         }
       }
@@ -2669,11 +2792,72 @@ function Finance() {
   };
   return /* @__PURE__ */ jsxs3("section", { "aria-label": "Finance", className: "space-y-5", children: [
     /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Finance scenarios" }),
+      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Finance, costs & subscriptions" }),
       /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: records.refresh, children: "Refresh" })
     ] }),
-    /* @__PURE__ */ jsx3(Intro, { children: "Cash-flow forecasts you save here are kept as versioned KiroCrew Artifacts. A forecast is not actuals. Venture never connects to a bank, and never buys or pays for anything." }),
-    /* @__PURE__ */ jsx3(ArtifactTable, { view: records, empty: "No scenarios are saved yet.", onOpen: inspect }),
+    /* @__PURE__ */ jsx3(Intro, { children: "Cash-flow forecasts and recurring cost ledgers saved here are kept as versioned KiroCrew Artifacts. They are owner-entered records, not live bank feeds. Venture never connects to a bank, and never buys or pays for anything." }),
+    /* @__PURE__ */ jsx3(ArtifactTable, { view: records, empty: "No finance artifacts are saved yet.", onOpen: inspect }),
+    /* @__PURE__ */ jsxs3("details", { className: "rounded-lg border border-border p-4", children: [
+      /* @__PURE__ */ jsx3("summary", { className: "cursor-pointer font-semibold", children: "Recurring costs & subscriptions ledger" }),
+      /* @__PURE__ */ jsxs3("form", { onSubmit: submitSubscriptions, className: "mt-4 space-y-3", children: [
+        /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-end gap-3", children: [
+          /* @__PURE__ */ jsxs3("label", { className: "text-sm flex-1 min-w-48", children: [
+            "Ledger name",
+            /* @__PURE__ */ jsx3("input", { required: true, maxLength: 160, className: inputClass2, value: subName, onChange: (e) => setSubName(e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-sm w-28", children: [
+            "Currency",
+            /* @__PURE__ */ jsx3("input", { required: true, pattern: "[A-Za-z]{3}", maxLength: 3, className: inputClass2, value: subCurrency, onChange: (e) => setSubCurrency(e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: loadStarter, children: "Load starter draft" })
+        ] }),
+        subItems.map((it, idx) => /* @__PURE__ */ jsxs3("div", { className: "grid gap-2 rounded border border-border p-3 sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs sm:col-span-2", children: [
+            "Service / domain",
+            /* @__PURE__ */ jsx3("input", { required: true, maxLength: 160, className: inputClass2, value: it.service, onChange: (e) => updateSubItem(idx, "service", e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Cycle",
+            /* @__PURE__ */ jsxs3("select", { className: inputClass2, value: it.billing_cycle, onChange: (e) => updateSubItem(idx, "billing_cycle", e.target.value), children: [
+              /* @__PURE__ */ jsx3("option", { value: "monthly", children: "monthly" }),
+              /* @__PURE__ */ jsx3("option", { value: "annual", children: "annual" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Status",
+            /* @__PURE__ */ jsxs3("select", { className: inputClass2, value: it.status, onChange: (e) => updateSubItem(idx, "status", e.target.value), children: [
+              /* @__PURE__ */ jsx3("option", { value: "active", children: "active" }),
+              /* @__PURE__ */ jsx3("option", { value: "limited", children: "limited" }),
+              /* @__PURE__ */ jsx3("option", { value: "paused", children: "paused" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Standard price",
+            /* @__PURE__ */ jsx3("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.standard_cost, onChange: (e) => updateSubItem(idx, "standard_cost", e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Your actual cost",
+            /* @__PURE__ */ jsx3("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.actual_cost, onChange: (e) => updateSubItem(idx, "actual_cost", e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Discount / limit note",
+            /* @__PURE__ */ jsx3("input", { maxLength: 300, className: inputClass2, value: it.discount_note, onChange: (e) => updateSubItem(idx, "discount_note", e.target.value) })
+          ] }),
+          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+            "Renewal / expiry",
+            /* @__PURE__ */ jsx3("input", { maxLength: 64, className: inputClass2, value: it.renewal_date, onChange: (e) => updateSubItem(idx, "renewal_date", e.target.value) })
+          ] })
+        ] }, idx)),
+        /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap gap-2", children: [
+          /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => setSubItems((l) => [...l, { ...EMPTY_SUB_ITEM }]), children: "Add item" }),
+          /* @__PURE__ */ jsx3("button", { disabled: pending, className: buttonClass2, type: "submit", children: pending ? "Saving\u2026" : "Save cost ledger" })
+        ] }),
+        /* @__PURE__ */ jsxs3("label", { className: "block text-xs", children: [
+          "Notes, one per line",
+          /* @__PURE__ */ jsx3("textarea", { rows: 2, maxLength: 5e3, className: inputClass2, value: subNotes, onChange: (e) => setSubNotes(e.target.value) })
+        ] })
+      ] })
+    ] }),
     /* @__PURE__ */ jsxs3("details", { className: "rounded-lg border border-border p-4", children: [
       /* @__PURE__ */ jsx3("summary", { className: "cursor-pointer font-semibold", children: "New cash-flow scenario" }),
       /* @__PURE__ */ jsxs3("form", { onSubmit: submit, className: "mt-4 grid gap-3 sm:grid-cols-2", children: [
@@ -2706,7 +2890,8 @@ function Finance() {
       ] })
     ] }),
     /* @__PURE__ */ jsx3("p", { role: "status", "aria-live": "polite", className: "text-sm", children: notice }),
-    scenario?.scenario ? /* @__PURE__ */ jsx3(ScenarioResult, { saved: scenario }) : null
+    scenario?.scenario ? /* @__PURE__ */ jsx3(ScenarioResult, { saved: scenario }) : null,
+    ledger?.ledger ? /* @__PURE__ */ jsx3(SubscriptionLedgerResult, { saved: ledger }) : null
   ] });
 }
 function Delivery() {

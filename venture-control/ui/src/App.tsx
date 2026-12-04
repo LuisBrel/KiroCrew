@@ -184,18 +184,52 @@ function ScenarioResult({ saved }: { saved: Row }) {
   </div>
 }
 
+function SubscriptionLedgerResult({ saved }: { saved: Row }) {
+  const l = saved.ledger, cur = l.inputs.currency
+  return <div className="space-y-3 rounded-lg border border-border p-4">
+    <h3 className="font-semibold">{l.inputs.name}</h3>
+    <p className="text-xs text-muted">{l.classification} · {l.active_count} active · {l.limited_count} limited · financial commitment authorized: no</p>
+    <div className="grid gap-2 text-sm sm:grid-cols-4">
+      <div className="rounded border border-border p-2"><div className="text-xs text-muted">Monthly actual</div><div className="font-semibold">{cur} {l.monthly_actual_total}</div></div>
+      <div className="rounded border border-border p-2"><div className="text-xs text-muted">Monthly standard</div><div>{cur} {l.monthly_standard_total}</div></div>
+      <div className="rounded border border-border p-2"><div className="text-xs text-muted">Monthly savings</div><div className="font-semibold">{cur} {l.monthly_savings}</div></div>
+      <div className="rounded border border-border p-2"><div className="text-xs text-muted">Annual actual</div><div>{cur} {l.annual_actual_total}</div></div>
+    </div>
+    <table className="w-full border-collapse text-left text-xs">
+      <thead><tr className="border-b border-border"><th className="p-2">Service</th><th className="p-2">Cycle</th><th className="p-2">Actual</th><th className="p-2">Monthly eq.</th><th className="p-2">Status</th><th className="p-2">Discount / limit</th><th className="p-2">Renewal</th></tr></thead>
+      <tbody>{l.items.map((it: Row, i: number) => <tr key={i} className="border-b border-border"><td className="p-2 font-medium">{it.service}</td><td className="p-2">{it.billing_cycle}</td><td className="p-2">{cur} {it.actual_cost}</td><td className="p-2">{cur} {it.monthly_actual}</td><td className="p-2">{it.status}</td><td className="p-2">{it.discount_note}</td><td className="p-2">{it.renewal_date}</td></tr>)}</tbody>
+    </table>
+  </div>
+}
+
+const EMPTY_SUB_ITEM = { service: '', billing_cycle: 'monthly', standard_cost: '0.00', actual_cost: '0.00', status: 'active', discount_note: '', renewal_date: '' }
+const STARTER_SUB_ITEMS = [
+  { service: 'AWS Route 53 Hosted Zone (luismachado.dev)', billing_cycle: 'monthly', standard_cost: '0.50', actual_cost: '0.50', status: 'active', discount_note: 'fixed DNS zone', renewal_date: 'monthly' },
+  { service: 'AWS Route 53 Domain (luismachado.dev)', billing_cycle: 'annual', standard_cost: '17.00', actual_cost: '17.00', status: 'active', discount_note: 'auto-renew', renewal_date: '2027-12-03' },
+  { service: 'Google AI / Gemini Student Deal', billing_cycle: 'monthly', standard_cost: '19.99', actual_cost: '0.00', status: 'active', discount_note: 'student discount (verify expiry)', renewal_date: 'unknown' },
+  { service: 'Limited AI / IDE Subscription', billing_cycle: 'monthly', standard_cost: '0.00', actual_cost: '0.00', status: 'limited', discount_note: 'limited tier — enter actual price', renewal_date: 'unknown' },
+]
+
 function Finance() {
   const api = useAppApi(), mounted = useRef(true), operation = useRef(0)
   const records = useRead(recordPath('artifacts', { module: 'finance' }))
   const [fields, setFields] = useState({ name: '', currency: '', opening_cash: '', monthly_revenue: '', monthly_cost: '', months: 12, assumptions: '', sources: '' })
-  const [pending, setPending] = useState(false), [notice, setNotice] = useState(''), [scenario, setScenario] = useState<Row | null>(null)
+  const [subName, setSubName] = useState(''), [subCurrency, setSubCurrency] = useState('USD'), [subNotes, setSubNotes] = useState('')
+  const [subItems, setSubItems] = useState<Array<typeof EMPTY_SUB_ITEM>>([{ ...EMPTY_SUB_ITEM }])
+  const [pending, setPending] = useState(false), [notice, setNotice] = useState(''), [scenario, setScenario] = useState<Row | null>(null), [ledger, setLedger] = useState<Row | null>(null)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; ++operation.current } }, [])
   const change = (key: string, value: string | number) => setFields((v) => ({ ...v, [key]: value }))
   const lines = (text: string) => text.split('\n').map((x) => x.trim()).filter(Boolean)
+  const updateSubItem = (idx: number, key: string, value: string) => setSubItems((list) => list.map((it, i) => i === idx ? { ...it, [key]: value } : it))
+  const loadStarter = () => {
+    setSubName('Infra & Subscriptions Ledger'); setSubCurrency('USD')
+    setSubNotes('Owner-entered draft; verify actual billing amounts in AWS & provider consoles.')
+    setSubItems(STARTER_SUB_ITEMS.map((x) => ({ ...x })))
+  }
   const submit = async (e: any) => {
     e.preventDefault(); if (pending) return
     const op = ++operation.current
-    setPending(true); setNotice(''); setScenario(null)
+    setPending(true); setNotice(''); setScenario(null); setLedger(null)
     try {
       const payload = { ...fields, currency: fields.currency.toUpperCase(), assumptions: lines(fields.assumptions), sources: lines(fields.sources) }
       const response = await api.raw(base + '/records/finance/scenarios', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -209,17 +243,38 @@ function Finance() {
       if (mounted.current && op === operation.current) setNotice('Not confirmed: ' + (e instanceof Error ? e.message : 'the save failed') + '. Check KiroCrew\'s Artifacts before you save again.')
     } finally { if (mounted.current && op === operation.current) setPending(false) }
   }
+  const submitSubscriptions = async (e: any) => {
+    e.preventDefault(); if (pending) return
+    const op = ++operation.current
+    setPending(true); setNotice(''); setScenario(null); setLedger(null)
+    try {
+      const payload = { name: subName, currency: subCurrency.toUpperCase(), items: subItems, notes: lines(subNotes) }
+      const response = await api.raw(base + '/records/finance/subscriptions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      const saved = parseBody(response.status, await response.text())
+      const problem = failure(response.ok, response.status, saved, 'saved-and-read-back')
+      if (mounted.current && op === operation.current) {
+        if (problem) setNotice('Not saved: ' + problem)
+        else { setLedger(saved); setNotice('Saved and read back: ' + saved.artifact.slug); records.refresh() }
+      }
+    } catch (e) {
+      if (mounted.current && op === operation.current) setNotice('Not confirmed: ' + (e instanceof Error ? e.message : 'the save failed'))
+    } finally { if (mounted.current && op === operation.current) setPending(false) }
+  }
   const inspect = async (slug: string) => {
     if (pending) return
     const op = ++operation.current
-    setNotice('Reading the latest version…'); setScenario(null)
+    setNotice('Reading the latest version…'); setScenario(null); setLedger(null)
     try {
-      const r = await api.raw(base + '/records/finance/scenarios/' + encodeURIComponent(slug), { method: 'GET' })
+      const endpoint = slug.startsWith('venture-finance-subs-') ? '/records/finance/subscriptions/' : '/records/finance/scenarios/'
+      const r = await api.raw(base + endpoint + encodeURIComponent(slug), { method: 'GET' })
       const value = parseBody(r.status, await r.text())
       const problem = failure(r.ok, r.status, value, 'live')
       if (mounted.current && op === operation.current) {
         if (problem) setNotice('Not read: ' + problem)
-        else { setScenario(value); setNotice('Showing Artifact ' + slug) }
+        else {
+          if (value?.ledger) setLedger(value); else setScenario(value)
+          setNotice('Showing Artifact ' + slug)
+        }
       }
     } catch (e) {
       if (mounted.current && op === operation.current) setNotice(e instanceof Error ? e.message : 'The read failed')
@@ -227,12 +282,36 @@ function Finance() {
   }
   return <section aria-label="Finance" className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-xl font-semibold">Finance scenarios</h2>
+      <h2 className="text-xl font-semibold">Finance, costs &amp; subscriptions</h2>
       <button type="button" className={buttonClass} onClick={records.refresh}>Refresh</button>
     </div>
-    <Intro>Cash-flow forecasts you save here are kept as versioned KiroCrew Artifacts. A forecast is not actuals. Venture never
-      connects to a bank, and never buys or pays for anything.</Intro>
-    <ArtifactTable view={records} empty="No scenarios are saved yet." onOpen={inspect} />
+    <Intro>Cash-flow forecasts and recurring cost ledgers saved here are kept as versioned KiroCrew Artifacts. They are owner-entered
+      records, not live bank feeds. Venture never connects to a bank, and never buys or pays for anything.</Intro>
+    <ArtifactTable view={records} empty="No finance artifacts are saved yet." onOpen={inspect} />
+    <details className="rounded-lg border border-border p-4">
+      <summary className="cursor-pointer font-semibold">Recurring costs &amp; subscriptions ledger</summary>
+      <form onSubmit={submitSubscriptions} className="mt-4 space-y-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="text-sm flex-1 min-w-48">Ledger name<input required maxLength={160} className={inputClass} value={subName} onChange={(e) => setSubName(e.target.value)} /></label>
+          <label className="text-sm w-28">Currency<input required pattern="[A-Za-z]{3}" maxLength={3} className={inputClass} value={subCurrency} onChange={(e) => setSubCurrency(e.target.value)} /></label>
+          <button type="button" className={buttonClass} onClick={loadStarter}>Load starter draft</button>
+        </div>
+        {subItems.map((it, idx) => <div key={idx} className="grid gap-2 rounded border border-border p-3 sm:grid-cols-4">
+          <label className="text-xs sm:col-span-2">Service / domain<input required maxLength={160} className={inputClass} value={it.service} onChange={(e) => updateSubItem(idx, 'service', e.target.value)} /></label>
+          <label className="text-xs">Cycle<select className={inputClass} value={it.billing_cycle} onChange={(e) => updateSubItem(idx, 'billing_cycle', e.target.value)}><option value="monthly">monthly</option><option value="annual">annual</option></select></label>
+          <label className="text-xs">Status<select className={inputClass} value={it.status} onChange={(e) => updateSubItem(idx, 'status', e.target.value)}><option value="active">active</option><option value="limited">limited</option><option value="paused">paused</option></select></label>
+          <label className="text-xs">Standard price<input required inputMode="decimal" pattern="(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,2})?" className={inputClass} value={it.standard_cost} onChange={(e) => updateSubItem(idx, 'standard_cost', e.target.value)} /></label>
+          <label className="text-xs">Your actual cost<input required inputMode="decimal" pattern="(?:0|[1-9][0-9]{0,14})(?:\.[0-9]{1,2})?" className={inputClass} value={it.actual_cost} onChange={(e) => updateSubItem(idx, 'actual_cost', e.target.value)} /></label>
+          <label className="text-xs">Discount / limit note<input maxLength={300} className={inputClass} value={it.discount_note} onChange={(e) => updateSubItem(idx, 'discount_note', e.target.value)} /></label>
+          <label className="text-xs">Renewal / expiry<input maxLength={64} className={inputClass} value={it.renewal_date} onChange={(e) => updateSubItem(idx, 'renewal_date', e.target.value)} /></label>
+        </div>)}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={buttonClass} onClick={() => setSubItems((l) => [...l, { ...EMPTY_SUB_ITEM }])}>Add item</button>
+          <button disabled={pending} className={buttonClass} type="submit">{pending ? 'Saving…' : 'Save cost ledger'}</button>
+        </div>
+        <label className="block text-xs">Notes, one per line<textarea rows={2} maxLength={5000} className={inputClass} value={subNotes} onChange={(e) => setSubNotes(e.target.value)} /></label>
+      </form>
+    </details>
     <details className="rounded-lg border border-border p-4">
       <summary className="cursor-pointer font-semibold">New cash-flow scenario</summary>
       <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -248,6 +327,7 @@ function Finance() {
     </details>
     <p role="status" aria-live="polite" className="text-sm">{notice}</p>
     {scenario?.scenario ? <ScenarioResult saved={scenario} /> : null}
+    {ledger?.ledger ? <SubscriptionLedgerResult saved={ledger} /> : null}
   </section>
 }
 

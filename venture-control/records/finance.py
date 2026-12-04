@@ -87,3 +87,102 @@ def parse_saved(content):
         if record.get(key) != computed[key]:
             raise ScenarioError("stored scenario derivation differs: " + key)
     return computed
+
+
+SUBSCRIPTIONS_SCHEMA = "venture.finance-subscriptions.v1"
+SUB_INPUT_KEYS = {"name", "currency", "items", "notes"}
+SUB_ITEM_KEYS = {"service", "billing_cycle", "standard_cost", "actual_cost", "status", "discount_note", "renewal_date"}
+
+
+def calculate_subscriptions(inputs):
+    if not isinstance(inputs, dict) or set(inputs) != SUB_INPUT_KEYS:
+        raise ScenarioError("subscription fields must be exactly: " + ", ".join(sorted(SUB_INPUT_KEYS)))
+    name = _text(inputs["name"], "name", 160)
+    currency = inputs["currency"]
+    if not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency):
+        raise ScenarioError("currency must be an explicit three-letter code")
+    notes = inputs["notes"]
+    if not isinstance(notes, list) or len(notes) > 20:
+        raise ScenarioError("notes must be a list of up to 20 strings")
+    notes = [_text(x, "note", 500) for x in notes]
+    raw_items = inputs["items"]
+    if not isinstance(raw_items, list) or not 1 <= len(raw_items) <= 30:
+        raise ScenarioError("supply 1–30 subscription or fixed-cost items")
+    normalized_inputs = []
+    normalized_items = []
+    with localcontext() as ctx:
+        ctx.prec = 50
+        def fmt(d):
+            with localcontext() as formatting:
+                formatting.prec = 50
+                return str(d.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN))
+        m_std_total = Decimal(0)
+        m_act_total = Decimal(0)
+        active_count = 0
+        limited_count = 0
+        for item in raw_items:
+            if not isinstance(item, dict) or set(item) != SUB_ITEM_KEYS:
+                raise ScenarioError("each item must have: " + ", ".join(sorted(SUB_ITEM_KEYS)))
+            service = _text(item["service"], "service", 160)
+            cycle = item["billing_cycle"]
+            if cycle not in {"monthly", "annual"}:
+                raise ScenarioError("billing_cycle must be monthly or annual")
+            status = item["status"]
+            if status not in {"active", "limited", "paused"}:
+                raise ScenarioError("status must be active, limited or paused")
+            std = _money(item["standard_cost"], "standard_cost")
+            act = _money(item["actual_cost"], "actual_cost")
+            discount_note = _text(item["discount_note"], "discount_note", 300) if item["discount_note"] else "none"
+            renewal_date = _text(item["renewal_date"], "renewal_date", 64) if item["renewal_date"] else "unknown"
+            divisor = Decimal(12) if cycle == "annual" else Decimal(1)
+            m_std = std / divisor
+            m_act = act / divisor
+            if status != "paused":
+                m_std_total += m_std
+                m_act_total += m_act
+            if status == "active":
+                active_count += 1
+            elif status == "limited":
+                limited_count += 1
+            normalized_inputs.append({
+                "service": service, "billing_cycle": cycle,
+                "standard_cost": fmt(std), "actual_cost": fmt(act),
+                "status": status, "discount_note": discount_note, "renewal_date": renewal_date,
+            })
+            normalized_items.append({
+                "service": service, "billing_cycle": cycle,
+                "standard_cost": fmt(std), "actual_cost": fmt(act),
+                "monthly_actual": fmt(m_act), "status": status,
+                "discount_note": discount_note, "renewal_date": renewal_date,
+            })
+        savings = max(m_std_total - m_act_total, Decimal(0))
+        annual_total = m_act_total * Decimal(12)
+    return {
+        "schema": SUBSCRIPTIONS_SCHEMA,
+        "classification": "owner-entered-ledger-not-bank-actuals",
+        "inputs": {"name": name, "currency": currency, "items": normalized_inputs, "notes": notes},
+        "items": normalized_items,
+        "monthly_standard_total": fmt(m_std_total),
+        "monthly_actual_total": fmt(m_act_total),
+        "monthly_savings": fmt(savings),
+        "annual_actual_total": fmt(annual_total),
+        "active_count": active_count,
+        "limited_count": limited_count,
+        "financial_commitment_authorized": False,
+    }
+
+
+def parse_saved_subscriptions(content):
+    if not isinstance(content, str) or len(content.encode()) > 128*1024:
+        raise ScenarioError("invalid subscription ledger content")
+    try:
+        record = json.loads(content, parse_constant=lambda s: (_ for _ in ()).throw(ScenarioError("nonfinite JSON")))
+    except (ValueError, TypeError, RecursionError) as exc:
+        raise ScenarioError("subscription ledger is not valid JSON") from exc
+    if not isinstance(record, dict) or record.get("schema") != SUBSCRIPTIONS_SCHEMA:
+        raise ScenarioError("not a Venture subscription ledger artifact")
+    computed = calculate_subscriptions(record.get("inputs"))
+    for key in ("classification", "monthly_standard_total", "monthly_actual_total", "monthly_savings", "annual_actual_total", "financial_commitment_authorized"):
+        if record.get(key) != computed[key]:
+            raise ScenarioError("stored subscription ledger differs: " + key)
+    return computed
