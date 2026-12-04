@@ -65,8 +65,9 @@ export const TUTOR_MODE_ITEMS = Object.freeze([
 ]);
 export const TUTOR_MODES = Object.freeze(TUTOR_MODE_ITEMS.map(item => item.id));
 /** Thinking effort levels supported by KiroCrew (kiro_crew/effort.py EFFORT_LEVELS). */
-export const EFFORT_LEVELS = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
+export const EFFORT_LEVELS = Object.freeze(['off', 'low', 'medium', 'high', 'xhigh', 'max']);
 export const EFFORT_LABELS = Object.freeze({
+  off: 'Off',
   low: 'Low',
   medium: 'Medium',
   high: 'High',
@@ -125,8 +126,8 @@ export function defaultEffortForModel(modelId, modelRow = null, fallback = '') {
   const recommended = effortValue(fallback) || effortValue(modelRow?.defaultEffort || modelRow?.default_effort);
   if (recommended) return recommended;
   const low = String(modelId || '').toLowerCase();
-  if (low.includes('qwen4') || low.includes('opus') || low.includes('fable')) return 'xhigh';
-  if (low.includes('inkling') || low.includes('occamy')) return 'high';
+  if (low.includes('opus') || low.includes('fable')) return 'xhigh';
+  if (low.includes('qwen4') || low.includes('inkling') || low.includes('occamy')) return 'high';
   if (low.includes('sonnet') || low.includes('gpt') || low.includes('o1') || low.includes('o3') || low.includes('o4') || low.includes('deep')) return 'high';
   return 'medium';
 }
@@ -138,6 +139,7 @@ export function modelEffortLevels(modelId, modelRow = null, sessionLevels = null
   if (capLevels.length) return capLevels;
   const rowLevels = effortLevels(modelRow?.effortLevels || modelRow?.effort_levels || modelRow?.supported_effort_levels);
   if (rowLevels.length || isAntigravityTutorModel(modelId)) return rowLevels;
+  if (String(modelId || '').toLowerCase().includes('qwen4')) return ['off', 'low', 'high', 'xhigh'];
   const saved = effortLevels(sessionLevels);
   return saved.length ? saved : EFFORT_LEVELS.slice();
 }

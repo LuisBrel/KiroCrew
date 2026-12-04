@@ -209,10 +209,11 @@ export function effortBlock(s, busy, supports, modelLabel = '') {
 }
 
 const EFFORT_NOTES = Object.freeze({
-  low: 'Quick, lighter reasoning pass.',
+  off: 'Disables thinking entirely.',
+  low: 'Fast responses with minimal thinking.',
   medium: 'Balanced reasoning depth and speed.',
-  high: 'Thorough step-by-step reasoning.',
-  xhigh: 'Deep reasoning for hard problems.',
+  high: 'Common tasks (default for Qwen 4).',
+  xhigh: 'Complex tasks where quality matters most.',
   max: 'Maximum thinking budget.',
 });
 

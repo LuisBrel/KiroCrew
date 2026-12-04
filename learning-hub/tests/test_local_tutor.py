@@ -166,8 +166,8 @@ def test_vision_models_get_pixels_in_the_current_message_only():
     ]}
     assert all(local_tutor.supports_image(model) for model in (QWEN4, INKLING, OCCAMY))
     assert not any(local_tutor.supports_image(model) for model in (TIEL, SOLSTICE, OCR))
-    assert local_tutor.supports_effort(QWEN4) and local_tutor.default_effort(QWEN4) == "xhigh"
-    assert local_tutor.effort_state(QWEN4, "high")["effort_levels"] == ["low", "medium", "high", "xhigh"]
+    assert local_tutor.supports_effort(QWEN4) and local_tutor.default_effort(QWEN4) == "high"
+    assert local_tutor.effort_state(QWEN4, "high")["effort_levels"] == ["off", "low", "high", "xhigh"]
 
 
 def test_local_activities_and_the_terminal_stream_window_remain_bounded():
@@ -289,18 +289,26 @@ def test_a_visible_length_limited_reply_is_never_replayed():
     assert 'reasoning_effort' not in requests[0]['json']
 
 
-def test_qwen4_defaults_to_xhigh_and_honors_explicit_effort():
+def test_qwen4_effort_levels_default_high_and_honors_off_low_xhigh():
     requests, shown = [], []
+    assert local_tutor.effort_levels(QWEN4) == ['off', 'low', 'high', 'xhigh']
+    assert local_tutor.default_effort(QWEN4) == 'high'
 
     def request(_url, **kwargs):
         requests.append(kwargs['json'])
         return _Response([{'model': QWEN4, 'choices': [{'delta': {'content': 'OK'}, 'finish_reason': 'stop'}]}])
 
     asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append))
+    asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append, local_effort='off'))
     asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append, local_effort='low'))
-    assert [(r['thinking_budget'], r['max_tokens'], r['reasoning_effort']) for r in requests] == [
-        (16384, 20480, 'xhigh'),
-        (1024, 4096, 'low'),
+    asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append, local_effort='xhigh'))
+    asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), QWEN4, [], shown.append, local_effort='medium'))
+    assert [(r['thinking_budget'], r['enable_thinking'], r['max_tokens'], r['reasoning_effort']) for r in requests] == [
+        (8192, True, 12288, 'high'),
+        (0, False, 6144, 'off'),
+        (1024, True, 4096, 'low'),
+        (16384, True, 20480, 'xhigh'),
+        (8192, True, 12288, 'high'),
     ]
 
 

@@ -24,7 +24,11 @@ _MODELS = {
     "solstice-27b-oQ6e": ("Solstice · Local", 250_000, "solstice", "chat"),
     "glm-ocr-mlx-8bit": ("GLM-OCR · Local document reading", 131_072, "glm-ocr", "ocr"),
 }
-EFFORT_LEVELS = ("low", "medium", "high", "xhigh")
+EFFORT_LEVELS = ("off", "low", "medium", "high", "xhigh")
+QWEN4_EFFORT_LEVELS = ("off", "low", "high", "xhigh")
+_MODEL_EFFORT_LEVELS = {
+    _QWEN4: QWEN4_EFFORT_LEVELS,
+}
 _EFFORT_MODELS = frozenset({
     _QWEN4,
     _INKLING_2_MINI,
@@ -33,6 +37,7 @@ _EFFORT_MODELS = frozenset({
     "solstice-27b-oQ6e",
 })
 _EFFORT_BUDGETS = {
+    "off": (0, 6144),
     "low": (1024, 4096),
     "medium": (2048, 6144),
     "high": (8192, 12288),
@@ -172,25 +177,31 @@ def supports_effort(model):
     return target in _EFFORT_MODELS
 
 
+def effort_levels(model):
+    if not supports_effort(model):
+        return []
+    target = model.removeprefix(_PREFIX) if isinstance(model, str) else None
+    return list(_MODEL_EFFORT_LEVELS.get(target, ("low", "medium", "high", "xhigh")))
+
+
 def default_effort(model):
     target = model.removeprefix(_PREFIX) if isinstance(model, str) else None
     if target not in _EFFORT_MODELS:
         return ""
-    if target == _QWEN4:
-        return "xhigh"
-    if target in (_INKLING_2_MINI, "occamy-1.0-oq6e-mtp"):
+    if target in (_QWEN4, _INKLING_2_MINI, "occamy-1.0-oq6e-mtp"):
         return "high"
     return "medium"
 
 
 def effort_state(model, selected):
     supported = supports_effort(model)
-    clean = selected if (supported and selected in EFFORT_LEVELS) else ""
+    levels = effort_levels(model)
+    clean = selected if (supported and selected in levels) else ""
     return {
         "reasoning_effort": clean,
         "default_reasoning_effort": default_effort(model) if supported else "",
         "effort_supported": supported,
-        "effort_levels": list(EFFORT_LEVELS) if supported else [],
+        "effort_levels": levels,
     }
 
 
@@ -408,7 +419,8 @@ async def _reply(client, model, messages, on_text, *, structured=False, thinking
 async def _tutor_reply(client, model, messages, on_text, *, local_effort=None):
     # Both requests share the turn deadline. A terminal blank answer has emitted
     # no text, so the app can make one answer-only request on the same slot.
-    effective_effort = local_effort if local_effort in EFFORT_LEVELS else (default_effort(model) if model == _QWEN4 else None)
+    allowed = effort_levels(model)
+    effective_effort = local_effort if local_effort in allowed else (default_effort(model) if model == _QWEN4 else None)
     if effective_effort is not None:
         thinking_budget, max_tokens = _EFFORT_BUDGETS[effective_effort]
         reasoning_effort = effective_effort
@@ -423,8 +435,9 @@ async def _tutor_reply(client, model, messages, on_text, *, local_effort=None):
                                   reasoning_effort=reasoning_effort,
                                   max_tokens=max_tokens)
         except _EmptyReply:
+            retry_effort = "off" if model == _QWEN4 else ("none" if reasoning_effort is not None else None)
             return (*await _reply(client, model, messages, on_text, thinking_budget=0,
-                                  reasoning_effort="none" if reasoning_effort is not None else None), 2)
+                                  reasoning_effort=retry_effort), 2)
         return (*answer, 1)
 
 
@@ -553,7 +566,8 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
                 raise LocalTutorError("This local Tutor requires reviewed text for an image.")
             prompt_messages = dialogue(prior_rows, prompt, course, image=image,
                                        supplied_source_only=supplied_source_only, unaided=unaided)
-            effective_effort = local_effort if local_effort in EFFORT_LEVELS else default_effort(provider_model)
+            allowed_efforts = effort_levels(provider_model)
+            effective_effort = local_effort if local_effort in allowed_efforts else default_effort(provider_model)
             answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit,
                                                                  local_effort=effective_effort)
             if search_cost_comparison and finish == "stop":

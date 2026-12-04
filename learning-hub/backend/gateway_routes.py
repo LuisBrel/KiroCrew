@@ -174,7 +174,7 @@ def with_model_choice(verified, slot_key, config=None):
 
 
 # ------------------------------------------------------------------ learner thinking effort choice
-EFFORT_LEVELS = ("low", "medium", "high", "xhigh", "max")
+EFFORT_LEVELS = ("off", "low", "medium", "high", "xhigh", "max")
 _HAIKU_VERSION_RE = re.compile(r"haiku[-_.]?(\d{1,2})(?:[-_.](\d{1,2}))?(?!\d)")
 _EFFORT_CAPABLE_TOKENS = ("opus", "sonnet", "fable", "gpt", "o1", "o3", "o4", "reasoner", "r1", "qwq", "thinking", "qwen4", "inkling")
 
@@ -1513,7 +1513,8 @@ async def effort(request, ctx=None):
                         "status": "blocked",
                         "error": f"{active_model or 'This model'} manages reasoning internally and does not support thinking effort.",
                     }, status=400)
-                if target and target not in _local_tutor.EFFORT_LEVELS:
+                allowed_local_efforts = _local_tutor.effort_levels(active_model)
+                if target and target not in allowed_local_efforts:
                     return web.json_response({"status": "blocked",
                                               "error": "Choose one of the local Tutor thinking effort levels."}, status=400)
                 await asyncio.to_thread(write_effort_choice, course, slot.key, target or None, "local-omlx")

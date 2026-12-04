@@ -4,7 +4,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 
 ## 0.27.14 — 2026-12-04 · Qwen 4 + Effort, Image Paste/OCR, Guided Study & Practice Consolidation
 
-- Add **Qwen 4 · Local** (`qwen4-35b-a3b-oq8e-mtp`, 1M ctx, native vision, `xhigh` effort default) and per-conversation thinking effort selection (`low`, `medium`, `high`, `xhigh`) for local oMLX models.
+- Add **Qwen 4 · Local** (`qwen4-35b-a3b-oq8e-mtp`, 1M ctx, native vision, `high` model default) and per-conversation thinking effort selection (`off`, `low`, `high`, `xhigh` for Qwen 4; `low`, `medium`, `high`, `xhigh` for other local oMLX models).
 - Expand local Tutor activity handoffs (Worksheet, Projects, Guided Study, Quiz, Flashcards, Exam Prep) and add proactive Guided Study coaching.
 - Enable image paste and attachment across all Tutor models including Gemini 4 Hydrogen/Neon (with GLM-OCR + Qwen 4 VLM transcription fallback) and native multimodal pixels for Qwen 4 / Inkling.
 - Widen the "Your conversations" rail, add a Delete button beside Rename (`POST /courses/<id>/sessions/<sid>/delete`), fix Guided Study inline layout/alignment, and clean up desktop and mobile composer/action bars.
