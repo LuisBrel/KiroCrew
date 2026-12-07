@@ -244,6 +244,9 @@ _SEQUENCE_FORMULA_GUIDANCE = (
     "For geometric terms use seed a_1 and a_n = q a_(n-1) for n ≥ 2, or jump with a_1 q^(n-1); "
     "an admitted zero multiplier leaves the seed a_1 and gives 0 for later terms. Find q by division only when "
     "the previous term is nonzero. Explain the distinction if a source defines the family using quotients at every position. "
+    "When the learner also asks for sums, include arithmetic partial sum S_n = (n/2)(a_1 + a_n) = (n/2)(2a_1 + (n-1)d), "
+    "geometric partial sum S_n = a_1 (1 - q^n)/(1 - q) for q ≠ 1 (and S_n = n a_1 when q = 1), and infinite geometric "
+    "sum S_∞ = a_1/(1 - q) strictly when |q| < 1. "
     "Keep an overview on the requested term rules unless the learner also asks about sums or convergence."
 )
 _SEQUENCE_TERMS = re.compile(r"\b(?:sequences?|sucesi[oó]n|sucesiones|secuencias?|folgen?)\b", re.I)
@@ -693,6 +696,10 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
     ],
     "interdisciplinary-knowledge": [
         (re.compile(r"\b(claim|evidence|warrant|rebuttal|thesis|synthesis|correlation|causation|source)\b", re.I), "lh-sim:argument-evidence-mapper"),
+    ],
+    "research-methods": [
+        (re.compile(r"\b(research question|hypothesis|claim|evidence|warrant|rebuttal|confound\w*|validity|causal|correlation|study design)\b", re.I), "lh-sim:argument-evidence-mapper"),
+        (re.compile(r"\b(p-value|confidence interval|sample size|significance|alpha|null hypothesis|power)\b", re.I), "lh-sim:distribution-ci-explorer"),
     ],
 }
 
@@ -1441,9 +1448,10 @@ def coaching_frame(
             direction += " Learning Hub is presenting a one-click Start activity button right below this reply; briefly invite the learner to click it rather than saying you cannot open tools."
         else:
             direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
-    sequence_reference = (math_teaching and method_turn and not _SEQUENCE_SUM_OR_LIMIT.search(user_message)
-                          and ((_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
-                               or _GEOMETRIC_RATIO.search(user_message)))
+    sequence_formula_overview = bool(_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
+    sequence_reference = (math_teaching and method_turn
+                          and ((sequence_formula_overview and not re.search(r"\b(?:converg\w*|diverg\w*|gren[z]?wert\w*|l[ií]mites?)\b", user_message, re.I))
+                               or (_GEOMETRIC_RATIO.search(user_message) and not _SEQUENCE_SUM_OR_LIMIT.search(user_message))))
     if math_teaching:
         direction += " " + MATH_TEACHING_CONTRACT
         if sequence_reference:

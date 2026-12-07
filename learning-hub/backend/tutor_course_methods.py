@@ -704,6 +704,34 @@ _METHODS = {
             "Name the directional claim and population before deciding what evidence is missing.",
         ),
     ),
+    "research-methods": (
+        _method(
+            "RM0.1 RM0.2 s-1-1",
+            r"research questions?|operationali[sz]\w*|variables?|hypothes[ei]s|construct validity",
+            "Research questions and operationalization. Turn a broad topic into a specific, answerable question naming "
+            "the target population, the independent/predictor variable (how it is manipulated or categorized), and the "
+            "dependent/outcome variable (how it is measured in concrete units). Distinguish conceptual constructs from "
+            "operational definitions, and state testable null and alternative hypotheses before choosing an analysis.",
+        ),
+        _method(
+            "RM0.3 s-2-1 s-2-2",
+            r"experimental|quasi[- ]experimental|random assignment|control group|confound\w*|"
+            r"internal validity|external validity|correlation\w*\b.*\bcaus|selection bias",
+            "Study design and causal validity. Separate correlation from causal claims: random assignment to treatment "
+            "and control groups supports internal validity by balancing known and unknown confounders, whereas "
+            "observational or quasi-experimental designs remain vulnerable to confounding, reverse causality, and "
+            "selection bias. Check internal validity (can the effect be attributed to the treatment?) separately from "
+            "external validity (does it generalize beyond the sampled setting?).",
+        ),
+        _method(
+            "RM0.4 s-3-1",
+            r"sampl(?:e|ing)|reliability|measurement validity|triangulation|replication|ethics|irb",
+            "Sampling, measurement quality, and ethics. Distinguish reliability (consistency/repeatability across "
+            "raters or trials) from validity (measuring the intended construct). Check whether the sampling frame "
+            "matches the target population, flag convenience or self-selection bias, and note ethical safeguards "
+            "(informed consent, privacy, minimal risk) and preregistration/replication limits.",
+        ),
+    ),
 }
 
 _WORDS = re.compile(r"[^\W_]+")

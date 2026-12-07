@@ -121,3 +121,25 @@ def test_reference_length_is_bounded_for_multi_topic_requests():
     )
     assert len(guidance.splitlines()) == 2
     assert len(guidance) < 1_800
+
+
+def test_research_methods_has_method_and_artifact_parity():
+    from backend import tutor_modes
+    rq = method_reference("research-methods", "How do I operationalize a research question and control confounders?")
+    assert "Research questions and operationalization." in rq
+    assert "Study design and causal validity." in rq
+    assert tutor_modes.match_artifact_binding("research-methods", "Explain confounding and internal validity.") == "lh-sim:argument-evidence-mapper"
+    assert tutor_modes.match_artifact_binding("research-methods", "Explain p-value and confidence interval.") == "lh-sim:distribution-ci-explorer"
+
+
+def test_sequence_formula_guidance_includes_sums_when_requested():
+    from backend import tutor_modes
+    frame = tutor_modes.coaching_frame(
+        "default",
+        "auto",
+        course_id="math-analysis",
+        user_message="Explain arithmetic and geometric sequences: all formulas including sums and conditions.",
+        intent="teaching",
+    )
+    assert "S_n = (n/2)(a_1 + a_n)" in frame
+    assert "S_∞ = a_1/(1 - q) strictly when |q| < 1" in frame

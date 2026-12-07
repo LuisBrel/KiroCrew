@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.15 — 2026-12-07 · Zero-to-Expert Local & Host Tutor Parity, MathML Hygiene & 14-Course Method Coverage
+
+- Add Learning Hub LaTeX/MathML rendering hygiene (`$...$`, `\[...\]`, `\frac`), zero-to-expert explanation structure (symbol tables, purpose-indexed formula tables, preconditions/pitfalls, one-step-per-line worked examples + checks), and `lh-options` / `lh-check` widget guidance to `local_tutor.dialogue()` for Qwen 4 and local models (while keeping `supplied_source_only` and `unaided` modes strictly clean).
+- Prevent premature `save_checkpoint` tool calls during ordinary Turn-1 explanations in `course-tutor` `SKILL.md` so host Tutor turns never stall on unexpected permission prompts.
+- Complete 14-course method & artifact parity by adding `research-methods` to `tutor_course_methods.py` and `ARTIFACT_BINDINGS` in `tutor_modes.py`, and expand `_SEQUENCE_FORMULA_GUIDANCE` to include arithmetic & geometric sums (`S_n`, `S_\infty`) with validity conditions when requested.
+
 ## 0.27.14 — 2026-12-04 · Qwen 4 + Effort, Image Paste/OCR, Guided Study & Practice Consolidation
 
 - Add **Qwen 4 · Local** (`qwen4-35b-a3b-oq8e-mtp`, 1M ctx, native vision, `high` model default) and per-conversation thinking effort selection (`off`, `low`, `high`, `xhigh` for Qwen 4; `low`, `medium`, `high`, `xhigh` for other local oMLX models).

@@ -110,6 +110,20 @@ _PEDAGOGY = {
     "interdisciplinary-knowledge": "Distinguish claims, evidence and inference; qualify conclusions to the strength of the sources.",
 }
 
+_LOCAL_FORMAT_AND_TEACHING = (
+    "Format all mathematics, symbols, and equations with LaTeX so Learning Hub renders them cleanly: use $...$ inline "
+    "and \\[...\\] on its own line for displayed equations, and use \\frac{a}{b} for fractions. Never use $$...$$, "
+    "backtick-wrapped LaTeX, bare radical glyphs outside $...$, raw HTML, or ASCII-art formulas/diagrams when Markdown "
+    "tables or LaTeX work better. "
+    "For full concept, formula, or procedure explanations (unless the learner asks for a brief answer, single hint, "
+    "answer-only, or fixed line count): (1) open with plain-language intuition from zero and a tiny concrete example, "
+    "(2) define every new symbol and unit in a compact table or list with a plain-spoken reading before using it, "
+    "(3) organize multi-formula overviews in a compact reference table by purpose and givens, (4) state preconditions, "
+    "domain limits, edge cases, and common pitfalls explicitly, (5) show a one-move-per-line worked example plus a "
+    "verification check, and (6) end with one fenced ```lh-options JSON array of 2-3 short next-step buttons (never "
+    "spoiling answers) and optionally one ```lh-check JSON block when a quick self-check fits."
+)
+
 
 class LocalTutorError(RuntimeError):
     pass
@@ -275,6 +289,8 @@ def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, un
             "extension or general-knowledge explanation when the learner asks about coverage. "
         )
         guidance = _PEDAGOGY.get(course, "")
+        if not unaided:
+            guidance = (guidance + " " if guidance else "") + _LOCAL_FORMAT_AND_TEACHING
         if unaided and course == "cloud-computing":
             guidance = (
                 "If assigning a numerical problem, check privately that the numerical failure-domain task is solvable "

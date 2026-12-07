@@ -400,3 +400,15 @@ def test_explicit_explorer_repairs_only_missing_validated_blocks(monkeypatch):
     request.side_effect = TimeoutError()
     outcome, _ = asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Vary it.", "Counts", str))
     assert outcome["status"] == "unavailable"
+
+
+def test_local_prompt_includes_mathml_and_zero_to_expert_hygiene_unless_restricted():
+    guided = local_tutor.dialogue([], "Explain arithmetic sequences from zero.", "math-analysis")[0]["content"]
+    assert "$...$" in guided and "\\frac{a}{b}" in guided and "```lh-options" in guided
+    assert "symbol and unit" in guided and "pitfalls" in guided
+
+    unaided = local_tutor.dialogue([], "Give me an unaided exercise.", "math-analysis", unaided=True)[0]["content"]
+    assert "```lh-options" not in unaided and "Format all mathematics" not in unaided
+
+    source_only = local_tutor.dialogue([], "Use only this source.", "math-analysis", supplied_source_only=True)[0]["content"]
+    assert "```lh-options" not in source_only and "Format all mathematics" not in source_only
