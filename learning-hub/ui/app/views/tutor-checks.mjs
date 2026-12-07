@@ -299,10 +299,11 @@ const BRACKET_OPTIONS_CLOSE = /^(.*?)\[\/lh-options\][ \t]*$/i;
 
 function quickReplyLabels(body) {
   const parsed = body.length <= 4096 ? parseJsonSafe(body) : null;
-  return Array.isArray(parsed)
-    ? parsed.filter(label => typeof label === 'string').map(label => label.trim())
-      .filter(label => label && label.length <= 96 && !/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(label))
-    : [];
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .map(item => (typeof item === 'string' ? item : (item && typeof item === 'object' && typeof item.label === 'string' ? item.label : '')))
+    .map(label => label.trim())
+    .filter(label => label && label.length <= 96 && !/[\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(label));
 }
 
 /** Lift top-level reply options before Markdown rendering, including its escaped fallback. */

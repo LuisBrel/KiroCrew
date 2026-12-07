@@ -120,8 +120,8 @@ _LOCAL_FORMAT_AND_TEACHING = (
     "(2) define every new symbol and unit in a compact table or list with a plain-spoken reading before using it, "
     "(3) organize multi-formula overviews in a compact reference table by purpose and givens, (4) state preconditions, "
     "domain limits, edge cases, and common pitfalls explicitly, (5) show a one-move-per-line worked example plus a "
-    "verification check, and (6) end with one fenced ```lh-options JSON array of 2-3 short next-step buttons (never "
-    "spoiling answers) and optionally one ```lh-check JSON block when a quick self-check fits."
+    "verification check, and (6) end with one fenced ```lh-options JSON array of 2-3 short string labels "
+    "(e.g. [\"Practice this\", \"Harder check\"], never spoiling answers) and optionally one ```lh-check JSON block when a quick self-check fits."
 )
 
 
