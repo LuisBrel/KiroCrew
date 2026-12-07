@@ -18,7 +18,8 @@
         "goal-decomposition",
         "situation-advice",
         "rules-library",
-        "client-folders"
+        "client-folders",
+        "session-folders"
       ],
       "targetStatus": "staged",
       "toolBindingState": "unbound",
@@ -31,7 +32,9 @@
         "@kirocrew-dashboard/session_create",
         "@kirocrew-dashboard/session_send",
         "@kirocrew-dashboard/chat_tag_assign",
-        "@kirocrew-dashboard/chat_tag_create"
+        "@kirocrew-dashboard/chat_tag_create",
+        "@kirocrew-dashboard/chat_folder_tree",
+        "@kirocrew-dashboard/chat_folder_create"
       ]
     },
     {

@@ -12,6 +12,10 @@ export function getSomaticThemeVars(dark: boolean): React.CSSProperties {
         '--s-sage': '#5c7853',
         '--s-amber': '#c46c27',
         '--s-rust': '#b85040',
+        '--s-capture-green': '#a3b49a',
+        '--s-limestone': '#303830',
+        '--s-nova-blue': '#819bb6',
+        '--s-nova-rust': '#cc7c60',
       } as React.CSSProperties)
     : ({
         colorScheme: 'light',
@@ -23,6 +27,10 @@ export function getSomaticThemeVars(dark: boolean): React.CSSProperties {
         '--s-sage': '#4b6344',
         '--s-amber': '#c46c27',
         '--s-rust': '#a34435',
+        '--s-capture-green': '#506344',
+        '--s-limestone': '#eeede7',
+        '--s-nova-blue': '#5a7493',
+        '--s-nova-rust': '#b8623b',
       } as React.CSSProperties)
 }
 

@@ -440,3 +440,68 @@ export function SkipNextIcon({ size }: IconProps) {
     </svg>
   )
 }
+
+// The glyphs sit inside x/y 2–22 on a shared 24-unit canvas.
+function foodGlyph(key: string, focal: string, detail = '') {
+  return function FoodGlyph({ size = 20, className }: IconProps) {
+    return (
+      <svg {...base(size)} strokeWidth="1.6" aria-hidden="true" className={className} data-food-icon={key}>
+        <path d={focal} fill="var(--s-rust, #b8623b)" fillOpacity=".14" />
+        {detail && <path d={detail} />}
+      </svg>
+    )
+  }
+}
+
+export const MealEggsIcon = foodGlyph('meal_eggs', 'M5 7c2-1 2-4 6-4 4 0 4 4 6 6 3 3 1 8-3 9-2 0-3-1-6 0-5 1-7-3-6-6 0-2 1-4 3-5Z', 'M13 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM21 13c2 4 0 7-5 8')
+export const MealBowlIcon = foodGlyph('meal_bowl', 'M3 10h18c-.5 5-3.5 8-9 8s-8.5-3-9-8Z', 'M8 21h8m-7 0 1-3m5 3-1-3m1-8 5-7M6 7h.01M9 5h.01M12 7h.01')
+export const MealPlateIcon = foodGlyph('meal_plate', 'M22 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z', 'M8 12h12m-6 0v6M2 5v5q0 2 2 2v7M4 5v5')
+export const MealShakerIcon = foodGlyph('meal_shaker', 'M6 8h12l-1.5 11a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2L6 8Z', 'M7 8V5h10v3m-6-3V3h5l1 2m-3 7h3m-4 4h3')
+export const MealCustomIcon = foodGlyph('meal_custom', 'M4 17a8 8 0 0 1 16 0H4Z', 'M2 20h20M12 3v4m-2-2h4')
+export const CatTubersIcon = foodGlyph('cat_tubers', 'M12 8q-4-3 0-6 4 3 0 6ZM12 13Q5 13 5 7q6 0 7 6Zm0 4q0-6 7-7-1 7-7 7Z', 'M12 8v13')
+export const CatProteinsIcon = foodGlyph('cat_proteins', 'M4 8c4-2 5-6 10-5 4 1 8 5 7 10-1 4-4 7-9 7S2 17 2 13c0-2 1-4 2-5Z', 'M7 12c3-1 4-5 7-4 3 1 4 3 3 5')
+export const CatLegumesIcon = foodGlyph('cat_legumes', 'M3 17C5 7 10 4 20 4c1 8-5 16-14 16l-3-3Z', 'M7 15h.01m4-4h.01m4-3h.01M3 17l2-1')
+export const CatVegIcon = foodGlyph('cat_veg', 'M12 15Q3 14 4 6q8 0 8 9Zm1-3Q12 4 20 3q1 7-7 9Z', 'M8 20q4-1 5-8M7 9l5 6')
+export const CatFatsIcon = foodGlyph('cat_fats', 'M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13Z', 'M8 15q0 3 3 3')
+export const CatSuppsIcon = foodGlyph('cat_supps', 'M5 11 11 5a5.7 5.7 0 0 1 8 8l-6 6a5.7 5.7 0 0 1-8-8Z', 'm8 8 8 8M13 7q2-2 4 0')
+
+const itemGlyphs = {
+  potato: foodGlyph('potato', 'M4 15c-2-5 2-8 5-9 5-2 10-2 12 2 3 6-3 10-8 11-4 1-8-1-9-4Z', 'M7 12h.01m3 4h.01m2-7h.01m4 4h.01m2-5h.01'),
+  rice_bowl: foodGlyph('rice_bowl', 'M3 11h18q-1 7-9 7t-9-7Z', 'M7 21h10M5 11q0-3 4-3 2-4 5-1 4-1 5 4M9 3v1m5-2v2'),
+  oats: foodGlyph('oats', 'M6 14q-5 0-4-5 5-1 7 3Zm6-3q-3-4 0-7 5 1 4 6Zm5 4q0-5 5-5 1 5-4 7ZM9 20q-4-2-2-6 5 0 6 4Z', 'm5 11 2 1m6-5 1 2m5 5 1-1m-11 3 2 2'),
+  quinoa: foodGlyph('quinoa', 'M9 8a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm5-4a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm5 4a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z', 'M12 6v15m-5-8 5 4 5-4M5 12h.01m14 0h.01'),
+  chicken: foodGlyph('chicken', 'M8 12c-1-5 2-9 7-9a6 6 0 0 1 6 6c0 4-5 7-9 6l-4-3Z', 'm8 12-3 3a2 2 0 1 0-2 3 2 2 0 1 0 3 2l6-5m5-8q2 0 2 2'),
+  fish: foodGlyph('fish', 'M3 12q6-9 13-2l5-3v10l-5-3Q9 21 3 12Z', 'M7 12h.01m3-4q3 4 0 8'),
+  egg: foodGlyph('egg', 'M18 14a6 6 0 0 1-12 0c0-4 3-10 6-10s6 6 6 10Z', 'M14 14a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z'),
+  yogurt: foodGlyph('yogurt', 'M5 8h14l-2 12H7L5 8Z', 'M4 8V5h16v3m-11 7q3-3 6 0'),
+  cheese: foodGlyph('cheese', 'M3 12 15 5l6 7v7H3v-7Z', 'M3 12h18m-12 4h.01m6-1h.01m-2-6h.01'),
+  hummus: foodGlyph('hummus', 'M3 13q1 6 9 6t9-6v-2H3v2Z', 'M3 11q0-5 9-5t9 5M8 10q1-2 5-2l3 2'),
+  chickpeas: foodGlyph('chickpeas', 'M4 8q-1-4 3-5 4-1 5 3 0 4-4 5-3 0-4-3Zm8 6q1-4 5-4 5 1 3 6-2 4-6 2-2-1-2-4Zm-8 4q-2-3 1-5t5 1q2 3-1 6-4 2-5-2Z', 'm7 6 1 1m7 7 1-1m-9 3 1 1'),
+  lentils: foodGlyph('lentils', 'M12 7c0 2-2 3-5 3S2 9 2 7s2-3 5-3 5 1 5 3Zm10 4c0 2-2 3-5 3s-5-1-5-3 2-3 5-3 5 1 5 3Zm-7 6c0 2-2 3-5 3s-5-1-5-3 2-3 5-3 5 1 5 3Z'),
+  tomato: foodGlyph('tomato', 'M12 7c4-2 9 1 9 6 0 4-4 7-9 7s-9-3-9-7c0-5 5-8 9-6Z', 'M12 4v4m-4 2 4-2 4 2m-4-2 1 3'),
+  broccoli: foodGlyph('broccoli', 'M8 13c-4 0-6-4-3-7 1-1 3-1 4-1 1-4 6-4 7 0 3-1 6 1 5 4 0 3-3 5-6 4H8Z', 'm8 13 2 4v4h4v-4l2-4m-4 0v4'),
+  spinach: foodGlyph('spinach', 'M5 18C1 9 8 3 20 3c0 10-4 16-11 16l-4-1Z', 'M3 21 16 7m-7 8v-4m3 1h4'),
+  pepper: foodGlyph('pepper', 'M12 8q8-5 9 5 0 7-5 7l-4-1-4 1q-5 0-5-7 1-10 9-5Z', 'M12 8q-1-4 3-5m-6 6q-2 4 0 8m6-8q2 4 0 8'),
+  olive_oil: foodGlyph('olive_oil', 'M9 7h6v3l3 3v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6l3-3V7Z', 'M9 7V3h6v4M6 14h12m-12 4h12'),
+  seeds: foodGlyph('seeds', 'M10 3c0 5 2 8-1 11-2 2-5 1-6-1C1 9 6 5 10 3Zm10 7c1 3 2 7-1 10-2 2-6 0-5-3 0-3 3-5 6-7Z', 'm6 12 2-3m9 9 2-3'),
+  nuts: foodGlyph('nuts', 'M19 4c-1 4 2 7 0 11s-7 6-11 4-5-5-3-9C7 6 15 4 19 4Z', 'M8 16q2-3 5-6m-2 8 5-6'),
+  avocado: foodGlyph('avocado', 'M9 5c2-3 5-3 7 0l4 8c2 5-2 8-8 8s-10-3-8-8l5-8Z', 'M16 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'),
+  whey: foodGlyph('whey', 'M3 12h12l-2 7H5l-2-7Z', 'M4 12q5-8 10 0m1 2 6-4v3l-7 4'),
+  omega_oil: foodGlyph('omega_oil', 'M4 10 9 5a3.5 3.5 0 0 1 5 5l-5 5a3.5 3.5 0 0 1-5-5Zm14 2c-2 3-4 4-4 6a4 4 0 0 0 8 0c0-2-2-3-4-6Z', 'm7 8 5 5'),
+  creatine: foodGlyph('creatine', 'M6 8h12v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8Z', 'M6 8V4h12v4m-9 6h6m-3-3v6'),
+  electrolyte: foodGlyph('electrolyte', 'M5 8h14l-2 13H7L5 8Z', 'M6 13h12m-8 4h.01m4 2h.01m-2-8h.01M10 5h.01m5-2h.01'),
+  label_scan: foodGlyph('label_scan', 'M7 6h10v12H7z', 'M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m7-6h4m-4 4h4'),
+}
+
+const categoryGlyphs: Record<string, typeof CatVegIcon> = {
+  carb: CatTubersIcon, grains_tubers: CatTubersIcon,
+  protein: CatProteinsIcon, proteins: CatProteinsIcon,
+  legume: CatLegumesIcon, legumes_dips: CatLegumesIcon,
+  veg: CatVegIcon, vegetables: CatVegIcon,
+  fat: CatFatsIcon, fats_seeds: CatFatsIcon,
+  supplement: CatSuppsIcon, supplements: CatSuppsIcon,
+}
+
+export function getFoodIcon(iconKey?: keyof typeof itemGlyphs, category?: string) {
+  return (iconKey && itemGlyphs[iconKey]) || (category && categoryGlyphs[category]) || itemGlyphs.label_scan
+}

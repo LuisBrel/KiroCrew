@@ -27,6 +27,7 @@ class RuntimeConfig:
     )
     runtime_dir: Path = field(default_factory=lambda: Path.home() / ".kirocrew" / "runtime")
     harness_dir: Path = field(default_factory=lambda: Path.home() / ".harness")
+    harkness_workbench_enabled: bool = True
 
 
 def _expand_path(raw: str, base: Path) -> Path:
@@ -120,6 +121,7 @@ def load_config(app_root: Path | None = None) -> RuntimeConfig:
         worker_port=worker_port,
         config_source=config_source,
         harkness_root=harkness_root,
+        harkness_workbench_enabled=cfg.get("harkness_workbench_enabled") is not False,
         model_search_roots=model_search_roots,
         runtime_dir=runtime_dir,
         harness_dir=harness_dir,

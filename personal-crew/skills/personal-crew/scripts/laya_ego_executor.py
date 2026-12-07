@@ -824,7 +824,27 @@ console.log(JSON.stringify({ok:!failure, phase:'youtube_channel_filter', receipt
 const input = INPUT;
 const task = await taskSpace(Number(input.spaceId));
 const page = task.page("p1");
-let failure = "", snapshot = "", segments = [], currentUrl = "", clicked = false, alreadyOpen = false, dateEvidence = null;
+let failure = "", snapshot = "", segments = [], currentUrl = "", clicked = false, alreadyOpen = false, dateEvidence = null, ageEvidence = null;
+const readVisibleWatchInfo = () => {
+  const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 &&
+      r.top < innerHeight && r.left < innerWidth && s.display !== 'none' && s.visibility !== 'hidden' &&
+      (typeof el.checkVisibility !== 'function' || el.checkVisibility({opacityProperty: true, visibilityProperty: true})); };
+  const watch = [...document.querySelectorAll('ytd-watch-metadata')].filter(visible);
+  if (watch.length !== 1) return null;
+  const dates = [...watch[0].querySelectorAll('#info-container #info')].filter(visible);
+  const relative = [...watch[0].querySelectorAll('#info-container #date-text')].filter(visible)
+    .map(el => (el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())
+    .filter(text => /^\d{1,4}\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|mos?|years?|yrs?)\s+ago$/i.test(text));
+  const owners = [...watch[0].querySelectorAll('#owner a[href]')].filter(visible)
+    .map(el => el.href).filter(href => { try { const u = new URL(href);
+      return u.origin === 'https://www.youtube.com' && /^\/(?:@[A-Za-z0-9._-]{3,30}|channel\/UC[A-Za-z0-9_-]{22})\/?$/.test(u.pathname) && !u.search && !u.hash;
+    } catch (_) { return false; } });
+  const uniqueOwners = [...new Set(owners.map(href => href.replace(/\/+$/, '')))];
+  if (relative.length > 1 || uniqueOwners.length !== 1 || (relative.length === 0 && dates.length !== 1)) return null;
+  const text = relative.length === 1 ? relative[0] : (dates[0].innerText || '').replace(/\s+/g, ' ').trim();
+  return {date_text: text.slice(0, 80), owner_url: uniqueOwners[0]};
+};
 try {
   const target = new URL(input.expectedUrl), before = new URL(await page.url());
   if (!['youtube.com', 'www.youtube.com'].includes(target.hostname) || target.pathname !== '/watch' ||
@@ -853,6 +873,8 @@ try {
     } else if (matches.length === 1) {
       // Require the exact validated element and label; do not click ambiguous selectors.
       let clickTarget = selector + ':text-is(' + JSON.stringify(matches[0]) + ')';
+      if (input.step === 'expand' && input.captureAge === true)
+        ageEvidence = await page.evaluate(readVisibleWatchInfo);
       if (input.step === 'show') {
         const beforeClick = await page.snapshot({scope: 'only_within_viewport'});
         const refs = [...String(beforeClick).matchAll(/button "Show transcript" \[ref=(\d+)/g)];
@@ -868,22 +890,7 @@ try {
     await page.mouse.move(viewport.x, viewport.y, {label: 'Focus video page'});
     await page.mouse.wheel(0, 500, {label: 'Find transcript control'});
   } else if (input.step === 'date') {
-    dateEvidence = await page.evaluate(() => {
-      const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 &&
-          r.top < innerHeight && r.left < innerWidth && s.display !== 'none' && s.visibility !== 'hidden' &&
-          (typeof el.checkVisibility !== 'function' || el.checkVisibility({opacityProperty: true, visibilityProperty: true})); };
-      const watch = [...document.querySelectorAll('ytd-watch-metadata')].filter(visible);
-      if (watch.length !== 1) return null;
-      const dates = [...watch[0].querySelectorAll('#info-container #info')].filter(visible);
-      const owners = [...watch[0].querySelectorAll('#owner a[href]')].filter(visible)
-        .map(el => el.href).filter(href => { try { const u = new URL(href);
-          return u.origin === 'https://www.youtube.com' && /^\/(?:@[A-Za-z0-9._-]{3,30}|channel\/UC[A-Za-z0-9_-]{22})\/?$/.test(u.pathname) && !u.search && !u.hash;
-        } catch (_) { return false; } });
-      const uniqueOwners = [...new Set(owners.map(href => href.replace(/\/+$/, '')))];
-      if (dates.length !== 1 || uniqueOwners.length !== 1) return null;
-      return {date_text: (dates[0].innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80), owner_url: uniqueOwners[0]};
-    });
+    dateEvidence = await page.evaluate(readVisibleWatchInfo);
   } else if (input.step === 'extract') {
     await page.waitForSelector('ytd-transcript-segment-renderer, transcript-segment-view-model', {state: 'attached', timeout: 15_000});
     segments = await page.evaluate(() => {
@@ -912,7 +919,7 @@ try {
   failure = 'transcript_browser_error:' + String(error && error.name || 'Error').slice(0, 40);
 }
 console.log(JSON.stringify({ok: !failure, phase: 'youtube_transcript_step', receipt_nonce: input.receiptNonce,
-  current_url: currentUrl, snapshot, clicked, already_open: alreadyOpen, segments, date_evidence: dateEvidence, failure: failure || null}));
+  current_url: currentUrl, snapshot, clicked, already_open: alreadyOpen, segments, date_evidence: dateEvidence, age_evidence: ageEvidence, failure: failure || null}));
 '''.replace("INPUT", encoded)
     elif action == "handoff":
         body = r'''
@@ -1360,7 +1367,8 @@ def execute(goal: str, raw_url: str, *, space: str = "Personal Crew · Laya read
             return {"ok": False, "verified": False, "reason": "transcript_target_not_current"}
         def transcript_step(step):
             try:
-                receipt = call("youtube_transcript_step", {**task_ref, "expectedUrl": url, "step": step})
+                receipt = call("youtube_transcript_step", {**task_ref, "expectedUrl": url, "step": step,
+                                                            "captureAge": youtube_video_date})
             except Exception:
                 receipt = {"ok": False, "failure": "transcript_step_failed"}
             current = receipt.get("current_url")
@@ -1381,11 +1389,13 @@ def execute(goal: str, raw_url: str, *, space: str = "Personal Crew · Laya read
             return receipt, None
 
         if youtube_video_date:
+            age_evidence = None
             for attempt in range(10):
                 receipt, error = transcript_step("expand")
                 if error:
                     return error
                 if receipt.get("clicked") is True:
+                    age_evidence = receipt.get("age_evidence")
                     break
                 if attempt < 9:
                     _receipt, error = transcript_step("scroll")
@@ -1403,11 +1413,19 @@ def execute(goal: str, raw_url: str, *, space: str = "Personal Crew · Laya read
                     or not isinstance(evidence["owner_url"], str)):
                 call("cleanup", task_ref)
                 return {"ok": False, "verified": False, "reason": "date_evidence_unavailable"}
+            age_text = ""
+            if age_evidence is not None:
+                if (not isinstance(age_evidence, dict) or set(age_evidence) != {"date_text", "owner_url"}
+                        or not isinstance(age_evidence["date_text"], str)
+                        or age_evidence["owner_url"] != evidence["owner_url"]):
+                    call("cleanup", task_ref)
+                    return {"ok": False, "verified": False, "reason": "date_owner_changed"}
+                age_text = age_evidence["date_text"]
             cleaned = call("cleanup", task_ref)
             if not isinstance(cleaned, dict) or cleaned.get("ok") is not True:
                 return {"ok": False, "verified": False, "reason": "task_cleanup_failed"}
             return {"ok": True, "verified": True, "read_only": True, "route": route,
-                    "url": _display_url(url), "video_id": video_ids[0], **evidence}
+                    "url": _display_url(url), "video_id": video_ids[0], "age_text": age_text, **evidence}
 
         expanded = opened = False
         for attempt in range(10):

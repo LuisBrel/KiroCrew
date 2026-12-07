@@ -33,29 +33,34 @@ def main() -> int:
     args = parser.parse_args()
 
     conn = get_connection(args.db)
-    init_db(conn)
+    try:
+        init_db(conn)
 
-    if args.json_payload or args.json_file:
-        raw = Path(args.json_file).read_text(encoding="utf-8") if args.json_file else args.json_payload
-        items = json.loads(raw)
-        if not isinstance(items, list):
-            raise SystemExit("Expected JSON array of grocery items")
-        res = batch_restock_pantry(conn, items, mode=args.mode)
-        print(json.dumps({"restock": res}, indent=2))
+        if args.json_payload or args.json_file:
+            raw = Path(args.json_file).read_text(encoding="utf-8") if args.json_file else args.json_payload
+            items = json.loads(raw)
+            if not isinstance(items, list):
+                raise SystemExit("Expected JSON array of grocery items")
+            res = batch_restock_pantry(conn, items, mode=args.mode)
+            conn.commit()
+            print(json.dumps({"restock": res}, indent=2))
 
-    plan = compute_week_plan_and_shopping(conn, max(1, min(24, args.week)), madrid_today_iso())
+        plan = compute_week_plan_and_shopping(conn, max(1, min(24, args.week)), madrid_today_iso())
 
-    if args.reminders_list:
-        lines = [it["reminder_text"] for it in plan["shopping_list"]["items"]]
-        rem = export_shopping_to_reminders(args.reminders_list, lines)
-        print(json.dumps({"reminders_export": rem}, indent=2))
+        if args.reminders_list:
+            lines = [it["reminder_text"] for it in plan["shopping_list"]["items"]]
+            rem = export_shopping_to_reminders(args.reminders_list, lines)
+            print(json.dumps({"reminders_export": rem}, indent=2))
 
-    if args.status or (not args.json_payload and not args.json_file and not args.reminders_list):
-        print(json.dumps({
-            "week_number": plan["week_number"],
-            "shopping_list": plan["shopping_list"],
-            "pantry_in_plan": [p for p in plan["pantry"] if p["weekly_need_grams"] > 0],
-        }, indent=2))
+        if args.status or (not args.json_payload and not args.json_file and not args.reminders_list):
+            print(json.dumps({
+                "week_number": plan["week_number"],
+                "shopping_list": plan["shopping_list"],
+                "pantry_in_plan": [p for p in plan["pantry"] if p["weekly_need_grams"] > 0],
+            }, indent=2))
+
+    finally:
+        conn.close()
 
     return 0
 

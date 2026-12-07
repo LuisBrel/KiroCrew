@@ -1,8 +1,8 @@
 {
   "name": "somatic",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "displayName": "SOMATIC",
-  "description": "Calm, mobile-first personal body recomposition, visceral fat eradication, habit, and adaptive emotional-wellness app grounded in clinical bioenergetics, LIPOGAIN-2 lipid routing, Xu et al. MET-minute U-curve dosing, and 16:8 eTRE.",
+  "description": "A personal food, activity and progress diary for your KiroCrew gateway.",
   "author": "luisbrel",
   "license": "MIT",
   "minKiroCrewVersion": "0.8.0",
@@ -17,12 +17,11 @@
     "personal"
   ],
   "highlights": [
-    "8-head 2D parametric anatomical body centerpiece with 8-angle 360° turntable, Goal Ghost, VAT Focus, and 24-week projection scrubber",
-    "1-tap Water & Blueprint Quick-Meal logging with Cooked vs. Dry grain disambiguation",
-    "Guided TVA Stomach Vacuum and 12-Step Crocodile Stretching modals with Web Audio chimes and Screen Wake Lock for iOS Safari",
-    "Dedicated 3x/week 35-minute home strength split (Mon/Wed/Fri) with set-by-set tracking toward 100 kg Bench Press and 25 kg DB Curl",
-    "Deterministic Diagnostic Engine filtering false glycogen-plateau alarms from true bottlenecks (SFA >15g, <12g soluble fiber, >1,420 MET-min overtraining)",
-    "Short-Sleep Defense (<6h) and compassionate Low-Mood Minimum Effective Dose (MED) Survival Mode"
+    "Daily intake and activity at a glance, with a dated diary and offline sync",
+    "Food photos with editable portions and gateway-calculated nutrition",
+    "Meal plans, package label scanning and pantry tracking",
+    "Sport sessions, guided mobility and set-by-set strength logging",
+    "Interactive body map, measurements and progress history"
   ],
   "platform": {
     "os": [
@@ -80,6 +79,7 @@
       "/api/apps/somatic/mood/delete",
       "/api/apps/somatic/history",
       "/api/apps/somatic/labels/upload",
+      "/api/apps/somatic/labels/save",
       "/api/apps/somatic/assets",
       "/api/apps/somatic/uploads",
       "/api/apps/somatic/voice"

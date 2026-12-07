@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import SomaticModal from './SomaticModal'
 
 export interface IntervalTimerModalProps {
@@ -31,7 +31,7 @@ export interface IntervalTimerModalProps {
   prevDisabled?: boolean
   onNextStep?: () => void
   nextLabel?: string
-  onFinishNow?: () => void
+  onFinishNow?: () => void | Promise<void>
   finishLabel?: string
   footerNote?: React.ReactNode
 }
@@ -77,6 +77,22 @@ export default function IntervalTimerModal({
   finishLabel = 'Mark Complete & Close',
   footerNote,
 }: IntervalTimerModalProps) {
+  const [finishBusy, setFinishBusy] = useState(false)
+  const finishPending = useRef(false)
+  const finish = async () => {
+    if (finishPending.current || !onFinishNow) return
+    finishPending.current = true
+    setFinishBusy(true)
+    try {
+      await onFinishNow()
+    } catch {
+      // App displays the error and the timer remains open for retry.
+    } finally {
+      finishPending.current = false
+      setFinishBusy(false)
+    }
+  }
+
   const safeTotal = Math.max(1, totalSeconds)
   const clampedLeft = Math.max(0, Math.min(safeTotal, secondsLeft))
   const progress = (safeTotal - clampedLeft) / safeTotal
@@ -95,7 +111,7 @@ export default function IntervalTimerModal({
         {onPrevStep && (
           <button
             type="button"
-            disabled={prevDisabled}
+            disabled={prevDisabled || finishBusy}
             onClick={onPrevStep}
             className="somatic-btn-ghost"
             style={{ opacity: prevDisabled ? 0.45 : 1 }}
@@ -106,6 +122,7 @@ export default function IntervalTimerModal({
         <button
           type="button"
           onClick={onToggleRunning}
+          disabled={finishBusy || clampedLeft === 0}
           className="somatic-btn-primary"
           style={{ flex: 1, minWidth: 140 }}
         >
@@ -115,6 +132,7 @@ export default function IntervalTimerModal({
           <button
             type="button"
             onClick={onNextStep}
+            disabled={finishBusy}
             className="somatic-btn-ghost"
           >
             {nextLabel}
@@ -124,7 +142,8 @@ export default function IntervalTimerModal({
       {onFinishNow && (
         <button
           type="button"
-          onClick={onFinishNow}
+          onClick={finish}
+          disabled={finishBusy}
           className="somatic-btn-ghost"
           style={{ width: '100%' }}
         >
@@ -155,20 +174,24 @@ export default function IntervalTimerModal({
                   type="button"
                   onClick={onJumpStep ? () => onJumpStep(idx) : undefined}
                   aria-label={`Step ${idx + 1}`}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  disabled={!onJumpStep || finishBusy}
                   style={{
                     flex: 1,
-                    height: 8,
-                    borderRadius: 99,
+                    minHeight: 28,
+                    background: 'transparent',
                     border: 'none',
                     padding: 0,
                     cursor: onJumpStep ? 'pointer' : 'default',
-                    background: isCurrent
-                      ? accentColor
-                      : isDone
-                        ? 'var(--s-sage)'
-                        : 'var(--s-border)',
                   }}
-                />
+                >
+                  <span aria-hidden="true" style={{
+                    display: 'block',
+                    height: 8,
+                    borderRadius: 99,
+                    background: isCurrent ? accentColor : isDone ? 'var(--s-sage)' : 'var(--s-border)',
+                  }} />
+                </button>
               )
             })}
           </div>

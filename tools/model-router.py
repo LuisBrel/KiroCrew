@@ -1469,6 +1469,20 @@ _ANTHROPIC_ERROR_TYPES = {
     529: "overloaded_error",
 }
 
+# oMLX documents these structured codes as a rejected or aborted prefill.
+# Retrying the identical request immediately can recreate the memory pressure.
+_PREFILL_MEMORY_CODES = frozenset({"prefill_memory_aborted", "prefill_memory_exceeded"})
+
+
+def _openai_stream_error_status(event: dict) -> int:
+    error = event.get("error")
+    if isinstance(error, dict):
+        for key in ("omlx_code", "code"):
+            code = error.get(key)
+            if isinstance(code, str) and code in _PREFILL_MEMORY_CODES:
+                return 400
+    return 502
+
 
 def _anthropic_error(status: int, body: bytes) -> tuple[int, dict]:
     """Turn a failed OpenAI-compatible upstream reply into an Anthropic error.
@@ -1549,6 +1563,8 @@ def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
     choices = data.get("choices") or [{}]
     choice = choices[0] if choices else {}
     message = choice.get("message") or {}
+    if choice.get("finish_reason") == "error":
+        return _anthropic_error(502, _json_bytes({"error": {"message": "Local model completion failed."}}))
 
     content: list[dict] = []
     reasoning = message.get("reasoning_content") or message.get("reasoning")
@@ -2162,6 +2178,12 @@ class RouterHandler(BaseHTTPRequestHandler):
             if not isinstance(event, dict):
                 continue
 
+            if event.get("error"):
+                _, failure = _anthropic_error(_openai_stream_error_status(event), _json_bytes(event))
+                self._write_sse("error", failure)
+                self.close_connection = True
+                return
+
             usage = event.get("usage")
             if isinstance(usage, dict):
                 last_usage = usage
@@ -2172,6 +2194,11 @@ class RouterHandler(BaseHTTPRequestHandler):
             if not isinstance(choices, list) or not choices:
                 continue
             choice = choices[0] if isinstance(choices[0], dict) else {}
+            if choice.get("finish_reason") == "error":
+                _, failure = _anthropic_error(502, _json_bytes({"error": {"message": "Local model stream failed."}}))
+                self._write_sse("error", failure)
+                self.close_connection = True
+                return
             finish_reason = choice.get("finish_reason") or finish_reason
             delta = choice.get("delta") if isinstance(choice.get("delta"), dict) else {}
 

@@ -1,23 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { EXERCISE_CATALOG } from '../nutritionDb'
 import { SomaticState, StrengthSetDetail, formatDisplayDate } from '../types'
 import {
+  EXERCISE_CATALOG,
   HOME_STRENGTH_DAYS,
   PROGRAM_START_DATE,
   STRETCH_ROUTINE_STEPS,
   StrengthDayPlan,
   StrengthExerciseSpec,
 } from '../workoutProgram'
-import { ALL_MUSCLE_ZONES, MUSCLE_LABELS } from './somatic/somaticTypes'
+import { MUSCLE_LABELS } from './somatic/somaticTypes'
 import CommuteStepsCard from './CommuteStepsCard'
 import IntervalTimerModal from './IntervalTimerModal'
 import SomaticModal from './SomaticModal'
 import {
   CheckIcon,
-  ChevronLeftIcon,
   PauseIcon,
   PlayIcon,
-  SkipNextIcon,
   StretchIcon,
   TimerIcon,
   TrainNavIcon,
@@ -62,7 +60,7 @@ const RPE_HINTS: Record<number, string> = {
 
 const ACTIVITY_TIER_META: Record<string, { label: string; color: string; bg: string; desc: string }> = {
   sedentary: {
-    label: 'Sedentary · Laziness Risk',
+    label: 'Movement logged',
     color: 'var(--s-rust)',
     bg: 'rgba(163, 68, 53, 0.14)',
     desc: 'Under 3,500 steps and no commute logged — walk Carrer de Rosselló 300 ↔ Carrer de Pallars 196 (3.1 km).',
@@ -171,11 +169,72 @@ function buildInitialDraft(
   }
 }
 
+const SESSION_SECONDS = 35 * 60
+const TVA_REST_SECONDS = 20
+const stretchEnds = STRETCH_ROUTINE_STEPS.reduce<number[]>((ends, step) => {
+  ends.push((ends.at(-1) ?? 0) + step.durationSec)
+  return ends
+}, [])
+const stretchTotal = stretchEnds.at(-1) ?? 0
+
+function useCountdown(initialSeconds: number, onComplete: () => void) {
+  const [secondsLeft, setSecondsLeft] = useState(initialSeconds)
+  const [running, setRunning] = useState(false)
+  const deadline = useRef<number | null>(null)
+  const remainingMs = useRef(initialSeconds * 1000)
+  const completeRef = useRef(onComplete)
+  useEffect(() => { completeRef.current = onComplete }, [onComplete])
+
+  useEffect(() => {
+    if (!running) return
+    const tick = () => {
+      if (deadline.current === null) return
+      remainingMs.current = Math.max(0, deadline.current - Date.now())
+      setSecondsLeft(Math.ceil(remainingMs.current / 1000))
+      if (remainingMs.current === 0) {
+        deadline.current = null
+        setRunning(false)
+        completeRef.current()
+      }
+    }
+    const interval = setInterval(tick, 250)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [running])
+
+  return {
+    secondsLeft,
+    running,
+    reset(seconds: number, start = false) {
+      remainingMs.current = seconds * 1000
+      deadline.current = start ? Date.now() + remainingMs.current : null
+      setSecondsLeft(seconds)
+      setRunning(start)
+    },
+    toggle() {
+      if (deadline.current !== null) {
+        remainingMs.current = Math.max(0, deadline.current - Date.now())
+        deadline.current = null
+        setSecondsLeft(Math.ceil(remainingMs.current / 1000))
+        setRunning(false)
+      } else if (remainingMs.current > 0) {
+        deadline.current = Date.now() + remainingMs.current
+        setRunning(true)
+      }
+    },
+  }
+}
+
 export default function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDeleteWorkout }: Props) {
+  const [section, setSection] = useState<'sport' | 'strength' | 'routine'>('sport')
+  const [savingActivity, setSavingActivity] = useState(false)
   const protocolWeek = state.profile.protocol_week
-  const weeklyMetMin = state.diagnostics.weekly_met_min
   const muscleStatus = state.diagnostics.muscle_activation_map ?? {}
-  const habitToday = state.habits_14d.find((h) => h.date === state.today) ?? state.habits_14d[0]
+  const weeklyMetMin = state.diagnostics.weekly_met_min
+  const habitToday = state.habits_14d.find((h) => h.date === state.today)
   const strengthProg = state.strength_progress
 
   const dayIdx = new Date(`${state.today}T12:00:00`).getDay()
@@ -201,14 +260,16 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
   useEffect(() => {
     const lastMap = strengthProg?.last_by_exercise ?? {}
+    const previousLastMap = lastMapRef.current
     setDrafts((prev) => {
       const next: Record<string, ExerciseDraft> = { ...prev }
       for (const d of HOME_STRENGTH_DAYS) {
         for (const ss of d.supersets) {
           for (const ex of ss.exercises) {
             // Only (re)seed an exercise when it has no draft yet or ITS OWN last log changed — never wipe sibling superset drafts.
-            const changed = !prev[ex.id] || lastMap[ex.id]?.id !== lastMapRef.current[ex.id]?.id
-            if (changed) next[ex.id] = buildInitialDraft(ex, lastMap)
+            const key = `${d.id}:${ex.id}`
+            const changed = !prev[key] || lastMap[ex.id]?.id !== previousLastMap[ex.id]?.id
+            if (changed) next[key] = buildInitialDraft(ex, lastMap)
           }
         }
       }
@@ -217,38 +278,69 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
     lastMapRef.current = lastMap
   }, [strengthProg?.last_by_exercise])
 
-  // 35-minute session countdown + 60s/90s rest countdown
-  const [sessionSecLeft, setSessionSecLeft] = useState(35 * 60)
-  const [sessionRunning, setSessionRunning] = useState(false)
-  const [restSecLeft, setRestSecLeft] = useState(0)
-  const [restRunning, setRestRunning] = useState(false)
+  const sessionTimer = useCountdown(SESSION_SECONDS, () => playChimeSequence([587, 784, 988], 160))
+  const restTimer = useCountdown(0, () => playChimeSequence([660, 880], 140))
+  const { secondsLeft: sessionSecLeft, running: sessionRunning } = sessionTimer
+  const { secondsLeft: restSecLeft, running: restRunning } = restTimer
 
-  // Sport / Additional Activity state
-  const [selectedExId, setSelectedExId] = useState(EXERCISE_CATALOG[0].id)
-  const [exDuration, setExDuration] = useState(EXERCISE_CATALOG[0].default_min)
-  const [stepsDraft, setStepsDraft] = useState<number>(habitToday?.steps_count ?? 0)
+  const [selectedExId, setSelectedExId] = useState('zone2_incline')
+  const [exDuration, setExDuration] = useState(EXERCISE_CATALOG.find(ex => ex.id === 'zone2_incline')!.default_min)
   const [showStretchChecklist, setShowStretchChecklist] = useState(false)
   const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string } | null>(null)
 
-  // Guided 12-Step Morning Stretch Modal state
   const [stretchModalOpen, setStretchModalOpen] = useState(false)
-  const [stretchStepIdx, setStretchStepIdx] = useState(0)
-  const [stretchSecLeft, setStretchSecLeft] = useState(STRETCH_ROUTINE_STEPS[0].durationSec)
-  const [stretchRunning, setStretchRunning] = useState(false)
-  const [guidedStretchCompleted, setGuidedStretchCompleted] = useState<string[]>([])
-
-  // Guided TVA Stomach Vacuum Modal state
   const [tvaModalOpen, setTvaModalOpen] = useState(false)
-  const [tvaRunning, setTvaRunning] = useState(false)
-  const [tvaPhase, setTvaPhase] = useState<'work' | 'rest'>('work')
-  const [tvaRound, setTvaRound] = useState(1)
-  const [tvaSecLeft, setTvaSecLeft] = useState(20)
+  const completion = useRef<{ stretch?: Promise<void>; tva?: Promise<void> }>({})
+  const logCompletion = (name: 'stretch' | 'tva', payload: Record<string, unknown>) => {
+    const current = completion.current
+    current[name] ??= onToggleHabit(payload).catch((error: unknown) => {
+      delete current[name]
+      throw error
+    })
+    return current[name]
+  }
+  const logStretch = () => logCompletion('stretch', {
+    morning_stretch_done: 1,
+    stretch_steps: STRETCH_ROUTINE_STEPS.map((step) => step.label),
+  })
+  const logTva = () => logCompletion('tva', { tva_vacuums_done: 1 })
+
+  const stretchTimer = useCountdown(stretchTotal, () => {
+    playChimeSequence([523, 659, 784, 1046], 150)
+    void logStretch().catch(() => {})
+  })
+  const stretchElapsed = stretchTotal - stretchTimer.secondsLeft
+  const nextStretchIndex = stretchEnds.findIndex((end) => end > stretchElapsed)
+  const stretchStepIdx = nextStretchIndex === -1 ? stretchEnds.length - 1 : nextStretchIndex
+  const stretchSecLeft = stretchEnds[stretchStepIdx] - stretchElapsed
+  const stretchRunning = stretchTimer.running
+  const lastStretchStep = useRef(0)
+  useEffect(() => {
+    if (stretchRunning && lastStretchStep.current !== stretchStepIdx) playChimeSequence([587, 880], 130)
+    lastStretchStep.current = stretchStepIdx
+  }, [stretchStepIdx, stretchRunning])
+
+  const tvaHoldSec = protocolWeek >= 3 ? 35 : 20
+  const tvaRounds = protocolWeek >= 3 ? 5 : 4
+  const tvaCycleSeconds = tvaHoldSec + TVA_REST_SECONDS
+  const tvaTotal = tvaRounds * tvaCycleSeconds - TVA_REST_SECONDS
+  const tvaTimer = useCountdown(tvaTotal, () => {
+    playChimeSequence([523, 784, 1046], 150)
+    void logTva().catch(() => {})
+  })
+  const tvaElapsed = tvaModalOpen ? Math.max(0, tvaTotal - tvaTimer.secondsLeft) : 0
+  const tvaRound = Math.min(tvaRounds, 1 + Math.floor(tvaElapsed / tvaCycleSeconds))
+  const tvaRoundElapsed = tvaElapsed - (tvaRound - 1) * tvaCycleSeconds
+  const tvaPhase = tvaRoundElapsed < tvaHoldSec || tvaTimer.secondsLeft === 0 ? 'work' : 'rest'
+  const tvaSecLeft = (tvaPhase === 'work' ? tvaHoldSec : tvaCycleSeconds) - tvaRoundElapsed
+  const tvaRunning = tvaTimer.running
+  const lastTvaPhase = useRef(tvaPhase)
+  useEffect(() => {
+    if (tvaRunning && lastTvaPhase.current !== tvaPhase) playTone(tvaPhase === 'rest' ? 520 : 780, 200)
+    lastTvaPhase.current = tvaPhase
+  }, [tvaPhase, tvaRunning])
 
   const wakeLockRef = useRef<WakeLockSentinel | null>(null)
-
-  useEffect(() => {
-    setStepsDraft(habitToday?.steps_count ?? 0)
-  }, [habitToday?.steps_count, state.today])
 
   const acquireWakeLock = async () => {
     try {
@@ -289,162 +381,71 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [anyTimerActive])
 
-  // 35-min Workout Session Countdown
-  useEffect(() => {
-    if (!sessionRunning) return
-    const id = setInterval(() => {
-      setSessionSecLeft((prev) => {
-        if (prev > 1) return prev - 1
-        setSessionRunning(false)
-        playChimeSequence([587, 784, 988], 160)
-        return 0
-      })
-    }, 1000)
-    return () => clearInterval(id)
-  }, [sessionRunning])
-
-  // 60s / 90s Rest Timer
-  useEffect(() => {
-    if (!restRunning) return
-    const id = setInterval(() => {
-      setRestSecLeft((prev) => {
-        if (prev > 1) return prev - 1
-        setRestRunning(false)
-        playChimeSequence([660, 880], 140)
-        return 0
-      })
-    }, 1000)
-    return () => clearInterval(id)
-  }, [restRunning])
-
-  // Guided 12-Step Morning Stretch Timer
-  useEffect(() => {
-    if (!stretchModalOpen || !stretchRunning) return
-    const id = setInterval(() => {
-      setStretchSecLeft((prev) => {
-        if (prev > 1) return prev - 1
-        const currentStep = STRETCH_ROUTINE_STEPS[stretchStepIdx]
-        if (currentStep) {
-          setGuidedStretchCompleted((list) =>
-            list.includes(currentStep.label) ? list : [...list, currentStep.label],
-          )
-        }
-        if (stretchStepIdx + 1 >= STRETCH_ROUTINE_STEPS.length) {
-          setStretchRunning(false)
-          playChimeSequence([523, 659, 784, 1046], 150)
-          onToggleHabit({
-            morning_stretch_done: 1,
-            stretch_steps: STRETCH_ROUTINE_STEPS.map((s) => s.label),
-          })
-          return 0
-        }
-        const nextIdx = stretchStepIdx + 1
-        const nextStep = STRETCH_ROUTINE_STEPS[nextIdx]
-        playChimeSequence([587, 880], 130)
-        setStretchStepIdx(nextIdx)
-        return nextStep.durationSec
-      })
-    }, 1000)
-    return () => clearInterval(id)
-  }, [stretchModalOpen, stretchRunning, stretchStepIdx, onToggleHabit])
-
-  const tvaHoldSec = protocolWeek >= 3 ? 35 : 20
-  const tvaRounds = protocolWeek >= 3 ? 5 : 4
-
-  // Guided TVA Timer
-  useEffect(() => {
-    if (!tvaModalOpen || !tvaRunning) return
-    const id = setInterval(() => {
-      setTvaSecLeft((prev) => {
-        if (prev > 1) return prev - 1
-        playTone(tvaPhase === 'work' ? 520 : 780, 200)
-        if (tvaPhase === 'work') {
-          setTvaPhase('rest')
-          return 20
-        }
-        if (tvaRound >= tvaRounds) {
-          setTvaRunning(false)
-          playChimeSequence([523, 784, 1046], 150)
-          onToggleHabit({ tva_vacuums_done: 1 })
-          return 0
-        }
-        setTvaRound((r) => r + 1)
-        setTvaPhase('work')
-        return tvaHoldSec
-      })
-    }, 1000)
-    return () => clearInterval(id)
-  }, [tvaModalOpen, tvaRunning, tvaPhase, tvaRound, tvaHoldSec, tvaRounds, onToggleHabit])
-
   const openGuidedStretch = () => {
     unlockAudio()
-    setStretchStepIdx(0)
-    setStretchSecLeft(STRETCH_ROUTINE_STEPS[0].durationSec)
-    setGuidedStretchCompleted([])
+    delete completion.current.stretch
+    lastStretchStep.current = 0
+    stretchTimer.reset(stretchTotal, true)
     setStretchModalOpen(true)
-    setStretchRunning(true)
     playTone(780, 150)
   }
 
   const closeGuidedStretch = () => {
-    setStretchRunning(false)
+    stretchTimer.reset(stretchTotal)
     setStretchModalOpen(false)
   }
 
   const jumpStretchStep = (idx: number) => {
-    const clamped = Math.max(0, Math.min(STRETCH_ROUTINE_STEPS.length - 1, idx))
-    setStretchStepIdx(clamped)
-    setStretchSecLeft(STRETCH_ROUTINE_STEPS[clamped].durationSec)
+    const index = Math.max(0, Math.min(stretchEnds.length - 1, idx))
+    lastStretchStep.current = index
+    stretchTimer.reset(stretchTotal - (stretchEnds[index - 1] ?? 0), stretchRunning)
   }
 
   const finishGuidedStretchNow = async () => {
-    setStretchRunning(false)
-    playChimeSequence([523, 659, 784], 140)
-    await onToggleHabit({
-      morning_stretch_done: 1,
-      stretch_steps: STRETCH_ROUTINE_STEPS.map((s) => s.label),
-    })
-    setStretchModalOpen(false)
+    if (stretchRunning) stretchTimer.toggle()
+    if (!completion.current.stretch) playChimeSequence([523, 659, 784], 140)
+    await logStretch()
+    closeGuidedStretch()
   }
 
   const openTvaModal = () => {
     unlockAudio()
-    setTvaPhase('work')
-    setTvaRound(1)
-    setTvaSecLeft(tvaHoldSec)
+    delete completion.current.tva
+    lastTvaPhase.current = 'work'
+    tvaTimer.reset(tvaTotal, true)
     setTvaModalOpen(true)
-    setTvaRunning(true)
     playTone(780, 150)
   }
 
   const closeTvaModal = () => {
-    setTvaRunning(false)
+    tvaTimer.reset(tvaTotal)
     setTvaModalOpen(false)
   }
 
-  const startRestTimer = (sec: number) => {
+  const startRestTimer = (seconds: number) => {
     unlockAudio()
-    setRestSecLeft(sec)
-    setRestRunning(true)
+    restTimer.reset(seconds, true)
     playTone(640, 110)
   }
 
   const startSessionTimer = () => {
     unlockAudio()
-    if (sessionSecLeft === 0) setSessionSecLeft(35 * 60)
-    setSessionRunning((r) => !r)
+    if (sessionSecLeft === 0) sessionTimer.reset(SESSION_SECONDS, true)
+    else sessionTimer.toggle()
   }
 
   const updateExerciseDraft = (exId: string, updater: (cur: ExerciseDraft) => ExerciseDraft) => {
     setDrafts((prev) => {
-      const cur = prev[exId]
+      const key = `${activeDayPlan.id}:${exId}`
+      const cur = prev[key]
       if (!cur) return prev
-      return { ...prev, [exId]: updater(cur) }
+      return { ...prev, [key]: updater(cur) }
     })
   }
 
   const syncSetCount = (cur: ExerciseDraft, nextSets: number): ExerciseDraft => {
-    const count = Math.max(1, Math.min(8, nextSets))
+    if (!Number.isFinite(nextSets) || nextSets < 1) return cur
+    const count = Math.min(8, Math.round(nextSets))
     const details = Array.from({ length: count }, (_, i) => {
       const existing = cur.set_details[i]
       return existing ?? { set: i + 1, weight_kg: cur.weight_kg, reps: cur.reps, done: false }
@@ -453,10 +454,10 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
   }
 
   const handleLogStrengthExercise = async (ex: StrengthExerciseSpec) => {
-    const draft = drafts[ex.id]
-    if (!draft) return
+    const draft = drafts[`${activeDayPlan.id}:${ex.id}`]
+    if (!draft || loggingExId !== null) return
     setLoggingExId(ex.id)
-    const useDetails = draft.expanded && draft.set_details.length > 0
+    const useDetails = draft.set_details.length > 0
     const payloadWeight = useDetails ? Math.max(...draft.set_details.map((s) => s.weight_kg)) : draft.weight_kg
     const payloadReps = useDetails ? draft.set_details[0].reps : draft.reps
     const payloadSets = useDetails ? draft.set_details.length : draft.sets
@@ -475,13 +476,14 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         met_value: ex.met,
       })
       playTone(880, 150)
+    } catch {
+      // App displays the mutation error.
     } finally {
       setLoggingExId(null)
     }
   }
 
   const selectedEx = EXERCISE_CATALOG.find((e) => e.id === selectedExId) ?? EXERCISE_CATALOG[0]
-  const missingMuscles = ALL_MUSCLE_ZONES.filter((z) => muscleStatus[z] === 'unworked')
 
   const stretchStepsDone = habitToday?.stretch_steps ?? []
   const morningStretchDone = Boolean(habitToday?.morning_stretch_done)
@@ -512,7 +514,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
   const clampedMet = Math.min(1650, Math.max(0, weeklyMetMin))
   const markerT = clampedMet / 1650
-  const markerX = (1 - markerT) * (1 - markerT) * 20 + 2 * (1 - markerT) * markerT * 160 + markerT * markerT * 240
+  const markerX = 20 + markerT * 220
   const markerY = (1 - markerT) * (1 - markerT) * 22 + 2 * (1 - markerT) * markerT * 88 + markerT * markerT * 42
 
   const metZoneText =
@@ -545,14 +547,137 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="somatic-section-tabs" aria-label="Activity type">
+        {(['sport', 'strength', 'routine'] as const).map((id, i) => <button key={id} aria-pressed={section === id} onClick={() => setSection(id)}>
+          {['Log sport', 'Strength', 'Mobility'][i]}
+        </button>)}
+      </div>
+      {section === 'sport' && <>
+          {/* Additional Strength / Sport Quick Logger */}
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <TrainNavIcon size={17} />
+                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
+                  Log an activity
+                </h3>
+              </div>
+
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', gap: 8 }}>
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Exercise or Sport</span>
+                <select
+                  value={selectedEx.id}
+                  onChange={(e) => {
+                    const ex = EXERCISE_CATALOG.find((x) => x.id === e.target.value)
+                    setSelectedExId(e.target.value)
+                    if (ex) setExDuration(ex.default_min)
+                  }}
+                  className="somatic-select"
+                >
+                  {EXERCISE_CATALOG.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Duration (min)</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1} max={1440}
+                  value={exDuration || ''}
+                  onChange={(e) => {
+                    const minutes = Math.round(e.target.valueAsNumber)
+                    setExDuration(Number.isFinite(minutes) ? minutes : 0)
+                  }}
+                  className="somatic-input somatic-mono"
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {selectedEx.primary_muscles.map((m) => (
+                <span key={m} className="somatic-pill somatic-pill-sage" style={{ fontSize: 10 }}>
+                  Primary: {MUSCLE_LABELS[m]}
+                </span>
+              ))}
+              {selectedEx.secondary_muscles.map((m) => (
+                <span key={m} className="somatic-pill" style={{ fontSize: 10 }}>
+                  {MUSCLE_LABELS[m]}
+                </span>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={savingActivity || exDuration < 1 || exDuration > 1440}
+              onClick={async () => {
+                setSavingActivity(true)
+                try {
+                  await onLogWorkout({
+                    modality: selectedEx.modality, exercise_id: selectedEx.id,
+                    target_muscles: [...selectedEx.primary_muscles, ...selectedEx.secondary_muscles],
+                    duration_min: exDuration, met_value: selectedEx.met, completed: true,
+                  })
+                } catch { /* The diary displays the error. */ }
+                finally { setSavingActivity(false) }
+              }}
+              className="somatic-btn-primary"
+              style={{ width: '100%' }}
+            >
+              {savingActivity ? 'Saving…' : 'Save activity'}
+            </button>
+
+          </div>
+          {/* Today's Scheduled Training Split */}
+          <div className="somatic-card">
+            <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--s-muted)' }}>
+              Today&apos;s Scheduled Plan
+            </div>
+            <h3 className="somatic-serif" style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>{todayPlan.title}</h3>
+            <p style={{ fontSize: 12, color: 'var(--s-muted)', margin: '6px 0 0', lineHeight: 1.5 }}>{todayPlan.detail}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, gap: 8 }}>
+              <span className="somatic-mono" style={{ fontSize: 12, color: 'var(--s-sage)', fontWeight: 600 }}>
+                {todayPlan.dur} min · {todayPlan.met} METs ({Math.round(todayPlan.dur * todayPlan.met)} MET-min)
+              </span>
+              {todayPlan.modality.startsWith('day_') ? (
+                <button type="button" className="somatic-btn" onClick={() => setSection('strength')}>
+                  {(strengthProg?.today_logs ?? []).some((log) => log.workout_day === todayPlan.modality) ? 'Logged via Strength Split' : 'Open strength routine'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onLogWorkout({
+                      modality: todayPlan.modality,
+                      duration_min: todayPlan.dur,
+                      met_value: todayPlan.met,
+                      completed: true,
+                    }).catch(() => {})
+                  }
+                  className="somatic-btn-primary"
+                  style={{ borderRadius: 999, padding: '8px 16px', fontSize: 12 }}
+                >
+                  Log planned session
+                </button>
+              )}
+            </div>
+          </div>
+
+      </>}
       {/* TOP DEDICATED SECTION: 3x/Week Max 35-Min Strength & Muscle Split */}
-      <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {section === 'strength' && <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <TrainNavIcon size={18} />
             <div>
               <h2 className="somatic-serif" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>
-                Home Strength &amp; Muscle Program (3× / Week · Max 35 min)
+                Home strength program
               </h2>
               <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>
                 Bench Press (up to 50 kg at home) + 2 Adjustable Dumbbells · Starts Mon {formatDisplayDate(PROGRAM_START_DATE)}
@@ -664,10 +789,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setSessionRunning(false)
-                  setSessionSecLeft(35 * 60)
-                }}
+                onClick={() => sessionTimer.reset(SESSION_SECONDS)}
                 className="somatic-chip"
                 style={{ minHeight: 36, padding: '2px 8px', fontSize: 10 }}
               >
@@ -683,10 +805,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setRestRunning(false)
-                    setRestSecLeft(0)
-                  }}
+                  onClick={() => restTimer.reset(0)}
                   className="somatic-chip"
                   style={{ minHeight: 36, padding: '2px 8px', fontSize: 10 }}
                 >
@@ -733,7 +852,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
               <div className="somatic-two-col" style={{ gap: 12 }}>
                 {ss.exercises.map((ex, slotIdx) => {
-                  const draft = drafts[ex.id] ?? buildInitialDraft(ex, strengthProg?.last_by_exercise ?? {})
+                  const draft = drafts[`${activeDayPlan.id}:${ex.id}`] ?? buildInitialDraft(ex, strengthProg?.last_by_exercise ?? {})
                   const lastEntry = strengthProg?.last_by_exercise?.[ex.id]
                   const loggedToday = todayLoggedIds.has(ex.id)
                   const artMissing = Boolean(missingArt[ex.id])
@@ -847,7 +966,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                             step={0.5}
                             value={draft.weight_kg}
                             onChange={(e) => {
-                              const w = Math.max(0, Number(e.target.value))
+                              const w = e.target.valueAsNumber
+                              if (!Number.isFinite(w) || w < 0) return
                               updateExerciseDraft(ex.id, (cur) => ({
                                 ...cur,
                                 weight_kg: w,
@@ -866,7 +986,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                             max={8}
                             value={draft.sets}
                             onChange={(e) =>
-                              updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Number(e.target.value)))
+                              updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, e.target.valueAsNumber))
                             }
                             className="somatic-input somatic-mono"
                           />
@@ -879,7 +999,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                             min={1}
                             value={draft.reps}
                             onChange={(e) => {
-                              const r = Math.max(1, Number(e.target.value))
+                              const r = Math.round(e.target.valueAsNumber)
+                              if (!Number.isFinite(r) || r < 1) return
                               updateExerciseDraft(ex.id, (cur) => ({
                                 ...cur,
                                 reps: r,
@@ -929,7 +1050,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                                 step={0.5}
                                 value={st.weight_kg}
                                 onChange={(e) => {
-                                  const w = Math.max(0, Number(e.target.value))
+                                  const w = e.target.valueAsNumber
+                                  if (!Number.isFinite(w) || w < 0) return
                                   updateExerciseDraft(ex.id, (cur) => ({
                                     ...cur,
                                     set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, weight_kg: w } : row)),
@@ -944,7 +1066,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                                 min={1}
                                 value={st.reps}
                                 onChange={(e) => {
-                                  const r = Math.max(1, Number(e.target.value))
+                                  const r = Math.round(e.target.valueAsNumber)
+                                  if (!Number.isFinite(r) || r < 1) return
                                   updateExerciseDraft(ex.id, (cur) => ({
                                     ...cur,
                                     set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, reps: r } : row)),
@@ -1004,10 +1127,11 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         </div>
       </div>
 
+      }
       {/* LOWER TWO-COLUMN GRID: Morning Routine & Commute | Scheduled Plan, Additional Logger, MET Gauge */}
-      <div className="somatic-two-col" style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'grid', gap: 16 }}>
         {/* LEFT COLUMN: Morning Stretch, TVA Vacuum, Barcelona Commute */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {section === 'routine' && <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1044,7 +1168,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                 </div>
                 <button
                   type="button"
-                  onClick={toggleFullMorningStretch}
+                  onClick={() => void toggleFullMorningStretch().catch(() => {})}
                   className={morningStretchDone ? 'somatic-btn-primary' : 'somatic-btn'}
                   style={{ minHeight: 36, padding: '6px 12px', fontSize: 11, flexShrink: 0 }}
                 >
@@ -1119,7 +1243,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                       <button
                         key={step.id}
                         type="button"
-                        onClick={() => toggleStretchStep(step.label)}
+                        onClick={() => void toggleStretchStep(step.label).catch(() => {})}
                         className={`somatic-chip ${checked ? 'somatic-chip-active' : ''}`}
                         style={{ fontSize: 11, minHeight: 36, justifyContent: 'flex-start', borderRadius: 10 }}
                       >
@@ -1154,7 +1278,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                 </div>
                 <button
                   type="button"
-                  onClick={() => onToggleHabit({ tva_vacuums_done: habitToday?.tva_vacuums_done ? 0 : 1 })}
+                  onClick={() => void onToggleHabit({ tva_vacuums_done: habitToday?.tva_vacuums_done ? 0 : 1 }).catch(() => {})}
                   className={habitToday?.tva_vacuums_done ? 'somatic-btn-primary' : 'somatic-btn'}
                   style={{ minHeight: 36, padding: '5px 11px', fontSize: 11, flexShrink: 0 }}
                 >
@@ -1209,10 +1333,11 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
             {/* C. Shared Barcelona Commute & Laziness / Step Monitor */}
             <CommuteStepsCard
+              key={state.today}
               commuteToWork={commuteToWork}
               commuteToHome={commuteToHome}
               commuteKm={commuteKm}
-              stepsCount={stepsDraft}
+              stepsCount={habitToday?.steps_count ?? 0}
               badgeText={tierMeta.label}
               badgeStyle={{ color: tierMeta.color, background: tierMeta.bg, borderColor: tierMeta.color }}
               footerNote={tierMeta.desc}
@@ -1227,127 +1352,9 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
           </div>
         </div>
 
+        }
         {/* RIGHT COLUMN: Scheduled Split, Quick Sport Logger & Xu et al. U-Curve */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {/* Today's Scheduled Training Split */}
-          <div className="somatic-card">
-            <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--s-muted)' }}>
-              Today&apos;s Scheduled Plan
-            </div>
-            <h3 className="somatic-serif" style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>{todayPlan.title}</h3>
-            <p style={{ fontSize: 12, color: 'var(--s-muted)', margin: '6px 0 0', lineHeight: 1.5 }}>{todayPlan.detail}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, gap: 8 }}>
-              <span className="somatic-mono" style={{ fontSize: 12, color: 'var(--s-sage)', fontWeight: 600 }}>
-                {todayPlan.dur} min · {todayPlan.met} METs ({Math.round(todayPlan.dur * todayPlan.met)} MET-min)
-              </span>
-              {todayPlan.modality.startsWith('day_') && (strengthProg?.today_logged_ids?.length ?? 0) > 0 ? (
-                <span className="somatic-pill somatic-pill-sage somatic-mono" style={{ fontSize: 11, minHeight: 36 }}>
-                  Logged via Strength Split · {strengthProg?.today_logged_ids.length} exercises
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onLogWorkout({
-                      modality: todayPlan.modality,
-                      duration_min: todayPlan.dur,
-                      met_value: todayPlan.met,
-                      completed: true,
-                    })
-                  }
-                  className="somatic-btn-primary"
-                  style={{ borderRadius: 999, padding: '8px 16px', fontSize: 12 }}
-                >
-                  Complete Session
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Additional Strength / Sport Quick Logger */}
-          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <TrainNavIcon size={17} />
-                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
-                  Log Extra Strength or Sport
-                </h3>
-              </div>
-              <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)' }}>Body Map</span>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', gap: 8 }}>
-              <label className="somatic-field-grow">
-                <span className="somatic-field-label">Exercise or Sport</span>
-                <select
-                  value={selectedEx.id}
-                  onChange={(e) => {
-                    const ex = EXERCISE_CATALOG.find((x) => x.id === e.target.value)
-                    setSelectedExId(e.target.value)
-                    if (ex) setExDuration(ex.default_min)
-                  }}
-                  className="somatic-select"
-                >
-                  {EXERCISE_CATALOG.map((ex) => (
-                    <option key={ex.id} value={ex.id}>
-                      {ex.name} ({ex.met} METs)
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="somatic-field-grow">
-                <span className="somatic-field-label">Duration (min)</span>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  value={exDuration}
-                  onChange={(e) => setExDuration(Math.max(1, Number(e.target.value)))}
-                  className="somatic-input somatic-mono"
-                />
-              </label>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-              {selectedEx.primary_muscles.map((m) => (
-                <span key={m} className="somatic-pill somatic-pill-sage" style={{ fontSize: 10 }}>
-                  Primary: {MUSCLE_LABELS[m]}
-                </span>
-              ))}
-              {selectedEx.secondary_muscles.map((m) => (
-                <span key={m} className="somatic-pill" style={{ fontSize: 10 }}>
-                  {MUSCLE_LABELS[m]}
-                </span>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                onLogWorkout({
-                  modality: selectedEx.category === 'core' ? 'tva_vacuum' : selectedEx.category === 'cardio_sport' ? 'outdoor_zone2' : 'rt_a',
-                  exercise_id: selectedEx.id,
-                  target_muscles: [...selectedEx.primary_muscles, ...selectedEx.secondary_muscles],
-                  duration_min: exDuration,
-                  met_value: selectedEx.met,
-                  completed: true,
-                })
-              }
-              className="somatic-btn-primary"
-              style={{ width: '100%' }}
-            >
-              Log {selectedEx.name} (+{Math.round(exDuration * selectedEx.met)} MET-min)
-            </button>
-
-            {missingMuscles.length > 0 && (
-              <div className="somatic-banner-amber" style={{ fontSize: 11, padding: '8px 10px' }}>
-                <strong>Unworked 7d Muscle Gaps ({missingMuscles.length}):</strong>{' '}
-                {missingMuscles.slice(0, 6).map((m) => MUSCLE_LABELS[m]).join(', ')}
-                {missingMuscles.length > 6 ? ` +${missingMuscles.length - 6} more` : ''}
-              </div>
-            )}
-          </div>
-
           {/* Weekly Training Volume (Xu et al. U-Curve) */}
           <div className="somatic-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
@@ -1357,10 +1364,10 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
               <span className="somatic-mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--s-sage)' }}>{weeklyMetMin} / 1,100</span>
             </div>
             <p style={{ fontSize: 11, color: 'var(--s-muted)', margin: '0 0 8px', lineHeight: 1.45 }}>
-              Tracks cumulative structured training dose (duration × intensity METs) this Mon–Sun week. Target 430–1,100 MET-min without crossing the 1,420 cortisol ceiling.
+              Weekly activity volume combines the duration and intensity of logged sessions.
             </p>
             <svg viewBox="0 0 260 94" style={{ width: '100%', height: 96 }}>
-              <path d="M 20 22 Q 160 88 240 42" fill="none" stroke="var(--s-border)" strokeWidth="3.5" strokeLinecap="round" />
+              <path d="M 20 22 Q 130 88 240 42" fill="none" stroke="var(--s-border)" strokeWidth="3.5" strokeLinecap="round" />
               <line x1="77" y1="15" x2="77" y2="76" stroke="#656b63" strokeDasharray="3 3" strokeWidth="1" />
               <line x1="167" y1="15" x2="167" y2="76" stroke="#4b6344" strokeDasharray="3 3" strokeWidth="1.5" />
               <line x1="209" y1="15" x2="209" y2="76" stroke="#a34435" strokeDasharray="3 3" strokeWidth="1" />
@@ -1394,7 +1401,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                         {onDeleteWorkout && (
                           <button
                             type="button"
-                            onClick={() => onDeleteWorkout(w.id)}
+                            onClick={() => void onDeleteWorkout(w.id).catch(() => {})}
                             aria-label={`Remove ${w.modality} workout`}
                             className="somatic-chip"
                             style={{ minHeight: 36, padding: '2px 6px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
@@ -1423,7 +1430,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         secondsLeft={stretchSecLeft}
         running={stretchRunning}
         centerLabel={formatMMSS(stretchSecLeft)}
-        statusLabel={stretchRunning ? 'ACTIVE' : 'PAUSED'}
+        statusLabel={stretchSecLeft === 0 ? 'DONE' : undefined}
         accentColor="var(--s-sage)"
         ringSize={138}
         stepTitle={activeStretchStep.focusArea}
@@ -1431,9 +1438,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         stepMeta={`Step ${activeStretchStep.stepNumber} / ${STRETCH_ROUTINE_STEPS.length}`}
         totalSteps={STRETCH_ROUTINE_STEPS.length}
         currentStepIndex={stretchStepIdx}
-        completedStepIndices={STRETCH_ROUTINE_STEPS.map((st, idx) =>
-          idx < stretchStepIdx || guidedStretchCompleted.includes(st.label) ? idx : -1,
-        ).filter((i) => i >= 0)}
+        completedStepIndices={stretchEnds.flatMap((end, index) => end <= stretchElapsed ? [index] : [])}
         onJumpStep={(idx) => jumpStretchStep(idx)}
         visualSlot={
           <div
@@ -1495,7 +1500,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
             )}
           </div>
         }
-        onToggleRunning={() => setStretchRunning((r) => !r)}
+        onToggleRunning={stretchTimer.toggle}
         primaryActionLabel={stretchRunning ? 'Pause' : 'Resume'}
         onPrevStep={() => jumpStretchStep(stretchStepIdx - 1)}
         prevDisabled={stretchStepIdx === 0}
@@ -1519,7 +1524,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         secondsLeft={tvaSecLeft}
         running={tvaRunning}
         centerLabel={formatMMSS(tvaSecLeft)}
-        statusLabel={tvaPhase === 'work' ? 'VACUUM' : 'RECOVER'}
+        statusLabel={tvaSecLeft === 0 ? 'DONE' : tvaRunning ? (tvaPhase === 'work' ? 'VACUUM' : 'RECOVER') : 'PAUSED'}
         accentColor={tvaPhase === 'work' ? 'var(--s-sage)' : 'var(--s-amber)'}
         ringSize={144}
         stepTitle={tvaPhase === 'work' ? `Hold Isometric Vacuum (${tvaHoldSec}s)` : 'Diaphragm Recovery (20s)'}
@@ -1539,10 +1544,11 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
             style={{ width: '100%', height: 210, objectFit: 'contain', borderRadius: 12, background: '#ffffff', border: '1px solid var(--s-border)' }}
           />
         }
-        onToggleRunning={() => setTvaRunning((r) => !r)}
+        onToggleRunning={tvaTimer.toggle}
         primaryActionLabel={tvaRunning ? 'Pause' : 'Resume'}
         onFinishNow={async () => {
-          await onToggleHabit({ tva_vacuums_done: 1 })
+          if (tvaRunning) tvaTimer.toggle()
+          await logTva()
           closeTvaModal()
         }}
         finishLabel="Finish & Log"

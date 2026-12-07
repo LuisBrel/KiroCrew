@@ -602,3 +602,81 @@ export const HOME_STRENGTH_DAYS: StrengthDayPlan[] = [
     ],
   },
 ]
+
+
+interface ExerciseCatalogEntry {
+  id: string
+  name: string
+  modality: 'rt_a' | 'tva_vacuum' | 'zone2_mict' | 'outdoor_zone2'
+  met: number
+  default_min: number
+  primary_muscles: MuscleZoneId[]
+  secondary_muscles: MuscleZoneId[]
+}
+
+const strengthExercises = new Map<string, ExerciseCatalogEntry>()
+for (const day of HOME_STRENGTH_DAYS) {
+  for (const superset of day.supersets) {
+    for (const exercise of superset.exercises) {
+      if (strengthExercises.has(exercise.id)) continue
+      strengthExercises.set(exercise.id, {
+        id: exercise.id,
+        name: exercise.name,
+        modality: 'rt_a',
+        met: exercise.met,
+        default_min: exercise.defaultMin,
+        primary_muscles: exercise.primary_muscles,
+        secondary_muscles: exercise.secondary_muscles,
+      })
+    }
+  }
+}
+
+export const EXERCISE_CATALOG: ExerciseCatalogEntry[] = [
+  ...strengthExercises.values(),
+  {
+    id: 'tva_vacuum',
+    name: 'TVA Isometric Stomach Vacuums',
+    modality: 'tva_vacuum',
+    met: 2.2,
+    default_min: 8,
+    primary_muscles: ['tva_core', 'obliques'],
+    secondary_muscles: ['abs_rectus'],
+  },
+  {
+    id: 'zone2_incline',
+    name: 'Zone 2 Brisk Walk / Commute',
+    modality: 'zone2_mict',
+    met: 4.8,
+    default_min: 40,
+    primary_muscles: ['calves', 'glutes', 'tibialis'],
+    secondary_muscles: ['hamstrings', 'quads'],
+  },
+  {
+    id: 'soccer_football',
+    name: 'Soccer / Football Match',
+    modality: 'outdoor_zone2',
+    met: 7.0,
+    default_min: 60,
+    primary_muscles: ['quads', 'hamstrings', 'calves', 'glutes'],
+    secondary_muscles: ['tibialis', 'obliques', 'tva_core'],
+  },
+  {
+    id: 'padel_tennis',
+    name: 'Padel / Tennis',
+    modality: 'outdoor_zone2',
+    met: 6.0,
+    default_min: 60,
+    primary_muscles: ['forearms', 'side_delts', 'calves', 'quads'],
+    secondary_muscles: ['obliques', 'rear_delts', 'glutes'],
+  },
+  {
+    id: 'swimming',
+    name: 'Lap Swimming',
+    modality: 'outdoor_zone2',
+    met: 6.5,
+    default_min: 40,
+    primary_muscles: ['lats', 'front_delts', 'triceps', 'abs_rectus'],
+    secondary_muscles: ['chest', 'rear_delts', 'quads', 'calves'],
+  },
+]

@@ -79,7 +79,8 @@ credentials. A client is named by its slug only.
 5. Give the Venture conductor the paths of `spec/` and `swe/`, the Venture owner and what is out of scope. The
    conductor asks the person before any session starts; the SWE conductor's chat goes in the `swe_folder` that
    `tools/folder_for.py` prints, `Software Engineering/{client}--{project}/Conductor` (for an own product
-   `Software Engineering/{product}/Conductor`).
+   `Software Engineering/{product}/Conductor`). When running inside KiroCrew Conductor Mode, `kirocrew-conductor`
+   routes this sanitized handoff payload to SWE while keeping all client PII, pricing, and credentials out of SWE.
 6. Read `swe/` back. Record each acceptance criterion as passed, failed or not checked, citing the file in `swe/`
    that shows it. A summary alone is not evidence, and a check marked NOT RUN stays not checked.
 7. A change of scope is a change request first (the contract folder), then a new packet version.

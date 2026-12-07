@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { HistoryDaySummary, SomaticState, formatDisplayDate } from '../types'
+import { HistoryDaySummary, HomaValues, LabPhase, SomaticState, formatDisplayDate } from '../types'
 import HydrationHeatmap from './HydrationHeatmap'
 import HomaCalculator from './HomaCalculator'
-import { AlertBellIcon, CalendarIcon, CameraUploadIcon, CheckIcon } from './SomaticIcons'
+import { ChemicalExposure, FoodFrequency, MicronutrientInspector } from './SignalsNutrition'
+import { CalendarIcon, CameraUploadIcon, CheckIcon } from './SomaticIcons'
 
 interface Props {
   state: SomaticState
@@ -11,7 +12,13 @@ interface Props {
   onToggleHabit: (patch: Record<string, unknown>) => Promise<void>
   onLogMeasurement: (payload: Record<string, unknown>) => Promise<void>
   onLogLab: (payload: Record<string, unknown>) => Promise<void>
-  onOpenWeighPlate?: (foodId: string) => void
+  onOpenWeighPlate?: (foodId: string, grams?: number) => void
+}
+
+function formatLabDelta(latest: number | null | undefined, baseline: number | null | undefined) {
+  if (latest == null || baseline == null) return ''
+  const delta = Number((latest - baseline).toFixed(1))
+  return ` (${delta >= 0 ? '+' : ''}${delta})`
 }
 
 export default function SignalsView({
@@ -25,7 +32,7 @@ export default function SignalsView({
 }: Props) {
   const habitToday = state.habits_14d.find((h) => h.date === state.today) || {
     date: state.today,
-    day_mode: 'training',
+    day_mode: state.diagnostics.effective_day_mode,
     sleep_hours: 7.5,
     steps_count: 0,
     tva_vacuums_done: 0,
@@ -37,24 +44,38 @@ export default function SignalsView({
     morning_stretch_done: 0,
     commute_to_work: 0,
     commute_to_home: 0,
+    reading_20_pages: 0,
   }
 
   const latestMeas = state.measurements[0]
-  const [weightKg, setWeightKg] = useState(latestMeas?.weight_kg ?? 104.0)
-  const [waistCm, setWaistCm] = useState(latestMeas?.waist_cm ?? 101.0)
+  const latestWeight = latestMeas?.weight_kg ?? state.profile.baseline_weight_kg
+  const latestWaist = latestMeas?.waist_cm ?? state.profile.baseline_waist_cm
+  const [weightKg, setWeightKg] = useState(latestWeight)
+  const [waistCm, setWaistCm] = useState(latestWaist)
   const [tension, setTension] = useState(latestMeas?.peritoneal_tension_score ?? 4)
   const [sleepInput, setSleepInput] = useState(habitToday.sleep_hours)
   const [stepsInput, setStepsInput] = useState(habitToday.steps_count)
 
+  const [homaValues, setHomaValues] = useState<HomaValues>({
+    fasting_glucose_mg_dl: null, fasting_insulin_uiu_ml: null, homa_ir: null,
+  })
+  const [labPhase, setLabPhase] = useState<LabPhase | null>(null)
+  const phase = labPhase ?? (state.labs.length === 0 ? 'baseline' : 'week_12')
   const [alt, setAlt] = useState('')
   const [tg, setTg] = useState('')
   const [hba1c, setHba1c] = useState('')
-  const [gapClusterFilter, setGapClusterFilter] = useState<'all' | 'brain' | 'electrolytes' | 'muscle' | 'hepatic'>('all')
+  const [showAllHistory, setShowAllHistory] = useState(false)
 
   useEffect(() => {
     setSleepInput(habitToday.sleep_hours)
     setStepsInput(habitToday.steps_count)
   }, [habitToday.sleep_hours, habitToday.steps_count, state.today])
+
+  useEffect(() => {
+    setWeightKg(latestWeight)
+    setWaistCm(latestWaist)
+    setTension(latestMeas?.peritoneal_tension_score ?? 4)
+  }, [latestMeas?.id, latestWeight, latestWaist, latestMeas?.peritoneal_tension_score])
 
   const habitItems = [
     { key: 'morning_stretch_done', label: 'Crocodile Stretch', val: habitToday.morning_stretch_done ?? 0 },
@@ -65,6 +86,7 @@ export default function SignalsView({
     { key: 'caffeine_before_1400', label: 'Caffeine < 14:00', val: habitToday.caffeine_before_1400 },
     { key: 'kitchen_closed_1930', label: 'Kitchen Close 19:30', val: habitToday.kitchen_closed_1930 },
     { key: 'screens_off_2130', label: 'Screens Off 21:30', val: habitToday.screens_off_2130 },
+    { key: 'reading_20_pages', label: '20 Pages Reading', val: habitToday.reading_20_pages ?? 0 },
     { key: 'epa_dha_2000mg', label: '2g EPA/DHA', val: habitToday.epa_dha_2000mg },
   ]
 
@@ -74,134 +96,10 @@ export default function SignalsView({
     return 'somatic-banner-sage'
   }
 
-  const microSpec = [
-    { key: 'epa_dha_mg', label: 'EPA/DHA (Brain)', target: 2000, unit: 'mg' },
-    { key: 'choline_mg', label: 'Choline (Brain)', target: 550, unit: 'mg' },
-    { key: 'magnesium_mg', label: 'Magnesium (Brain/Muscle)', target: 420, unit: 'mg' },
-    { key: 'folate_mcg', label: 'Folate B9 (Brain)', target: 400, unit: 'mcg' },
-    { key: 'vitamin_b12_mcg', label: 'Vitamin B12 (Brain)', target: 2.4, unit: 'mcg' },
-    { key: 'potassium_mg', label: 'Potassium (Hydration)', target: 3500, unit: 'mg' },
-    { key: 'calcium_mg', label: 'Calcium (Electrolytes)', target: 1000, unit: 'mg' },
-    { key: 'iron_mg', label: 'Iron (Oxygen)', target: 11, unit: 'mg' },
-    { key: 'zinc_mg', label: 'Zinc (Recovery)', target: 11, unit: 'mg' },
-    { key: 'vitamin_c_mg', label: 'Vitamin C', target: 90, unit: 'mg' },
-    { key: 'vitamin_d_mcg', label: 'Vitamin D', target: 15, unit: 'mcg' },
-    { key: 'selenium_mcg', label: 'Selenium (Hepatic)', target: 55, unit: 'mcg' },
-  ]
-  const microsToday = state.diagnostics.micronutrients_today ?? {}
-  const gaps = state.diagnostics.nutrient_gaps ?? []
   const pendingLabels = state.pending_labels ?? []
 
   return (
-    <div className="somatic-two-col" style={{ display: 'grid', gap: 16 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Diagnostic Engine Feed */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <h2 className="somatic-serif" style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>
-              What Is Working vs. Failing
-            </h2>
-            <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-muted)' }}>
-              {formatDisplayDate(state.today)}
-            </span>
-          </div>
-          {state.diagnostics.insights.length === 0 ? (
-            <div className="somatic-banner-sage">
-              All clinical guardrails are nominal on {formatDisplayDate(state.today)}. Keep executing steady protein, hydration, and 16:8 timing.
-            </div>
-          ) : (
-            state.diagnostics.insights.map((ins) => (
-              <div key={ins.id} className={bannerClass(ins.severity)}>
-                <div style={{ fontWeight: 600 }}>{ins.title}</div>
-                <p style={{ margin: '4px 0 0', color: 'var(--s-muted)', lineHeight: 1.5 }}>{ins.message}</p>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Daily Habits + Sleep/Steps (Full-width rows on mobile so inputs are never squashed) */}
-        <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Daily Protocol Habits</h3>
-          <div className="somatic-grid-responsive-2">
-            <div className="somatic-inline-input-row">
-              <label className="somatic-field-grow">
-                <span className="somatic-field-label">Last Night Sleep (h)</span>
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  step="0.5"
-                  value={sleepInput}
-                  onChange={(e) => setSleepInput(Number(e.target.value))}
-                  className="somatic-input somatic-mono"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => onToggleHabit({ sleep_hours: sleepInput })}
-                className="somatic-btn-primary"
-                style={{ minHeight: 42, padding: '0 14px', flexShrink: 0 }}
-              >
-                Save
-              </button>
-            </div>
-            <div className="somatic-inline-input-row">
-              <label className="somatic-field-grow">
-                <span className="somatic-field-label">Daily Steps (10k goal)</span>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  step="500"
-                  value={stepsInput}
-                  onChange={(e) => setStepsInput(Number(e.target.value))}
-                  className="somatic-input somatic-mono"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => onToggleHabit({ steps_count: stepsInput })}
-                className="somatic-btn-primary"
-                style={{ minHeight: 42, padding: '0 14px', flexShrink: 0 }}
-              >
-                Save
-              </button>
-            </div>
-          </div>
-
-          <div className="somatic-grid-2">
-            {habitItems.map((h) => (
-              <button
-                key={h.key}
-                type="button"
-                onClick={() => onToggleHabit({ [h.key]: !h.val })}
-                className={`somatic-btn somatic-btn-compact ${h.val ? 'somatic-btn-active' : ''}`}
-                style={{ justifyContent: 'flex-start' }}
-              >
-                <span
-                  style={{
-                    width: 17,
-                    height: 17,
-                    borderRadius: 999,
-                    border: '1px solid var(--s-border)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: h.val ? 'var(--s-sage)' : 'transparent',
-                    color: '#ffffff',
-                    flexShrink: 0,
-                  }}
-                >
-                  {h.val ? <CheckIcon size={11} /> : null}
-                </span>
-                <span style={{ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {h.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <HydrationHeatmap days={historyDays} onSelectDate={onSelectDate} />
-
+    <div className="somatic-signals-layout">
         {/* Complete Historical Day Log Timeline */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -222,7 +120,7 @@ export default function SignalsView({
             </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 340, overflowY: 'auto' }}>
-              {historyDays.map((d) => {
+              {(showAllHistory ? historyDays : historyDays.slice(0, 7)).map((d) => {
                 const isSelected = d.date === state.today
                 return (
                   <button
@@ -253,7 +151,7 @@ export default function SignalsView({
                             borderColor: d.morning_stretch_done ? 'var(--s-sage)' : 'var(--s-amber)',
                           }}
                         >
-                          {d.morning_stretch_done ? 'Stretch ✓' : 'Stiff'}
+                          {d.morning_stretch_done ? 'Stretch logged' : 'Stretch unlogged'}
                         </span>
                         {d.commute_km > 0 && (
                           <span className="somatic-pill somatic-pill-sage somatic-mono" style={{ fontSize: 9, padding: '2px 7px' }}>
@@ -270,68 +168,23 @@ export default function SignalsView({
               })}
             </div>
           )}
+          {historyDays.length > 7 && (
+            <button type="button" className="somatic-btn-ghost somatic-history-toggle" aria-expanded={showAllHistory}
+              onClick={() => setShowAllHistory((show) => !show)}>{showAllHistory ? 'Show fewer days' : 'Show all →'}</button>
+          )}
         </div>
-      </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Saved Custom Nutrition Label Photos Queue */}
-        {pendingLabels.length > 0 && (
-          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CameraUploadIcon size={17} />
-                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
-                  Saved Label Photos ({pendingLabels.length})
-                </h3>
-              </div>
-              <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>Stored on disk</span>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {pendingLabels.slice(0, 8).map((lbl) => (
-                <div
-                  key={lbl.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: 8,
-                    borderRadius: 12,
-                    border: '1px solid var(--s-border)',
-                    background: 'var(--s-bg)',
-                  }}
-                >
-                  {lbl.filename ? (
-                    <img
-                      src={`/apps/somatic/api/uploads/${lbl.filename}`}
-                      alt={lbl.food_name}
-                      style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
-                    />
-                  ) : null}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 600 }}>{lbl.food_name}</div>
-                    <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 2 }}>
-                      {lbl.grams ? `${lbl.grams}g · ` : ''}
-                      {formatDisplayDate(lbl.date)} · {lbl.status.replace('_', ' ')}
-                    </div>
-                    {lbl.notes && <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>{lbl.notes}</div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
+      <details className="somatic-progress-group"><summary>Weight and measurements</summary>
         {/* Sunday Fasted Anthropometrics & Weight / Waist Trend */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Weight &amp; L4-L5 Waist Trend</h3>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
-                ΔStart {( (latestMeas?.weight_kg ?? 104) - state.profile.baseline_weight_kg ).toFixed(1)} kg
+                ΔStart {(latestWeight - state.profile.baseline_weight_kg).toFixed(1)} kg
               </span>
               <span className="somatic-pill somatic-mono" style={{ fontSize: 10, color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}>
-                Waist {( (latestMeas?.waist_cm ?? 101) - state.profile.baseline_waist_cm ).toFixed(1)} cm
+                Waist {(latestWaist - state.profile.baseline_waist_cm).toFixed(1)} cm
               </span>
             </div>
           </div>
@@ -368,11 +221,11 @@ export default function SignalsView({
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 10, color: 'var(--s-muted)' }} className="somatic-mono">
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--s-sage)' }} />
-              Waist ({(latestMeas?.waist_cm ?? 101).toFixed(1)} cm)
+              Waist ({latestWaist.toFixed(1)} cm)
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--s-muted)' }} />
-              Weight ({(latestMeas?.weight_kg ?? 104).toFixed(1)} kg)
+              Weight ({latestWeight.toFixed(1)} kg)
             </span>
           </div>
 
@@ -409,7 +262,7 @@ export default function SignalsView({
           </div>
           <button
             type="button"
-            onClick={() => onLogMeasurement({ weight_kg: weightKg, waist_cm: waistCm, peritoneal_tension_score: tension, is_fasted: true })}
+            onClick={() => void onLogMeasurement({ weight_kg: weightKg, waist_cm: waistCm, peritoneal_tension_score: tension, is_fasted: true }).catch(() => {})}
             className="somatic-btn-primary"
             style={{ width: '100%' }}
           >
@@ -417,213 +270,228 @@ export default function SignalsView({
           </button>
         </div>
 
-        {/* Day-to-Day Micronutrient & Mineral Matrix */}
-        <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
-              Daily Micronutrients, Brain &amp; Mineral Coverage
-            </h3>
-            {gaps.length > 0 && (
-              <span
-                className="somatic-pill somatic-mono"
-                style={{
-                  fontSize: 10,
-                  color: (state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 ? 'var(--s-rust)' : 'var(--s-amber)',
-                  borderColor: (state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 ? 'var(--s-rust)' : 'var(--s-amber)',
-                }}
-              >
-                <AlertBellIcon size={12} />
-                {gaps.length} Low
-              </span>
-            )}
-          </div>
-
-          {(state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 && (
-            <div className="somatic-banner-rust" style={{ fontSize: 11, padding: '8px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <AlertBellIcon size={15} />
-              <span>
-                <strong>Nutrient Alarm (&lt;40%):</strong>{' '}
-                {gaps
-                  .filter((g) => g.pct < 40)
-                  .slice(0, 5)
-                  .map((g) => `${g.label} (${Math.round(g.pct)}%)`)
-                  .join(' · ')}
-              </span>
+      </details>
+      <details className="somatic-progress-group"><summary>Food and nutrients</summary>
+<MicronutrientInspector state={state} onWeigh={onOpenWeighPlate} /><FoodFrequency state={state} /><ChemicalExposure state={state} />        {/* Saved Custom Nutrition Label Photos Queue */}
+        {pendingLabels.length > 0 && (
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CameraUploadIcon size={17} />
+                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
+                  Saved Label Photos ({pendingLabels.length})
+                </h3>
+              </div>
+              <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>Stored on disk</span>
             </div>
-          )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-            {microSpec.map((m) => {
-              const val = Number(microsToday[m.key] ?? 0)
-              const pct = Math.min(100, Math.round((val / m.target) * 100))
-              const critical = pct < 40
-              const low = pct < 60
-              return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {pendingLabels.slice(0, 8).map((lbl) => (
                 <div
-                  key={m.key}
+                  key={lbl.id}
                   style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
                     padding: 8,
                     borderRadius: 12,
-                    border: `1px solid ${critical ? 'rgba(163, 68, 53, 0.45)' : 'var(--s-border)'}`,
+                    border: '1px solid var(--s-border)',
                     background: 'var(--s-bg)',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
-                    <span style={{ fontWeight: 600 }}>{m.label}</span>
-                    <span className="somatic-mono" style={{ color: critical ? 'var(--s-rust)' : low ? 'var(--s-amber)' : 'var(--s-sage)' }}>{pct}%</span>
-                  </div>
-                  <div style={{ height: 4, borderRadius: 99, background: 'var(--s-border)', marginTop: 5, overflow: 'hidden' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: critical ? 'var(--s-rust)' : low ? 'var(--s-amber)' : 'var(--s-sage)' }} />
-                  </div>
-                  <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
-                    {val} / {m.target} {m.unit}
+                  {lbl.filename ? (
+                    <img
+                      src={`/apps/somatic/api/uploads/${encodeURIComponent(lbl.filename)}`}
+                      alt={lbl.food_name}
+                      style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }}
+                    />
+                  ) : null}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12, fontWeight: 600 }}>{lbl.food_name}</div>
+                    <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 2 }}>
+                      {lbl.grams ? `${lbl.grams}g · ` : ''}
+                      {formatDisplayDate(lbl.date)} · {lbl.status.replace('_', ' ')}
+                    </div>
+                    {lbl.notes && <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>{lbl.notes}</div>}
                   </div>
                 </div>
-              )
-            })}
+              ))}
+            </div>
+          </div>
+        )}
+
+      </details>
+      <details className="somatic-progress-group"><summary>Hydration and habits</summary>
+        {/* Daily Habits + Sleep/Steps (Full-width rows on mobile so inputs are never squashed) */}
+        <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Daily Protocol Habits</h3>
+          <div className="somatic-grid-responsive-2">
+            <div className="somatic-inline-input-row">
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Last Night Sleep (h)</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.5"
+                  value={sleepInput}
+                  onChange={(e) => setSleepInput(Number(e.target.value))}
+                  className="somatic-input somatic-mono"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => void onToggleHabit({ sleep_hours: sleepInput }).catch(() => {})}
+                className="somatic-btn-primary"
+                style={{ minHeight: 42, padding: '0 14px', flexShrink: 0 }}
+              >
+                Save
+              </button>
+            </div>
+            <div className="somatic-inline-input-row">
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Daily Steps (10k goal)</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  step="500"
+                  value={stepsInput}
+                  onChange={(e) => setStepsInput(Number(e.target.value))}
+                  className="somatic-input somatic-mono"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => void onToggleHabit({ steps_count: stepsInput }).catch(() => {})}
+                className="somatic-btn-primary"
+                style={{ minHeight: 42, padding: '0 14px', flexShrink: 0 }}
+              >
+                Save
+              </button>
+            </div>
           </div>
 
-          {gaps.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--s-amber)' }}>
-                Easy, Fast &amp; Cheap Spain Sources for All {gaps.length} Lacking Nutrients:
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                {(
-                  [
-                    { id: 'all', label: `All (${gaps.length})` },
-                    { id: 'brain', label: `Brain (${gaps.filter((g) => g.cluster === 'brain').length})` },
-                    { id: 'electrolytes', label: `Electrolytes (${gaps.filter((g) => g.cluster === 'electrolytes').length})` },
-                    { id: 'muscle', label: `Muscle (${gaps.filter((g) => g.cluster === 'muscle').length})` },
-                    { id: 'hepatic', label: `Hepatic (${gaps.filter((g) => g.cluster === 'hepatic').length})` },
-                  ] as const
-                ).map((cf) => (
-                  <button
-                    key={cf.id}
-                    type="button"
-                    onClick={() => setGapClusterFilter(cf.id)}
-                    className={`somatic-chip ${gapClusterFilter === cf.id ? 'somatic-chip-active' : ''}`}
-                    style={{ fontSize: 10, minHeight: 36, padding: '2px 9px' }}
-                  >
-                    {cf.label}
-                  </button>
-                ))}
-              </div>
-              {gaps
-                .filter((g) => gapClusterFilter === 'all' || g.cluster === gapClusterFilter)
-                .map((g) => (
-                  <div
-                    key={g.key}
-                    style={{
-                      fontSize: 11,
-                      padding: '9px 10px',
-                      borderRadius: 12,
-                      border: '1px solid rgba(196, 108, 39, 0.35)',
-                      background: 'rgba(196, 108, 39, 0.06)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                      <strong>{g.label}</strong>
-                      <span className="somatic-mono" style={{ fontSize: 10, color: g.pct < 40 ? 'var(--s-rust)' : 'var(--s-amber)' }}>
-                        {g.value} / {g.target} {g.unit} ({Math.round(g.pct)}%)
-                      </span>
-                    </div>
-                    {g.alternatives && g.alternatives.length > 0 ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                        {g.alternatives.map((alt) => (
-                          <div key={alt.food_id} className="somatic-alt-row">
-                            <div style={{ minWidth: 0, flex: 1 }}>
-                              <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                                <span>{alt.label}</span>
-                                {alt.spain_price_eur && (
-                                  <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-sage)', fontWeight: 600 }}>
-                                    {alt.spain_price_eur}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 2 }}>
-                                {alt.pct_target ? `${alt.pct_target}% Target` : alt.yield_text}
-                                {alt.prep_time ? ` · ${alt.prep_time}` : ''}
-                                {alt.source_type ? ` · ${alt.source_type}` : ''}
-                              </div>
-                            </div>
-                            {onOpenWeighPlate && (
-                              <button
-                                type="button"
-                                onClick={() => onOpenWeighPlate(alt.food_id)}
-                                className="somatic-chip"
-                                style={{
-                                  fontSize: 10,
-                                  minHeight: 36,
-                                  padding: '3px 9px',
-                                  color: 'var(--s-sage)',
-                                  borderColor: 'var(--s-sage)',
-                                  whiteSpace: 'nowrap',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                Weigh →
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ color: 'var(--s-muted)', marginTop: 3 }}>Add {g.swap}</div>
-                    )}
-                  </div>
-                ))}
-            </div>
-          )}
+          <div className="somatic-grid-2">
+            {habitItems.map((h) => (
+              <button
+                key={h.key}
+                type="button"
+                aria-pressed={Boolean(h.val)}
+                onClick={() => void onToggleHabit({ [h.key]: !h.val }).catch(() => {})}
+                className={`somatic-btn somatic-btn-compact ${h.val ? 'somatic-btn-active' : ''}`}
+                style={{ justifyContent: 'flex-start' }}
+              >
+                <span
+                  style={{
+                    width: 17,
+                    height: 17,
+                    borderRadius: 999,
+                    border: '1px solid var(--s-border)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: h.val ? 'var(--s-sage)' : 'transparent',
+                    color: '#ffffff',
+                    flexShrink: 0,
+                  }}
+                >
+                  {h.val ? <CheckIcon size={11} /> : null}
+                </span>
+                <span style={{ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {h.label}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
-
+<HydrationHeatmap days={historyDays} onSelectDate={onSelectDate} />
+      </details>
+      <details className="somatic-progress-group"><summary>Lab results</summary>
         {/* Clinical Blood Panel */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Clinical Blood Panel (Baseline / Wk 12)</h3>
+          <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Clinical Blood Panel</h3>
           {state.labs.length > 0 && (() => {
-            const baseline = state.labs[0]
+            const baseline = state.labs.length > 1 ? state.labs[0] : undefined
             const latest = state.labs[state.labs.length - 1]
             return (
               <div className="somatic-mono" style={{ fontSize: 11, padding: '8px 10px', borderRadius: 10, background: 'var(--s-bg)', border: '1px solid var(--s-border)', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <span>Latest ({latest.phase}):</span>
-                <span>ALT {latest.alt_u_l ?? '—'}{state.labs.length > 1 && latest.alt_u_l != null && baseline.alt_u_l != null ? ` (${latest.alt_u_l - baseline.alt_u_l >= 0 ? '+' : ''}${latest.alt_u_l - baseline.alt_u_l})` : ''}</span>
-                <span>TG {latest.fasting_triglycerides_mg_dl ?? '—'}{state.labs.length > 1 && latest.fasting_triglycerides_mg_dl != null && baseline.fasting_triglycerides_mg_dl != null ? ` (${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl >= 0 ? '+' : ''}${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl})` : ''}</span>
+                <span>ALT {latest.alt_u_l ?? '—'}{formatLabDelta(latest.alt_u_l, baseline?.alt_u_l)}</span>
+                <span>TG {latest.fasting_triglycerides_mg_dl ?? '—'}{formatLabDelta(latest.fasting_triglycerides_mg_dl, baseline?.fasting_triglycerides_mg_dl)}</span>
                 <span>HbA1c {latest.hba1c_pct ?? '—'}%</span>
+                <span>HOMA-IR {latest.homa_ir ?? '—'}</span>
               </div>
             )
           })()}
-          <HomaCalculator />
+          <form onSubmit={(event) => {
+            event.preventDefault()
+            if (!event.currentTarget.checkValidity()) return
+            void onLogLab({
+              phase,
+              alt_u_l: alt ? Number(alt) : null,
+              fasting_triglycerides_mg_dl: tg ? Number(tg) : null,
+              hba1c_pct: hba1c ? Number(hba1c) : null,
+              ...homaValues,
+            }).catch(() => { /* App renders the mutation error. */ })
+          }} style={{ display: 'grid', gap: 10 }}>
+          <label className="somatic-field-grow">
+            <span className="somatic-field-label">Lab phase</span>
+            <select className="somatic-select" value={phase} onChange={(e) => setLabPhase(e.target.value as LabPhase)}>
+              <option value="baseline">Baseline</option>
+              <option value="week_12">Week 12</option>
+              <option value="week_24">Week 24</option>
+            </select>
+          </label>
+          <HomaCalculator onChange={setHomaValues} />
           <div className="somatic-grid-3">
             <label className="somatic-field-grow">
               <span className="somatic-field-label">ALT (U/L)</span>
-              <input placeholder="e.g. 32" value={alt} onChange={(e) => setAlt(e.target.value)} className="somatic-input somatic-mono" />
+              <input type="number" min="0" max="5000" step="any" placeholder="e.g. 32" value={alt} onChange={(e) => setAlt(e.target.value)} className="somatic-input somatic-mono" />
             </label>
             <label className="somatic-field-grow">
               <span className="somatic-field-label">Triglyc.</span>
-              <input placeholder="e.g. 140" value={tg} onChange={(e) => setTg(e.target.value)} className="somatic-input somatic-mono" />
+              <input type="number" min="0" max="5000" step="any" placeholder="e.g. 140" value={tg} onChange={(e) => setTg(e.target.value)} className="somatic-input somatic-mono" />
             </label>
             <label className="somatic-field-grow">
               <span className="somatic-field-label">HbA1c %</span>
-              <input placeholder="e.g. 5.4" value={hba1c} onChange={(e) => setHba1c(e.target.value)} className="somatic-input somatic-mono" />
+              <input type="number" min="0" max="25" step="any" placeholder="e.g. 5.4" value={hba1c} onChange={(e) => setHba1c(e.target.value)} className="somatic-input somatic-mono" />
             </label>
           </div>
           <button
-            type="button"
-            onClick={() =>
-              onLogLab({
-                phase: state.labs.length === 0 ? 'baseline' : 'week_12',
-                alt_u_l: alt ? Number(alt) : null,
-                fasting_triglycerides_mg_dl: tg ? Number(tg) : null,
-                hba1c_pct: hba1c ? Number(hba1c) : null,
-              })
-            }
+            type="submit"
             className="somatic-btn"
             style={{ width: '100%' }}
           >
             Save Lab Snapshot ({state.labs.length} recorded)
           </button>
+          </form>
         </div>
-      </div>
+
+      </details>
+      <details className="somatic-progress-group"><summary>Diary insights</summary>
+        {/* Diagnostic Engine Feed */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <h2 className="somatic-serif" style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>
+              Insights from your diary
+            </h2>
+            <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-muted)' }}>
+              {formatDisplayDate(state.today)}
+            </span>
+          </div>
+          {state.diagnostics.insights.length === 0 ? (
+            <div className="somatic-banner-sage">
+              All clinical guardrails are nominal on {formatDisplayDate(state.today)}. Keep executing steady protein, hydration, and 16:8 timing.
+            </div>
+          ) : (
+            state.diagnostics.insights.map((ins) => (
+              <div key={ins.id} className={bannerClass(ins.severity)}>
+                <div style={{ fontWeight: 600 }}>{ins.title}</div>
+                <p style={{ margin: '4px 0 0', color: 'var(--s-muted)', lineHeight: 1.5 }}>{ins.message}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </details>
     </div>
   )
 }

@@ -1,10 +1,9 @@
 """Current single-package contract; historical roster/provenance remain separate."""
-import ast
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT=Path(__file__).parents[1]
 def read(path):return json.loads((ROOT/path).read_text())
@@ -94,26 +93,14 @@ def test_shared_skill_and_existing_coordinators_reference_same_contract():
   a=read(f'agents/{role}.json');assert 'venture-workspace' in a['prompt']
   assert 'skill://~/.kiro/crew/skills/venture-control/venture-workspace/SKILL.md' in a['resources']
 
-def _working_bash():
- # On Windows the first 'bash' on PATH is often the WSL launcher stub, which
- # exits 127 without a distribution. Git Bash is a real POSIX shell.
- import os,shutil
- candidates=[]
- if os.name=='nt':
-  candidates+=[os.path.join(os.environ.get(v,''),'Git','bin','bash.exe') for v in ('ProgramFiles','ProgramW6432','LOCALAPPDATA')]
- candidates.append(shutil.which('bash'))
- for bash in candidates:
-  if bash and os.path.isfile(bash):
-   try:
-    if subprocess.run([bash,'-c','true'],capture_output=True,timeout=20).returncode==0:return bash
-   except (OSError,subprocess.TimeoutExpired):pass
- return None
-
-def test_repository_verifier_is_source_scoped_not_runtime_certification():
- import pytest
- path=ROOT.parent/'verify-venture-suite.sh'
- bash=_working_bash()
- if bash is None:pytest.skip('no working POSIX bash on this host')
- subprocess.run([bash,'-n',path.as_posix()],check=True,capture_output=True,timeout=30)
- assert 'verify_single_venture.py' in path.read_text()
- ast.parse((ROOT.parent/'tools/verify_single_venture.py').read_text())
+def test_repository_verifier_is_source_scoped_not_runtime_certification(tmp_path):
+    repo = ROOT.resolve().parent
+    result = subprocess.run(
+        [sys.executable, str(repo / 'tools/verify_single_venture.py'), '--root', str(repo)],
+        cwd=tmp_path, check=True, capture_output=True, text=True, timeout=30,
+    )
+    report = json.loads(result.stdout)
+    assert report['source_package'] == 'venture-control'
+    assert report['installed_acceptance'] is False
+    assert report['agent_permissions_proven'] is False
+    assert report['native_source_contract_checked'] is False

@@ -78,6 +78,12 @@ CREATE TABLE IF NOT EXISTS food_logs (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS meal_photos (
+    food_id TEXT PRIMARY KEY REFERENCES food_logs(id) ON DELETE CASCADE,
+    mime_type TEXT NOT NULL,
+    image BLOB NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS workout_sessions (
     id TEXT PRIMARY KEY,
     date TEXT NOT NULL,
@@ -128,6 +134,7 @@ CREATE TABLE IF NOT EXISTS habit_logs (
     stretch_steps_json TEXT NOT NULL DEFAULT '[]',
     commute_to_work INTEGER NOT NULL DEFAULT 0,
     commute_to_home INTEGER NOT NULL DEFAULT 0,
+    reading_20_pages INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
 );
 
@@ -200,6 +207,9 @@ CREATE TABLE IF NOT EXISTS food_catalog (
     nova_group INTEGER NOT NULL DEFAULT 1 CHECK (nova_group BETWEEN 1 AND 4),
     default_pack_grams REAL NOT NULL DEFAULT 500,
     approx_pack_price_eur REAL NOT NULL DEFAULT 2.50,
+    source TEXT NOT NULL DEFAULT 'catalog',
+    nova_verified INTEGER NOT NULL DEFAULT 1,
+    label_override INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
 );
 

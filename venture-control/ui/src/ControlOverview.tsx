@@ -47,6 +47,22 @@ export async function readAgents(api: { get: (path: string) => Promise<unknown> 
   return normalizeAppProjection(await api.get(PROJECTION_PATH), departmentForAgent)
 }
 
+function ventureAgentsFromInstalled(installed: unknown) {
+  if (!Array.isArray(installed)) throw new Error('Invalid installed agent list')
+  const seen = new Set<string>()
+  const agents: ProjectedAgent[] = []
+  for (const row of installed) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue
+    const r = row as Record<string, unknown>
+    if (typeof r.filename !== 'string' || !r.filename.startsWith('venture-control--')) continue
+    if (typeof r.name !== 'string' || seen.has(r.name)) continue
+    const department = departmentForAgent.get(r.name) ?? 'unassigned'
+    seen.add(r.name)
+    agents.push({ id: `app:venture-control:${r.name}`, name: r.name, department, admission: 'materialized', state: 'unknown', boundary: 'internal', effect: 'unknown' })
+  }
+  return { status: (agents.length ? 'materialized' : 'empty') as Readback, observedAt: new Date().toISOString(), agents }
+}
+
 const ROLE_NAMES: Record<string, string> = { 'venture-control-conductor': 'Venture conductor', 'ux-researcher': 'UX researcher' }
 function roleName(id: string) {
   if (ROLE_NAMES[id]) return ROLE_NAMES[id]
@@ -113,7 +129,8 @@ export default function ControlOverview() {
     )
     // KiroCrew Core's own installed-agent list: are the Apple team's conductor and its seven -ap agents there? Read again on every load.
     setAppleTeam(appleTeamState('loading'))
-    void api.get(APPLE_TEAM_PATH).then(
+    const installedPromise = api.get(APPLE_TEAM_PATH)
+    void installedPromise.then(
       (value) => { if (token === generation.current) setAppleTeam(normalizeAppleTeam(value)) },
       (error) => { if (token === generation.current) setAppleTeam(appleTeamFailure(error)) },
     )
@@ -122,12 +139,18 @@ export default function ControlOverview() {
       if (token !== generation.current) return
       setAgents(result.agents)
       setObservedAt(result.observedAt)
-      setReadback(result.status)
+      setReadback(result.status in NOTES ? result.status : 'unavailable')
     } catch {
-      if (token !== generation.current) return
-      setAgents([])
-      setObservedAt(null)
-      setReadback('unavailable')
+      try {
+        const fallback = ventureAgentsFromInstalled(await installedPromise)
+        if (token !== generation.current) return
+        setAgents(fallback.agents)
+        setObservedAt(fallback.observedAt)
+        setReadback(fallback.status)
+      } catch {
+        if (token !== generation.current) return
+        setAgents([]); setObservedAt(null); setReadback('unavailable')
+      }
     }
   }, [api])
 

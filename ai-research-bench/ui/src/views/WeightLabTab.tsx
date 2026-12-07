@@ -1,26 +1,29 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { API, fmtBytes, fmtNum, type PreflightResult, type Json, type SteeringResult, type StorageMode } from '../api'
 
 interface Props {
+  activeProject: string
   workerOnline: boolean
   onOpenStorage?: () => void
 }
 
 const COHORT_HINTS: Record<string, string> = {
-  pure_svd: 'Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.',
-  pure_dual: 'Bilinear Procrustes (Q = U V^T) alignment across attention and MLP circuits.',
-  pure_graft: '128-neuron Sinkhorn Optimal Transport skill graft onto the target basis.',
-  hybrid: 'Nullspace-projected hybrid crossover preserving anchor orthogonal directions.',
+  pure_svd: 'Builds a tapered, clipped update from the selected singular directions.',
+  pure_dual: 'Builds a Procrustes-style rotation from the selected singular directions.',
+  pure_graft: 'Tests a graft-style update in this tensor’s singular basis.',
+  hybrid: 'Tests a tapered update with optional projection away from protected directions.',
 }
 
-export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
+export default function WeightLabTab({ activeProject, workerOnline, onOpenStorage }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
   apiRef.current = api
   const [models, setModels] = useState<Json[]>([])
-  const [project, setProject] = useState('qwen2')
+  const [project, setProject] = useState('')
+  const [scope, setScope] = useState<'campaign' | 'shared'>('campaign')
+  const [revision, setRevision] = useState(0)
   const [cohort, setCohort] = useState('pure_svd')
   const [layer, setLayer] = useState(7)
   const [moduleName, setModuleName] = useState('mlp.down_proj')
@@ -33,35 +36,55 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const [preflight, setPreflight] = useState<PreflightResult | null>(null)
   const [result, setResult] = useState<SteeringResult | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  const loadModels = useCallback(async () => {
-    try {
-      const res = await apiRef.current.get(`${API}/models`)
-      setModels(res?.models ?? [])
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    }
-  }, [])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    void loadModels()
-  }, [loadModels])
+    let current = true
+    setLoading(true)
+    const query = scope === 'campaign' ? `?project=${encodeURIComponent(activeProject)}` : ''
+    void apiRef.current.get<{ models: Json[] }>(`${API}/models${query}`).then(result => {
+      if (!current) return
+      setModels(result.models)
+      setProject(value => result.models.some(model => model.resolved_path === value) ? value :
+        result.models.find(model => model.weights_status === 'weights_ready')?.resolved_path ?? result.models[0]?.resolved_path ?? '')
+      setError(null)
+      setLoading(false)
+    }, err => { if (current) { setError(err instanceof Error ? err.message : String(err)); setLoading(false) } })
+    return () => { current = false }
+  }, [scope, revision, activeProject])
+
+  const selected = models.find(model => model.resolved_path === project)
+  const weightsReady = selected?.weights_status === 'weights_ready'
+  const maxLayer = selected?.num_hidden_layers == null ? undefined : Math.max(0, Number(selected.num_hidden_layers) - 1)
+  const validLayer = Number.isInteger(layer) && layer >= 0 && (maxLayer === undefined || layer <= maxLayer)
+
+  function changeScope(next: 'campaign' | 'shared') {
+    if (scope === next) return
+    setScope(next)
+    setModels([])
+    setProject('')
+    setPreflight(null)
+    setResult(null)
+    setError(null)
+  }
 
   async function runPreflight() {
+    if (!selected || !weightsReady) return
     setBusyOp('preflight'); setError(null); setPreflight(null)
     try {
-      const selected = models.find((m) => m.resolved_path === project)
-      setPreflight(await api.post<PreflightResult>(`${API}/preflight/safetensors`, { model_id: selected?.id ?? project, model_path: selected?.resolved_path }))
+      setPreflight(await api.post<PreflightResult>(`${API}/preflight/safetensors`, { model_id: selected.id, model_path: selected.resolved_path }))
     } catch (err) { setError(err instanceof Error ? err.message : String(err)) } finally { setBusyOp(null) }
   }
 
   async function executeKernel() {
+    if (!selected || !weightsReady || !preflight?.ok || !validLayer) return
     setBusyOp('kernel')
     setError(null)
     try {
       const res = await api.post<SteeringResult>(`${API}/mlx/spectrum`, {
-        project: models.find((m) => m.resolved_path === project)?.id ?? project,
-        model_path: models.find((m) => m.resolved_path === project)?.resolved_path,
+        project: selected.id,
+        project_id: scope === 'campaign' ? activeProject : undefined,
+        model_path: selected.resolved_path,
         cohort,
         layer,
         module: moduleName,
@@ -79,7 +102,6 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
     }
   }
 
-  const selected = models.find((m) => m.resolved_path === project)
   const headroom = preflight?.headroom_gb
   const estimate = preflight?.estimated_metal_gb ?? selected?.estimated_metal_gb
   const sv: number[] = result?.top_singular_values ?? []
@@ -87,70 +109,36 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
 
   return (
     <div className="bb-stack">
-      <Card>
-        <div className="bb-between" style={{ marginBottom: 10 }}>
-          <CardTitle>Local Model Store Inventory ({models.length})</CardTitle>
-          <Btn onClick={() => void loadModels()}>Refresh</Btn>
-        </div>
-        {models.length === 0 ? (
-          <EmptyState title="No local model directories found" />
-        ) : (
-          <div className="bb-grid-2">
-            {models.map((m) => (
-              <div
-                key={m.resolved_path}
-                style={{
-                  border: '1px solid var(--bb-border)',
-                  borderRadius: 10,
-                  padding: 12,
-                  display: 'grid',
-                  gap: 6,
-                  minWidth: 0,
-                  maxWidth: '100%',
-                }}
-              >
-                <div className="bb-between">
-                  <strong className="bb-path">{m.id}</strong>
-                  <div className="bb-row">
-                    <Badge variant="muted">{m.architecture ?? 'unknown'}</Badge>
-                    <Badge variant="muted">{m.quantized == null ? 'quantization unknown' : m.quantized ? 'quantized' : 'unquantized'}</Badge>
-                    <Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>{m.weights_status}</Badge>
-                  </div>
-                </div>
-                <div className="bb-mono bb-muted bb-path">
-                  {m.source} · {m.model_type} · estimated Metal {fmtNum(m.estimated_metal_gb, 2)} GB · {m.num_hidden_layers ?? '?'}L · dim {m.hidden_size ?? '?'} · {fmtBytes(m.size_bytes)}
-                </div>
-                <div className="bb-mono bb-muted bb-path">{m.resolved_path}</div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      <div className="bb-section-nav" role="group" aria-label="Weight Lab scope">
+        <button type="button" aria-pressed={scope === 'campaign'} disabled={busy} onClick={() => changeScope('campaign')}>Campaign models</button>
+        <button type="button" aria-pressed={scope === 'shared'} disabled={busy} onClick={() => changeScope('shared')}>Shared inventory</button>
+      </div>
 
       <div className="bb-split">
         <Card>
-          <CardTitle>Physical Tensor Kernel Runner</CardTitle>
+          <CardTitle>Tensor experiment</CardTitle>
           <div className="bb-muted" style={{ marginBottom: 12 }}>
-            Slices physical safetensors shards on Apple Silicon Metal. Returns HTTP 422 if weights are absent on disk.
+            Measures a selected tensor on Apple Silicon Metal.
           </div>
           <div style={{ display: 'grid', gap: 10 }}>
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
-              Target Weight Source
-              <select className="bb-select" value={project} onChange={(e) => { setProject(e.target.value); setPreflight(null); setResult(null); setError(null) }}>
-                <option value="qwen2">Worker Default Checkpoint</option>
+              Checkpoint
+              <select className="bb-select" value={project} disabled={busy} onChange={(e) => { setProject(e.target.value); setPreflight(null); setResult(null); setError(null) }}>
+                <option value="">{scope === 'campaign' ? 'Choose a campaign checkpoint' : 'Choose a shared checkpoint'}</option>
                 {models.map((m) => <option key={m.resolved_path} value={m.resolved_path}>{m.id} · {m.source} · {m.weights_status}</option>)}
               </select>
             </label>
+            {!weightsReady && <p className="bb-muted" role="status">{loading ? 'Checking local model inventory…' : selected ? 'This model entry is missing weight shards.' : scope === 'campaign' ? 'No checkpoint selected for this campaign. Link local weights or choose the shared inventory.' : 'Choose a local model with verified weight shards.'}</p>}
             <div className="bb-notice">Estimated Metal: {fmtNum(estimate, 2)} GB · Headroom: {fmtNum(headroom, 2)} GB <span className="bb-muted">(serialized weights baseline; excludes runtime overhead)</span>{estimate != null && headroom != null && estimate > headroom && <div className="bb-warning">Estimated footprint exceeds reported headroom.</div>}</div>
-            <Btn disabled={busy || !workerOnline} onClick={() => void runPreflight()}>Preflight Check</Btn>
+            <Btn disabled={busy || !workerOnline || !weightsReady} onClick={() => void runPreflight()}>Preflight Check</Btn>
             {preflight && <div className="bb-notice"><div className="bb-between"><Badge variant={preflight.ok ? 'ok' : 'warn'}>Preflight · {preflight.status ?? 'unknown'}</Badge>{!preflight.ok && onOpenStorage && <Btn onClick={onOpenStorage}>Open Storage &amp; Health</Btn>}</div>{!preflight.ok && <p className="bb-muted">Inspect the model shards and memory headroom before running a kernel.</p>}<pre className="bb-pre">{JSON.stringify(preflight, null, 2)}</pre></div>}
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               Operator Cohort
               <select className="bb-select" value={cohort} onChange={(e) => setCohort(e.target.value)}>
-                <option value="pure_svd">Cohort 1: Plastic Tail SVD</option>
-                <option value="pure_dual">Cohort 2: Bilinear Procrustes</option>
-                <option value="pure_graft">Cohort 3: Subspace Blue · Optimal Transport Graft</option>
-                <option value="hybrid">Cohort 4: Hybrid Nullspace</option>
+                <option value="pure_svd">SVD windowing</option>
+                <option value="pure_dual">Procrustes-style alignment</option>
+                <option value="pure_graft">Graft-style update</option>
+                <option value="hybrid">Hybrid nullspace</option>
               </select>
               <span className="bb-muted">{COHORT_HINTS[cohort]}</span>
             </label>
@@ -161,7 +149,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                   className="bb-input bb-mono"
                   type="number"
                   min={0}
-                  max={Math.max(0, Number(models.find((m) => project.includes(String(m.id).split('-')[0]))?.num_hidden_layers ?? 52) - 1)}
+                  max={maxLayer}
                   value={layer}
                   onChange={(e) => setLayer(Number(e.target.value) || 0)}
                 />
@@ -216,7 +204,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                 <option value="requant_4bit">4-Bit Requantized</option>
               </select>
             </label>
-            <Btn primary disabled={busy || !workerOnline} onClick={() => void executeKernel()}>
+            <Btn primary disabled={busy || !workerOnline || !weightsReady || !preflight?.ok || !validLayer} onClick={() => void executeKernel()}>
               {busyOp === 'kernel' ? 'Computing SVD…' : workerOnline ? 'Execute Physical MLX Kernel' : 'Start MLX Worker in Overview'}
             </Btn>
           </div>
@@ -230,8 +218,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                 marginTop: 10,
                 padding: 12,
                 borderRadius: 10,
-                background: 'rgba(184, 98, 59, 0.08)',
-                border: '1px solid #b8623b',
+                background: 'var(--warn-subtle)',
+                border: '1px solid var(--bb-warn)',
                 display: 'grid',
                 gap: 8,
               }}
@@ -247,8 +235,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
           )}
           {!result && !error && (
             <EmptyState
-              title={workerOnline ? 'Ready to slice physical weights' : 'MLX Worker offline'}
-              description={workerOnline ? 'Run a kernel on qwen2-0.5b-abliterated or another local checkpoint.' : 'Start the MLX Worker from Overview to slice tensors on Metal.'}
+              title={workerOnline ? 'No tensor result yet' : 'MLX worker offline'}
+              subtitle={workerOnline ? 'Select a checkpoint and finish preflight to run an experiment.' : 'Start the MLX Worker from Overview to slice tensors on Metal.'}
             />
           )}
           {result && (
@@ -270,8 +258,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                       fontSize: 11,
                       padding: '2px 8px',
                       borderRadius: 999,
-                      border: '1px solid #4a6785',
-                      color: '#4a6785',
+                      border: '1px solid var(--bb-info)',
+                      color: 'var(--bb-info)',
                     }}
                   >
                     Nullspace cutoff k_r={result.rank_preserved}
@@ -296,6 +284,51 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
           )}
         </Card>
       </div>
+      <details className="bb-overview-disclosure">
+        <summary>Model inventory <span>{models.length} found</span></summary>
+        <div className="bb-disclosure-content">
+      <Card>
+        <div className="bb-between" style={{ marginBottom: 10 }}>
+          <CardTitle>{scope === 'campaign' ? 'Campaign model inventory' : 'Shared model inventory'} ({models.length})</CardTitle>
+          <Btn onClick={() => setRevision(value => value + 1)}>Refresh</Btn>
+        </div>
+        {models.length === 0 ? (
+          <EmptyState title="No local model directories found" />
+        ) : (
+          <div className="bb-grid-2">
+            {models.map((m) => (
+              <div
+                key={m.resolved_path}
+                style={{
+                  border: '1px solid var(--bb-border)',
+                  borderRadius: 10,
+                  padding: 12,
+                  display: 'grid',
+                  gap: 6,
+                  minWidth: 0,
+                  maxWidth: '100%',
+                }}
+              >
+                <div className="bb-between">
+                  <strong className="bb-path">{m.id}</strong>
+                  <div className="bb-row">
+                    <Badge variant="muted">{m.architecture ?? 'unknown'}</Badge>
+                    <Badge variant="muted">{m.quantized == null ? 'quantization unknown' : m.quantized ? 'quantized' : 'unquantized'}</Badge>
+                    <Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>{m.weights_status}</Badge>
+                  </div>
+                </div>
+                <div className="bb-mono bb-muted bb-path">
+                  {m.source} · {m.model_type} · estimated Metal {fmtNum(m.estimated_metal_gb, 2)} GB · {m.num_hidden_layers ?? '?'}L · dim {m.hidden_size ?? '?'} · {fmtBytes(m.size_bytes)}
+                </div>
+                <div className="bb-mono bb-muted bb-path">{m.resolved_path}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+        </div>
+      </details>
     </div>
   )
 }

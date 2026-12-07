@@ -19,7 +19,7 @@ VERSION = "0.18.1"
 TEACH = ("Teach me: explain one concept, assign a bounded task, review the actual attempt and record learner "
          "evidence only as a proposal the learner confirms, never self-awarding mastery.")
 RETIRED = re.compile(r"learning[- ]protocol|learning-hub", re.I)
-SKIP_DIRS = {"node_modules", "__pycache__", ".team-candidates", "tests"}
+SKIP_DIRS = {"node_modules", "__pycache__", ".pytest_cache", ".team-candidates", "tests"}
 # Dated records that say what changed and why: this change log and the migration edit ledger.
 RECORDS = {"CHANGELOG.md", "company/single-package-migration.v1.json"}
 

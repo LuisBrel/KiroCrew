@@ -20,23 +20,13 @@ models:
     engine: omlx
     target: glm-ocr-mlx-8bit
     context: 131072
-  - id: solstice
+  - id: qwen4[1m]
     provider: local
     engine: omlx
-    target: solstice-27b-oQ6e
-    context: 250000
-  - id: occamy
-    provider: local
-    engine: omlx
-    target: occamy-1.0-oq6e-mtp
-    context: 262144
+    target: qwen4-35b-a3b-oq8e-mtp
+    context: 1048576
   - id: inkling[1m]
     provider: local
     engine: omlx
     target: inkling-2-mini-oq4e-mtp
     context: 1048576
-  - id: tiel
-    provider: local
-    engine: omlx
-    target: tiel-coder-35b-a3b-oq6e-mtp
-    context: 262144

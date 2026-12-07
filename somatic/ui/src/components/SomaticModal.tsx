@@ -1,6 +1,9 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import { getSomaticThemeVars, useSomaticDark } from '../somaticTheme'
 import { CloseIcon } from './SomaticIcons'
+
+const openModals: HTMLDivElement[] = []
+let previousBodyOverflow = ''
 
 interface SomaticModalProps {
   open: boolean
@@ -21,13 +24,21 @@ export default function SomaticModal({
   footer,
   children,
 }: SomaticModalProps) {
+  const titleId = useId()
   const dark = useSomaticDark()
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
   const backdropRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    if (!open || typeof document === 'undefined') return
-    const prevOverflow = document.body.style.overflow
+    const backdrop = backdropRef.current
+    if (!open || !backdrop) return
+    if (openModals.length === 0) previousBodyOverflow = document.body.style.overflow
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    openModals.push(backdrop)
+    backdrop.focus({ preventScroll: true })
     document.body.style.overflow = 'hidden'
+    let frame: number | null = null
 
     const syncViewportBox = () => {
       const el = backdropRef.current
@@ -48,25 +59,52 @@ export default function SomaticModal({
       el.style.height = `${vh}px`
     }
 
+    const scheduleSync = (event: Event) => {
+      if (event.type === 'scroll' && event.target instanceof Node && backdropRef.current?.contains(event.target)) return
+      if (frame !== null) return
+      frame = requestAnimationFrame(() => {
+        frame = null
+        syncViewportBox()
+      })
+    }
+
     syncViewportBox()
-    window.addEventListener('resize', syncViewportBox)
-    window.addEventListener('scroll', syncViewportBox, true)
-    window.visualViewport?.addEventListener('resize', syncViewportBox)
-    window.visualViewport?.addEventListener('scroll', syncViewportBox)
+    window.addEventListener('resize', scheduleSync)
+    window.addEventListener('scroll', scheduleSync, true)
+    window.visualViewport?.addEventListener('resize', scheduleSync)
+    window.visualViewport?.addEventListener('scroll', scheduleSync)
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (openModals.at(-1) !== backdrop) return
+      if (e.key === 'Tab') {
+        const elements = [...backdrop.querySelectorAll<HTMLElement>('button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]')]
+          .filter(el => el.closest('[role="dialog"]') === backdrop && el.getClientRects().length > 0)
+        const first = elements[0], last = elements.at(-1)
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === backdrop)) {
+          e.preventDefault(); last?.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault(); first?.focus()
+        }
+      }
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation()
+        onCloseRef.current()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('resize', syncViewportBox)
-      window.removeEventListener('scroll', syncViewportBox, true)
-      window.visualViewport?.removeEventListener('resize', syncViewportBox)
-      window.visualViewport?.removeEventListener('scroll', syncViewportBox)
+      if (frame !== null) cancelAnimationFrame(frame)
+      const index = openModals.indexOf(backdrop)
+      if (index >= 0) openModals.splice(index, 1)
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+      if (openModals.length === 0) document.body.style.overflow = previousBodyOverflow
+      window.removeEventListener('resize', scheduleSync)
+      window.removeEventListener('scroll', scheduleSync, true)
+      window.visualViewport?.removeEventListener('resize', scheduleSync)
+      window.visualViewport?.removeEventListener('scroll', scheduleSync)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 
@@ -77,7 +115,7 @@ export default function SomaticModal({
       style={getSomaticThemeVars(dark)}
       onClick={onClose}
       role="dialog"
-      aria-modal="true"
+      aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
     >
       <div
         className="somatic-modal-sheet"
@@ -100,7 +138,7 @@ export default function SomaticModal({
                 {eyebrow}
               </div>
             )}
-            <h3
+            <h3 id={titleId}
               className="somatic-serif"
               style={{ fontSize: 18, fontWeight: 600, margin: eyebrow ? '2px 0 0' : 0, lineHeight: 1.25 }}
             >

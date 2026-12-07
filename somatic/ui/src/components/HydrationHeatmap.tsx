@@ -24,8 +24,8 @@ export default function HydrationHeatmap({ days, onSelectDate }: Props) {
           <svg role="group" aria-label="Daily water intake" viewBox={`0 0 210 ${Math.ceil(span / 7) * 30}`} style={{ width: '100%', maxWidth: 350 }}>
             {visible.map((day) => {
               const index = Math.round((Date.parse(`${day.date}T00:00:00Z`) - firstMs) / 86400000)
-              const level = Math.min(4, Math.floor(Math.max(0, day.water_ml) / 500))
-              return <rect key={day.date} x={(index % 7) * 30} y={Math.floor(index / 7) * 30} width="26" height="26" rx="4" fill={colors[level]} role="button" tabIndex={0} aria-label={`${day.date}: ${day.water_ml} ml`} onClick={() => onSelectDate(day.date)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectDate(day.date) } }}><title>{`${day.date}: ${day.water_ml} ml`}</title></rect>
+              const level = [1, 1500, 2500, 3500].filter((threshold) => day.water_ml >= threshold).length
+              return <rect key={day.date} data-date={day.date} x={(index % 7) * 30} y={Math.floor(index / 7) * 30} width="26" height="26" rx="4" fill={colors[level]} role="button" tabIndex={0} aria-label={`${day.date}: ${day.water_ml} ml`} onClick={() => onSelectDate(day.date)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectDate(day.date) } }}><title>{`${day.date}: ${day.water_ml} ml`}</title></rect>
             })}
           </svg>
         </>

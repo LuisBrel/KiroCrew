@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useAppApi } from '@kirocrew/app-sdk'
+import { useAppApi, useChatLauncher } from '@kirocrew/app-sdk'
 import { Badge } from '@kirocrew/app-sdk/ui'
 import { CALENDAR_WINDOWS, CHANNELS, CHANNEL_LABELS, DRAFT_STATE_LABELS, FILES_NOTE, HEALTH_LABELS, KIND_LABELS, MARK_PATH, SEND_NOTE, STAGE_LABELS, byDate, draftPath, healthVariant, linkHref, markBody, normalizeView, parseView, summaryLine, viewFailure, viewPath, viewState, viewText } from './business-views.mjs'
 
@@ -67,10 +67,17 @@ function Head({ title, view, state, refresh, onSetup, children }: { title: strin
 }
 
 export function PipelineView({ onSetup }: Setup) {
+  const { openChat } = useChatLauncher()
   const { state, refresh } = useView('pipeline', viewPath('pipeline'))
   const data = state.data
   return <section aria-label="Pipeline board" className="space-y-5">
-    <Head title="Pipeline" view="pipeline" state={state} refresh={refresh} onSetup={onSetup} />
+    <Head title="Pipeline" view="pipeline" state={state} refresh={refresh} onSetup={onSetup}>
+      <button type="button" className={buttonClass} onClick={() => openChat({
+        agent: 'venture-control-conductor',
+        folder: 'Venture/Conductor',
+        prompt: 'Help me find or triage leads into ~/Business/Pipeline/leads/ using lead-finding and sales-pipeline.'
+      })}>Find / triage leads in chat</button>
+    </Head>
     {data?.overdue?.length ? <div className="rounded-lg border border-warn p-3">
       <h3 className="font-semibold">Overdue</h3>
       <ul className="mt-2 space-y-1 text-sm">{data.overdue.map((o: Row, i: number) => <li key={i}><span className="font-mono text-xs">{o.date}</span> {o.what} <span className="text-xs text-muted">({o.file})</span></li>)}</ul>

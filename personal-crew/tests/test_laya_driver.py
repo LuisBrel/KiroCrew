@@ -1183,6 +1183,31 @@ class EgoReadExecutorTests(unittest.TestCase):
                 self.assertEqual(result['owner_url'], 'https://www.youtube.com/@TED')
                 self.assertEqual([x[1] for x in calls if x[0] == 'youtube_transcript_step'], ['expand', 'date'])
 
+    def test_video_date_read_requires_same_owner_for_relative_age(self):
+        url = "https://www.youtube.com/watch?v=abcdefghijk"
+        for owner_changed in (False, True):
+            calls = []
+            def browser(phase, data):
+                calls.append((phase, data.get('step')))
+                if phase == 'inspect':
+                    return {'ok': True, 'space_id': 41, 'current_url': url, 'snapshot': 'Video page', 'links': []}
+                if phase == 'verify_read':
+                    return {'verified': True, 'current_url': url, 'title': 'Video', 'snapshot': 'Video page'}
+                if phase == 'youtube_transcript_step':
+                    return {'ok': True, 'current_url': url, 'snapshot': 'Video page',
+                            'clicked': data.get('step') == 'expand',
+                            'age_evidence': {'date_text': '500 views 1 hour ago',
+                                             'owner_url': 'https://www.youtube.com/@other' if owner_changed else 'https://www.youtube.com/@TED'},
+                            'date_evidence': {'date_text': '2 Dec 2026', 'owner_url': 'https://www.youtube.com/@TED'}}
+                return {'ok': True}
+            result = executor.execute('Review the exact YouTube video page', url, browser=browser, youtube_video_date=True)
+            self.assertEqual(result['ok'], not owner_changed)
+            self.assertEqual(calls[-1], ('cleanup', None))
+            if owner_changed:
+                self.assertEqual(result['reason'], 'date_owner_changed')
+            else:
+                self.assertEqual(result['age_text'], '500 views 1 hour ago')
+
     def test_transcript_show_clicks_the_unique_visible_snapshot_reference(self):
         url = "https://www.youtube.com/watch?v=abcdefghijk"
         script = executor._script("youtube_transcript_step", {"spaceId": 41, "expectedUrl": url,

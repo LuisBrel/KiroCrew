@@ -1,10 +1,18 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { BLUEPRINT_MEALS, BlueprintMeal, PlanMealEntry, VisionAnalysisResponse, VisionMode } from '../types'
-import { FOOD_DATABASE, FoodCategory, ScaledFoodItem, scaleFoodEntry } from '../nutritionDb'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { BLUEPRINT_MEALS, BlueprintMeal, CatalogFood, PlanMealEntry, VisionAnalysisResponse, VisionRequest } from '../types'
+import { FoodCategory, FoodDbEntry, ScaledFoodItem, buildFoodDatabase, scaleFoodEntry } from '../nutritionDb'
+import { prepareMealPhoto } from '../mealPhoto'
 import SomaticModal from './SomaticModal'
+import LabelCapture, { FOOD_CATEGORIES } from './LabelCapture'
 import {
   CameraUploadIcon,
   CoffeeCupIcon,
+  MealBowlIcon,
+  MealCustomIcon,
+  MealEggsIcon,
+  MealPlateIcon,
+  MealShakerIcon,
+  getFoodIcon,
   PlateMealIcon,
   ScaleIcon,
   TeaLeafIcon,
@@ -14,32 +22,42 @@ import {
 interface Props {
   open: boolean
   initialFoodId?: string | null
-  initialTab?: 'water' | 'blueprint' | 'manual'
+  initialGrams?: number
+  initialTab?: 'water' | 'blueprint' | 'manual' | 'photo'
   plannedMealsToday?: PlanMealEntry[]
-  onLogPlannedMeal?: (mealEntryId: number) => Promise<void>
+  customFoods?: CatalogFood[]
+  onLogPlannedMeal?: (mealEntryId: number) => Promise<void | { foodLogId?: string }>
+  onUndoPlannedMeal?: (foodLogId: string) => Promise<void>
+  onSaveLabel?: (payload: Record<string, unknown>) => Promise<void>
   onClose: () => void
   onLogWater: (amountMl: number, beverageType: string) => Promise<void>
   onLogFood: (payload: Record<string, unknown>) => Promise<void>
   onUploadLabel?: (payload: Record<string, unknown>) => Promise<void>
-  onAnalyzeVision?: (payload: { mode: VisionMode; image_base64: string; mime_type?: string; hint?: string; grams_override?: number; date?: string }) => Promise<VisionAnalysisResponse>
+  onAnalyzeVision?: (payload: VisionRequest) => Promise<VisionAnalysisResponse>
 }
 
-const CATEGORIES: Array<{ id: FoodCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'grains_tubers', label: 'Tubers/Grains' },
-  { id: 'proteins', label: 'Proteins' },
-  { id: 'legumes_dips', label: 'Legumes/Dips' },
-  { id: 'vegetables', label: 'Vegetables' },
-  { id: 'fats_seeds', label: 'Fats/Seeds' },
-  { id: 'supplements', label: 'Supps' },
-]
+const CATEGORIES = [{ id: 'all', label: 'All' }, ...FOOD_CATEGORIES] as const
+
+function mealIcon(meal: PlanMealEntry) {
+  const ids = meal.items.map((item) => item.food_id).join(' ')
+  if (/egg/.test(ids)) return MealEggsIcon
+  if (/whey/.test(ids)) return MealShakerIcon
+  if (/skyr|yogurt|kefir/.test(ids)) return MealBowlIcon
+  return meal.items.some((item) => /^(custom|label)_/.test(item.food_id)) || !meal.items.length ? MealCustomIcon : MealPlateIcon
+}
+
+function weightRange(food: FoodDbEntry) {
+  if (food.category === 'supplements' || food.category === 'fats_seeds') return { max: 60, step: 1 }
+  if (food.category === 'proteins' || food.category === 'legumes_dips') return { max: 400, step: 5 }
+  return { max: 600, step: 5 }
+}
 
 const FRIDGE_QUICK_PICKS = [
-  { id: 'potato_oven_190c', label: 'Baby Potatoes (190°C)' },
+  { id: 'potato_oven_190c', label: 'Baby Potatoes' },
   { id: 'baby_tomatoes', label: 'Baby Tomatoes' },
   { id: 'lidl_hummus_clasico', label: 'Lidl Hummus' },
   { id: 'eggs_whole_cooked', label: 'Whole Eggs' },
-  { id: 'milbona_skyr_natural', label: 'Milbona Skyr' },
+  { id: 'milbona_skyr_natural', label: 'Skyr' },
   { id: 'wellmix_clear_whey_peach', label: 'WellMix Clear Whey' },
   { id: 'altapharma_omega3_algenoel', label: 'Omega-3 Algenöl' },
   { id: 'quinoa_cooked', label: 'Quinoa' },
@@ -48,76 +66,77 @@ const FRIDGE_QUICK_PICKS = [
 export default function CameraQuickSheet({
   open,
   initialFoodId,
+  initialGrams,
   initialTab = 'manual',
   plannedMealsToday = [],
+  customFoods,
   onLogPlannedMeal,
+  onUndoPlannedMeal,
+  onSaveLabel,
   onClose,
   onLogWater,
   onLogFood,
   onUploadLabel,
   onAnalyzeVision,
 }: Props) {
-  const [tab, setTab] = useState<'water' | 'blueprint' | 'manual'>(initialTab)
+  const [tab, setTab] = useState<'water' | 'blueprint' | 'manual' | 'photo'>(initialTab)
   const [manualMode, setManualMode] = useState<'database' | 'custom'>('database')
   const [category, setCategory] = useState<FoodCategory | 'all'>('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [hasSelection, setHasSelection] = useState(Boolean(initialFoodId))
   const [selectedFoodId, setSelectedFoodId] = useState<string>(initialFoodId || 'potato_oven_190c')
   const [grams, setGrams] = useState<number>(250)
-  const [visionMode, setVisionMode] = useState<VisionMode>('label')
   const [visionModalOpen, setVisionModalOpen] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState('')
+  const [keepPhoto, setKeepPhoto] = useState(true)
+  const [editingPhoto, setEditingPhoto] = useState(false)
+  const attachment = keepPhoto && photoPreview ? {
+    meal_photo: { image_base64: photoPreview, mime_type: photoPreview.slice(5, photoPreview.indexOf(';')) },
+  } : {}
+  const [saveError, setSaveError] = useState('')
   const [visionBusy, setVisionBusy] = useState(false)
   const [visionError, setVisionError] = useState<string | null>(null)
   const [visionResult, setVisionResult] = useState<VisionAnalysisResponse | null>(null)
   const [cookedDryChoice, setCookedDryChoice] = useState<'cooked' | 'dry'>('cooked')
 
-  useEffect(() => {
-    if (!open) return
-    if (initialTab) setTab(initialTab)
-    if (initialFoodId) {
-      const entry = FOOD_DATABASE.find((f) => f.id === initialFoodId)
-      if (entry) {
-        setTab('manual')
-        setManualMode('database')
-        setCategory('all')
-        setSearchQuery('')
-        setSelectedFoodId(entry.id)
-        setGrams(entry.default_grams)
-      }
-    }
-  }, [open, initialFoodId, initialTab])
+  const foods = useMemo(() => buildFoodDatabase(customFoods), [customFoods])
+  const initialFood = initialFoodId ? foods.find((food) => food.id === initialFoodId) : undefined
+  const weightInput = useRef<HTMLInputElement>(null)
   const [mealSlot, setMealSlot] = useState<'meal_1' | 'meal_2' | 'meal_3' | 'snack'>('meal_2')
   const [plateItems, setPlateItems] = useState<ScaledFoodItem[]>([])
-
-  // Custom free-input & nutrition label photo uploader state
-  const [customName, setCustomName] = useState('')
-  const [customGrams, setCustomGrams] = useState('100')
-  const [customKcal, setCustomKcal] = useState('')
-  const [customProtein, setCustomProtein] = useState('')
-  const [customCarbs, setCustomCarbs] = useState('')
-  const [customFat, setCustomFat] = useState('')
-  const [customSfa, setCustomSfa] = useState('')
-  const [customNotes, setCustomNotes] = useState('')
-  const [labelPreview, setLabelPreview] = useState<string>('')
-  const [labelMime, setLabelMime] = useState<string>('image/jpeg')
-  const [labelFileName, setLabelFileName] = useState<string>('')
-  const [uploadStatus, setUploadStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [coreVariant, setCoreVariant] = useState(0)
+  const [undoMeal, setUndoMeal] = useState<{ entryId: number; logId: string } | null>(null)
+  const coreMeal = BLUEPRINT_MEALS[coreVariant]
+
+  useEffect(() => {
+    if (!open) return
+    setTab(initialTab)
+    if (initialFood) {
+      setTab('manual')
+      setManualMode('database')
+      setCategory('all')
+      setSearchQuery('')
+      setHasSelection(true)
+      setSelectedFoodId(initialFood.id)
+      setGrams(Math.min(initialGrams ?? initialFood.default_grams, weightRange(initialFood).max))
+    }
+  }, [open, initialFood, initialGrams, initialTab])
+
+  useEffect(() => {
+    if (!undoMeal) return
+    const timer = window.setTimeout(() => setUndoMeal(null), 4000)
+    return () => window.clearTimeout(timer)
+  }, [undoMeal])
 
   const filteredFoods = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return FOOD_DATABASE.filter((f) => {
-      if (category !== 'all' && f.category !== category) return false
-      if (q && !f.name.toLowerCase().includes(q) && !f.id.includes(q)) return false
-      return true
-    })
-  }, [category, searchQuery])
+    const query = searchQuery.trim().toLowerCase()
+    return foods.filter((food) => (category === 'all' || food.category === category) &&
+      (!query || [food.name, food.id, food.badge].some((value) => value?.toLowerCase().includes(query))))
+  }, [foods, category, searchQuery])
 
-  const selectedFood = useMemo(() => {
-    const exact = filteredFoods.find((f) => f.id === selectedFoodId)
-    if (exact) return exact
-    return filteredFoods[0] ?? FOOD_DATABASE.find((f) => f.id === selectedFoodId) ?? FOOD_DATABASE[0]
-  }, [filteredFoods, selectedFoodId])
-
+  const selectedFood = foods.find((food) => food.id === selectedFoodId) ?? foods[0]
+  const SelectedIcon = getFoodIcon(selectedFood.iconKey, selectedFood.category)
   const currentScaled = useMemo(() => scaleFoodEntry(selectedFood, grams), [selectedFood, grams])
 
   if (!open) return null
@@ -126,10 +145,11 @@ export default function CameraQuickSheet({
   const isAfterCaffeineCutoff = nowHour >= 14
 
   const selectFood = (id: string, preserveFilters = false) => {
+    setHasSelection(true)
     setSelectedFoodId(id)
-    const entry = FOOD_DATABASE.find((f) => f.id === id)
+    const entry = foods.find((f) => f.id === id)
     if (entry) {
-      setGrams(entry.default_grams)
+      setGrams(Math.min(entry.default_grams, weightRange(entry).max))
       if (!preserveFilters) {
         if (category !== 'all' && entry.category !== category) setCategory('all')
         if (searchQuery) setSearchQuery('')
@@ -147,13 +167,16 @@ export default function CameraQuickSheet({
   const addCurrentToPlate = () => {
     if (grams <= 0) return
     setPlateItems((prev) => [...prev, currentScaled])
+    setHasSelection(false)
+    setSearchQuery('')
+    setCategory('all')
   }
 
   const removePlateItem = (idx: number) => {
     setPlateItems((prev) => prev.filter((_, i) => i !== idx))
   }
 
-  const activeItems = plateItems.length > 0 ? plateItems : [currentScaled]
+  const activeItems = hasSelection && grams > 0 ? [...plateItems, currentScaled] : plateItems
 
   const plateTotals = activeItems.reduce(
     (acc, it) => ({
@@ -184,45 +207,34 @@ export default function CameraQuickSheet({
     },
   )
 
-  const weightPresets: Array<{ label: string; value: number }> =
-    selectedFood.id === 'altapharma_omega3_algenoel'
-      ? [
-          { label: '1 cap (0.67g)', value: 0.67 },
-          { label: '2 caps (1.34g)', value: 1.34 },
-          { label: '4 caps (2.68g)', value: 2.68 },
-          { label: '8 caps (5.36g)', value: 5.36 },
-        ]
-      : selectedFood.id === 'vitamin_d3_2000iu'
-        ? [
-            { label: '1 cap (0.25g)', value: 0.25 },
-            { label: '2 caps (0.50g)', value: 0.5 },
-          ]
-        : selectedFood.id === 'fish_oil_epa_dha'
-          ? [
-              { label: '1 cap (1.7g)', value: 1.7 },
-              { label: '2 caps (3.4g)', value: 3.4 },
-            ]
-          : selectedFood.id === 'brazil_nuts'
-            ? [
-                { label: '1 nut (5g)', value: 5 },
-                { label: '2 nuts (10g)', value: 10 },
-                { label: '3 nuts (15g)', value: 15 },
-              ]
-            : selectedFood.id === 'wellmix_clear_whey_peach' || selectedFood.id === 'whey_protein_isolate'
-              ? [
-                  { label: '1 scoop (30g)', value: 30 },
-                  { label: '1.5 scoops (45g)', value: 45 },
-                  { label: '2 scoops (60g)', value: 60 },
-                  { label: '100g', value: 100 },
-                ]
-              : selectedFood.id === 'eggs_whole_cooked'
-                ? [
-                    { label: '1 egg (60g)', value: 60 },
-                    { label: '2 eggs (120g)', value: 120 },
-                    { label: '3 eggs (180g)', value: 180 },
-                    { label: '4 eggs (240g)', value: 240 },
-                  ]
-                : [50, 100, 150, 200, 250, 300].map((w) => ({ label: `${w}g`, value: w }))
+  const { max: weightMax, step: weightStep } = weightRange(selectedFood)
+  const nativePortions = (selectedFood.portions ?? []).filter((portion) => portion.value <= weightMax)
+  const typicalPortion = Math.min(selectedFood.default_grams, weightMax)
+  const proportionalGrams = [
+    ...[0.5, 1, 1.5, 0.75, 1.25, 2].map((factor) => Math.max(weightStep, Math.min(
+      weightMax, Math.round(typicalPortion * factor / weightStep) * weightStep,
+    ))),
+    ...(typicalPortion < weightStep * 3 ? [weightStep * 2, weightStep * 3] : []),
+  ]
+  const weightPresets = [...new Map([
+    ...nativePortions.map((portion) => ({ ...portion, label: `${portion.label} · ${portion.value}g` })),
+    ...[...new Set(proportionalGrams)].filter((value) => !nativePortions.some((portion) => portion.value === value)).slice(0, 3)
+      .map((value) => ({ value, label: `${value}g` })),
+  ].map((preset) => [preset.value, preset])).values()]
+
+  const logWater = async (ml: number, beverage: string) => {
+    if (busy) return
+    setSaveError('')
+    setBusy(true)
+    try {
+      await onLogWater(ml, beverage)
+      onClose()
+    } catch (failure) {
+      setSaveError(failure instanceof Error ? failure.message : 'Could not save this entry. Please retry.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const submitBlueprint = async (m: BlueprintMeal) => {
     setBusy(true)
@@ -242,17 +254,21 @@ export default function CameraQuickSheet({
         items: m.items && m.items.length > 0 ? m.items : [{ name: m.title, grams: 600, kcal: m.kcal }],
       })
       onClose()
+    } catch (failure) {
+      setSaveError(failure instanceof Error ? failure.message : 'Could not save this entry. Please retry.')
     } finally {
       setBusy(false)
     }
   }
 
   const submitWeighedPlate = async () => {
+    setSaveError('')
     setBusy(true)
     try {
       await onLogFood({
         meal_slot: mealSlot,
-        source: 'manual',
+        source: editingPhoto ? 'photo_review' : 'manual',
+        ...(editingPhoto ? attachment : {}),
         total_kcal: Math.round(plateTotals.kcal),
         total_protein_g: Number(plateTotals.protein_g.toFixed(1)),
         total_carbs_g: Number(plateTotals.carbs_g.toFixed(1)),
@@ -274,126 +290,90 @@ export default function CameraQuickSheet({
           calcium_mg: Math.round(plateTotals.calcium_mg),
           selenium_mcg: Number(plateTotals.selenium_mcg.toFixed(1)),
         },
+        catalog_portions: activeItems.map(({ food_id, grams }) => ({ food_id, grams })),
         items: activeItems,
       })
       setPlateItems([])
       onClose()
+    } catch (failure) {
+      setSaveError(failure instanceof Error ? failure.message : 'Could not save this entry. Please retry.')
     } finally {
       setBusy(false)
     }
   }
 
-  const handleLabelFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setLabelFileName(file.name)
-    setLabelMime(file.type || 'image/jpeg')
-    setUploadStatus(null)
-    setVisionError(null)
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setLabelPreview(reader.result)
-      }
-    }
-    reader.readAsDataURL(file)
+  const requestVision = async (payload: VisionRequest): Promise<VisionAnalysisResponse> => {
+    const request = { ...payload, meal_slot: mealSlot }
+    if (onAnalyzeVision) return onAnalyzeVision(request)
+    const response = await fetch('/apps/somatic/api/vision/analyze', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request),
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result?.message || result?.detail || result?.error || `Vision HTTP ${response.status}`)
+    return result as VisionAnalysisResponse
   }
 
-  const runVisionAnalysis = async (
-    overrideImage?: string,
-    overrideMime?: string,
-    overrideMode?: VisionMode,
-  ) => {
-    const imageB64 = overrideImage ?? labelPreview
-    if (!imageB64) {
-      setVisionError('Please attach or capture a photo first.')
-      return
-    }
-    const modeToUse = overrideMode ?? visionMode
-    const mimeToUse = overrideMime ?? (labelMime || 'image/jpeg')
+  const openVisionPreview = (result: VisionAnalysisResponse) => {
+    setVisionResult(result.is_placeholder ? { ...result, detected_items: [], water_estimate: null, scale_reading: null, requires_cooked_dry_confirmation: false } : result)
+    setCookedDryChoice('cooked')
+    setVisionModalOpen(true)
+  }
+
+  const handleQuickVisionFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
     setVisionBusy(true)
     setVisionError(null)
+    setPhotoPreview('')
     try {
-      const payload: { mode: VisionMode; image_base64: string; mime_type: string; meal_slot: string; hint?: string } = {
-        mode: modeToUse,
-        image_base64: imageB64,
-        mime_type: mimeToUse,
-        meal_slot: mealSlot,
-      }
-      const hintText = (customName || customNotes).trim()
-      if (hintText) payload.hint = hintText
-      let res: VisionAnalysisResponse
-      if (onAnalyzeVision) {
-        res = await onAnalyzeVision(payload)
-      } else {
-        const resp = await fetch('/apps/somatic/api/vision/analyze', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        })
-        const json = await resp.json()
-        if (!resp.ok) {
-          throw new Error(json?.detail || json?.error || `Vision HTTP ${resp.status}`)
-        }
-        res = json as VisionAnalysisResponse
-      }
-      setVisionResult(res)
-      setCookedDryChoice('cooked')
-      setVisionModalOpen(true)
-    } catch (err) {
-      setVisionError(err instanceof Error ? err.message : 'Vision analysis failed')
-    } finally {
-      setVisionBusy(false)
-    }
+      const image = await prepareMealPhoto(file)
+      setPhotoPreview(image)
+      openVisionPreview(await requestVision({ mode: 'meal', image_base64: image, mime_type: 'image/jpeg' }))
+    } catch (failure) {
+      setVisionError(failure instanceof Error ? failure.message : 'Could not read the photo.')
+    } finally { setVisionBusy(false) }
   }
 
-  const handleQuickVisionFile = (e: React.ChangeEvent<HTMLInputElement>, targetMode: VisionMode) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const mime = file.type || 'image/jpeg'
-    setLabelFileName(file.name)
-    setLabelMime(mime)
-    setVisionMode(targetMode)
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setLabelPreview(reader.result)
-        void runVisionAnalysis(reader.result, mime, targetMode)
-      }
+  const visionItems = visionResult?.detected_items.map((item) => {
+    if (!visionResult.requires_cooked_dry_confirmation || cookedDryChoice !== 'dry' || item.food_id !== 'quinoa_cooked') {
+      const catalogFood = customFoods?.length && foods.find(food => food.id === item.food_id)
+      return catalogFood ? { ...item, ...scaleFoodEntry(catalogFood, item.estimated_grams) } : item
     }
-    reader.readAsDataURL(file)
-  }
+    const dryQuinoa = foods.find((food) => food.id === 'quinoa_dry')
+    if (!dryQuinoa) return item
+    const dry = scaleFoodEntry(dryQuinoa, item.estimated_grams)
+    return {
+      ...item,
+      ...dry,
+      portion_label: `${item.estimated_grams} g dry`,
+      cooked_state_note: 'dry weight',
+    }
+  }) ?? []
+  const visionTotals = visionItems.reduce((totals, item) => ({
+    kcal: totals.kcal + item.kcal,
+    protein_g: totals.protein_g + item.protein_g,
+    carbs_g: totals.carbs_g + item.carbs_g,
+    fat_g: totals.fat_g + item.fat_g,
+    sfa_g: totals.sfa_g + item.sfa_g,
+    fiber_g: totals.fiber_g + item.fiber_g,
+    soluble_fiber_g: totals.soluble_fiber_g + item.soluble_fiber_g,
+  }), { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, sfa_g: 0, fiber_g: 0, soluble_fiber_g: 0 })
 
-  const applyVisionToCustomForm = () => {
-    if (!visionResult) return
-    const lbl = visionResult.label_nutrition
-    if (lbl) {
-      const factor = (lbl.serving_grams || 100) / 100
-      setCustomName(lbl.product_name)
-      setCustomGrams(String(lbl.serving_grams || 100))
-      setCustomKcal(String(Math.round(lbl.kcal_per_100g * factor)))
-      setCustomProtein(String(Number((lbl.protein_per_100g * factor).toFixed(1))))
-      setCustomCarbs(String(Number((lbl.carbs_per_100g * factor).toFixed(1))))
-      setCustomFat(String(Number((lbl.fat_per_100g * factor).toFixed(1))))
-      setCustomSfa(String(Number((lbl.sfa_per_100g * factor).toFixed(2))))
-    } else if (visionResult.detected_items.length > 0) {
-      const totalGrams = visionResult.detected_items.reduce((acc, it) => acc + it.estimated_grams, 0)
-      setCustomName(visionResult.detected_items.map((it) => it.name).join(' + '))
-      setCustomGrams(String(Math.round(totalGrams)))
-      setCustomKcal(String(Math.round(visionResult.totals.kcal)))
-      setCustomProtein(String(Number(visionResult.totals.protein_g.toFixed(1))))
-      setCustomCarbs(String(Number(visionResult.totals.carbs_g.toFixed(1))))
-      setCustomFat(String(Number(visionResult.totals.fat_g.toFixed(1))))
-      setCustomSfa(String(Number(visionResult.totals.sfa_g.toFixed(2))))
-    }
+  const editPhotoPlate = () => {
+    const scanned = visionItems.flatMap(item => {
+      const food = foods.find(f => f.id === item.food_id)
+      return food ? [scaleFoodEntry(food, item.estimated_grams)] : []
+    })
+    setEditingPhoto(true)
+    setHasSelection(false)
+    setPlateItems(scanned)
     setTab('manual')
-    setManualMode('custom')
+    setManualMode('database')
     setVisionModalOpen(false)
-    setUploadStatus('Vision macros copied into Custom form. Review and save.')
   }
-
   const submitVisionResult = async () => {
-    if (!visionResult) return
+    if (!visionResult || visionResult.is_placeholder || busy || visionResult.mode === 'scale') return
     setBusy(true)
     try {
       if (visionResult.mode === 'water' && visionResult.water_estimate) {
@@ -405,110 +385,61 @@ export default function CameraQuickSheet({
         onClose()
         return
       }
-      if (visionResult.mode === 'label' && visionResult.label_nutrition) {
-        const lbl = visionResult.label_nutrition
-        const factor = (lbl.serving_grams || 100) / 100
-        await onLogFood({
-          meal_slot: mealSlot,
-          source: 'vision',
-          total_kcal: Math.round(lbl.kcal_per_100g * factor),
-          total_protein_g: Number((lbl.protein_per_100g * factor).toFixed(1)),
-          total_carbs_g: Number((lbl.carbs_per_100g * factor).toFixed(1)),
-          total_fat_g: Number((lbl.fat_per_100g * factor).toFixed(1)),
-          total_sfa_g: Number((lbl.sfa_per_100g * factor).toFixed(2)),
-          total_fiber_g: Number((lbl.fiber_per_100g * factor).toFixed(1)),
-          total_soluble_fiber_g: Number((lbl.soluble_fiber_per_100g * factor).toFixed(1)),
-          total_epa_dha_mg: Math.round(lbl.epa_dha_mg_per_100g * factor),
-          items: [{ name: lbl.product_name, grams: lbl.serving_grams, kcal: Math.round(lbl.kcal_per_100g * factor) }],
-        })
-        setVisionModalOpen(false)
-        onClose()
-        return
-      }
+      if (visionResult.mode !== 'meal' || !visionItems.length || visionItems.some(i => i.estimated_grams <= 0)) return
       await onLogFood({
         meal_slot: mealSlot,
         source: 'vision',
-        total_kcal: Math.round(visionResult.totals.kcal),
-        total_protein_g: Number(visionResult.totals.protein_g.toFixed(1)),
-        total_carbs_g: Number(visionResult.totals.carbs_g.toFixed(1)),
-        total_fat_g: Number(visionResult.totals.fat_g.toFixed(1)),
-        total_sfa_g: Number(visionResult.totals.sfa_g.toFixed(2)),
-        total_fiber_g: Number(visionResult.totals.fiber_g.toFixed(1)),
-        total_soluble_fiber_g: Number(visionResult.totals.soluble_fiber_g.toFixed(1)),
+        ...attachment,
+        catalog_portions: visionItems.map(it => ({ food_id: it.food_id, grams: it.estimated_grams })),
+        total_kcal: Math.round(visionTotals.kcal),
+        total_protein_g: Number(visionTotals.protein_g.toFixed(1)),
+        total_carbs_g: Number(visionTotals.carbs_g.toFixed(1)),
+        total_fat_g: Number(visionTotals.fat_g.toFixed(1)),
+        total_sfa_g: Number(visionTotals.sfa_g.toFixed(2)),
+        total_fiber_g: Number(visionTotals.fiber_g.toFixed(1)),
+        total_soluble_fiber_g: Number(visionTotals.soluble_fiber_g.toFixed(1)),
         total_epa_dha_mg: 0,
         cooked_state_confirmed: visionResult.requires_cooked_dry_confirmation ? cookedDryChoice : undefined,
-        items: visionResult.detected_items.map((it) => ({
+        items: visionItems.map((it) => ({
           food_id: it.food_id,
-          name: visionResult.requires_cooked_dry_confirmation
-            ? `${it.name} (${cookedDryChoice})`
-            : it.name,
+          name: it.name,
           grams: it.estimated_grams,
           kcal: it.kcal,
         })),
       })
       setVisionModalOpen(false)
       onClose()
+    } catch (failure) {
+      setSaveError(failure instanceof Error ? failure.message : 'Could not save this entry. Please retry.')
     } finally {
       setBusy(false)
     }
   }
 
-  const submitCustomFoodOrLabel = async (logMealImmediately: boolean) => {
-    const cleanName = customName.trim() || 'Custom Nutrition Label'
-    setBusy(true)
-    setUploadStatus(null)
-    try {
-      if (onUploadLabel) {
-        await onUploadLabel({
-          food_name: cleanName,
-          grams: customGrams ? Number(customGrams) : null,
-          mime_type: labelMime,
-          image_base64: labelPreview,
-          notes: customNotes.trim() || undefined,
-          log_meal: logMealImmediately,
-          meal_slot: mealSlot,
-          kcal: customKcal ? Number(customKcal) : 0,
-          protein_g: customProtein ? Number(customProtein) : 0,
-          carbs_g: customCarbs ? Number(customCarbs) : 0,
-          fat_g: customFat ? Number(customFat) : 0,
-          sfa_g: customSfa ? Number(customSfa) : 0,
-        })
-      } else if (logMealImmediately) {
-        await onLogFood({
-          meal_slot: mealSlot,
-          source: 'manual',
-          total_kcal: customKcal ? Number(customKcal) : 0,
-          total_protein_g: customProtein ? Number(customProtein) : 0,
-          total_carbs_g: customCarbs ? Number(customCarbs) : 0,
-          total_fat_g: customFat ? Number(customFat) : 0,
-          total_sfa_g: customSfa ? Number(customSfa) : 0,
-          total_fiber_g: 0,
-          total_soluble_fiber_g: 0,
-          total_epa_dha_mg: 0,
-          items: [{ name: cleanName, grams: Number(customGrams || 0), kcal: Number(customKcal || 0) }],
-        })
-      }
-      setCustomName('')
-      setCustomKcal('')
-      setCustomProtein('')
-      setCustomCarbs('')
-      setCustomFat('')
-      setCustomSfa('')
-      setCustomNotes('')
-      setLabelPreview('')
-      setLabelFileName('')
-      setUploadStatus(logMealImmediately ? 'Saved photo & logged meal!' : 'Saved label photo to Signals queue!')
-      if (logMealImmediately) onClose()
-    } finally {
-      setBusy(false)
-    }
+  const logLabelOnce = async (payload: Record<string, unknown>) => {
+    if (onSaveLabel) return onSaveLabel({ ...payload, meal_slot: mealSlot })
+    const grams = Number(payload.grams)
+    const scale = (key: string) => Number(payload[key] ?? 0) * grams / 100
+    await onLogFood({
+      meal_slot: mealSlot, source: payload.source,
+      total_kcal: scale('kcal_per_100g'), total_protein_g: scale('protein_per_100g'),
+      total_carbs_g: scale('carbs_per_100g'), total_fat_g: scale('fat_per_100g'),
+      total_sfa_g: scale('sfa_per_100g'), total_fiber_g: scale('fiber_per_100g'),
+      total_soluble_fiber_g: scale('soluble_fiber_per_100g'), total_epa_dha_mg: scale('epa_dha_mg_per_100g'),
+      items: [{
+        name: payload.name, category: payload.category, grams, kcal: scale('kcal_per_100g'),
+        sugar_g: scale('total_sugar_per_100g'), added_sugar_g: scale('added_sugar_per_100g'),
+        sodium_mg: scale('sodium_mg_per_100g'), nova_group: payload.nova_group,
+        additives: payload.additives, ingredients_text: payload.ingredients_text,
+      }],
+    })
   }
 
   const footerNode =
     tab === 'manual' && manualMode === 'database' ? (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <select
-          value={mealSlot}
+          aria-label="Meal slot" value={mealSlot}
           onChange={(e) => setMealSlot(e.target.value as typeof mealSlot)}
           className="somatic-select"
           style={{ width: 102, flexShrink: 0 }}
@@ -521,72 +452,41 @@ export default function CameraQuickSheet({
 
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !activeItems.length || (hasSelection && grams <= 0)}
           onClick={submitWeighedPlate}
           className="somatic-btn-primary"
           style={{ flex: 1 }}
         >
-          {plateItems.length > 0
-            ? `Log Plate (${plateItems.length} · ${Math.round(plateTotals.kcal)} kcal)`
-            : `Log · ${currentScaled.kcal} kcal`}
-        </button>
-      </div>
-    ) : tab === 'manual' && manualMode === 'custom' ? (
-      <div className="somatic-grid-2">
-        <button
-          type="button"
-          disabled={busy || (!customName.trim() && !labelPreview)}
-          onClick={() => submitCustomFoodOrLabel(false)}
-          className="somatic-btn"
-          style={{ fontSize: 12 }}
-        >
-          Save Label Only
-        </button>
-        <button
-          type="button"
-          disabled={busy || (!customName.trim() && !labelPreview)}
-          onClick={() => submitCustomFoodOrLabel(true)}
-          className="somatic-btn-primary"
-          style={{ fontSize: 12 }}
-        >
-          Save &amp; Log Meal
+          {busy ? 'Saving…' : !activeItems.length ? 'Choose a food' : plateItems.length
+            ? `Log Plate (${activeItems.length} · ${Math.round(plateTotals.kcal)} kcal)`
+            : `Save ${currentScaled.grams} g · ${currentScaled.kcal} kcal`}
         </button>
       </div>
     ) : undefined
 
   return (
-    <SomaticModal open={open} onClose={onClose} title="Quick Capture & Log" footer={footerNode}>
-      {/* Mode Switcher (3-column segmented bar, zero wrapping on 375px) */}
-      <div className="somatic-seg-3">
-        <button
-          type="button"
-          onClick={() => setTab('water')}
-          className={`somatic-seg-btn ${tab === 'water' ? 'somatic-seg-btn-active' : ''}`}
-          style={{ minHeight: 40, fontSize: 12 }}
-        >
-          <WaterDropIcon size={14} />
-          <span>Water</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('blueprint')}
-          className={`somatic-seg-btn ${tab === 'blueprint' ? 'somatic-seg-btn-active' : ''}`}
-          style={{ minHeight: 40, fontSize: 12 }}
-        >
-          <PlateMealIcon size={14} />
-          <span>Meals</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('manual')}
-          className={`somatic-seg-btn ${tab === 'manual' ? 'somatic-seg-btn-active' : ''}`}
-          style={{ minHeight: 40, fontSize: 12 }}
-        >
-          <ScaleIcon size={14} />
-          <span>Weigh</span>
-        </button>
+    <SomaticModal open={open} onClose={onClose} title={tab === 'water' ? 'Log a drink' : 'Log a meal'} footer={footerNode}>
+      {saveError && <p role="alert" className="somatic-banner-rust">{saveError}</p>}
+      <div className="somatic-section-tabs" aria-label="Logging method">
+        {(['manual', 'photo', 'blueprint', 'water'] as const).map((id, i) =>
+          <button key={id} type="button" disabled={visionBusy || busy} aria-pressed={tab === id} onClick={() => setTab(id)}>
+            {['Foods', 'Photo', 'Meals', 'Water'][i]}
+          </button>)}
       </div>
-
+      {tab === 'photo' && <section className="somatic-photo-step">
+        {photoPreview ? <img src={photoPreview} alt="Selected meal" /> : <CameraUploadIcon size={34}/>}
+        <h3>Photograph your meal</h3>
+        <p>Include the whole plate. You can correct the foods and portions before saving.</p>
+        <label className="somatic-btn-primary">Take meal photo<input aria-label="Take meal photo" type="file" accept="image/*" capture="environment"
+          disabled={visionBusy} className="somatic-visually-hidden" onChange={event => void handleQuickVisionFile(event)}/></label>
+        <label className="somatic-btn">Choose from photos<input aria-label="Choose from photos" type="file" accept="image/*"
+          disabled={visionBusy} className="somatic-visually-hidden" onChange={event => void handleQuickVisionFile(event)}/></label>
+        {visionBusy && <p role="status">Identifying foods on your gateway…</p>}
+        {visionError && <><p role="alert">{visionError}</p><button className="somatic-btn" onClick={() => {
+          setEditingPhoto(Boolean(photoPreview)); setManualMode('database'); setTab('manual')
+        }}>Choose foods manually</button></>}
+      </section>}
+      {tab === 'water' && visionError && <p className="somatic-banner-rust" role="alert">{visionError}</p>}
       {tab === 'water' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div className="somatic-grid-3">
@@ -595,12 +495,7 @@ export default function CameraQuickSheet({
                 key={ml}
                 type="button"
                 disabled={busy}
-                onClick={async () => {
-                  setBusy(true)
-                  await onLogWater(ml, 'water')
-                  setBusy(false)
-                  onClose()
-                }}
+                onClick={() => void logWater(ml, 'water')}
                 className="somatic-btn somatic-mono"
                 style={{ fontWeight: 600, fontSize: 13 }}
               >
@@ -612,12 +507,7 @@ export default function CameraQuickSheet({
             <button
               type="button"
               disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                await onLogWater(300, 'green_tea')
-                setBusy(false)
-                onClose()
-              }}
+              onClick={() => void logWater(300, 'green_tea')}
               className="somatic-btn somatic-btn-compact"
             >
               <TeaLeafIcon size={14} />
@@ -626,12 +516,7 @@ export default function CameraQuickSheet({
             <button
               type="button"
               disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                await onLogWater(200, 'black_coffee')
-                setBusy(false)
-                onClose()
-              }}
+              onClick={() => void logWater(200, 'black_coffee')}
               className="somatic-btn somatic-btn-compact"
               style={{
                 borderColor: isAfterCaffeineCutoff ? 'var(--s-rust)' : undefined,
@@ -651,66 +536,84 @@ export default function CameraQuickSheet({
       )}
 
       {tab === 'blueprint' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="somatic-quick-stack">
           {plannedMealsToday.length > 0 && onLogPlannedMeal && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--s-sage)', fontWeight: 600 }}>
-                Today&apos;s Scheduled Plan (1-Tap Log &amp; Deduct)
-              </div>
-              {plannedMealsToday.map((pm) => (
-                <button
-                  key={pm.id}
-                  type="button"
-                  disabled={busy || pm.logged_today}
-                  onClick={async () => {
-                    setBusy(true)
-                    try {
-                      await onLogPlannedMeal(pm.id)
-                      onClose()
-                    } finally {
-                      setBusy(false)
-                    }
-                  }}
-                  className="somatic-card-btn"
-                  style={{
-                    minHeight: 'auto',
-                    padding: 12,
-                    borderColor: pm.logged_today ? 'var(--s-sage)' : undefined,
-                    opacity: pm.logged_today ? 0.7 : 1,
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{pm.title}</span>
-                    <span className="somatic-mono" style={{ fontSize: 10, color: pm.logged_today ? 'var(--s-sage)' : 'var(--s-muted)', fontWeight: 600 }}>
-                      {pm.logged_today ? 'Logged ✓' : 'Log & Deduct →'}
-                    </span>
-                  </div>
-                  <div className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)', marginTop: 4, fontWeight: 600 }}>
-                    {Math.round(pm.kcal)} kcal · {Math.round(pm.protein_g)}g P · {pm.sfa_g.toFixed(1)}g SFA
-                  </div>
-                </button>
-              ))}
-            </div>
+            <section className="somatic-quick-stack" aria-label="Scheduled Plan">
+              <h3 className="somatic-quick-label">Planned meals</h3>
+              {plannedMealsToday.map((meal) => {
+                const Icon = mealIcon(meal)
+                const canUndo = undoMeal?.entryId === meal.id
+                const logged = meal.logged_today || canUndo
+                return (
+                  <article className="somatic-meal-row" key={meal.id}>
+                    <span className="somatic-icon-tile"><Icon /></span>
+                    <div className="somatic-meal-copy">
+                      <strong>{meal.title.replace(/^(?:Day \d+|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s*[:·–-]?\s*/i, '')}</strong>
+                      <span className="somatic-meal-macros">{Math.round(meal.kcal)} kcal · {Math.round(meal.protein_g)}g P · {meal.sfa_g.toFixed(1)}g SFA</span>
+                    </div>
+                    <div className="somatic-meal-actions">
+                      <button type="button" className="somatic-log-pill" data-logged={logged} disabled={busy || logged} onClick={async () => {
+                        setBusy(true)
+                        try {
+                          const result = await onLogPlannedMeal(meal.id)
+                          if (result && 'foodLogId' in result && result.foodLogId && onUndoPlannedMeal) {
+                            setUndoMeal({ entryId: meal.id, logId: result.foodLogId })
+                          }
+                        } catch (failure) {
+                          setSaveError(failure instanceof Error ? failure.message : 'Meal could not be saved.')
+                        } finally { setBusy(false) }
+                      }}>{logged ? 'Logged ✓' : 'Log →'}</button>
+                      {canUndo && onUndoPlannedMeal && (
+                        <button type="button" className="somatic-undo-link" disabled={busy} onClick={async () => {
+                          setBusy(true)
+                          try {
+                            await onUndoPlannedMeal(undoMeal.logId)
+                            setUndoMeal(null)
+                          } catch {
+                            // Keep the action available during the Undo window.
+                          } finally { setBusy(false) }
+                        }}>Undo</button>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </section>
           )}
-          <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--s-muted)', fontWeight: 600 }}>
-            Protocol Blueprints
-          </div>
-          {BLUEPRINT_MEALS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              disabled={busy}
-              onClick={() => submitBlueprint(m)}
-              className="somatic-card-btn"
-              style={{ minHeight: 'auto', padding: 12 }}
-            >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{m.title}</div>
-              <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 4, lineHeight: 1.4 }}>{m.subtitle}</div>
-              <div className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)', marginTop: 6, fontWeight: 600 }}>
-                {m.kcal} kcal · {m.protein_g}g P · {m.carbs_g}g C · {m.fat_g}g F · {m.sfa_g}g SFA
+          <section className="somatic-quick-stack" aria-label="Saved meals">
+            <h3 className="somatic-quick-label">Saved meals</h3>
+            <article className="somatic-meal-row somatic-blueprint-row">
+              <span className="somatic-icon-tile"><MealEggsIcon /></span>
+              <div className="somatic-meal-copy">
+                <strong>Core Blueprint · Eggs, Potatoes &amp; Hummus</strong>
+                <div className="somatic-inline-options" aria-label="Core Blueprint variant">
+                  {[2, 4].map((eggs, index) => (
+                    <button key={eggs} type="button" aria-pressed={coreVariant === index} onClick={() => setCoreVariant(index)}>{eggs} Eggs</button>
+                  ))}
+                </div>
+                <span className="somatic-meal-macros">
+                  {coreMeal.kcal} kcal · {coreMeal.protein_g}g P · {coreMeal.carbs_g}g C · {coreMeal.fat_g}g F · {coreMeal.sfa_g}g SFA
+                </span>
+                <details className="somatic-blueprint-items">
+                  <summary>{coreMeal.items?.length ?? 0} items</summary>
+                  <ul>{coreMeal.items?.map((item) => <li key={item.food_id}>{item.name} · {item.grams}g</li>)}</ul>
+                </details>
               </div>
-            </button>
-          ))}
+              <div className="somatic-meal-actions">
+                <button type="button" className="somatic-log-pill" disabled={busy} onClick={() => void submitBlueprint(coreMeal)}>Log</button>
+                <button type="button" className="somatic-log-pill somatic-log-pill-secondary" onClick={() => {
+                  setPlateItems((previous) => [...previous, ...(coreMeal.items ?? []).flatMap((item) => {
+                    const entry = foods.find((food) => food.id === item.food_id)
+                    return entry ? [scaleFoodEntry(entry, item.grams)] : []
+                  })])
+                  setHasSelection(false)
+                  setMealSlot(coreMeal.slot === 'supplement' ? 'snack' : coreMeal.slot)
+                  setManualMode('database')
+                  setTab('manual')
+                }}><MealEggsIcon size={14} /> + Plate</button>
+              </div>
+            </article>
+          </section>
         </div>
       )}
 
@@ -728,7 +631,7 @@ export default function CameraQuickSheet({
             </button>
             <button
               type="button"
-              onClick={() => setManualMode('custom')}
+              onClick={() => { setManualMode('custom') }}
               className={`somatic-seg-btn ${manualMode === 'custom' ? 'somatic-seg-btn-active' : ''}`}
             >
               <CameraUploadIcon size={13} />
@@ -738,98 +641,64 @@ export default function CameraQuickSheet({
 
           {manualMode === 'database' ? (
             <>
-              {/* Quick-Pick Fridge & Protocol Staples */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                {FRIDGE_QUICK_PICKS.map((q) => (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => selectFood(q.id)}
-                    className={`somatic-chip ${selectedFood.id === q.id || selectedFood.pair_id === q.id ? 'somatic-chip-active' : ''}`}
-                    style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
-                  >
-                    {q.label}
-                  </button>
-                ))}
+              <details><summary className="somatic-quick-label">Frequent foods</summary><div className="somatic-pinned-strip" aria-label="Pinned staples">
+                {FRIDGE_QUICK_PICKS.map((pick) => {
+                  const food = foods.find((item) => item.id === pick.id)
+                  const Icon = getFoodIcon(food?.iconKey, food?.category)
+                  return (
+                    <button key={pick.id} type="button" aria-pressed={hasSelection && (selectedFood.id === pick.id || selectedFood.pair_id === pick.id)}
+                      className="somatic-chip" onClick={() => { selectFood(pick.id); weightInput.current?.focus() }}>
+                      <Icon size={14} /> {pick.label}
+                    </button>
+                  )
+                })}
               </div>
 
-              {/* Search + Category Filter */}
-              <input
-                type="text"
-                placeholder="Filter foods (e.g. skyr, eggs, tomato, whey)..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="somatic-input"
-              />
+              </details>
+              <section className="somatic-food-picker" aria-label="Food Database">
+                <input type="search" aria-label="Search food database" placeholder={`Search ${foods.length} foods…`}
+                  value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="somatic-input" />
+                <div className="somatic-food-tabs" aria-label="Food categories">
+                  {CATEGORIES.map(({ id, label }) => {
+                    const Icon = id === 'all' ? MealPlateIcon : getFoodIcon(undefined, id)
+                    return <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}><Icon size={14} /> {label}</button>
+                  })}
+                </div>
+                <div className="somatic-food-list" aria-label="Matching foods">
+                  {filteredFoods.length === 0 && <p>No foods match these filters.</p>}
+                  {filteredFoods.map((food) => {
+                    const Icon = getFoodIcon(food.iconKey, food.category)
+                    const badge = food.badge ?? (food.supports_cooked_dry ? (food.id.endsWith('_dry') ? 'Dry' : 'Cooked') : '')
+                    return (
+                      <button key={food.id} type="button" className="somatic-food-row" aria-pressed={hasSelection && food.id === selectedFood.id} onClick={() => selectFood(food.id, true)}>
+                        <span className="somatic-icon-tile"><Icon /></span>
+                        <span className="somatic-food-name"><strong>{food.pickerName ?? food.name}</strong>{badge && <small>{badge}</small>}</span>
+                        <span className="somatic-food-density">{food.kcal} kcal · {food.protein_g}g P<small> / 100g</small></span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                {CATEGORIES.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCategory(c.id)}
-                    className="somatic-chip"
-                    style={{
-                      fontSize: 11,
-                      minHeight: 36,
-                      padding: '4px 10px',
-                      ...(category === c.id ? { borderColor: 'var(--s-sage)', color: 'var(--s-sage)', fontWeight: 600 } : {}),
-                    }}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Food Dropdown + Weight Input */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', gap: 8 }}>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Food ({filteredFoods.length})</span>
-                  <select
-                    value={selectedFood.id}
-                    onChange={(e) => selectFood(e.target.value, true)}
-                    className="somatic-select"
-                  >
-                    {filteredFoods.length === 0 ? (
-                      <option value={selectedFood.id}>No matches — {selectedFood.name}</option>
-                    ) : (
-                      filteredFoods.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.name}
-                        </option>
-                      ))
-                    )}
-                  </select>
+              {hasSelection && <>
+              <section className="somatic-weight-control" aria-label="Portion weight">
+                <span className="somatic-weight-food"><SelectedIcon size={15} /> {selectedFood.pickerName ?? selectedFood.name}</span>
+                <label className="somatic-weight-heading">
+                  <span>Weight (g)</span>
+                  <span><input ref={weightInput} type="number" inputMode="decimal" min={0} max={weightMax} step="any"
+                    value={grams || ''} onChange={(event) => setGrams(Math.max(0, Math.min(weightMax, Number(event.target.value))))}
+                    className="somatic-input somatic-mono" /> <span aria-hidden="true">g</span></span>
                 </label>
-
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Weight (g)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    step="any"
-                    value={grams}
-                    onChange={(e) => setGrams(Math.max(0, Number(e.target.value)))}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-              </div>
-
-              {/* Quick Weight Chips */}
-              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                {weightPresets.map((w) => (
-                  <button
-                    key={w.label}
-                    type="button"
-                    onClick={() => setGrams(w.value)}
-                    className={`somatic-chip somatic-mono ${grams === w.value ? 'somatic-btn-active' : ''}`}
-                    style={{ fontSize: 11, minHeight: 36, padding: '2px 9px' }}
-                  >
-                    {w.label}
-                  </button>
-                ))}
-              </div>
+                <input type="range" aria-label="Weight slider" aria-valuetext={`${grams} grams`} min={0} max={weightMax} step={weightStep} value={grams}
+                  className="somatic-weight-slider" style={{ '--weight-pct': `${grams / weightMax * 100}%` } as React.CSSProperties}
+                  onChange={(event) => setGrams(Number(event.target.value))} />
+                <div className="somatic-portions">
+                  {weightPresets.map((preset) => (
+                    <button type="button" key={preset.value} aria-pressed={grams === preset.value} onClick={() => setGrams(preset.value)}
+                      className="somatic-chip somatic-mono">{preset.label}</button>
+                  ))}
+                </div>
+              </section>
 
               {/* Cooked vs Dry Safeguard */}
               {selectedFood.supports_cooked_dry && (
@@ -872,21 +741,23 @@ export default function CameraQuickSheet({
                 }}
               >
                 <div className="somatic-mono" style={{ fontSize: 11, lineHeight: 1.45, minWidth: 0, flex: 1 }}>
-                  <strong>{currentScaled.kcal} kcal</strong> · {currentScaled.protein_g}g P · {currentScaled.carbs_g}g C · {currentScaled.fat_g}g F
+                  <strong key={`${selectedFood.id}-${grams}`} className="somatic-live-kcal">{currentScaled.kcal} kcal</strong> · {currentScaled.protein_g}g P · {currentScaled.carbs_g}g C · {currentScaled.fat_g}g F
                   <div style={{ color: 'var(--s-muted)', fontSize: 10 }}>
                     SFA {currentScaled.sfa_g}g · SolFib {currentScaled.soluble_fiber_g}g · K {currentScaled.potassium_mg}mg · Mg {currentScaled.magnesium_mg}mg
                   </div>
                 </div>
                 <button
                   type="button"
+                  disabled={grams <= 0}
                   onClick={addCurrentToPlate}
                   className="somatic-btn somatic-btn-compact"
                   style={{ flexShrink: 0, borderColor: 'var(--s-sage)', color: 'var(--s-sage)' }}
                 >
-                  + Plate
+                  Add to plate
                 </button>
               </div>
 
+              </>}
               {/* Multi-Item Plate Tray */}
               {plateItems.length > 0 && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 110, overflowY: 'auto' }}>
@@ -912,6 +783,7 @@ export default function CameraQuickSheet({
                       </span>
                       <button
                         type="button"
+                        aria-label={'Remove ' + it.name}
                         onClick={() => removePlateItem(idx)}
                         style={{ border: 'none', background: 'transparent', color: 'var(--s-rust)', cursor: 'pointer', fontWeight: 700, padding: '0 4px' }}
                       >
@@ -923,219 +795,20 @@ export default function CameraQuickSheet({
               )}
             </>
           ) : (
-            /* Custom Food Free-Input + Nutrition Label Photo Upload (2-col zoom-safe grids) */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-              <label className="somatic-field-grow">
-                <span className="somatic-field-label">Custom Food / Product Name</span>
-                <input
-                  type="text"
-                  placeholder="e.g. Mercadona Queso Batido, Almendras..."
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  className="somatic-input"
-                />
-              </label>
-
-              <div className="somatic-grid-2">
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Weight (g)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    value={customGrams}
-                    onChange={(e) => setCustomGrams(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Kcal (opt)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    placeholder="auto"
-                    value={customKcal}
-                    onChange={(e) => setCustomKcal(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Protein g (opt)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    placeholder="auto"
-                    value={customProtein}
-                    onChange={(e) => setCustomProtein(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Carbs g (opt)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    value={customCarbs}
-                    onChange={(e) => setCustomCarbs(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">Fat g (opt)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    value={customFat}
-                    onChange={(e) => setCustomFat(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-                <label className="somatic-field-grow">
-                  <span className="somatic-field-label">SFA g (opt)</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    value={customSfa}
-                    onChange={(e) => setCustomSfa(e.target.value)}
-                    className="somatic-input somatic-mono"
-                  />
-                </label>
-              </div>
-
-              {/* Attach Picture of Nutrition Label */}
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '10px 12px',
-                  borderRadius: 14,
-                  border: '1px dashed var(--s-sage)',
-                  background: 'var(--s-bg)',
-                  cursor: 'pointer',
-                  fontSize: 12,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <CameraUploadIcon size={18} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {labelFileName ? `Attached: ${labelFileName}` : 'Attach Photo of Nutrition Label'}
-                    </div>
-                    <div style={{ fontSize: 10, color: 'var(--s-muted)' }}>
-                      Stored on disk in Signals for nutrition parsing
-                    </div>
-                  </div>
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleLabelFileChange}
-                  style={{ display: 'none' }}
-                />
-              </label>
-
-              {labelPreview && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 8, borderRadius: 12, border: '1px solid var(--s-border)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <img
-                      src={labelPreview}
-                      alt="Nutrition label preview"
-                      style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8 }}
-                    />
-                    <div style={{ flex: 1, fontSize: 11, color: 'var(--s-muted)' }}>Ready to upload ({labelMime})</div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLabelPreview('')
-                        setLabelFileName('')
-                      }}
-                      className="somatic-chip"
-                      style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <select
-                      value={visionMode}
-                      onChange={(e) => setVisionMode(e.target.value as VisionMode)}
-                      className="somatic-select"
-                      style={{ flex: 1, fontSize: 11 }}
-                      aria-label="Vision scan mode"
-                    >
-                      <option value="label">Nutrition Label</option>
-                      <option value="meal">Meal Plate</option>
-                      <option value="water">Water Bottle</option>
-                      <option value="scale">Body Scale</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={visionBusy}
-                      onClick={() => void runVisionAnalysis()}
-                      className="somatic-btn-primary"
-                      style={{ fontSize: 11, minHeight: 36, padding: '6px 12px', flexShrink: 0 }}
-                    >
-                      {visionBusy ? 'Analyzing…' : 'Analyze Photo'}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  padding: '8px 10px',
-                  borderRadius: 12,
-                  border: '1px solid var(--s-border)',
-                  background: 'var(--s-bg)',
-                }}
-              >
-                <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>
-                  Instant Plate Vision Scan (<span className="somatic-mono">POST /vision/analyze</span>)
-                </div>
-                <label className="somatic-chip somatic-chip-active" style={{ cursor: 'pointer', minHeight: 36, fontSize: 11 }}>
-                  <span>Scan Meal Photo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={(e) => handleQuickVisionFile(e, 'meal')}
-                    style={{ display: 'none' }}
-                  />
-                </label>
-              </div>
-
-              {visionError && (
-                <div className="somatic-banner-rust" style={{ fontSize: 11, padding: '8px 10px' }}>
-                  {visionError}
-                </div>
-              )}
-
-              <input
-                type="text"
-                placeholder="Optional note (e.g. Lidl back label)..."
-                value={customNotes}
-                onChange={(e) => setCustomNotes(e.target.value)}
-                className="somatic-input"
-              />
-
-              {uploadStatus && (
-                <div className="somatic-banner-sage" style={{ fontSize: 11, padding: '8px 10px' }}>
-                  {uploadStatus}
-                </div>
-              )}
-            </div>
+            <LabelCapture
+              foods={foods} seed={null} onUploadLabel={onUploadLabel}
+              onSave={onSaveLabel ? (payload) => onSaveLabel({ ...payload, meal_slot: mealSlot }) : undefined}
+              onLogOnce={logLabelOnce}
+              onAnalyze={async (request) => {
+                const result = await requestVision(request)
+                if (request.mode !== 'label') {
+                  setPhotoPreview(request.image_base64)
+                  openVisionPreview(result)
+                }
+                return result.is_placeholder ? null : result.label_nutrition
+              }}
+              onComplete={() => { onClose() }}
+            />
           )}
         </div>
       )}
@@ -1144,16 +817,7 @@ export default function CameraQuickSheet({
       <SomaticModal
         open={visionModalOpen}
         onClose={() => setVisionModalOpen(false)}
-        eyebrow={
-          visionResult?.is_placeholder
-            ? `Vision Preview · ${visionResult.provider}`
-            : 'Vision Analysis'
-        }
-        title={
-          visionResult
-            ? `Vision Scan (${visionResult.mode.toUpperCase()})`
-            : 'Vision Results'
-        }
+        title={visionResult?.mode === 'meal' ? 'Review your meal' : 'Photo result'}
         maxWidth={500}
         footer={
           visionResult && (
@@ -1165,27 +829,27 @@ export default function CameraQuickSheet({
               >
                 Close
               </button>
-              {visionResult.mode !== 'water' && visionResult.mode !== 'scale' && (
+              {visionResult.mode === 'meal' && (
                 <button
                   type="button"
-                  onClick={applyVisionToCustomForm}
+                  onClick={editPhotoPlate}
                   className="somatic-btn"
                   style={{ fontSize: 12 }}
                 >
-                  Copy to Custom
+                  {visionItems.length ? 'Edit foods' : 'Choose foods'}
                 </button>
               )}
-              {visionResult.mode !== 'scale' && (
+              {!visionResult.is_placeholder && (visionResult.water_estimate || visionItems.length > 0) && visionResult.mode !== 'scale' && (
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || visionItems.some(i => i.estimated_grams <= 0)}
                   onClick={() => void submitVisionResult()}
                   className="somatic-btn-primary"
                   style={{ flex: 1 }}
                 >
                   {visionResult.mode === 'water' && visionResult.water_estimate
                     ? `Log +${visionResult.water_estimate.amount_ml} ml`
-                    : 'Apply & Log'}
+                    : 'Save meal'}
                 </button>
               )}
             </div>
@@ -1194,16 +858,13 @@ export default function CameraQuickSheet({
       >
         {visionResult && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {visionResult.is_placeholder && (
-              <div className="somatic-banner-amber" style={{ fontSize: 11, padding: '8px 10px' }}>
-                <strong>Placeholder Vision Estimator:</strong> Review values before logging ({visionResult.schema_version}).
-              </div>
-            )}
-
+            <p className="somatic-help">{visionResult.summary}</p>
+            {visionResult.mode === 'meal' && photoPreview && <label><input type="checkbox" checked={keepPhoto} onChange={event => setKeepPhoto(event.target.checked)} /> Keep the photo in my diary</label>}
+            {saveError && <p role="alert">{saveError}</p>}
             {visionResult.requires_cooked_dry_confirmation && (
               <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--s-amber)', background: 'var(--s-bg)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-amber)' }}>
-                  Cooked vs. Dry Grain Safeguard Confirmation
+                  How was the quinoa weighed?
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
@@ -1226,14 +887,14 @@ export default function CameraQuickSheet({
               </div>
             )}
 
-            {visionResult.detected_items.length > 0 && (
+            {visionItems.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-muted)' }}>
-                  Detected Plate Items ({visionResult.detected_items.length})
+                  Detected Plate Items ({visionItems.length})
                 </div>
-                {visionResult.detected_items.map((it) => (
+                {visionItems.map((it, index) => (
                   <div
-                    key={`${it.food_id}-${it.name}`}
+                    key={index}
                     style={{
                       padding: '8px 10px',
                       borderRadius: 12,
@@ -1248,23 +909,30 @@ export default function CameraQuickSheet({
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 12, fontWeight: 600 }}>{it.name}</div>
                       <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
-                        {it.portion_label} · {it.estimated_grams}g · P {it.protein_g}g · C {it.carbs_g}g · F {it.fat_g}g (SFA {it.sfa_g}g)
+                        <label>Portion (g) <input aria-label={'Grams of ' + it.name} type="number" inputMode="decimal" step="any"
+                          value={it.estimated_grams || ''} min={0.01} max={5000} className="somatic-input" onChange={event => {
+                            const grams = Math.min(5000, Math.max(0, Number(event.target.value)))
+                            setVisionResult(prev => prev && ({ ...prev, detected_items: prev.detected_items.map((row, i) => {
+                              const food = foods.find(f => f.id === row.food_id)
+                              return i === index && food ? { ...row, ...scaleFoodEntry(food, grams), estimated_grams: grams } : row
+                            }) }))
+                          }}/>
+                        </label>
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div className="somatic-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--s-sage)' }}>
                         {Math.round(it.kcal)} kcal
                       </div>
-                      <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
-                        {Math.round(it.confidence * 100)}% conf
-                      </div>
+                      <button type="button" className="somatic-chip" aria-label={'Remove ' + it.name}
+                        onClick={() => setVisionResult(prev => prev && ({ ...prev, detected_items: prev.detected_items.filter((_, i) => i !== index) }))}>Remove</button>
                     </div>
                   </div>
                 ))}
                 <div className="somatic-mono" style={{ fontSize: 11, padding: '6px 10px', borderRadius: 10, background: 'var(--s-bg)', border: '1px solid var(--s-border)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>Total</span>
                   <span>
-                    {Math.round(visionResult.totals.kcal)} kcal · {visionResult.totals.protein_g}g P · {visionResult.totals.carbs_g}g C · {visionResult.totals.fat_g}g F
+                    {Math.round(visionTotals.kcal)} kcal · {Number(visionTotals.protein_g.toFixed(1))}g P · {Number(visionTotals.carbs_g.toFixed(1))}g C · {Number(visionTotals.fat_g.toFixed(1))}g F
                   </span>
                 </div>
               </div>

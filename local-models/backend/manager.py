@@ -114,6 +114,7 @@ def _runtime_files() -> list[Path]:
     launchers = sorted((BUNDLED_RUNTIME / "launchers").glob("*.sh"))
     return [
         BUNDLED_RUNTIME / "qwen_supervisor.py",
+        BUNDLED_RUNTIME / "supervisor_entry.py",
         BUNDLED_RUNTIME / "qwenctl",
         BUNDLED_RUNTIME / "stack-doctor.sh",
         BUNDLED_RUNTIME / "omlx-dflash-patch.py",
@@ -207,7 +208,7 @@ def ensure_supervisor() -> None:
         err = (RUNTIME_DIR / "supervisor.err.log").open("ab")
         try:
             subprocess.Popen(
-                ["/usr/bin/python3", str(RUNTIME_DIR / "qwen_supervisor.py")],
+                ["/usr/bin/python3", str(RUNTIME_DIR / "supervisor_entry.py")],
                 cwd=RUNTIME_DIR,
                 env=_supervisor_env(),
                 stdin=subprocess.DEVNULL,

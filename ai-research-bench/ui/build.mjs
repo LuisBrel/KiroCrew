@@ -10,6 +10,7 @@ await esbuild.build({
   jsx: 'automatic',
   outdir: 'dist',
   outExtension: { '.js': '.mjs' },
+  loader: { '.css': 'text' },
   external: [
     '@kirocrew/app-sdk',
     '@kirocrew/app-sdk/*',
@@ -17,7 +18,6 @@ await esbuild.build({
     'react/*',
     'react-dom',
     'react-dom/*',
-    'lucide-react',
   ],
   logLevel: 'info',
 })

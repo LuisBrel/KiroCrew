@@ -6,8 +6,16 @@ description: >-
   Zero-Regression Nullspace Projections, Cross-Model Weight Grafting, and Recursive Self-Improvement (RSI) on Apple Silicon MLX.
   Covers the AI Research Bench + RSI-Harkness unified monorepo. Activate whenever work involves compiling skills into weights,
   mounting dynamic cartridges, scanning, inspecting, debugging, editing, grafting skills into, benchmarking, or recursively improving
-  neural network weights with AI Research Bench or RSI-Harkness.
+  neural network weights with AI Research Bench or RSI-Harkness. Also use for model architecture diagrams and change or experiment maps.
 ---
+
+## Model architecture diagrams
+
+Open **Harkness research → Architecture** for installed checkpoints and trained designs. Use **Build a custom decoder** to train a chosen physical block list and shared-weight schedule with the local CPU worker. Compare the completed design against a selected base. When you want the procedures, select the app’s **checkpoint-architecture** skill in KiroCrew’s skills catalog, or attach it from `/skills` in Harkness. It covers the read-only architecture MCP, custom decoders and the reversible Qwen2 layer-loop experiment.
+
+Use the Bench repository's `.agents/skills/bench-model-diagrams/SKILL.md` for model architecture, checkpoint comparisons, and experiment diagrams. Open it from the checked-out Bench workspace. If the Conductor opened from the desktop app, locate the Bench repository from the app's configured `engine_root` in `data/config.json`. The workspace for the diagram is the repository that contains that engine and the skill.
+
+When assigning a diagram to Harkness or another worker, include the canonical skill path, exact checkpoint or experiment identifiers, the requested view, and the expected source or artifact. Use a worker with existing access to the Bench workspace. If the source is inaccessible, ask for the relevant metadata or an accessible workspace and label any resulting diagram with its evidence coverage.
 
 > **⚠ EVIDENCE AUDIT — 2026-11-11 through 2026-11-14 (`[DISPUTED — RE-RUN REQUIRED]` on legacy numbers).**
 > Legacy figures predating the 2026-11-11 audit are **WITHDRAWN**: the **100% guardrail-interception claim** (`reports/GUARDRAIL_MECHANISM_AUDIT.json` @ `6ec013a`, weight module `0/24`), **0.001–0.05 ms / 1–4 μs hot-swap mount** (measured **1.2–2.8 ms**), **`PROT_READ` locking**, and **$K \to \infty$ capacity** are not claimed.

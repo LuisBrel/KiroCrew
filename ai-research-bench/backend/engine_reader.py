@@ -14,9 +14,11 @@ import shutil
 import socket
 import sqlite3
 import stat
+import tempfile
 import time
 import urllib.error
 import urllib.request
+from collections import deque
 from datetime import datetime, timezone
 from http.client import HTTPException
 from pathlib import Path
@@ -291,13 +293,18 @@ def release_fusion_lease(cfg: RuntimeConfig, confirm_stale: Any) -> tuple[int, d
 
 
 def read_fusion_receipts(
-    cfg: RuntimeConfig, track: str | None = None, limit: int = 50, offset: int = 0,
+    cfg: RuntimeConfig, track: str | None = None, limit: int = 50, offset: int = 0, *, latest: bool = False,
+    project: str | None = None,
 ) -> dict[str, Any]:
     """Page matching JSON objects in ledger order, skipping unreadable records."""
     if limit < 0 or offset < 0:
         raise ValueError("limit and offset must be non-negative integers")
+    if latest and limit + offset > 1000:
+        raise ValueError("latest receipt window is limited to 1,000")
 
     receipts: list[dict[str, Any]] = []
+    recent: deque[dict[str, Any]] = deque(maxlen=limit + offset if latest else 0)
+    profile = project_summary(cfg, project) if project is not None else None
     total = 0
     status = "available"
     try:
@@ -309,15 +316,27 @@ def read_fusion_receipts(
                     continue
                 if not isinstance(receipt, dict) or (track is not None and receipt.get("track") != track):
                     continue
-                if total >= offset and len(receipts) < limit:
+                if project is not None:
+                    match = _campaign_match(cfg, profile, receipt)
+                    if match is None:
+                        continue
+                    receipt = {**receipt, "campaign_match": match}
+                if latest:
+                    recent.append(receipt)
+                elif total >= offset and len(receipts) < limit:
                     receipts.append(receipt)
                 total += 1
     except OSError:
         status = "unknown"
-    return {"status": status, "total": total, "limit": limit, "offset": offset, "track": track, "receipts": receipts}
+    if latest:
+        receipts = list(reversed(recent))[offset:offset + limit]
+    result = {"status": status, "total": total, "limit": limit, "offset": offset, "track": track, "receipts": receipts}
+    if project is not None:
+        result["project"] = project
+    return result
 
 
-def read_fusion_adapters(cfg: RuntimeConfig) -> dict[str, Any]:
+def read_fusion_adapters(cfg: RuntimeConfig, project: str | None = None) -> dict[str, Any]:
     root = cfg.harness_dir / "loras"
     active: Any = None
     pointer = root / "ACTIVE"
@@ -350,6 +369,11 @@ def read_fusion_adapters(cfg: RuntimeConfig) -> dict[str, Any]:
     except (OSError, ValueError, RecursionError):
         serving_candidate = None
 
+    profile = project_summary(cfg, project) if project is not None else None
+    if project is not None:
+        active = active if isinstance(active, dict) and _campaign_match(cfg, profile, active) else None
+        serving_candidate = serving_candidate if serving_candidate and _campaign_match(cfg, profile, serving_candidate) else None
+        manifest = None  # Legacy manifests are platform-wide; project authority comes from the matched artifact records.
     result: dict[str, Any] = {
         "active": active,
         "manifest": manifest,
@@ -358,11 +382,18 @@ def read_fusion_adapters(cfg: RuntimeConfig) -> dict[str, Any]:
     for name in ("staging", "quarantine"):
         directory = root / f"_{name}"
         try:
-            result[name] = sorted(entry.name for entry in directory.iterdir()) if not directory.is_symlink() else None
+            if directory.is_symlink():
+                result[name] = None
+            else:
+                result[name] = sorted(entry.name for entry in directory.iterdir()
+                                      if project is None or (entry.is_dir() and not entry.is_symlink()
+                                          and _campaign_match(cfg, profile, _object(entry / "fusion_artifact_v1.json"))))
         except FileNotFoundError:
             result[name] = []
         except OSError:
             result[name] = None
+    if project is not None:
+        result["project"] = project
     return result
 
 
@@ -412,25 +443,125 @@ def _active_project_file(cfg: RuntimeConfig) -> Path:
     return cfg.data_dir / "active_project.json"
 
 
+_CAMPAIGN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}\Z")
+CAMPAIGN_LIFECYCLE_STATUSES = ("active", "deprecated", "archive_requested")
+
+
+def _campaign_lifecycle_file(cfg: RuntimeConfig, path: Path) -> Path:
+    # Aliases must not bypass the lifecycle of the canonical campaign.
+    relative = path.resolve().relative_to((cfg.engine_root / "outputs").resolve())
+    return cfg.data_dir / "campaign_lifecycle" / relative.parent / f"{relative.name}.json"
+
+
+def _campaign_lifecycle(cfg: RuntimeConfig, path: Path) -> dict[str, str | None]:
+    saved = _object(_campaign_lifecycle_file(cfg, path))
+    status = saved.get("lifecycle_status")
+    return {
+        "lifecycle_status": status if status in CAMPAIGN_LIFECYCLE_STATUSES else "active",
+        "status_updated_at": saved.get("status_updated_at") if status in CAMPAIGN_LIFECYCLE_STATUSES else None,
+    }
+
+
+def set_campaign_lifecycle(cfg: RuntimeConfig, project: str, status: str) -> dict[str, Any]:
+    path = _resolve_project_dir(cfg, project)
+    if path is None:
+        raise ValueError("Unknown campaign")
+    if status not in CAMPAIGN_LIFECYCLE_STATUSES:
+        raise ValueError("Unknown campaign status")
+    target = _campaign_lifecycle_file(cfg, path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    entry = {"lifecycle_status": status, "status_updated_at": datetime.now(timezone.utc).isoformat()}
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            json.dump(entry, file)
+            file.flush()
+            os.fsync(file.fileno())
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return {"ok": True, "project": project, **entry}
+
+
 def get_active_project(cfg: RuntimeConfig) -> str:
-    pf = _active_project_file(cfg)
-    if pf.is_file():
-        data = _read_json(pf)
-        if isinstance(data, dict) and isinstance(data.get("active_project"), str) and data["active_project"].strip():
-            return data["active_project"].strip()
-    return "proto"
+    data = _read_json(_active_project_file(cfg))
+    saved = data.get("active_project") if isinstance(data, dict) else None
+    if isinstance(saved, str) and _resolve_project_dir(cfg, saved) is not None:
+        return saved
+    projects = list_projects(cfg)
+    return next((project["id"] for project in projects if project["lifecycle_status"] == "active"),
+                projects[0]["id"] if projects else "proto")
 
 
 def set_active_project(cfg: RuntimeConfig, project_id: str) -> str:
-    projects = list_projects(cfg)
-    ids = [p["id"] for p in projects]
-    chosen = project_id.strip() or "proto"
-    if ids and chosen not in ids:
-        match = next((i for i in ids if chosen.lower() in i.lower()), None)
-        chosen = match or ids[0]
+    chosen = project_id.strip()
+    if _resolve_project_dir(cfg, chosen) is None:
+        raise ValueError("Unknown campaign")
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
-    _active_project_file(cfg).write_text(json.dumps({"active_project": chosen}), encoding="utf-8")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=cfg.data_dir, delete=False) as file:
+        file_path = Path(file.name)
+        try:
+            json.dump({"active_project": chosen}, file)
+            file.flush()
+            os.replace(file_path, _active_project_file(cfg))
+        finally:
+            file_path.unlink(missing_ok=True)
     return chosen
+
+
+def _object(path: Path) -> dict[str, Any]:
+    data = _read_json(path)
+    return data if isinstance(data, dict) else {}
+
+
+def _model_key(model: Any) -> str:
+    return Path(model.strip()).name.casefold().replace("_", "-") if isinstance(model, str) else ""
+
+
+def _campaign_profile(cfg: RuntimeConfig, path: Path) -> dict[str, Any]:
+    meta = _object(path / "PROJECT_METADATA.json")
+    evals = path / "02_findings_and_evaluations"
+    baseline = _object(evals / "BASELINE_SCORECARD.json")
+    comparison = _object(evals / "HEAD_TO_HEAD_SCORECARD.json")
+    paired = _object(evals / "PAIRED_BEHAVIOR.json")
+    archival = path / "04_cloud_archives_and_weights"
+    serving = _object(archival / "isolated-serving-verification.json")
+    model_ids = list(meta["model_ids"]) if isinstance(meta.get("model_ids"), list) else []
+    model_ids.extend((
+        meta.get("model_id"), meta.get("base_model"), meta.get("base_model_path"), baseline.get("model_id"),
+        baseline.get("checkpoint_path"), baseline.get("source_checkpoint"), comparison.get("base_model"),
+        paired.get("model_id"), serving.get("server_model"),
+    ))
+    model_ids = list(dict.fromkeys(Path(value.strip()).name for value in model_ids if isinstance(value, str) and value.strip()))
+
+    checkpoint = None
+    for value in (meta.get("base_model_path"), baseline.get("checkpoint_path"), baseline.get("source_checkpoint")):
+        if not isinstance(value, str) or not value.strip():
+            continue
+        candidate = Path(value).expanduser()
+        candidate = candidate if candidate.is_absolute() else cfg.engine_root / candidate
+        try:
+            local_model = _inspect_model(candidate.name, candidate, candidate.resolve(), "campaign_checkpoint")
+        except (OSError, RuntimeError):
+            continue
+        if local_model is not None and local_model["weights_status"] == "weights_ready":
+            checkpoint = str(candidate.resolve())
+            break
+    paired_complete = paired.get("status") == "complete" and isinstance(paired.get("scores"), dict)
+    return {
+        "id": path.name,
+        **_campaign_lifecycle(cfg, path),
+        "name": meta.get("display_name") or path.name.replace("_", " ").replace("-", " ").title(),
+        "base_architecture": meta.get("architecture") or baseline.get("architecture") or "",
+        "parameters": meta.get("parameters") or baseline.get("parameters") or "",
+        "scorecards_count": sum(file.is_file() for file in evals.glob("*.json")),
+        "generation_count": sum(file.is_file() for file in evals.glob("generation_*_scorecard.json")),
+        "has_head_to_head": bool(comparison),
+        "has_paired_evaluation": paired_complete,
+        "model_ids": model_ids,
+        "checkpoint_path": checkpoint,
+        "swarm_supported": checkpoint is not None and bool(meta.get("base_model_path") or baseline.get("checkpoint_path")),
+    }
 
 
 def list_projects(cfg: RuntimeConfig) -> list[dict[str, Any]]:
@@ -444,42 +575,67 @@ def list_projects(cfg: RuntimeConfig) -> list[dict[str, Any]]:
         key=lambda p: (0 if "proto" in p.name else (1 if "nemotron" in p.name else 2), p.name),
     )
     for p in candidates:
-        if not (p.is_dir() or p.is_symlink()):
+        if _resolve_project_dir(cfg, p.name) is None:
             continue
         real = p.resolve()
-        if not real.is_dir() or (p.is_symlink() and real in seen_real):
+        if real in seen_real or (p.is_symlink() and real.parent == outputs.resolve()):
             continue
         seen_real.add(real)
-        meta = _read_json(p / "PROJECT_METADATA.json") or {}
-        evals_dir = p / "02_findings_and_evaluations"
-        scorecard_count = len(list(evals_dir.glob("*.json"))) if evals_dir.is_dir() else 0
-        default_name = p.name.replace("_", " ").replace("-", " ").title()
-        default_arch = meta.get("architecture") or "MLX Model Campaign"
-        items.append({
-            "id": p.name,
-            "name": meta.get("display_name") or default_name,
-            "base_architecture": meta.get("architecture") or default_arch,
-            "parameters": meta.get("parameters") or "unknown",
-            "scorecards_count": scorecard_count,
-        })
+        items.append(_campaign_profile(cfg, p))
     return items
 
 
 def _resolve_project_dir(cfg: RuntimeConfig, pid: str) -> Optional[Path]:
     outputs = cfg.engine_root / "outputs"
-    if not outputs.is_dir():
+    if not _CAMPAIGN_ID.fullmatch(pid):
         return None
     direct = outputs / pid
-    if direct.exists():
-        return direct
-    if pid in ("jimmy", "jimmy_4b"):
-        for cand in ("jimmy_4b_zero_regression", "jimmy"):
-            if (outputs / cand).exists():
-                return outputs / cand
-    if pid in ("proto", "nemotron", "nemotron_rsi"):
-        for cand in ("proto", "nemotron_3.5_lightning_rsi"):
-            if (outputs / cand).exists():
-                return outputs / cand
+    try:
+        if direct.is_dir() and direct.resolve().is_relative_to(outputs.resolve()):
+            return direct
+    except (OSError, RuntimeError):
+        pass
+    return None
+
+
+def project_summary(cfg: RuntimeConfig, project: str) -> dict[str, Any] | None:
+    path = _resolve_project_dir(cfg, project)
+    return _campaign_profile(cfg, path) if path is not None else None
+
+
+def _campaign_match(cfg: RuntimeConfig, profile: dict[str, Any] | None, record: dict[str, Any]) -> str | None:
+    if profile is None:
+        return None
+    requested = profile["id"]
+    run_id = record.get("run_id")
+    if isinstance(run_id, str) and run_id.startswith("campaign:"):
+        return "campaign" if run_id.split(":", 2)[1] == requested else None
+    for key in ("project_id", "project_slug", "project", "active_project", "experiment_id"):
+        recorded = record.get(key)
+        if isinstance(recorded, str) and recorded:
+            if key == "experiment_id" and _resolve_project_dir(cfg, recorded) is None:
+                continue
+            return "campaign" if recorded == requested else None
+    for key in ("evidence_path", "dossier_path", "report_path", "rel_path"):
+        value = record.get(key)
+        if not isinstance(value, str) or not value:
+            continue
+        path = Path(value)
+        if path.is_absolute():
+            if not path.is_relative_to(cfg.engine_root):
+                continue
+            path = path.relative_to(cfg.engine_root)
+        if not path.parts:
+            continue
+        if path.parts[0] == "outputs" and len(path.parts) > 2:
+            return "campaign" if path.parts[1] == requested else None
+        if len(path.parts) > 1 and _resolve_project_dir(cfg, path.parts[0]) is not None:
+            return "campaign" if path.parts[0] == requested else None
+    scoped_models = {_model_key(model) for model in profile["model_ids"]}
+    for key in ("model_id", "base_model", "server_model"):
+        value = record.get(key)
+        if isinstance(value, str) and any(_model_key(part) in scoped_models for part in value.split(";")):
+            return "model"
     return None
 
 
@@ -500,19 +656,20 @@ def _parse_generations(evals_dir: Optional[Path]) -> list[dict[str, Any]]:
         rows.append({
             "generation": sc.get("generation_num") or sc.get("generation") or sf.stem,
             "target_suite": sc.get("target_suite") or sc.get("suite") or "unknown",
-            "winning_candidate": sc.get("winning_candidate") or sc.get("champion_name") or "Baseline Retained",
+            "winning_candidate": sc.get("winning_candidate") or sc.get("winning_candidate_id") or sc.get("champion_name") or "Baseline Retained",
             "winning_cohort": sc.get("winning_cohort") or sc.get("cohort") or "unknown",
             "baseline_score": base_val,
             "champion_score": champ_val,
             "promoted": bool(sc.get("promoted", False)),
+            "verdict": sc.get("verdict"),
         })
-    return rows
+    return sorted(rows, key=lambda row: (0, row["generation"]) if isinstance(row["generation"], int) else (1, str(row["generation"])))
 
 
 def read_overview(cfg: RuntimeConfig, worker_state: dict[str, Any], project: Optional[str] = None) -> dict[str, Any]:
     active_id = (project or get_active_project(cfg)).strip()
     projects = list_projects(cfg)
-    proj_meta = next((p for p in projects if p["id"] == active_id), None) or (projects[0] if projects else {})
+    proj_meta = next((p for p in projects if p["id"] == active_id), None) or project_summary(cfg, active_id)
     proj_dir = _resolve_project_dir(cfg, active_id)
     evals_dir = (proj_dir / "02_findings_and_evaluations") if proj_dir else None
     generations = _parse_generations(evals_dir)
@@ -521,22 +678,33 @@ def read_overview(cfg: RuntimeConfig, worker_state: dict[str, Any], project: Opt
     live_status: dict[str, Any] = {}
     for name in (f"{active_id}_status.json", "rsi_status.json", "jimmy_status.json"):
         cand = ledger_dir / name
-        if cand.is_file():
-            loaded = _read_json(cand)
-            if isinstance(loaded, dict):
-                live_status = loaded
-                break
+        loaded = _object(cand) if proj_dir is not None else {}
+        if not loaded:
+            continue
+        owner = loaded.get("project_slug") or loaded.get("project_id") or loaded.get("active_project")
+        if owner == active_id or (not owner and name == f"{active_id}_status.json"):
+            live_status = loaded
+            break
 
     pid_file = ledger_dir / "jimmy_process.pid"
     proc_alive = False
-    if pid_file.is_file():
+    control = _object(ledger_dir / "swarm_process.json")
+    controlled = control.get("project_id") == active_id and type(control.get("pid")) is int
+    claimed_pid = control.get("pid") if controlled else live_status.get("pid")
+    if type(claimed_pid) is int and claimed_pid > 1 and pid_file.is_file():
         try:
-            os.kill(int(pid_file.read_text().strip()), 0)
-            proc_alive = True
+            if int(pid_file.read_text().strip()) == claimed_pid:
+                os.kill(claimed_pid, 0)
+                proc_alive = True
         except (ValueError, OSError):
             proc_alive = False
+    process_status = live_status.get("status") or "unknown"
+    if proc_alive:
+        process_status = "STOPPING" if controlled and control.get("stopping") is True else "RUNNING"
+    elif claimed_pid and live_status.get("is_running") is True:
+        process_status = "unknown"
 
-    runs = read_runs(cfg, limit=25)
+    runs = read_runs(cfg, limit=25, project=active_id, profile=proj_meta)
     logs = read_logs(cfg, active_id, limit=60)
     engine_exists = cfg.engine_root.is_dir()
 
@@ -554,8 +722,10 @@ def read_overview(cfg: RuntimeConfig, worker_state: dict[str, Any], project: Opt
         "worker": worker_state,
         "live_swarm": {
             "telemetry_available": bool(live_status),
-            "is_running": proc_alive or bool(live_status.get("is_running", False)),
-            "status": "RUNNING" if proc_alive else (live_status.get("status") or "unknown"),
+            "is_running": proc_alive or (not claimed_pid and live_status.get("is_running") is True),
+            "managed": proc_alive and controlled,
+            "status": process_status,
+            "observed_at": live_status.get("timestamp"),
             "current_generation": live_status.get("current_generation"),
             "total_generations": live_status.get("total_generations"),
             "active_suite": live_status.get("active_suite"),
@@ -575,7 +745,7 @@ def read_overview(cfg: RuntimeConfig, worker_state: dict[str, Any], project: Opt
     }
 
 
-def read_runs(cfg: RuntimeConfig, limit: int = 50) -> dict[str, Any]:
+def read_runs(cfg: RuntimeConfig, limit: int = 50, project: str | None = None, *, profile: dict[str, Any] | None = None) -> dict[str, Any]:
     ledger_dir = cfg.engine_root / "ledger"
     runs_json = _read_json(ledger_dir / "jimmy_runs.json")
     items: list[dict[str, Any]] = runs_json if isinstance(runs_json, list) else []
@@ -588,8 +758,8 @@ def read_runs(cfg: RuntimeConfig, limit: int = 50) -> dict[str, Any]:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT exp_id, model_id, goal, started_at, ended_at, status, best_patch_id "
-                "FROM experiments ORDER BY started_at DESC LIMIT ?",
-                (limit,),
+                "FROM experiments ORDER BY started_at DESC" + (" LIMIT ?" if project is None else ""),
+                (limit,) if project is None else (),
             ).fetchall()
             for r in rows:
                 db_runs.append({
@@ -608,11 +778,22 @@ def read_runs(cfg: RuntimeConfig, limit: int = 50) -> dict[str, Any]:
 
     seen: set[str] = set()
     merged: list[dict[str, Any]] = []
+    if project is not None and profile is None:
+        profile = project_summary(cfg, project)
     for entry in items + db_runs:
+        if not isinstance(entry, dict):
+            continue
+        if project is not None:
+            match = _campaign_match(cfg, profile, entry)
+            if match is None:
+                continue
+            entry = {**entry, "campaign_match": match}
         rid = str(entry.get("run_id") or "")
         if rid and rid not in seen:
             seen.add(rid)
             merged.append(entry)
+    if project is not None:
+        merged.sort(key=lambda entry: str(entry.get("created_at") or ""), reverse=True)
     return {"total": len(merged), "runs": merged[:limit]}
 
 
@@ -647,22 +828,44 @@ def read_benchmarks_comparison(cfg: RuntimeConfig, project: Optional[str] = None
     active_id = (project or get_active_project(cfg)).strip()
     proj_dir = _resolve_project_dir(cfg, active_id)
     evals_dir = (proj_dir / "02_findings_and_evaluations") if proj_dir else None
-    baseline = _read_json(evals_dir / "BASELINE_SCORECARD.json") if evals_dir else None
-    h2h = _read_json(evals_dir / "HEAD_TO_HEAD_SCORECARD.json") if evals_dir else None
+    baseline = _object(evals_dir / "BASELINE_SCORECARD.json") if evals_dir else {}
+    h2h = _object(evals_dir / "HEAD_TO_HEAD_SCORECARD.json") if evals_dir else {}
+    paired = _object(evals_dir / "PAIRED_BEHAVIOR.json") if evals_dir else {}
 
     rows: list[dict[str, Any]] = []
-    if isinstance(h2h, dict) and isinstance(h2h.get("benchmark_breakdown"), dict):
-        for name, v in h2h["benchmark_breakdown"].items():
+    h2h_suites = h2h.get("benchmark_breakdown") or h2h.get("suites")
+    if isinstance(h2h_suites, dict):
+        for name, v in h2h_suites.items():
             if not isinstance(v, dict):
                 continue
             rows.append({
-                "suite": name,
-                "category": v.get("category") or "benchmark",
+                "suite": v.get("suite_name") or name,
+                "category": v.get("category") or v.get("domain") or "benchmark",
                 "base": v.get("base", v.get("base_accuracy")),
                 "champion": v.get("champion", v.get("champion_accuracy")),
                 "delta": v.get("delta"),
+                "samples": v.get("samples", v.get("total_samples")),
             })
-    elif isinstance(baseline, dict) and isinstance(baseline.get("benchmark_breakdown"), dict):
+    elif paired.get("status") == "complete" and isinstance(paired.get("scores"), dict):
+        baseline_scores = paired["scores"].get("base_w0") or {}
+        candidate_scores = next((report for name, report in paired["scores"].items() if name != "base_w0"), {})
+        baseline_suites = baseline_scores.get("suites") if isinstance(baseline_scores, dict) else None
+        candidate_suites = candidate_scores.get("suites") if isinstance(candidate_scores, dict) else None
+        for name, v in (baseline_suites.items() if isinstance(baseline_suites, dict) else ()):
+            if not isinstance(v, dict):
+                continue
+            candidate_suite = candidate_suites.get(name) if isinstance(candidate_suites, dict) else None
+            base_accuracy = v.get("accuracy")
+            candidate_accuracy = candidate_suite.get("accuracy") if isinstance(candidate_suite, dict) else None
+            rows.append({
+                "suite": name.replace("_", " ").capitalize(),
+                "category": "Paired behavior",
+                "base": base_accuracy * 100 if isinstance(base_accuracy, (int, float)) else None,
+                "champion": candidate_accuracy * 100 if isinstance(candidate_accuracy, (int, float)) else None,
+                "delta": (candidate_accuracy - base_accuracy) * 100 if isinstance(base_accuracy, (int, float)) and isinstance(candidate_accuracy, (int, float)) else None,
+                "samples": v.get("n_samples"),
+            })
+    elif isinstance(baseline.get("benchmark_breakdown"), dict):
         for name, v in baseline["benchmark_breakdown"].items():
             acc = v.get("accuracy") if isinstance(v, dict) else v
             rows.append({
@@ -671,25 +874,40 @@ def read_benchmarks_comparison(cfg: RuntimeConfig, project: Optional[str] = None
                 "base": acc,
                 "champion": None,
                 "delta": None,
+                "samples": v.get("total_samples") if isinstance(v, dict) else None,
             })
+
+    if isinstance(h2h_suites, dict) or not paired.get("scores"):
+        # These archived scorecard formats lack strict IFEval grader provenance.
+        for row in rows:
+            if "ifeval" in str(row["suite"]).casefold():
+                row.update(base=None, champion=None, delta=None,
+                           grade_note="Legacy grade withdrawn pending strict regrade.")
 
     return {
         "project": active_id,
-        "has_baseline": isinstance(baseline, dict),
-        "has_head_to_head": isinstance(h2h, dict),
-        "n_per_suite": (h2h or baseline or {}).get("samples_per_suite"),
+        "has_baseline": bool(baseline or paired),
+        "has_head_to_head": isinstance(h2h_suites, dict) or bool(paired.get("scores")),
+        "n_per_suite": (h2h or baseline).get("samples_per_suite", (h2h or baseline).get("sample_count_per_suite")),
         "rows": rows,
+        "source": "HEAD_TO_HEAD_SCORECARD.json" if isinstance(h2h_suites, dict) else "PAIRED_BEHAVIOR.json" if paired.get("scores") else "BASELINE_SCORECARD.json" if baseline else None,
         "generations": _parse_generations(evals_dir),
     }
 
 
-def read_benchmark_traces(cfg: RuntimeConfig, suite: str = "", limit: int = 40) -> dict[str, Any]:
+def read_benchmark_traces(cfg: RuntimeConfig, suite: str = "", limit: int = 40, project: str | None = None) -> dict[str, Any]:
     traces: list[dict[str, Any]] = []
+    if limit <= 0:
+        return {"total": 0, "traces": traces}
     trace_dirs = [
         cfg.engine_root / "outputs" / "proto" / "02_findings_and_evaluations" / "traces",
         cfg.engine_root / "outputs" / "nemotron_3.5_lightning_rsi" / "02_findings_and_evaluations" / "traces",
         cfg.engine_root / "ledger" / "traces",
     ]
+    if project is not None:
+        project_dir = _resolve_project_dir(cfg, project)
+        studies = project_dir / "02_findings_and_evaluations" if project_dir else None
+        trace_dirs = [studies / "traces", studies / "raw_eval_logs"] if studies else []
     for td in trace_dirs:
         if not td.is_dir():
             continue
@@ -699,6 +917,8 @@ def read_benchmark_traces(cfg: RuntimeConfig, suite: str = "", limit: int = 40) 
                     if not line.strip():
                         continue
                     item = json.loads(line)
+                    if not isinstance(item, dict):
+                        continue
                     item.setdefault("suite", jf.stem.split("_")[0])
                     if suite and suite.lower() not in str(item.get("suite", "")).lower():
                         continue
@@ -796,7 +1016,7 @@ def _inspect_model(name: str, path: Path, resolved: Path, source: str) -> dict[s
     }
 
 
-def read_models(cfg: RuntimeConfig) -> dict[str, Any]:
+def read_models(cfg: RuntimeConfig, project: str | None = None) -> dict[str, Any]:
     models: list[dict[str, Any]] = []
     seen: set[Path] = set()
 
@@ -826,6 +1046,17 @@ def read_models(cfg: RuntimeConfig) -> dict[str, Any]:
             else:
                 add(entry, "model_search_root")
 
+    if project is not None:
+        profile = project_summary(cfg, project)
+        if profile is None:
+            return {"project": project, "total": 0, "models": []}
+        if profile["checkpoint_path"]:
+            add(Path(profile["checkpoint_path"]), "campaign_checkpoint")
+        model_keys = {_model_key(model) for model in profile["model_ids"]}
+        models = [model for model in models if _model_key(model["id"].split("@", 1)[0]) in model_keys]
+        models.sort(key=lambda model: model["resolved_path"] != profile["checkpoint_path"])
+        return {"project": project, "total": len(models), "models": models}
+
     return {"total": len(models), "models": models}
 
 
@@ -836,7 +1067,8 @@ def _safe_under(base: Path, target: Path) -> bool:
         return False
 
 
-_VAULT_EXTENSIONS = frozenset({".md", ".txt", ".json", ".pdf", ".tex", ".bib"})
+_VAULT_EXTENSIONS = frozenset({".md", ".txt", ".json", ".jsonl", ".pdf", ".tex", ".bib"})
+_LIBRARY_EXTENSIONS = frozenset({".md", ".json", ".jsonl", ".pdf"})
 _NOTEBOOK_NUMBER = re.compile(r"(?:0[0-9]|1[0-6])(?:[a-z])?(?:[_ .-]|$)")
 _VAULT_READ_LIMIT = 120_000
 _QUOTED_HOME_PATH = re.compile(
@@ -897,7 +1129,7 @@ def _vault_relative(source: str, prefix: Path, rel_path: str) -> Path | None:
         return None
     if source == "scorecards":
         in_notes = path.is_relative_to("docs/research_notes") and path.suffix == ".md"
-        in_reports = path.parts[0] in {"reports", "outputs"} and path.suffix in {".md", ".json", ".pdf"}
+        in_reports = path.parts[0] in {"reports", "outputs"} and path.suffix.lower() in _LIBRARY_EXTENSIONS
         if "scorecard" not in rel_path.lower() or not (in_notes or in_reports):
             return None
     return prefix / path
@@ -1017,8 +1249,23 @@ def read_fusion_doc(
     }
 
 
-def read_library(cfg: RuntimeConfig) -> dict[str, Any]:
+def read_library(cfg: RuntimeConfig, project: str | None = None) -> dict[str, Any]:
     items: list[dict[str, Any]] = []
+
+    if project is not None:
+        project_dir = _resolve_project_dir(cfg, project)
+        if project_dir is None:
+            return {"project": project, "items": [], "papers": []}
+        files = sorted(
+            (f for f in project_dir.rglob("*") if f.is_file() and _safe_under(project_dir, f)
+             and not f.name.startswith(".") and f.suffix.lower() in _LIBRARY_EXTENSIONS),
+            key=lambda f: (f.parent.name != "02_findings_and_evaluations", f.name.casefold()),
+        )
+        for file in files[:150]:
+            rel_path = file.resolve().relative_to(cfg.engine_root.resolve()).as_posix()
+            items.append({"id": rel_path, "title": file.name, "kind": "campaign_file", "type": file.suffix[1:].upper(),
+                          "category": file.parent.name, "rel_path": rel_path, "size_bytes": file.stat().st_size})
+        return {"project": project, "items": items, "papers": []}
 
     # 1. Consolidated research notes (docs/research_notes/*.md)
     notes_dir = cfg.engine_root / "docs" / "research_notes"
@@ -1041,7 +1288,7 @@ def read_library(cfg: RuntimeConfig) -> dict[str, Any]:
             continue
         files = [
             f for f in root_dir.rglob("*")
-            if f.is_file() and not f.name.startswith(".") and f.suffix in (".md", ".json", ".pdf")
+            if f.is_file() and not f.name.startswith(".") and f.suffix.lower() in _LIBRARY_EXTENSIONS
         ]
         files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
         for f in files[:120]:
@@ -1081,44 +1328,58 @@ def read_library(cfg: RuntimeConfig) -> dict[str, Any]:
     return {"items": items, "papers": papers}
 
 
-def read_report_content(cfg: RuntimeConfig, rel_path: str) -> tuple[int, dict[str, Any]]:
+def read_report_content(cfg: RuntimeConfig, rel_path: str, *, project: str | None = None, redacted: bool = False) -> tuple[int, dict[str, Any]]:
     clean = rel_path.lstrip("/")
-    if not clean or ".." in Path(clean).parts:
+    if not clean or "\x00" in clean or "\\" in clean or ".." in Path(clean).parts:
         return 403, {"error": "invalid path"}
 
-    target = (cfg.engine_root / clean).resolve()
+    engine = cfg.engine_root.resolve()
+    target = (engine / clean).resolve()
     allowed_roots = [
         (cfg.engine_root / "reports").resolve(),
         (cfg.engine_root / "outputs").resolve(),
         (cfg.engine_root / "docs").resolve(),
     ]
-    if not any(_safe_under(root, target) for root in allowed_roots):
-        # Also allow looking up by bare filename inside reports/ or outputs/
-        cand = next((p for root in allowed_roots if root.is_dir() for p in root.rglob(Path(clean).name) if p.is_file()), None)
+    if project is not None:
+        campaign_dir = _resolve_project_dir(cfg, project)
+        if campaign_dir is None or not _safe_under(campaign_dir, target):
+            return 403, {"error": "document is outside this campaign"}
+    elif not any(_safe_under(root, target) for root in allowed_roots):
+        if Path(clean).name != clean:
+            return 403, {"error": "path outside allowed library directories"}
+        cand = next((p for root in allowed_roots if root.is_dir() for p in root.rglob(clean)
+                     if p.is_file() and _safe_under(root, p)), None)
         if cand is None:
             return 403, {"error": "path outside allowed library directories"}
         target = cand.resolve()
 
-    if not target.is_file():
+    if target.suffix.lower() not in _VAULT_EXTENSIONS:
+        return 403, {"error": "unsupported library document type"}
+    is_pdf = target.suffix.lower() == ".pdf"
+    try:
+        relative = target.relative_to(engine)
+        with _open_vault_doc(engine, relative) as file:
+            size = os.fstat(file.fileno()).st_size
+            raw = None if is_pdf else file.read(_VAULT_READ_LIMIT + 1)
+    except FileNotFoundError:
         return 404, {"error": "artifact not found"}
+    except (OSError, ValueError):
+        return 403, {"error": "library document cannot be opened"}
 
-    if target.suffix.lower() == ".pdf":
-        return 200, {
-            "rel_path": target.relative_to(cfg.engine_root).as_posix(),
-            "type": "PDF",
-            "size_bytes": target.stat().st_size,
-            "content": None,
-            "note": "Binary PDF file; inspect metadata or open locally.",
-        }
-
-    text = target.read_text(encoding="utf-8", errors="replace")
-    truncated = len(text) > 120_000
+    truncated = raw is not None and len(raw) > _VAULT_READ_LIMIT
+    text = raw[:_VAULT_READ_LIMIT].decode("utf-8", errors="replace") if raw is not None else None
+    if redacted and text is not None:
+        if truncated and not raw[-1:].isspace():
+            text = re.sub(r"(?:^|(?<=\s))\S+\Z", "", text)
+        text = redact_public_markdown(text)
     return 200, {
-        "rel_path": target.relative_to(cfg.engine_root).as_posix(),
+        "rel_path": relative.as_posix(),
         "type": target.suffix.lstrip(".").upper(),
-        "size_bytes": target.stat().st_size,
+        "size_bytes": size,
         "truncated": truncated,
-        "content": text[:120_000],
+        "content": text,
+        **({"note": "Binary PDF file; inspect metadata or open locally."} if is_pdf else {}),
+        **({"redacted": True, "redacted_preview": True} if redacted else {}),
     }
 
 
@@ -1171,6 +1432,8 @@ def prune_storage(cfg: RuntimeConfig, targets: list[str], dry_run: bool = True) 
     if invalid:
         raise ValueError(f"unsupported prune targets: {invalid}")
     candidates: list[Path] = []
+    protected: list[str] = []
+    artifact_suffixes = {".safetensors", ".npz", ".gguf", ".bin", ".mp4"}
     for t in targets:
         if t == "caches":
             for pat in ("__pycache__", ".pytest_cache"):
@@ -1182,9 +1445,19 @@ def prune_storage(cfg: RuntimeConfig, targets: list[str], dry_run: bool = True) 
         elif t == "tmp":
             outputs_dir = cfg.engine_root / "outputs"
             if outputs_dir.is_dir():
-                candidates.extend(p for p in outputs_dir.glob("tmp*") if p.exists())
+                for item in outputs_dir.glob("tmp*"):
+                    if item.is_symlink() or not item.exists() or not _safe_under(cfg.engine_root, item):
+                        continue
+                    entries = item.rglob("*") if item.is_dir() else (item,)
+                    has_artifact = any(p.name.endswith(".gdrive.json") or p.suffix.lower() in artifact_suffixes for p in entries)
+                    if has_artifact:
+                        protected.append(item.relative_to(cfg.engine_root).as_posix())
+                    else:
+                        candidates.append(item)
 
     planned: list[dict[str, Any]] = []
+    errors: list[str] = []
+    removed = 0
     reclaimable = 0
     for item in candidates:
         if not _safe_under(cfg.engine_root, item):
@@ -1193,29 +1466,41 @@ def prune_storage(cfg: RuntimeConfig, targets: list[str], dry_run: bool = True) 
         reclaimable += sz
         planned.append({"path": item.relative_to(cfg.engine_root).as_posix(), "bytes": sz})
         if not dry_run:
-            if item.is_dir():
-                shutil.rmtree(item, ignore_errors=True)
-            elif item.is_file():
-                item.unlink(missing_ok=True)
+            try:
+                if item.is_dir():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink()
+                removed += 1
+            except OSError:
+                errors.append(item.relative_to(cfg.engine_root).as_posix())
 
     return {
         "dry_run": dry_run,
         "count": len(planned),
         "reclaimable_bytes": reclaimable,
         "items": planned[:100],
+        "protected": protected[:100],
+        "removed_count": removed,
+        "errors": errors[:100],
     }
 
 
 def read_logs(cfg: RuntimeConfig, project: Optional[str] = None, limit: int = 80) -> dict[str, Any]:
     active_id = (project or get_active_project(cfg)).strip()
     ledger_dir = cfg.engine_root / "ledger"
-    candidates = [
-        ledger_dir / f"{active_id}_live.log",
-        ledger_dir / "jimmy_live.log",
-        cfg.data_dir / "worker.log",
-    ]
+    if _resolve_project_dir(cfg, active_id) is None:
+        return {"source": "none", "lines": []}
+    candidates = [ledger_dir / f"{active_id}_live.log"]
+    if active_id == "jimmy":
+        pointer = _object(ledger_dir / "jimmy_status.json")
+        if (pointer.get("project_slug") or pointer.get("active_project") or "jimmy") != "jimmy":
+            candidates = []
+    if active_id == "proto" and _object(ledger_dir / "rsi_status.json").get("project_slug") == "proto":
+        candidates.append(ledger_dir / "rsi_live.log")
     for lf in candidates:
         if lf.is_file():
-            lines = lf.read_text(encoding="utf-8", errors="replace").splitlines()
-            return {"source": lf.name, "lines": lines[-limit:]}
+            with lf.open(encoding="utf-8", errors="replace") as file:
+                lines = deque(file, maxlen=max(0, min(500, limit)))
+            return {"source": lf.name, "lines": [line.rstrip("\r\n") for line in lines]}
     return {"source": "none", "lines": []}

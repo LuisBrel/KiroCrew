@@ -3,10 +3,11 @@ import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, PageHeader } from '@kirocrew/app-sdk/ui'
 import ControlOverview, { TOTAL_AGENTS, readAgents } from './ControlOverview'
 import { ApprovalsView, CalendarView, LibraryView, PipelineView, readView } from './BusinessViews'
+import { VentureCommandView, VentureComputeView, VentureGrowthView } from './VentureViews'
 import { artifactHref, failure, parseBody, readback, recordPath } from './native-records.mjs'
 import { viewPath, viewText } from './business-views.mjs'
 
-type Tab = 'overview' | 'pipeline' | 'approvals' | 'calendar' | 'library' | 'research' | 'finance' | 'delivery' | 'setup'
+type Tab = 'overview' | 'command' | 'pipeline' | 'approvals' | 'calendar' | 'library' | 'growth' | 'compute' | 'research' | 'finance' | 'delivery' | 'setup'
 type Row = Record<string, any>
 type Result = { status: string; items: Row[] | null; origin?: string; observed_at?: string;
   reason?: string; error?: string; total?: number | null; truncated?: boolean; scope?: unknown }
@@ -15,10 +16,13 @@ type Read = { result: Result | null; error: string | null; loading: boolean; ref
 const base = '/api/apps/venture-control'
 const tabs: Array<{ id: Tab; label: string }> = [
   { id: 'overview', label: 'Overview & agents' },
+  { id: 'command', label: 'Command' },
   { id: 'pipeline', label: 'Pipeline' },
   { id: 'approvals', label: 'Approvals' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'library', label: 'Library' },
+  { id: 'growth', label: 'Growth' },
+  { id: 'compute', label: 'Compute' },
   { id: 'research', label: 'Research' },
   { id: 'finance', label: 'Finance' },
   { id: 'delivery', label: 'Tasks & Artifacts' },
@@ -435,6 +439,7 @@ function Setup() {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('overview')
+  const [ventureSlug, setVentureSlug] = useState<string>('client-services')
   const buttons = useRef<Record<string, HTMLButtonElement | null>>({})
   const openSetup = useCallback(() => setTab('setup'), [])
   const onKey = (event: any) => {
@@ -446,7 +451,10 @@ export default function App() {
     setTab(tabs[next].id)
     buttons.current[tabs[next].id]?.focus()
   }
-  const panel = tab === 'pipeline' ? <PipelineView onSetup={openSetup} /> : tab === 'approvals' ? <ApprovalsView onSetup={openSetup} />
+  const panel = tab === 'command' ? <VentureCommandView slug={ventureSlug} onSelect={setVentureSlug} onSetup={openSetup} />
+    : tab === 'growth' ? <VentureGrowthView slug={ventureSlug} onSelect={setVentureSlug} onSetup={openSetup} />
+    : tab === 'compute' ? <VentureComputeView slug={ventureSlug} onSelect={setVentureSlug} onSetup={openSetup} />
+    : tab === 'pipeline' ? <PipelineView onSetup={openSetup} /> : tab === 'approvals' ? <ApprovalsView onSetup={openSetup} />
     : tab === 'calendar' ? <CalendarView onSetup={openSetup} /> : tab === 'library' ? <LibraryView onSetup={openSetup} />
     : tab === 'research' ? <Research /> : tab === 'finance' ? <Finance /> : tab === 'delivery' ? <Delivery /> : <Setup />
   return <div className="flex h-full min-h-0 flex-col bg-bg text-text">

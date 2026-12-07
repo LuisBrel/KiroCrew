@@ -182,3 +182,12 @@ export function summaryLine(view, data) {
   }
   return ''
 }
+
+export const VENTURES_PATH = VIEWS_BASE + '/ventures'
+export const VENTURE_SUBVIEWS = ['command', 'growth', 'compute']
+
+export function ventureViewPath(subview, slug) {
+  if (!VENTURE_SUBVIEWS.includes(subview)) throw new Error('views: unknown venture subview')
+  if (typeof slug !== 'string' || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)) throw new Error('views: invalid venture slug')
+  return VENTURES_PATH + '/' + subview + '?venture=' + encodeURIComponent(slug)
+}

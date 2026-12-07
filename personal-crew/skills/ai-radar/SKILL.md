@@ -156,10 +156,12 @@ date there, then mark it reviewed or choose **Queue notification**. A candidate
 originally before an overlap can also be rechecked when stronger visible age
 evidence appears. At most one anchored candidate per scan may also be checked
 on its exact video page: Radar requires a visible date and a matching channel
-owner, then considers the entire date across possible time zones. The date must
-have ended in all of those zones, so an upcoming stream is not treated as an
-upload. If the date, owner, or timing is ambiguous, the candidate stays for
-review. These checks are approximate; bounded scans can miss uploads.
+owner. It may also use the visible relative age captured before expanding the
+description when the owner remains the same. Conflicting timing evidence stays
+for review. A calendar date must have ended in every possible time zone and its
+entire interval must follow the prior check. If the date, owner, or timing is
+ambiguous, the candidate stays for review. These checks are approximate; bounded
+scans can miss uploads.
 
 Before an upload notification is sent, Radar records an attempt. If delivery or
 its acknowledgement is interrupted, its status stays **delivery unconfirmed**

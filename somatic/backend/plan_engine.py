@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
 import sqlite3
+import unicodedata
 import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
+from typing import Any
+
+from db import utc_now_iso
 
 BANNED_FOOD_TERMS = (
     "fruit", "fruta", "apple", "manzana", "banana", "plátano", "platano",
@@ -17,16 +22,16 @@ BANNED_FOOD_TERMS = (
 )
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
 COMPOUND_BANNED_PATTERNS = (
     ("berry", r"(?:blue|straw|rasp|black|cran)?berr(?:y|ies)\b"),
     ("flax", r"\bflax(?:seed)?s?\b"),
     ("fruit", r"(?:grape|passion|jack|star)?fruits?\b"),
     ("apple", r"(?:pine)?apples?\b"),
 )
+
+
+class DietaryViolation(ValueError):
+    """Raised when a payload contains an excluded food or a disallowed modality."""
 
 
 def validate_food_allowed(name: str, ingredients_text: str = "") -> tuple[bool, str | None]:
@@ -39,6 +44,73 @@ def validate_food_allowed(name: str, ingredients_text: str = "") -> tuple[bool, 
         if re.search(rf"\b{re.escape(term)}(?:e?s)?\b", haystack):
             return False, f"Excluded food term '{term}' detected in '{name}'."
     return True, None
+
+
+ADDITIVE_DETAILS = {
+    "E202": ("Potassium sorbate", "preservative"),
+    "E300": ("Ascorbic acid", "antioxidant"),
+    "E304": ("Ascorbyl palmitate", "antioxidant"),
+    "E306": ("Tocopherols", "antioxidant"),
+    "E322": ("Soy lecithin", "emulsifier"),
+    "E330": ("Citric acid", "acidity regulator"),
+    "E392": ("Rosemary extract", "antioxidant"),
+    "E407": ("Carrageenan", "gum"),
+    "E414": ("Gum arabic", "gum"),
+    "E415": ("Xanthan gum", "gum"),
+    "E422": ("Glycerin", "humectant"),
+    "E471": ("Mono- and diglycerides", "emulsifier"),
+    "E500": ("Sodium carbonate", "acidity regulator"),
+    "E516": ("Calcium sulfate", "firming agent"),
+    "E900": ("Dimethylpolysiloxane", "antifoaming agent"),
+    "E950": ("Acesulfame K", "sweetener"),
+    "E955": ("Sucralose", "sweetener"),
+}
+
+
+ADDITIVE_ALIASES = {
+    "E202": ("sorbato potasico", "sorbato de potasio"),
+    "E300": ("acido ascorbico",),
+    "E322": ("lecithin", "lecitina"),
+    "E330": ("acido citrico",),
+    "E407": ("carragenano", "carragenina"),
+    "E415": ("goma xantana",),
+    "E950": ("acesulfamo k",),
+    "E955": ("sucralosa",),
+}
+
+ADDITIVE_CODE_RE = re.compile(r"E[0-9]{3,4}[A-Z]?")
+
+
+def normalize_additive_code(code: object) -> str:
+    return str(code).upper().replace(" ", "").replace("-", "")
+
+
+def normalize_additives(additives: object, ingredients: str = "") -> list[dict]:
+    if not isinstance(additives, list) or len(additives) > 100:
+        raise ValueError("invalid_additives")
+    known: dict[str, dict] = {}
+    for item in additives:
+        if not isinstance(item, dict):
+            raise TypeError("invalid_additive")
+        code = normalize_additive_code(item.get("code", ""))
+        if not ADDITIVE_CODE_RE.fullmatch(code):
+            raise ValueError("invalid_additive_code")
+        name, category = ADDITIVE_DETAILS.get(code, (code, "other"))
+        known[code] = {
+            "code": code,
+            "name": str(item.get("name") if item.get("name") not in (None, "", code) else name)[:120],
+            "category": str(item.get("category") or category).lower()[:60],
+            "risk": str(item.get("risk") or "")[:60],
+        }
+    normalized = unicodedata.normalize("NFKD", ingredients).encode("ascii", "ignore").decode().lower()
+    codes = dict.fromkeys(f"E{match.upper()}" for match in re.findall(r"\bE[ -]?([0-9]{3,4}[A-Z]?)\b", ingredients, re.IGNORECASE))
+    for code, (name, _) in ADDITIVE_DETAILS.items():
+        if any(re.search(rf"\b{re.escape(term)}\b", normalized) for term in (name.lower(), *ADDITIVE_ALIASES.get(code, ()))):
+            codes[code] = None
+    for code in codes:
+        name, category = ADDITIVE_DETAILS.get(code, (code, "other"))
+        known.setdefault(code, {"code": code, "name": name, "category": category, "risk": ""})
+    return list(known.values())
 
 
 def _cat(
@@ -86,7 +158,7 @@ def _cat(
         "epa_dha_mg_per_100g": epa_dha,
         "micronutrients_per_100g": micros,
         "ingredients_text": ingredients,
-        "additives": additives,
+        "additives": normalize_additives(additives, ingredients),
         "nova_group": nova,
         "default_pack_grams": pack_g,
         "approx_pack_price_eur": pack_eur,
@@ -267,7 +339,7 @@ DEFAULT_FOOD_CATALOG: list[dict] = [
         598, 7.8, 22.0, 48.0, 28.0, 14.0, 14.0, "14g added cane sugar per 100g (2.8g per 20g square)", 18, 11.0, 2.2, 0,
         {"magnesium_mg": 228, "potassium_mg": 715, "iron_mg": 11.9, "zinc_mg": 3.3, "folate_mcg": 11, "vitamin_b12_mcg": 0, "choline_mg": 12, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 73, "selenium_mcg": 6.8},
         "Cocoa mass, cocoa butter, sugar, defatted cocoa powder, soy lecithin (E322), natural vanilla.",
-        [{"code": "E322", "name": "Soy Lecithin", "risk": "low"}], 3, 100, 1.75, "Hacendado",
+        [{"code": "E322", "name": "Soy Lecithin", "category": "emulsifier", "risk": "low"}], 3, 100, 1.75, "Hacendado",
     ),
     _cat(
         "evoo", "Extra Virgin Olive Oil", "fat", "Mercadona",
@@ -357,7 +429,8 @@ DEFAULT_FOOD_CATALOG: list[dict] = [
         "whey_protein_isolate", "Whey Protein Isolate", "supplement", "Amazon ES",
         372, 88.0, 2.5, 1.0, 0.5, 1.5, 0.0, "1.5g natural", 180, 0.0, 0.0, 0,
         {"magnesium_mg": 60, "potassium_mg": 450, "iron_mg": 0.8, "zinc_mg": 1.2, "folate_mcg": 10, "vitamin_b12_mcg": 1.5, "choline_mg": 70, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 400, "selenium_mcg": 25.0},
-        "Whey protein isolate (milk), soy lecithin (E322)", [{"code": "E322", "name": "Soy Lecithin", "risk": "low"}], 3, 1000, 29.00, "Isolate",
+        "Whey protein isolate (milk), soy lecithin (E322)",
+        [{"code": "E322", "name": "Soy Lecithin", "category": "emulsifier", "risk": "low"}], 3, 1000, 29.00, "Isolate",
     ),
     _cat(
         "fish_oil_epa_dha", "Concentrated EPA/DHA Fish Oil (60% rTG)", "supplement", "Amazon ES",
@@ -392,7 +465,7 @@ STARTER_PANTRY_STOCK: dict[str, float] = {
 
 def seed_plan_defaults(conn: sqlite3.Connection) -> None:
     """Idempotently seed food_catalog, starter pantry_inventory, and 24-week Mon-Sun meal plans."""
-    now = _utc_now()
+    now = utc_now_iso()
     for item in DEFAULT_FOOD_CATALOG:
         conn.execute(
             """
@@ -419,6 +492,7 @@ def seed_plan_defaults(conn: sqlite3.Connection) -> None:
                 default_pack_grams=excluded.default_pack_grams,
                 approx_pack_price_eur=excluded.approx_pack_price_eur,
                 updated_at=excluded.updated_at
+            WHERE food_catalog.source = 'catalog' AND food_catalog.label_override = 0
             """,
             (
                 item["id"], item["name"], item["brand"], item["category"], item["default_store"],
@@ -535,6 +609,193 @@ def _catalog_map(conn: sqlite3.Connection) -> dict[str, dict]:
     return out
 
 
+LABEL_DENSITIES = {
+    "kcal_per_100g": 1000,
+    "protein_per_100g": 100,
+    "carbs_per_100g": 100,
+    "fat_per_100g": 100,
+    "sfa_per_100g": 100,
+    "fiber_per_100g": 100,
+    "soluble_fiber_per_100g": 100,
+    "total_sugar_per_100g": 100,
+    "added_sugar_per_100g": 100,
+    "sodium_mg_per_100g": 40000,
+    "epa_dha_mg_per_100g": 100000,
+}
+LABEL_CATEGORIES = {"carb", "protein", "legume", "veg", "fat", "supplement"}
+
+
+def fetch_food_catalog(conn: sqlite3.Connection) -> list[dict]:
+    rows = sorted(_catalog_map(conn).values(), key=lambda row: row["name"].casefold())
+    return [{**row, "nova_group": row["nova_group"] if row.get("nova_verified", 1) else None} for row in rows]
+
+
+def custom_catalog_entries(catalog: list[dict]) -> list[dict]:
+    default_ids = {item["id"] for item in DEFAULT_FOOD_CATALOG}
+    return [row for row in catalog if row["id"] not in default_ids or row["source"] != "catalog" or row["label_override"]]
+
+
+def fetch_custom_foods(conn: sqlite3.Connection) -> list[dict]:
+    return custom_catalog_entries(fetch_food_catalog(conn))
+
+
+def _label_number(value: Any, field: str, lo: float, hi: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"invalid_{field}")
+    if not lo <= value <= hi:
+        raise ValueError(f"out_of_range_{field}")
+    return float(value)
+
+
+def validate_label(data: dict, *, allow_empty_name: bool = False, allow_partial: bool = False) -> dict:
+    """Normalize verified per-100g values shared by catalog saves and one-off logs."""
+    def label_text(field: str, maximum: int) -> str:
+        value = data.get(field, "")
+        if not isinstance(value, str) or len(value) > maximum:
+            raise ValueError(f"invalid_{field}")
+        return value.strip()
+
+    name = label_text("name", 160)
+    brand = label_text("brand", 120)
+    store = label_text("default_store", 120)
+    ingredients = label_text("ingredients_text", 8000)
+    category = data.get("category", "protein")
+    if (not name and not allow_empty_name) or not isinstance(category, str) or category not in LABEL_CATEGORIES:
+        raise ValueError("invalid_name_or_category")
+    allowed, reason = validate_food_allowed(name, ingredients)
+    if not allowed:
+        raise DietaryViolation(reason or "excluded_food")
+    densities = {
+        field: _label_number(data.get(field, 0), field, 0, maximum)
+        for field, maximum in LABEL_DENSITIES.items()
+    }
+    for part, whole in (
+        ("sfa_per_100g", "fat_per_100g"),
+        ("soluble_fiber_per_100g", "fiber_per_100g"),
+        ("added_sugar_per_100g", "total_sugar_per_100g"),
+        ("total_sugar_per_100g", "carbs_per_100g"),
+    ):
+        if densities[part] > densities[whole] and (not allow_partial or whole in data):
+            raise ValueError(f"inconsistent_{part}")
+    micros = data.get("micronutrients_per_100g", {})
+    if not isinstance(micros, dict) or len(micros) > 40:
+        raise ValueError("invalid_micronutrients")
+    micronutrients = {
+        key: _label_number(value, key, 0, 100000)
+        for key, value in micros.items() if re.fullmatch(r"[a-z][a-z0-9_]{0,39}", key)
+    }
+    if len(micronutrients) != len(micros):
+        raise ValueError("invalid_micronutrient_key")
+    nova = data.get("nova_group")
+    if nova is not None and (type(nova) is not int or nova not in range(1, 5)):
+        raise ValueError("invalid_nova_group")
+    return {
+        "name": name, "brand": brand, "default_store": store, "category": category,
+        "ingredients_text": ingredients, "micronutrients_per_100g": micronutrients,
+        "additives": normalize_additives(data.get("additives", []), ingredients),
+        "nova_group": nova,
+        "default_pack_grams": _label_number(data.get("default_pack_grams", 100), "default_pack_grams", 1, 5000),
+        **densities,
+    }
+
+
+def save_label_catalog(conn: sqlite3.Connection, label: dict, source: str, existing_id: str | None) -> str:
+    """Upsert a verified catalog item and carry its merged nutrients into the current log."""
+    micros = label["micronutrients_per_100g"]
+    if existing_id is not None:
+        existing = conn.execute(
+            "SELECT micronutrients_per_100g_json, source FROM food_catalog WHERE id = ?", (existing_id,),
+        ).fetchone()
+        if existing is None:
+            raise ValueError("unknown_food_id")
+        micros = {**json.loads(existing["micronutrients_per_100g_json"] or "{}"), **micros}
+        if existing["source"] == "catalog":
+            source = "catalog"
+    food_id = existing_id or f"label_{uuid.uuid4().hex}"
+    values = {
+        "name": label["name"], "brand": label["brand"], "default_store": label["default_store"],
+        "category": label["category"], "ingredients_text": label["ingredients_text"],
+        "micronutrients_per_100g_json": json.dumps(micros),
+        "additives_json": json.dumps(label["additives"]),
+        # The existing SQLite constraint requires a group. Track unknown separately by source metadata.
+        "nova_group": label["nova_group"] or 1,
+        "nova_verified": int(label["nova_group"] is not None),
+        "default_pack_grams": label["default_pack_grams"], "source": source,
+        "label_override": 1,
+        "updated_at": utc_now_iso(), "natural_sugar_note": "",
+        **{field: label[field] for field in LABEL_DENSITIES},
+    }
+    columns = ", ".join(values)
+    updates = ", ".join(f"{field} = excluded.{field}" for field in values)
+    conn.execute(
+        f"INSERT INTO food_catalog (id, {columns}) VALUES (?, {', '.join('?' for _ in values)}) "
+        f"ON CONFLICT(id) DO UPDATE SET {updates}",
+        (food_id, *values.values()),
+    )
+    label["micronutrients_per_100g"] = micros
+    return food_id
+
+
+def catalog_item_snapshot(cat: dict, grams: float) -> dict:
+    factor = grams / 100
+    return {
+        "name": cat["name"], "category": cat["category"], "grams": grams,
+        "kcal": round(cat["kcal_per_100g"] * factor, 2),
+        "sugar_g": round(cat["total_sugar_per_100g"] * factor, 3),
+        "added_sugar_g": round(cat["added_sugar_per_100g"] * factor, 3),
+        "sodium_mg": round(cat["sodium_mg_per_100g"] * factor, 3),
+        "natural_sugar_note": cat.get("natural_sugar_note") or "",
+        "nova_group": cat["nova_group"] if cat.get("nova_verified", 1) else None,
+        "ingredients_text": cat["ingredients_text"], "additives": cat["additives"],
+    }
+
+
+def label_food_payload(label: dict, grams: float, source: str, food_id: str | None) -> dict:
+    # The stable one-off ID gives repeat uses of the same label a frequency entry.
+    identity = f'{label["name"].casefold()}|{label["brand"].casefold()}'
+    item = {
+        "food_id": food_id or f"once_{hashlib.sha256(identity.encode()).hexdigest()[:24]}",
+        **catalog_item_snapshot(label, grams),
+    }
+    nutrients = portion_nutrients(label, grams)
+    return {
+        "source": source, "items": [item],
+        "micronutrients": {key: value * grams / 100 for key, value in label["micronutrients_per_100g"].items()},
+        **{f"total_{key}": amount for key, amount in nutrients.items()},
+    }
+
+
+def portion_nutrients(food: dict, grams: float) -> dict[str, float]:
+    fields = {
+        "kcal": "kcal", "protein_g": "protein", "carbs_g": "carbs", "fat_g": "fat",
+        "sfa_g": "sfa", "fiber_g": "fiber", "soluble_fiber_g": "soluble_fiber", "epa_dha_mg": "epa_dha_mg",
+    }
+    return {key: round(food[f"{field}_per_100g"] * grams / 100, 4) for key, field in fields.items()}
+
+
+def resolve_catalog_plate(conn: sqlite3.Connection, portions: object) -> dict:
+    if not isinstance(portions, list) or not 1 <= len(portions) <= 100:
+        raise ValueError("Choose between 1 and 100 foods.")
+    catalog = _catalog_map(conn)
+    items = []
+    totals: dict[str, float] = {}
+    micros: dict[str, float] = {}
+    for portion in portions:
+        if not isinstance(portion, dict) or not isinstance(portion.get("food_id"), str):
+            raise TypeError("Choose a food from the catalog.")
+        food = catalog.get(portion["food_id"])
+        if food is None:
+            raise ValueError("A selected food is no longer in the catalog.")
+        grams = _label_number(portion.get("grams"), "grams", 0.01, 5000)
+        nutrients = portion_nutrients(food, grams)
+        items.append({"food_id": food["id"], **catalog_item_snapshot(food, grams), **nutrients})
+        for key, value in nutrients.items():
+            totals[key] = totals.get(key, 0) + value
+        for key, density in food["micronutrients_per_100g"].items():
+            micros[key] = micros.get(key, 0) + density * grams / 100
+    return {"items": items, "micronutrients": micros, **{f"total_{k}": round(v, 3) for k, v in totals.items()}}
+
+
 def deduct_pantry_for_items(
     conn: sqlite3.Connection,
     items: list[dict],
@@ -542,7 +803,7 @@ def deduct_pantry_for_items(
     idempotency_prefix: str | None = None,
 ) -> list[dict]:
     """Deduct logged food grams from pantry_inventory (clamping at 0.0 and recording shortfalls)."""
-    now = _utc_now()
+    now = utc_now_iso()
     shortfalls: list[dict] = []
     for idx, it in enumerate(items):
         if not isinstance(it, dict):
@@ -583,7 +844,7 @@ def deduct_pantry_for_items(
 
 def restore_pantry_for_ref(conn: sqlite3.Connection, ref_id: str) -> None:
     """Restore exact deducted_grams back into pantry_inventory when a meal is deleted."""
-    now = _utc_now()
+    now = utc_now_iso()
     rows = conn.execute(
         "SELECT food_id, delta_grams FROM pantry_ledger WHERE ref_id = ? AND reason = 'meal_log'",
         (ref_id,),
@@ -613,43 +874,38 @@ def enrich_food_payload_from_catalog(conn: sqlite3.Connection, data: dict) -> di
     added_sugar_sum = float(data.get("total_added_sugar_g") or 0)
     sodium_sum = float(data.get("total_sodium_mg") or 0)
     max_nova = int(data.get("nova_group") or 1)
-    additives_seen: dict[str, dict] = {}
+    additives_seen = {a["code"]: a for a in normalize_additives(data.get("additives") or [])}
+    snapshots = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        food_id = item.get("food_id")
+        cat = catalog.get(food_id) if isinstance(food_id, str) else None
+        grams = float(item.get("grams") or 0)
+        snapshot = dict(item)
+        if cat and grams > 0:
+            snapshot.update(catalog_item_snapshot(cat, grams))
+            if item.get("kcal") is not None:
+                snapshot["kcal"] = item["kcal"]
+        else:
+            snapshot["additives"] = normalize_additives(
+                item.get("additives") or [], str(item.get("ingredients_text") or ""),
+            )
+            if len(items) == 1 and not snapshot["additives"]:
+                snapshot["additives"] = list(additives_seen.values())
+            if "nova_group" not in snapshot:
+                snapshot["nova_group"] = data.get("nova_group") if len(items) == 1 else None
+        snapshots.append(snapshot)
+        max_nova = max(max_nova, int(snapshot.get("nova_group") or 1))
+        additives_seen.update({a["code"]: a for a in snapshot["additives"]})
 
-    if not sugar_sum and not sodium_sum and items:
-        for it in items:
-            if not isinstance(it, dict):
-                continue
-            fid = it.get("food_id")
-            g = float(it.get("grams") or 0)
-            cat = catalog.get(fid) if fid else None
-            if cat and g > 0:
-                factor = g / 100.0
-                sugar_sum += float(cat["total_sugar_per_100g"]) * factor
-                added_sugar_sum += float(cat["added_sugar_per_100g"]) * factor
-                sodium_sum += float(cat["sodium_mg_per_100g"]) * factor
-                max_nova = max(max_nova, int(cat["nova_group"]))
-                for a in cat["additives"]:
-                    additives_seen[a["code"]] = a
-            else:
-                sugar_sum += float(it.get("sugar_g") or 0)
-                added_sugar_sum += float(it.get("added_sugar_g") or 0)
-                sodium_sum += float(it.get("sodium_mg") or 0)
-                max_nova = max(max_nova, int(it.get("nova_group") or 1))
-    else:
-        for it in items:
-            if isinstance(it, dict) and it.get("food_id") in catalog:
-                cat = catalog[it["food_id"]]
-                max_nova = max(max_nova, int(cat["nova_group"]))
-                for a in cat["additives"]:
-                    additives_seen[a["code"]] = a
-
-    additives_list = data.get("additives") or list(additives_seen.values())
     return {
-        "total_sugar_g": round(sugar_sum, 1),
-        "total_added_sugar_g": round(added_sugar_sum, 1),
-        "total_sodium_mg": round(sodium_sum, 1),
+        "total_sugar_g": round(sugar_sum or sum(float(it.get("sugar_g") or 0) for it in snapshots), 3),
+        "total_added_sugar_g": round(added_sugar_sum or sum(float(it.get("added_sugar_g") or 0) for it in snapshots), 3),
+        "total_sodium_mg": round(sodium_sum or sum(float(it.get("sodium_mg") or 0) for it in snapshots), 3),
         "nova_group": max(1, min(4, max_nova)),
-        "additives_json": json.dumps(additives_list),
+        "additives_json": json.dumps(list(additives_seen.values())),
+        "items_json": json.dumps(snapshots),
     }
 
 
@@ -663,6 +919,12 @@ def log_planned_meal(
     entry = conn.execute("SELECT * FROM meal_plan_entries WHERE id = ?", (meal_entry_id,)).fetchone()
     if entry is None:
         raise ValueError(f"meal_entry_id {meal_entry_id} not found")
+    existing = conn.execute(
+        "SELECT id FROM food_logs WHERE date = ? AND meal_entry_id = ? ORDER BY created_at LIMIT 1",
+        (log_date, meal_entry_id),
+    ).fetchone()
+    if existing:
+        return {"food_log_id": existing["id"], "shortfalls": [], "already_logged": True}
     plan_items = conn.execute(
         "SELECT food_id, planned_grams FROM meal_plan_items WHERE meal_entry_id = ?",
         (meal_entry_id,),
@@ -701,13 +963,11 @@ def log_planned_meal(
             micros_sum[mk] = micros_sum.get(mk, 0.0) + float(mv or 0) * fac
         snapshot_items.append({
             "food_id": fid,
-            "name": cat["name"],
-            "grams": g,
-            "kcal": round(cat["kcal_per_100g"] * fac),
+            **catalog_item_snapshot(cat, g),
         })
 
     food_log_id = f"food_{uuid.uuid4().hex[:10]}"
-    now = _utc_now()
+    now = utc_now_iso()
     slot_map = {"breakfast": "meal_1", "lunch": "meal_2", "snack": "snack", "dinner": "meal_3", "supplement": "snack"}
     meal_slot = slot_map.get(entry["meal_slot"], "meal_2")
     conn.execute(
@@ -750,7 +1010,9 @@ def update_meal_plan_entry(
     for it in items:
         fid = str(it.get("food_id") or "")
         grams = float(it.get("planned_grams") or it.get("grams") or 0)
-        if grams <= 0:
+        if not math.isfinite(grams) or grams < 0:
+            raise ValueError("invalid_planned_grams")
+        if grams == 0:
             continue
         cat = catalog.get(fid)
         if not cat:
@@ -759,6 +1021,9 @@ def update_meal_plan_entry(
         if not ok:
             raise ValueError(reason or "Food excluded")
         clean_items.append((fid, grams))
+
+    if not clean_items:
+        raise ValueError("meal_requires_positive_grams")
 
     target_ids = [entry_id]
     if apply_to_future_weeks:
@@ -797,7 +1062,7 @@ def batch_restock_pantry(
         if existing:
             return {"deduplicated": True, "updated": 0}
 
-    now = _utc_now()
+    now = utc_now_iso()
     for it in items:
         fid = str(it.get("food_id") or "").strip()
         name = str(it.get("name") or fid or "Custom Grocery").strip()
@@ -900,6 +1165,149 @@ def batch_restock_pantry(
     return {"deduplicated": False, "updated": updated}
 
 
+def _logged_items(row: sqlite3.Row, catalog: dict[str, dict]) -> list[dict]:
+    """Read immutable nutrition snapshots, with a catalog fallback for older logs."""
+    items = [item for item in json.loads(row["items_json"] or "[]") if isinstance(item, dict)]
+    resolved = []
+    for item in items:
+        food_id = item.get("food_id")
+        cat = catalog.get(food_id) if isinstance(food_id, str) else None
+        if cat and "additives" not in item:
+            snapshot = catalog_item_snapshot(cat, float(item.get("grams") or 0))
+            item = {**snapshot, **item}
+        if "nova_group" not in item and not cat:
+            item["nova_group"] = row["nova_group"] if len(items) == 1 else None
+        resolved.append(item)
+    return resolved
+
+
+def _logged_additives(additives: object) -> dict[str, dict]:
+    """Read legacy additive snapshots keyed by canonical E-code."""
+    normalized = {}
+    if isinstance(additives, list):
+        for additive in additives:
+            if isinstance(additive, dict) and additive.get("code"):
+                code = normalize_additive_code(additive["code"])
+                if code:
+                    normalized[code] = {**additive, "code": code}
+    return normalized
+
+
+def compute_exposure_and_frequency(conn: sqlite3.Connection, today_str: str) -> dict:
+    today = date.fromisoformat(today_str)
+    week_start = (today - timedelta(days=6)).isoformat()
+    month_start = (today - timedelta(days=29)).isoformat()
+    catalog = _catalog_map(conn)
+    rows = conn.execute(
+        "SELECT * FROM food_logs WHERE date BETWEEN ? AND ? ORDER BY date, timestamp",
+        (month_start, today_str),
+    )
+    foods: dict[str, dict] = {}
+    additives: dict[str, dict] = {}
+    nova_kcal = dict.fromkeys(range(1, 5), 0.0)
+    kcal_7d = 0.0
+    logged_days_30d: set[str] = set()
+    additive_days_30d: set[str] = set()
+
+    for row in rows:
+        day = row["date"]
+        in_week = day >= week_start
+        row_additives = _logged_additives(json.loads(row["additives_json"] or "[]"))
+        attributed: set[str] = set()
+        unclassified_kcal = 0.0
+        classified_kcal = 0.0
+        logged_days_30d.add(day)
+        items = _logged_items(row, catalog)
+        has_unknown_item = any(item.get("nova_group") is None and "additives" in item for item in items)
+        for item in items:
+            name = item.get("name") or item.get("food_id") or "Unspecified food"
+            food_id = item.get("food_id") or f"manual:{name.casefold()}"
+            grams = float(item.get("grams") or 0)
+            frequency = foods.setdefault(food_id, {
+                "food_id": food_id, "name": name, "category": item.get("category") or "other",
+                "count_7d": 0, "count_30d": 0, "days_7d": set(), "days_30d": set(),
+                "total_grams_7d": 0.0, "total_grams_30d": 0.0, "last_date": day,
+            })
+            frequency["name"] = name
+            frequency["last_date"] = day
+            frequency["count_30d"] += 1
+            frequency["days_30d"].add(day)
+            frequency["total_grams_30d"] += grams
+            if in_week:
+                frequency["count_7d"] += 1
+                frequency["days_7d"].add(day)
+                frequency["total_grams_7d"] += grams
+                kcal = float(item.get("kcal") or 0)
+                group = item.get("nova_group")
+                if group in nova_kcal:
+                    nova_kcal[group] += kcal
+                    classified_kcal += kcal
+                else:
+                    unclassified_kcal += kcal
+            item_additives = _logged_additives(item["additives"]) if "additives" in item else (
+                row_additives if len(items) == 1 else {}
+            )
+            for code, additive in item_additives.items():
+                attributed.add(code)
+                _record_additive(additives, additive, day, in_week, name)
+        for code, additive in row_additives.items():
+            if code not in attributed:
+                _record_additive(additives, additive, day, in_week, None)
+        if in_week:
+            item_kcal = classified_kcal + unclassified_kcal
+            residual = max(0.0, float(row["total_kcal"] or 0) - item_kcal)
+            if residual > 0 and not has_unknown_item and row["nova_group"] in nova_kcal:
+                nova_kcal[row["nova_group"]] += residual
+            kcal_7d += item_kcal + residual
+        if attributed or row_additives:
+            additive_days_30d.add(day)
+
+    for food in foods.values():
+        for days in (7, 30):
+            food[f"days_{days}d"] = len(food[f"days_{days}d"])
+            grams_key = f"total_grams_{days}d"
+            food[grams_key] = round(food[grams_key], 2)
+    for additive in additives.values():
+        additive["source_foods"] = sorted(additive["sources_30d"])
+    logged_days_7d = {day for day in logged_days_30d if day >= week_start}
+    streak = 0
+    cursor = today_str if today_str in logged_days_30d else (today - timedelta(days=1)).isoformat()
+    while cursor in logged_days_30d and cursor not in additive_days_30d:
+        streak += 1
+        cursor = (date.fromisoformat(cursor) - timedelta(days=1)).isoformat()
+    return {
+        "food_frequency": {
+            "diversity_7d": sum(food["count_7d"] > 0 for food in foods.values()),
+            "diversity_30d": len(foods),
+            "top_foods": sorted(foods.values(), key=lambda food: (-food["count_7d"], -food["count_30d"], food["name"])),
+        },
+        "chemical_exposure": {
+            "additives": sorted(additives.values(), key=lambda item: (-item["count_7d"], -item["count_30d"], item["code"])),
+            "nova_7d_kcal_pct": {f"nova_{key}": round(kcal / kcal_7d * 100, 2) if kcal_7d else 0.0 for key, kcal in nova_kcal.items()},
+            "unclassified_7d_kcal_pct": round(max(0.0, kcal_7d - sum(nova_kcal.values())) / kcal_7d * 100, 2) if kcal_7d else 0.0,
+            "additive_free_days_7d": len(logged_days_7d - additive_days_30d),
+            "additive_free_streak": streak,
+            "logged_days_7d": len(logged_days_7d),
+        },
+    }
+
+
+def _record_additive(ledger: dict[str, dict], additive: dict, day: str, in_week: bool, source: str | None) -> None:
+    code = additive["code"]
+    name, category = ADDITIVE_DETAILS.get(code, (code, "other"))
+    record = ledger.setdefault(code, {
+        "code": code, "name": additive.get("name") or name, "category": additive.get("category") or category,
+        "count_7d": 0, "count_30d": 0, "sources_7d": {}, "sources_30d": {}, "last_date": day,
+    })
+    record["count_30d"] += 1
+    record["count_7d"] += int(in_week)
+    record["last_date"] = day
+    if source:
+        for days in (30, 7) if in_week else (30,):
+            counts = record[f"sources_{days}d"]
+            counts[source] = counts.get(source, 0) + 1
+
+
 def compute_daily_intake_and_audit(conn: sqlite3.Connection, target_date: str, diag_targets: dict) -> dict:
     """Return 9 daily % intake bars plus NOVA/sugar/sodium/E-number audit of today's food."""
     catalog = _catalog_map(conn)
@@ -921,70 +1329,57 @@ def compute_daily_intake_and_audit(conn: sqlite3.Connection, target_date: str, d
         tot["sfa_g"] += float(r["total_sfa_g"] or 0)
         tot["soluble_fiber_g"] += float(r["total_soluble_fiber_g"] or 0)
 
-        items = json.loads(r["items_json"] or "[]")
-        row_sug = float(r["total_sugar_g"] or 0)
-        row_add_sug = float(r["total_added_sugar_g"] or 0)
-        row_na = float(r["total_sodium_mg"] or 0)
+        items = _logged_items(r, catalog)
+        row_additives = _logged_additives(json.loads(r["additives_json"] or "[]"))
+        row_nova = str(r["nova_group"] or 1)
+        accounted_kcal = 0.0
+        has_unitemized_kcal = not items
+        counted_codes: set[str] = set()
+        sugar_fields = {
+            "total_sugar_g": ("total_sugar_g", "sugar_g"),
+            "added_sugar_g": ("total_added_sugar_g", "added_sugar_g"),
+            "sodium_mg": ("total_sodium_mg", "sodium_mg"),
+        }
+        for total, (row_key, item_key) in sugar_fields.items():
+            tot[total] += float(r[row_key] or 0) or sum(float(item.get(item_key) or 0) for item in items)
 
-        if items:
-            for it in items:
-                if not isinstance(it, dict):
-                    continue
-                fid = it.get("food_id")
-                g = float(it.get("grams") or 0)
-                cat = catalog.get(fid) if fid else None
-                if cat and g > 0:
-                    fac = g / 100.0
-                    item_kcal = cat["kcal_per_100g"] * fac
-                    item_sug = round(cat["total_sugar_per_100g"] * fac, 1)
-                    item_add_sug = round(cat["added_sugar_per_100g"] * fac, 1)
-                    item_na = round(cat["sodium_mg_per_100g"] * fac, 1)
-                    ng = str(cat["nova_group"])
-                    nova_kcal[ng] = nova_kcal.get(ng, 0.0) + item_kcal
-                    if row_sug == 0 and item_sug > 0:
-                        tot["total_sugar_g"] += item_sug
-                    if row_add_sug == 0 and item_add_sug > 0:
-                        tot["added_sugar_g"] += item_add_sug
-                    if row_na == 0 and item_na > 0:
-                        tot["sodium_mg"] += item_na
-                    for a in cat["additives"]:
-                        code = a["code"]
-                        if code not in additives_tally:
-                            additives_tally[code] = {**a, "count": 0, "sources": []}
-                        additives_tally[code]["count"] += 1
-                        if cat["name"] not in additives_tally[code]["sources"]:
-                            additives_tally[code]["sources"].append(cat["name"])
-                    entries_audit.append({
-                        "food_name": cat["name"],
-                        "grams": g,
-                        "kcal": round(item_kcal),
-                        "sugar_g": item_sug,
-                        "added_sugar_g": item_add_sug,
-                        "natural_sugar_note": cat["natural_sugar_note"] or "",
-                        "sodium_mg": item_na,
-                        "nova_group": cat["nova_group"],
-                        "ingredients_text": cat["ingredients_text"],
-                        "additives": cat["additives"],
-                    })
-                else:
-                    ng = str(r["nova_group"] or 1)
-                    item_kcal = float(it.get("kcal") or r["total_kcal"] or 0)
-                    nova_kcal[ng] = nova_kcal.get(ng, 0.0) + item_kcal
-                    entries_audit.append({
-                        "food_name": it.get("name") or r["meal_slot"],
-                        "grams": g,
-                        "kcal": round(item_kcal),
-                        "sugar_g": round(row_sug, 1),
-                        "added_sugar_g": round(row_add_sug, 1),
-                        "natural_sugar_note": "",
-                        "sodium_mg": round(row_na, 1),
-                        "nova_group": int(r["nova_group"] or 1),
-                        "ingredients_text": "Custom / Quick entry",
-                        "additives": json.loads(r["additives_json"] or "[]"),
-                    })
-        tot["total_sugar_g"] += row_sug
-        tot["added_sugar_g"] += row_add_sug
-        tot["sodium_mg"] += row_na
+        for item in items:
+            name = item.get("name") or r["meal_slot"]
+            kcal = float(item.get("kcal") or 0)
+            nova_group = item.get("nova_group") or r["nova_group"] or 1
+            unknown = item.get("nova_group") is None and "additives" in item
+            nova_key = "unknown" if unknown else str(nova_group)
+            nova_kcal[nova_key] = nova_kcal.get(nova_key, 0.0) + kcal
+            accounted_kcal += kcal
+            has_unitemized_kcal |= item.get("kcal") is None
+            item_additives = _logged_additives(item["additives"]) if "additives" in item else (
+                row_additives if len(items) == 1 else {}
+            )
+            for code, a in item_additives.items():
+                counted_codes.add(code)
+                count = additives_tally.setdefault(code, {**a, "count": 0, "sources": []})
+                count["count"] += 1
+                if name not in count["sources"]:
+                    count["sources"].append(name)
+            entries_audit.append({
+                "food_name": name,
+                "grams": float(item.get("grams") or 0),
+                "kcal": round(kcal),
+                **{
+                    item_key: float(item.get(item_key, r[row_key] if len(items) == 1 else 0) or 0)
+                    for row_key, item_key in sugar_fields.values()
+                },
+                "natural_sugar_note": item.get("natural_sugar_note", ""),
+                "nova_group": None if unknown else nova_group,
+                "ingredients_text": item.get("ingredients_text") or "",
+                "additives": list(item_additives.values()),
+            })
+
+        for code, a in row_additives.items():
+            if code not in counted_codes:
+                additives_tally.setdefault(code, {**a, "count": 0, "sources": []})["count"] += 1
+        if has_unitemized_kcal:
+            nova_kcal[row_nova] = nova_kcal.get(row_nova, 0.0) + max(0.0, float(r["total_kcal"] or 0) - accounted_kcal)
 
     specs = [
         ("kcal", "Calories", diag_targets.get("kcal", 2450), "kcal", "target"),

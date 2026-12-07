@@ -653,6 +653,8 @@ class RadarCronTests(unittest.TestCase):
     def test_calendar_date_requires_entire_unknown_timezone_interval_after_check(self):
         now = dt.datetime(2026, 12, 3, 12, tzinfo=dt.timezone.utc)
         self.assertEqual(CRON._visible_upload_date('1 Dec 2026', '2026-11-29T12:25:03+00:00', now), 'new')
+        self.assertEqual(CRON._visible_upload_date('8,902 views 1 Dec 2026', '2026-11-29T12:25:03+00:00', now), 'new')
+        self.assertEqual(CRON._visible_upload_date('1 Dec 2026 #BBCNews', '2026-11-29T12:25:03+00:00', now), 'new')
         self.assertEqual(CRON._visible_upload_date('1 Dec 2026', '2026-11-30T12:25:03+00:00', now), 'uncertain')
         self.assertEqual(CRON._visible_upload_date('1 Dec 2026', '2026-12-03T00:00:00+00:00', now), 'old')
         self.assertEqual(CRON._visible_upload_date('3 Dec 2026', '2026-11-29T00:00:00+00:00', now), 'uncertain')
@@ -676,6 +678,32 @@ class RadarCronTests(unittest.TestCase):
                 else:
                     with self.assertRaises(PanelError):
                         youtube_ego.run('video_date', {'video_id': 'abcdefghijk'})
+
+    def test_exact_video_relative_age_can_resolve_a_candidate_but_not_conflict(self):
+        from backend.radar import Radar
+        channel, anchor, video = 'UC' + 'A' * 22, 'aaaaaaaaaaa', 'bbbbbbbbbbb'
+        now = dt.datetime.now(dt.timezone.utc)
+        for days_old, expected in [(0, True), (10, False)]:
+            with self.subTest(days_old=days_old), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp); radar = Radar(root); radar.tracking(channel, True, 'Example')
+                state = root / 'data/personal-crew-radar/youtube-upload-state.json'
+                state.parent.mkdir(parents=True, exist_ok=True)
+                old_check = (now - dt.timedelta(hours=6)).isoformat()
+                state.write_text(json.dumps({'version': 1, 'seen': {anchor: '', video: ''}, 'channels': {channel: channel},
+                    'channel_checked_at': {channel: old_check}, 'tab_observed': {'videos': {channel: [video, anchor]}}}))
+                radar.record_upload_alerts([{'video_id': video, 'channel_id': channel, 'title': 'Potential upload',
+                    'reference_checked_at': old_check, 'before_anchor': True, 'comparison_tab': 'videos'}], initial_status='candidate')
+                def read(action, args, *, root):
+                    if action == 'video_date':
+                        return {'verified': True, 'video_id': video, 'date_text': (now - dt.timedelta(days=days_old)).strftime('%d %b %Y'),
+                                'age_text': '500 views 1 hour ago', 'owner_url': 'https://www.youtube.com/channel/' + channel}
+                    return {'verified': True, 'results': [{'type': 'video', 'title': v,
+                        'url': 'https://www.youtube.com/watch?v=' + v} for v in [video, anchor]]}
+                self.assertTrue(CRON._run_youtube_uploads_locked(root, radar, state, SimpleNamespace(run=read))['ok'])
+                self.assertEqual(bool(radar.pending_upload_alerts()), expected)
+                self.assertEqual(video in radar.upload_candidates(), not expected)
+                if expected:
+                    self.assertEqual(radar.pending_upload_alerts()[0]['published_at'], '')
 
     def test_exact_video_date_promotes_only_with_matching_verified_owner(self):
         from backend.radar import Radar

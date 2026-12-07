@@ -40,6 +40,7 @@ pipeline-studio/engine/
 # git history, weights/reports/papers/outputs). Never committed into kirocrew_apps.
 ai-research-bench/engine/
 ai-research-bench/data/config.json
+ai-research-bench/data/campaign_lifecycle/
 
 # Build output, screenshots and scratch live here (the app's own storage policy).
 /.build/

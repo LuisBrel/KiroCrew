@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
-MADRID_TZ = ZoneInfo("Europe/Madrid")
-
+from db import MADRID_TZ, utc_now_iso
 from nutrition import (
     DAILY_MICRONUTRIENT_TARGETS,
     compute_muscle_activation_map,
@@ -53,7 +51,7 @@ def _build_insight(
 ) -> dict:
     return {
         "id": f"ins_{category}",
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": utc_now_iso(),
         "category": category,
         "severity": severity,
         "title": title,
@@ -81,11 +79,11 @@ def evaluate_diagnostics(state: dict) -> dict:
     # 1. Determine today's habit row & base day mode
     habit_today = next((h for h in habits_14d if h["date"] == today_str), None)
     sleep_today = float(habit_today["sleep_hours"]) if habit_today else 7.5
-    base_mode = habit_today["day_mode"] if habit_today else "training"
+    base_mode = habit_today["day_mode"] if habit_today else ("training" if today_dt.weekday() in (0, 2, 4) else "rest")
 
     # 2. Low-Mood / Depressed Adaptive Mode check
     moods_today = [m for m in moods_14d if m["date"] == today_str]
-    latest_mood = moods_today[0]["mood"] if moods_today else (moods_14d[0]["mood"] if moods_14d else None)
+    latest_mood = moods_today[0]["mood"] if moods_today else None
     recent_2_stress = len(moods_today) >= 2 and all(m["mood"] in STRESS_MOODS for m in moods_today[:2])
     med_survival_active = (latest_mood in LOW_MOOD_TRIGGERS) or recent_2_stress or (base_mode == "med_survival")
 
@@ -345,12 +343,14 @@ def evaluate_diagnostics(state: dict) -> dict:
             targets["kcal"] = 2300
             targets["kcal_reason"] = "No commute / <3.5k steps — trimmed for VAT deficit"
         if short_sleep_today:
-            targets["kcal"] = min(targets["kcal"], 2400)
+            targets["kcal"] = max(2400, min(2670, targets["kcal"]))
+            targets["kcal_reason"] = "Short-Sleep Defense (2,400–2,670 kcal)"
         targets["kcal"] = max(targets["kcal"], int(profile.get("bmr_floor_kcal", BMR_HARD_FLOOR_KCAL)))
 
     micros_today = sum_micronutrients(food_today)
     micros_today["epa_dha_mg"] = round(sum(float(f.get("total_epa_dha_mg", 0) or 0) for f in food_today), 1)
 
+    nutrient_coverage: list[dict] = []
     nutrient_gaps: list[dict] = []
     missing_brain: list[str] = []
     mg_multiplier = 1.15 if short_sleep_today else 1.0
@@ -360,18 +360,20 @@ def evaluate_diagnostics(state: dict) -> dict:
         val = float(micros_today.get(key, 0.0))
         pct = round(min(100.0, (val / target) * 100.0), 1) if target > 0 else 100.0
         ratio = val / target if target > 0 else 1.0
+        coverage = {
+            "key": key,
+            "label": spec["label"],
+            "cluster": spec["cluster"],
+            "value": val,
+            "target": round(target, 1),
+            "unit": spec["unit"],
+            "pct": pct,
+            "swap": spec["swap"],
+            "alternatives": spec.get("alternatives", []),
+        }
+        nutrient_coverage.append(coverage)
         if ratio < 0.60:
-            nutrient_gaps.append({
-                "key": key,
-                "label": spec["label"],
-                "cluster": spec["cluster"],
-                "value": val,
-                "target": round(target, 1),
-                "unit": spec["unit"],
-                "pct": pct,
-                "swap": spec["swap"],
-                "alternatives": spec.get("alternatives", []),
-            })
+            nutrient_gaps.append(coverage)
             if spec["cluster"] == "brain":
                 missing_brain.append(spec["label"])
         elif short_sleep_today and spec["cluster"] == "brain" and ratio < 0.80:
@@ -443,6 +445,7 @@ def evaluate_diagnostics(state: dict) -> dict:
         "insights": insights,
         "micronutrients_today": micros_today,
         "nutrient_gaps": nutrient_gaps,
+        "nutrient_coverage": nutrient_coverage,
         "nutrient_alarm_count": len(nutrient_gaps),
         "critical_nutrient_alarms": critical_nutrient_alarms,
         "brain_deficit_active": brain_deficit_active,

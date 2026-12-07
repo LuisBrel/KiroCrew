@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import contextlib
+import http.client
+import http.server
 import json
 import os
 import socket
@@ -95,39 +98,47 @@ class ModelRouterTests(unittest.TestCase):
 
     def test_local_routes_expose_the_operator_windows(self) -> None:
         expected = {
-            "claude-local-nemotron-bolt": 262_144,
-            "claude-local-nemotron-lightning": 1_048_576,
-            "claude-local-solstice": 1_048_576,
-            "claude-local-solstice-q6": 1_048_576,
-            "claude-local-qwen36": 262_144,
-            "claude-local-occamy": 262_144,
-            "claude-local-bonsai": 262_144,
+            "glm-ocr": 131_072,
+            "solstice": 250_000,
+            "occamy": 262_144,
+            "inkling[1m]": 1_048_576,
+            "tiel": 262_144,
         }
         self.assertEqual(
             {model: ROUTER.MODELS[model]["context_length"] for model in expected},
             expected,
         )
         self.assertEqual(
-            ROUTER.MODELS["claude-local-nemotron-lightning"]["max_output_tokens"],
-            131_072,
+            ROUTER.MODELS["inkling[1m]"]["max_output_tokens"],
+            65_536,
         )
 
-    def test_qwen36_route_targets_the_exact_mlx_checkpoint(self) -> None:
-        model = ROUTER.MODELS["claude-local-qwen36"]
+    def test_occamy_route_targets_the_exact_mlx_checkpoint(self) -> None:
+        model = ROUTER.MODELS["occamy"]
         self.assertEqual(model["provider"], "local")
-        self.assertEqual(model["target"], "qwen3.6-35b-a3b-oq4e-mtp")
+        self.assertEqual(model["target"], "occamy-1.0-oq6e-mtp")
         self.assertEqual(model["reasoning"], {"kind": "toggle"})
-        self.assertEqual(model["max_output_tokens"], 32_768)
+        self.assertEqual(model["max_output_tokens"], 65_536)
         self.assertTrue(model["preserve_thinking"])
 
-    def test_qwen36_preserves_native_thinking_in_follow_up_turns(self) -> None:
+    def test_inkling_aliases_resolve_to_the_local_route(self) -> None:
+        canonical = ROUTER.MODELS["inkling[1m]"]
+        self.assertEqual(canonical["provider"], "local")
+        self.assertEqual(canonical["target"], "inkling-2-mini-oq4e-mtp")
+        self.assertTrue(canonical["preserve_thinking"])
+        for alias in ("inkling", "claude-local-inkling", "claude-local-inkling[1m]"):
+            with self.subTest(alias=alias):
+                self.assertEqual(ROUTER.MODELS[alias]["target"], canonical["target"])
+                self.assertFalse(ROUTER.MODELS[alias]["advertise"])
+
+    def test_occamy_preserves_native_thinking_in_follow_up_turns(self) -> None:
         payload = {
-            "model": "claude-local-qwen36",
+            "model": "occamy",
             "messages": [{"role": "user", "content": "hello"}],
         }
         ROUTER._prepare_local_payload(
             payload,
-            ROUTER.MODELS["claude-local-qwen36"],
+            ROUTER.MODELS["occamy"],
         )
         converted = ROUTER._anthropic_to_openai(payload)
         self.assertTrue(converted["chat_template_kwargs"]["enable_thinking"])
@@ -146,16 +157,8 @@ class ModelRouterTests(unittest.TestCase):
             self.assertFalse(other.is_set())
         self.assertEqual(ROUTER._LOCAL_CANCEL_REQUESTS, {})
 
-    def test_qwen38_flash_next_is_a_bounded_exclusive_lmstudio_route(self) -> None:
-        model = ROUTER.MODELS["claude-qwen3.8-flash-next-local"]
-        self.assertEqual(model["provider"], "lmstudio")
-        self.assertEqual(model["target"], "qwen3.8-flash-next-ud@q3_k_xl")
-        self.assertEqual(model["context_length"], 262_144)
-        self.assertEqual(model["max_output_tokens"], 32_768)
-        self.assertTrue(model["release_local_models"])
-        self.assertEqual(model["load_timeout_seconds"], 900)
-        self.assertEqual(model["request_timeout_seconds"], 1_200)
-        self.assertTrue(model["openai_compatible"])
+    def test_retired_flash_next_route_is_not_advertised(self) -> None:
+        self.assertNotIn("claude-qwen3.8-flash-next-local", ROUTER.MODELS)
 
     def test_flash_next_uses_system_first_openai_translation(self) -> None:
         payload = {
@@ -384,6 +387,7 @@ class ModelRouterTests(unittest.TestCase):
         try:
             handler = object.__new__(ROUTER.RouterHandler)
             handler.connection = handler_socket
+            handler._stream_lock = threading.RLock()
             handler._local_cancel_event = threading.Event()
             handler._local_cancel_event.set()
 
@@ -407,10 +411,8 @@ class ModelRouterTests(unittest.TestCase):
                 }
             ],
         }
-        ROUTER._prepare_local_payload(
-            payload,
-            ROUTER.MODELS["claude-local-solstice"],
-        )
+        with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "auto"):
+            ROUTER._prepare_local_payload(payload, ROUTER.MODELS["claude-local-solstice"])
         converted = ROUTER._anthropic_to_openai(payload, stream=True)
 
         self.assertEqual(payload["thinking"]["type"], "enabled")
@@ -440,56 +442,56 @@ class ModelRouterTests(unittest.TestCase):
         self.assertEqual(converted["thinking_budget"], 8_000)
         self.assertEqual(converted["chat_template_kwargs"]["reasoning_effort"], "7")
 
-    def test_gemma_default_enables_its_boolean_reasoning(self) -> None:
+    def test_toggle_profile_enables_boolean_reasoning(self) -> None:
         payload = {
-            "model": "claude-gemma-4-12b-local",
+            "model": "synthetic-toggle",
             "messages": [{"role": "user", "content": "hello"}],
             "max_tokens": 3_000,
         }
         ROUTER._prepare_local_payload(
             payload,
-            ROUTER.MODELS["claude-gemma-4-12b-local"],
+            {"reasoning": {"kind": "toggle"}},
         )
 
         self.assertEqual(payload["thinking"]["type"], "enabled")
         self.assertNotIn("output_config", payload)
         self.assertGreater(payload["max_tokens"], payload["thinking"]["budget_tokens"])
 
-    def test_lfm_default_keeps_unsupported_thinking_off(self) -> None:
+    def test_unsupported_profile_keeps_thinking_off(self) -> None:
         payload = {
-            "model": "claude-lfm2.5-2.6b-local",
+            "model": "synthetic-unsupported",
             "messages": [{"role": "user", "content": "hello"}],
         }
         ROUTER._prepare_local_payload(
             payload,
-            ROUTER.MODELS["claude-lfm2.5-2.6b-local"],
+            {},
         )
 
         self.assertEqual(payload["thinking"], {"type": "disabled"})
         self.assertNotIn("output_config", payload)
 
-    def test_lfm_omits_lmstudio_tool_choice_incompatibility(self) -> None:
+    def test_profile_can_omit_incompatible_tool_choice(self) -> None:
         payload = {
-            "model": "claude-lfm2.5-2.6b-local",
+            "model": "synthetic-tool-choice",
             "messages": [{"role": "user", "content": "hello"}],
             "tool_choice": {"type": "auto"},
         }
         ROUTER._prepare_local_payload(
             payload,
-            ROUTER.MODELS["claude-lfm2.5-2.6b-local"],
+            {"omit_tool_choice": True},
         )
 
         self.assertNotIn("tool_choice", payload)
 
-    def test_bonsai_high_maps_to_its_xhigh_level(self) -> None:
+    def test_level_profile_high_maps_to_its_configured_level(self) -> None:
         payload = {
-            "model": "claude-local-bonsai",
+            "model": "synthetic-levels",
             "messages": [{"role": "user", "content": "hello"}],
         }
         with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "high"):
             ROUTER._prepare_local_payload(
                 payload,
-                ROUTER.MODELS["claude-local-bonsai"],
+                {"reasoning": {"kind": "levels", "high": "xhigh"}},
             )
         converted = ROUTER._anthropic_to_openai(payload)
 
@@ -498,13 +500,13 @@ class ModelRouterTests(unittest.TestCase):
 
     def test_reasoning_can_be_disabled_without_editing_code(self) -> None:
         payload = {
-            "model": "claude-local-nemotron-lightning",
+            "model": "inkling[1m]",
             "messages": [{"role": "user", "content": "hello"}],
         }
         with mock.patch.object(ROUTER, "LOCAL_MODELS_REASONING_DEFAULT", "off"):
             ROUTER._prepare_local_payload(
                 payload,
-                ROUTER.MODELS["claude-local-nemotron-lightning"],
+                ROUTER.MODELS["inkling[1m]"],
             )
 
         self.assertEqual(payload["thinking"], {"type": "disabled"})
@@ -641,6 +643,117 @@ class ModelRouterTests(unittest.TestCase):
         handler._iter_upstream_lines = lambda _response: iter(lines)
         handler._relay_openai_stream(object(), "claude-local-occamy")
         return events
+
+    def test_stream_error_finish_is_not_a_successful_turn(self) -> None:
+        events = self._relay([
+            b'data: {"choices":[{"delta":{"content":"[Error: memory limit]"},"finish_reason":null}]}\n',
+            b'data: {"choices":[{"delta":{},"finish_reason":"error"}]}\n',
+            b'data: [DONE]\n',
+        ])
+        self.assertIn("error", [name for name, _ in events])
+        self.assertNotIn("message_stop", [name for name, _ in events])
+        self.assertNotIn("message_delta", [name for name, _ in events])
+
+    def test_stream_error_object_is_not_silently_discarded(self) -> None:
+        events = self._relay([
+            b'data: {"error":{"message":"upstream unavailable"}}\n',
+            b'data: [DONE]\n',
+        ])
+        error = next(payload for name, payload in events if name == "error")
+        self.assertEqual(error["error"]["message"], "upstream unavailable")
+        self.assertNotIn("message_stop", [name for name, _ in events])
+
+    def test_stream_prefill_memory_code_is_not_retryable(self) -> None:
+        for key in ("code", "omlx_code"):
+            for code in ("prefill_memory_aborted", "prefill_memory_exceeded"):
+                with self.subTest(key=key, code=code):
+                    event = {"type": "error", "error": {"message": "memory guard", key: code}}
+                    events = self._relay([b"data: " + ROUTER._json_bytes(event) + b"\n"])
+                    error = next(payload for name, payload in events if name == "error")
+                    self.assertEqual(error["error"]["type"], "invalid_request_error")
+                    self.assertEqual(error["error"]["message"], "memory guard")
+                    self.assertNotIn("message_stop", [name for name, _ in events])
+
+    def test_unstructured_memory_words_do_not_change_error_class(self) -> None:
+        for error in ({"message": "prefill_memory_aborted"},
+                      {"message": "other error", "code": []},
+                      {"message": "other error", "code": "different"}):
+            with self.subTest(error=error):
+                events = self._relay([b"data: " + ROUTER._json_bytes({"error": error}) + b"\n"])
+                payload = next(payload for name, payload in events if name == "error")
+                self.assertEqual(payload["error"]["type"], "api_error")
+
+    def test_http_stream_error_crosses_router_wire_as_failure(self) -> None:
+        class FakeModel(http.server.BaseHTTPRequestHandler):
+            payload = (
+                b'data: {"choices":[{"delta":{"content":"[Error: memory limit]"},"finish_reason":null}]}\n\n'
+                b'data: {"choices":[{"delta":{},"finish_reason":"error"}]}\n\n'
+                b'data: [DONE]\n\n'
+            )
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(self.payload)
+
+            def log_message(self, *_args):
+                pass
+
+        upstream = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeModel)
+        router = ROUTER.ThreadingHTTPServer(("127.0.0.1", 0), ROUTER.RouterHandler)
+        threads = [threading.Thread(target=server.serve_forever, daemon=True)
+                   for server in (upstream, router)]
+        real_connection = http.client.HTTPConnection
+        for thread in threads:
+            thread.start()
+        try:
+            def connect_to_fake(_host, _port, **kwargs):
+                return real_connection("127.0.0.1", upstream.server_port, **kwargs)
+
+            with (mock.patch.object(ROUTER.http.client, "HTTPConnection", side_effect=connect_to_fake),
+                  mock.patch.object(ROUTER, "_local_model_memory_request",
+                                    side_effect=lambda **_kwargs: contextlib.nullcontext())):
+                for payload, expected_type in (
+                    (FakeModel.payload, "api_error"),
+                    (b'data: {"type":"error","error":{"code":"prefill_memory_aborted",'
+                     b'"omlx_code":"prefill_memory_aborted","message":"memory guard"}}\n\n'
+                     b'data: [DONE]\n\n', "invalid_request_error"),
+                ):
+                    with self.subTest(expected_type=expected_type):
+                        FakeModel.payload = payload
+                        client = real_connection("127.0.0.1", router.server_port, timeout=5)
+                        try:
+                            client.request("POST", "/v1/messages", body=json.dumps({
+                                "model": "inkling[1m]", "max_tokens": 32, "stream": True,
+                                "messages": [{"role": "user", "content": "synthetic"}],
+                            }), headers={"Content-Type": "application/json"})
+                            response = client.getresponse()
+                            body = response.read().decode()
+                        finally:
+                            client.close()
+                        self.assertEqual(response.status, 200)
+                        self.assertIn("event: error\n", body)
+                        self.assertIn('"type":"' + expected_type + '"', body)
+                        self.assertNotIn("event: message_stop\n", body)
+                        self.assertNotIn('"stop_reason":"end_turn"', body)
+        finally:
+            for server in (upstream, router):
+                server.shutdown()
+                server.server_close()
+            for thread in threads:
+                thread.join(timeout=3)
+
+    def test_nonstream_error_finish_is_not_a_successful_turn(self) -> None:
+        status, response = ROUTER._openai_to_anthropic(
+            ROUTER._json_bytes({"choices": [{"message": {"content": "[Error: memory limit]"},
+                                            "finish_reason": "error"}]}),
+            "claude-local-occamy",
+        )
+        self.assertEqual(status, 502)
+        self.assertEqual(response["type"], "error")
 
     def test_stream_tool_call_with_stop_finish_reports_tool_use(self) -> None:
         events = self._relay(

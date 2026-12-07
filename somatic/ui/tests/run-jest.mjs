@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
@@ -21,10 +21,20 @@ if (missing.length) {
   // Keep the generated test within the app and remove only this invocation's directory.
   const temp = await mkdtemp(join(uiRoot, 'tests', 'jest-run-'))
   try {
-    const target = join(temp, 'signals.test.cjs')
-    await build({ entryPoints: [join(uiRoot, 'tests', 'signals.jest.tsx')], bundle: true, packages: 'external', platform: 'node', format: 'cjs', outfile: target })
+    const testDir = join(uiRoot, 'tests')
+    const suites = (await readdir(testDir)).filter((name) => /\.jest\.tsx?$/.test(name)).sort()
+    if (suites.length === 0) throw new Error('No *.jest.ts or *.jest.tsx suites found.')
+    const entryPoints = suites.map((name) => ({
+      in: join(testDir, name),
+      out: name.replace(/\.jest\.tsx?$/, '.test'),
+    }))
+    const targets = entryPoints.map(({ out }) => join(temp, out + '.cjs'))
+    await build({
+      entryPoints, bundle: true, packages: 'external', platform: 'node',
+      format: 'cjs', outdir: temp, outExtension: { '.js': '.cjs' },
+    })
     const result = spawnSync(jestBin, [
-      '--env=jsdom', '--runInBand', '--no-watchman', '--cacheDirectory', join(temp, 'cache'), '--runTestsByPath', target,
+      '--env=jsdom', '--runInBand', '--no-watchman', '--cacheDirectory', join(temp, 'cache'), '--runTestsByPath', ...targets,
       '--config', JSON.stringify({ rootDir: uiRoot, testMatch: ['**/*.test.cjs'] }),
     ], { cwd: uiRoot, stdio: 'inherit', env: { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp } })
     if (result.error) throw result.error

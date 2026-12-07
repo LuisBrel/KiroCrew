@@ -67,6 +67,13 @@ def init_db(conn: sqlite3.Connection, today_str: str | None = None) -> None:
         conn.execute("ALTER TABLE food_logs ADD COLUMN additives_json TEXT NOT NULL DEFAULT '[]'")
     if "meal_entry_id" not in food_cols:
         conn.execute("ALTER TABLE food_logs ADD COLUMN meal_entry_id INTEGER")
+    catalog_cols = {r[1] for r in conn.execute("PRAGMA table_info(food_catalog)")}
+    if "source" not in catalog_cols:
+        conn.execute("ALTER TABLE food_catalog ADD COLUMN source TEXT NOT NULL DEFAULT 'catalog'")
+    if "nova_verified" not in catalog_cols:
+        conn.execute("ALTER TABLE food_catalog ADD COLUMN nova_verified INTEGER NOT NULL DEFAULT 1")
+    if "label_override" not in catalog_cols:
+        conn.execute("ALTER TABLE food_catalog ADD COLUMN label_override INTEGER NOT NULL DEFAULT 0")
     wrk_cols = {r[1] for r in conn.execute("PRAGMA table_info(workout_sessions)").fetchall()}
     if "exercise_id" not in wrk_cols:
         conn.execute("ALTER TABLE workout_sessions ADD COLUMN exercise_id TEXT")
@@ -81,6 +88,8 @@ def init_db(conn: sqlite3.Connection, today_str: str | None = None) -> None:
         conn.execute("ALTER TABLE habit_logs ADD COLUMN commute_to_work INTEGER NOT NULL DEFAULT 0")
     if "commute_to_home" not in hab_cols:
         conn.execute("ALTER TABLE habit_logs ADD COLUMN commute_to_home INTEGER NOT NULL DEFAULT 0")
+    if "reading_20_pages" not in hab_cols:
+        conn.execute("ALTER TABLE habit_logs ADD COLUMN reading_20_pages INTEGER NOT NULL DEFAULT 0")
     mood_cols = {r[1] for r in conn.execute("PRAGMA table_info(mood_checkins)").fetchall()}
     if "guided_prompt" not in mood_cols:
         conn.execute("ALTER TABLE mood_checkins ADD COLUMN guided_prompt TEXT")
@@ -168,10 +177,10 @@ def init_db(conn: sqlite3.Connection, today_str: str | None = None) -> None:
                 date, day_mode, sleep_hours, steps_count, tva_vacuums_done,
                 etre_168_adhered, caffeine_before_1400, kitchen_closed_1930,
                 screens_off_2130, epa_dha_2000mg, morning_stretch_done,
-                stretch_steps_json, commute_to_work, commute_to_home, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                stretch_steps_json, commute_to_work, commute_to_home, reading_20_pages, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (today, day_mode, 7.5, 0, 0, 0, 1, 0, 0, 0, 0, "[]", 0, 0, now),
+            (today, day_mode, 7.5, 0, 0, 0, 1, 0, 0, 0, 0, "[]", 0, 0, 0, now),
         )
     conn.commit()
     from plan_engine import seed_plan_defaults
@@ -192,10 +201,10 @@ def ensure_habit_row(conn: sqlite3.Connection, target_date: str) -> dict:
                 date, day_mode, sleep_hours, steps_count, tva_vacuums_done,
                 etre_168_adhered, caffeine_before_1400, kitchen_closed_1930,
                 screens_off_2130, epa_dha_2000mg, morning_stretch_done,
-                stretch_steps_json, commute_to_work, commute_to_home, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                stretch_steps_json, commute_to_work, commute_to_home, reading_20_pages, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (target_date, day_mode, 7.5, 0, 0, 0, 1, 0, 0, 0, 0, "[]", 0, 0, now),
+            (target_date, day_mode, 7.5, 0, 0, 0, 1, 0, 0, 0, 0, "[]", 0, 0, 0, now),
         )
         conn.commit()
         row = conn.execute("SELECT * FROM habit_logs WHERE date = ?", (target_date,)).fetchone()
@@ -250,13 +259,6 @@ def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dic
             (today,),
         ).fetchall()
     ]
-    if not measurements:
-        measurements = [
-            dict(r)
-            for r in conn.execute(
-                "SELECT * FROM body_measurements ORDER BY date ASC, created_at ASC LIMIT 1"
-            ).fetchall()
-        ]
     water_today = [
         dict(r)
         for r in conn.execute(
@@ -345,8 +347,14 @@ def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dic
         ).fetchall()
     ]
 
+    from plan_engine import custom_catalog_entries, fetch_food_catalog
+
+    catalog = fetch_food_catalog(conn)
+
     return {
         "today": today,
+        "food_catalog": catalog,
+        "custom_foods": custom_catalog_entries(catalog),
         "profile": profile,
         "measurements": measurements,
         "water_today": water_today,
@@ -451,6 +459,8 @@ CHALLENGING_MOODS = {
     "overwhelmed", "sad_hurt", "horrible", "depressed",
 }
 
+VALID_MOODS = POSITIVE_MOODS | NEUTRAL_MOODS | CHALLENGING_MOODS
+
 
 def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_DATE, max_date: str | None = None) -> dict:
     """Aggregate emotional valence, triggers, voice notes, and physiology correlations."""
@@ -511,7 +521,7 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
             pos += 1
             if r["sleep_hours"] is not None:
                 pos_sleeps.append(float(r["sleep_hours"]))
-            if r["steps_count"] is not None:
+            if r["steps_count"] is not None and r["steps_count"] > 0:
                 pos_steps.append(int(r["steps_count"]))
             if r["water_ml"]:
                 pos_water_l.append(float(r["water_ml"]) / 1000.0)
@@ -521,7 +531,7 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
             chal += 1
             if r["sleep_hours"] is not None:
                 chal_sleeps.append(float(r["sleep_hours"]))
-            if r["steps_count"] is not None:
+            if r["steps_count"] is not None and r["steps_count"] > 0:
                 chal_steps.append(int(r["steps_count"]))
             if r["water_ml"]:
                 chal_water_l.append(float(r["water_ml"]) / 1000.0)

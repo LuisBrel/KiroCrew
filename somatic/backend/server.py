@@ -5,18 +5,18 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import math
 import mimetypes
 import os
 import sys
 import threading
 import time
 import uuid
-from datetime import date, datetime
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, cast
-from urllib.parse import parse_qs, urlparse
-from zoneinfo import ZoneInfo
+from urllib.parse import parse_qs, unquote, urlparse
 
 BACKEND_DIR = Path(__file__).resolve().parent
 APP_ROOT = BACKEND_DIR.parent
@@ -25,6 +25,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from db import (
     APP_LAUNCH_DATE,
+    VALID_MOODS,
     compute_navy_bf_pct,
     ensure_habit_row,
     fetch_history_summary,
@@ -32,20 +33,27 @@ from db import (
     get_connection,
     init_db,
     is_mutation_applied,
+    madrid_today_iso,
     record_mutation,
     utc_now_iso,
 )
-from nutrition import EXERCISE_MUSCLES
+from nutrition import EXERCISE_MUSCLES, MICRONUTRIENT_KEYS
 from plan_engine import (
+    DietaryViolation,
     batch_restock_pantry,
     compute_daily_intake_and_audit,
+    compute_exposure_and_frequency,
     compute_week_plan_and_shopping,
     deduct_pantry_for_items,
     enrich_food_payload_from_catalog,
+    label_food_payload,
     log_planned_meal,
+    resolve_catalog_plate,
     restore_pantry_for_ref,
+    save_label_catalog,
     update_meal_plan_entry,
     validate_food_allowed,
+    validate_label,
 )
 from proxy_auth import verify_proxy_request
 from reminders_bridge import (
@@ -55,13 +63,23 @@ from reminders_bridge import (
     evaluate_hydration_pacing,
     export_shopping_to_reminders,
     list_reminder_lists,
+    validate_hydration_target,
     validate_reminder_hook_payload,
 )
 from rules import BMR_HARD_FLOOR_KCAL, evaluate_diagnostics
-from vision import VisionValidationError, analyze_vision_payload
+from vision import (
+    MAX_IMAGE_BYTES,
+    VALID_MEAL_SLOTS,
+    VisionValidationError,
+    analyze_vision_payload,
+    looks_like_photo,
+    validate_vision_request,
+)
 
-MADRID_TZ = ZoneInfo("Europe/Madrid")
-MAX_BODY_BYTES = 20 * 1024 * 1024
+# Two 8 MiB photos use about 21.34 MiB in base64, plus JSON and label fields.
+MAX_BODY_BYTES = 23 * 1024 * 1024
+LABEL_PHOTO_FIELDS = ("image_base64", "mime_type", "ingredients_image_base64", "ingredients_mime_type")
+LABEL_PHOTO_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic"}
 
 ASSETS_DIR = APP_ROOT / "assets"
 UPLOADS_DIR = APP_ROOT / "data" / "uploads" / "labels"
@@ -78,10 +96,6 @@ MIME_OVERRIDES = {
     ".png": "image/png",
     ".webp": "image/webp",
 }
-
-
-class DietaryViolation(ValueError):
-    """Raised when a payload contains an excluded food or a disallowed (HIIT) modality."""
 
 
 def _assert_food_allowed(name: object, ingredients: object = "") -> None:
@@ -101,16 +115,31 @@ def _opt_float(value: object, field: str, lo: float = 0.0, hi: float = 1e6) -> f
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
     try:
+        if isinstance(value, bool):
+            raise TypeError
         num = float(cast(Any, value))
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f"invalid_{field}") from exc
-    if not (lo <= num <= hi):
+    if not math.isfinite(num) or not (lo <= num <= hi):
         raise ValueError(f"out_of_range_{field}")
     return num
 
 
-def _madrid_today_iso() -> str:
-    return datetime.now(MADRID_TZ).date().isoformat()
+def _opt_int(value: object, field: str, lo: int = 0, hi: int = 1000000) -> int | None:
+    """Parse an optional integer payload field; rejects non-integral floats/booleans."""
+    num = _opt_float(value, field, float(lo), float(hi))
+    if num is None:
+        return None
+    if not num.is_integer():
+        raise ValueError(f"invalid_{field}")
+    return int(num)
+
+
+def _number(value: object, field: str, lo: float = 0.0, hi: float = 1e6) -> float:
+    num = _opt_float(value, field, lo, hi)
+    if num is None:
+        raise ValueError(f"invalid_{field}")
+    return num
 
 
 _REMINDER_CACHE: dict = {
@@ -203,7 +232,7 @@ def _clamp_req_date(req_date: str | None) -> str | None:
         req_date = date.fromisoformat(req_date).isoformat()
     except ValueError:
         return None
-    today_iso = _madrid_today_iso()
+    today_iso = madrid_today_iso()
     if req_date < APP_LAUNCH_DATE:
         return APP_LAUNCH_DATE
     if req_date > today_iso:
@@ -350,6 +379,7 @@ def create_handler(conn):
         def _state_payload(self, target_date: str | None = None) -> dict:
             state = fetch_state(conn, target_date)
             state["diagnostics"] = evaluate_diagnostics(state)
+            state["exposure"] = compute_exposure_and_frequency(conn, state["today"])
             return state
 
         def _plan_payload(self, week_number: int | None = None, target_date: str | None = None) -> dict:
@@ -384,7 +414,7 @@ def create_handler(conn):
                 return
 
             leaf = self._route_leaf(parsed.path)
-            qs = parse_qs(parsed.query)
+            qs = parse_qs(parsed.query, keep_blank_values=True)
             if leaf == "/state":
                 req_date = _clamp_req_date(next(iter(qs.get("date", [])), None))
                 with db_lock:
@@ -420,18 +450,10 @@ def create_handler(conn):
                 req_date = _clamp_req_date(next(iter(qs.get("date", [])), None))
                 now_hhmm = next(iter(qs.get("now", [])), None)
                 target_ml_raw = next(iter(qs.get("target_ml", [])), None)
-                try:
-                    target_ml = int(target_ml_raw) if target_ml_raw is not None else 3750
-                except (ValueError, TypeError):
-                    _json_response(
-                        self,
-                        422,
-                        {"error": "invalid_target_ml", "detail": "target_ml must be an integer between 1000 and 8000."},
-                    )
-                    return
                 with db_lock:
                     state_payload = self._state_payload(req_date)
                 try:
+                    target_ml = validate_hydration_target(target_ml_raw)
                     if leaf == "/reminders/hydration":
                         payload = evaluate_hydration_pacing(
                             state_payload.get("water_today") or [],
@@ -444,7 +466,7 @@ def create_handler(conn):
                             eating_start=str(prof.get("eating_window_start") or "11:30"),
                             eating_end=str(prof.get("eating_window_end") or "19:30"),
                             caffeine_cutoff=str(prof.get("caffeine_cutoff") or "14:00"),
-                            screens_off=str(prof.get("screens_off_target") or "21:30"),
+                            screens_off=str(prof.get("screen_off_time") or "21:30"),
                             now_hhmm=now_hhmm,
                         )
                     else:
@@ -478,8 +500,25 @@ def create_handler(conn):
                 safe_name = Path(leaf[len("/assets/"):]).name
                 _file_response(self, ASSETS_DIR / safe_name, ASSETS_DIR)
                 return
+            if leaf.startswith("/uploads/meals/"):
+                with db_lock:
+                    photo = conn.execute(
+                        "SELECT mime_type, image FROM meal_photos WHERE food_id = ?",
+                        (leaf.removeprefix("/uploads/meals/"),),
+                    ).fetchone()
+                if photo is None:
+                    _json_response(self, 404, {"error": "photo_not_found"})
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", photo["mime_type"])
+                self.send_header("Content-Length", str(len(photo["image"])))
+                self.send_header("Cache-Control", "private, no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(photo["image"])
+                return
             if leaf.startswith("/uploads/"):
-                safe_name = Path(leaf[len("/uploads/"):]).name
+                safe_name = Path(unquote(leaf[len("/uploads/"):])).name
                 _file_response(self, UPLOADS_DIR / safe_name, UPLOADS_DIR)
                 return
             if leaf.startswith("/voice/"):
@@ -491,10 +530,10 @@ def create_handler(conn):
         def _resolve_today(self, data: dict) -> str:
             raw = data.get("date")
             if not raw:
-                return _madrid_today_iso()
+                return madrid_today_iso()
             iso = date.fromisoformat(str(raw)).isoformat()
             clamped = _clamp_req_date(iso)
-            return clamped or _madrid_today_iso()
+            return clamped or madrid_today_iso()
 
         def _handle_export_reminders(self, data: dict) -> None:
             """Apple Reminders export runs strictly OUTSIDE db_lock (osascript can take up to 35s)."""
@@ -562,11 +601,45 @@ def create_handler(conn):
                     pass
             self._written_files = []
 
+        def _store_label_photo(
+            self, photo: bytes, mime: str, food_name: str, grams: float | None,
+            day: str, now: str, status: str, notes: str | None = None,
+        ) -> str | None:
+            photo_id = f"lbl_{uuid.uuid4().hex}"
+            filename = ""
+            if photo:
+                filename = f"{photo_id}{LABEL_PHOTO_EXTENSIONS.get(mime, '.jpg')}"
+                UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+                path = UPLOADS_DIR / filename
+                self._written_files.append(path)
+                path.write_bytes(photo)
+            conn.execute(
+                "INSERT INTO pending_label_photos "
+                "(id, date, food_name, grams, filename, mime_type, status, notes, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (photo_id, day, food_name, grams, filename, mime, status, notes, now),
+            )
+            return f"/apps/somatic/api/uploads/{filename}" if filename else None
+
         def _do_post_inner(self, parsed, data: dict) -> None:
             today = self._resolve_today(data)
             mutation_id = data.get("mutation_id")
             now = utc_now_iso()
             leaf = self._route_leaf(parsed.path)
+
+            if leaf in ("/reminders/hooks", "/reminders/cron"):
+                validated = validate_reminder_hook_payload(data)
+                hook_date = validated["date"] or today
+                hook_state = self._state_payload(hook_date)
+                hook_res = evaluate_cron_hooks(
+                    hook_state,
+                    hook=validated["hook"],
+                    now_hhmm=validated["now_hhmm"],
+                    target_ml=validated["target_ml"],
+                    dry_run=validated["dry_run"],
+                )
+                _json_response(self, 200, hook_res)
+                return
 
             if is_mutation_applied(conn, mutation_id):
                 if leaf in ("/plan/log-meal", "/plan/update-meal", "/pantry/restock"):
@@ -602,22 +675,73 @@ def create_handler(conn):
                         now,
                     ),
                 )
-            elif leaf == "/food":
+            elif leaf in ("/food", "/labels/save"):
+                if leaf == "/labels/save":
+                    label = validate_label(data)
+                    save_to_catalog = data.get("save_to_catalog", True)
+                    log_meal = data.get("log_meal", "grams" in data)
+                    if type(save_to_catalog) is not bool or type(log_meal) is not bool:
+                        raise ValueError("invalid_label_action")
+                    if not (save_to_catalog or log_meal):
+                        raise ValueError("missing_label_action")
+                    grams = _number(data.get("grams", label["default_pack_grams"]), "grams", 0.1, 5000)
+                    meal_slot = data.get("meal_slot", "meal_2")
+                    if meal_slot not in VALID_MEAL_SLOTS:
+                        raise ValueError("invalid_meal_slot")
+                    image = None
+                    if "image_base64" in data or "ingredients_image_base64" in data:
+                        image = validate_vision_request({
+                            "mode": "label",
+                            **{key: data[key] for key in LABEL_PHOTO_FIELDS if key in data},
+                        })
+                    source = data.get("source", "label_scan" if image else "custom")
+                    if source not in ("label_scan", "custom"):
+                        raise ValueError("invalid_label_source")
+                    catalog_id = save_label_catalog(conn, label, source, data.get("food_id")) if save_to_catalog else None
+                    photo_uri = None
+                    if image and save_to_catalog:
+                        for photo, mime in image["images"]:
+                            uri = self._store_label_photo(photo, mime, label["name"], grams, today, now, "verified")
+                            photo_uri = photo_uri or uri
+                    if not log_meal:
+                        record_mutation(conn, mutation_id)
+                        conn.commit()
+                        _json_response(self, 200, self._state_payload(today))
+                        return
+                    data = {
+                        **label_food_payload(label, grams, source, catalog_id),
+                        "meal_slot": meal_slot, "photo_uri": photo_uri,
+                    }
+                if "catalog_portions" in data:
+                    if data.get("meal_slot", "meal_2") not in VALID_MEAL_SLOTS:
+                        raise ValueError("invalid_meal_slot")
+                    data.update(resolve_catalog_plate(conn, data["catalog_portions"]))
                 items = data.get("items", [])
                 if not isinstance(items, list):
                     raise ValueError("items_must_be_list")
                 for it in items:
-                    if isinstance(it, dict):
-                        _assert_food_allowed(it.get("name"), it.get("ingredients_text"))
-                        if it.get("food_id"):
-                            _assert_food_allowed(str(it["food_id"]).replace("_", " "))
+                    if not isinstance(it, dict):
+                        raise TypeError("invalid_food_item")
+                    _assert_food_allowed(it.get("name"), it.get("ingredients_text"))
+                    if it.get("food_id"):
+                        _assert_food_allowed(str(it["food_id"]).replace("_", " "))
+                    for field in ("grams", "kcal", "sugar_g", "added_sugar_g", "sodium_mg", *MICRONUTRIENT_KEYS):
+                        _opt_float(it.get(field), field)
+                    nova_item = _opt_int(it.get("nova_group"), "nova_group", 1, 4)
+                    if nova_item is not None:
+                        it["nova_group"] = nova_item
                 micros = data.get("micronutrients") or {}
-                if not micros and items:
-                    from nutrition import MICRONUTRIENT_KEYS
-                    micros = {
-                        k: round(sum(float(it.get(k, 0) or 0) for it in items if isinstance(it, dict)), 2)
-                        for k in MICRONUTRIENT_KEYS
-                    }
+                if not isinstance(micros, dict):
+                    raise ValueError("micronutrients_must_be_object")
+                if micros:
+                    micros = {key: _number(value, key) for key, value in micros.items()}
+                elif items:
+                    micros = {key: round(sum(float(it.get(key) or 0) for it in items), 2) for key in MICRONUTRIENT_KEYS}
+                for key in ("total_sugar_g", "total_added_sugar_g", "total_sodium_mg"):
+                    _opt_float(data.get(key), key)
+                nova_top = _opt_int(data.get("nova_group"), "nova_group", 1, 4)
+                if nova_top is not None:
+                    data["nova_group"] = nova_top
                 enriched = enrich_food_payload_from_catalog(conn, data)
                 food_id = f"food_{uuid.uuid4().hex[:10]}"
                 conn.execute(
@@ -635,15 +759,15 @@ def create_handler(conn):
                         data.get("timestamp") or now,
                         today,
                         data.get("meal_slot", "meal_1"),
-                        json.dumps(items),
-                        float(data.get("total_kcal", 0)),
-                        float(data.get("total_protein_g", 0)),
-                        float(data.get("total_carbs_g", 0)),
-                        float(data.get("total_fat_g", 0)),
-                        float(data.get("total_sfa_g", 0)),
-                        float(data.get("total_fiber_g", 0)),
-                        float(data.get("total_soluble_fiber_g", 0)),
-                        float(data.get("total_epa_dha_mg", 0)),
+                        enriched["items_json"],
+                        _number(data.get("total_kcal", 0), "total_kcal"),
+                        _number(data.get("total_protein_g", 0), "total_protein_g"),
+                        _number(data.get("total_carbs_g", 0), "total_carbs_g"),
+                        _number(data.get("total_fat_g", 0), "total_fat_g"),
+                        _number(data.get("total_sfa_g", 0), "total_sfa_g"),
+                        _number(data.get("total_fiber_g", 0), "total_fiber_g"),
+                        _number(data.get("total_soluble_fiber_g", 0), "total_soluble_fiber_g"),
+                        _number(data.get("total_epa_dha_mg", 0), "total_epa_dha_mg"),
                         enriched["total_sugar_g"],
                         enriched["total_added_sugar_g"],
                         enriched["total_sodium_mg"],
@@ -656,44 +780,39 @@ def create_handler(conn):
                         now,
                     ),
                 )
+                if "meal_photo" in data:
+                    raw_photo = data["meal_photo"]
+                    if not isinstance(raw_photo, dict):
+                        raise TypeError("invalid_meal_photo")
+                    photo, mime = validate_vision_request({"mode": "meal", **raw_photo})["images"][0]
+                    if not looks_like_photo(photo, mime):
+                        raise ValueError("Invalid meal photo")
+                    conn.execute("INSERT INTO meal_photos VALUES (?, ?, ?)", (food_id, mime, photo))
+                    conn.execute("UPDATE food_logs SET photo_uri = ? WHERE id = ?",
+                                 (f"/apps/somatic/api/uploads/meals/{food_id}", food_id))
                 deduct_pantry_for_items(conn, items, ref_id=food_id, idempotency_prefix=mutation_id)
             elif leaf == "/labels/upload":
                 food_name = str(data.get("food_name") or "Custom Label").strip() or "Custom Label"
                 _assert_food_allowed(food_name)
-                grams = data.get("grams")
-                mime_type = str(data.get("mime_type") or "image/jpeg")
-                ext = ".png" if "png" in mime_type else ".webp" if "webp" in mime_type else ".jpg"
-                raw_b64 = str(data.get("image_base64") or "")
-                if "," in raw_b64:
-                    raw_b64 = raw_b64.split(",", 1)[1]
-                UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-                lbl_id = f"lbl_{uuid.uuid4().hex[:10]}"
-                filename = f"{lbl_id}{ext}"
-                if raw_b64:
+                upload_grams = float(data["grams"]) if data.get("grams") is not None else None
+                if "ingredients_image_base64" in data or "ingredients_mime_type" in data:
+                    images = validate_vision_request({
+                        "mode": "label",
+                        **{key: data[key] for key in LABEL_PHOTO_FIELDS if key in data},
+                    })["images"]
+                else:
+                    mime_type = str(data.get("mime_type") or "image/jpeg")
+                    raw_b64 = str(data.get("image_base64") or "").split(",", 1)[-1]
                     decoded = base64.b64decode(raw_b64, validate=True)
-                    if len(decoded) > 8 * 1024 * 1024:
+                    if len(decoded) > MAX_IMAGE_BYTES:
                         _json_response(self, 400, {"error": "image_exceeds_8mb"})
                         return
-                    (UPLOADS_DIR / filename).write_bytes(decoded)
-                    self._written_files.append(UPLOADS_DIR / filename)
-                conn.execute(
-                    """
-                    INSERT INTO pending_label_photos (
-                        id, date, food_name, grams, filename, mime_type, status, notes, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        lbl_id,
-                        today,
-                        food_name,
-                        float(grams) if grams is not None else None,
-                        filename if raw_b64 else "",
-                        mime_type,
-                        "pending_review",
-                        data.get("notes"),
-                        now,
-                    ),
-                )
+                    images = [(decoded, mime_type)]
+                photo_uri = None
+                for index, (photo, mime) in enumerate(images):
+                    notes = "Ingredients photo" if index else data.get("notes")
+                    uri = self._store_label_photo(photo, mime, food_name, upload_grams, today, now, "pending_review", notes)
+                    photo_uri = photo_uri or uri
                 if data.get("log_meal"):
                     conn.execute(
                         """
@@ -709,7 +828,7 @@ def create_handler(conn):
                             now,
                             today,
                             data.get("meal_slot", "snack"),
-                            json.dumps([{"name": food_name, "grams": float(grams or 0), "kcal": float(data.get("kcal") or 0)}]),
+                            json.dumps([{"name": food_name, "grams": float(upload_grams or 0), "kcal": float(data.get("kcal") or 0)}]),
                             float(data.get("kcal") or 0),
                             float(data.get("protein_g") or 0),
                             float(data.get("carbs_g") or 0),
@@ -720,7 +839,7 @@ def create_handler(conn):
                             0.0,
                             "{}",
                             "label_photo",
-                            f"/apps/somatic/api/uploads/{filename}" if raw_b64 else None,
+                            photo_uri,
                             1,
                             now,
                         ),
@@ -739,12 +858,21 @@ def create_handler(conn):
                         return
                     exercise_name = str(data.get("exercise_name") or exercise_id)
                     set_details = data.get("set_details") or []
-                    sets_completed = max(1, int(data.get("sets_completed") or len(set_details) or 3))
-                    reps = max(1, int(data.get("reps") or 8))
-                    weight_kg = max(0.0, float(data.get("weight_kg") or 0.0))
-                    rpe = max(1.0, min(10.0, float(data.get("rpe") or 7.5)))
-                    dur = max(1, int(data.get("duration_min") or 6))
-                    met = max(1.0, float(data.get("met_value") or 5.2))
+                    if not isinstance(set_details, list):
+                        raise ValueError("set_details_must_be_list")
+                    for detail in set_details:
+                        if not isinstance(detail, dict):
+                            raise TypeError("invalid_set_detail")
+                        _opt_float(detail.get("reps"), "reps", 1, 1000)
+                        _opt_float(detail.get("weight_kg"), "weight_kg", 0, 1000)
+                        _opt_float(detail.get("rpe"), "rpe", 1, 10)
+                    sets_completed = int(_number(data.get("sets_completed", len(set_details) or 3), "sets_completed", 1, 1000))
+                    reps = int(_number(data.get("reps", 8), "reps", 1, 1000))
+                    weight_kg = _number(data.get("weight_kg", 0), "weight_kg", 0, 1000)
+                    rpe = _number(data.get("rpe", 7.5), "rpe", 1, 10)
+                    dur = int(_number(data.get("duration_min", 6), "duration_min", 1, 1440))
+                    met = _number(data.get("met_value", 5.2), "met_value", 1, 100)
+                    _opt_float(data.get("met_minutes"), "met_minutes", 0, 144000)
                     met_min = round(dur * met, 1)
                     muscles = list(data.get("target_muscles") or EXERCISE_MUSCLES.get(exercise_id, ()))
                     ex_entry = {
@@ -841,9 +969,9 @@ def create_handler(conn):
                         ),
                     )
                 else:
-                    dur = int(data.get("duration_min", 45))
-                    met = float(data.get("met_value", 5.0))
-                    met_min = float(data.get("met_minutes", round(dur * met, 1)))
+                    dur = int(_number(data.get("duration_min", 45), "duration_min", 1, 1440))
+                    met = _number(data.get("met_value", 5.0), "met_value", 0.1, 100)
+                    met_min = _number(data.get("met_minutes", round(dur * met, 1)), "met_minutes", 0, 144000)
                     conn.execute(
                         """
                         INSERT INTO workout_sessions (
@@ -861,11 +989,11 @@ def create_handler(conn):
                             dur,
                             met,
                             met_min,
-                            data.get("steps"),
+                            _opt_float(data.get("steps"), "steps", 0, 1000000),
                             json.dumps(data.get("exercises", [])),
-                            data.get("tva_sets_completed"),
-                            data.get("tva_hold_seconds"),
-                            data.get("rpe"),
+                            _opt_float(data.get("tva_sets_completed"), "tva_sets_completed", 0, 1000),
+                            _opt_float(data.get("tva_hold_seconds"), "tva_hold_seconds", 0, 86400),
+                            _opt_float(data.get("rpe"), "rpe", 1, 10),
                             1 if data.get("completed", True) else 0,
                             now,
                         ),
@@ -883,7 +1011,7 @@ def create_handler(conn):
                     "day_mode", "sleep_hours", "steps_count", "tva_vacuums_done",
                     "etre_168_adhered", "caffeine_before_1400", "kitchen_closed_1930",
                     "screens_off_2130", "epa_dha_2000mg", "morning_stretch_done",
-                    "commute_to_work", "commute_to_home",
+                    "commute_to_work", "commute_to_home", "reading_20_pages",
                 ):
                     if key in data:
                         val = data[key]
@@ -891,6 +1019,7 @@ def create_handler(conn):
                             "tva_vacuums_done", "etre_168_adhered", "caffeine_before_1400",
                             "kitchen_closed_1930", "screens_off_2130", "epa_dha_2000mg",
                             "morning_stretch_done", "commute_to_work", "commute_to_home",
+                            "reading_20_pages",
                         ):
                             val = 1 if val else 0
                         cur[key] = val
@@ -910,8 +1039,9 @@ def create_handler(conn):
                         date, day_mode, sleep_hours, steps_count, tva_vacuums_done,
                         etre_168_adhered, caffeine_before_1400, kitchen_closed_1930,
                         screens_off_2130, epa_dha_2000mg, morning_stretch_done,
-                        stretch_steps_json, commute_to_work, commute_to_home, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        stretch_steps_json, commute_to_work, commute_to_home,
+                        reading_20_pages, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(date) DO UPDATE SET
                         day_mode=excluded.day_mode,
                         sleep_hours=excluded.sleep_hours,
@@ -926,6 +1056,7 @@ def create_handler(conn):
                         stretch_steps_json=excluded.stretch_steps_json,
                         commute_to_work=excluded.commute_to_work,
                         commute_to_home=excluded.commute_to_home,
+                        reading_20_pages=excluded.reading_20_pages,
                         updated_at=excluded.updated_at
                     """,
                     (
@@ -943,16 +1074,17 @@ def create_handler(conn):
                         json.dumps(cur.get("stretch_steps", [])),
                         int(cur["commute_to_work"]),
                         int(cur["commute_to_home"]),
+                        int(cur.get("reading_20_pages", 0)),
                         now,
                     ),
                 )
             elif leaf == "/measurements":
                 profile = dict(conn.execute("SELECT height_cm FROM user_profile LIMIT 1").fetchone())
                 height_cm = float(profile["height_cm"])
-                waist_cm = float(data["waist_cm"])
-                weight_kg = float(data["weight_kg"])
-                neck_cm = float(data.get("neck_cm") or 41.0)
-                if weight_kg <= 0 or not (0 < neck_cm < waist_cm):
+                waist_cm = _number(data.get("waist_cm"), "waist_cm", 1, 500)
+                weight_kg = _number(data.get("weight_kg"), "weight_kg", 1, 1000)
+                neck_cm = _opt_float(data.get("neck_cm"), "neck_cm", 1, 500) or 41.0
+                if neck_cm >= waist_cm:
                     raise ValueError("invalid_measurement_range")
                 navy = compute_navy_bf_pct(waist_cm, neck_cm, height_cm)
                 conn.execute(
@@ -969,16 +1101,22 @@ def create_handler(conn):
                         waist_cm,
                         round(waist_cm / height_cm, 3),
                         neck_cm,
-                        data.get("chest_cm"),
-                        data.get("hip_cm"),
+                        _opt_float(data.get("chest_cm"), "chest_cm", 1, 500),
+                        _opt_float(data.get("hip_cm"), "hip_cm", 1, 500),
                         navy,
-                        data.get("peritoneal_tension_score"),
-                        data.get("belt_notch"),
+                        _opt_float(data.get("peritoneal_tension_score"), "peritoneal_tension_score", 1, 5),
+                        _opt_float(data.get("belt_notch"), "belt_notch", 0, 100),
                         1 if data.get("is_fasted", True) else 0,
                         now,
                     ),
                 )
             elif leaf == "/mood":
+                mood = data.get("mood", "neutral")
+                if not isinstance(mood, str) or mood not in VALID_MOODS:
+                    raise ValueError("invalid_mood")
+                tags = data.get("context_tags", [])
+                if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
+                    raise ValueError("invalid_context_tags")
                 voice_filename = ""
                 raw_voice = str(data.get("voice_base64") or "")
                 if raw_voice:
@@ -1007,20 +1145,20 @@ def create_handler(conn):
                         data.get("timestamp") or now,
                         today,
                         data.get("period", "ad_hoc"),
-                        data.get("mood", "neutral"),
-                        json.dumps(data.get("context_tags", [])),
+                        mood,
+                        json.dumps(tags),
                         data.get("note"),
                         data.get("guided_prompt"),
                         voice_filename or None,
-                        float(data["voice_duration_sec"]) if data.get("voice_duration_sec") is not None else None,
+                        _opt_float(data.get("voice_duration_sec"), "voice_duration_sec", 0, 86400),
                         data.get("transcript"),
                         now,
                     ),
                 )
             elif leaf == "/food/delete":
                 row_id = str(data.get("id") or "")
-                restore_pantry_for_ref(conn, row_id)
-                conn.execute("DELETE FROM food_logs WHERE id = ?", (row_id,))
+                if conn.execute("DELETE FROM food_logs WHERE id = ?", (row_id,)).rowcount:
+                    restore_pantry_for_ref(conn, row_id)
             elif leaf == "/plan/log-meal":
                 try:
                     res = log_planned_meal(conn, int(data["meal_entry_id"]), today, idempotency_key=mutation_id)
@@ -1116,19 +1254,6 @@ def create_handler(conn):
                     conn.rollback()
                     _json_response(self, rejection[0], rejection[1])
                     return
-            elif leaf in ("/reminders/hooks", "/reminders/cron"):
-                validated = validate_reminder_hook_payload(data)
-                hook_date = validated["date"] or today
-                hook_state = self._state_payload(hook_date)
-                hook_res = evaluate_cron_hooks(
-                    hook_state,
-                    hook=validated["hook"],
-                    now_hhmm=validated["now_hhmm"],
-                    target_ml=validated["target_ml"],
-                    dry_run=validated["dry_run"],
-                )
-                _json_response(self, 200, hook_res)
-                return
             else:
                 _json_response(self, 404, {"error": "not_found"})
                 return

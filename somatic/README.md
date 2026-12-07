@@ -1,6 +1,8 @@
-# Kirocrew // SOMATIC
+# Somatic
 
-A calm, mobile-first KiroCrew Gateway app for visceral adipose tissue eradication, body recomposition, habit tracking, and adaptive psychophysiology.
+Somatic opens to the daily diary on a phone or desktop through the KiroCrew gateway. Log food, photograph a meal, record activity or add water. The date at the top controls which day receives each entry. Progress includes recorded measurements, past days and the interactive muscle map.
+
+Meal photos are resized on the device. The backend asks its loopback vision service to match visible foods to the catalog. Review the foods and portions, add any missing ingredients, then save. The gateway calculates the nutrients from the confirmed gram weights and stores the meal and optional photo together in SQLite. An unreadable image opens manual entry. Meal recognition defaults to `inkling-2-mini-oq4e-mtp` and package-label OCR to `glm-ocr-mlx-8bit` on the existing local service at port 8199. Set `SOMATIC_DISABLE_LOCAL_VISION=1` to use manual entry throughout.
 
 ## Architecture
 - **KiroCrew Gateway UI (`ui/`):** React + TypeScript bundled with `esbuild` (`ui/build.mjs` → `ui/dist/index.mjs`), designed for iOS Safari and desktop access through the KiroCrew Gateway.

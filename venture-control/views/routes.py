@@ -18,6 +18,7 @@ from .approvals import approvals_view, draft_view, mark
 from .boards import calendar_view, pipeline_view
 from .business import Reader, Rejected, Unconfigured, ViewError, root_from_rows
 from .library import library_view
+from .ventures import venture_command_view, venture_compute_view, venture_growth_view, ventures_list_view
 
 APP = "venture-control"
 SCHEMA = "venture.views.v1"
@@ -173,8 +174,54 @@ async def mark_draft(request, ctx=None):
     return _json(_envelope("mark", "marked", **{k: v for k, v in result.items() if k != "status"}))
 
 
+async def ventures_list(request, ctx=None):
+    await _admit(request)
+    _query(request, set())
+    try:
+        reader = await _reader(request)
+        body = await asyncio.to_thread(ventures_list_view, reader)
+    except (ViewError, OSError, ValueError, TypeError, RecursionError) as exc:
+        return _refusal("ventures", exc)
+    return _json(_envelope("ventures", "live" if body["ventures"] else "empty", **body))
+
+
+async def venture_command(request, ctx=None):
+    await _admit(request)
+    _query(request, {"venture"})
+    try:
+        reader = await _reader(request)
+        body = await asyncio.to_thread(venture_command_view, reader, request.query.get("venture"))
+    except (ViewError, OSError, ValueError, TypeError, RecursionError) as exc:
+        return _refusal("venture_command", exc)
+    return _json(_envelope("venture_command", "live", **body))
+
+
+async def venture_growth(request, ctx=None):
+    await _admit(request)
+    _query(request, {"venture"})
+    try:
+        reader = await _reader(request)
+        body = await asyncio.to_thread(venture_growth_view, reader, request.query.get("venture"))
+    except (ViewError, OSError, ValueError, TypeError, RecursionError) as exc:
+        return _refusal("venture_growth", exc)
+    return _json(_envelope("venture_growth", "live" if body["channels"] else "empty", **body))
+
+
+async def venture_compute(request, ctx=None):
+    await _admit(request)
+    _query(request, {"venture"})
+    try:
+        reader = await _reader(request)
+        body = await asyncio.to_thread(venture_compute_view, reader, request.query.get("venture"))
+    except (ViewError, OSError, ValueError, TypeError, RecursionError) as exc:
+        return _refusal("venture_compute", exc)
+    return _json(_envelope("venture_compute", "live" if (body["local"] or body["cloud"]) else "empty", **body))
+
+
 def register_routes(ctx=None):
     from kiro_crew.apps.route_registry import AppRoute
     return [AppRoute("GET", "/views/pipeline", pipeline), AppRoute("GET", "/views/calendar", calendar),
             AppRoute("GET", "/views/library", library), AppRoute("GET", "/views/approvals", approvals),
-            AppRoute("GET", "/views/approvals/draft", draft), AppRoute("POST", "/views/approvals/mark", mark_draft)]
+            AppRoute("GET", "/views/approvals/draft", draft), AppRoute("POST", "/views/approvals/mark", mark_draft),
+            AppRoute("GET", "/views/ventures", ventures_list), AppRoute("GET", "/views/ventures/command", venture_command),
+            AppRoute("GET", "/views/ventures/growth", venture_growth), AppRoute("GET", "/views/ventures/compute", venture_compute)]

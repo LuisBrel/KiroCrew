@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import TypedDict
 
 ALL_MUSCLE_ZONES = (
@@ -225,8 +226,10 @@ def compute_muscle_activation_map(workouts_14d: list[dict], today_str: str) -> d
     worked_today: set[str] = set()
     worked_week: set[str] = set()
 
+    week_start = (date.fromisoformat(today_str) - timedelta(days=6)).isoformat()
     for w in workouts_14d:
-        if not w.get("completed", 1):
+        workout_date = w.get("date") or ""
+        if not (week_start <= workout_date <= today_str) or not w.get("completed", 1):
             continue
         zones: list[str] = []
         if w.get("target_muscles"):
@@ -240,7 +243,7 @@ def compute_muscle_activation_map(workouts_14d: list[dict], today_str: str) -> d
             if isinstance(ex, dict) and ex.get("id") in EXERCISE_MUSCLES:
                 zones.extend(EXERCISE_MUSCLES[ex["id"]])
 
-        if w.get("date") == today_str:
+        if workout_date == today_str:
             worked_today.update(zones)
         else:
             worked_week.update(zones)

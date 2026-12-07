@@ -27,6 +27,7 @@
   ],
   "skills": [
     "skills/ai-research-bench",
+    "skills/checkpoint-architecture",
     "setup/session-folders"
   ],
   "ui": {
@@ -49,12 +50,18 @@
     "healthCheck": "/health",
     "routes": "/apps/ai-research-bench/api",
     "type": "python",
-    "signedPrincipal": true
+    "signedPrincipal": true,
+    "hooks": {
+      "routes": "backend.conductor_routes:register_routes"
+    }
   },
   "permissions": {
     "api": [
-      "/apps/ai-research-bench/api"
+      "/apps/ai-research-bench/api",
+      "/api/apps/ai-research-bench/conductor",
+      "/api/chat/slots/ai-research-bench-conductor-*"
     ],
+    "chatSlots": true,
     "mcpTools": [
       "@kirocrew-dashboard/chat_folder_tree",
       "@kirocrew-dashboard/chat_folder_create"

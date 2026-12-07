@@ -6,9 +6,9 @@ import platform
 import subprocess
 from datetime import date, datetime
 from typing import Any
-from zoneinfo import ZoneInfo
 
-MADRID_TZ = ZoneInfo("Europe/Madrid")
+from db import MADRID_TZ
+
 VALID_HOOK_MODES = ("all", "hydration", "etre")
 ALLOWED_HOOK_KEYS = {"hook", "now_hhmm", "date", "target_ml", "dry_run", "mutation_id"}
 
@@ -255,7 +255,7 @@ def evaluate_hydration_pacing(
 
     evening_skew_risk = (
         (now_min >= 18 * 60 and consumed_ml < safe_target * 0.65)
-        or (consumed_ml > 0 and (evening_ml / consumed_ml) > 0.45)
+        or (now_min >= start_min and consumed_ml > 0 and (evening_ml / consumed_ml) > 0.45)
     )
 
     if consumed_ml >= safe_target:
@@ -271,6 +271,11 @@ def evaluate_hydration_pacing(
             f"Pre-sleep taper active after 21:30 ({consumed_ml} / {safe_target} ml logged) — "
             "sip sparingly to protect sleep continuity."
         )
+    elif now_min < start_min:
+        pacing_status = "on_track"
+        due = False
+        next_reminder_ml = min(500, remaining_ml)
+        message = f"Quiet window ({resolved_hhmm}). Front-load hydration from 07:00."
     elif deficit_ml >= 250 or (now_min <= 9 * 60 and consumed_ml < 500):
         pacing_status = "behind"
         due = True
@@ -386,6 +391,20 @@ def evaluate_etre_countdown(
     }
 
 
+def validate_hydration_target(raw: object) -> int:
+    if raw is None:
+        return 3750
+    try:
+        if isinstance(raw, bool) or not isinstance(raw, (int, str)):
+            raise TypeError
+        target_ml = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ReminderHookValidationError("invalid_target_ml", "Field 'target_ml' must be an integer.", field="target_ml") from exc
+    if not (1000 <= target_ml <= 8000):
+        raise ReminderHookValidationError("out_of_range_target_ml", "Field 'target_ml' must be between 1000 and 8000.", field="target_ml")
+    return target_ml
+
+
 def validate_reminder_hook_payload(data: object) -> dict[str, Any]:
     """Validate optional POST body for /reminders/hooks and /reminders/cron."""
     if data is None:
@@ -426,17 +445,7 @@ def validate_reminder_hook_payload(data: object) -> dict[str, Any]:
         except ValueError as exc:
             raise ReminderHookValidationError("invalid_date", "Field 'date' must be a YYYY-MM-DD string.", field="date") from exc
 
-    target_ml = 3750
-    if data.get("target_ml") is not None:
-        raw_t = data["target_ml"]
-        if isinstance(raw_t, bool):
-            raise ReminderHookValidationError("invalid_target_ml", "Field 'target_ml' must be an integer.", field="target_ml")
-        try:
-            target_ml = int(raw_t)
-        except (TypeError, ValueError) as exc:
-            raise ReminderHookValidationError("invalid_target_ml", "Field 'target_ml' must be an integer.", field="target_ml") from exc
-        if not (1000 <= target_ml <= 8000):
-            raise ReminderHookValidationError("out_of_range_target_ml", "Field 'target_ml' must be between 1000 and 8000.", field="target_ml")
+    target_ml = validate_hydration_target(data.get("target_ml"))
 
     dry_run = bool(data.get("dry_run", False))
     return {
@@ -486,6 +495,8 @@ def evaluate_cron_hooks(
         etre = evaluate_etre_countdown(
             eating_start=str(profile.get("eating_window_start") or "11:30"),
             eating_end=str(profile.get("eating_window_end") or "19:30"),
+            caffeine_cutoff=str(profile.get("caffeine_cutoff") or "14:00"),
+            screens_off=str(profile.get("screen_off_time") or "21:30"),
             now_hhmm=resolved_hhmm,
         )
         for note in etre["notifications"]:

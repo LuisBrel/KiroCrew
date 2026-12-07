@@ -84,8 +84,101 @@ export interface StrengthProgressSummary {
   }
 }
 
+export type LabPhase = 'baseline' | 'week_12' | 'week_24'
+
+export interface HomaValues {
+  fasting_glucose_mg_dl: number | null
+  fasting_insulin_uiu_ml: number | null
+  homa_ir: number | null
+}
+
+export type CatalogCategory = 'carb' | 'protein' | 'legume' | 'veg' | 'fat' | 'supplement'
+
+export interface LabelAdditive {
+  code: string
+  name: string
+  category?: string
+}
+
+export interface CatalogFood {
+  label_override?: number
+  source?: string
+  id: string
+  name: string
+  brand?: string
+  default_store?: string
+  category: CatalogCategory
+  default_pack_grams: number
+  kcal_per_100g: number
+  protein_per_100g: number
+  carbs_per_100g: number
+  fat_per_100g: number
+  sfa_per_100g: number
+  fiber_per_100g: number
+  soluble_fiber_per_100g: number
+  epa_dha_mg_per_100g: number
+  micronutrients_per_100g?: Record<string, number>
+}
+
+export interface FoodFrequencyEntry {
+  food_id: string
+  name: string
+  category: string
+  count_7d: number
+  count_30d: number
+  days_7d: number
+  days_30d: number
+  total_grams_7d: number
+  total_grams_30d: number
+  last_date: string
+}
+
+export interface ExposureSnapshot {
+  food_frequency: {
+    diversity_7d: number
+    diversity_30d: number
+    top_foods: FoodFrequencyEntry[]
+  }
+  chemical_exposure: {
+    additives: Array<LabelAdditive & { count_7d: number; count_30d: number; source_foods: string[]; sources_7d?: Record<string, number>; sources_30d?: Record<string, number>; last_date: string }>
+    nova_7d_kcal_pct: Record<`nova_${1 | 2 | 3 | 4}`, number>
+    unclassified_7d_kcal_pct: number
+    additive_free_days_7d: number
+    additive_free_streak: number
+    logged_days_7d: number
+  }
+}
+
+export interface NutrientSource {
+  food_id: string
+  label: string
+  grams: number
+  yield_text: string
+  tag: string
+  prep_time?: string
+  cost_tier?: string
+  spain_price_eur?: string
+  pct_target?: number
+  source_type?: string
+}
+
+export interface NutrientCoverage {
+  key: string
+  label: string
+  cluster: string
+  value: number
+  target: number
+  unit: string
+  pct: number
+  swap: string
+  alternatives?: NutrientSource[]
+}
+
 export interface SomaticState {
   today: string
+  food_catalog?: CatalogFood[]
+  custom_foods?: CatalogFood[]
+  exposure?: ExposureSnapshot
   profile: {
     id: string
     age: number
@@ -100,6 +193,9 @@ export interface SomaticState {
     eating_window_start: string
     eating_window_end: string
     caffeine_cutoff: string
+    screen_off_time: string
+    sleep_target_start: string
+    sleep_target_end: string
     diet_start_date: string
     protocol_week: number
   }
@@ -124,10 +220,11 @@ export interface SomaticState {
     beverage_type: string
   }>
   food_today: Array<{
+    photo_uri?: string | null
     id: string
     timestamp: string
     meal_slot: string
-    items?: Array<{ name: string; grams?: number; kcal?: number }>
+    items?: Array<{ food_id?: string; name: string; grams?: number; kcal?: number }>
     total_kcal: number
     total_protein_g: number
     total_carbs_g: number
@@ -138,6 +235,7 @@ export interface SomaticState {
     total_epa_dha_mg: number
   }>
   workouts_14d: Array<{
+    created_at?: string
     id: string
     date: string
     modality: string
@@ -164,6 +262,7 @@ export interface SomaticState {
     stretch_steps?: string[]
     commute_to_work?: number
     commute_to_home?: number
+    reading_20_pages?: number
   }>
   pending_labels?: Array<{
     id: string
@@ -203,16 +302,13 @@ export interface SomaticState {
   }>
   mood_analytics?: MoodAnalytics
   strength_progress?: StrengthProgressSummary
-  labs: Array<{
+  labs: Array<HomaValues & {
     id: string
     date: string
     phase: string
-    alt_u_l?: number
-    fasting_triglycerides_mg_dl?: number
-    fasting_glucose_mg_dl?: number
-    fasting_insulin_uiu_ml?: number
-    homa_ir?: number
-    hba1c_pct?: number
+    alt_u_l: number | null
+    fasting_triglycerides_mg_dl: number | null
+    hba1c_pct: number | null
   }>
   diagnostics: {
     effective_day_mode: string
@@ -239,28 +335,8 @@ export interface SomaticState {
       action_label?: string
     }>
     micronutrients_today?: Record<string, number>
-    nutrient_gaps?: Array<{
-      key: string
-      label: string
-      cluster: string
-      value: number
-      target: number
-      unit: string
-      pct: number
-      swap: string
-      alternatives?: Array<{
-        food_id: string
-        label: string
-        grams: number
-        yield_text: string
-        tag: string
-        prep_time?: string
-        cost_tier?: string
-        spain_price_eur?: string
-        pct_target?: number
-        source_type?: string
-      }>
-    }>
+    nutrient_gaps?: NutrientCoverage[]
+    nutrient_coverage?: NutrientCoverage[]
     nutrient_alarm_count?: number
     critical_nutrient_alarms?: string[]
     brain_deficit_active?: boolean
@@ -452,7 +528,7 @@ export interface FoodAuditEntry {
   added_sugar_g: number
   natural_sugar_note: string
   sodium_mg: number
-  nova_group: number
+  nova_group: number | null
   ingredients_text: string
   additives: AdditiveItem[]
 }
@@ -543,15 +619,62 @@ export interface VisionDetectedItem {
   sfa_g: number
   fiber_g: number
   soluble_fiber_g: number
-  confidence: number
+  confidence: number | null
   cooked_state_note?: string | null
 }
 
+export interface VisionRequest {
+  mode: VisionMode
+  image_base64: string
+  mime_type?: string
+  ingredients_image_base64?: string
+  ingredients_mime_type?: string
+  hint?: string
+  grams_override?: number
+  date?: string
+  meal_slot?: string
+}
+
+export interface VisionLabelNutrition {
+  product_name: string
+  brand?: string
+  default_store?: string
+  category?: CatalogCategory
+  serving_grams: number
+  default_pack_grams?: number
+  kcal_per_100g: number | null
+  protein_per_100g: number | null
+  carbs_per_100g: number | null
+  fat_per_100g: number | null
+  sfa_per_100g: number | null
+  fiber_per_100g: number | null
+  soluble_fiber_per_100g: number | null
+  epa_dha_mg_per_100g: number | null
+  total_sugar_per_100g?: number | null
+  added_sugar_per_100g?: number | null
+  sodium_mg_per_100g?: number | null
+  salt_g_per_100g?: number | null
+  micronutrients_per_100g?: Record<string, number>
+  ingredients_text?: string
+  nova_group: number | null
+  nova_rationale?: string
+  low_confidence_fields?: string[]
+  additives: LabelAdditive[]
+  confidence: number | null
+}
+
 export interface VisionAnalysisResponse {
+  ok: boolean
   is_placeholder: boolean
   provider: string
   schema_version: string
   mode: VisionMode
+  detected_type: VisionMode
+  confidence: number | null
+  summary: string
+  image_bytes: number
+  ingredients_image_bytes?: number
+  mime_type: string
   date: string | null
   meal_slot: string | null
   detected_items: VisionDetectedItem[]
@@ -561,21 +684,7 @@ export interface VisionAnalysisResponse {
     beverage_type: string
     confidence: number
   } | null
-  label_nutrition: {
-    product_name: string
-    serving_grams: number
-    kcal_per_100g: number
-    protein_per_100g: number
-    carbs_per_100g: number
-    fat_per_100g: number
-    sfa_per_100g: number
-    fiber_per_100g: number
-    soluble_fiber_per_100g: number
-    epa_dha_mg_per_100g: number
-    nova_group: number
-    additives: string[]
-    confidence: number
-  } | null
+  label_nutrition: VisionLabelNutrition | null
   scale_reading: {
     weight_kg: number
     confidence: number

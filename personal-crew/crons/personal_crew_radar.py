@@ -86,7 +86,8 @@ def _visible_upload_date(date_text: Any, checked_at: Any, now: dt.datetime) -> s
         return "uncertain"
     months = {name: index for index, name in enumerate(
         ('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'), 1)}
-    match = re.fullmatch(r"(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})", date_text.strip())
+    # Expanded watch metadata may prepend a visible view count to the date.
+    match = re.fullmatch(r"(?:[0-9][0-9,.]*[kKmM]?\s+views\s+)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})(?:\s+#[A-Za-z0-9_]+)*", date_text.strip())
     if not match:
         return "uncertain"
     try:
@@ -473,10 +474,20 @@ def _run_youtube_uploads_locked(root: pathlib.Path, radar, state: pathlib.Path, 
                 owner_match = re.fullmatch(r'https://www\.youtube\.com/(?:channel/(UC[A-Za-z0-9_-]{22})|(@[A-Za-z0-9._-]{3,30}))', owner_url) if isinstance(owner_url, str) else None
                 owner = (owner_match.group(1) or owner_match.group(2).casefold()) if owner_match else ''
                 identity_ok = owner and aliases.get(owner, owner) == aliases.get(target, target)
+                now = dt.datetime.now(dt.timezone.utc)
+                date_kind = _visible_upload_date(date_result.get('date_text'), reference, now) if isinstance(date_result, dict) else 'uncertain'
+                age_kind = _visible_upload_age(date_result.get('age_text'), reference, now) if isinstance(date_result, dict) else 'uncertain'
+                # Contradictory visible timing evidence is not a basis to alert.
+                timing_new = 'new' in {date_kind, age_kind} and 'old' not in {date_kind, age_kind}
                 if (isinstance(date_result, dict) and date_result.get('verified') is True
                         and date_result.get('video_id') == item['video_id'] and identity_ok
-                        and _visible_upload_date(date_result.get('date_text'), reference, dt.datetime.now(dt.timezone.utc)) == 'new'):
-                    item['published_at'] = date_result['date_text']
+                        and timing_new):
+                    # Preserve a date only when the calendar form was parsed;
+                    # a relative-age-only decision must not invent one.
+                    cleaned_date = re.sub(r'^[0-9][0-9,.]*[kKmM]?\s+views\s+', '', date_result['date_text'].strip())
+                    item['published_at'] = re.sub(r'(?:\s+#[A-Za-z0-9_]+)+$', '', cleaned_date) if date_kind == 'new' else None
+                    if date_result.get('age_text'):
+                        item['observed_age'] = date_result['age_text']
                     if existing:
                         item['promote_candidate'] = True
                     else:

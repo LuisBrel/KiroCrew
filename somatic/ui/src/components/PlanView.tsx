@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PlanMealEntry, PlanPayload, formatDisplayDate } from '../types'
 import SomaticModal from './SomaticModal'
 import {
@@ -58,10 +58,6 @@ const REFEED_TARGETS = {
   protein_g: 205,
   carbs_g: 380,
   fat_g: 72,
-  training_kcal: 2670,
-  training_carbs_g: 282,
-  rest_kcal: 2400,
-  rest_carbs_g: 236,
 } as const
 
 function addDaysIso(isoDate: string, deltaDays: number): string {
@@ -133,6 +129,20 @@ export default function PlanView({
   const [editItems, setEditItems] = useState<Array<{ food_id: string; name: string; planned_grams: number }>>([])
   const [applyFuture, setApplyFuture] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const actionPending = useRef(false)
+  const runAction = async (id: string, action: () => Promise<void>) => {
+    if (actionPending.current) return
+    actionPending.current = true
+    setBusyId(id)
+    try {
+      await action()
+    } catch {
+      // App displays the mutation error.
+    } finally {
+      actionPending.current = false
+      setBusyId(null)
+    }
+  }
 
   // Reminders & Restock state
   const [selectedList, setSelectedList] = useState<string>('Family Shopping')
@@ -142,6 +152,13 @@ export default function PlanView({
   const [newItemGrams, setNewItemGrams] = useState('500')
   const [newItemStore, setNewItemStore] = useState('Mercadona')
   const [newItemPrice, setNewItemPrice] = useState('2.50')
+
+  useEffect(() => {
+    if (plan?.date) {
+      setSelectedDay(isoWeekday(plan.date))
+      setEditingMealId(null)
+    }
+  }, [plan?.date])
 
   useEffect(() => {
     if (plan?.reminders?.default_list) {
@@ -168,25 +185,24 @@ export default function PlanView({
     setApplyFuture(false)
   }
 
+  const validEdit = editItems.every((it) => Number.isFinite(it.planned_grams) && it.planned_grams >= 0)
+    && editItems.some((it) => it.planned_grams > 0)
+
   const saveEditMeal = async () => {
-    if (editingMealId === null) return
-    setBusyId(`edit_${editingMealId}`)
-    try {
+    if (editingMealId === null || !validEdit) return
+    await runAction(`edit_${editingMealId}`, async () => {
       await onUpdatePlannedMeal(
         editingMealId,
         editItems.map((it) => ({ food_id: it.food_id, planned_grams: it.planned_grams })),
         applyFuture,
       )
       setEditingMealId(null)
-    } finally {
-      setBusyId(null)
-    }
+    })
   }
 
   const handleExportReminders = async () => {
-    setBusyId('reminders')
-    setReminderMsg(null)
-    try {
+    await runAction('reminders', async () => {
+      setReminderMsg(null)
       const res = await onExportReminders(selectedList)
       if (res.exported) {
         setReminderMsg({
@@ -200,31 +216,28 @@ export default function PlanView({
           fallback: res.fallback_text,
         })
       }
-    } finally {
-      setBusyId(null)
-    }
+    })
   }
 
   const handleAddCustomRestock = async () => {
     const clean = newItemName.trim()
-    if (!clean) return
-    setBusyId('custom_restock')
-    try {
+    const grams = Number(newItemGrams)
+    const price = Number(newItemPrice)
+    if (!clean || !Number.isFinite(grams) || grams <= 0 || !Number.isFinite(price) || price < 0) return
+    await runAction('custom_restock', async () => {
       await onRestockPantry(
         [
           {
             name: clean,
-            grams: Math.max(1, Number(newItemGrams) || 500),
+            grams,
             store: newItemStore,
-            price_eur: Number(newItemPrice) || 2.5,
+            price_eur: price,
           },
         ],
         'add',
       )
       setNewItemName('')
-    } finally {
-      setBusyId(null)
-    }
+    })
   }
 
   const shoppingByStore = plan.shopping_list.items.reduce<Record<string, typeof plan.shopping_list.items>>(
@@ -250,7 +263,7 @@ export default function PlanView({
             <PlanNavIcon size={18} />
             <div>
               <h2 className="somatic-serif" style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
-                Plan, Pantry &amp; Ingredient Control
+                Food plan
               </h2>
               <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
                 {formatDisplayDate(plan.date)} · Protocol Week {weekNumber} of 24
@@ -388,10 +401,8 @@ export default function PlanView({
         const isRefeedActive = effectiveDayMode === 'leptin_refeed' || baseDayMode === 'leptin_refeed'
         const activeMode = baseDayMode || effectiveDayMode || 'training'
         const daysRemaining = typeof daysUntilLeptinRefeed === 'number' ? daysUntilLeptinRefeed : 42
-        const trainCarbBump = REFEED_TARGETS.carbs_g - REFEED_TARGETS.training_carbs_g
-        const trainKcalBump = REFEED_TARGETS.kcal - REFEED_TARGETS.training_kcal
-        const restCarbBump = REFEED_TARGETS.carbs_g - REFEED_TARGETS.rest_carbs_g
-        const restKcalBump = REFEED_TARGETS.kcal - REFEED_TARGETS.rest_kcal
+        const kcalTarget = plan.intake_bars.find((bar) => bar.key === 'kcal')?.target
+        const carbTarget = plan.intake_bars.find((bar) => bar.key === 'carbs_g')?.target
 
         return (
           <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -426,29 +437,20 @@ export default function PlanView({
                 </div>
               </div>
 
-              <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
-                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
-                  Carb Bump vs Training Day
+              {!isRefeedActive && kcalTarget !== undefined && carbTarget !== undefined && (
+                <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                  <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
+                    Refeed Change From Selected Day
+                  </div>
+                  <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-ink)', marginTop: 3 }}>
+                    {(REFEED_TARGETS.carbs_g - carbTarget).toLocaleString(undefined, { signDisplay: 'exceptZero' })}g Carbs
+                    {' · '}{(REFEED_TARGETS.kcal - kcalTarget).toLocaleString(undefined, { signDisplay: 'exceptZero' })} kcal
+                  </div>
+                  <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
+                    From {carbTarget}g C / {kcalTarget.toLocaleString()} kcal
+                  </div>
                 </div>
-                <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-ink)', marginTop: 3 }}>
-                  +{trainCarbBump}g Carbs (+{trainKcalBump} kcal)
-                </div>
-                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
-                  From {REFEED_TARGETS.training_carbs_g}g C / {REFEED_TARGETS.training_kcal.toLocaleString()} kcal → {REFEED_TARGETS.carbs_g}g C
-                </div>
-              </div>
-
-              <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
-                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
-                  Carb Bump vs Rest Day
-                </div>
-                <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-ink)', marginTop: 3 }}>
-                  +{restCarbBump}g Carbs (+{restKcalBump} kcal)
-                </div>
-                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
-                  From {REFEED_TARGETS.rest_carbs_g}g C / {REFEED_TARGETS.rest_kcal.toLocaleString()} kcal → {REFEED_TARGETS.carbs_g}g C
-                </div>
-              </div>
+              )}
             </div>
 
             {onSetDayMode && (
@@ -469,15 +471,8 @@ export default function PlanView({
                       <button
                         key={id}
                         type="button"
-                        disabled={busyId === 'day_mode'}
-                        onClick={async () => {
-                          setBusyId('day_mode')
-                          try {
-                            await onSetDayMode(id)
-                          } finally {
-                            setBusyId(null)
-                          }
-                        }}
+                        disabled={busyId !== null}
+                        onClick={() => void runAction('day_mode', () => onSetDayMode(id))}
                         className={`somatic-chip ${selected ? 'somatic-chip-active' : ''}`}
                         style={{ minHeight: 36, fontSize: 11 }}
                       >
@@ -497,7 +492,7 @@ export default function PlanView({
                     <th style={{ padding: '6px 8px' }}>Cycle</th>
                     <th style={{ padding: '6px 8px' }}>Day Window</th>
                     <th style={{ padding: '6px 8px' }}>Dates</th>
-                    <th style={{ padding: '6px 8px' }}>Target &amp; Carb Bump</th>
+                    <th style={{ padding: '6px 8px' }}>Refeed Target</th>
                     <th style={{ padding: '6px 8px' }}>Status</th>
                   </tr>
                 </thead>
@@ -521,7 +516,7 @@ export default function PlanView({
                           {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
                         </td>
                         <td className="somatic-mono" style={{ padding: '8px' }}>
-                          {REFEED_TARGETS.kcal.toLocaleString()} kcal · {REFEED_TARGETS.carbs_g}g C (+{trainCarbBump}g / +{restCarbBump}g)
+                          {REFEED_TARGETS.kcal.toLocaleString()} kcal · {REFEED_TARGETS.carbs_g}g C
                         </td>
                         <td style={{ padding: '8px' }}>
                           <span className="somatic-pill somatic-mono" style={{ fontSize: 10, ...badgeStyle }}>
@@ -598,14 +593,9 @@ export default function PlanView({
                 </button>
                 <button
                   type="button"
-                  disabled={busyId === `log_${m.id}`}
-                  onClick={async () => {
-                    setBusyId(`log_${m.id}`)
-                    try {
-                      await onLogPlannedMeal(m.id)
-                    } finally {
-                      setBusyId(null)
-                    }
+                  disabled={m.logged_today || busyId !== null}
+                  onClick={() => {
+                    if (!m.logged_today) void runAction(`log_${m.id}`, () => onLogPlannedMeal(m.id))
                   }}
                   className={m.logged_today ? 'somatic-btn somatic-btn-compact' : 'somatic-btn-primary somatic-btn-compact'}
                   style={m.logged_today ? { borderColor: 'var(--s-sage)', color: 'var(--s-sage)' } : undefined}
@@ -613,10 +603,10 @@ export default function PlanView({
                   {m.logged_today ? (
                     <>
                       <CheckIcon size={13} />
-                      <span>Logged Today</span>
+                      <span>Logged for {formatDisplayDate(plan.date)}</span>
                     </>
                   ) : (
-                    <span>Log &amp; Deduct Pantry</span>
+                    <span>Log meal · {formatDisplayDate(plan.date)}</span>
                   )}
                 </button>
               </div>
@@ -634,7 +624,7 @@ export default function PlanView({
         footer={
           <button
             type="button"
-            disabled={editingMealId !== null && busyId === `edit_${editingMealId}`}
+            disabled={!validEdit || busyId !== null}
             onClick={saveEditMeal}
             className="somatic-btn-primary"
             style={{ width: '100%' }}
@@ -655,7 +645,8 @@ export default function PlanView({
                   min={0}
                   value={it.planned_grams}
                   onChange={(e) => {
-                    const v = Math.max(0, Number(e.target.value))
+                    const v = e.target.value === '' ? 0 : e.target.valueAsNumber
+                    if (!Number.isFinite(v) || v < 0) return
                     setEditItems((prev) => prev.map((x, i) => (i === idx ? { ...x, planned_grams: v } : x)))
                   }}
                   className="somatic-input somatic-mono"
@@ -711,7 +702,7 @@ export default function PlanView({
               </select>
               <button
                 type="button"
-                disabled={busyId === 'reminders' || plan.shopping_list.items.length === 0}
+                disabled={busyId !== null || plan.shopping_list.items.length === 0}
                 onClick={handleExportReminders}
                 className="somatic-btn-primary"
                 style={{ whiteSpace: 'nowrap' }}
@@ -766,9 +757,10 @@ export default function PlanView({
                           <span className="somatic-mono" style={{ fontWeight: 600 }}>~€{it.est_cost_eur.toFixed(2)}</span>
                           <button
                             type="button"
-                            onClick={() =>
+                            disabled={busyId !== null}
+                            onClick={() => void runAction(`bought_${it.food_id}`, () =>
                               onRestockPantry([{ food_id: it.food_id, grams: it.deficit_grams, store: it.store }], 'add')
-                            }
+                            )}
                             className="somatic-chip"
                             style={{ fontSize: 10, minHeight: 36, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}
                           >
@@ -850,7 +842,7 @@ export default function PlanView({
                 </select>
                 <button
                   type="button"
-                  disabled={!newItemName.trim() || busyId === 'custom_restock'}
+                  disabled={!newItemName.trim() || busyId !== null}
                   onClick={handleAddCustomRestock}
                   className="somatic-btn-primary"
                 >
@@ -884,9 +876,10 @@ export default function PlanView({
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
                     <button
                       type="button"
-                      onClick={() =>
+                      disabled={busyId !== null || p.stock_grams <= 0}
+                      onClick={() => void runAction(`minus_${p.food_id}`, () =>
                         onRestockPantry([{ food_id: p.food_id, grams: Math.max(0, p.stock_grams - 100) }], 'set')
-                      }
+                      )}
                       aria-label={`Decrease ${p.name}`}
                       className="somatic-chip"
                       style={{ minHeight: 36, padding: '2px 6px', color: 'var(--s-ink)' }}
@@ -895,7 +888,10 @@ export default function PlanView({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onRestockPantry([{ food_id: p.food_id, grams: p.default_pack_grams }], 'add')}
+                      disabled={busyId !== null}
+                      onClick={() => void runAction(`pack_${p.food_id}`, () =>
+                        onRestockPantry([{ food_id: p.food_id, grams: p.default_pack_grams }], 'add')
+                      )}
                       aria-label={`Add pack of ${p.name}`}
                       className="somatic-chip"
                       style={{ minHeight: 36, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)', fontSize: 10 }}
@@ -1017,7 +1013,7 @@ export default function PlanView({
                           color: NOVA_LABELS[String(item.nova_group)]?.color,
                         }}
                       >
-                        NOVA {item.nova_group}
+                        {item.nova_group == null ? 'NOVA unknown' : `NOVA ${item.nova_group}`}
                       </span>
                     </div>
                     <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>

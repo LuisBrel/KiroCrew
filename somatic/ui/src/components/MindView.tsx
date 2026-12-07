@@ -109,6 +109,8 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
   const [busy, setBusy] = useState(false)
 
   // Voice recording state
+  const [startingVoice, setStartingVoice] = useState(false)
+  const [encodingVoice, setEncodingVoice] = useState(false)
   const [recording, setRecording] = useState(false)
   const [recSeconds, setRecSeconds] = useState(0)
   const [waveBars, setWaveBars] = useState<number[]>(() => Array(24).fill(0.16))
@@ -117,6 +119,9 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
   const [voiceMime, setVoiceMime] = useState<string>('audio/webm')
   const [micError, setMicError] = useState<string | null>(null)
 
+  const mountedRef = useRef(false)
+  const captureBusyRef = useRef(false)
+  const readerRef = useRef<FileReader | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const mediaStreamRef = useRef<MediaStream | null>(null)
   const chunksRef = useRef<Blob[]>([])
@@ -128,7 +133,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
   const rafRef = useRef<number | null>(null)
   const fallbackWaveTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const habitToday = state.habits_14d.find((h) => h.date === state.today) ?? state.habits_14d[0]
+  const habitToday = state.habits_14d.find((h) => h.date === state.today)
 
   const contextualPrompts = useMemo(
     () => getContextualPrompts(selectedMood, selectedTags),
@@ -161,16 +166,39 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
       audioCtxRef.current.close().catch(() => {})
       audioCtxRef.current = null
     }
-    setWaveBars(Array(24).fill(0.16))
+  }
+
+  const releaseStream = () => {
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop())
+    mediaStreamRef.current = null
   }
 
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       if (recTimerRef.current) clearInterval(recTimerRef.current)
       cleanupAudioMeter()
-      mediaStreamRef.current?.getTracks().forEach((t) => t.stop())
-      if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl)
+      const speech = speechRef.current
+      if (speech) {
+        speech.onresult = null
+        try { speech.stop() } catch { /* Already stopped. */ }
+      }
+      const recorder = mediaRecorderRef.current
+      if (recorder) {
+        recorder.onstop = null
+        recorder.ondataavailable = null
+        if (recorder.state !== 'inactive') {
+          try { recorder.stop() } catch { /* Already stopped. */ }
+        }
+      }
+      if (readerRef.current?.readyState === FileReader.LOADING) readerRef.current.abort()
+      releaseStream()
     }
+  }, [])
+
+  useEffect(() => () => {
+    if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl)
   }, [voicePreviewUrl])
 
   const toggleTag = (tag: string) => {
@@ -189,13 +217,20 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
   }
 
   const startRecording = async () => {
+    if (captureBusyRef.current || busy) return
     setMicError(null)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
       setMicError('Voice recording is unavailable in this browser context. You can still type your answer below.')
       return
     }
+    captureBusyRef.current = true
+    setStartingVoice(true)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       mediaStreamRef.current = stream
       const mimeType = pickSupportedMime()
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
@@ -206,19 +241,42 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
       recorder.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data)
       }
+      const finishEncoding = () => {
+        readerRef.current = null
+        captureBusyRef.current = false
+        if (mountedRef.current) setEncodingVoice(false)
+      }
       recorder.onstop = () => {
+        releaseStream()
+        if (!mountedRef.current) return
         const blob = new Blob(chunksRef.current, { type: actualMime })
-        if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl)
+        if (!blob.size) {
+          setMicError('No audio was captured. Record again or save a written check-in.')
+          finishEncoding()
+          return
+        }
         setVoicePreviewUrl(URL.createObjectURL(blob))
         const reader = new FileReader()
+        readerRef.current = reader
         reader.onload = () => {
-          if (typeof reader.result === 'string') setVoiceBase64(reader.result)
+          if (mountedRef.current && typeof reader.result === 'string') setVoiceBase64(reader.result)
+          finishEncoding()
         }
-        reader.readAsDataURL(blob)
-        stream.getTracks().forEach((t) => t.stop())
+        const encodingFailed = () => {
+          if (mountedRef.current) {
+            setVoicePreviewUrl('')
+            setMicError('The voice recording could not be saved. Record again or save a written check-in.')
+          }
+          finishEncoding()
+        }
+        reader.onerror = encodingFailed
+        reader.onabort = finishEncoding
+        try { reader.readAsDataURL(blob) } catch { encodingFailed() }
       }
 
       recorder.start()
+      discardVoice()
+      setWaveBars(Array(24).fill(0.16))
       mediaRecorderRef.current = recorder
       setRecording(true)
       recSecondsRef.current = 0
@@ -232,12 +290,13 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
       try {
         const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
         const ctx = new AudioCtx()
+        audioCtxRef.current = ctx
+        void ctx.resume().catch(() => {})
         const src = ctx.createMediaStreamSource(stream)
         const analyser = ctx.createAnalyser()
         analyser.fftSize = 128
         analyser.smoothingTimeConstant = 0.72
         src.connect(analyser)
-        audioCtxRef.current = ctx
         analyserRef.current = analyser
 
         const bins = new Uint8Array(analyser.frequencyBinCount)
@@ -301,11 +360,17 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
         }
       }
     } catch {
-      setMicError('Microphone permission denied or unavailable. Check Safari/KiroCrew mic permission.')
+      releaseStream()
+      captureBusyRef.current = false
+      if (mountedRef.current) setMicError('Microphone permission denied or unavailable. Check Safari/KiroCrew mic permission.')
+    } finally {
+      if (mountedRef.current) setStartingVoice(false)
     }
   }
 
   const stopRecording = () => {
+    if (!recording) return
+    setEncodingVoice(true)
     setRecording(false)
     if (recTimerRef.current) {
       clearInterval(recTimerRef.current)
@@ -318,13 +383,19 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
       // Ignore
     }
     speechRef.current = null
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop()
+    try {
+      const recorder = mediaRecorderRef.current
+      if (!recorder || recorder.state === 'inactive') throw new Error('Recorder inactive')
+      recorder.stop()
+    } catch {
+      releaseStream()
+      captureBusyRef.current = false
+      setEncodingVoice(false)
+      setMicError('The voice recording could not be stopped cleanly.')
     }
   }
 
   const discardVoice = () => {
-    if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl)
     setVoicePreviewUrl('')
     setVoiceBase64('')
     setRecSeconds(0)
@@ -332,6 +403,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
   }
 
   const submitMood = async () => {
+    if (captureBusyRef.current || busy || recording || encodingVoice) return
     setBusy(true)
     try {
       await onLogMood({
@@ -346,6 +418,8 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
       })
       setNote('')
       discardVoice()
+    } catch {
+      // App displays the error and the draft stays available.
     } finally {
       setBusy(false)
     }
@@ -565,6 +639,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                 <button
                   type="button"
                   onClick={startRecording}
+                  disabled={busy || startingVoice || encodingVoice}
                   className="somatic-btn"
                   style={{ flex: 1, minHeight: 40, borderColor: 'var(--s-sage)', color: 'var(--s-sage)', fontWeight: 600 }}
                 >
@@ -583,7 +658,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                 </button>
               )}
               {voicePreviewUrl && !recording && (
-                <button type="button" onClick={discardVoice} className="somatic-chip" style={{ minHeight: 36, color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}>
+                <button type="button" disabled={encodingVoice || startingVoice || busy} onClick={discardVoice} className="somatic-chip" style={{ minHeight: 36, color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}>
                   Discard
                 </button>
               )}
@@ -621,12 +696,12 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
 
           <button
             type="button"
-            disabled={busy || recording}
+            disabled={busy || startingVoice || recording || encodingVoice}
             onClick={submitMood}
             className="somatic-btn-primary"
             style={{ width: '100%' }}
           >
-            {busy ? 'Saving Check-In…' : voiceBase64 ? 'Save Check-In + Voice Diary' : 'Save Check-In'}
+            {busy ? 'Saving Check-In…' : encodingVoice ? 'Preparing Voice Diary…' : voiceBase64 ? 'Save Check-In + Voice Diary' : 'Save Check-In'}
           </button>
         </div>
       </div>
@@ -769,7 +844,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                     {onDeleteMood && (
                       <button
                         type="button"
-                        onClick={() => onDeleteMood(m.id)}
+                        onClick={() => void onDeleteMood(m.id).catch(() => {})}
                         aria-label="Remove check-in"
                         className="somatic-chip"
                         style={{ minHeight: 36, padding: '4px 10px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}

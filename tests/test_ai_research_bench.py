@@ -226,6 +226,9 @@ def test_read_fusion_receipts_pagination_and_tracks(fusion_config) -> None:
         page = engine_reader.read_fusion_receipts(fusion_config, track=track, limit=1, offset=1)
         assert page == {"status": "available", "total": 2, "limit": 1, "offset": 1, "track": track, "receipts": receipts[1:]}
     assert engine_reader.read_fusion_receipts(fusion_config, offset=9)["receipts"] == []
+    newest = engine_reader.read_fusion_receipts(fusion_config, limit=2, offset=1, latest=True)
+    original = engine_reader.read_fusion_receipts(fusion_config)["receipts"]
+    assert newest["receipts"] == list(reversed(original))[1:3]
     assert engine_reader.read_fusion_receipts(fusion_config, limit=0)["total"] == 5
     with pytest.raises(ValueError, match="non-negative"):
         engine_reader.read_fusion_receipts(fusion_config, offset=-1)
@@ -861,6 +864,389 @@ def test_built_ui_bundle_is_agnostic_and_portable() -> None:
         assert forbidden not in bundle
 
 
+@pytest.mark.parametrize("upload_output", ['{"id":"drive-12345"}', 'Uploaded: artifact.bin (ID: drive-12345)\n'])
+def test_drive_backup_restore_is_verified_and_requires_confirmation(gateway_request, fusion_config, monkeypatch, upload_output) -> None:
+    import subprocess
+    import pipeline_orchestrator as po
+
+    source = fusion_config.engine_root / "outputs" / "artifact.bin"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_bytes(b"artifact content")
+    monkeypatch.setattr(po, "_gdrive_bin", lambda: Path("/mock/gdrive"))
+    requests = []
+
+    def run(args, **kwargs):
+        requests.append(args[1:3])
+        if args[1:3] == ["mutate", "upload"]:
+            assert args[3:] == [str(source), "--json"]
+            return subprocess.CompletedProcess(args, 0, stdout=upload_output)
+        assert args[1:5] == ["readonly", "download", "drive-12345", "--out"]
+        Path(args[5]).write_bytes(b"artifact content")
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(po.subprocess, "run", run)
+    code, report = po.scan_or_offload_heavy(fusion_config, dry_run=False, min_mb=0)
+    assert code == 200 and report["ok"] and len(report["offloaded"]) == 1
+    assert not source.exists()
+    _, backups = gateway_request("GET", "/fusion/pipeline/backups")
+    record = backups["backups"][0]["path"]
+    code, preview = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": record})
+    assert code == 200 and preview["state"] == "metadata_ready" and not source.exists()
+    assert preview["restore_available"] is True and preview["restore_issue"] is None
+
+    code, restored = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": record, "restore": True})
+    assert code == 200 and restored["state"] == "restored" and source.read_bytes() == b"artifact content"
+    code, repeated = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": record, "restore": True})
+    assert code == 200 and repeated["state"] == "already_restored"
+    source.write_bytes(b"different local file")
+    code, _ = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": record, "restore": True})
+    assert code == 409 and source.read_bytes() == b"different local file"
+    assert requests == [["mutate", "upload"], ["readonly", "download"], ["readonly", "download"]]
+
+
+def test_legacy_drive_record_can_be_inspected_without_offering_restore(gateway_request, fusion_config) -> None:
+    root = fusion_config.engine_root / "outputs"
+    root.mkdir(parents=True, exist_ok=True)
+    record = root / "legacy.bin.gdrive.json"
+    record.write_text(json.dumps({"schema_version": "gdrive_tombstone_v1", "filename": "legacy.bin"}))
+
+    status, body = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": str(record)})
+    assert status == 200 and body["state"] == "metadata_ready"
+    assert body["restore_available"] is False and "checksum" in body["restore_issue"]
+    status, result = gateway_request("POST", "/fusion/pipeline/hydrate", {"tombstone_path": str(record), "restore": True})
+    assert status == 409 and result["error"] == body["restore_issue"]
+
+
+def test_checkpoint_restore_runs_in_background_and_verifies_weights(gateway_request, fusion_config, monkeypatch) -> None:
+    import hashlib
+    import time
+    from threading import Event
+    from urllib.parse import urlencode
+
+    import pipeline_orchestrator as po
+
+    checkpoint = fusion_config.engine_root / "checkpoints" / "archived"
+    source = checkpoint / "model.safetensors"
+    _write_json(checkpoint / "config.json", {"model_type": "llama"})
+    data = b"verified checkpoint"
+    record = source.with_suffix(".safetensors.gdrive.json")
+    _write_json(record, {"schema_version": "gdrive_tombstone_v1", "filename": source.name,
+                         "size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "drive_file_id": "testfile01"})
+    ready = Event()
+    received = []
+
+    def download(drive, file_id, output, *, timeout):
+        received.append(file_id)
+        assert ready.wait(3)
+        output.write_bytes(data)
+
+    monkeypatch.setattr(po, "_gdrive_bin", lambda: Path("/mock/gdrive"))
+    monkeypatch.setattr(po, "_download_drive_artifact", download)
+    _, backups = gateway_request("GET", "/fusion/pipeline/backups")
+    assert backups["backups"] == [{"path": str(record), "name": "checkpoints/archived/model.safetensors"}]
+    endpoint = "/fusion/pipeline/hydrate"
+    request = {"tombstone_path": str(record)}
+    status_url = "/fusion/pipeline/restore-status?" + urlencode({"path": str(record)})
+    assert gateway_request("GET", status_url, signed=False)[0] == 401
+    assert gateway_request("POST", endpoint, request)[1]["restore_available"] is True
+    assert gateway_request("POST", endpoint, {**request, "restore": True})[0] == 202
+    assert gateway_request("POST", endpoint, {**request, "restore": True})[0] == 202
+    assert gateway_request("GET", status_url)[1]["state"] == "restoring"
+    assert not source.exists()
+    ready.set()
+    for _ in range(60):
+        result = gateway_request("GET", status_url)[1]
+        if result["state"] != "restoring":
+            break
+        time.sleep(0.01)
+    assert result["state"] == "restored" and source.read_bytes() == data and received == ["testfile01"]
+
+
+def test_storage_diagnostics_reads_host_capacity(gateway_request, monkeypatch) -> None:
+    import server
+
+    values = {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 32_000}
+    monkeypatch.setattr(server.os, "sysconf", values.__getitem__)
+    status, body = gateway_request("GET", "/diagnostics")
+    assert status == 200 and body["host_memory_bytes"] == 4096 * 32_000
+
+
+def test_worker_stop_rejects_an_active_metal_lease(gateway_request, fusion_config, monkeypatch) -> None:
+    import mlx_worker_bridge as bridge
+
+    _write_json(fusion_config.runtime_dir / "metal_lease.json", {"pid": os.getpid()})
+    monkeypatch.setattr(bridge, "_stop_idle_worker", lambda _: pytest.fail("must preserve a busy worker"))
+    status, result = gateway_request("POST", "/worker/stop", {})
+    assert status == 409 and result["status"] == "metal_lease_active"
+
+
+def test_worker_stop_recognizes_the_current_managed_module(fusion_config, monkeypatch) -> None:
+    import signal
+    from subprocess import CompletedProcess
+    import mlx_worker_bridge as bridge
+
+    pid = 43210
+    _write_json(fusion_config.data_dir / "worker.pid", {"pid": pid})
+    command = f"python -m ai_research_bench.web.server --host 127.0.0.1 --port {fusion_config.worker_port}"
+    monkeypatch.setattr(bridge.subprocess, "run", lambda *a, **k: CompletedProcess(a, 0, stdout=command))
+    monkeypatch.setattr(bridge, "_pid_live", lambda _: False)
+    signals = []
+    monkeypatch.setattr(bridge.os, "kill", lambda process, sig: signals.append((process, sig)))
+
+    assert bridge.stop_worker(fusion_config)["status"] == "stopped"
+    assert signals == [(pid, signal.SIGTERM)]
+    assert not (fusion_config.data_dir / "worker.pid").exists()
+
+
+def test_signed_worker_actions_with_a_real_isolated_process(gateway_request, fusion_config, monkeypatch) -> None:
+    with socket.socket() as available:
+        available.bind(("127.0.0.1", 0))
+        port = available.getsockname()[1]
+    cfg = replace(fusion_config, mlx_python=Path(sys.executable), worker_port=port)
+    monkeypatch.setattr(gateway, "CFG", cfg)
+    _write(cfg.engine_root / "src/ai_research_bench/web/server.py", """
+import json, os, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Worker(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps({"status": "ok", "pid": os.getpid()}).encode())
+
+HTTPServer(("127.0.0.1", int(sys.argv[-1])), Worker).serve_forever()
+""")
+    assert gateway_request("GET", "/worker/status")[1]["state"] == "offline"
+    code, first = gateway_request("POST", "/worker/start", {})
+    assert code == 200 and first["worker"]["managed"] is True
+    try:
+        code, repeat = gateway_request("POST", "/worker/start", {})
+        assert code == 200 and repeat["status"] == "already_running"
+        assert first["worker"]["pid"] == repeat["worker"]["pid"]
+    finally:
+        code, stopped = gateway_request("POST", "/worker/stop", {})
+        assert code == 200 and stopped["ok"] is True
+    assert gateway_request("GET", "/worker/status")[1]["state"] == "offline"
+
+
+def test_signed_pipeline_reports_actual_outcomes(gateway_request, fusion_config) -> None:
+    scripts = fusion_config.engine_root / "scripts"
+    _write(scripts / "generate_research_briefs.py", "print('Wrote 2 research briefs')\n")
+    assert gateway_request("POST", "/fusion/pipeline/briefs", {})[1]["message"] == "Wrote 2 research briefs"
+    notebook = _write(scripts / "sync_notebook_drive.py", "print('not a confirmation')\n")
+    assert gateway_request("POST", "/fusion/pipeline/notebook/sync", {})[0] == 502
+    report = {"mode": "push", "errors": [], "manual_sync_prompt": ["brief.md"]}
+    notebook.write_text(f"print({json.dumps(report)!r})\n", encoding="utf-8")
+    code, outcome = gateway_request("POST", "/fusion/pipeline/notebook/sync", {})
+    assert code == 200 and outcome["changed_sources"] == 1 and "Refresh" in outcome["message"]
+
+
+def test_long_drive_sync_has_one_job_and_preserves_its_failure(gateway_request, monkeypatch) -> None:
+    import time
+    from threading import Event
+
+    import pipeline_orchestrator as pipeline
+
+    release = Event()
+    calls = []
+
+    def sync(cfg, **kwargs):
+        calls.append(kwargs)
+        assert release.wait(3)
+        return 502, {"ok": False, "error": "Drive returned no confirmation."}
+
+    monkeypatch.setattr(pipeline, "sync_notebook", sync)
+    sync_url = "/fusion/pipeline/notebook/sync"
+    request = {"background": True}
+    status, pending = gateway_request("POST", sync_url, request)
+    assert status == 202 and pending["pending"] is True
+    assert gateway_request("POST", sync_url, request) == (202, pending)
+    assert gateway_request("POST", "/research/notebook/sync", request)[0] == 409
+    url = f"/fusion/pipeline/status?job={pending['pipeline_job']}"
+    assert gateway_request("GET", url, signed=False)[0] == 401
+    assert gateway_request("GET", url) == (200, pending)
+    release.set()
+    for _ in range(60):
+        code, result = gateway_request("GET", url)
+        if not result.get("pending"):
+            break
+        time.sleep(0.01)
+    assert (code, result) == (200, {"ok": False, "error": "Drive returned no confirmation."}) and calls == [{}]
+
+
+def test_notebook_does_not_confuse_local_evidence_with_notebooklm(gateway_request, fusion_config, monkeypatch) -> None:
+    import pipeline_orchestrator as pipeline
+
+    _write(fusion_config.engine_root / "outputs/alpha/measurement.md", "## Sparse router\nThe Zeta checkpoint finished. test@example.org\n")
+    _write(fusion_config.engine_root / "outputs/beta/foreign.md", "The Zeta checkpoint leaked a foreign campaign result.\n")
+    monkeypatch.setattr(pipeline, "_list_omlx_models", lambda: [])
+    assert gateway_request("GET", "/fusion/pipeline/notebook", signed=False)[0] == 401
+    code, meta = gateway_request("GET", "/fusion/pipeline/notebook")
+    assert code == 200 and meta["local_models_available"] is False
+    assert meta["notebook"]["notebook"] == "unavailable"
+    code, answer = gateway_request("POST", "/fusion/pipeline/notebook/ask", {"experiment_id": "alpha", "question": "What is Zeta?"})
+    assert code == 200 and answer["mode"] == "extractive-index" and answer["citations"] == ["measurement.md"]
+    assert answer["sources"][0]["rel_path"] == "outputs/alpha/measurement.md"
+    assert "contact redacted" in answer["sources"][0]["excerpt"] and "example.org" not in answer["sources"][0]["excerpt"]
+    code, empty = gateway_request("POST", "/fusion/pipeline/notebook/ask", {"question": "xylophone11253"})
+    assert code == 200 and empty["mode"] == "no-sources" and not empty["sources"]
+
+
+def test_antigravity_bridge_requires_an_isolated_conversation(gateway_request, monkeypatch) -> None:
+    import pipeline_orchestrator as pipeline
+
+    model = "antigravity:gemini-4-neon-low"
+    session = "bench-agy-" + "1" * 32
+    catalog = {"antigravity_workbench_version": 1, "models": [{"id": model, "is_local": False, "dialect": "antigravity"}]}
+    requests = []
+
+    def studio(_cfg, path, payload=None):
+        requests.append((path, payload))
+        if path == "/v1/models":
+            return 200, catalog
+        if path == "/v1/sessions" and payload is not None:
+            return 201, {"ok": True, "session": {"session_id": session}}
+        if path == "/v1/sessions":
+            return 200, {"ok": True, "sessions": [{"session_id": session}, {"session_id": "local"}], "active_session_id": session}
+        return 202, {"ok": True, "run_id": "accepted"}
+
+    monkeypatch.setattr(pipeline, "_studio_request", studio)
+    monkeypatch.setattr(pipeline, "_list_omlx_models", lambda: [])
+    root = "/fusion/harkness/sessions"
+    _, state = gateway_request("GET", root)
+    assert state["sessions"] == [{"session_id": "local"}] and state["active_session_id"] is None
+    assert state["antigravity"]["sessions"] == [{"session_id": session}]
+    assert state["antigravity"]["active_session_id"] == session
+    assert gateway_request("POST", root, {"provider": "antigravity"})[0] == 200
+    payload = {"provider": "antigravity", "model": model, "agent_mode": "ask", "prompt": "Hello", "experiment_id": "private"}
+    assert gateway_request("POST", f"{root}/local/messages", payload)[0] == 409
+    assert gateway_request("POST", f"{root}/{session}/messages", {**payload, "agent_mode": "act"})[0] == 400
+    assert gateway_request("POST", f"{root}/{session}/messages", payload)[0] == 202
+    assert requests[-1][1] == {"provider": "antigravity", "model_id": model, "mode": "ASK", "prompt": "Hello"}
+
+
+def test_research_routes_use_signed_campaign_and_catalog_sync(gateway_request, fusion_config, monkeypatch) -> None:
+    import pipeline_orchestrator as pipeline
+    import research_dashboard
+
+    monkeypatch.setattr(research_dashboard, "read_research", lambda cfg, project: {"project": project})
+    calls = []
+
+    def synchronize(cfg, *, research_only=False):
+        calls.append((cfg, research_only))
+        return 200, {"ok": True}
+
+    monkeypatch.setattr(pipeline, "sync_notebook", synchronize)
+    assert gateway_request("GET", "/research?project=proto", signed=False)[0] == 401
+    assert gateway_request("GET", "/research?project=proto") == (200, {"project": "proto"})
+    assert gateway_request("POST", "/research/notebook/sync", {}, signed=False)[0] == 401
+    assert not calls
+    assert gateway_request("POST", "/research/notebook/sync", {}) == (200, {"ok": True})
+    assert calls == [(fusion_config, True)]
+
+
+def test_drive_offload_retains_local_file_if_download_verification_fails(gateway_request, fusion_config, monkeypatch) -> None:
+    import subprocess
+    import pipeline_orchestrator as po
+
+    source = fusion_config.engine_root / "outputs" / "artifact.bin"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_bytes(b"original")
+    monkeypatch.setattr(po, "_gdrive_bin", lambda: Path("/mock/gdrive"))
+    monkeypatch.setattr(po.subprocess, "run", lambda args, **kwargs: subprocess.CompletedProcess(args, 0, stdout='{"id":"drive-12345"}'))
+    monkeypatch.setattr(po, "_download_drive_artifact", lambda drive, file_id, output: output.write_bytes(b"wrong bytes"))
+    code, malformed = gateway_request("POST", "/fusion/pipeline/offload", {"dry_run": None})
+    assert code == 400 and malformed["ok"] is False
+    code, report = po.scan_or_offload_heavy(fusion_config, dry_run=False, min_mb=0)
+    assert code == 200 and report["ok"] is False and report["offloaded"] == []
+    assert source.read_bytes() == b"original"
+    assert not source.with_suffix(".bin.gdrive.json").exists()
+
+
+def test_storage_prune_preserves_backups_and_model_artifacts(gateway_request, fusion_config) -> None:
+    outputs = fusion_config.engine_root / "outputs"
+    for name, filename in (("tmp-record", "asset.bin.gdrive.json"), ("tmp-model", "asset.safetensors"), ("tmp-cache", "scratch.log")):
+        _write(outputs / name / filename, "fixture")
+    code, _ = gateway_request("POST", "/storage/prune", {"targets": ["tmp"], "dry_run": None})
+    assert code == 400 and (outputs / "tmp-cache").is_dir()
+    code, preview = gateway_request("POST", "/storage/prune", {"targets": ["tmp"], "dry_run": True})
+    assert code == 200 and preview["count"] == 1 and len(preview["protected"]) == 2
+    code, result = gateway_request("POST", "/storage/prune", {"targets": ["tmp"], "dry_run": False})
+    assert code == 200 and result["removed_count"] == 1
+    assert not (outputs / "tmp-cache").exists()
+    assert (outputs / "tmp-record" / "asset.bin.gdrive.json").is_file()
+    assert (outputs / "tmp-model" / "asset.safetensors").is_file()
+
+
+def test_studio_session_message_route_preserves_act_and_workspace_approvals(gateway_request, monkeypatch) -> None:
+    import pipeline_orchestrator as po
+
+    calls = []
+
+    def studio_request(cfg, path, payload=None):
+        calls.append((path, payload))
+        if path == "/v1/models":
+            return 200, {
+                "workbench_version": 1,
+                "workspace": str(cfg.engine_root.resolve()),
+                "models": [
+                    {"id": "local-model", "is_local": True, "compatible_efforts": ["off", "low", "high", "xhigh"],
+                     "default_effort": "high"},
+                    {"id": "provider-managed", "is_local": True, "compatible_efforts": []},
+                    {"id": "cloud-model", "is_local": False},
+                ],
+            }
+        return 202, {"ok": True, "run_id": "accepted"}
+
+    monkeypatch.setattr(po, "_studio_request", studio_request)
+    path = "/fusion/harkness/sessions/session-123/messages"
+    status, result = gateway_request("POST", path, {"prompt": "Explain", "model": "local-model", "agent_mode": "act"})
+    assert status == 202 and result["run_id"] == "accepted"
+    assert calls[-1] == ("/v1/sessions/session-123/messages", {
+        "prompt": "Explain", "mode": "ACT", "effort": "high", "model_id": "local-model",
+        "protected_workbench": True, "expected_workspace": str(gateway.CFG.engine_root.resolve()),
+    })
+    for level in ("off", "xhigh"):
+        status, _ = gateway_request("POST", path, {"prompt": "Explain", "model": "local-model", "effort": level})
+        assert status == 202 and calls[-1][1]["effort"] == level
+    status, _ = gateway_request("POST", path, {"prompt": "Explain", "model": "provider-managed"})
+    assert status == 202 and "effort" not in calls[-1][1]
+    status, _ = gateway_request("POST", path, {"prompt": "Explain", "model": "cloud-model"})
+    assert status == 400
+    assert calls[-1] == ("/v1/models", None)
+
+
+def test_studio_workbench_routes_require_gateway_signature_and_validate_actions(gateway_request, monkeypatch) -> None:
+    import pipeline_orchestrator as po
+
+    calls = []
+
+    def studio_request(cfg, path, payload=None):
+        calls.append((path, payload))
+        if path == "/v1/models":
+            return 200, {"workbench_version": 1, "workspace": str(cfg.engine_root.resolve())}
+        return 200, {"ok": True}
+
+    monkeypatch.setattr(po, "_studio_request", studio_request)
+    base = "/fusion/harkness/sessions/test-session"
+    assert gateway_request("GET", f"{base}/events?after_seq=42", signed=False)[0] == 401
+    assert gateway_request("GET", f"{base}/events?after_seq=42&after_seq=43")[0] == 400
+    assert gateway_request("GET", f"{base}/events?after_seq=42")[0] == 200
+    assert calls.pop() == ("/v1/sessions/test-session/events?after_seq=42", None)
+    assert gateway_request("POST", f"{base}/approvals/apr-1", {"decision": "ignore"})[0] == 400
+    assert gateway_request("POST", f"{base}/approvals/apr-1", {"decision": "reject"})[0] == 200
+    assert calls[-1] == ("/v1/sessions/test-session/approvals/apr-1", {
+        "decision": "reject", "protected_workbench": True, "expected_workspace": str(gateway.CFG.engine_root.resolve()),
+    })
+
+
+def test_harkness_fallback_requires_studio_for_every_action_mode(gateway_request) -> None:
+    for mode in ("act", "auto", "learn"):
+        path = "/fusion/harkness/command"
+        assert gateway_request("POST", path, {"mode": "chat", "prompt": "Inspect tests", "agent_mode": mode})[0] == 409
+        assert gateway_request("POST", path, {"mode": "chat", "command": f"/{mode} Inspect tests"})[0] == 409
+
+
 def test_get_post_separation_and_limit_validation(gateway_request) -> None:
     code, err = gateway_request("GET", "/fusion/harkness/command")
     assert code == 404
@@ -869,3 +1255,75 @@ def test_get_post_separation_and_limit_validation(gateway_request) -> None:
     code, bad_lim = gateway_request("GET", "/runs?limit=notanumber")
     assert code == 400
     assert "integer" in bad_lim["error"]
+
+
+def test_antigravity_distinguishes_studio_outage_from_empty_catalog(gateway_request, monkeypatch) -> None:
+    import pipeline_orchestrator as pipeline
+
+    def unavailable(cfg, path, payload=None):
+        return 502, {"ok": False, "error": "Studio is unavailable. Try again when it reconnects."}
+
+    monkeypatch.setattr(pipeline, "_studio_request", unavailable)
+    monkeypatch.setattr(pipeline, "_list_omlx_models", lambda: [])
+    code, state = gateway_request("GET", "/fusion/harkness/sessions")
+    assert code == 200 and not state["antigravity"]["available"]
+    assert state["antigravity"]["error"] == "Studio is unavailable. Try again when it reconnects."
+
+
+def test_research_desk_reads_and_routes_signed_paired_evaluations(gateway_request, monkeypatch):
+    import studio_research
+    calls = []
+
+    def studio(cfg, path, payload=None):
+        calls.append((path, payload))
+        if path.endswith("/evaluations") and payload is None:
+            return 200, {"ok": True, "runs": [{"id": "run-1", "status": "completed", "baseline": {"label": "A", "experts": [1]},
+                "candidate": {"label": "B"}, "summary": {"overall": {"pairs": 4, "baseline_correct": 2, "candidate_correct": 3}}}]}
+        return (202 if payload else 200), {"ok": True, "run": {"id": "run-1"}}
+
+    monkeypatch.setattr(studio_research, "_studio_request", studio)
+    base = "/api/research/harkness/"
+    assert gateway_request("GET", base + "overview", signed=False)[0] == 401
+    assert gateway_request("GET", base + "checkpoint-map?id=..%2Fetc")[0] == 400
+    assert gateway_request("GET", base + "unknown")[0] == 404
+    assert gateway_request("POST", base + "topics", {})[0] == 404
+    assert not calls
+    assert gateway_request("GET", base + "checkpoint-map?id=checkpoint-1")[0] == 200
+    assert calls[-1] == ("/v1/research/checkpoint-map?id=checkpoint-1", None)
+    history = gateway_request("GET", base + "evaluations")[1]["runs"][0]
+    assert history["baseline"] == "A" and history["overall"]["candidate_correct"] == 3
+    config = {"baseline_id": "left", "candidate_id": "right", "suite_id": "core", "limit": 1}
+    assert gateway_request("POST", base + "evaluations", config)[0] == 202
+    assert calls[-1] == ("/v1/research/evaluations", config)
+    assert gateway_request("POST", base + "evaluations/run-1/cancel", {})[0] == 200
+
+
+def test_protected_cloud_workbench_pins_workspace_and_provider(gateway_request, fusion_config, monkeypatch):
+    import pipeline_orchestrator as bridge
+    cloud = "bench-host-agy-" + "a" * 32
+    model = "antigravity:gemini-4-neon-high"
+    calls = []
+    catalog = {"workspace": str(fusion_config.engine_root), "workbench_version": 1,
+               "protected_antigravity_workbench_version": 1, "antigravity_workbench_version": 1,
+               "models": [{"id": model, "is_local": False, "dialect": "antigravity"}]}
+    def stub(cfg, path, payload=None):
+        calls.append((path, payload))
+        if path == "/v1/models":
+            return 200, catalog
+        if path == "/v1/sessions":
+            return (201, {"session": {"session_id": cloud}}) if payload else (200, {"ok": True, "sessions": [{"session_id": cloud}]})
+        return 200, {"ok": True}
+    monkeypatch.setattr(bridge, "_studio_request", stub)
+    monkeypatch.setattr(bridge, "_list_omlx_models", lambda: [])
+    base = "/api/fusion/harkness/sessions"
+    state = gateway_request("GET", base)[1]
+    assert state["sessions"] == [] and state["cloud_workbench"]["sessions"][0]["session_id"] == cloud
+    assert gateway_request("POST", base, {"provider":"harkness-antigravity"})[0] == 200
+    scope = {"protected_workbench": True, "expected_workspace": str(fusion_config.engine_root)}
+    assert calls[-1] == ("/v1/sessions", {"provider":"harkness-antigravity", **scope})
+    user = {"provider":"harkness-antigravity", "model": model, "agent_mode": "act", "prompt":"Read the fixture"}
+    assert gateway_request("POST", base + "/" + cloud + "/messages", user)[0] == 200
+    assert calls[-1][1] == {**scope, "model_id":model, "mode":"ACT", "provider":"harkness-antigravity", "prompt":"Read the fixture"}
+    assert gateway_request("POST", base + "/ordinary/messages", user)[0] == 409
+    catalog["protected_antigravity_workbench_version"] = 0
+    assert gateway_request("POST", base + "/" + cloud + "/messages", user)[0] == 409

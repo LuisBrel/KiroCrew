@@ -3,6 +3,17 @@ declare module '@kirocrew/app-sdk' {
     get<T = any>(path: string): Promise<T>
     post<T = any>(path: string, body?: unknown): Promise<T>
   }
+  export const ChatEmbed: import('react').ComponentType<{
+    slotKey: string
+    agent: string
+    frameless?: boolean
+    startAtBottom?: boolean
+    composerMaxHeight?: number
+    hide?: readonly string[]
+    placeholder?: string
+    onSend: (message: string, meta?: { sendId?: string; files?: string[]; pastes?: unknown[] }) => Promise<unknown>
+  }> | undefined
+  export const useNavigate: (() => (path: string) => void) | undefined
   export function useAppInfo(): {
     name: string
     version: string
@@ -31,5 +42,5 @@ declare module '@kirocrew/app-sdk/ui' {
     value: string
     onChange: (value: string) => void
   }): JSX.Element
-  export function EmptyState(props: { title: string; description?: string }): JSX.Element
+  export function EmptyState(props: { title: string; subtitle?: string; description?: string }): JSX.Element
 }

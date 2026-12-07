@@ -1,3 +1,5 @@
+import { Braces, Code2, Copy, FileDown, FileText } from 'lucide-react'
+import JsonPreview from './JsonPreview'
 import { Btn } from '@kirocrew/app-sdk/ui'
 import { Fragment, type ReactNode, useState } from 'react'
 
@@ -5,7 +7,7 @@ interface Props {
   content: string
   relPath?: string
   publicSafe?: boolean
-  onSyncNotebook?: () => void
+  truncated?: boolean
   onStageExport?: (target: 'hf' | 'paper' | 'linkedin') => void
   pipelineBusy?: string
 }
@@ -52,7 +54,7 @@ function isHr(line: string): boolean {
   return /^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())
 }
 
-function renderMarkdownBlocks(md: string): ReactNode[] {
+export function renderMarkdownBlocks(md: string): ReactNode[] {
   const lines = md.replace(/\r\n/g, '\n').split('\n')
   const out: ReactNode[] = []
   let i = 0
@@ -190,13 +192,15 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
   return out
 }
 
-export default function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageExport, pipelineBusy }: Props) {
+export default function MarkdownReader({ content, relPath, publicSafe, truncated = false, onStageExport, pipelineBusy }: Props) {
   const [rawMode, setRawMode] = useState(false)
-  const [night, setNight] = useState(false)
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [exportTarget, setExportTarget] = useState<'hf' | 'paper' | 'linkedin'>('hf')
 
-  const isMarkdown = !relPath || /\.(md|mdx|txt)$/i.test(relPath)
+  const isMarkdown = !relPath || /\.(md|mdx)$/i.test(relPath)
+
+  const jsonLines = /\.jsonl$/i.test(relPath ?? '')
+  const isJson = jsonLines || /\.json$/i.test(relPath ?? '')
 
   async function copyContent() {
     try {
@@ -210,25 +214,18 @@ export default function MarkdownReader({ content, relPath, publicSafe, onSyncNot
 
   return (
     <div className="bb-stack" style={{ gap: 10 }}>
-      <div className={`bb-visibility-banner ${publicSafe ? 'safe' : 'internal'}`}>
-        <span>{publicSafe ? 'PUBLIC-SAFE REDACTED PREVIEW' : 'INTERNAL ONLY — VERIFY BEFORE SHARING'}</span>
+      <div className="bb-reader-tools">
+        <span className="bb-muted">{publicSafe ? 'Redacted preview' : 'Internal preview'}</span>
         <div className="bb-row">
-          {isMarkdown && (
-            <button type="button" className={`bb-chip ${rawMode ? 'active' : ''}`} onClick={() => setRawMode((v) => !v)}>
-              {rawMode ? 'Raw' : 'Formatted'}
+          {(isMarkdown || isJson) && (
+            <button type="button" className="bb-chip" aria-pressed={rawMode} onClick={() => setRawMode(v => !v)}>
+              {rawMode ? <Code2 aria-hidden="true" size={15} /> : isJson ? <Braces aria-hidden="true" size={15} /> : <FileText aria-hidden="true" size={15} />}
+              {rawMode ? 'Show formatted' : 'Show source'}
             </button>
           )}
-          <button type="button" className={`bb-chip ${night ? 'active' : ''}`} onClick={() => setNight((v) => !v)}>
-            {night ? 'Night' : 'Pearl'}
-          </button>
           <Btn onClick={() => void copyContent()}>
-            {copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Clipboard blocked' : 'Copy'}
+            <Copy aria-hidden="true" size={15} /><span aria-live="polite">{copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Clipboard blocked' : 'Copy'}</span>
           </Btn>
-          {onSyncNotebook && (
-            <Btn disabled={!!pipelineBusy} onClick={onSyncNotebook}>
-              {pipelineBusy === 'notebook-sync' ? 'Syncing…' : 'Sync Notebook'}
-            </Btn>
-          )}
           {onStageExport && (
             <>
               <select
@@ -237,22 +234,23 @@ export default function MarkdownReader({ content, relPath, publicSafe, onSyncNot
                 value={exportTarget}
                 onChange={(e) => setExportTarget(e.target.value as 'hf' | 'paper' | 'linkedin')}
               >
-                <option value="hf">HF</option>
+                <option value="hf">Hugging Face card</option>
                 <option value="paper">Paper</option>
                 <option value="linkedin">LinkedIn</option>
               </select>
               <Btn disabled={!!pipelineBusy} onClick={() => onStageExport(exportTarget)}>
-                {pipelineBusy?.startsWith('export-') ? 'Staging…' : 'Stage Export'}
+                <FileDown aria-hidden="true" size={15} />{pipelineBusy?.startsWith('export-') ? 'Staging…' : 'Stage draft'}
               </Btn>
             </>
           )}
         </div>
       </div>
 
-      {rawMode || !isMarkdown ? (
+      {truncated && (rawMode || !isJson) && <p role="status" className="bb-muted">Showing the available portion of this file.</p>}
+      {isJson && !rawMode ? <JsonPreview content={content} truncated={truncated} jsonLines={jsonLines} /> : rawMode || !isMarkdown ? (
         <pre className="bb-pre">{content}</pre>
       ) : (
-        <div className={`bb-md-surface ${night ? 'night' : ''}`}>{renderMarkdownBlocks(content)}</div>
+        <div className="bb-md-surface">{renderMarkdownBlocks(content)}</div>
       )}
     </div>
   )

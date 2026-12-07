@@ -1,7 +1,7 @@
 // src/App.tsx
-import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef3, useState as useState3 } from "react";
-import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
-import { Badge as Badge3, PageHeader } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef3, useState as useState4 } from "react";
+import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
+import { Badge as Badge4, PageHeader } from "@kirocrew/app-sdk/ui";
 
 // src/ControlOverview.tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -43,7 +43,7 @@ var suite_display_index_v2_default = {
         "@kirocrew-dashboard/chat_tag_assign",
         "@kirocrew-dashboard/chat_tag_create"
       ],
-      sourceSha256: "eb980f0be09e9812b8132bd63f9ed46165eac24713706f0ca1019c94333fdfa9"
+      sourceSha256: "7a23f8a396d8f3fa3e228f00660a839577b4752ec30ecc5979d08d88800a1fab"
     },
     {
       agentId: "chief-of-staff",
@@ -335,7 +335,7 @@ var suite_display_index_v2_default = {
         "thinking",
         "execute_bash"
       ],
-      sourceSha256: "8bbe4c1dca387b25d1b018ceed17ffa731e19910b9a83c21fbe14a689e388557"
+      sourceSha256: "4b82ec637a9a733b8ab98ed4fed8ad3763be5abbf42ac95fc6f9733fcbc66037"
     },
     {
       agentId: "client-delivery-lead",
@@ -477,7 +477,7 @@ var suite_display_index_v2_default = {
         "thinking",
         "fs_write"
       ],
-      sourceSha256: "8569b82431a4c896f58e68edf3a66dfa9600b0c8032931a9ba6885a7cd17ebce"
+      sourceSha256: "c1964afabe99966179d4c84d565a2dc726803f88882b9db04042593d1c4b946a"
     },
     {
       agentId: "customer-success-lead",
@@ -606,7 +606,7 @@ var suite_display_index_v2_default = {
         "thinking",
         "fs_write"
       ],
-      sourceSha256: "46c2e05a193af6feeeff60d5e607e45632ab8b3753151f82e5c8461648b818a7"
+      sourceSha256: "2dd96248d6a53f3e4ab3122ea095ffaad1f601e7318f11e3c216291c1b92ec14"
     },
     {
       agentId: "people-contractors-lead",
@@ -1514,6 +1514,21 @@ var PROJECTION_PATH = "/apps/venture-control/api/projection";
 async function readAgents(api) {
   return normalizeAppProjection(await api.get(PROJECTION_PATH), departmentForAgent);
 }
+function ventureAgentsFromInstalled(installed) {
+  if (!Array.isArray(installed)) throw new Error("Invalid installed agent list");
+  const seen = /* @__PURE__ */ new Set();
+  const agents = [];
+  for (const row of installed) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+    const r = row;
+    if (typeof r.filename !== "string" || !r.filename.startsWith("venture-control--")) continue;
+    if (typeof r.name !== "string" || seen.has(r.name)) continue;
+    const department = departmentForAgent.get(r.name) ?? "unassigned";
+    seen.add(r.name);
+    agents.push({ id: `app:venture-control:${r.name}`, name: r.name, department, admission: "materialized", state: "unknown", boundary: "internal", effect: "unknown" });
+  }
+  return { status: agents.length ? "materialized" : "empty", observedAt: (/* @__PURE__ */ new Date()).toISOString(), agents };
+}
 var ROLE_NAMES = { "venture-control-conductor": "Venture conductor", "ux-researcher": "UX researcher" };
 function roleName(id) {
   if (ROLE_NAMES[id]) return ROLE_NAMES[id];
@@ -1588,7 +1603,8 @@ function ControlOverview() {
       }
     );
     setAppleTeam(appleTeamState("loading"));
-    void api.get(APPLE_TEAM_PATH).then(
+    const installedPromise = api.get(APPLE_TEAM_PATH);
+    void installedPromise.then(
       (value) => {
         if (token === generation.current) setAppleTeam(normalizeAppleTeam(value));
       },
@@ -1601,12 +1617,20 @@ function ControlOverview() {
       if (token !== generation.current) return;
       setAgents(result.agents);
       setObservedAt(result.observedAt);
-      setReadback(result.status);
+      setReadback(result.status in NOTES ? result.status : "unavailable");
     } catch {
-      if (token !== generation.current) return;
-      setAgents([]);
-      setObservedAt(null);
-      setReadback("unavailable");
+      try {
+        const fallback = ventureAgentsFromInstalled(await installedPromise);
+        if (token !== generation.current) return;
+        setAgents(fallback.agents);
+        setObservedAt(fallback.observedAt);
+        setReadback(fallback.status);
+      } catch {
+        if (token !== generation.current) return;
+        setAgents([]);
+        setObservedAt(null);
+        setReadback("unavailable");
+      }
     }
   }, [api]);
   useEffect(() => {
@@ -1811,7 +1835,7 @@ function ControlOverview() {
 
 // src/BusinessViews.tsx
 import { useCallback as useCallback2, useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
-import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
+import { useAppApi as useAppApi2, useChatLauncher as useChatLauncher2 } from "@kirocrew/app-sdk";
 import { Badge as Badge2 } from "@kirocrew/app-sdk/ui";
 
 // src/business-views.mjs
@@ -1990,6 +2014,13 @@ function summaryLine(view, data) {
   }
   return "";
 }
+var VENTURES_PATH = VIEWS_BASE + "/ventures";
+var VENTURE_SUBVIEWS = ["command", "growth", "compute"];
+function ventureViewPath(subview, slug) {
+  if (!VENTURE_SUBVIEWS.includes(subview)) throw new Error("views: unknown venture subview");
+  if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(slug)) throw new Error("views: invalid venture slug");
+  return VENTURES_PATH + "/" + subview + "?venture=" + encodeURIComponent(slug);
+}
 
 // src/BusinessViews.tsx
 import { Fragment, jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
@@ -2061,10 +2092,15 @@ function Head({ title, view, state, refresh, onSetup, children }) {
   ] });
 }
 function PipelineView({ onSetup }) {
+  const { openChat } = useChatLauncher2();
   const { state, refresh } = useView("pipeline", viewPath("pipeline"));
   const data = state.data;
   return /* @__PURE__ */ jsxs2("section", { "aria-label": "Pipeline board", className: "space-y-5", children: [
-    /* @__PURE__ */ jsx2(Head, { title: "Pipeline", view: "pipeline", state, refresh, onSetup }),
+    /* @__PURE__ */ jsx2(Head, { title: "Pipeline", view: "pipeline", state, refresh, onSetup, children: /* @__PURE__ */ jsx2("button", { type: "button", className: buttonClass, onClick: () => openChat({
+      agent: "venture-control-conductor",
+      folder: "Venture/Conductor",
+      prompt: "Help me find or triage leads into ~/Business/Pipeline/leads/ using lead-finding and sales-pipeline."
+    }), children: "Find / triage leads in chat" }) }),
     data?.overdue?.length ? /* @__PURE__ */ jsxs2("div", { className: "rounded-lg border border-warn p-3", children: [
       /* @__PURE__ */ jsx2("h3", { className: "font-semibold", children: "Overdue" }),
       /* @__PURE__ */ jsx2("ul", { className: "mt-2 space-y-1 text-sm", children: data.overdue.map((o, i) => /* @__PURE__ */ jsxs2("li", { children: [
@@ -2326,6 +2362,355 @@ function LibraryView({ onSetup }) {
   ] });
 }
 
+// src/VentureViews.tsx
+import { useCallback as useCallback3, useEffect as useEffect3, useState as useState3 } from "react";
+import { useAppApi as useAppApi3, useChatLauncher as useChatLauncher3 } from "@kirocrew/app-sdk";
+import { Badge as Badge3 } from "@kirocrew/app-sdk/ui";
+import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+var buttonClass2 = "rounded-lg border border-border px-3 py-2 hover:bg-bg-hover disabled:opacity-50 text-sm";
+var miniButtonClass = "rounded border border-border px-2 py-1 hover:bg-bg-hover text-xs";
+var cardClass = "rounded-lg border border-border p-4 space-y-2";
+function useVentureFetch(path) {
+  const api = useAppApi3();
+  const [data, setData] = useState3(null);
+  const [loading, setLoading] = useState3(false);
+  const [error, setError] = useState3(null);
+  const [rev, setRev] = useState3(0);
+  const refresh = useCallback3(() => setRev((v) => v + 1), []);
+  useEffect3(() => {
+    if (!path) {
+      setData(null);
+      return;
+    }
+    const abort = new AbortController();
+    setLoading(true);
+    setError(null);
+    (async () => {
+      try {
+        const res = await api.raw(path, { method: "GET", signal: abort.signal, cache: "no-store" });
+        const body = JSON.parse(await res.text() || "{}");
+        if (!res.ok) throw new Error(body.reason || body.error || `HTTP ${res.status}`);
+        if (!abort.signal.aborted) setData(body);
+      } catch (e) {
+        if (!abort.signal.aborted) setError(e instanceof Error ? e.message : "Read failed");
+      } finally {
+        if (!abort.signal.aborted) setLoading(false);
+      }
+    })();
+    return () => abort.abort();
+  }, [api, path, rev]);
+  return { data, loading, error, refresh };
+}
+function VentureBar({ slug, onSelect, onSetup }) {
+  const { data, loading, error, refresh } = useVentureFetch(VENTURES_PATH);
+  const ventures = data?.ventures || [];
+  useEffect3(() => {
+    if (ventures.length && !ventures.some((v) => v.slug === slug)) {
+      onSelect(ventures[0].slug);
+    }
+  }, [ventures, slug, onSelect]);
+  return /* @__PURE__ */ jsxs3("div", { className: "rounded-lg border border-border p-3 space-y-2", children: [
+    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsxs3("div", { className: "text-sm font-semibold", children: [
+        "Ventures (",
+        ventures.length,
+        ")"
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: "flex gap-2", children: [
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: refresh, children: "Refresh" }),
+        data?.status === "unconfigured" ? /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: onSetup, children: "Workspace setup" }) : null
+      ] })
+    ] }),
+    loading ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-xs text-muted", children: "Reading ~/Business/Ventures/..." }) : null,
+    error ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-xs text-danger", children: error }) : null,
+    data?.reason ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-xs text-muted", children: data.reason }) : null,
+    data?.truncated ? /* @__PURE__ */ jsx3("div", { role: "status", className: "text-xs text-muted", children: "Showing first 100 items (list truncated)." }) : null,
+    /* @__PURE__ */ jsx3("div", { className: "flex flex-wrap gap-2", children: ventures.map((v) => /* @__PURE__ */ jsxs3(
+      "button",
+      {
+        type: "button",
+        onClick: () => onSelect(v.slug),
+        className: buttonClass2 + (v.slug === slug ? " border-accent bg-bg-hover font-semibold text-accent" : ""),
+        children: [
+          v.name || v.slug,
+          v.open_blockers ? /* @__PURE__ */ jsxs3("span", { className: "ml-2 text-xs text-danger", children: [
+            "(",
+            v.open_blockers,
+            " blockers)"
+          ] }) : null,
+          v.pending_decisions ? /* @__PURE__ */ jsxs3("span", { className: "ml-1 text-xs text-muted", children: [
+            "\xB7 ",
+            v.pending_decisions,
+            " Q"
+          ] }) : null
+        ]
+      },
+      v.slug
+    )) }),
+    /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: FILES_NOTE })
+  ] });
+}
+function VentureCommandView({ slug, onSelect, onSetup }) {
+  const { openChat } = useChatLauncher3();
+  const path = slug ? ventureViewPath("command", slug) : null;
+  const { data, loading, error, refresh } = useVentureFetch(path);
+  const v = data?.venture || {};
+  const st = data?.latest_status || {};
+  const apps = data?.apps || [];
+  const milestones = data?.milestones || [];
+  const blockers = data?.blockers || [];
+  const decisions = data?.decisions || [];
+  const ventureName = v.name || slug;
+  const openVentureConductor = (prompt) => openChat({ agent: "venture-control-conductor", folder: "Venture/Conductor", prompt });
+  const openConductorMode = (prompt) => openChat({ agent: "kirocrew-conductor", prompt });
+  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Venture command", className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Venture Command" }),
+      /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => openVentureConductor(
+          `Review venture "${ventureName}" (~/Business/Ventures/${slug}/). Status: ${st.summary || v.summary || "unknown"}. Help me resolve its ${blockers.length} blockers and ${decisions.filter((d) => d.status === "waiting").length} waiting decisions.`
+        ), children: "Ask Venture Conductor" }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => openConductorMode(
+          `Work on venture "${ventureName}" (~/Business/Ventures/${slug}/). Current status: ${st.summary || v.summary || "unknown"}. Propose the next concrete steps across Venture and SWE and ask before any external or irreversible action.`
+        ), children: "Open in Conductor Mode" }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: refresh, children: "Reload" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx3(VentureBar, { slug, onSelect, onSetup }),
+    loading ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-muted", children: "Loading venture command..." }) : null,
+    error ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-danger", children: error }) : null,
+    data?.truncated ? /* @__PURE__ */ jsx3("div", { role: "status", className: "text-xs text-muted", children: "Showing first 100 items per list (truncated)." }) : null,
+    data && data.status === "live" ? /* @__PURE__ */ jsxs3("div", { className: "grid gap-4 md:grid-cols-2", children: [
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("div", { className: "flex items-center justify-between", children: [
+          /* @__PURE__ */ jsx3("h3", { className: "font-semibold", children: ventureName }),
+          /* @__PURE__ */ jsx3(Badge3, { variant: v.status === "active" ? "ok" : "muted", children: v.status || "unknown" })
+        ] }),
+        /* @__PURE__ */ jsx3("p", { className: "text-sm", children: st.summary || v.summary || "unknown" }),
+        /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+          "Last updated: ",
+          st.last_updated || v.updated_at || "unknown"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+          "Pending Questions & Decisions (",
+          decisions.filter((d) => d.status === "waiting").length,
+          " waiting / ",
+          decisions.length,
+          " total)"
+        ] }),
+        decisions.length ? /* @__PURE__ */ jsx3("ul", { className: "space-y-2 text-sm", children: decisions.map((d, i) => /* @__PURE__ */ jsxs3("li", { className: "flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1 last:border-0", children: [
+          /* @__PURE__ */ jsxs3("div", { children: [
+            /* @__PURE__ */ jsx3(Badge3, { variant: d.status === "waiting" ? "warn" : "ok", children: d.status || "unknown" }),
+            " ",
+            /* @__PURE__ */ jsx3("span", { children: d.question })
+          ] }),
+          /* @__PURE__ */ jsx3("button", { type: "button", className: miniButtonClass, onClick: () => openVentureConductor(
+            `For venture "${ventureName}" (${slug}), help me decide on: "${d.question}". Update ~/Business/Ventures/${slug}/decisions.json once I confirm.`
+          ), children: "Decide in chat" })
+        ] }, d.id || i)) }) : /* @__PURE__ */ jsx3("div", { className: "text-sm text-muted", children: "No pending questions." })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+          "Apps & Projects (",
+          apps.length,
+          ")"
+        ] }),
+        apps.length ? /* @__PURE__ */ jsx3("ul", { className: "space-y-2 text-sm", children: apps.map((a, i) => /* @__PURE__ */ jsxs3("li", { className: "rounded border border-border p-2 space-y-1", children: [
+          /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx3("span", { className: "font-medium", children: a.name || a.slug }),
+            /* @__PURE__ */ jsxs3("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx3(Badge3, { variant: "muted", children: a.stage || "unknown" }),
+              /* @__PURE__ */ jsx3("button", { type: "button", className: miniButtonClass, onClick: () => openConductorMode(
+                `Work on app "${a.name || a.slug}" (platform: ${a.platform || "unknown"}, stage: ${a.stage || "unknown"}) under venture "${ventureName}". Next step: ${a.next_step || "review status"}.${a.blocker ? " Blocker: " + a.blocker : ""}`
+              ), children: "Open in Conductor" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+            "Platform: ",
+            a.platform || "unknown",
+            " \xB7 Next: ",
+            a.next_step || "unknown"
+          ] }),
+          a.privacy_manifest ? /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+            "PrivacyInfo: ",
+            a.privacy_manifest,
+            " \xB7 TestFlight: ",
+            a.testflight || "unknown"
+          ] }) : null,
+          a.blocker ? /* @__PURE__ */ jsxs3("div", { className: "text-xs text-danger", children: [
+            "Blocker: ",
+            a.blocker
+          ] }) : null
+        ] }, a.slug || i)) }) : /* @__PURE__ */ jsx3("div", { className: "text-sm text-muted", children: "No app projects tracked in this venture yet." })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+          "Blockers & Missing Steps (",
+          blockers.length,
+          ")"
+        ] }),
+        blockers.length ? /* @__PURE__ */ jsx3("ul", { className: "space-y-2 text-sm", children: blockers.map((b, i) => /* @__PURE__ */ jsxs3("li", { className: "rounded border border-border p-2 space-y-1", children: [
+          /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+            /* @__PURE__ */ jsx3("span", { className: "font-medium", children: b.title }),
+            /* @__PURE__ */ jsxs3("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ jsx3(Badge3, { variant: b.severity === "high" ? "warn" : "muted", children: b.severity || "unknown" }),
+              /* @__PURE__ */ jsx3("button", { type: "button", className: miniButtonClass, onClick: () => openConductorMode(
+                `Help resolve blocker "${b.title}" for venture "${ventureName}" (${slug}).${Array.isArray(b.missing_steps) && b.missing_steps.length ? " Missing steps: " + b.missing_steps.join("; ") : ""}`
+              ), children: "Resolve in chat" })
+            ] })
+          ] }),
+          Array.isArray(b.missing_steps) && b.missing_steps.length ? /* @__PURE__ */ jsx3("ul", { className: "list-disc pl-4 text-xs text-muted", children: b.missing_steps.map((s, j) => /* @__PURE__ */ jsx3("li", { children: s }, j)) }) : null
+        ] }, b.id || i)) }) : /* @__PURE__ */ jsx3("div", { className: "text-sm text-muted", children: "No blockers listed." })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: cardClass + " md:col-span-2", style: { gridColumn: "1 / -1" }, children: [
+        /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+          "Milestones (",
+          milestones.length,
+          ")"
+        ] }),
+        milestones.length ? /* @__PURE__ */ jsx3("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs3("table", { className: "w-full text-left text-sm", children: [
+          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border text-xs text-muted", children: [
+            /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Milestone" }),
+            /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Target" }),
+            /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Status" }),
+            /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Evidence" })
+          ] }) }),
+          /* @__PURE__ */ jsx3("tbody", { children: milestones.map((m, i) => /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
+            /* @__PURE__ */ jsx3("td", { className: "p-2", children: m.title }),
+            /* @__PURE__ */ jsx3("td", { className: "p-2 text-xs text-muted", children: m.target || "unknown" }),
+            /* @__PURE__ */ jsx3("td", { className: "p-2", children: /* @__PURE__ */ jsx3(Badge3, { variant: m.status === "done" ? "ok" : "muted", children: m.status || "unknown" }) }),
+            /* @__PURE__ */ jsx3("td", { className: "p-2 text-xs text-muted", children: m.evidence || "\u2014" })
+          ] }, m.id || i)) })
+        ] }) }) : /* @__PURE__ */ jsx3("div", { className: "text-sm text-muted", children: "No milestones yet." })
+      ] })
+    ] }) : null
+  ] });
+}
+function VentureGrowthView({ slug, onSelect, onSetup }) {
+  const { openChat } = useChatLauncher3();
+  const path = slug ? ventureViewPath("growth", slug) : null;
+  const { data, loading, error, refresh } = useVentureFetch(path);
+  const channels = data?.channels || [];
+  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Growth and presence", className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Online Presence & Growth" }),
+      /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsxs3(Badge3, { variant: "muted", children: [
+          "Live telemetry: ",
+          data?.telemetry_status || "unknown"
+        ] }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => openChat({
+          agent: "venture-control-conductor",
+          folder: "Venture/Conductor",
+          prompt: `Review growth channels for venture "${slug}" (~/Business/Ventures/${slug}/growth.json) and draft the next high-leverage action for LinkedIn, Hugging Face, GitHub OSS, or luismachado.dev (drafts only; ask before anything public).`
+        }), children: "Plan growth in chat" }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: refresh, children: "Reload" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx3(VentureBar, { slug, onSelect, onSetup }),
+    loading ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-muted", children: "Loading growth channels..." }) : null,
+    error ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-danger", children: error }) : null,
+    /* @__PURE__ */ jsx3("div", { className: "grid gap-4 md:grid-cols-2", children: channels.map((c, i) => /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+      /* @__PURE__ */ jsxs3("div", { className: "flex items-center justify-between", children: [
+        /* @__PURE__ */ jsx3("h3", { className: "font-semibold", children: c.channel }),
+        /* @__PURE__ */ jsx3(Badge3, { variant: c.status === "active" ? "ok" : "muted", children: c.status || "unknown" })
+      ] }),
+      /* @__PURE__ */ jsx3("p", { className: "text-sm", children: c.goal || "unknown" }),
+      /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+        "Snapshot: ",
+        c.metric || "unknown"
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: "text-xs", children: [
+        "Next: ",
+        c.next_action || "unknown"
+      ] })
+    ] }, c.channel || i)) }),
+    !loading && data && !channels.length ? /* @__PURE__ */ jsxs3("div", { role: "status", className: "text-sm text-muted", children: [
+      "No growth channels configured for ",
+      slug,
+      "."
+    ] }) : null
+  ] });
+}
+function VentureComputeView({ slug, onSelect, onSetup }) {
+  const { openChat } = useChatLauncher3();
+  const path = slug ? ventureViewPath("compute", slug) : null;
+  const { data, loading, error, refresh } = useVentureFetch(path);
+  const local = data?.local || {};
+  const cloud = data?.cloud || [];
+  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Compute and quotas", className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Compute & Quota Budgets" }),
+      /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center gap-2", children: [
+        /* @__PURE__ */ jsxs3(Badge3, { variant: "muted", children: [
+          "Live host telemetry: ",
+          data?.telemetry_status || "unknown"
+        ] }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => openChat({
+          agent: "kirocrew-conductor",
+          prompt: `Review compute & quota allocation for venture "${slug}" (~/Business/Ventures/${slug}/compute-budget.json) and suggest which tasks should run on local oMLX vs cloud IDE quotas.`
+        }), children: "Optimize in Conductor" }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: refresh, children: "Reload" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx3(VentureBar, { slug, onSelect, onSetup }),
+    loading ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-muted", children: "Loading compute budgets..." }) : null,
+    error ? /* @__PURE__ */ jsx3("div", { role: "status", "aria-live": "polite", className: "text-sm text-danger", children: error }) : null,
+    data ? /* @__PURE__ */ jsxs3("div", { className: "grid gap-4 md:grid-cols-2", children: [
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("div", { className: "flex items-center justify-between", children: [
+          /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+            "Local Compute (",
+            data.period || "unknown",
+            ")"
+          ] }),
+          /* @__PURE__ */ jsx3(Badge3, { variant: "muted", children: "Budget file" })
+        ] }),
+        /* @__PURE__ */ jsxs3("div", { className: "text-sm", children: [
+          "Provider: ",
+          local.provider || "unknown"
+        ] }),
+        /* @__PURE__ */ jsxs3("div", { className: "text-sm", children: [
+          "Budgeted hours: ",
+          local.allocated_hours ?? "unknown"
+        ] }),
+        /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+          "Live host telemetry: ",
+          data.telemetry_status || "unknown"
+        ] }),
+        local.note ? /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: local.note }) : null
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: cardClass, children: [
+        /* @__PURE__ */ jsxs3("div", { className: "flex items-center justify-between", children: [
+          /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+            "Cloud / IDE Quotas (",
+            data.period || "unknown",
+            ")"
+          ] }),
+          /* @__PURE__ */ jsx3(Badge3, { variant: "muted", children: "Budget file" })
+        ] }),
+        cloud.length ? /* @__PURE__ */ jsx3("ul", { className: "space-y-2 text-sm", children: cloud.map((c, i) => /* @__PURE__ */ jsxs3("li", { className: "border-b border-border pb-1 last:border-0", children: [
+          /* @__PURE__ */ jsxs3("div", { className: "font-medium", children: [
+            c.provider,
+            ": ",
+            c.allocated ?? "unknown",
+            " ",
+            c.unit || "",
+            " (budgeted)"
+          ] }),
+          /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+            "Live telemetry: ",
+            data.telemetry_status || "unknown",
+            c.note ? " \xB7 " + c.note : ""
+          ] })
+        ] }, c.provider || i)) }) : /* @__PURE__ */ jsx3("div", { role: "status", className: "text-sm text-muted", children: "No cloud quotas configured." })
+      ] })
+    ] }) : null
+  ] });
+}
+
 // src/native-records.mjs
 function readback(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid native response");
@@ -2366,21 +2751,24 @@ function failure(ok, status, value, expected) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment2, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 var base = "/api/apps/venture-control";
 var tabs = [
   { id: "overview", label: "Overview & agents" },
+  { id: "command", label: "Command" },
   { id: "pipeline", label: "Pipeline" },
   { id: "approvals", label: "Approvals" },
   { id: "calendar", label: "Calendar" },
   { id: "library", label: "Library" },
+  { id: "growth", label: "Growth" },
+  { id: "compute", label: "Compute" },
   { id: "research", label: "Research" },
   { id: "finance", label: "Finance" },
   { id: "delivery", label: "Tasks & Artifacts" },
   { id: "setup", label: "Workspace setup" }
 ];
 var inputClass2 = "mt-1 rounded-lg border border-border bg-bg px-3 py-2 text-text w-full";
-var buttonClass2 = "rounded-lg border border-border px-3 py-2 hover:bg-bg-hover disabled:opacity-50";
+var buttonClass3 = "rounded-lg border border-border px-3 py-2 hover:bg-bg-hover disabled:opacity-50";
 var KNOWLEDGE_PAGE = 50;
 function when(value) {
   if (typeof value !== "string" || !value) return "unknown";
@@ -2395,11 +2783,11 @@ function hrefFor(slug) {
   }
 }
 function useRead(path) {
-  const api = useAppApi3(), generation = useRef3(0);
-  const [result, setResult] = useState3(null), [error, setError] = useState3(null);
-  const [loading, setLoading] = useState3(false), [revision, setRevision] = useState3(0);
-  const refresh = useCallback3(() => setRevision((v) => v + 1), []);
-  useEffect3(() => {
+  const api = useAppApi4(), generation = useRef3(0);
+  const [result, setResult] = useState4(null), [error, setError] = useState4(null);
+  const [loading, setLoading] = useState4(false), [revision, setRevision] = useState4(0);
+  const refresh = useCallback4(() => setRevision((v) => v + 1), []);
+  useEffect4(() => {
     const id = ++generation.current, abort = new AbortController();
     setResult(null);
     setError(null);
@@ -2428,12 +2816,12 @@ function ReadStatus({ view, empty }) {
   const r = view.result;
   let text = "";
   if (view.loading) text = "Reading from KiroCrew\u2026";
-  else if (view.error) text = /* @__PURE__ */ jsxs3("span", { className: "text-danger", children: [
+  else if (view.error) text = /* @__PURE__ */ jsxs4("span", { className: "text-danger", children: [
     "Could not read: ",
     view.error
   ] });
   else if (r) {
-    if (r.status === "unavailable") text = /* @__PURE__ */ jsxs3("span", { className: "text-danger", children: [
+    if (r.status === "unavailable") text = /* @__PURE__ */ jsxs4("span", { className: "text-danger", children: [
       "Not available: ",
       r.error || "KiroCrew did not answer"
     ] });
@@ -2444,9 +2832,9 @@ function ReadStatus({ view, empty }) {
       text = typeof r.total === "number" && r.total > shown ? `${r.total} in all, ${shown} shown here` : `${shown} found` + (r.truncated ? ", first page only" : "");
     }
   }
-  return /* @__PURE__ */ jsxs3("div", { role: "status", "aria-live": "polite", className: "my-3 text-sm", children: [
+  return /* @__PURE__ */ jsxs4("div", { role: "status", "aria-live": "polite", className: "my-3 text-sm", children: [
     text,
-    r?.observed_at && !view.loading ? /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+    r?.observed_at && !view.loading ? /* @__PURE__ */ jsxs4("div", { className: "text-xs text-muted", children: [
       "Read at ",
       when(r.observed_at)
     ] }) : null
@@ -2454,33 +2842,33 @@ function ReadStatus({ view, empty }) {
 }
 function ArtifactTable({ view, empty, onOpen }) {
   const rows = view.result?.items || [];
-  return /* @__PURE__ */ jsxs3(Fragment2, { children: [
-    /* @__PURE__ */ jsx3(ReadStatus, { view, empty }),
-    rows.length ? /* @__PURE__ */ jsx3("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs3("table", { className: "w-full text-left text-sm", children: [
-      /* @__PURE__ */ jsx3("caption", { className: "sr-only", children: "Saved Artifacts" }),
-      /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border text-xs text-muted", children: [
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: "p-2", children: "Name" }),
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: "p-2", children: "Version" }),
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: "p-2", children: "Updated" })
+  return /* @__PURE__ */ jsxs4(Fragment2, { children: [
+    /* @__PURE__ */ jsx4(ReadStatus, { view, empty }),
+    rows.length ? /* @__PURE__ */ jsx4("div", { className: "overflow-x-auto", children: /* @__PURE__ */ jsxs4("table", { className: "w-full text-left text-sm", children: [
+      /* @__PURE__ */ jsx4("caption", { className: "sr-only", children: "Saved Artifacts" }),
+      /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border text-xs text-muted", children: [
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: "p-2", children: "Name" }),
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: "p-2", children: "Version" }),
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: "p-2", children: "Updated" })
       ] }) }),
-      /* @__PURE__ */ jsx3("tbody", { children: rows.map((row) => /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border align-top", children: [
-        /* @__PURE__ */ jsxs3("td", { className: "p-2", children: [
-          hrefFor(row.slug) ? /* @__PURE__ */ jsx3("a", { className: "underline", href: hrefFor(row.slug), children: row.name || row.slug }) : /* @__PURE__ */ jsx3("span", { children: row.name || row.slug }),
-          onOpen && row.kind === "json" ? /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2 + " ml-2", onClick: () => onOpen(row.slug), children: "Open scenario" }) : null,
-          /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: row.description || "No description" })
+      /* @__PURE__ */ jsx4("tbody", { children: rows.map((row) => /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border align-top", children: [
+        /* @__PURE__ */ jsxs4("td", { className: "p-2", children: [
+          hrefFor(row.slug) ? /* @__PURE__ */ jsx4("a", { className: "underline", href: hrefFor(row.slug), children: row.name || row.slug }) : /* @__PURE__ */ jsx4("span", { children: row.name || row.slug }),
+          onOpen && row.kind === "json" ? /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3 + " ml-2", onClick: () => onOpen(row.slug), children: "Open scenario" }) : null,
+          /* @__PURE__ */ jsx4("div", { className: "text-xs text-muted", children: row.description || "No description" })
         ] }),
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: row.version ?? "unknown" }),
-        /* @__PURE__ */ jsx3("td", { className: "whitespace-nowrap p-2", children: when(row.updated_at) })
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: row.version ?? "unknown" }),
+        /* @__PURE__ */ jsx4("td", { className: "whitespace-nowrap p-2", children: when(row.updated_at) })
       ] }, row.slug)) })
     ] }) }) : null
   ] });
 }
 function Intro({ children }) {
-  return /* @__PURE__ */ jsx3("p", { className: "max-w-3xl text-sm text-muted", children });
+  return /* @__PURE__ */ jsx4("p", { className: "max-w-3xl text-sm text-muted", children });
 }
 function Research() {
-  const [slugText, setSlugText] = useState3(""), [slug, setSlug] = useState3(""), [slugNote, setSlugNote] = useState3("");
-  const [source, setSource] = useState3(""), [page, setPage] = useState3(1);
+  const [slugText, setSlugText] = useState4(""), [slug, setSlug] = useState4(""), [slugNote, setSlugNote] = useState4("");
+  const [source, setSource] = useState4(""), [page, setPage] = useState4(1);
   const artifacts = useRead(recordPath("artifacts", { module: "research", include_slug: slug }));
   const sources = useRead(recordPath("sources"));
   const knowledge = useRead(source ? recordPath("knowledge", { source_id: source, page: String(page) }) : null);
@@ -2495,35 +2883,35 @@ function Research() {
     setSlugNote("");
     setSlug(value);
   };
-  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Research", className: "space-y-5", children: [
-    /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Research" }),
-    /* @__PURE__ */ jsxs3(Intro, { children: [
+  return /* @__PURE__ */ jsxs4("section", { "aria-label": "Research", className: "space-y-5", children: [
+    /* @__PURE__ */ jsx4("h2", { className: "text-xl font-semibold", children: "Research" }),
+    /* @__PURE__ */ jsxs4(Intro, { children: [
       "Venture's research roles write their reports as files in your Business folder. This list shows the research Artifacts saved in KiroCrew with the ",
-      /* @__PURE__ */ jsx3("code", { children: "venture:research" }),
+      /* @__PURE__ */ jsx4("code", { children: "venture:research" }),
       " tag. On this KiroCrew agents cannot save Artifacts, so these are the ones you saved. A tag only sorts records; it gives no one access."
     ] }),
-    /* @__PURE__ */ jsxs3("form", { className: "flex flex-wrap items-end gap-2", onSubmit: include, children: [
-      /* @__PURE__ */ jsxs3("label", { className: "min-w-48 flex-1 text-sm", children: [
+    /* @__PURE__ */ jsxs4("form", { className: "flex flex-wrap items-end gap-2", onSubmit: include, children: [
+      /* @__PURE__ */ jsxs4("label", { className: "min-w-48 flex-1 text-sm", children: [
         "Also show one Artifact by its exact name",
-        /* @__PURE__ */ jsx3("input", { className: inputClass2, value: slugText, onChange: (e) => setSlugText(e.target.value), placeholder: "for example market-scan-2026-11", maxLength: 200 })
+        /* @__PURE__ */ jsx4("input", { className: inputClass2, value: slugText, onChange: (e) => setSlugText(e.target.value), placeholder: "for example market-scan-2026-11", maxLength: 200 })
       ] }),
-      /* @__PURE__ */ jsx3("button", { className: buttonClass2, type: "submit", children: "Show it" }),
-      /* @__PURE__ */ jsx3("button", { className: buttonClass2, type: "button", onClick: artifacts.refresh, children: "Refresh" })
+      /* @__PURE__ */ jsx4("button", { className: buttonClass3, type: "submit", children: "Show it" }),
+      /* @__PURE__ */ jsx4("button", { className: buttonClass3, type: "button", onClick: artifacts.refresh, children: "Refresh" })
     ] }),
-    slugNote ? /* @__PURE__ */ jsx3("p", { role: "alert", className: "text-sm text-danger", children: slugNote }) : null,
-    /* @__PURE__ */ jsx3(ArtifactTable, { view: artifacts, empty: "No research Artifacts are saved yet." }),
-    /* @__PURE__ */ jsx3("hr", { className: "border-border" }),
-    /* @__PURE__ */ jsx3("h3", { className: "text-lg font-semibold", children: "Knowledge sources" }),
-    /* @__PURE__ */ jsx3(Intro, { children: "Pick one of your KiroCrew Knowledge sources to read its items here. You see what the owner sees: this does not show what an agent can find, and an item being in Knowledge does not mean anyone reviewed it." }),
-    /* @__PURE__ */ jsx3(ReadStatus, { view: sources, empty: "You have no Knowledge sources yet." }),
-    /* @__PURE__ */ jsxs3("label", { className: "block max-w-xl text-sm", children: [
+    slugNote ? /* @__PURE__ */ jsx4("p", { role: "alert", className: "text-sm text-danger", children: slugNote }) : null,
+    /* @__PURE__ */ jsx4(ArtifactTable, { view: artifacts, empty: "No research Artifacts are saved yet." }),
+    /* @__PURE__ */ jsx4("hr", { className: "border-border" }),
+    /* @__PURE__ */ jsx4("h3", { className: "text-lg font-semibold", children: "Knowledge sources" }),
+    /* @__PURE__ */ jsx4(Intro, { children: "Pick one of your KiroCrew Knowledge sources to read its items here. You see what the owner sees: this does not show what an agent can find, and an item being in Knowledge does not mean anyone reviewed it." }),
+    /* @__PURE__ */ jsx4(ReadStatus, { view: sources, empty: "You have no Knowledge sources yet." }),
+    /* @__PURE__ */ jsxs4("label", { className: "block max-w-xl text-sm", children: [
       "Source",
-      /* @__PURE__ */ jsxs3("select", { className: inputClass2, value: source, onChange: (e) => {
+      /* @__PURE__ */ jsxs4("select", { className: inputClass2, value: source, onChange: (e) => {
         setSource(e.target.value);
         setPage(1);
       }, children: [
-        /* @__PURE__ */ jsx3("option", { value: "", children: "Choose a source" }),
-        sources.result?.items?.map((row) => /* @__PURE__ */ jsxs3("option", { value: row.id, children: [
+        /* @__PURE__ */ jsx4("option", { value: "", children: "Choose a source" }),
+        sources.result?.items?.map((row) => /* @__PURE__ */ jsxs4("option", { value: row.id, children: [
           row.name || row.id,
           " (",
           row.source_type || "unknown type",
@@ -2531,21 +2919,21 @@ function Research() {
         ] }, row.id))
       ] })
     ] }),
-    source ? /* @__PURE__ */ jsxs3(Fragment2, { children: [
-      /* @__PURE__ */ jsx3(ReadStatus, { view: knowledge, empty: "This source has no items." }),
-      /* @__PURE__ */ jsxs3("div", { className: "flex items-center gap-2 text-sm", children: [
-        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, disabled: page <= 1 || knowledge.loading, onClick: () => setPage((v) => v - 1), children: "Previous page" }),
-        /* @__PURE__ */ jsxs3("span", { children: [
+    source ? /* @__PURE__ */ jsxs4(Fragment2, { children: [
+      /* @__PURE__ */ jsx4(ReadStatus, { view: knowledge, empty: "This source has no items." }),
+      /* @__PURE__ */ jsxs4("div", { className: "flex items-center gap-2 text-sm", children: [
+        /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, disabled: page <= 1 || knowledge.loading, onClick: () => setPage((v) => v - 1), children: "Previous page" }),
+        /* @__PURE__ */ jsxs4("span", { children: [
           "Page ",
           page,
           total != null ? ` of ${Math.max(1, Math.ceil(total / KNOWLEDGE_PAGE))}` : ""
         ] }),
-        /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, disabled: knowledge.loading || total == null || page * KNOWLEDGE_PAGE >= total, onClick: () => setPage((v) => v + 1), children: "Next page" })
+        /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, disabled: knowledge.loading || total == null || page * KNOWLEDGE_PAGE >= total, onClick: () => setPage((v) => v + 1), children: "Next page" })
       ] }),
-      /* @__PURE__ */ jsx3("div", { className: "space-y-3", children: knowledge.result?.items?.map((row) => /* @__PURE__ */ jsxs3("article", { className: "rounded-lg border border-border p-3", children: [
-        /* @__PURE__ */ jsx3("h4", { className: "font-semibold", children: row.title || row.id }),
-        /* @__PURE__ */ jsx3("p", { className: "whitespace-pre-wrap text-sm", children: row.summary || "No summary." }),
-        /* @__PURE__ */ jsxs3("div", { className: "text-xs text-muted", children: [
+      /* @__PURE__ */ jsx4("div", { className: "space-y-3", children: knowledge.result?.items?.map((row) => /* @__PURE__ */ jsxs4("article", { className: "rounded-lg border border-border p-3", children: [
+        /* @__PURE__ */ jsx4("h4", { className: "font-semibold", children: row.title || row.id }),
+        /* @__PURE__ */ jsx4("p", { className: "whitespace-pre-wrap text-sm", children: row.summary || "No summary." }),
+        /* @__PURE__ */ jsxs4("div", { className: "text-xs text-muted", children: [
           "Status: ",
           row.status || "unknown"
         ] })
@@ -2558,60 +2946,60 @@ function ScenarioResult({ saved }) {
   const s = saved.scenario;
   const link = hrefFor(saved.artifact?.slug);
   const cell = "p-2 text-right tabular-nums";
-  return /* @__PURE__ */ jsxs3("div", { className: "space-y-3 overflow-x-auto rounded-lg border border-border p-4", children: [
-    /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+  return /* @__PURE__ */ jsxs4("div", { className: "space-y-3 overflow-x-auto rounded-lg border border-border p-4", children: [
+    /* @__PURE__ */ jsxs4("h3", { className: "font-semibold", children: [
       s.inputs.name,
       ": forecast, not actuals"
     ] }),
-    /* @__PURE__ */ jsxs3("dl", { className: "grid gap-3 text-sm sm:grid-cols-3", children: [
-      /* @__PURE__ */ jsxs3("div", { children: [
-        /* @__PURE__ */ jsx3("dt", { className: "text-xs text-muted", children: "Net per month" }),
-        /* @__PURE__ */ jsxs3("dd", { className: "tabular-nums", children: [
+    /* @__PURE__ */ jsxs4("dl", { className: "grid gap-3 text-sm sm:grid-cols-3", children: [
+      /* @__PURE__ */ jsxs4("div", { children: [
+        /* @__PURE__ */ jsx4("dt", { className: "text-xs text-muted", children: "Net per month" }),
+        /* @__PURE__ */ jsxs4("dd", { className: "tabular-nums", children: [
           s.inputs.currency,
           " ",
           s.net_monthly
         ] })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { children: [
-        /* @__PURE__ */ jsx3("dt", { className: "text-xs text-muted", children: "Runway" }),
-        /* @__PURE__ */ jsx3("dd", { children: s.runway_months != null ? `${s.runway_months} months` : "Cash does not run out under these assumptions" })
+      /* @__PURE__ */ jsxs4("div", { children: [
+        /* @__PURE__ */ jsx4("dt", { className: "text-xs text-muted", children: "Runway" }),
+        /* @__PURE__ */ jsx4("dd", { children: s.runway_months != null ? `${s.runway_months} months` : "Cash does not run out under these assumptions" })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { children: [
-        /* @__PURE__ */ jsx3("dt", { className: "text-xs text-muted", children: "Saved as" }),
-        /* @__PURE__ */ jsxs3("dd", { children: [
-          link ? /* @__PURE__ */ jsx3("a", { className: "underline", href: link, children: saved.artifact.slug }) : saved.artifact?.slug,
+      /* @__PURE__ */ jsxs4("div", { children: [
+        /* @__PURE__ */ jsx4("dt", { className: "text-xs text-muted", children: "Saved as" }),
+        /* @__PURE__ */ jsxs4("dd", { children: [
+          link ? /* @__PURE__ */ jsx4("a", { className: "underline", href: link, children: saved.artifact.slug }) : saved.artifact?.slug,
           ", version ",
           saved.artifact?.version
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs3("p", { className: "text-xs text-muted", children: [
+    /* @__PURE__ */ jsxs4("p", { className: "text-xs text-muted", children: [
       "How it is worked out: ",
       s.formula
     ] }),
-    /* @__PURE__ */ jsxs3("table", { className: "w-full text-sm", children: [
-      /* @__PURE__ */ jsx3("caption", { className: "sr-only", children: "Cash by month" }),
-      /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border text-xs text-muted", children: [
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: "p-2 text-left", children: "Month" }),
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: cell, children: "Revenue" }),
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: cell, children: "Costs" }),
-        /* @__PURE__ */ jsx3("th", { scope: "col", className: cell, children: "Cash" })
+    /* @__PURE__ */ jsxs4("table", { className: "w-full text-sm", children: [
+      /* @__PURE__ */ jsx4("caption", { className: "sr-only", children: "Cash by month" }),
+      /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border text-xs text-muted", children: [
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: "p-2 text-left", children: "Month" }),
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: cell, children: "Revenue" }),
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: cell, children: "Costs" }),
+        /* @__PURE__ */ jsx4("th", { scope: "col", className: cell, children: "Cash" })
       ] }) }),
-      /* @__PURE__ */ jsx3("tbody", { children: s.months.map((r) => /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: r.month }),
-        /* @__PURE__ */ jsx3("td", { className: cell, children: r.revenue }),
-        /* @__PURE__ */ jsx3("td", { className: cell, children: r.cost }),
-        /* @__PURE__ */ jsx3("td", { className: cell, children: r.cash })
+      /* @__PURE__ */ jsx4("tbody", { children: s.months.map((r) => /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: r.month }),
+        /* @__PURE__ */ jsx4("td", { className: cell, children: r.revenue }),
+        /* @__PURE__ */ jsx4("td", { className: cell, children: r.cost }),
+        /* @__PURE__ */ jsx4("td", { className: cell, children: r.cash })
       ] }, r.month)) })
     ] }),
-    s.limitations.map((x) => /* @__PURE__ */ jsx3("p", { className: "text-xs text-muted", children: x }, x))
+    s.limitations.map((x) => /* @__PURE__ */ jsx4("p", { className: "text-xs text-muted", children: x }, x))
   ] });
 }
 function SubscriptionLedgerResult({ saved }) {
   const l = saved.ledger, cur = l.inputs.currency;
-  return /* @__PURE__ */ jsxs3("div", { className: "space-y-3 rounded-lg border border-border p-4", children: [
-    /* @__PURE__ */ jsx3("h3", { className: "font-semibold", children: l.inputs.name }),
-    /* @__PURE__ */ jsxs3("p", { className: "text-xs text-muted", children: [
+  return /* @__PURE__ */ jsxs4("div", { className: "space-y-3 rounded-lg border border-border p-4", children: [
+    /* @__PURE__ */ jsx4("h3", { className: "font-semibold", children: l.inputs.name }),
+    /* @__PURE__ */ jsxs4("p", { className: "text-xs text-muted", children: [
       l.classification,
       " \xB7 ",
       l.active_count,
@@ -2619,66 +3007,66 @@ function SubscriptionLedgerResult({ saved }) {
       l.limited_count,
       " limited \xB7 financial commitment authorized: no"
     ] }),
-    /* @__PURE__ */ jsxs3("div", { className: "grid gap-2 text-sm sm:grid-cols-4", children: [
-      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
-        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly actual" }),
-        /* @__PURE__ */ jsxs3("div", { className: "font-semibold", children: [
+    /* @__PURE__ */ jsxs4("div", { className: "grid gap-2 text-sm sm:grid-cols-4", children: [
+      /* @__PURE__ */ jsxs4("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx4("div", { className: "text-xs text-muted", children: "Monthly actual" }),
+        /* @__PURE__ */ jsxs4("div", { className: "font-semibold", children: [
           cur,
           " ",
           l.monthly_actual_total
         ] })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
-        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly standard" }),
-        /* @__PURE__ */ jsxs3("div", { children: [
+      /* @__PURE__ */ jsxs4("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx4("div", { className: "text-xs text-muted", children: "Monthly standard" }),
+        /* @__PURE__ */ jsxs4("div", { children: [
           cur,
           " ",
           l.monthly_standard_total
         ] })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
-        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Monthly savings" }),
-        /* @__PURE__ */ jsxs3("div", { className: "font-semibold", children: [
+      /* @__PURE__ */ jsxs4("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx4("div", { className: "text-xs text-muted", children: "Monthly savings" }),
+        /* @__PURE__ */ jsxs4("div", { className: "font-semibold", children: [
           cur,
           " ",
           l.monthly_savings
         ] })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: "rounded border border-border p-2", children: [
-        /* @__PURE__ */ jsx3("div", { className: "text-xs text-muted", children: "Annual actual" }),
-        /* @__PURE__ */ jsxs3("div", { children: [
+      /* @__PURE__ */ jsxs4("div", { className: "rounded border border-border p-2", children: [
+        /* @__PURE__ */ jsx4("div", { className: "text-xs text-muted", children: "Annual actual" }),
+        /* @__PURE__ */ jsxs4("div", { children: [
           cur,
           " ",
           l.annual_actual_total
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs3("table", { className: "w-full border-collapse text-left text-xs", children: [
-      /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Service" }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Cycle" }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Actual" }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Monthly eq." }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Status" }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Discount / limit" }),
-        /* @__PURE__ */ jsx3("th", { className: "p-2", children: "Renewal" })
+    /* @__PURE__ */ jsxs4("table", { className: "w-full border-collapse text-left text-xs", children: [
+      /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Service" }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Cycle" }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Actual" }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Monthly eq." }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Status" }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Discount / limit" }),
+        /* @__PURE__ */ jsx4("th", { className: "p-2", children: "Renewal" })
       ] }) }),
-      /* @__PURE__ */ jsx3("tbody", { children: l.items.map((it, i) => /* @__PURE__ */ jsxs3("tr", { className: "border-b border-border", children: [
-        /* @__PURE__ */ jsx3("td", { className: "p-2 font-medium", children: it.service }),
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.billing_cycle }),
-        /* @__PURE__ */ jsxs3("td", { className: "p-2", children: [
+      /* @__PURE__ */ jsx4("tbody", { children: l.items.map((it, i) => /* @__PURE__ */ jsxs4("tr", { className: "border-b border-border", children: [
+        /* @__PURE__ */ jsx4("td", { className: "p-2 font-medium", children: it.service }),
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: it.billing_cycle }),
+        /* @__PURE__ */ jsxs4("td", { className: "p-2", children: [
           cur,
           " ",
           it.actual_cost
         ] }),
-        /* @__PURE__ */ jsxs3("td", { className: "p-2", children: [
+        /* @__PURE__ */ jsxs4("td", { className: "p-2", children: [
           cur,
           " ",
           it.monthly_actual
         ] }),
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.status }),
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.discount_note }),
-        /* @__PURE__ */ jsx3("td", { className: "p-2", children: it.renewal_date })
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: it.status }),
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: it.discount_note }),
+        /* @__PURE__ */ jsx4("td", { className: "p-2", children: it.renewal_date })
       ] }, i)) })
     ] })
   ] });
@@ -2691,13 +3079,13 @@ var STARTER_SUB_ITEMS = [
   { service: "Limited AI / IDE Subscription", billing_cycle: "monthly", standard_cost: "0.00", actual_cost: "0.00", status: "limited", discount_note: "limited tier \u2014 enter actual price", renewal_date: "unknown" }
 ];
 function Finance() {
-  const api = useAppApi3(), mounted = useRef3(true), operation = useRef3(0);
+  const api = useAppApi4(), mounted = useRef3(true), operation = useRef3(0);
   const records = useRead(recordPath("artifacts", { module: "finance" }));
-  const [fields, setFields] = useState3({ name: "", currency: "", opening_cash: "", monthly_revenue: "", monthly_cost: "", months: 12, assumptions: "", sources: "" });
-  const [subName, setSubName] = useState3(""), [subCurrency, setSubCurrency] = useState3("USD"), [subNotes, setSubNotes] = useState3("");
-  const [subItems, setSubItems] = useState3([{ ...EMPTY_SUB_ITEM }]);
-  const [pending, setPending] = useState3(false), [notice, setNotice] = useState3(""), [scenario, setScenario] = useState3(null), [ledger, setLedger] = useState3(null);
-  useEffect3(() => {
+  const [fields, setFields] = useState4({ name: "", currency: "", opening_cash: "", monthly_revenue: "", monthly_cost: "", months: 12, assumptions: "", sources: "" });
+  const [subName, setSubName] = useState4(""), [subCurrency, setSubCurrency] = useState4("USD"), [subNotes, setSubNotes] = useState4("");
+  const [subItems, setSubItems] = useState4([{ ...EMPTY_SUB_ITEM }]);
+  const [pending, setPending] = useState4(false), [notice, setNotice] = useState4(""), [scenario, setScenario] = useState4(null), [ledger, setLedger] = useState4(null);
+  useEffect4(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
@@ -2790,141 +3178,141 @@ function Finance() {
       if (mounted.current && op === operation.current) setNotice(e instanceof Error ? e.message : "The read failed");
     }
   };
-  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Finance", className: "space-y-5", children: [
-    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Finance, costs & subscriptions" }),
-      /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: records.refresh, children: "Refresh" })
+  return /* @__PURE__ */ jsxs4("section", { "aria-label": "Finance", className: "space-y-5", children: [
+    /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx4("h2", { className: "text-xl font-semibold", children: "Finance, costs & subscriptions" }),
+      /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, onClick: records.refresh, children: "Refresh" })
     ] }),
-    /* @__PURE__ */ jsx3(Intro, { children: "Cash-flow forecasts and recurring cost ledgers saved here are kept as versioned KiroCrew Artifacts. They are owner-entered records, not live bank feeds. Venture never connects to a bank, and never buys or pays for anything." }),
-    /* @__PURE__ */ jsx3(ArtifactTable, { view: records, empty: "No finance artifacts are saved yet.", onOpen: inspect }),
-    /* @__PURE__ */ jsxs3("details", { className: "rounded-lg border border-border p-4", children: [
-      /* @__PURE__ */ jsx3("summary", { className: "cursor-pointer font-semibold", children: "Recurring costs & subscriptions ledger" }),
-      /* @__PURE__ */ jsxs3("form", { onSubmit: submitSubscriptions, className: "mt-4 space-y-3", children: [
-        /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-end gap-3", children: [
-          /* @__PURE__ */ jsxs3("label", { className: "text-sm flex-1 min-w-48", children: [
+    /* @__PURE__ */ jsx4(Intro, { children: "Cash-flow forecasts and recurring cost ledgers saved here are kept as versioned KiroCrew Artifacts. They are owner-entered records, not live bank feeds. Venture never connects to a bank, and never buys or pays for anything." }),
+    /* @__PURE__ */ jsx4(ArtifactTable, { view: records, empty: "No finance artifacts are saved yet.", onOpen: inspect }),
+    /* @__PURE__ */ jsxs4("details", { className: "rounded-lg border border-border p-4", children: [
+      /* @__PURE__ */ jsx4("summary", { className: "cursor-pointer font-semibold", children: "Recurring costs & subscriptions ledger" }),
+      /* @__PURE__ */ jsxs4("form", { onSubmit: submitSubscriptions, className: "mt-4 space-y-3", children: [
+        /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-end gap-3", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-sm flex-1 min-w-48", children: [
             "Ledger name",
-            /* @__PURE__ */ jsx3("input", { required: true, maxLength: 160, className: inputClass2, value: subName, onChange: (e) => setSubName(e.target.value) })
+            /* @__PURE__ */ jsx4("input", { required: true, maxLength: 160, className: inputClass2, value: subName, onChange: (e) => setSubName(e.target.value) })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-sm w-28", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-sm w-28", children: [
             "Currency",
-            /* @__PURE__ */ jsx3("input", { required: true, pattern: "[A-Za-z]{3}", maxLength: 3, className: inputClass2, value: subCurrency, onChange: (e) => setSubCurrency(e.target.value) })
+            /* @__PURE__ */ jsx4("input", { required: true, pattern: "[A-Za-z]{3}", maxLength: 3, className: inputClass2, value: subCurrency, onChange: (e) => setSubCurrency(e.target.value) })
           ] }),
-          /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: loadStarter, children: "Load starter draft" })
+          /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, onClick: loadStarter, children: "Load starter draft" })
         ] }),
-        subItems.map((it, idx) => /* @__PURE__ */ jsxs3("div", { className: "grid gap-2 rounded border border-border p-3 sm:grid-cols-4", children: [
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs sm:col-span-2", children: [
+        subItems.map((it, idx) => /* @__PURE__ */ jsxs4("div", { className: "grid gap-2 rounded border border-border p-3 sm:grid-cols-4", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs sm:col-span-2", children: [
             "Service / domain",
-            /* @__PURE__ */ jsx3("input", { required: true, maxLength: 160, className: inputClass2, value: it.service, onChange: (e) => updateSubItem(idx, "service", e.target.value) })
+            /* @__PURE__ */ jsx4("input", { required: true, maxLength: 160, className: inputClass2, value: it.service, onChange: (e) => updateSubItem(idx, "service", e.target.value) })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Cycle",
-            /* @__PURE__ */ jsxs3("select", { className: inputClass2, value: it.billing_cycle, onChange: (e) => updateSubItem(idx, "billing_cycle", e.target.value), children: [
-              /* @__PURE__ */ jsx3("option", { value: "monthly", children: "monthly" }),
-              /* @__PURE__ */ jsx3("option", { value: "annual", children: "annual" })
+            /* @__PURE__ */ jsxs4("select", { className: inputClass2, value: it.billing_cycle, onChange: (e) => updateSubItem(idx, "billing_cycle", e.target.value), children: [
+              /* @__PURE__ */ jsx4("option", { value: "monthly", children: "monthly" }),
+              /* @__PURE__ */ jsx4("option", { value: "annual", children: "annual" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Status",
-            /* @__PURE__ */ jsxs3("select", { className: inputClass2, value: it.status, onChange: (e) => updateSubItem(idx, "status", e.target.value), children: [
-              /* @__PURE__ */ jsx3("option", { value: "active", children: "active" }),
-              /* @__PURE__ */ jsx3("option", { value: "limited", children: "limited" }),
-              /* @__PURE__ */ jsx3("option", { value: "paused", children: "paused" })
+            /* @__PURE__ */ jsxs4("select", { className: inputClass2, value: it.status, onChange: (e) => updateSubItem(idx, "status", e.target.value), children: [
+              /* @__PURE__ */ jsx4("option", { value: "active", children: "active" }),
+              /* @__PURE__ */ jsx4("option", { value: "limited", children: "limited" }),
+              /* @__PURE__ */ jsx4("option", { value: "paused", children: "paused" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Standard price",
-            /* @__PURE__ */ jsx3("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.standard_cost, onChange: (e) => updateSubItem(idx, "standard_cost", e.target.value) })
+            /* @__PURE__ */ jsx4("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.standard_cost, onChange: (e) => updateSubItem(idx, "standard_cost", e.target.value) })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Your actual cost",
-            /* @__PURE__ */ jsx3("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.actual_cost, onChange: (e) => updateSubItem(idx, "actual_cost", e.target.value) })
+            /* @__PURE__ */ jsx4("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", className: inputClass2, value: it.actual_cost, onChange: (e) => updateSubItem(idx, "actual_cost", e.target.value) })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Discount / limit note",
-            /* @__PURE__ */ jsx3("input", { maxLength: 300, className: inputClass2, value: it.discount_note, onChange: (e) => updateSubItem(idx, "discount_note", e.target.value) })
+            /* @__PURE__ */ jsx4("input", { maxLength: 300, className: inputClass2, value: it.discount_note, onChange: (e) => updateSubItem(idx, "discount_note", e.target.value) })
           ] }),
-          /* @__PURE__ */ jsxs3("label", { className: "text-xs", children: [
+          /* @__PURE__ */ jsxs4("label", { className: "text-xs", children: [
             "Renewal / expiry",
-            /* @__PURE__ */ jsx3("input", { maxLength: 64, className: inputClass2, value: it.renewal_date, onChange: (e) => updateSubItem(idx, "renewal_date", e.target.value) })
+            /* @__PURE__ */ jsx4("input", { maxLength: 64, className: inputClass2, value: it.renewal_date, onChange: (e) => updateSubItem(idx, "renewal_date", e.target.value) })
           ] })
         ] }, idx)),
-        /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap gap-2", children: [
-          /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: () => setSubItems((l) => [...l, { ...EMPTY_SUB_ITEM }]), children: "Add item" }),
-          /* @__PURE__ */ jsx3("button", { disabled: pending, className: buttonClass2, type: "submit", children: pending ? "Saving\u2026" : "Save cost ledger" })
+        /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap gap-2", children: [
+          /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, onClick: () => setSubItems((l) => [...l, { ...EMPTY_SUB_ITEM }]), children: "Add item" }),
+          /* @__PURE__ */ jsx4("button", { disabled: pending, className: buttonClass3, type: "submit", children: pending ? "Saving\u2026" : "Save cost ledger" })
         ] }),
-        /* @__PURE__ */ jsxs3("label", { className: "block text-xs", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "block text-xs", children: [
           "Notes, one per line",
-          /* @__PURE__ */ jsx3("textarea", { rows: 2, maxLength: 5e3, className: inputClass2, value: subNotes, onChange: (e) => setSubNotes(e.target.value) })
+          /* @__PURE__ */ jsx4("textarea", { rows: 2, maxLength: 5e3, className: inputClass2, value: subNotes, onChange: (e) => setSubNotes(e.target.value) })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs3("details", { className: "rounded-lg border border-border p-4", children: [
-      /* @__PURE__ */ jsx3("summary", { className: "cursor-pointer font-semibold", children: "New cash-flow scenario" }),
-      /* @__PURE__ */ jsxs3("form", { onSubmit: submit, className: "mt-4 grid gap-3 sm:grid-cols-2", children: [
-        /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+    /* @__PURE__ */ jsxs4("details", { className: "rounded-lg border border-border p-4", children: [
+      /* @__PURE__ */ jsx4("summary", { className: "cursor-pointer font-semibold", children: "New cash-flow scenario" }),
+      /* @__PURE__ */ jsxs4("form", { onSubmit: submit, className: "mt-4 grid gap-3 sm:grid-cols-2", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           "Scenario name",
-          /* @__PURE__ */ jsx3("input", { required: true, maxLength: 160, className: inputClass2, value: fields.name, onChange: (e) => change("name", e.target.value) })
+          /* @__PURE__ */ jsx4("input", { required: true, maxLength: 160, className: inputClass2, value: fields.name, onChange: (e) => change("name", e.target.value) })
         ] }),
-        /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           "Currency, as a 3-letter code (for example EUR)",
-          /* @__PURE__ */ jsx3("input", { required: true, pattern: "[A-Za-z]{3}", maxLength: 3, className: inputClass2, value: fields.currency, onChange: (e) => change("currency", e.target.value) })
+          /* @__PURE__ */ jsx4("input", { required: true, pattern: "[A-Za-z]{3}", maxLength: 3, className: inputClass2, value: fields.currency, onChange: (e) => change("currency", e.target.value) })
         ] }),
-        MONEY_FIELDS.map(([key, label]) => /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+        MONEY_FIELDS.map(([key, label]) => /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           label,
-          /* @__PURE__ */ jsx3("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", title: "A number with up to two decimals, for example 1500 or 1500.50", className: inputClass2, value: fields[key], onChange: (e) => change(key, e.target.value) })
+          /* @__PURE__ */ jsx4("input", { required: true, inputMode: "decimal", pattern: "(?:0|[1-9][0-9]{0,14})(?:\\.[0-9]{1,2})?", title: "A number with up to two decimals, for example 1500 or 1500.50", className: inputClass2, value: fields[key], onChange: (e) => change(key, e.target.value) })
         ] }, key)),
-        /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           "Months to forecast (1 to 120)",
-          /* @__PURE__ */ jsx3("input", { required: true, type: "number", min: 1, max: 120, className: inputClass2, value: fields.months, onChange: (e) => change("months", Number(e.target.value)) })
+          /* @__PURE__ */ jsx4("input", { required: true, type: "number", min: 1, max: 120, className: inputClass2, value: fields.months, onChange: (e) => change("months", Number(e.target.value)) })
         ] }),
-        /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           "Assumptions, one per line",
-          /* @__PURE__ */ jsx3("textarea", { required: true, maxLength: 2e4, rows: 4, className: inputClass2, value: fields.assumptions, onChange: (e) => change("assumptions", e.target.value) })
+          /* @__PURE__ */ jsx4("textarea", { required: true, maxLength: 2e4, rows: 4, className: inputClass2, value: fields.assumptions, onChange: (e) => change("assumptions", e.target.value) })
         ] }),
-        /* @__PURE__ */ jsxs3("label", { className: "text-sm", children: [
+        /* @__PURE__ */ jsxs4("label", { className: "text-sm", children: [
           'Sources, one per line (write "owner estimate" where you are guessing)',
-          /* @__PURE__ */ jsx3("textarea", { required: true, maxLength: 2e4, rows: 4, className: inputClass2, value: fields.sources, onChange: (e) => change("sources", e.target.value) })
+          /* @__PURE__ */ jsx4("textarea", { required: true, maxLength: 2e4, rows: 4, className: inputClass2, value: fields.sources, onChange: (e) => change("sources", e.target.value) })
         ] }),
-        /* @__PURE__ */ jsx3("p", { className: "text-xs text-muted sm:col-span-2", children: "Saved as a JSON Artifact with your inputs and the month-by-month result. It is not marked verified and is not published to Knowledge." }),
-        /* @__PURE__ */ jsx3("div", { className: "sm:col-span-2", children: /* @__PURE__ */ jsx3("button", { disabled: pending, className: buttonClass2, type: "submit", children: pending ? "Saving and reading back\u2026" : "Save scenario" }) })
+        /* @__PURE__ */ jsx4("p", { className: "text-xs text-muted sm:col-span-2", children: "Saved as a JSON Artifact with your inputs and the month-by-month result. It is not marked verified and is not published to Knowledge." }),
+        /* @__PURE__ */ jsx4("div", { className: "sm:col-span-2", children: /* @__PURE__ */ jsx4("button", { disabled: pending, className: buttonClass3, type: "submit", children: pending ? "Saving and reading back\u2026" : "Save scenario" }) })
       ] })
     ] }),
-    /* @__PURE__ */ jsx3("p", { role: "status", "aria-live": "polite", className: "text-sm", children: notice }),
-    scenario?.scenario ? /* @__PURE__ */ jsx3(ScenarioResult, { saved: scenario }) : null,
-    ledger?.ledger ? /* @__PURE__ */ jsx3(SubscriptionLedgerResult, { saved: ledger }) : null
+    /* @__PURE__ */ jsx4("p", { role: "status", "aria-live": "polite", className: "text-sm", children: notice }),
+    scenario?.scenario ? /* @__PURE__ */ jsx4(ScenarioResult, { saved: scenario }) : null,
+    ledger?.ledger ? /* @__PURE__ */ jsx4(SubscriptionLedgerResult, { saved: ledger }) : null
   ] });
 }
 function Delivery() {
-  const [draft, setDraft] = useState3(""), [lane, setLane] = useState3("");
+  const [draft, setDraft] = useState4(""), [lane, setLane] = useState4("");
   const tasks = useRead(lane ? recordPath("tasks", { lane }) : null);
   const artifacts = useRead(recordPath("artifacts", { module: "all", session: lane }));
-  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Tasks and Artifacts", className: "space-y-4", children: [
-    /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Tasks & Artifacts" }),
-    /* @__PURE__ */ jsx3(Intro, { children: "KiroCrew keeps task runs and Artifacts in its own Tasks & Artifacts tab; this tab only reads them. On this KiroCrew, Venture agents cannot start task runs or save Artifacts: they write files in your Business folder, and you start runs and save Artifacts yourself." }),
-    /* @__PURE__ */ jsxs3("form", { className: "flex flex-wrap items-end gap-2", onSubmit: (e) => {
+  return /* @__PURE__ */ jsxs4("section", { "aria-label": "Tasks and Artifacts", className: "space-y-4", children: [
+    /* @__PURE__ */ jsx4("h2", { className: "text-xl font-semibold", children: "Tasks & Artifacts" }),
+    /* @__PURE__ */ jsx4(Intro, { children: "KiroCrew keeps task runs and Artifacts in its own Tasks & Artifacts tab; this tab only reads them. On this KiroCrew, Venture agents cannot start task runs or save Artifacts: they write files in your Business folder, and you start runs and save Artifacts yourself." }),
+    /* @__PURE__ */ jsxs4("form", { className: "flex flex-wrap items-end gap-2", onSubmit: (e) => {
       e.preventDefault();
       setLane(draft.trim());
     }, children: [
-      /* @__PURE__ */ jsxs3("label", { className: "min-w-48 flex-1 text-sm", children: [
+      /* @__PURE__ */ jsxs4("label", { className: "min-w-48 flex-1 text-sm", children: [
         "Lane or session id",
-        /* @__PURE__ */ jsx3("input", { className: inputClass2, value: draft, onChange: (e) => setDraft(e.target.value), maxLength: 256, "aria-describedby": "venture-lane-hint" })
+        /* @__PURE__ */ jsx4("input", { className: inputClass2, value: draft, onChange: (e) => setDraft(e.target.value), maxLength: 256, "aria-describedby": "venture-lane-hint" })
       ] }),
-      /* @__PURE__ */ jsx3("button", { className: buttonClass2, type: "submit", children: "Show tasks" }),
-      lane ? /* @__PURE__ */ jsx3("button", { className: buttonClass2, type: "button", onClick: () => {
+      /* @__PURE__ */ jsx4("button", { className: buttonClass3, type: "submit", children: "Show tasks" }),
+      lane ? /* @__PURE__ */ jsx4("button", { className: buttonClass3, type: "button", onClick: () => {
         setDraft("");
         setLane("");
       }, children: "Clear" }) : null
     ] }),
-    /* @__PURE__ */ jsx3("p", { id: "venture-lane-hint", className: "text-xs text-muted", children: "Copy it from KiroCrew's Tasks & Artifacts tab. A child run can have a different lane from the session that saved its Artifacts." }),
-    lane ? /* @__PURE__ */ jsxs3(Fragment2, { children: [
-      /* @__PURE__ */ jsx3(ReadStatus, { view: tasks, empty: "No tasks in this lane." }),
-      /* @__PURE__ */ jsx3("div", { className: "space-y-2", children: tasks.result?.items?.map((r, i) => /* @__PURE__ */ jsxs3("div", { className: "rounded-lg border border-border p-3 text-sm", children: [
-        /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center gap-2", children: [
-          /* @__PURE__ */ jsx3("strong", { className: "break-all", children: r.task_id || r.id }),
-          /* @__PURE__ */ jsx3(Badge3, { variant: "muted", children: r.state ?? "unknown" })
+    /* @__PURE__ */ jsx4("p", { id: "venture-lane-hint", className: "text-xs text-muted", children: "Copy it from KiroCrew's Tasks & Artifacts tab. A child run can have a different lane from the session that saved its Artifacts." }),
+    lane ? /* @__PURE__ */ jsxs4(Fragment2, { children: [
+      /* @__PURE__ */ jsx4(ReadStatus, { view: tasks, empty: "No tasks in this lane." }),
+      /* @__PURE__ */ jsx4("div", { className: "space-y-2", children: tasks.result?.items?.map((r, i) => /* @__PURE__ */ jsxs4("div", { className: "rounded-lg border border-border p-3 text-sm", children: [
+        /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center gap-2", children: [
+          /* @__PURE__ */ jsx4("strong", { className: "break-all", children: r.task_id || r.id }),
+          /* @__PURE__ */ jsx4(Badge4, { variant: "muted", children: r.state ?? "unknown" })
         ] }),
-        r.wait_reason ? /* @__PURE__ */ jsx3("p", { className: "mt-1", children: r.wait_reason }) : null,
-        /* @__PURE__ */ jsxs3("div", { className: "mt-1 text-xs text-muted", children: [
+        r.wait_reason ? /* @__PURE__ */ jsx4("p", { className: "mt-1", children: r.wait_reason }) : null,
+        /* @__PURE__ */ jsxs4("div", { className: "mt-1 text-xs text-muted", children: [
           "Lane ",
           r.lane,
           " \xB7 ",
@@ -2932,11 +3320,11 @@ function Delivery() {
         ] })
       ] }, r.task_id || r.id || i)) })
     ] }) : null,
-    /* @__PURE__ */ jsxs3("h3", { className: "text-lg font-semibold", children: [
+    /* @__PURE__ */ jsxs4("h3", { className: "text-lg font-semibold", children: [
       "Venture Artifacts",
       lane ? " from this session" : ""
     ] }),
-    /* @__PURE__ */ jsx3(ArtifactTable, { view: artifacts, empty: lane ? "No Venture Artifacts from this session." : "No Venture Artifacts are saved yet." })
+    /* @__PURE__ */ jsx4(ArtifactTable, { view: artifacts, empty: lane ? "No Venture Artifacts from this session." : "No Venture Artifacts are saved yet." })
   ] });
 }
 var CHECK_BADGE = {
@@ -2948,10 +3336,10 @@ var CHECK_BADGE = {
 };
 var checking = { state: "loading", text: "Checking\u2026" };
 function useSetupChecks() {
-  const api = useAppApi3();
-  const [agents, setAgents] = useState3(checking), [folder, setFolder] = useState3(checking);
-  const [revision, setRevision] = useState3(0);
-  useEffect3(() => {
+  const api = useAppApi4();
+  const [agents, setAgents] = useState4(checking), [folder, setFolder] = useState4(checking);
+  const [revision, setRevision] = useState4(0);
+  useEffect4(() => {
     let live = true;
     setAgents(checking);
     setFolder(checking);
@@ -2978,58 +3366,59 @@ function useSetupChecks() {
 }
 function Step({ n, title, check, children }) {
   const [variant, label] = CHECK_BADGE[check.state];
-  return /* @__PURE__ */ jsxs3("li", { className: "rounded-lg border border-border p-4", children: [
-    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsxs3("h3", { className: "font-semibold", children: [
+  return /* @__PURE__ */ jsxs4("li", { className: "rounded-lg border border-border p-4", children: [
+    /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsxs4("h3", { className: "font-semibold", children: [
         n,
         ". ",
         title
       ] }),
-      /* @__PURE__ */ jsx3(Badge3, { variant, children: label })
+      /* @__PURE__ */ jsx4(Badge4, { variant, children: label })
     ] }),
-    check.state !== "manual" ? /* @__PURE__ */ jsx3("p", { className: "mt-1 text-sm", role: "status", children: check.text }) : null,
-    /* @__PURE__ */ jsx3("div", { className: "mt-2 space-y-2 text-sm text-muted", children })
+    check.state !== "manual" ? /* @__PURE__ */ jsx4("p", { className: "mt-1 text-sm", role: "status", children: check.text }) : null,
+    /* @__PURE__ */ jsx4("div", { className: "mt-2 space-y-2 text-sm text-muted", children })
   ] });
 }
 function Setup() {
   const { agents, folder, refresh } = useSetupChecks();
   const manual = { state: "manual", text: "" };
-  return /* @__PURE__ */ jsxs3("section", { "aria-label": "Workspace setup", className: "space-y-4", children: [
-    /* @__PURE__ */ jsxs3("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
-      /* @__PURE__ */ jsx3("h2", { className: "text-xl font-semibold", children: "Workspace setup" }),
-      /* @__PURE__ */ jsx3("button", { type: "button", className: buttonClass2, onClick: refresh, children: "Check again" })
+  return /* @__PURE__ */ jsxs4("section", { "aria-label": "Workspace setup", className: "space-y-4", children: [
+    /* @__PURE__ */ jsxs4("div", { className: "flex flex-wrap items-center justify-between gap-2", children: [
+      /* @__PURE__ */ jsx4("h2", { className: "text-xl font-semibold", children: "Workspace setup" }),
+      /* @__PURE__ */ jsx4("button", { type: "button", className: buttonClass3, onClick: refresh, children: "Check again" })
     ] }),
-    /* @__PURE__ */ jsx3(Intro, { children: "First use, in order. The checks only read; nothing on this tab changes anything until you apply the folder plan yourself." }),
-    /* @__PURE__ */ jsxs3("ol", { className: "space-y-3", children: [
-      /* @__PURE__ */ jsx3(Step, { n: 1, title: "Agents", check: agents, children: /* @__PURE__ */ jsxs3("p", { children: [
+    /* @__PURE__ */ jsx4(Intro, { children: "First use, in order. The checks only read; nothing on this tab changes anything until you apply the folder plan yourself." }),
+    /* @__PURE__ */ jsxs4("ol", { className: "space-y-3", children: [
+      /* @__PURE__ */ jsx4(Step, { n: 1, title: "Agents", check: agents, children: /* @__PURE__ */ jsxs4("p", { children: [
         "Enabling the app does not register its agents. Register each one with ",
-        /* @__PURE__ */ jsx3("code", { children: "kirocrew agent create --name <agent> --kiro-agent <agent>" }),
+        /* @__PURE__ */ jsx4("code", { children: "kirocrew agent create --name <agent> --kiro-agent <agent>" }),
         ", then check ",
-        /* @__PURE__ */ jsx3("code", { children: "kirocrew agent list" }),
+        /* @__PURE__ */ jsx4("code", { children: "kirocrew agent list" }),
         ". The Team view on the first tab shows which roles KiroCrew has set up."
       ] }) }),
-      /* @__PURE__ */ jsxs3(Step, { n: 2, title: "Folder plan", check: manual, children: [
-        /* @__PURE__ */ jsx3("p", { children: "The folder setup page reuses folders you already have and adds Venture and Venture/Conductor where they are missing. It keeps your existing folders, names and chat history, and moves nothing you did not pick. Read the plan, then apply it." }),
-        /* @__PURE__ */ jsx3("a", { className: buttonClass2 + " inline-block text-text", href: base + "/workspace", target: "_blank", rel: "noopener noreferrer", children: "Open folder setup (new tab)" })
+      /* @__PURE__ */ jsxs4(Step, { n: 2, title: "Folder plan", check: manual, children: [
+        /* @__PURE__ */ jsx4("p", { children: "The folder setup page reuses folders you already have and adds Venture and Venture/Conductor where they are missing. It keeps your existing folders, names and chat history, and moves nothing you did not pick. Read the plan, then apply it." }),
+        /* @__PURE__ */ jsx4("a", { className: buttonClass3 + " inline-block text-text", href: base + "/workspace", target: "_blank", rel: "noopener noreferrer", children: "Open folder setup (new tab)" })
       ] }),
-      /* @__PURE__ */ jsx3(Step, { n: 3, title: "Business folder", check: folder, children: /* @__PURE__ */ jsx3("p", { children: "Make a folder for your business files, outside every code repository. In KiroCrew's chat folders, set it as the work folder of the Venture folder. The Pipeline, Approvals, Calendar and Library tabs read it; it needs the folder plan from step 2." }) }),
-      /* @__PURE__ */ jsx3(Step, { n: 4, title: "Talk to the conductor", check: manual, children: /* @__PURE__ */ jsxs3("p", { children: [
+      /* @__PURE__ */ jsx4(Step, { n: 3, title: "Business folder", check: folder, children: /* @__PURE__ */ jsx4("p", { children: "Make a folder for your business files, outside every code repository. In KiroCrew's chat folders, set it as the work folder of the Venture folder. The Pipeline, Approvals, Calendar and Library tabs read it; it needs the folder plan from step 2." }) }),
+      /* @__PURE__ */ jsx4(Step, { n: 4, title: "Talk to the conductor", check: manual, children: /* @__PURE__ */ jsxs4("p", { children: [
         "Open a normal chat in the Venture/Conductor folder and ask for company setup. The conductor suggests starting ",
-        /* @__PURE__ */ jsx3("code", { children: "operations-admin-lead" }),
+        /* @__PURE__ */ jsx4("code", { children: "operations-admin-lead" }),
         " in Venture/Company for the company-setup checklist, which asks its questions once."
       ] }) }),
-      /* @__PURE__ */ jsx3(Step, { n: 5, title: "Reviews before real use", check: manual, children: /* @__PURE__ */ jsxs3("p", { children: [
+      /* @__PURE__ */ jsx4(Step, { n: 5, title: "Reviews before real use", check: manual, children: /* @__PURE__ */ jsxs4("p", { children: [
         "Before the first real client message, contract or invoice, have a lawyer, a native speaker and an adviser check the drafts listed in the release notes (",
-        /* @__PURE__ */ jsx3("code", { children: "docs/RELEASE_STATUS.md" }),
+        /* @__PURE__ */ jsx4("code", { children: "docs/RELEASE_STATUS.md" }),
         ")."
       ] }) })
     ] })
   ] });
 }
 function App() {
-  const [tab, setTab] = useState3("overview");
+  const [tab, setTab] = useState4("overview");
+  const [ventureSlug, setVentureSlug] = useState4("client-services");
   const buttons = useRef3({});
-  const openSetup = useCallback3(() => setTab("setup"), []);
+  const openSetup = useCallback4(() => setTab("setup"), []);
   const onKey = (event) => {
     const index = tabs.findIndex((t) => t.id === tab);
     const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
@@ -3038,10 +3427,10 @@ function App() {
     setTab(tabs[next].id);
     buttons.current[tabs[next].id]?.focus();
   };
-  const panel = tab === "pipeline" ? /* @__PURE__ */ jsx3(PipelineView, { onSetup: openSetup }) : tab === "approvals" ? /* @__PURE__ */ jsx3(ApprovalsView, { onSetup: openSetup }) : tab === "calendar" ? /* @__PURE__ */ jsx3(CalendarView, { onSetup: openSetup }) : tab === "library" ? /* @__PURE__ */ jsx3(LibraryView, { onSetup: openSetup }) : tab === "research" ? /* @__PURE__ */ jsx3(Research, {}) : tab === "finance" ? /* @__PURE__ */ jsx3(Finance, {}) : tab === "delivery" ? /* @__PURE__ */ jsx3(Delivery, {}) : /* @__PURE__ */ jsx3(Setup, {});
-  return /* @__PURE__ */ jsxs3("div", { className: "flex h-full min-h-0 flex-col bg-bg text-text", children: [
-    /* @__PURE__ */ jsx3(PageHeader, { title: "Venture", subtitle: "Your company: leads, drafts, deadlines, research, money and the team" }),
-    /* @__PURE__ */ jsx3("div", { role: "tablist", "aria-label": "Venture sections", onKeyDown: onKey, className: "flex flex-wrap gap-2 border-b border-border px-4 pb-3", children: tabs.map((t) => /* @__PURE__ */ jsx3(
+  const panel = tab === "command" ? /* @__PURE__ */ jsx4(VentureCommandView, { slug: ventureSlug, onSelect: setVentureSlug, onSetup: openSetup }) : tab === "growth" ? /* @__PURE__ */ jsx4(VentureGrowthView, { slug: ventureSlug, onSelect: setVentureSlug, onSetup: openSetup }) : tab === "compute" ? /* @__PURE__ */ jsx4(VentureComputeView, { slug: ventureSlug, onSelect: setVentureSlug, onSetup: openSetup }) : tab === "pipeline" ? /* @__PURE__ */ jsx4(PipelineView, { onSetup: openSetup }) : tab === "approvals" ? /* @__PURE__ */ jsx4(ApprovalsView, { onSetup: openSetup }) : tab === "calendar" ? /* @__PURE__ */ jsx4(CalendarView, { onSetup: openSetup }) : tab === "library" ? /* @__PURE__ */ jsx4(LibraryView, { onSetup: openSetup }) : tab === "research" ? /* @__PURE__ */ jsx4(Research, {}) : tab === "finance" ? /* @__PURE__ */ jsx4(Finance, {}) : tab === "delivery" ? /* @__PURE__ */ jsx4(Delivery, {}) : /* @__PURE__ */ jsx4(Setup, {});
+  return /* @__PURE__ */ jsxs4("div", { className: "flex h-full min-h-0 flex-col bg-bg text-text", children: [
+    /* @__PURE__ */ jsx4(PageHeader, { title: "Venture", subtitle: "Your company: leads, drafts, deadlines, research, money and the team" }),
+    /* @__PURE__ */ jsx4("div", { role: "tablist", "aria-label": "Venture sections", onKeyDown: onKey, className: "flex flex-wrap gap-2 border-b border-border px-4 pb-3", children: tabs.map((t) => /* @__PURE__ */ jsx4(
       "button",
       {
         type: "button",
@@ -3054,12 +3443,12 @@ function App() {
           buttons.current[t.id] = node;
         },
         onClick: () => setTab(t.id),
-        className: buttonClass2 + (tab === t.id ? " border-accent bg-bg-hover font-semibold text-accent" : ""),
+        className: buttonClass3 + (tab === t.id ? " border-accent bg-bg-hover font-semibold text-accent" : ""),
         children: t.label
       },
       t.id
     )) }),
-    /* @__PURE__ */ jsx3("div", { id: "venture-panel", role: "tabpanel", tabIndex: 0, "aria-labelledby": "venture-tab-" + tab, className: "flex-1 min-h-0 overflow-auto", children: tab === "overview" ? /* @__PURE__ */ jsx3(ControlOverview, {}) : /* @__PURE__ */ jsx3("div", { className: "p-4 sm:p-6", children: panel }) })
+    /* @__PURE__ */ jsx4("div", { id: "venture-panel", role: "tabpanel", tabIndex: 0, "aria-labelledby": "venture-tab-" + tab, className: "flex-1 min-h-0 overflow-auto", children: tab === "overview" ? /* @__PURE__ */ jsx4(ControlOverview, {}) : /* @__PURE__ */ jsx4("div", { className: "p-4 sm:p-6", children: panel }) })
   ] });
 }
 export {

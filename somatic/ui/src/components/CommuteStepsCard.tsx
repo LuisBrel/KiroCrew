@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { CheckIcon, FootstepsIcon } from './SomaticIcons'
 
 interface Props {
@@ -26,8 +26,26 @@ export default function CommuteStepsCard({
   onToggleCommute,
   onSaveSteps,
 }: Props) {
-  const [stepsDraft, setStepsDraft] = useState(stepsCount)
-  useEffect(() => setStepsDraft(stepsCount), [stepsCount])
+  const [stepsDraft, setStepsDraft] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const pending = useRef(false)
+  const value = stepsDraft ?? String(stepsCount)
+  const steps = Number(value)
+  const valid = value.trim() !== '' && Number.isFinite(steps) && steps >= 0
+
+  const run = async (action: () => Promise<void>) => {
+    if (pending.current) return
+    pending.current = true
+    setSaving(true)
+    try {
+      await action()
+    } catch {
+      // App displays the error and the draft stays available.
+    } finally {
+      pending.current = false
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="somatic-card somatic-stack-sm">
@@ -52,7 +70,8 @@ export default function CommuteStepsCard({
       <div className="somatic-grid-2">
         <button
           type="button"
-          onClick={() => onToggleCommute({ commute_to_work: commuteToWork ? 0 : 1 })}
+          disabled={saving}
+          onClick={() => void run(() => onToggleCommute({ commute_to_work: commuteToWork ? 0 : 1 }))}
           className={`somatic-btn somatic-btn-compact ${commuteToWork ? 'somatic-btn-active' : ''}`}
         >
           {commuteToWork && <CheckIcon size={13} />}
@@ -60,7 +79,8 @@ export default function CommuteStepsCard({
         </button>
         <button
           type="button"
-          onClick={() => onToggleCommute({ commute_to_home: commuteToHome ? 0 : 1 })}
+          disabled={saving}
+          onClick={() => void run(() => onToggleCommute({ commute_to_home: commuteToHome ? 0 : 1 }))}
           className={`somatic-btn somatic-btn-compact ${commuteToHome ? 'somatic-btn-active' : ''}`}
         >
           {commuteToHome && <CheckIcon size={13} />}
@@ -75,15 +95,23 @@ export default function CommuteStepsCard({
             type="number"
             inputMode="numeric"
             min={0}
-            step={500}
-            value={stepsDraft}
-            onChange={(e) => setStepsDraft(Math.max(0, Number(e.target.value)))}
+            step={1}
+            value={value}
+            disabled={saving}
+            onChange={(e) => setStepsDraft(e.target.value)}
             className="somatic-input somatic-mono"
           />
         </label>
         <button
           type="button"
-          onClick={() => onSaveSteps(stepsDraft)}
+          disabled={saving || !valid}
+          onClick={() => {
+            if (!valid) return
+            void run(async () => {
+              await onSaveSteps(Math.round(steps))
+              setStepsDraft(null)
+            })
+          }}
           className="somatic-btn-primary"
           style={{ minHeight: 42, padding: '0 16px', flexShrink: 0 }}
         >

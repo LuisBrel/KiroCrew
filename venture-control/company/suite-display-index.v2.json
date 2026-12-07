@@ -19,7 +19,8 @@
         "goal-decomposition",
         "situation-advice",
         "rules-library",
-        "client-folders"
+        "client-folders",
+        "session-folders"
       ],
       "declaredToolAccess": [
         "fs_read",
@@ -30,9 +31,11 @@
         "@kirocrew-dashboard/session_create",
         "@kirocrew-dashboard/session_send",
         "@kirocrew-dashboard/chat_tag_assign",
-        "@kirocrew-dashboard/chat_tag_create"
+        "@kirocrew-dashboard/chat_tag_create",
+        "@kirocrew-dashboard/chat_folder_tree",
+        "@kirocrew-dashboard/chat_folder_create"
       ],
-      "sourceSha256": "eb980f0be09e9812b8132bd63f9ed46165eac24713706f0ca1019c94333fdfa9"
+      "sourceSha256": "ee500467924431e2cb6db878803a41fa271c825a6b47e192f73be6f57a9e5478"
     },
     {
       "agentId": "chief-of-staff",
@@ -324,7 +327,7 @@
         "thinking",
         "execute_bash"
       ],
-      "sourceSha256": "8bbe4c1dca387b25d1b018ceed17ffa731e19910b9a83c21fbe14a689e388557"
+      "sourceSha256": "4b82ec637a9a733b8ab98ed4fed8ad3763be5abbf42ac95fc6f9733fcbc66037"
     },
     {
       "agentId": "client-delivery-lead",
@@ -466,7 +469,7 @@
         "thinking",
         "fs_write"
       ],
-      "sourceSha256": "8569b82431a4c896f58e68edf3a66dfa9600b0c8032931a9ba6885a7cd17ebce"
+      "sourceSha256": "c1964afabe99966179d4c84d565a2dc726803f88882b9db04042593d1c4b946a"
     },
     {
       "agentId": "customer-success-lead",
@@ -595,7 +598,7 @@
         "thinking",
         "fs_write"
       ],
-      "sourceSha256": "46c2e05a193af6feeeff60d5e607e45632ab8b3753151f82e5c8461648b818a7"
+      "sourceSha256": "2dd96248d6a53f3e4ab3122ea095ffaad1f601e7318f11e3c216291c1b92ec14"
     },
     {
       "agentId": "people-contractors-lead",

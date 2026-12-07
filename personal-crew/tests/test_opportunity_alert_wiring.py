@@ -52,7 +52,7 @@ class OpportunityAlertWiringTests(unittest.TestCase):
         ):
             self.assertIn(phrase, text)
 
-    def test_one_generic_host_runner_is_source_but_not_declared_as_an_app_cron(self) -> None:
+    def test_generic_host_runner_is_not_misregistered_as_a_radar_app_cron(self) -> None:
         self.assertTrue(CRON.is_file())
         text = CRON.read_text(encoding="utf-8")
         self.assertIn('ctx.notify(text, session="imessage")', text)

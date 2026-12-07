@@ -13,6 +13,7 @@ UID_VALUE="$(id -u)"
 
 mkdir -p "$RUNTIME/launchers" "$LA"
 cp "$APP_ROOT/runtime/qwen/qwen_supervisor.py" \
+   "$APP_ROOT/runtime/qwen/supervisor_entry.py" \
    "$APP_ROOT/runtime/qwen/qwenctl" \
    "$APP_ROOT/runtime/qwen/stack-doctor.sh" \
    "$APP_ROOT/runtime/qwen/omlx-dflash-patch.py" \
@@ -37,7 +38,7 @@ cat > "$PLIST" <<PLIST
     <string>QWEN_WORKSPACE=$RUNTIME</string>
     <string>QWEN_SUPERVISOR_LOG=$RUNTIME/supervisor.log</string>
     <string>/usr/bin/python3</string>
-    <string>$RUNTIME/qwen_supervisor.py</string>
+    <string>$RUNTIME/supervisor_entry.py</string>
   </array>
   <key>RunAtLoad</key>
   <true/>

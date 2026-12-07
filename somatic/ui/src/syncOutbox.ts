@@ -5,18 +5,19 @@ const DB_VERSION = 1
 const STORE_NAME = 'sync_outbox'
 
 const memoryFallback = new Map<string, OutboxEntry>()
-
-function hasIndexedDb(): boolean {
-  return typeof indexedDB !== 'undefined' && indexedDB !== null
-}
+const removedInMemory = new Set<string>()
+const persistedIds = new Set<string>()
+let lastCreatedMs = 0
+let activeFlushPromise: Promise<FlushOutboxResult> | null = null
 
 function openOutboxDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    if (!hasIndexedDb()) {
-      reject(new Error('IndexedDB unavailable'))
-      return
-    }
     const req = indexedDB.open(DB_NAME, DB_VERSION)
+    let blocked = false
+    req.onblocked = () => {
+      blocked = true
+      reject(new Error('sync_outbox database upgrade blocked'))
+    }
     req.onupgradeneeded = () => {
       const db = req.result
       if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -25,35 +26,62 @@ function openOutboxDb(): Promise<IDBDatabase> {
         store.createIndex('endpoint', 'endpoint', { unique: false })
       }
     }
-    req.onsuccess = () => resolve(req.result)
+    req.onsuccess = () => {
+      if (blocked) req.result.close()
+      else resolve(req.result)
+    }
     req.onerror = () => reject(req.error ?? new Error('Failed to open sync_outbox IndexedDB'))
   })
 }
 
+async function withStore<T>(
+  mode: IDBTransactionMode,
+  operation: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  const db = await openOutboxDb()
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, mode)
+      const request = operation(transaction.objectStore(STORE_NAME))
+      transaction.oncomplete = () => resolve(request.result)
+      transaction.onabort = () => reject(transaction.error ?? new Error('sync_outbox transaction aborted'))
+    })
+  } finally {
+    db.close()
+  }
+}
+
 function makeMutationId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `mut_${crypto.randomUUID().slice(0, 12)}`
+    return `mut_${crypto.randomUUID()}`
   }
   return `mut_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 }
 
+export function classifySyncError(err: unknown): 'retry' | 'pause_auth' | 'drop' {
+  const explicitStatus = (err as { status?: unknown } | null)?.status
+  const message = err instanceof Error ? err.message : String(err ?? '')
+  const status = typeof explicitStatus === 'number' ? explicitStatus
+    : Number(message.match(/\b(?:HTTP(?: error)?|status(?: code)?)\s*[:=]?\s*([1-5]\d{2})(?=\s|[).,:;]|$)/i)?.[1])
+  if (status === 401 || status === 403) return 'pause_auth'
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'retry'
+  if (status === 400 || status === 404 || status === 422) return 'drop'
+  return 'retry'
+}
+
 export function isRetryableSyncError(err: unknown): boolean {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return true
+  return classifySyncError(err) !== 'drop'
+}
+
+async function saveEntry(entry: OutboxEntry): Promise<void> {
+  removedInMemory.delete(entry.mutation_id)
+  try {
+    await withStore('readwrite', (store) => store.put(entry))
+    persistedIds.add(entry.mutation_id)
+    memoryFallback.delete(entry.mutation_id)
+  } catch {
+    memoryFallback.set(entry.mutation_id, entry)
   }
-  const maybeStatus = (err as { status?: number } | null)?.status
-  if (typeof maybeStatus === 'number') {
-    if ([400, 401, 403, 404, 422].includes(maybeStatus)) return false
-    if (maybeStatus === 408 || maybeStatus === 429 || maybeStatus >= 500) return true
-  }
-  const msg = err instanceof Error ? err.message : String(err ?? '')
-  if (/\b(400|401|403|404|422)\b/.test(msg)) return false
-  if (/dietary|banned|missing_|invalid_/i.test(msg)) return false
-  if (err instanceof TypeError) return true
-  if (/(failed to fetch|network|offline|load failed|timeout|502|503|504|500|econn|aborted)/i.test(msg)) {
-    return true
-  }
-  return false
 }
 
 export async function enqueueOutboxMutation(
@@ -61,135 +89,49 @@ export async function enqueueOutboxMutation(
   payload: Record<string, unknown>,
   lastError?: string,
 ): Promise<OutboxEntry> {
-  const existingId = typeof payload.mutation_id === 'string' && payload.mutation_id.trim()
+  const mutationId = typeof payload.mutation_id === 'string' && payload.mutation_id.trim()
     ? payload.mutation_id.trim()
     : makeMutationId()
-  const normalizedPayload: Record<string, unknown> = { ...payload, mutation_id: existingId }
+  lastCreatedMs = Math.max(Date.now(), lastCreatedMs + 1)
   const entry: OutboxEntry = {
-    mutation_id: existingId,
+    mutation_id: mutationId,
     endpoint,
-    payload: normalizedPayload,
-    created_at: new Date().toISOString(),
+    payload: { ...payload, mutation_id: mutationId },
+    created_at: new Date(lastCreatedMs).toISOString(),
     attempts: 1,
     last_error: lastError,
   }
-
-  if (!hasIndexedDb()) {
-    memoryFallback.set(entry.mutation_id, entry)
-    return entry
-  }
-
-  const db = await openOutboxDb()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).put(entry)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to write to sync_outbox'))
-    })
-  } finally {
-    db.close()
-  }
+  await saveEntry(entry)
   return entry
 }
 
 export async function listOutboxMutations(): Promise<OutboxEntry[]> {
-  if (!hasIndexedDb()) {
-    return Array.from(memoryFallback.values()).sort((a, b) => a.created_at.localeCompare(b.created_at))
-  }
-  const db = await openOutboxDb()
-  try {
-    const rows = await new Promise<OutboxEntry[]>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly')
-      const req = tx.objectStore(STORE_NAME).getAll()
-      req.onsuccess = () => resolve((req.result as OutboxEntry[]) ?? [])
-      req.onerror = () => reject(req.error ?? new Error('Failed to list sync_outbox'))
-    })
-    return rows.sort((a, b) => a.created_at.localeCompare(b.created_at))
-  } finally {
-    db.close()
-  }
+  const stored: OutboxEntry[] = await withStore('readonly', (store) => store.getAll()).catch(() => [])
+  const entries = new Map(stored.map((entry) => [entry.mutation_id, entry]))
+  for (const id of entries.keys()) persistedIds.add(id)
+  for (const id of removedInMemory) entries.delete(id)
+  for (const [id, entry] of memoryFallback) entries.set(id, entry)
+  return [...entries.values()].sort((a, b) => a.created_at.localeCompare(b.created_at))
 }
 
 export async function countOutboxMutations(): Promise<number> {
-  if (!hasIndexedDb()) {
-    return memoryFallback.size
-  }
-  const db = await openOutboxDb()
-  try {
-    return await new Promise<number>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly')
-      const req = tx.objectStore(STORE_NAME).count()
-      req.onsuccess = () => resolve(Number(req.result ?? 0))
-      req.onerror = () => reject(req.error ?? new Error('Failed to count sync_outbox'))
-    })
-  } finally {
-    db.close()
-  }
+  return (await listOutboxMutations()).length
 }
 
 export async function removeOutboxMutation(mutationId: string): Promise<void> {
-  if (!hasIndexedDb()) {
-    memoryFallback.delete(mutationId)
-    return
-  }
-  const db = await openOutboxDb()
+  memoryFallback.delete(mutationId)
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).delete(mutationId)
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to delete from sync_outbox'))
-    })
-  } finally {
-    db.close()
-  }
-}
-
-export async function updateOutboxMutationAttempt(mutationId: string, lastError: string): Promise<void> {
-  if (!hasIndexedDb()) {
-    const cur = memoryFallback.get(mutationId)
-    if (cur) {
-      memoryFallback.set(mutationId, { ...cur, attempts: cur.attempts + 1, last_error: lastError })
-    }
-    return
-  }
-  const db = await openOutboxDb()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      const store = tx.objectStore(STORE_NAME)
-      const getReq = store.get(mutationId)
-      getReq.onsuccess = () => {
-        const cur = getReq.result as OutboxEntry | undefined
-        if (cur) {
-          store.put({ ...cur, attempts: (cur.attempts ?? 0) + 1, last_error: lastError })
-        }
-      }
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to update sync_outbox attempt'))
-    })
-  } finally {
-    db.close()
+    await withStore('readwrite', (store) => store.delete(mutationId))
+    persistedIds.delete(mutationId)
+    removedInMemory.delete(mutationId)
+  } catch {
+    if (persistedIds.has(mutationId)) removedInMemory.add(mutationId)
   }
 }
 
 export async function clearOutbox(): Promise<void> {
-  if (!hasIndexedDb()) {
-    memoryFallback.clear()
-    return
-  }
-  const db = await openOutboxDb()
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite')
-      tx.objectStore(STORE_NAME).clear()
-      tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Failed to clear sync_outbox'))
-    })
-  } finally {
-    db.close()
-  }
+  const entries = await listOutboxMutations()
+  for (const entry of entries) await removeOutboxMutation(entry.mutation_id)
 }
 
 export interface FlushOutboxResult {
@@ -199,55 +141,45 @@ export interface FlushOutboxResult {
   lastError: string | null
 }
 
-/**
- * Drains queued offline mutations in FIFO order when online.
- * Preserves mutation_id so server idempotency deduplicates safely.
- */
-export async function flushSyncOutbox(
+async function drainOutbox(
   sender: (endpoint: string, payload: Record<string, unknown>) => Promise<unknown>,
 ): Promise<FlushOutboxResult> {
   const queue = await listOutboxMutations()
-  if (queue.length === 0) {
-    return { sent: 0, dropped: 0, remaining: 0, lastError: null }
-  }
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return { sent: 0, dropped: 0, remaining: queue.length, lastError: 'Device is offline.' }
-  }
-
   let sent = 0
   let dropped = 0
   let lastError: string | null = null
 
-  for (let i = 0; i < queue.length; i += 1) {
-    const entry = queue[i]
+  for (const entry of queue) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      lastError = 'Device is offline.'
+      break
+    }
     try {
       await sender(entry.endpoint, { ...entry.payload, mutation_id: entry.mutation_id })
-      await removeOutboxMutation(entry.mutation_id)
-      sent += 1
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err ?? 'Sync failed')
-      if (!isRetryableSyncError(err)) {
-        // Drop permanent client/dietary validation errors so one rejected item does not stall the queue.
+      lastError = err instanceof Error ? err.message : String(err ?? 'Sync failed')
+      const action = classifySyncError(err)
+      if (action === 'drop') {
         await removeOutboxMutation(entry.mutation_id)
         dropped += 1
-        lastError = msg
         continue
       }
-      await updateOutboxMutationAttempt(entry.mutation_id, msg)
-      lastError = msg
-      return {
-        sent,
-        dropped,
-        remaining: queue.length - sent - dropped,
-        lastError,
+      if (action === 'retry') {
+        await saveEntry({ ...entry, attempts: (entry.attempts ?? 0) + 1, last_error: lastError })
       }
+      break
     }
+    await removeOutboxMutation(entry.mutation_id)
+    sent += 1
   }
 
-  return {
-    sent,
-    dropped,
-    remaining: Math.max(0, queue.length - sent - dropped),
-    lastError,
-  }
+  return { sent, dropped, remaining: await countOutboxMutations(), lastError }
+}
+
+/** Drain in FIFO order with one active sender per tab and stable server mutation IDs. */
+export function flushSyncOutbox(
+  sender: (endpoint: string, payload: Record<string, unknown>) => Promise<unknown>,
+): Promise<FlushOutboxResult> {
+  activeFlushPromise ??= drainOutbox(sender).finally(() => { activeFlushPromise = null })
+  return activeFlushPromise
 }

@@ -1,6 +1,20 @@
+import type { useAppApi } from '@kirocrew/app-sdk'
+
 export const API = '/apps/ai-research-bench/api'
 
 export type Json = Record<string, any>
+
+export async function awaitPipelineJob<T extends Json>(api: ReturnType<typeof useAppApi>, initial: T, signal: AbortSignal): Promise<T> {
+  let result = initial
+  while (result.pending === true && typeof result.pipeline_job === 'string') {
+    await new Promise(resolve => window.setTimeout(resolve, 2200))
+    signal.throwIfAborted()
+    result = await api.get<T>(`${API}/fusion/pipeline/status?job=${encodeURIComponent(result.pipeline_job)}`)
+  }
+  signal.throwIfAborted()
+  if (result.ok !== true) throw new Error(result.error || 'The server did not confirm the operation.')
+  return result
+}
 export type StorageMode = 'bf16_residual' | 'bf16_lowrank_residual' | 'baked_bf16' | 'requant_4bit'
 
 export interface SteeringResult extends Json {
@@ -11,20 +25,60 @@ export interface SteeringResult extends Json {
 }
 
 export interface WorkerState {
-  state: 'online' | 'offline'
+  state: 'online' | 'offline' | 'starting'
+  managed?: boolean
   port: number
   host: string
   pid: number | null
   mlx_python: string | null
   mlx_python_exists: boolean
+  kernel_lock?: { busy?: boolean }
+  swarm_running?: boolean | null
+}
+
+export type CampaignLifecycle = 'active' | 'deprecated' | 'archive_requested'
+export const lifecycleLabels: Record<CampaignLifecycle, string> = {
+  active: 'Active',
+  deprecated: 'Deprecated',
+  archive_requested: 'Archive requested',
 }
 
 export interface ProjectSummary {
+  lifecycle_status?: CampaignLifecycle
+  status_updated_at?: string | null
   id: string
   name: string
   base_architecture: string
   parameters: string
   scorecards_count: number
+  generation_count: number
+  has_head_to_head: boolean
+  has_paired_evaluation: boolean
+  model_ids: string[]
+  checkpoint_path: string | null
+  swarm_supported: boolean
+}
+
+export interface CampaignBenchmarkRow {
+  suite: string
+  category: string
+  base: number | null
+  champion: number | null
+  delta: number | null
+  samples: number | null
+  grade_note?: string
+}
+
+export interface CampaignComparison {
+  project: string
+  source: string | null
+  has_head_to_head: boolean
+  rows: CampaignBenchmarkRow[]
+  n_per_suite: number | null
+}
+
+export function campaignScore(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value) ? `${value.toFixed(1)}%` : '—'
 }
 
 export interface GenerationRow {
@@ -35,6 +89,7 @@ export interface GenerationRow {
   baseline_score: number | null
   champion_score: number | null
   promoted: boolean
+  verdict?: string | null
 }
 
 export interface OverviewPayload {
@@ -44,7 +99,7 @@ export interface OverviewPayload {
   config_source: string
   active_project: string
   projects: ProjectSummary[]
-  project: ProjectSummary | Json
+  project: ProjectSummary | null
   generations: GenerationRow[]
   runs_count: number
   recent_runs: Json[]
@@ -52,7 +107,9 @@ export interface OverviewPayload {
   live_swarm: {
     telemetry_available: boolean
     is_running: boolean
+    managed?: boolean
     status: string
+    observed_at?: string | null
     current_generation: number | null
     total_generations: number | null
     active_suite: string | null
@@ -94,6 +151,7 @@ export function fmtBytes(bytes: number | null | undefined): string {
 
 export type Availability = 'online' | 'offline' | 'port_conflict' | 'unknown'
 export interface FusionStatus {
+  harkness_workbench_enabled?: boolean
   metal_lease: Json | null
   lease_status: string
   services: Record<string, { status: Availability; host: string; port: number }>
@@ -117,10 +175,32 @@ export interface FusionAdapters {
     sha256?: string
     receipt_id?: string
     omlx_cli_hint?: string
+    omlx_registered?: boolean
+    omlx_registration?: { state?: 'incompatible'; detail?: string }
   } | null
 }
 export interface FusionReceipt extends Json { track?: string; git_sha?: string; occamy_verdict?: string; mcnemar_verdict?: string; n?: number }
 export interface FusionReceipts { status: string; total: number; limit: number; offset: number; receipts: FusionReceipt[] }
+
+export function receiptTitle(receipt: FusionReceipt, fallback = 'Evaluation'): string {
+  const candidate = typeof receipt.candidate_id === 'string' ? receipt.candidate_id : ''
+  const model = typeof receipt.model_id === 'string' ? receipt.model_id : ''
+  if (candidate.includes('/') && model) return model
+  return candidate || model || (typeof receipt.run_id === 'string' ? receipt.run_id : fallback)
+}
+
+export function receiptVerdict(value: unknown): string {
+  if (value === 'PASS') return 'Passed gate'
+  if (value === 'REJECTED_UNDERPOWERED') return 'Insufficient evidence'
+  if (value === 'QUARANTINED') return 'Quarantined'
+  return typeof value === 'string' && value ? value.replace(/_/g, ' ') : 'Unknown'
+}
+
+export function receiptTrack(value: unknown): string {
+  if (value === 'agent_track') return 'Agent track'
+  if (value === 'weight_track') return 'Weight track'
+  return 'Track unknown'
+}
 export interface VaultItem { id: string; source: string; rel_path: string; title: string; type: string; visibility: 'Internal Only' | 'Public-Safe'; size_bytes: number }
 export interface FusionVault { items: VaultItem[]; total: number }
 export interface FusionDocument extends VaultItem { content: string | null; truncated: boolean; redacted?: boolean; redacted_preview?: boolean }

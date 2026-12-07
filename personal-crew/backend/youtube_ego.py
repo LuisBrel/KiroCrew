@@ -483,13 +483,15 @@ def run(action: str, args: dict | None = None, *, apply: bool = False, root: Pat
         result = _run_laya(goal, url, apply=False, root=root, video_date=True)
         owner = result.get("owner_url")
         date = result.get("date_text")
+        age = result.get("age_text", "")
         if (result.get("verified") is not True or result.get("video_id") != args["video_id"]
                 or not isinstance(owner, str) or not re.fullmatch(
                     r"https://www\.youtube\.com/(?:@[A-Za-z0-9._-]{3,30}|channel/UC[A-Za-z0-9_-]{22})", owner)
-                or not isinstance(date, str) or not date or len(date) > 80):
+                or not isinstance(date, str) or not date or len(date) > 80
+                or not isinstance(age, str) or len(age) > 80):
             raise PanelError("ego_video_date_unverified", "The visible date and owner could not be verified for this video.", 409)
         return {"ok": True, "verified": True, "video_id": args["video_id"], "url": url,
-                "date_text": date, "owner_url": owner}
+                "date_text": date, "age_text": age, "owner_url": owner}
     if action == "transcript":
         result = _run_laya(goal, url, apply=False, root=root, transcript=True)
         segments = result.get("segments")
