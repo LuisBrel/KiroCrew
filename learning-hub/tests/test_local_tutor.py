@@ -412,3 +412,41 @@ def test_local_prompt_includes_mathml_and_zero_to_expert_hygiene_unless_restrict
 
     source_only = local_tutor.dialogue([], "Use only this source.", "math-analysis", supplied_source_only=True)[0]["content"]
     assert "```lh-options" not in source_only and "Format all mathematics" not in source_only
+
+
+def test_local_prompt_includes_lh_check_schema_and_topic_matched_sim_hint():
+    guided = local_tutor.dialogue(
+        [],
+        "Explain Bayes theorem.",
+        "statistics",
+        learner_message="Explain Bayes theorem with base rates.",
+    )[0]["content"]
+    assert "```lh-check" in guided and '"kind":"mcq"' in guided
+    assert "```lh-sim" in guided and "bayes-explorer" in guided
+
+    unaided = local_tutor.dialogue(
+        [],
+        "Give me an unaided Bayes problem.",
+        "statistics",
+        unaided=True,
+        learner_message="Give me an unaided Bayes problem.",
+    )[0]["content"]
+    assert "```lh-check" not in unaided and "bayes-explorer" not in unaided
+
+
+def test_local_tutor_retries_pre_output_transient_stream_error(monkeypatch):
+    calls = []
+
+    async def fake_reply(client, model, messages, on_text, **kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise local_tutor._TransientStreamError("transient stream hiccup")
+        on_text("Recovered reply.")
+        return "Recovered reply.", {"total_tokens": 12}, "stop"
+
+    monkeypatch.setattr(local_tutor, "_reply", fake_reply)
+    answer, usage, finish, attempts = asyncio.run(
+        local_tutor._tutor_reply(None, local_tutor._QWEN4, [{"role": "user", "content": "hi"}], lambda _t: None, local_effort="xhigh")
+    )
+    assert answer == "Recovered reply."
+    assert finish == "stop" and attempts == 2 and len(calls) == 2

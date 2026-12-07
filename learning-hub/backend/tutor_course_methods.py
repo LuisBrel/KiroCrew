@@ -54,7 +54,8 @@ _STATISTICS = (
         "by total count using the same outcome convention. With unequal weights, add the probabilities of the target "
         "outcomes. For an overlapping union subtract the shared probability once. For at least one, identify the no-event "
         "case and subtract its probability from 1. Multiply probabilities of independent events or use conditional "
-        "probabilities along a path.",
+        "probabilities along a path. To recover a missing event or overlap probability from P(A∪B)=P(A)+P(B)−P(A∩B), "
+        "rearrange for the unknown term and verify all probabilities stay in [0,1].",
     ),
     _method(
         "s-1-2 S0.3", r"permutations?|combinations?|multisets?|counting (?:rules|methods|choices)|order (?:matters|irrelevant)|"
@@ -80,7 +81,9 @@ _STATISTICS = (
         "reverses that conditional. Multiply the prior and the likelihood for each mutually exclusive, exhaustive "
         "cause, then divide the target product by their sum. For a test, take sensitivity as P(+|condition) and "
         "use 1−specificity for P(+|no condition). A natural-frequency table or tree gives the same ratio. "
-        "A zero total evidence probability leaves the event conditional undefined.",
+        "A zero total evidence probability leaves the event conditional undefined. "
+        "To recover an implied prior P(A) or likelihood from a given posterior, set up the Bayes ratio equation "
+        "and check that all probabilities sum to 1.",
     ),
     _method(
         "s-2-1 S0.5", r"probability (?:mass|density) function|cumulative distribution function|pmfs?|pdfs?|cdfs?|discrete (?:and|or) continuous|"
@@ -222,7 +225,9 @@ _STATISTICS = (
         "Expectation. Identify the outcome, its units and weights. Sum g(x)P(X=x) or integrate g(x)f(x) on the "
         "support when the expectation exists. For E[X|Y=y] obtain the conditional distribution and average within "
         "it. For totals and counts, linearity lets you add component or indicator expectations even with "
-        "dependence. The expectation of a nonlinear function generally requires averaging the transformed outcomes.",
+        "dependence. The expectation of a nonlinear function generally requires averaging the transformed outcomes. "
+        "To recover a missing outcome value or probability weight from a known E[X], set the weighted sum equal to "
+        "E[X] alongside ΣP(X=x)=1 and verify nonnegativity.",
     ),
     _method(
         "s-4-2", r"covariance|(?:pearson )?correlation(?: coefficient)?|moment generating functions?|mgf|"
@@ -234,7 +239,8 @@ _STATISTICS = (
         "are finite and positive. Independence implies zero covariance with finite second moments. Zero covariance "
         "establishes only that the variables are uncorrelated in a general joint model. Given an MGF finite "
         "around zero, differentiate r times and evaluate at zero for the r-th raw moment. An independent "
-        "sum allows multiplication of those MGFs. Use the distribution directly if its MGF does not exist near zero.",
+        "sum allows multiplication of those MGFs. Use the distribution directly if its MGF does not exist near zero. "
+        "To recover a missing second moment E[X²] from Var(X) and E[X], use E[X²]=Var(X)+(E[X])² and verify ≥0.",
     ),
     _method(
         "s-4-3", r"skewness|kurtosis|central moments?",
@@ -252,7 +258,9 @@ _STATISTICS = (
         "Chebyshev bounds P(|X−μ|≥t) by σ²/t². For the upper tail P(X≥t) with a suitable MGF, "
         "minimize exp(−st)E[exp(sX)] over available s>0 (or take the infimum). A result at or above 1 is "
         "uninformative and can be capped at 1. Chebyshev follows by applying Markov to the squared deviation. "
-        "If the exact law is given, compute its tail as a separate probability.",
+        "If the exact law is given, compute its tail as a separate probability. "
+        "To solve for a minimum threshold t or maximum allowed variance σ² from a target bound ε, rearrange E[X]/t≤ε "
+        "or σ²/t²≤ε with t>0 and verify the resulting probability stays in (0,1].",
     ),
     _method(
         "s-5-2", r"law of large numbers|lln|long run average|chebyshev.{0,60}?sample (?:size|mean)|"
@@ -501,6 +509,21 @@ _METHODS = {
             "assumptions separately for infinite graphs. Check which path first reaches the goal and which goal "
             "path is first popped by the chosen queue.",
         ),
+        _method(
+            "", r"mdp|markov decision process|bellman|value iteration|policy iteration|discount factor|gamma",
+            "MDPs and Bellman updates. State the state space S, actions A, transition probabilities P(s'|s,a), "
+            "rewards R(s,a,s'), and discount factor γ in [0,1). Compute expected return for each action first, then "
+            "take the max over actions for Bellman optimality V*(s) = max_a Σ P(s'|s,a)[R + γ V*(s')]. Distinguish "
+            "policy evaluation (fixed π, linear system) from value iteration (max over actions). Verify convergence "
+            "requires γ<1 or guaranteed termination.",
+        ),
+        _method(
+            "", r"bayesian network|d[- ]?separation|markov blanket|gradient descent|loss function|bias variance|overfitting|regularization",
+            "Probabilistic inference & ML optimization. In a Bayesian network, factorize the joint via parents "
+            "P(X₁,…,Xₙ)=∏ P(Xᵢ|Pa(Xᵢ)) and check d-separation for conditional independence. For gradient-based "
+            "optimization, track step size η, loss curvature, and train-vs-validation gap: high bias underfits both "
+            "splits, whereas high variance overfits training data and responds to regularization or more data.",
+        ),
     ),
     "computer-vision": (
         _method(
@@ -520,6 +543,13 @@ _METHODS = {
             "same pose and focal length, apparent height scales inversely with the common endpoint depth. "
             "An image-plane tilt can preserve depth. If a tilt changes endpoint depths, project them "
             "separately. Off-axis position alone does not establish a depth difference.",
+        ),
+        _method(
+            "", r"sobel|canny|gaussian filter|edge detection|homography|ransac|sift|orb|feature matching|calibration|intrinsics",
+            "Filtering, edges, and geometry. Smooth noise with a Gaussian before gradient/Sobel finite differences; "
+            "Canny adds non-maximum suppression and hysteresis thresholding. For 2D homography H (8 DoF, scale-invariant), "
+            "each point correspondence gives 2 equations so 4 non-collinear pairs are required; use RANSAC to reject "
+            "outlier matches and verify reprojection error on held-out inliers.",
         ),
     ),
     "cloud-computing": (

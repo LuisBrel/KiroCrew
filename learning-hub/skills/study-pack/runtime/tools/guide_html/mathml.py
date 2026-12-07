@@ -752,14 +752,14 @@ class _Parser:
             spec = self._braced_raw()
         known = {"matrix", "pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix",
                  "smallmatrix", "psmallmatrix", "bsmallmatrix", "cases", "dcases",
-                 "aligned", "align", "align*", "alignedat", "gathered", "gather", "gather*",
-                 "split", "array", "eqnarray", "eqnarray*"}
+                 "aligned", "aligned*", "align", "align*", "alignedat", "gathered", "gathered*", "gather", "gather*",
+                 "equation", "equation*", "split", "array", "eqnarray", "eqnarray*"}
         if env not in known:
             raise MathError(f"unsupported environment {env}")
         rows = self._split_cells(self._environment_body(env))
         if env in {"cases", "dcases"}:
             aligns = ["left", "left"]
-        elif env in {"aligned", "align", "align*", "alignedat", "split", "eqnarray", "eqnarray*"}:
+        elif env in {"aligned", "aligned*", "align", "align*", "alignedat", "split", "eqnarray", "eqnarray*"}:
             aligns = ["right", "left"] * 8
         elif env == "array":
             aligns = [{"l": "left", "r": "right", "c": "center"}[c] for c in spec if c in "lrc"]
@@ -773,8 +773,9 @@ class _Parser:
                 style = "" if align == "center" else f' style="text-align:{align}"'
                 tds.append(f"<mtd{style}>{self._sub(cell.strip())}</mtd>")
             out.append("<mtr>" + "".join(tds) + "</mtr>")
-        display = ' displaystyle="true"' if env in {"dcases", "aligned", "align", "align*",
-                                                     "gathered", "gather", "gather*", "split"} else ""
+        display = ' displaystyle="true"' if env in {"dcases", "aligned", "aligned*", "align", "align*",
+                                                     "gathered", "gathered*", "gather", "gather*",
+                                                     "equation", "equation*", "split"} else ""
         table_class = ' class="md-math-cases"' if env in {"cases", "dcases"} else ""
         table = f"<mtable{table_class}{display}>" + "".join(out) + "</mtable>"
         if env.endswith("smallmatrix"):

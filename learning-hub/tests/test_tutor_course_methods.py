@@ -143,3 +143,20 @@ def test_sequence_formula_guidance_includes_sums_when_requested():
     )
     assert "S_n = (n/2)(a_1 + a_n)" in frame
     assert "S_∞ = a_1/(1 - q) strictly when |q| < 1" in frame
+
+
+def test_mathml_renders_aligned_star_gathered_star_and_equation_environments():
+    from backend import render_bridge
+    for env in ("aligned*", "gathered*", "equation", "equation*"):
+        sample = f"\\[\n\\begin{{{env}}}\na_1 = 2\n\\end{{{env}}}\n\\]"
+        rendered = render_bridge.render_text(sample, kind="markdown")
+        assert rendered["engine"] == "markdown"
+        assert "<math" in rendered["html"]
+        assert "md-math-error" not in rendered["html"], f"Failed env {env}: {rendered['html']}"
+
+
+def test_expanded_ai_and_cv_methods_match_cleanly():
+    mdp = method_reference("artificial-intelligence", "How does Bellman optimality work in an MDP with gamma?")
+    assert "MDPs and Bellman updates." in mdp
+    homog = method_reference("computer-vision", "How many point pairs are needed for a homography with RANSAC?")
+    assert "Filtering, edges, and geometry." in homog

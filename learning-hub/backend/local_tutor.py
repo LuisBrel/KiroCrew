@@ -118,10 +118,14 @@ _LOCAL_FORMAT_AND_TEACHING = (
     "For full concept, formula, or procedure explanations (unless the learner asks for a brief answer, single hint, "
     "answer-only, or fixed line count): (1) open with plain-language intuition from zero and a tiny concrete example, "
     "(2) define every new symbol and unit in a compact table or list with a plain-spoken reading before using it, "
-    "(3) organize multi-formula overviews in a compact reference table by purpose and givens, (4) state preconditions, "
-    "domain limits, edge cases, and common pitfalls explicitly, (5) show a one-move-per-line worked example plus a "
-    "verification check, and (6) end with one fenced ```lh-options JSON array of 2-3 short string labels "
-    "(e.g. [\"Practice this\", \"Harder check\"], never spoiling answers) and optionally one ```lh-check JSON block when a quick self-check fits."
+    "(3) organize multi-formula overviews in a compact reference table by purpose and givens, including rearranged/inverse "
+    "formulas to solve for any missing or pending variable with preconditions (e.g. d != 0, sigma > 0, q != 1, x > 0), "
+    "(4) state preconditions, domain limits, edge cases, and common pitfalls explicitly, (5) show a one-move-per-line "
+    "worked example plus a substitution/verification check, and (6) end with one fenced ```lh-options JSON array of "
+    "2-3 short string labels (e.g. [\"Practice this\", \"Harder check\"], never spoiling answers) and optionally one "
+    "fenced ```lh-check JSON block using exact schema: "
+    "{\"version\":1,\"id\":\"q1\",\"kind\":\"mcq\",\"prompt\":\"...\",\"mcq\":{\"options\":[\"A\",\"B\",\"C\"],\"correct_index\":0},\"feedback\":{\"correct\":\"...\",\"incorrect\":\"...\"}} "
+    "(or kind \"numeric\" with \"numeric\":{\"expected\":0,\"tolerance\":0.1,\"unit\":\"\"} or kind \"cloze\" with \"cloze\":{\"template\":\"... {{blank}}\",\"blanks\":[{\"accepted\":[\"...\"]}]})."
 )
 
 
@@ -130,6 +134,10 @@ class LocalTutorError(RuntimeError):
 
 
 class _EmptyReply(LocalTutorError):
+    pass
+
+
+class _TransientStreamError(LocalTutorError):
     pass
 
 
@@ -276,7 +284,7 @@ def same_chat_history(slot, allowed):
     return list(getattr(slot, "messages", [])[-24:]) if allowed else []
 
 
-def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, unaided=False):
+def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, unaided=False, learner_message=""):
     guidance = ""
     if supplied_source_only:
         grounding = (
@@ -291,6 +299,20 @@ def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, un
         guidance = _PEDAGOGY.get(course, "")
         if not unaided:
             guidance = (guidance + " " if guidance else "") + _LOCAL_FORMAT_AND_TEACHING
+            if learner_message:
+                try:
+                    from . import render_sims, tutor_modes
+                    binding = tutor_modes.match_artifact_binding(course, learner_message)
+                    if isinstance(binding, str) and binding.startswith("lh-sim:"):
+                        sim_id = binding.split(":", 1)[1]
+                        example_block = render_sims.teaching_example(sim_id)
+                        if example_block:
+                            guidance += (
+                                f" When an interactive simulator helps illustrate this topic, you may include one "
+                                f"```lh-sim block adapted to the learner's parameters (exact shape: {example_block.splitlines()[1]})."
+                            )
+                except Exception:
+                    pass
         if unaided and course == "cloud-computing":
             guidance = (
                 "If assigning a numerical problem, check privately that the numerical failure-domain task is solvable "
@@ -404,6 +426,8 @@ async def _reply(client, model, messages, on_text, *, structured=False, thinking
                 break
             event = json.loads(payload)
             if event.get("error"):
+                if not started:
+                    raise _TransientStreamError("The local model reported a pre-output stream error.")
                 raise LocalTutorError("The local model reported that it could not finish its reply.")
             actual = event.get("model")
             if actual is not None:
@@ -454,6 +478,12 @@ async def _tutor_reply(client, model, messages, on_text, *, local_effort=None):
                                   thinking_budget=thinking_budget,
                                   reasoning_effort=reasoning_effort,
                                   max_tokens=max_tokens)
+        except _TransientStreamError:
+            await asyncio.sleep(1.5)
+            return (*await _reply(client, model, messages, on_text,
+                                  thinking_budget=thinking_budget,
+                                  reasoning_effort=reasoning_effort,
+                                  max_tokens=max_tokens), 2)
         except _EmptyReply:
             retry_effort = "off" if model == _QWEN4 else ("none" if reasoning_effort is not None else None)
             return (*await _reply(client, model, messages, on_text, thinking_budget=0,
@@ -585,7 +615,8 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             if image is not None and not supports_image(model):
                 raise LocalTutorError("This local Tutor requires reviewed text for an image.")
             prompt_messages = dialogue(prior_rows, prompt, course, image=image,
-                                       supplied_source_only=supplied_source_only, unaided=unaided)
+                                       supplied_source_only=supplied_source_only, unaided=unaided,
+                                       learner_message=learner_message or "")
             allowed_efforts = effort_levels(provider_model)
             effective_effort = local_effort if local_effort in allowed_efforts else default_effort(provider_model)
             answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit,

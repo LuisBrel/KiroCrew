@@ -79,7 +79,9 @@ _METHODS = (
         "∫2π·radius·√(1+f′(x)²) dx for a smooth graph generating the surface once. "
         "For rotation about y=c, the distance from a point on the graph is |f(x)−c|. "
         "If a slice crosses the axis, its inner radius is zero. In an integral over x, dx is the increment "
-        "along the x-axis, while the radius measures perpendicular distance. Surface area and volume have different units.",
+        "along the x-axis, while the radius measures perpendicular distance. Surface area and volume have different units. "
+        "To recover a missing radius, height, or endpoint from a given volume or arc length, set up the definite "
+        "integral equation, isolate the unknown parameter, and verify the sign and unit against the geometry.",
     ),
     _Method(
         ("s-4-2",),
@@ -95,7 +97,9 @@ _METHODS = (
         "Reverse bounds to reverse the sign. For geometric area, split where f changes sign or the bounding curves "
         "cross, then integrate the nonnegative height on each piece. For a varying upper bound g(x), "
         "d/dx ∫ₐᵍ⁽ˣ⁾ f(t)dt = f(g(x))g′(x) where f is continuous and g is differentiable. "
-        "If both bounds vary, also subtract the lower-bound contribution.",
+        "If both bounds vary, also subtract the lower-bound contribution. "
+        "To recover a missing integration bound or constant factor from a given definite integral value, solve "
+        "F(b)−F(a)=I for the unknown and verify both the interval order and integrand continuity.",
     ),
     _Method(
         ("s-4-1",),
@@ -246,7 +250,9 @@ _METHODS = (
         "power in the denominator and keep the sign/direction. For a finite-point limit, try continuity on the "
         "expression's domain. If direct substitution gives 0/0, try factoring and cancelling on a punctured "
         "neighborhood, rationalizing, or comparing one-sided limits. For a bounded monotone sequence the "
-        "limit exists. Monotonicity alone gives no finite limit guarantee.",
+        "limit exists. Monotonicity alone gives no finite limit guarantee. "
+        "To find a cutoff N for a given tolerance ε>0, solve |aₙ−L|<ε for n, round up to a positive integer, "
+        "and check that all later terms satisfy the bound.",
     ),
     _Method(
         ("P0.16", "P0.20"),
@@ -257,7 +263,9 @@ _METHODS = (
         "Complete the square to expose the vertex or reduce to (x−h)²=k. When coefficients are given, "
         "x=(−b±√(b²−4ac))/(2a) works over the reals for discriminant ≥0, with one distinct real "
         "root at zero. For a monic x²+px+q=0, use −p/2±√((p/2)²−q) under the same square-root condition. "
-        "Factorization identities only give roots after the equation has zero on one side.",
+        "Factorization identities only give roots after the equation has zero on one side. "
+        "To recover a missing coefficient from known roots r₁,r₂, use Vieta's relations r₁+r₂=−b/a and r₁r₂=c/a "
+        "and substitute back into the original quadratic.",
     ),
     _Method(
         ("P0.14",),
@@ -379,7 +387,9 @@ _METHODS = (
         "such as the least common multiple of the denominators. (a/b)±(c/d)=(ad±bc)/(bd) is another "
         "route when b,d are nonzero. For multiplication use ac/(bd). For division also require c≠0 "
         "and multiply by the divisor's reciprocal. Reduce by dividing both numerator and denominator "
-        "by a common nonzero factor. The resulting fraction must keep its original value.",
+        "by a common nonzero factor. The resulting fraction must keep its original value. "
+        "To solve for a missing numerator or denominator in a proportion a/b = c/d, cross-multiply with b,d≠0 "
+        "and verify by simplifying both sides.",
     ),
     _Method(
         ("P0.8", "P0.9"),
@@ -389,7 +399,9 @@ _METHODS = (
         "require a nonzero base and mean a reciprocal. For fractional powers of a nonnegative base use "
         "a^(m/n)=(ⁿ√a)^m with n positive, excluding zero for negative m. Over the reals, even roots need "
         "nonnegative radicands. √(x²)=|x|. Solving x²=A gives both signs when A>0, even though √A "
-        "denotes the nonnegative principal square root.",
+        "denotes the nonnegative principal square root. "
+        "To recover an unknown exponent from a^x=B (a>0, a≠1, B>0), take logarithms x=log_a(B)=ln(B)/ln(a) "
+        "and check by substituting back.",
     ),
     _Method(
         ("P0.21", "P0.14"),

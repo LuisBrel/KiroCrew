@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.16 — 2026-12-07 · Full MathML Environment Support, Missing-Element Rearrangements & Interactive Widget Parity
+
+- Extend `mathml.py` (and synced `skills/study-pack/runtime/tools/guide_html/mathml.py` + `shared-renderer-manifest.json`) to support `aligned*`, `gathered*`, `equation`, and `equation*` environments without `md-math-error`.
+- Add `lh-check` JSON schema and topic-matched `lh-sim` explorer hints to `local_tutor.dialogue()`, plus single pre-output `_TransientStreamError` retry resilience in `local_tutor._tutor_reply()`.
+- Add explicit missing-element formula rearrangement guidance to `SKILL.md`, `tutor_math_methods.py` (`s-4-3`, `s-4-2`, `s-1-1`, `P0.16/P0.20`, `P0.5`, `P0.8/P0.9`), and `tutor_course_methods.py` (`statistics` + expanded `artificial-intelligence` & `computer-vision` entries).
+
 ## 0.27.15 — 2026-12-07 · Zero-to-Expert Local & Host Tutor Parity, MathML Hygiene & 14-Course Method Coverage
 
 - Add Learning Hub LaTeX/MathML rendering hygiene (`$...$`, `\[...\]`, `\frac`), zero-to-expert explanation structure (symbol tables, purpose-indexed formula tables, preconditions/pitfalls, one-step-per-line worked examples + checks), and `lh-options` / `lh-check` widget guidance to `local_tutor.dialogue()` for Qwen 4 and local models (while keeping `supplied_source_only` and `unaided` modes strictly clean).
