@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.28.2 — 2026-12-08 · Interactive Career & Skill Roadmap Diagrams, Hours & Layout Polish
+
+- Add interactive SVG flowcharts (`roadmap-diagram.mjs`: `buildRoadmapDiagram`, `buildCareerDiagram`) across all 14 skill roadmaps and 4 career paths, with cycle-safe Kahn topological layering, non-colliding edge routing, clickable topic inspection, and stage jump navigation.
+- Sort skill roadmap pills from easiest to hardest with full-mastery hour estimates (`~25h`–`~110h`), and remove the redundant `Learning path` `<select>` dropdown (`learning-paths.mjs`).
+- Fix horizontal `.lh-paths-lesson-row` alignment, `Coverage:` label typography (`.lh-paths-note strong`), dotted section parsing in `cleanCoverageText`, ARIA `role="group"` + keyboard focus management, and mobile `.lh-diagram-scroll` scrolling (`lh.css`).
+
 ## 0.28.1 — 2026-12-08 · Dedicated Career Paths Tab, Skills Matrix & Course Tag Prefixes
 
 - Promote **Career paths** (`ui/app/views/career-paths.mjs`) to a top-level section immediately after **Degree**, showcasing selectable career track cards, role skills/requirements matrices, structured stage progress, portfolio projects, and titled skill roadmaps.
