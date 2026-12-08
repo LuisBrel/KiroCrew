@@ -1,0 +1,82 @@
+{
+  "BEHAV-101-K2": [
+    {
+      "section": "Close with a result that has a number",
+      "example": "Label an estimate when no baseline was recorded",
+      "variables": [
+        "before",
+        "after",
+        "saving"
+      ]
+    }
+  ],
+  "BEHAV-101-K5": [
+    {
+      "section": "Find the number for each event",
+      "example": "Percentage points and relative change",
+      "variables": [
+        "points"
+      ]
+    }
+  ],
+  "BEHAV-101-K8": [
+    {
+      "section": "Cut a story to fit three minutes",
+      "example": "Work out your budget and how much to cut",
+      "variables": [
+        "pace",
+        "budget",
+        "cut"
+      ]
+    }
+  ],
+  "BEHAV-101-K10": [
+    {
+      "section": "Write an Insist on the Highest Standards story",
+      "example": "Compute the before and after rate",
+      "variables": [
+        "before",
+        "after",
+        "drop"
+      ]
+    }
+  ],
+  "BEHAV-101-K1": [
+    {
+      "section": "Close with a result that has a number",
+      "example": "Write a measured result from a baseline and an outcome",
+      "variables": [
+        "change",
+        "share_before",
+        "share_after"
+      ]
+    }
+  ],
+  "BEHAV-101-K3": [
+    {
+      "section": "Close with a result that has a number",
+      "example": "Label an estimate when no baseline was recorded",
+      "variables": [
+        "points"
+      ]
+    }
+  ],
+  "BEHAV-101-K6": [],
+  "BEHAV-101-K9": [
+    {
+      "section": "Rate gaps and plan the first three actions",
+      "example": "Compute one priority",
+      "variables": [
+        "python_p",
+        "cloud_p"
+      ]
+    },
+    {
+      "section": "Rate gaps and plan the first three actions",
+      "example": "Rank ten gaps",
+      "variables": [
+        "pm_p"
+      ]
+    }
+  ]
+}

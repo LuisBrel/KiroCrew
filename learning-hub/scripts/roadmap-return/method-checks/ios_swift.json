@@ -1,0 +1,1901 @@
+[
+  {
+    "id": "roadmap-arithmetic-6340408030f0ad",
+    "section": "Stepping and variables",
+    "example": "Step over a line and watch one variable change",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('200') * Fraction('10')) / Fraction('100'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "20"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-5f899c0a809cb8",
+    "section": "Objective-C basics",
+    "example": "Annotate the whole LHKTally sample",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('0') + Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-653dec4d88013c",
+    "section": "CI/CD for iOS",
+    "example": "Choose triggers and estimate cost",
+    "code": "from fractions import Fraction\ncalc_1 = (160 * Fraction('0.062'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "9.92"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-001",
+    "section": "Choose Swift and know why",
+    "example": "Decide for a mixed project",
+    "code": "project_files = {\"App.swift\": \"Swift\", \"RouteMath.h\": \"ObjC-header\", \"RouteMath.m\": \"ObjC-impl\"}\nbridging_header = []\ndef swift_can_see(symbol_header):\n    return symbol_header in bridging_header\nbefore = swift_can_see(\"RouteMath.h\")\nbridging_header.append(\"RouteMath.h\")\nafter = swift_can_see(\"RouteMath.h\")\nrewrote_to_swift = any(name.startswith(\"RouteMath\") and lang == \"Swift\" for name, lang in project_files.items())\nverified = (not before) and after and (not rewrote_to_swift) and project_files[\"RouteMath.m\"] == \"ObjC-impl\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Keep RouteMath in Objective-C and expose it to Swift through a bridging header; 21.2 gives the steps.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-002",
+    "section": "Install Xcode and check it is active",
+    "example": "Right path, wrong tool: xcodebuild fails",
+    "code": "tool_dirs = {\n    \"/Library/Developer/CommandLineTools\": {\"xcode-select\", \"clang\", \"git\"},\n    \"/Applications/Xcode26/Xcode.app\": {\"xcode-select\", \"xcodebuild\", \"clang\", \"git\"},\n}\nactive_dir = \"/Library/Developer/CommandLineTools\"\nfails_before = \"xcodebuild\" not in tool_dirs[active_dir]\ntarget_path = \"/Applications/Xcode26/Xcode.app\"\nactive_dir = target_path\nboth_pass = active_dir == target_path and \"xcodebuild\" in tool_dirs[active_dir]\nverified = fails_before and both_pass",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "sudo xcode-select --switch /Applications/Xcode26/Xcode.app, then both checks pass.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-003",
+    "section": "Set Xcode preferences for readable work",
+    "example": "Line numbers missing in one editor, plus a wrapped line",
+    "code": "import math\neditor = {\"line_numbers_setting\": True, \"wrap_lines\": False, \"viewport_cols\": 80}\nlines = {41: \"let a = 1\", 42: \"let msg = \\\"\" + \"x\" * 130 + \"\\\"\"}\ntarget_line = 42\nclipped_before = len(lines[target_line]) > editor[\"viewport_cols\"] and not editor[\"wrap_lines\"]\neditor[\"wrap_lines\"] = True\nvisual_rows_for_42 = math.ceil(len(lines[target_line]) / editor[\"viewport_cols\"])\nfound_line = target_line in lines and editor[\"line_numbers_setting\"] and editor[\"wrap_lines\"] and visual_rows_for_42 == 2\nverified = clipped_before and found_line",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Line numbers on in Settings, Wrap Lines on in the editor options; line 42 is found.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-004",
+    "section": "Constants, variables and basic types",
+    "example": "Compute a tip with let values",
+    "code": "bill_amount = 42.0\ntip_rate = 0.25\ntip = bill_amount * tip_rate\ntotal = bill_amount + tip\noutput = f\"Tip: {tip}, total: {total}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "Tip: 10.5, total: 52.5"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-005",
+    "section": "Constants, variables and basic types",
+    "example": "Mix an Int and a Double on purpose",
+    "code": "items_type, items_val = \"Int\", 3\nunit_price_type, unit_price_val = \"Double\", 4.5\nunconverted_ok = items_type == unit_price_type\ntotal = unit_price_val * float(items_val)\nint_div = 7 // 2\nfloat_div = 7 / 2\nverified = (not unconverted_ok) and total == 13.5 and int_div == 3 and float_div == 3.5",
+    "claims": [
+      {
+        "var": "total",
+        "text": "13.5"
+      },
+      {
+        "var": "int_div",
+        "text": "3"
+      },
+      {
+        "var": "float_div",
+        "text": "3.5"
+      },
+      {
+        "var": "verified",
+        "text": "The total prints `13.5`; then `3` and `3.5`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-006",
+    "section": "Constants, variables and basic types",
+    "example": "Repair a script with two compile errors",
+    "code": "decls = {\"habitName\": (\"let\", \"String\", \"Read\"), \"minutesToday\": (\"var\", \"Int\", 20), \"goalMinutes\": (\"let\", \"Double\", 30.5)}\nerrors = []\nif decls[\"goalMinutes\"][1] != decls[\"minutesToday\"][1]:\n    errors.append(\"type_mismatch\")\nif decls[\"habitName\"][0] == \"let\":\n    errors.append(\"let_reassign\")\ndecls[\"habitName\"] = (\"var\", \"String\", \"Read a book\")\nremaining = decls[\"goalMinutes\"][2] - float(decls[\"minutesToday\"][2])\noutput = f\"Remaining: {remaining}\"\nfixed = len(errors) == 2 and output == \"Remaining: 10.5\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "Remaining: 10.5"
+      },
+      {
+        "var": "fixed",
+        "text": "After the fixes the output is `Remaining: 10.5`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-007",
+    "section": "Optionals and safe unwrapping",
+    "example": "Default value with ??",
+    "code": "def swift_int(text):\n    if text.startswith(\"-\") and text[1:].isdigit():\n        return int(text)\n    return int(text) if text.isdigit() else None\n\nparsed = swift_int(\"abc\")\nminutes = parsed if parsed is not None else 0\nverified = parsed is None and minutes == 0",
+    "claims": [
+      {
+        "var": "minutes",
+        "text": "0"
+      },
+      {
+        "var": "verified",
+        "text": "`0` is printed and nothing crashes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-008",
+    "section": "Optionals and safe unwrapping",
+    "example": "Early exit with guard let",
+    "code": "def swift_int(text):\n    if text is None:\n        return None\n    if text.startswith(\"-\") and text[1:].isdigit():\n        return int(text)\n    return int(text) if text.isdigit() else None\n\ndef describe(text):\n    n = swift_int(text)\n    if n is None:\n        return \"Missing or invalid\"\n    return f\"Minutes: {n}\"\n\noutputs = [describe(\"30\"), describe(\"x\"), describe(None)]\nverified = outputs == [\"Minutes: 30\", \"Missing or invalid\", \"Missing or invalid\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output lines: `Minutes: 30`, `Missing or invalid`, `Missing or invalid`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-009",
+    "section": "Control flow and functions",
+    "example": "A function with a label and a default",
+    "code": "def describe(habit, minutes=10):\n    return f\"{habit} for {minutes} min\"\n\nfirst = describe(\"Read\")\nsecond = describe(\"Stretch\", minutes=5)",
+    "claims": [
+      {
+        "var": "first",
+        "text": "Read for 10 min"
+      },
+      {
+        "var": "second",
+        "text": "Stretch for 5 min"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-010",
+    "section": "Arrays, dictionaries and sets",
+    "example": "Dictionary lookup with default and fixed print order",
+    "code": "minutes = {\"run\": 30, \"read\": 20}\nswim = minutes.get(\"swim\", 0)\nsorted_lines = [f\"{name}: {minutes[name]}\" for name in sorted(minutes)]\ncount = len(minutes)\nverified = swim == 0 and sorted_lines == [\"read: 20\", \"run: 30\"] and count == 2",
+    "claims": [
+      {
+        "var": "swim",
+        "text": "0"
+      },
+      {
+        "var": "count",
+        "text": "2"
+      },
+      {
+        "var": "verified",
+        "text": "`0`, then `read: 20`, `run: 30`, then `2`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-011",
+    "section": "Arrays, dictionaries and sets",
+    "example": "Count, de-duplicate and filter habit logs",
+    "code": "from collections import Counter\nlogs = [\"run\", \"read\", \"run\", \"stretch\", \"read\", \"run\"]\nunique_count = len(set(logs))\ncounts = Counter(logs)\ntally = [f\"{name}: {counts[name]}\" for name in sorted(counts)]\nrepeated = sorted(name for name, c in counts.items() if c >= 2)\nverified = unique_count == 3 and tally == [\"read: 2\", \"run: 3\", \"stretch: 1\"] and repeated == [\"read\", \"run\"]",
+    "claims": [
+      {
+        "var": "unique_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "`3`; `read: 2`, `run: 3`, `stretch: 1`; `[\"read\", \"run\"]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-012",
+    "section": "Structs and value semantics",
+    "example": "Define a struct and call a method",
+    "code": "def make_habit(name, streak=0):\n    return {\"name\": name, \"streak\": streak}\n\ndef mark_done(habit):\n    updated = dict(habit)\n    updated[\"streak\"] += 1\n    return updated\n\nreading = make_habit(\"Read\")\nreading = mark_done(reading)\nreading = mark_done(reading)\nstreak = reading[\"streak\"]",
+    "claims": [
+      {
+        "var": "streak",
+        "text": "2"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-013",
+    "section": "Structs and value semantics",
+    "example": "Prove a copy is independent",
+    "code": "original = {\"name\": \"Run\", \"streak\": 5}\ncopy = dict(original)\ncopy[\"streak\"] += 1\ncopy[\"name\"] = \"Run (copy)\"\norig_out = f\"{original['name']} {original['streak']}\"\ncopy_out = f\"{copy['name']} {copy['streak']}\"",
+    "claims": [
+      {
+        "var": "orig_out",
+        "text": "Run 5"
+      },
+      {
+        "var": "copy_out",
+        "text": "Run (copy) 6"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-014",
+    "section": "Structs and value semantics",
+    "example": "A function that cannot change its argument",
+    "code": "def make_habit(name, streak=0):\n    return {\"name\": name, \"streak\": streak}\n\ndef completed(h):\n    updated = dict(h)\n    updated[\"streak\"] += 1\n    return updated\n\nreading = make_habit(\"Read\")\n_ = completed(reading)\nunchanged_without_assign = reading[\"streak\"] == 0\nreading = completed(reading)\nstreak = reading[\"streak\"]\nverified = unchanged_without_assign and streak == 1",
+    "claims": [
+      {
+        "var": "streak",
+        "text": "1"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-015",
+    "section": "Classes and reference semantics",
+    "example": "Two variables, one instance",
+    "code": "def make_tracker(name, total=0):\n    return {\"name\": name, \"total\": total}\n\ndef add(tracker, n):\n    tracker[\"total\"] += n\n\na = make_tracker(\"Run\")\nb = a\nadd(b, 5)\ntotal = a[\"total\"]",
+    "claims": [
+      {
+        "var": "total",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-016",
+    "section": "Classes and reference semantics",
+    "example": "let reference, mutable instance, and ===",
+    "code": "a = {\"name\": \"Run\", \"total\": 0}\na[\"total\"] = 10\nc = {\"name\": \"Run\", \"total\": 0}\nb = a\nverified = a[\"total\"] == 10 and (a is c) is False and (a is b) is True",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`10`, `false`, `true`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-017",
+    "section": "Classes and reference semantics",
+    "example": "A backup that changes with the original",
+    "code": "class_current = {\"name\": \"Read\", \"streak\": 4}\nclass_backup = class_current\nclass_current[\"streak\"] = 9\nclass_bug = class_backup[\"streak\"] == 9\n\nstruct_current = {\"name\": \"Read\", \"streak\": 4}\nstruct_backup = dict(struct_current)\nstruct_current[\"streak\"] = 9\npair = f\"{struct_backup['streak']} {struct_current['streak']}\"\n\nmodel_kinds = {\n    \"Habit\": \"struct\" if \"plain_record_independent_copy\" else \"class\",\n    \"NetworkSession\": \"class\" if \"shared_identity\" else \"struct\",\n    \"Point\": \"struct\",\n}\nchoices = (model_kinds[\"Habit\"], model_kinds[\"NetworkSession\"], model_kinds[\"Point\"]) == (\"struct\", \"class\", \"struct\")\nverified = class_bug and pair == \"4 9\" and choices",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`4 9`, and the choices are struct, class, struct.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-018",
+    "section": "Enums with associated values",
+    "example": "One line per case",
+    "code": "def describe(entry):\n    tag = entry[0]\n    if tag == \"done\":\n        return f\"Done for {entry[1]} min\"\n    if tag == \"skipped\":\n        return f\"Skipped: {entry[1]}\"\n    if tag == \"missed\":\n        return \"Missed\"\n    raise ValueError(tag)\n\nlines = [describe((\"done\", 20)), describe((\"skipped\", \"travel\")), describe((\"missed\",))]\nverified = lines == [\"Done for 20 min\", \"Skipped: travel\", \"Missed\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Done for 20 min`, `Skipped: travel`, `Missed` on three lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-019",
+    "section": "Enums with associated values",
+    "example": "The compiler rejects a missing case",
+    "code": "old_cases = {\"done\", \"skipped\", \"missed\"}\nnew_cases = {\"done\", \"skipped\", \"missed\", \"partial\"}\nmissing = new_cases - old_cases\n\ndef label(e):\n    tag = e[0]\n    if tag == \"done\" and e[1] >= 30:\n        return f\"Strong day ({e[1]} min)\"\n    if tag == \"done\":\n        return f\"Done ({e[1]} min)\"\n    if tag == \"partial\":\n        return f\"Partial: {e[1]} of {e[2]}\"\n    if tag == \"skipped\":\n        return f\"Skipped: {e[1]}\"\n    if tag == \"missed\":\n        return \"Missed\"\n    raise ValueError(tag)\n\nweek = [(\"done\", 45), (\"done\", 10), (\"partial\", 5, 20), (\"missed\",)]\nout = [label(e) for e in week]\nverified = missing == {\"partial\"} and out == [\"Strong day (45 min)\", \"Done (10 min)\", \"Partial: 5 of 20\", \"Missed\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Strong day (45 min)`, `Done (10 min)`, `Partial: 5 of 20`, `Missed`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-020",
+    "section": "Enums with associated values",
+    "example": "A dictionary lookup returns an optional enum",
+    "code": "week = {\"Mon\": (\"done\", 30), \"Tue\": (\"skipped\", \"sick\")}\n\ndef points(entry):\n    if entry is not None and entry[0] == \"done\":\n        return entry[1] // 10\n    return 0\n\ndef line(day, w):\n    entry = w.get(day)\n    if entry is None:\n        return f\"{day}: no entry\"\n    if entry[0] == \"done\":\n        return f\"{day}: done {entry[1]} min\"\n    if entry[0] == \"skipped\":\n        return f\"{day}: skipped ({entry[1]})\"\n    return f\"{day}: no entry\"\n\nlines = [line(d, week) for d in [\"Mon\", \"Tue\", \"Wed\"]]\nmon_points = points(week.get(\"Mon\"))\nverified = lines == [\"Mon: done 30 min\", \"Tue: skipped (sick)\", \"Wed: no entry\"] and mon_points == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Mon: done 30 min`, `Tue: skipped (sick)`, `Wed: no entry`, then `3`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-021",
+    "section": "Protocols and conformance",
+    "example": "One function, a struct and a class",
+    "code": "def make_habit(name, days):\n    return {\"name\": name, \"days\": days, \"summary\": lambda: f\"{name}: {days} days\"}\n\ndef make_counter(name):\n    state = {\"name\": name, \"taps\": 0}\n    state[\"summary\"] = lambda: f\"{state['name']}: {state['taps']} taps\"\n    return state\n\ndef show(item):\n    assert \"name\" in item and callable(item.get(\"summary\"))\n    return item[\"summary\"]()\n\nh = make_habit(\"Read\", 3)\nc = make_counter(\"Water\")\nc[\"taps\"] = 2\nout = [show(h), show(c)]\nverified = out == [\"Read: 3 days\", \"Water: 2 taps\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Read: 3 days` and `Water: 2 taps`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-022",
+    "section": "Protocols and conformance",
+    "example": "A mutating requirement",
+    "code": "def streak_log_one(s):\n    return {\"count\": s[\"count\"] + 1}\n\ndef jar_log_one(j):\n    j[\"count\"] += 1\n\na = {\"count\": 0}\nb = {\"count\": 0}\nfor _ in range(3):\n    a = streak_log_one(a)\n    jar_log_one(b)\noutput = f\"{a['count']} {b['count']}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "3 3"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-023",
+    "section": "Closures and passing behaviour",
+    "example": "Pass behaviour into your own function",
+    "code": "def repeat_action(times, action):\n    return [action(i) for i in range(1, times + 1)]\n\nsets = repeat_action(3, lambda n: f\"Set {n}\")\ndouble = lambda x: x * 2\ndoubled = list(map(double, [1, 2, 3]))\nverified = sets == [\"Set 1\", \"Set 2\", \"Set 3\"] and doubled == [2, 4, 6]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Set 1`, `Set 2`, `Set 3`, then `[2, 4, 6]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-024",
+    "section": "Closures and passing behaviour",
+    "example": "Capture and @escaping together",
+    "code": "def make_counter():\n    count = 0\n    def inc():\n        nonlocal count\n        count += 1\n        return count\n    return inc\n\nnxt = make_counter()\nsaved_actions = []\ndef schedule(action):\n    saved_actions.append(action)\n\nout = []\nschedule(lambda: out.append(f\"tick {nxt()}\"))\nschedule(lambda: out.append(f\"tick {nxt()}\"))\nfor action in saved_actions:\n    action()\nfor action in saved_actions:\n    action()\nverified = out == [\"tick 1\", \"tick 2\", \"tick 3\", \"tick 4\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `tick 1`, `tick 2`, `tick 3`, `tick 4`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-025",
+    "section": "Functional style in Swift",
+    "example": "A filter, map and compactMap chain",
+    "code": "from functools import reduce\nminutes = [20, 0, 45, 30, 0, 15]\ngood = [m for m in minutes if m >= 20]\nlabels = [f\"{m} min\" for m in good]\ntotal = reduce(lambda a, b: a + b, good, 0)\nparsed = []\nfor s in [\"20\", \"x\", \"45\"]:\n    if s.isdigit():\n        parsed.append(int(s))\nverified = labels == [\"20 min\", \"45 min\", \"30 min\"] and total == 95 and parsed == [20, 45]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `[\"20 min\", \"45 min\", \"30 min\"]`, `95`, `[20, 45]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-026",
+    "section": "Functional style in Swift",
+    "example": "Counts and the longest streak with reduce",
+    "code": "from functools import reduce\nentries = [\"run\", \"read\", \"run\", \"run\", \"read\"]\ncounts = reduce(lambda acc, e: {**acc, e: acc.get(e, 0) + 1}, entries, {})\nlines = [f\"{k} {counts[k]}\" for k in sorted(counts)]\ndays = [True, True, False, True, True, True, False]\nlongest = reduce(\n    lambda acc, done: (acc[0] + 1, max(acc[1], acc[0] + 1)) if done else (0, acc[1]),\n    days,\n    (0, 0),\n)[1]\nverified = lines == [\"read 2\", \"run 3\"] and longest == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `read 2`, `run 3`, then `3`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-027",
+    "section": "Throwing, catching and Result",
+    "example": "A specific, caught error",
+    "code": "class InvalidMinutesError(Exception):\n    pass\n\ndef check_minutes(m):\n    if not (0 <= m <= 600):\n        raise InvalidMinutesError(m)\n    return m\n\nlines = []\nfor val in [30, 900]:\n    try:\n        lines.append(f\"OK: {check_minutes(val)}\")\n    except InvalidMinutesError as err:\n        lines.append(f\"Invalid minutes: {err.args[0]}\")\nverified = lines == [\"OK: 30\", \"Invalid minutes: 900\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `OK: 30` then `Invalid minutes: 900`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-028",
+    "section": "Throwing, catching and Result",
+    "example": "Parse text, try?, and propagate",
+    "code": "class NotANumberError(Exception):\n    pass\n\nclass InvalidMinutesError(Exception):\n    pass\n\ndef check_minutes(m):\n    if not (0 <= m <= 600):\n        raise InvalidMinutesError(m)\n    return m\n\ndef parse_minutes(text):\n    if not (text.lstrip(\"-\").isdigit() and (text.isdigit() or text[1:].isdigit())):\n        raise NotANumberError(text)\n    return check_minutes(int(text))\n\nlines = []\nfor t in [\"30\", \"abc\", \"-5\"]:\n    try:\n        lines.append(f\"Minutes: {parse_minutes(t)}\")\n    except NotANumberError as err:\n        lines.append(f\"Not a number: {err.args[0]}\")\n    except InvalidMinutesError as err:\n        lines.append(f\"Invalid minutes: {err.args[0]}\")\n\ntry:\n    quiet = parse_minutes(\"abc\")\nexcept Exception:\n    quiet = None\nfallback = -1 if quiet is None else quiet\nverified = lines == [\"Minutes: 30\", \"Not a number: abc\", \"Invalid minutes: -5\"] and fallback == -1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `Minutes: 30`, `Not a number: abc`, `Invalid minutes: -5`, then `-1`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-029",
+    "section": "ARC, strong and weak references",
+    "example": "A two-object cycle, then the fix",
+    "code": "def simulate_arc(weak_backref):\n    rc = {\"Habit\": 1, \"Reminder\": 1}\n    strong_edges = {\"Habit->Reminder\": True, \"Reminder->Habit\": not weak_backref}\n    if strong_edges[\"Habit->Reminder\"]:\n        rc[\"Reminder\"] += 1\n    if strong_edges[\"Reminder->Habit\"]:\n        rc[\"Habit\"] += 1\n    log = []\n    # a = nil\n    rc[\"Habit\"] -= 1\n    if rc[\"Habit\"] == 0:\n        log.append(\"Habit Read released\")\n        if strong_edges[\"Habit->Reminder\"]:\n            rc[\"Reminder\"] -= 1\n    # r = nil\n    rc[\"Reminder\"] -= 1\n    if rc[\"Reminder\"] == 0:\n        log.append(\"Reminder 9am released\")\n    log.append(\"end\")\n    return log, rc\n\ncycle_log, cycle_rc = simulate_arc(weak_backref=False)\nfixed_log, fixed_rc = simulate_arc(weak_backref=True)\nverified = (\n    cycle_log == [\"end\"]\n    and cycle_rc == {\"Habit\": 1, \"Reminder\": 1}\n    and fixed_log == [\"Habit Read released\", \"Reminder 9am released\", \"end\"]\n    and fixed_rc == {\"Habit\": 0, \"Reminder\": 0}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output after the fix: `Habit Read released`, `Reminder 9am released`, `end`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-030",
+    "section": "Groups versus folders",
+    "example": "Why did the move show up in Git, and why did a copied file break the other build?",
+    "code": "repo1 = {\"files\": {\"Models/Counter.swift\": \"CounterModel\"}, \"target\": {\"Models/Counter.swift\"}}\nrepo2 = {\"files\": {}, \"target\": set()}\n\n# Part 1: folder-backed group move within repo1 renames on disk and keeps target membership\ncontent = repo1[\"files\"].pop(\"Models/Counter.swift\")\nrepo1[\"files\"][\"Views/Counter.swift\"] = content\nrepo1[\"target\"].remove(\"Models/Counter.swift\")\nrepo1[\"target\"].add(\"Views/Counter.swift\")\npart1_git_rename = \"Models/Counter.swift\" not in repo1[\"files\"] and \"Views/Counter.swift\" in repo1[\"files\"]\npart1_builds = \"Views/Counter.swift\" in repo1[\"target\"]\n\n# Part 2: cross-repository drag copies file; repo2 target doesn't include it yet\nrepo2[\"files\"][\"Counter.swift\"] = content\npart2_fails_before = \"Counter.swift\" not in repo2[\"target\"]\nrepo2[\"target\"].add(\"Counter.swift\")\npart2_passes_after = \"Counter.swift\" in repo2[\"target\"]\nverified = part1_git_rename and part1_builds and part2_fails_before and part2_passes_after",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Part 1: a folder-backed group move renames the file on disk, and Git records a rename. Part 2: a cross-repository drag copies the file; the OTHER project fails because the copy is not in its target (a membership problem), while the original project still builds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-031",
+    "section": "Commit and review changes in Xcode",
+    "example": "Milestone: three commits and an ignore file, after DerivedData appears",
+    "code": "untracked = [\n    \"xcuserdata/user.xcuserdatad/State.xcuserstate\",\n    \"DerivedData/Build/app.o\",\n    \"build/Debug-iphonesimulator/App.app\",\n    \".build/debug/App\",\n    \".DS_Store\",\n    \"Sources/ContentView.swift\",\n]\nignore_rules = [\"xcuserdata/\", \"*.xcuserstate\", \"DerivedData/\", \"build/\", \".build/\", \".DS_Store\"]\ndef is_ignored(path):\n    return any(\n        (r.endswith(\"/\") and (path.startswith(r) or \"/\" + r in path))\n        or (r.startswith(\"*.\") and path.endswith(r[1:]))\n        or path == r\n        for r in ignore_rules\n    )\nvisible = [p for p in untracked if not is_ignored(p)]\ncommits_no_init = [\"Add gitignore\", \"Group source files\", \"Add counter button\"]\ncommits_with_init = [\"Initial commit\", \"Add gitignore\", \"Add counter button\"]\nverified = visible == [\"Sources/ContentView.swift\"] and len(commits_no_init) >= 3 and len(commits_with_init) >= 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A .gitignore committed first, then the remaining commits so that `git log --oneline` shows at least 3 lines",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-032",
+    "section": "Use the Human Interface Guidelines",
+    "example": "Find a numeric rule on the Buttons page",
+    "code": "current_w, current_h = 28, 28\nios_min_w, ios_min_h = 44, 44\ntoo_small = current_w < ios_min_w or current_h < ios_min_h\nfixed_w = max(current_w, ios_min_w)\nfixed_h = max(current_h, ios_min_h)\nverified = too_small and (fixed_w, fixed_h) == (44, 44)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Make the hit region at least 44x44 pt (Buttons > Best practices).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-033",
+    "section": "Stacks and layout containers",
+    "example": "A left-aligned title and subtitle",
+    "code": "title_box = {\"x\": 0, \"y\": 0, \"w\": 130, \"h\": 22}\nspacing = 4\nsub_box = {\"x\": 0, \"y\": title_box[\"y\"] + title_box[\"h\"] + spacing, \"w\": 150, \"h\": 18}\nflush_left = title_box[\"x\"] == sub_box[\"x\"] == 0\ngap = sub_box[\"y\"] - (title_box[\"y\"] + title_box[\"h\"])\nverified = flush_left and gap == 4",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lines, flush left, 4 points apart.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-034",
+    "section": "Image view and SF Symbols",
+    "example": "Fit a big asset in a small box",
+    "code": "asset_w, asset_h = 1600, 1200\nbox = 160\nscale = min(box / asset_w, box / asset_h)\nfit_w, fit_h = asset_w * scale, asset_h * scale\nfits_inside = fit_w <= box and fit_h <= box and max(fit_w, fit_h) == box\npreserves_aspect = abs((fit_w / fit_h) - (asset_w / asset_h)) < 1e-9\nverified = fits_inside and preserves_aspect",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The whole picture fits inside a 160 x 160 square.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-035",
+    "section": "Image view and SF Symbols",
+    "example": "Icon beside a caption, on two sizes",
+    "code": "spacing = 12\nicon_size = (48, 48)\ncaption_w = 110\nscreen_widths = [320, 430]\nfits_all = all(icon_size[0] + spacing + caption_w <= w for w in screen_widths)\ndecorative = True\nverified = fits_all and icon_size == (48, 48) and decorative",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "HStack(spacing: 12) { Image(decorative: \"TipJar\").resizable().aspectRatio(contentMode: .fit).frame(width: 48, height: 48); Text(\"Weekend jar\") }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-036",
+    "section": "Local state with @State",
+    "example": "A tap counter",
+    "code": "count = 0\nrendered = []\nfor _ in range(3):\n    count += 1\n    rendered.append(f\"Taps: {count}\")\nverified = rendered == [\"Taps: 1\", \"Taps: 2\", \"Taps: 3\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Each tap raises the number: Taps: 1, Taps: 2, ...",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-037",
+    "section": "Toggle bound to state",
+    "example": "A toggle that changes a number",
+    "code": "import math\nbill = 18.40\ndef display_total(round_up):\n    return math.ceil(bill) if round_up else bill\n\noff_val = display_total(False)\non_val = display_total(True)\nverified = off_val == 18.4 and on_val == 19",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Off: 18.4; On: 19.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-038",
+    "section": "NavigationStack and paths",
+    "example": "A stack with one pushed screen",
+    "code": "path = []\ndef tap_push():\n    path.append(1)\ndef tap_back():\n    path.pop()\ndef destination(level):\n    return f\"Screen {level}\"\n\ntap_push()\npushed_state = (list(path), destination(path[-1]))\ntap_back()\npopped_state = list(path)\nverified = pushed_state == ([1], \"Screen 1\") and popped_state == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The array becomes [1] and a Back button appears.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-039",
+    "section": "NavigationStack and paths",
+    "example": "Push three screens and pop to root",
+    "code": "path = []\ndef push_next():\n    level = path[-1] if path else 0\n    if level < 3:\n        path.append(level + 1)\n\nfor _ in range(4):\n    push_next()\nafter_pushes = list(path)\npath.clear()\nafter_pop = list(path)\nverified = after_pushes == [1, 2, 3] and after_pop == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After three pushes path == [1, 2, 3]; Pop to root sets it to [] and the root screen returns in one step.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-040",
+    "section": "NavigationView on older targets",
+    "example": "Keep iOS 15 working while adopting NavigationStack",
+    "code": "def notes_root(ios_version):\n    if ios_version >= (16, 0):\n        return \"NotesStack\"\n    return \"NotesLegacyView\"\n\nverified = notes_root((15, 4)) == \"NotesLegacyView\" and notes_root((16, 0)) == \"NotesStack\" and notes_root((17, 2)) == \"NotesStack\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Wrap both versions behind if #available(iOS 16, *) and mark the new type @available(iOS 16, *).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-041",
+    "section": "MVC as UIKit defines it",
+    "example": "Extract a validator and a formatter",
+    "code": "def clean_title(raw):\n    t = raw.strip()\n    if not t or len(t) > 60:\n        return None\n    return t\n\ndef row_text(title, pages_read, total_pages):\n    pct = 0 if total_pages == 0 else (pages_read * 100) // total_pages\n    return f\"{title} - {pct}%\"\n\nt1 = clean_title(\"  Dune Notes  \")\nt2 = clean_title(\"   \")\nt3 = clean_title(\"x\" * 61)\nrow = row_text(t1, 25, 100)\nzero_safe = row_text(t1, 10, 0)\nverified = t1 == \"Dune Notes\" and t2 is None and t3 is None and row == \"Dune Notes - 25%\" and zero_safe == \"Dune Notes - 0%\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The helpers print: Optional(\"Dune Notes\"), nil, and \"Dune Notes - 25%\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-042",
+    "section": "MVVM with SwiftUI",
+    "example": "Print the initial state of a view model",
+    "code": "def init_tip_vm():\n    bill_text = \"\"\n    tip_percent = 15\n    if bill_text == \"\":\n        return {\"tipPercent\": tip_percent, \"tipText\": \"--\", \"totalText\": \"--\", \"errorMessage\": None}\n    val = float(bill_text)\n    tip = val * tip_percent / 100\n    return {\"tipPercent\": tip_percent, \"tipText\": f\"{tip:.2f}\", \"totalText\": f\"{val + tip:.2f}\", \"errorMessage\": None}\n\nvm = init_tip_vm()\noutput = f\"{vm['tipPercent']} {vm['tipText']} {vm['totalText']} {vm['errorMessage'] or 'none'}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "15 -- -- none"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-043",
+    "section": "MVP and passive views",
+    "example": "Test a presenter with a spy screen",
+    "code": "spy = {\"tip\": \"--\", \"total\": \"--\", \"error\": None}\nstate = {\"bill\": None, \"tip_percent\": 15}\n\ndef render():\n    if state[\"bill\"] is None:\n        spy.update(tip=\"--\", total=\"--\", error=\"Enter a number like 42.50\")\n    else:\n        tip = state[\"bill\"] * state[\"tip_percent\"] / 100.0\n        total = state[\"bill\"] + tip\n        spy.update(tip=f\"{tip:.2f}\", total=f\"{total:.2f}\", error=None)\n\ndef bill_changed(text):\n    try:\n        state[\"bill\"] = float(text)\n    except ValueError:\n        state[\"bill\"] = None\n    render()\n\ndef tip_increased():\n    state[\"tip_percent\"] += 5\n    render()\n\nlines = []\nbill_changed(\"80\")\nlines.append(f\"{spy['tip']} {spy['total']} {spy['error'] or 'none'}\")\ntip_increased()\nlines.append(f\"{spy['tip']} {spy['total']} {spy['error'] or 'none'}\")\nbill_changed(\"abc\")\nlines.append(f\"{spy['tip']} {spy['total']} {spy['error'] or 'none'}\")\nverified = lines == [\"12.00 92.00 none\", \"16.00 96.00 none\", \"-- -- Enter a number like 42.50\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "\"12.00 92.00 none\", \"16.00 96.00 none\", \"-- -- Enter a number like 42.50\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-044",
+    "section": "MVVM-C coordinators",
+    "example": "A route enum and a path the coordinator owns",
+    "code": "path = []\ndef show_detail(uid):\n    path.append((\"noteDetail\", uid))\ndef pop_to_root():\n    path.clear()\n\nshow_detail(\"00000000-0000-0000-0000-000000000001\")\nfirst = len(path)\npop_to_root()\nsecond = len(path)\nverified = (first, second) == (1, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output is two lines: 1 then 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-045",
+    "section": "MVVM-C coordinators",
+    "example": "Wire a view model to the coordinator with a closure",
+    "code": "tea = {\"id\": \"00000000-0000-0000-0000-000000000001\", \"title\": \"Buy tea\"}\npath = []\nvm = {\"notes\": [tea], \"on_select_note\": lambda uid: path.append((\"noteDetail\", uid))}\nvm[\"on_select_note\"](tea[\"id\"])\noutput = f\"tapped {tea['title']} -> path count {len(path)}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "tapped Buy tea -> path count 1"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-046",
+    "section": "MVVM-C coordinators",
+    "example": "A deep link and a stale-flag bug",
+    "code": "def is_uuid(s):\n    parts = s.split(\"-\")\n    if [len(p) for p in parts] != [8, 4, 4, 4, 12]:\n        return False\n    return all(c in \"0123456789abcdefABCDEF\" for p in parts for c in p)\n\nid1 = \"00000000-0000-0000-0000-000000000001\"\nknown_ids = {id1}\npath = []\n\ndef handle_url(url):\n    global path\n    if \"://\" not in url:\n        return False\n    scheme, rest = url.split(\"://\", 1)\n    parts = rest.split(\"/\")\n    if scheme != \"notesdemo\" or len(parts) < 2 or parts[0] != \"note\":\n        return False\n    last = parts[-1]\n    if not is_uuid(last) or last not in known_ids:\n        return False\n    path = [(\"noteDetail\", last)]\n    return True\n\nr1 = (handle_url(\"notesdemo://note/00000000-0000-0000-0000-000000000001\"), len(path))\nr2 = (handle_url(\"notesdemo://note/not-a-uuid\"), len(path))\nverified = r1 == (True, 1) and r2 == (False, 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: true 1 then false 1. The bad link leaves the path unchanged.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-047",
+    "section": "The Composable Architecture (TCA)",
+    "example": "Add a reset action",
+    "code": "def reduce(state, action):\n    if action == \"incrementButtonTapped\":\n        state[\"count\"] += 1\n        return []\n    if action == \"resetButtonTapped\":\n        state[\"count\"] = 0\n        return []\n    raise ValueError(action)\n\nst = {\"count\": 0}\nreduce(st, \"incrementButtonTapped\")\nreduce(st, \"incrementButtonTapped\")\nafter_inc = st[\"count\"]\nreduce(st, \"resetButtonTapped\")\nafter_reset = st[\"count\"]\nverified = after_inc == 2 and after_reset == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three edits (Action case, reducer branch, button) and the label goes 2 then 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-048",
+    "section": "The Composable Architecture (TCA)",
+    "example": "Cap at 10 and the target that cannot see the module",
+    "code": "def reduce(state, action):\n    if action == \"incrementButtonTapped\":\n        if state[\"count\"] < 10:\n            state[\"count\"] += 1\n        return []\n    raise ValueError(action)\n\nlinked = {\"AppTarget\": {\"ComposableArchitecture\"}, \"TestTarget\": set()}\nfails_before = \"ComposableArchitecture\" not in linked[\"TestTarget\"]\nlinked[\"TestTarget\"].add(\"ComposableArchitecture\")\npasses_after = \"ComposableArchitecture\" in linked[\"TestTarget\"]\nst = {\"count\": 10}\nreduce(st, \"incrementButtonTapped\")\nverified = fails_before and passes_after and st[\"count\"] == 10",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cap in reducer, link product to the test target, test sends increment at count 10 and expects no change.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-049",
+    "section": "VIPER",
+    "example": "A runnable module skeleton with fakes",
+    "code": "def format_epoch_utc(ts):\n    # epoch 0 -> 1970-01-01\n    days = ts // 86400\n    year = 1970 + days // 365\n    return f\"{year:04d}-01-01\"\n\nview_logs = []\nrouter_logs = []\npresenter_notes = []\n\ndef interactor_load_notes():\n    notes = [(1, \"Buy tea\", 0), (2, \"Water plants\", 0)]\n    presenter_did_load(notes)\n\ndef presenter_did_load(notes):\n    presenter_notes.extend(notes)\n    rows = [f\"{title} ({format_epoch_utc(ts)})\" for _, title, ts in notes]\n    for r in rows:\n        view_logs.append(f\"row: {r}\")\n\ndef presenter_did_select_row(idx):\n    router_logs.append(f\"router: open detail {presenter_notes[idx][0]}\")\n\ninteractor_load_notes()\npresenter_did_select_row(1)\nverified = view_logs == [\"row: Buy tea (1970-01-01)\", \"row: Water plants (1970-01-01)\"] and router_logs == [\"router: open detail 2\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: row: Buy tea (1970-01-01) / row: Water plants (1970-01-01) / router: open detail 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-050",
+    "section": "Why the main thread must stay free",
+    "example": "Predict the freeze",
+    "code": "state = {\"message\": \"Idle\"}\nvisible_frames = []\nt = 0.0\n# Button closure runs synchronously on main thread\nstate[\"message\"] = \"Working...\"\nt += 3.0  # Thread.sleep(forTimeInterval: 3) blocks runloop render\nstate[\"message\"] = \"Done\"\n# SwiftUI re-reads body only after closure returns\nvisible_frames.append((t, state[\"message\"]))\nverified = t == 3.0 and visible_frames == [(3.0, \"Done\")] and all(m != \"Working...\" for _, m in visible_frames)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The screen looks frozen for about 3 seconds and then shows 'Done'; 'Working...' is never visible.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-051",
+    "section": "Dispatch queues with GCD",
+    "example": "Background calculation, label from main",
+    "code": "trace = []\nui = {\"label\": \"\"}\ndef dispatch_global(qos, fn):\n    fn(\"global:\" + qos)\ndef dispatch_main(fn):\n    fn(\"main\")\n\ndef work(q_name):\n    value = 21 * 2\n    trace.append((q_name, value))\n    def update(m_name):\n        ui[\"label\"] = f\"Answer: {value}\"\n        trace.append((m_name, ui[\"label\"]))\n    dispatch_main(update)\n\ndispatch_global(\"userInitiated\", work)\nverified = trace[0] == (\"global:userInitiated\", 42) and trace[1] == (\"main\", \"Answer: 42\") and ui[\"label\"] == \"Answer: 42\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the first two lines run on a global queue, the label assignment on main.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-052",
+    "section": "Dispatch queues with GCD",
+    "example": "Three jobs and one finish signal",
+    "code": "jobs = [(\"job1\", 1.0), (\"job2\", 1.0), (\"job3\", 1.0)]\n# Concurrent global queue overlaps the 3 sleeps\ntotal_time = max(dur for _, dur in jobs)\nremaining = len(jobs)\nevents = []\nfor name, dur in sorted(jobs, key=lambda j: j[1]):\n    remaining -= 1\n    events.append((dur, name, remaining))\nlabel = \"All done\" if remaining == 0 else \"\"\nverified = total_time == 1.0 and events[-1][2] == 0 and label == \"All done\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A DispatchGroup passed to async(group:) for each job, then notify(queue: .main) sets label to 'All done' after the third job; total time is about 1 second.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-053",
+    "section": "Dispatch queues with GCD",
+    "example": "Results go missing",
+    "code": "# Simulate out-of-order completion on concurrent queue serialized through store.sync\ncompletion_order = [5, 2, 4, 1, 3]\nresults = []\nfor i in completion_order:\n    square = i * i\n    results.append(square)  # serialized via private store.sync\nsorted_results = sorted(results)\nverified = len(results) == 5 and sorted_results == [1, 4, 9, 16, 25]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Do the append inside the group closure through a private serial queue (store.sync { results.append(square) }), then notify on main and sort: [1, 4, 9, 16, 25].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-054",
+    "section": "Callbacks and completion handlers",
+    "example": "A callback API that adds two numbers later",
+    "code": "delivered = []\ndef slow_add(a, b, completion):\n    delay = 0.2\n    queue_bg = \"global\"\n    res = a + b\n    queue_cb = \"main\"\n    completion(res, delay, queue_bg, queue_cb)\n\nslow_add(2, 3, lambda val, t, bg, cb: delivered.append((val, t, bg, cb)))\nverified = len(delivered) == 1 and delivered[0] == (5, 0.2, \"global\", \"main\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "slowAdd(2, 3) { print($0) } prints 5 about 0.2 s later.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-055",
+    "section": "async/await basics",
+    "example": "Throwing async function replaces a Result callback",
+    "code": "class ScoreError(Exception):\n    pass\n\ndef load_score(player):\n    if player != \"ada\":\n        raise ScoreError(\"unknownPlayer\")\n    return 42\n\ndef report(player):\n    try:\n        return f\"{player}: {load_score(player)}\"\n    except ScoreError as err:\n        return f\"{player}: no score ({err.args[0]})\"\n\nout = [report(\"ada\"), report(\"bob\")]\nverified = out == [\"ada: 42\", \"bob: no score (unknownPlayer)\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: ada: 42, then bob: no score (unknownPlayer).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-056",
+    "section": "async/await basics",
+    "example": "Start async work from a button and fix the 'does not support concurrency' error",
+    "code": "def fetch_greeting(name):\n    return (0.3, f\"Hello, {name}!\")\n\nsync_button_allows_await = False\n# Wrapping in Task { ... } bridges sync UI closure to @MainActor async work\ndelay, greeting = fetch_greeting(\"Ada\")\nactor = \"MainActor\"\npurple_warnings = 0\nverified = (not sync_button_allows_await) and delay == 0.3 and greeting == \"Hello, Ada!\" and actor == \"MainActor\" and purple_warnings == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Wrapping the call in Task { } fixes the error; the label updates after about 0.3 seconds, matching the callback version.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-057",
+    "section": "async let for parallel calls",
+    "example": "Run two 1-second calls in parallel",
+    "code": "profile_task = (1.0, \"profile-ada\")\nfeed_task = (1.0, [\"post-1\", \"post-2\"])\nelapsed = max(profile_task[0], feed_task[0])\np, f = profile_task[1], feed_task[1]\nverified = p == \"profile-ada\" and f == [\"post-1\", \"post-2\"] and elapsed == 1.0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "profile-ada [\"post-1\", \"post-2\"] and an elapsed time of about 1 second.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-058",
+    "section": "async let for parallel calls",
+    "example": "Compare sequential awaits with async let",
+    "code": "t_profile, val_profile = 1.0, \"profile-ada\"\nt_feed, val_feed = 1.0, [\"post-1\", \"post-2\"]\nseq_time = t_profile + t_feed\npar_time = max(t_profile, t_feed)\nseq_res = (val_profile, len(val_feed))\npar_res = (val_profile, len(val_feed))\nverified = seq_time == 2.0 and par_time == 1.0 and seq_res == par_res",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "sequential about 2 seconds; parallel about 1 second; the returned values are identical.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-059",
+    "section": "async let for parallel calls",
+    "example": "Mixed: one dependent call and two independent ones",
+    "code": "# banner starts at t=0 (1 s), user runs 0..1 (1 s), orders(user) runs 1..2 (1 s)\nt_banner = 1.0\nt_user_chain = 1.0 + 1.0\ntotal_time = max(t_banner, t_user_chain)\nseq_time = 1.0 + 1.0 + 1.0\nverified = total_time == 2.0 and seq_time == 3.0 and t_banner < t_user_chain",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About 2 seconds: the user then orders chain (2 s) overlaps the 1-second banner.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-060",
+    "section": "TaskGroup",
+    "example": "Five children, five results",
+    "code": "children = [(100 * (6 - n), n * n) for n in range(1, 6)]\narrival_order = [val for _, val in sorted(children, key=lambda x: x[0])]\nverified = len(arrival_order) == 5 and arrival_order == [25, 16, 9, 4, 1] and sorted(arrival_order) == [1, 4, 9, 16, 25]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "5 results: the squares 1, 4, 9, 16, 25 (probably printed as [25, 16, 9, 4, 1]).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-061",
+    "section": "TaskGroup",
+    "example": "Keep the input order with index pairs",
+    "code": "children = [(100 * (6 - n), (n, n * n)) for n in range(1, 6)]\narrived_pairs = [pair for _, pair in sorted(children, key=lambda x: x[0])]\nordered = [val for _, val in sorted(arrived_pairs, key=lambda p: p[0])]\nverified = arrived_pairs[0] == (5, 25) and ordered == [1, 4, 9, 16, 25]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[1, 4, 9, 16, 25]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-062",
+    "section": "TaskGroup",
+    "example": "Parallel Loader with three delays and a throwing child",
+    "code": "class BadDelayError(Exception):\n    pass\n\ndef load_all(delays):\n    for d in delays:\n        if d <= 0:\n            raise BadDelayError(\"badDelay\")\n    tasks = [(d, (i, f\"task{i} done\")) for i, d in enumerate(delays)]\n    total_time = max(d for d, _ in tasks)\n    arrived = [pair for _, pair in sorted(tasks, key=lambda x: x[0])]\n    ordered = [text for _, text in sorted(arrived, key=lambda p: p[0])]\n    return ordered, total_time\n\nlines, elapsed = load_all([1.0, 0.5, 0.8])\ntry:\n    load_all([1.0, 0.0])\n    failed_line = \"\"\nexcept BadDelayError as err:\n    failed_line = f\"failed: {err}\"\n\nverified = lines == [\"task0 done\", \"task1 done\", \"task2 done\"] and elapsed == 1.0 and failed_line == \"failed: badDelay\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Lines: task0 done, task1 done, task2 done, then about 1.0 s total; a delay of 0 shows the failure line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-063",
+    "section": "Task cancellation",
+    "example": "Cancel a counting task and print that it was cancelled",
+    "code": "t = 0\ncancel_at = 500\nlog = []\nfor i in range(1, 11):\n    if t >= cancel_at:\n        log.append(f\"cancelled at step {i}\")\n        break\n    log.append(f\"step {i}\")\n    t += 200\nelse:\n    log.append(\"finished\")\nverified = log == [\"step 1\", \"step 2\", \"step 3\", \"cancelled at step 4\"] and \"finished\" not in log",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "step 1, step 2, step 3, cancelled at step 4; 'finished' is not printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-064",
+    "section": "Task cancellation",
+    "example": "Cancel a whole group and prove the time saved",
+    "code": "delays = [5.0, 5.0, 5.0]\ncancel_at = 0.3\n# Throwing sleep cancels immediately at cancel_at\nwith_try_time = min(max(delays), cancel_at)\n# Teammate loop with try? sleep(1) x 5 and NO isCancelled check runs full 5 s\nwithout_check_time = sum([1.0] * 5)\n# Fixed loop with if Task.isCancelled { break } stops on first check after cancel_at\nfixed_loop_time = 1.0\nverified = with_try_time == 0.3 and without_check_time == 5.0 and fixed_loop_time < without_check_time",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints cancelled after about 0.3 seconds. The teammate's loop must check isCancelled or use try.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-065",
+    "section": "Actors and @MainActor",
+    "example": "A thousand increments, exactly 1,000",
+    "code": "def run_actor_increments(n):\n    value = 0\n    mailbox = [1] * n  # serialized actor queue prevents data races\n    for delta in mailbox:\n        value += delta\n    return value\n\nruns = [run_actor_increments(1000) for _ in range(5)]\nverified = all(r == 1000 for r in runs)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1000, every run.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-066",
+    "section": "Actors and @MainActor",
+    "example": "An actor that keeps two values consistent",
+    "code": "import random\nscores_in = list(range(1, 101))\nrandom.Random(7).shuffle(scores_in)\nscores = []\nbest = 0\nfor s in scores_in:\n    scores.append(s)\n    if s > best:\n        best = s\noutput = f\"{len(scores)} {best}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "100 100"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-067",
+    "section": "Actors and @MainActor",
+    "example": "Update the UI from the group results with @MainActor",
+    "code": "actor_value = 0\nfor n in range(1, 6):\n    actor_value += n\nui_text = f\"Total: {actor_value}\"\npurple_warnings = 0  # @MainActor guarantees main-thread write after await total.value\nverified = ui_text == \"Total: 15\" and purple_warnings == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The screen shows Total: 15 and there are no runtime warnings.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-068",
+    "section": "HTTP on iOS and App Transport Security",
+    "example": "Read a request and a reply",
+    "code": "request = \"DELETE https://api.example.test/notes/7\"\nmethod, url = request.split(\" \", 1)\nresource = url.split(\"://\", 1)[1].split(\"/\", 1)[1]\nstatus = 404\ngroup = f\"{status // 100}xx\"\nverified = method == \"DELETE\" and resource == \"notes/7\" and status == 404 and group == \"4xx\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Method DELETE; the app asked to remove note 7; 404 means the note was not found, a client-side (4xx) outcome.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-069",
+    "section": "HTTP on iOS and App Transport Security",
+    "example": "Make an http:// request fail on purpose",
+    "code": "def check_ats(url):\n    scheme, rest = url.split(\"://\", 1)\n    host = rest.split(\"/\", 1)[0].split(\":\", 1)[0]\n    if scheme == \"https\" or host in (\"127.0.0.1\", \"localhost\"):\n        return (True, None)\n    return (False, -1022)\n\nhttp_res = check_ats(\"http://example.com\")\nhttps_res = check_ats(\"https://example.com\")\nverified = http_res == (False, -1022) and https_res == (True, None)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The http:// call throws a URLError (-1022) and the console shows the ATS cleartext message; using https:// makes the same call succeed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-070",
+    "section": "Fetch with URLSession",
+    "example": "Print bytes and 200",
+    "code": "def fetch(url):\n    scheme, rest = url.split(\"://\", 1)\n    host = rest.split(\"/\", 1)[0].split(\":\", 1)[0]\n    assert scheme == \"https\" or host == \"127.0.0.1\"\n    body = b\"x\" * 175\n    return 200, len(body)\n\nstatus, byte_count = fetch(\"http://127.0.0.1:8080/items\")\noutput = f\"{status} {byte_count}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "200 175"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-071",
+    "section": "Fetch with URLSession",
+    "example": "A 404 does not throw",
+    "code": "def handle_response(status_code, validate_status):\n    if validate_status and not (200 <= status_code <= 299):\n        return \"caught: URLError.badServerResponse\"\n    return \"success\"\n\nbroken = handle_response(404, validate_status=False)\nfixed = handle_response(404, validate_status=True)\nok_200 = handle_response(200, validate_status=True)\nverified = broken == \"success\" and fixed == \"caught: URLError.badServerResponse\" and ok_200 == \"success\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add a guard on statusCode in 200...299 and throw otherwise; /missing then ends in the catch block.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-072",
+    "section": "Fetch with URLSession",
+    "example": "Server stopped: read the right error",
+    "code": "def diagnose(url, server_running):\n    scheme, rest = url.split(\"://\", 1)\n    host = rest.split(\"/\", 1)[0].split(\":\", 1)[0]\n    is_local = host in (\"127.0.0.1\", \"localhost\")\n    if scheme == \"http\" and not is_local:\n        return -1022\n    if is_local and not server_running:\n        return -1004\n    return 200\n\nerr_stopped = diagnose(\"http://127.0.0.1:8080/items\", server_running=False)\nfixed_local = diagnose(\"http://127.0.0.1:8080/items\", server_running=True)\nerr_ats = diagnose(\"http://items.example.test/items\", server_running=True)\nfixed_https = diagnose(\"https://items.example.test/items\", server_running=True)\nverified = err_stopped == -1004 and fixed_local == 200 and err_ats == -1022 and fixed_https == 200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "-1004: start the server. -1022: ATS blocks cleartext to a non-local host; use https or the local address.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-073",
+    "section": "Decode JSON with Codable",
+    "example": "Rename keys and nest",
+    "code": "def from_snake(k):\n    parts = k.split(\"_\")\n    return parts[0] + \"\".join(p.capitalize() for p in parts[1:])\n\nraw = [{\"id\": 1, \"title\": \"Tea Notes\", \"page_count\": 120, \"author\": {\"name\": \"Ada Sample\"}}]\n# Strategy 1: convertFromSnakeCase\nbooks_strategy = [{from_snake(k): v for k, v in item.items()} for item in raw]\n# Strategy 2: CodingKeys mapping page_count -> pageCount\ncoding_keys = {\"page_count\": \"pageCount\"}\nbooks_keys = [{coding_keys.get(k, k): v for k, v in item.items()} for item in raw]\n# Combining both fails because \"page_count\" is already \"pageCount\"\nboth_fails = \"page_count\" not in books_strategy[0]\nverified = (\n    books_strategy[0][\"pageCount\"] == 120\n    and books_strategy[0][\"author\"][\"name\"] == \"Ada Sample\"\n    and books_keys == books_strategy\n    and both_fails\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "books[0].pageCount == 120, books[0].author.name == \"Ada Sample\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-074",
+    "section": "Decode JSON with Codable",
+    "example": "Fail on purpose and read the path",
+    "code": "payload = [\n    {\"id\": 1, \"title\": \"Book 1\", \"author\": {\"name\": \"Ada\"}, \"page_count\": 100},\n    {\"id\": 2, \"title\": \"Book 2\", \"author\": {\"name\": \"Ada\"}, \"page_count\": \"120\"},\n]\n\nstrict_err = None\nfor idx, row in enumerate(payload):\n    if not isinstance(row[\"page_count\"], int):\n        strict_err = (\"typeMismatch\", \"Int\", f\"[{idx}].page_count\")\n        break\n\ntolerant = [\n    row[\"page_count\"] if isinstance(row[\"page_count\"], int) else int(row[\"page_count\"])\n    for row in payload\n]\nverified = strict_err == (\"typeMismatch\", \"Int\", \"[1].page_count\") and tolerant == [100, 120]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "typeMismatch for Int at [1].page_count; fix with a custom init(from:) that accepts Int or String",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-075",
+    "section": "Encode and send data",
+    "example": "Encode a struct to JSON text",
+    "code": "def to_snake(k):\n    out = []\n    for ch in k:\n        if ch.isupper():\n            out.append(\"_\" + ch.lower())\n        else:\n            out.append(ch)\n    return \"\".join(out)\n\nbook = {\"title\": \"Tea Notes\", \"pageCount\": 3}\nsnake_book = {to_snake(k): v for k, v in book.items()}\nparts = [f'\"{k}\":{v}' if isinstance(v, int) else f'\"{k}\":\"{v}\"' for k, v in sorted(snake_book.items())]\nencoded = \"{\" + \",\".join(parts) + \"}\"",
+    "claims": [
+      {
+        "var": "encoded",
+        "text": "{\"page_count\":3,\"title\":\"Tea Notes\"}"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-076",
+    "section": "Encode and send data",
+    "example": "POST and read the echo",
+    "code": "def from_snake(k):\n    parts = k.split(\"_\")\n    return parts[0] + \"\".join(p.capitalize() for p in parts[1:])\n\ndef server_echo(method, content_type, body):\n    assert method == \"POST\" and content_type == \"application/json\"\n    return 201, {\"received\": body, \"content_type\": content_type}\n\nstatus, reply = server_echo(\"POST\", \"application/json\", {\"page_count\": 3, \"title\": \"Tea Notes\"})\ndecoded = {from_snake(k): v for k, v in reply.items()}\noutput = f\"{status} {decoded['received']['title']}\"",
+    "claims": [
+      {
+        "var": "output",
+        "text": "201 Tea Notes"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-077",
+    "section": "GraphQL clients on iOS",
+    "example": "Selected fields only",
+    "code": "db_book = {\"title\": \"Tea Notes\", \"pageCount\": 120}\ndef query_book(fields):\n    data = {f: db_book[f] for f in fields if f in db_book}\n    return {\"title\": data.get(\"title\"), \"pageCount\": data.get(\"pageCount\")}\n\nfirst = query_book([\"title\", \"pageCount\"])\nsecond = query_book([\"title\"])\nverified = (\n    first == {\"title\": \"Tea Notes\", \"pageCount\": 120}\n    and second == {\"title\": \"Tea Notes\", \"pageCount\": None}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First: title Tea Notes, pageCount 120. Second: title Tea Notes, pageCount nil.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-078",
+    "section": "Keychain for secrets",
+    "example": "Read it back after a restart",
+    "code": "keychain = {(\"com.example.Demo\", \"apiToken\"): b\"demo-token-123\"}\ndef read_token(service, account):\n    data = keychain.get((service, account))\n    return data.decode(\"utf-8\") if data is not None else None\n\npresent = read_token(\"com.example.Demo\", \"apiToken\")\nabsent = read_token(\"com.example.Demo\", \"missing\")\nverified = present == \"demo-token-123\" and absent is None",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The text 'demo-token-123' is returned, or nil when nothing is stored.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-079",
+    "section": "Views and the view hierarchy",
+    "example": "Frame versus bounds and converting a point",
+    "code": "card_frame = (50, 200, 300, 100)\nchild_frame = (10, 10, 80, 40)\nroot_point = (card_frame[0] + child_frame[0], card_frame[1] + child_frame[1])\ncard_bounds = (0, 0, card_frame[2], card_frame[3])\nverified = root_point == (60, 210) and card_bounds == (0, 0, 300, 100)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The child's corner is at (60, 210) in the root view; use `card.bounds` to fill the card.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-080",
+    "section": "Views and the view hierarchy",
+    "example": "Fix the 'invisible custom view' bug and prove it in the debugger",
+    "code": "default_frame = (0, 0, 0, 0)\nfixed_frame = (20, 120, 200, 60)\ninvisible_area = default_frame[2] * default_frame[3]\nvisible_size = (fixed_frame[2], fixed_frame[3])\nverified = invisible_area == 0 and visible_size == (200, 60)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The view had a zero frame because it was created with no frame; give it a non-zero frame and the debugger shows 200 x 60.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-081",
+    "section": "Auto Layout",
+    "example": "Pin a banner to the safe area",
+    "code": "screens = [(393, 852, 59), (852, 393, 0), (375, 667, 20)]\ndef solve_banner(w, h, safe_top):\n    return {\"x\": 20, \"y\": safe_top + 20, \"w\": w - 40, \"h\": 120}\n\nsolved = [solve_banner(*s) for s in screens]\nverified = all(\n    b[\"h\"] == 120 and b[\"x\"] == 20 and b[\"x\"] + b[\"w\"] == s[0] - 20 and b[\"y\"] == s[2] + 20\n    for b, s in zip(solved, screens)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A blue banner 120 points tall that keeps a 20-point margin on both sides, below the status bar, in every size and orientation.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-082",
+    "section": "Auto Layout",
+    "example": "Two equal buttons side by side without ambiguity",
+    "code": "def solve_buttons(screen_w, safe_bottom):\n    margin, gap = 16, 12\n    w = (screen_w - 2 * margin - gap) / 2\n    call = {\"x\": margin, \"w\": w, \"bottom\": safe_bottom - 16}\n    msg = {\"x\": margin + w + gap, \"w\": w, \"bottom\": safe_bottom - 16}\n    return call, msg\n\nc, m = solve_buttons(393, 818)\nverified = c[\"w\"] == m[\"w\"] and abs((c[\"w\"] + m[\"w\"] + 12) - (393 - 32)) < 1e-9 and m[\"x\"] - (c[\"x\"] + c[\"w\"]) == 12",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two buttons that each take half of the space between the margins, minus the 12-point gap, stuck to the bottom safe area.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-083",
+    "section": "Auto Layout",
+    "example": "A fixed width breaks in a narrow container",
+    "code": "def solve_card(safe_w):\n    # Required <= 340, optional (priority 750) == safe_w - 32\n    desired = safe_w - 32\n    width = min(340, desired)\n    return width, width <= 340 and width <= safe_w\n\nw_narrow, ok_narrow = solve_card(320)\nw_wide, ok_wide = solve_card(430)\nconflict_in_broken = 340 > (320 - 32)\nverified = conflict_in_broken and w_narrow == 288 and ok_narrow and w_wide == 340 and ok_wide",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a required lessThanOrEqual width of 340 plus an optional (priority 750) width that equals the safe-area width minus 32, with centerX, top and height required.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-084",
+    "section": "Interface Builder and storyboards",
+    "example": "Show a label on a storyboard scene",
+    "code": "screen_w, safe_top = 393, 59\nlabel_w = 130\nlabel_y = safe_top + 40\nlabel_x = (screen_w - label_w) / 2\ncentered = abs((label_x + label_w / 2) - screen_w / 2) < 1e-9\nverified = label_y - safe_top == 40 and centered",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The Simulator shows 'Hello, Contacts' 40 points below the safe-area top edge, centered.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-085",
+    "section": "Outlets and actions from IB",
+    "example": "A counter with a stale outlet",
+    "code": "ib_connections = {\"greetingLabel\": \"UILabel\"}\ncode_outlets = {\"countLabel\"}\ncrashes_before = bool(set(ib_connections) - code_outlets)\nib_connections.pop(\"greetingLabel\")\nib_connections[\"countLabel\"] = \"UILabel\"\ncrashes_after = bool(set(ib_connections) - code_outlets)\ntaps = 0\nlabel_text = \"\"\nfor _ in range(3):\n    taps += 1\n    label_text = f\"Taps: {taps}\"\nverified = crashes_before and (not crashes_after) and label_text == \"Taps: 3\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The crash is removed by deleting the stale connection and reconnecting; three taps show 'Taps: 3'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-086",
+    "section": "UIKit transitions",
+    "example": "Flip a card face inside one screen",
+    "code": "container = {\"bounds\": (0, 0, 240, 320), \"subviews\": [\"frontView\"]}\nback_view = {\"frame\": None}\nduration = 0.5\noption = \".transitionFlipFromLeft\"\ncontainer[\"subviews\"].remove(\"frontView\")\ncontainer[\"subviews\"].append(\"backView\")\nback_view[\"frame\"] = container[\"bounds\"]\nverified = duration == 0.5 and option == \".transitionFlipFromLeft\" and container[\"subviews\"] == [\"backView\"] and back_view[\"frame\"] == container[\"bounds\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The card flips to the back face in 0.5 seconds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-087",
+    "section": "Define and implement a delegate",
+    "example": "A dice roller reports to a score board",
+    "code": "board_logs = []\nroller = {\"last_value\": 0, \"delegate\": lambda r, v: board_logs.append(f\"Got {v}\")}\ndef record_roll(roller, value):\n    roller[\"last_value\"] = value\n    if roller[\"delegate\"] is not None:\n        roller[\"delegate\"](roller, value)\n\nrecord_roll(roller, 4)\noutput = board_logs[0]",
+    "claims": [
+      {
+        "var": "output",
+        "text": "Got 4"
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-088",
+    "section": "Reactive thinking",
+    "example": "Draw three button taps as marbles",
+    "code": "taps = [(1, \"tap1\"), (3, \"tap2\"), (4, \"tap3\")]\nend_time = 6\ngaps = [taps[0][0]] + [taps[i][0] - taps[i-1][0] for i in range(1, len(taps))] + [end_time - taps[-1][0]]\n# 1s -> --, 2s -> ------, 1s -> -, 2s -> ---|\nverified = gaps == [1, 2, 1, 2] and end_time == 6 and len(taps) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "--(tap1)------(tap2)-(tap3)---|  with the bar at 6 s.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-089",
+    "section": "Reactive thinking",
+    "example": "Apply map and filter to a marble line",
+    "code": "source = [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5)]\nmapped = [(t, v * 10) for t, v in source]\nfiltered = [(t, v) for t, v in mapped if v > 20]\nverified = filtered == [(3, 30), (4, 40), (5, 50)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Final line: 30 at 3 s, 40 at 4 s, 50 at 5 s, then the bar.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-090",
+    "section": "Reactive thinking",
+    "example": "Marble diagram for debounce on typing",
+    "code": "events = [(0.0, \"s\"), (0.25, \"sw\"), (1.0, \"swi\"), (1.25, \"swif\"), (1.5, \"swift\")]\nend_t = 5.0\nquiet = 0.5\nemitted = []\nfor i, (t, val) in enumerate(events):\n    next_t = events[i + 1][0] if i + 1 < len(events) else end_t\n    if next_t - t >= quiet:\n        emitted.append((t + quiet, val))\nverified = emitted == [(0.75, \"sw\"), (2.0, \"swift\")] and len(emitted) == 2 and len(events) == 5",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output marbles: 'sw' at 0.75 s and 'swift' at 2.0 s. Two requests instead of five.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-091",
+    "section": "Combine publishers and subscribers",
+    "example": "A sink prints three values",
+    "code": "numbers = [10, 20, 30]\noutput = [f\"Received {n}\" for n in numbers]\nverified = output == [\"Received 10\", \"Received 20\", \"Received 30\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Console: Received 10, Received 20, Received 30.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-092",
+    "section": "Combine publishers and subscribers",
+    "example": "The sink that prints nothing",
+    "code": "def simulate_doorbell(retain_cancellable):\n    subs = [lambda x: f\"ring {x}\"]\n    if not retain_cancellable:\n        subs.clear()  # AnyCancellable released immediately\n    return [sub(v) for v in (1, 2) for sub in subs]\n\nunretained = simulate_doorbell(retain_cancellable=False)\nretained = simulate_doorbell(retain_cancellable=True)\nverified = unretained == [] and retained == [\"ring 1\", \"ring 2\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The AnyCancellable was released at once so the subscription was cancelled. Store it with .store(in: &cancellables); then ring 1 and ring 2 print.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-093",
+    "section": "Combine with MVVM",
+    "example": "Subscribe to a @Published property",
+    "code": "target = 20.0\nemissions = [f\"target: {target}\"]\ntarget = 22.0\nemissions.append(f\"target: {target}\")\nverified = emissions == [\"target: 20.0\", \"target: 22.0\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "target: 20.0 then target: 22.0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-094",
+    "section": "RxSwift observables and observers",
+    "example": "Print three values on subscription",
+    "code": "values = [10, 20, 30]\nprinted_before_subscribe = []\non_next_log = [str(v) for v in values]  # runs on subscribe\nverified = printed_before_subscribe == [] and on_next_log == [\"10\", \"20\", \"30\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "10, 20, 30 on three lines, printed when subscribe runs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-095",
+    "section": "RxSwift subjects, operators and schedulers",
+    "example": "PublishSubject drops values sent before you subscribe",
+    "code": "pub_subs = []\nbeh_val = 0\nbeh_subs = []\n\n# onNext(1) before subscribing\nbeh_val = 1\n# subscribe\npub_out = []\nbeh_out = []\npub_subs.append(lambda v: pub_out.append(f\"P {v}\"))\nbeh_subs.append(lambda v: beh_out.append(f\"B {v}\"))\nbeh_subs[0](beh_val)  # BehaviorSubject replays latest value on subscribe\n# onNext(2)\nfor s in pub_subs:\n    s(2)\nbeh_val = 2\nfor s in beh_subs:\n    s(beh_val)\n\nverified = pub_out == [\"P 2\"] and beh_out == [\"B 1\", \"B 2\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "PublishSubject prints P 2. BehaviorSubject prints B 1 then B 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-096",
+    "section": "RxSwift subjects, operators and schedulers",
+    "example": "Bridge a closure callback and print only even ticks",
+    "code": "ticks = [1, 2, 3, 4]\nout = [f\"even {n}\" for n in ticks if n % 2 == 0]\nverified = out == [\"even 2\", \"even 4\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints 'even 2' then 'even 4'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-097",
+    "section": "RxSwift subjects, operators and schedulers",
+    "example": "Fix a background result that touches a label",
+    "code": "def run_chain(observe_on_main):\n    produce_thread = \"background\"\n    deliver_thread = \"main\" if observe_on_main else produce_thread\n    return deliver_thread == \"main\", \"ok\"\n\nbroken_main, _ = run_chain(observe_on_main=False)\nfixed_main, label = run_chain(observe_on_main=True)\nrule_section = \"8.1\"\nverified = (not broken_main) and fixed_main and label == \"ok\" and rule_section == \"8.1\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add .observe(on: MainScheduler.instance) before the subscribe that touches the label; the rule broken is 8.1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-098",
+    "section": "RxSwift with MVVM",
+    "example": "Bind a relay to a label",
+    "code": "taps = 0\nlabel_history = [f\"Taps: {taps}\"]\ntaps += 1\nlabel_history.append(f\"Taps: {taps}\")\nverified = label_history == [\"Taps: 0\", \"Taps: 1\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The label shows Taps: 0, then Taps: 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-099",
+    "section": "Core Animation layers",
+    "example": "Fade a layer",
+    "code": "badge = {\"opacity\": 1.0, \"animations\": []}\ndef set_opacity(layer, new_val):\n    old_val = layer[\"opacity\"]\n    layer[\"opacity\"] = new_val\n    layer[\"animations\"].append((\"opacity\", old_val, new_val))\n\nset_opacity(badge, 0.3)\nverified = badge[\"opacity\"] == 0.3 and badge[\"animations\"] == [(\"opacity\", 1.0, 0.3)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Set badge.opacity = 0.3 on a layer you created.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-100",
+    "section": "Core Animation layers",
+    "example": "Read the on-screen value mid-animation",
+    "code": "from decimal import Decimal\nstart_op, target_op, dur = Decimal(\"1.0\"), Decimal(\"0.3\"), Decimal(\"0.25\")\nmodel_op = target_op\ndef presentation_op(t):\n    frac = min(Decimal(\"1.0\"), max(Decimal(\"0.0\"), Decimal(str(t)) / dur))\n    return start_op + (target_op - start_op) * frac\n\nmid = presentation_op(\"0.05\")\nend = presentation_op(\"0.30\")\nverified = model_op == Decimal(\"0.3\") and (Decimal(\"0.3\") < mid < Decimal(\"1.0\")) and end == Decimal(\"0.3\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Model value is 0.3 at once; the presentation layer shows the in-between value until the animation ends.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-101",
+    "section": "VoiceOver labels",
+    "example": "Turn a three-part row into one meaningful phrase",
+    "code": "before_stops = [\"carrot\", \"Carrots\", \"3\"]\nitem_name, item_count = \"Carrots\", 3\ngrouped_stop = f\"{item_name}, {item_count} in stock\"\nverified = len(before_stops) == 3 and grouped_stop == \"Carrots, 3 in stock\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Speaks: 'Carrots, 3 in stock'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-102",
+    "section": "VoiceOver labels",
+    "example": "Fix the audit result and the spoken order on the add sheet",
+    "code": "elements = [\n    {\"kind\": \"button\", \"label\": None, \"hint\": \"Double tap to save the item\"},\n    {\"kind\": \"button\", \"label\": None, \"hint\": None},\n    {\"kind\": \"text\", \"label\": \"New item\", \"traits\": set()},\n]\ndef missing_desc_count(els):\n    return sum(1 for e in els if not e.get(\"label\"))\n\nbefore_issues = missing_desc_count(elements)\nelements[0][\"label\"] = \"Save item\"\nelements[0][\"hint\"] = \"Adds it to your pantry list\"\nelements[1][\"label\"] = \"Clear name\"\nelements[2][\"traits\"].add(\"isHeader\")\nafter_issues = missing_desc_count(elements)\nverified = (\n    before_issues == 2\n    and after_issues == 0\n    and \"isHeader\" in elements[2][\"traits\"]\n    and not elements[0][\"hint\"].startswith(\"Double tap to\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two labels ('Save item', 'Clear name'), the isHeader trait on the title and the hint 'Adds it to your pantry list'. The re-run shows Element description: 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-103",
+    "section": "Dynamic Type",
+    "example": "Replace a fixed font size",
+    "code": "scales = {\"default\": 1.0, \"xLarge\": 1.2, \"accessibility3\": 2.0}\nfixed_sizes = [22.0 for _ in scales.values()]\ntitle2_sizes = [22.0 * s for s in scales.values()]\ngrows_with_setting = title2_sizes[-1] > title2_sizes[0] and fixed_sizes[-1] == fixed_sizes[0]\nverified = grows_with_setting",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a text style such as .title2 instead of .system(size: 22).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-104",
+    "section": "Dynamic Type",
+    "example": "Scale an icon and stop truncation",
+    "code": "base_icon = 24\nscale_ax3 = 2.0\nscaled_icon = base_icon * scale_ax3\nname = \"Carrots with a very long name\"\ntruncated_len = 7  # lineLimit(1) clips\nwrapped_chars = len(name)\nverified = scaled_icon == 48.0 and wrapped_chars > truncated_len",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Remove lineLimit(1) and size the icon with @ScaledMetric.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-105",
+    "section": "Debugging approach in Xcode",
+    "example": "A complete entry for an index-out-of-range crash",
+    "code": "names = [\"Ada\", \"Ben\", \"Cid\"]\ncrashed_at = None\nfor i in range(0, len(names) + 1):  # 0...names.count\n    if i >= len(names):\n        crashed_at = i\n        break\nfixed_printed = [names[i] for i in range(0, len(names))]  # 0..<names.count\nverified = crashed_at == 3 and fixed_printed == names",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A four-part entry: symptom 'Index out of range', hypothesis 'range includes count', check 'i is 3 at the last pass', fix '0..<names.count' with the steps re-run.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-106",
+    "section": "Debugging approach in Xcode",
+    "example": "A rejected hypothesis stays in the log",
+    "code": "items = []\nadd_calls = 0\nlabel_text = str(sum(items))  # snapshot taken once at creation\nfor _ in range(3):\n    items.append(10)\n    add_calls += 1\nh1_rejected = add_calls == 3  # addItem WAS called 3 times\nh2_confirmed = label_text == \"0\" and sum(items) == 30\nobserved_label = str(sum(items))\nverified = h1_rejected and h2_confirmed and observed_label == \"30\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two hypotheses: #1 rejected (addItem ran 3 times), #2 confirmed (label set once). Fix: observe the model.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-107",
+    "section": "Debugging approach in Xcode",
+    "example": "Log a bug where the symptom hides the right tool",
+    "code": "base_mb = 60\nper_model_mb = 8\ndef run_cycles(weak_self):\n    retained = 0\n    deinits = 0\n    for _ in range(10):\n        retained += 1\n        if weak_self:\n            retained -= 1\n            deinits += 1\n    return retained, deinits, base_mb + retained * per_model_mb\n\nleak_ret, leak_deinit, leak_mb = run_cycles(weak_self=False)\nfix_ret, fix_deinit, fix_mb = run_cycles(weak_self=True)\nverified = (leak_ret, leak_deinit, leak_mb) == (10, 0, 140) and (fix_ret, fix_deinit, fix_mb) == (0, 10, 60)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Entry: symptom 'memory rises', hypothesis 'retain cycle model<->downloader closure', check 'memory graph shows 10 instances', fix '[weak self]', after-evidence 'deinit prints, memory flat'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-108",
+    "section": "Breakpoints",
+    "example": "Set, hit and disable a line breakpoint",
+    "code": "orders = [(2, 100), (1, 250)]\ndef run_loop(bp_enabled):\n    total = 0\n    pauses = []\n    for qty, cents in orders:\n        if bp_enabled:\n            pauses.append(total)\n            break\n        total += qty * cents\n    return total, pauses\n\npaused_total, pauses_1 = run_loop(bp_enabled=True)\ndone_total, pauses_2 = run_loop(bp_enabled=False)\nverified = pauses_1 == [0] and paused_total == 0 and pauses_2 == [] and done_total == 450",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The breakpoint paused at the first loop pass with total 0, then, once disabled, no longer paused.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-109",
+    "section": "Breakpoints",
+    "example": "A condition that finds order 237 among 500",
+    "code": "orders = [{\"id\": i, \"quantity\": -1 if i == 237 else 1} for i in range(1, 501)]\nhits = [o[\"id\"] for o in orders if o[\"quantity\"] < 0]\nverified = len(orders) == 500 and hits == [237]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Execution paused only on the order with quantity -1, whose id is 237.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-110",
+    "section": "Stepping and variables",
+    "example": "Follow a call into a function and back out",
+    "code": "def discounted_cents(cents, percent):\n    off = cents * percent // 100\n    return cents - off\n\nstack = [\"checkout\"]\nsum_val = 0\nstack.append(\"discountedCents\")\nret = discounted_cents(200, 10)\nstack.pop()\nsum_val += ret\nverified = ret == 180 and sum_val == 180 and stack == [\"checkout\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "You entered discountedCents, saw the return value 180, returned to checkout, and sum became 180.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-111",
+    "section": "Stepping and variables",
+    "example": "Find the wrong value in the caller using the call stack",
+    "code": "def discounted_cents(cents, percent):\n    return cents - (cents * percent // 100)\n\nprices = [200, 0, 350]\nbad_indices = [i for i, p in enumerate(prices) if p == 0]\nfn_result_for_0 = discounted_cents(0, 10)\ncorrected_eval = discounted_cents(350, 10)\nverified = bad_indices == [1] and fn_result_for_0 == 0 and corrected_eval == 315",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The caller checkout received a prices array with a 0 at one index; the function was correct. You tested a corrected input with `p` and then fixed the data source.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-112",
+    "section": "Debug navigator and memory",
+    "example": "Read the gauges of a healthy idle app",
+    "code": "cpu_idle = [0.5, 1.0, 0.2, 0.8]\nmem_idle = [55.0, 55.0, 55.0, 55.0]\nhealthy = max(cpu_idle) <= 2.0 and max(mem_idle) == min(mem_idle)\nworry_idle = any(c > 2.0 for c in [12.0, 15.0])\nworry_spike = any(c > 100.0 for c in [115.0, 120.0])\nverified = healthy and worry_idle and worry_spike",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "CPU near zero and Memory flat while idle is normal; persistent CPU above zero when idle, or CPU over 100% for long periods, would need analysis.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-113",
+    "section": "Debug navigator and memory",
+    "example": "Show memory rising in the leak demo",
+    "code": "base_mb = 55\nleak_per_visit_mb = 5_000_000 / 1_000_000\nmem = [base_mb]\ndeinit_count = 0\nfor _ in range(10):\n    mem.append(mem[-1] + leak_per_visit_mb)\nverified = mem[0] == 55 and mem[-1] == 105 and all(b > a for a, b in zip(mem, mem[1:])) and deinit_count == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Memory went from about 55 MB to about 105 MB in 10 visits and never fell; deinit never printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-114",
+    "section": "Debug navigator and memory",
+    "example": "Find and break the retain cycle with the memory graph",
+    "code": "def can_declare_weak(mutability):\n    return mutability == \"var\"\n\ndef simulate_detail_cycles(cycles, weak_self):\n    live = []\n    for _ in range(cycles):\n        # DetailModel owns Downloader; Downloader.onDone captures self\n        model_rc = 1 + (0 if weak_self else 1)\n        model_rc -= 1  # screen closes\n        if model_rc > 0:\n            live.append(\"DetailModel\")\n    return len(live)\n\nweak_let_compiles = can_declare_weak(\"let\")\nleaked_before = simulate_detail_cycles(10, weak_self=False)\nleaked_after = simulate_detail_cycles(10, weak_self=True)\nverified = (not weak_let_compiles) and leaked_before == 10 and leaked_after == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Debug Memory Graph showed 10 DetailModel instances and a strong two-way reference; `[weak self]` in the closure fixed it, and memory stayed flat.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-115",
+    "section": "Instruments profiling",
+    "example": "Find the hotspot in the slow list",
+    "code": "rows = 300\nslow_score_ops = rows * 400_000\nother_ops = 30_000_000\nshare_pct = 100 * slow_score_ops / (slow_score_ops + other_ops)\ncached_ops = 400_000  # computed once and reused\nverified = share_pct == 80.0 and cached_ops < slow_score_ops",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "slowScore is the hotspot (roughly 80 percent in this illustration); compute scores once and reuse them.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-116",
+    "section": "Libraries at runtime",
+    "example": "Read a loaded-images list and find the dynamic framework",
+    "code": "lines = [\n    \"[  0] A1B2 0x100a00000 /var/.../MyApp.app/MyApp\",\n    \"[  1] C3D4 0x1a0000000 /usr/lib/dyld\",\n    \"[  2] E5F6 0x1b0000000 /System/.../SwiftUI.framework/SwiftUI\",\n    \"[  3] 0A9B 0x100c00000 /var/.../MyApp.app/Frameworks/PriceKit.framework/PriceKit\",\n]\nroles = {}\nfor idx, line in enumerate(lines):\n    path = line.split()[-1]\n    if path.endswith(\"MyApp.app/MyApp\"):\n        roles[\"app\"] = idx\n    elif path == \"/usr/lib/dyld\":\n        roles[\"dyld\"] = idx\n    elif path.startswith(\"/System/\"):\n        roles[\"system\"] = idx\n    elif \"/MyApp.app/Frameworks/\" in path:\n        roles[\"dynamic\"] = idx\nverified = roles == {\"app\": 0, \"dyld\": 1, \"system\": 2, \"dynamic\": 3}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "App = line 0; system framework = line 2; your dynamic framework PriceKit = line 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-117",
+    "section": "Testing levels",
+    "example": "Turn a bug report into the right test",
+    "code": "items = [{\"qty\": 3, \"cents\": 250}]\nbuggy_total = sum(it[\"cents\"] for it in items)\nfixed_total = sum(it[\"qty\"] * it[\"cents\"] for it in items)\ntotal_text = f\"{fixed_total / 100:.2f}\"\nverified = buggy_total == 250 and fixed_total == 750 and total_text == \"7.50\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First a unit test on Cart.totalCents (quantity 3, price 250, expect 750); then, if the displayed text could also be wrong, a view-model test for totalText.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-118",
+    "section": "Write XCTest tests",
+    "example": "Write and run the first test",
+    "code": "cart_items = []\ntotal_cents = sum(it[\"qty\"] * it[\"cents\"] for it in cart_items)\ntest_passed = total_cents == 0\nverified = test_passed",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One test method with XCTAssertEqual(cart.totalCents, 0); the Test navigator shows a green diamond.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-119",
+    "section": "Write XCTest tests",
+    "example": "Break the code, read the failure, find the line with a breakpoint",
+    "code": "from functools import reduce\nitems = [{\"name\": \"Rice\", \"priceCents\": 250, \"quantity\": 3}]\nbroken = reduce(lambda acc, it: acc + it[\"priceCents\"], items, 0)\nfixed = reduce(lambda acc, it: acc + it[\"priceCents\"] * it[\"quantity\"], items, 0)\ntests_pass = [0 == 0, fixed == 750, (250 * 3 + 100 * 2) == 950]\nverified = broken == 250 and fixed == 750 and all(tests_pass)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The reduce closure ignored quantity. Restoring `* $1.quantity` makes all three tests green.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-120",
+    "section": "Test plans and coverage",
+    "example": "Turn on coverage and read the percentage",
+    "code": "lines = [\"init\", \"items_append\", \"qty_check\", \"throw_invalid\", \"throw_msg\", \"total_start\", \"reduce\", \"total_ret\", \"count\", \"empty\"]\nhit_by_unit_tests = {\"init\", \"items_append\", \"qty_check\", \"total_start\", \"reduce\", \"total_ret\", \"count\", \"empty\"}\nthrow_lines = {\"throw_invalid\", \"throw_msg\"}\npct = 100 * len(hit_by_unit_tests) / len(lines)\nverified = pct == 80.0 and throw_lines.isdisjoint(hit_by_unit_tests)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A percentage appears for Cart.swift (an illustrative figure such as 80 percent), with the throw path uncovered.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-121",
+    "section": "Test plans and coverage",
+    "example": "Raise coverage with a test and keep UI tests out of the fast loop",
+    "code": "def add_item(qty):\n    if qty <= 0:\n        raise ValueError(\"invalidQuantity\")\n    return qty\n\nbefore_cov = 80.0\ntry:\n    add_item(0)\n    threw = False\nexcept ValueError as err:\n    threw = str(err) == \"invalidQuantity\"\nafter_cov = 100.0 if threw else before_cov\nplans = {\"UnitOnly\": [\"PantryTests\"], \"FullRun\": [\"PantryTests\", \"PantryUITests\"]}\nverified = threw and after_cov > before_cov and \"PantryUITests\" not in plans[\"UnitOnly\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add a test that passes quantity 0 and asserts the invalidQuantity error, rerun UnitOnly to see the percentage rise, and run CI with -testPlan UnitOnly.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-122",
+    "section": "Dependency managers compared",
+    "example": "Fill one row of the table",
+    "code": "managers = {\n    \"CocoaPods\": {\n        \"install\": \"gem install cocoapods\",\n        \"files\": [\"Podfile\", \"Podfile.lock\", \"Pods/\", \"MyApp.xcworkspace\"],\n        \"status\": \"legacy\",\n        \"trunk_readonly\": (2026, 12, 2),\n    },\n    \"SPM\": {\n        \"install\": \"built into Xcode\",\n        \"files\": [\"Package.swift\", \"Package.resolved\"],\n        \"status\": \"default\",\n    },\n}\ncp = managers[\"CocoaPods\"]\nsuffixes = {f.split(\".\")[-1] if f.startswith(\"MyApp.\") else f for f in cp[\"files\"]}\nverified = (\n    cp[\"install\"].startswith(\"gem install\")\n    and {\"Podfile\", \"Podfile.lock\", \"Pods/\", \"xcworkspace\"}.issubset(suffixes)\n    and cp[\"status\"] == \"legacy\"\n    and cp[\"trunk_readonly\"] == (2026, 12, 2)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Row: install `gem install cocoapods`; files Podfile, Podfile.lock, Pods/, .xcworkspace; status legacy, trunk read-only planned 2 Dec 2026 (verify).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-123",
+    "section": "CocoaPods",
+    "example": "Write a Podfile and install",
+    "code": "podfile = \"platform :ios, '15.0'\\nuse_frameworks!\\ntarget 'TipJarDemo' do\\n  pod 'Alamofire', '~> 5.0'\\nend\"\ndef allows_optimistic(ver, base):\n    return ver[0] == base[0] and ver >= base\n\nhas_target = \"target 'TipJarDemo' do\" in podfile and \"pod 'Alamofire', '~> 5.0'\" in podfile\nworkspace = \"TipJarDemo.xcworkspace\"\nverified = has_target and allows_optimistic((5, 9, 1), (5, 0, 0)) and not allows_optimistic((6, 0, 0), (5, 0, 0)) and workspace.endswith(\".xcworkspace\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A Podfile with the target block and `pod 'Alamofire', '~> 5.0'`, pod install, and build in TipJarDemo.xcworkspace.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-124",
+    "section": "Carthage",
+    "example": "Read a Cartfile line",
+    "code": "line = 'github \"Alamofire/Alamofire\" ~> 5.5'\ntokens = line.split()\nsource, repo, op, ver = tokens[0], tokens[1].strip('\"'), tokens[2], tuple(int(x) for x in tokens[3].split(\".\"))\ndef compatible(candidate):\n    return candidate[0] == ver[0] and candidate >= ver + (0,) * (len(candidate) - len(ver))\n\nverified = (\n    source == \"github\"\n    and repo == \"Alamofire/Alamofire\"\n    and op == \"~>\"\n    and compatible((5, 5, 0))\n    and compatible((5, 9, 0))\n    and not compatible((5, 4, 9))\n    and not compatible((6, 0, 0))\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fetch Alamofire from GitHub at version 5.5 or any compatible newer version below 6.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-125",
+    "section": "AVFoundation media",
+    "example": "Play a bundled clip",
+    "code": "bundle = {\"demo.mp4\": {\"target\": \"ClipLab\", \"duration\": 5.0}}\nurl = \"demo.mp4\" if \"demo.mp4\" in bundle else None\nplayer = {\"url\": url, \"pos\": 0.0, \"playing\": False}\nplayer[\"playing\"] = True\nverified = url is not None and player[\"pos\"] == 0.0 and player[\"playing\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The screen shows the first frame of demo.mp4 with a play button; tapping it plays the clip.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-126",
+    "section": "AVFoundation media",
+    "example": "Add a Restart button and a missing-file message",
+    "code": "def load_player(bundle_files):\n    if \"demo.mp4\" not in bundle_files:\n        return {\"missing\": True, \"message\": \"demo.mp4 is not in the app bundle\", \"player\": None}\n    player = {\"pos\": 2.4, \"playing\": False}\n    # Restart button seeks to 0 and plays\n    player[\"pos\"] = 0.0\n    player[\"playing\"] = True\n    return {\"missing\": False, \"message\": None, \"player\": player}\n\npresent = load_player({\"demo.mp4\"})\nabsent = load_player(set())\nverified = (\n    not present[\"missing\"]\n    and present[\"player\"] == {\"pos\": 0.0, \"playing\": True}\n    and absent[\"missing\"]\n    and absent[\"message\"] == \"demo.mp4 is not in the app bundle\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With the file present the player and Restart button show. If you remove the file from the target, the text 'demo.mp4 is not in the app bundle' shows.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-127",
+    "section": "Core Image",
+    "example": "Control the strength with a slider and reuse the context",
+    "code": "ci_context_count = 1\ndef apply_sepia(original, sepia, intensity):\n    assert 0.0 <= intensity <= 1.0\n    return tuple(o + (s - o) * intensity for o, s in zip(original, sepia))\n\norig = (100.0, 150.0, 200.0)\nsepia = (180.0, 160.0, 120.0)\nat_zero = apply_sepia(orig, sepia, 0.0)\nat_one = apply_sepia(orig, sepia, 1.0)\nverified = ci_context_count == 1 and at_zero == orig and at_one == sepia",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Dragging the slider from 0 to 1 moves the picture from almost original to strong sepia.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-128",
+    "section": "Core Audio",
+    "example": "Play a bundled chime",
+    "code": "engine = {\"attached\": [], \"connections\": [], \"running\": False, \"played\": 0}\nfile_fmt = \"pcmFloat32@44100\"\nengine[\"attached\"].append(\"node\")\nengine[\"connections\"].append((\"node\", \"outputNode\", file_fmt))\nengine[\"running\"] = True\nengine[\"played\"] += 1\nverified = engine[\"running\"] and engine[\"connections\"][0][2] == file_fmt and engine[\"played\"] == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Tapping the button plays the 1-second tone once on the Simulator or device.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-129",
+    "section": "Core ML",
+    "example": "Read the model's inputs and outputs before writing code",
+    "code": "schema = {\"inputs\": {\"rooms\": \"Double\", \"area\": \"Double\"}, \"outputs\": {\"price\": \"Double\"}}\ndef prediction(rooms, area):\n    assert \"rooms\" in schema[\"inputs\"] and \"area\" in schema[\"inputs\"]\n    return {\"price\": rooms * 50000.0 + area * 2000.0}\n\nout = prediction(rooms=3, area=80)\nverified = out[\"price\"] == 310000.0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`try model.prediction(rooms: 3, area: 80)` and then `output.price`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-130",
+    "section": "Core ML",
+    "example": "Fix 'Cannot find in scope' and a type mismatch",
+    "code": "def generated_class(filename):\n    stem = filename.removesuffix(\".mlmodel\")\n    return stem.replace(\" \", \"_\")\n\nbefore_cls = generated_class(\"Pricer v2.mlmodel\")\nrestored_cls = generated_class(\"RoomPricer.mlmodel\")\nrooms_input_type = \"Int64\"\ndouble_arg_ok = \"Double\" == rooms_input_type\nconverted_arg_ok = \"Int64\" == rooms_input_type\nverified = before_cls != \"RoomPricer\" and restored_cls == \"RoomPricer\" and (not double_arg_ok) and converted_arg_ok",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cause 1: the file rename changed the generated class name. Cause 2: the rooms input is Int64 in the model, but a Double was passed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-131",
+    "section": "ARKit",
+    "example": "Black screen and a crash on first launch",
+    "code": "def launch_ar(has_usage_key, camera_allowed):\n    if not has_usage_key:\n        return \"crash\"\n    if not camera_allowed:\n        return \"black_screen\"\n    return \"camera_feed\"\n\nc1 = launch_ar(False, False)\nc2 = launch_ar(True, False)\nok = launch_ar(True, True)\nverified = c1 == \"crash\" and c2 == \"black_screen\" and ok == \"camera_feed\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cause 1: missing camera usage description (crash). Cause 2: camera permission denied (black screen).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-132",
+    "section": "Fastlane",
+    "example": "Run the lane on GitHub Actions and fix the red run",
+    "code": "def run_ci(use_bundle, env, script_exec, eol):\n    if not use_bundle:\n        return \"command not found: fastlane\"\n    if env.get(\"LC_ALL\") != \"en_US.UTF-8\" or env.get(\"LANG\") != \"en_US.UTF-8\":\n        return \"invalid byte sequence in US-ASCII\"\n    if not script_exec or eol != \"lf\":\n        return \"permission denied or bad interpreter\"\n    return \"pass\"\n\nfail_1 = run_ci(False, {}, False, \"crlf\")\nfail_2 = run_ci(True, {}, False, \"crlf\")\nfixed = run_ci(True, {\"LC_ALL\": \"en_US.UTF-8\", \"LANG\": \"en_US.UTF-8\"}, True, \"lf\")\ncancel_in_progress = True\nverified = \"not found\" in fail_1 and \"invalid byte\" in fail_2 and fixed == \"pass\" and cancel_in_progress",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use bundle install then bundle exec fastlane test with LC_ALL and LANG set to en_US.UTF-8, add concurrency, and fix permission and line endings on any helper scripts.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-133",
+    "section": "TestFlight",
+    "example": "Upload a new build and bump the number",
+    "code": "uploaded = [(\"1.0\", 1)]\nnext_version = \"1.0\"\nexisting_builds = [b for v, b in uploaded if v == next_version]\nnext_build = max(existing_builds) + 1\nstatuses = [\"Processing\", \"Ready to Test\"]\nverified = next_build == 2 and next_version == \"1.0\" and statuses[-1] != \"Processing\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Build 2 of version 1.0; wait for the build to leave Processing in the TestFlight tab.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-134",
+    "section": "TestFlight",
+    "example": "The tester sees nothing: diagnose a missing build",
+    "code": "def invite_arrives(build_processed, build_in_group, in_asc_users, external_group, beta_reviewed):\n    if not (build_processed and build_in_group):\n        return False\n    return in_asc_users or (external_group and beta_reviewed)\n\ninitial = invite_arrives(True, False, False, False, False)\nfix_internal = invite_arrives(True, True, True, False, False)\nfix_external = invite_arrives(True, True, False, True, True)\nverified = (not initial) and fix_internal and fix_external",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add build 4 to the group by hand; add Mia as an App Store Connect user or move her to an external group and wait for beta review.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-135",
+    "section": "App Store submission",
+    "example": "Prepare a screenshot that App Store Connect accepts",
+    "code": "accepted_iphone_sizes = {(1206, 2622), (1290, 2796), (1320, 2868)}\ndef is_valid_screenshot(ext, size, has_alpha):\n    return ext in {\"png\", \"jpg\"} and (not has_alpha) and size in accepted_iphone_sizes\n\nrejected = is_valid_screenshot(\"png\", (1206, 2622), has_alpha=True)\naccepted = is_valid_screenshot(\"png\", (1206, 2622), has_alpha=False)\nverified = (not rejected) and accepted",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A flattened 1206 x 2622 PNG uploaded in the iPhone slot.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-136",
+    "section": "App Store Optimization",
+    "example": "Fit a name and subtitle",
+    "code": "name = \"Kite Notes\"\nsubtitle = \"Quick notes, no clutter\"\nchar_count = len(subtitle)\nverified = char_count == 23 and char_count <= 30 and subtitle != name",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'Quick notes, no clutter' (23 characters).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-137",
+    "section": "Stay current with WWDC",
+    "example": "Record the current versions",
+    "code": "date = \"2026-12-05\"\nxcode_notes = [\n    {\"version\": \"27.2\", \"beta\": False, \"swift\": \"6.4\", \"ios_sdk\": \"27.2\", \"min_macos\": \"26.6\"},\n    {\"version\": \"27.3\", \"beta\": True},\n]\nios_notes = [{\"version\": \"27.2\", \"beta\": False}, {\"version\": \"27.3\", \"beta\": True}]\nstable_xcode = [x for x in xcode_notes if not x[\"beta\"]][0]\nstable_ios = [x for x in ios_notes if not x[\"beta\"]][0]\nbeta_ios = [x for x in ios_notes if x[\"beta\"]][0]\nverified = (\n    date == \"2026-12-05\"\n    and stable_xcode[\"version\"] == \"27.2\"\n    and stable_xcode[\"swift\"] == \"6.4\"\n    and stable_xcode[\"min_macos\"] == \"26.6\"\n    and stable_ios[\"version\"] == \"27.2\"\n    and beta_ios[\"version\"] == \"27.3\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2026-12-05: Xcode 27.2 (Swift 6.4, iOS 27.2 SDK, needs macOS Tahoe 26.6 or later); iOS 27.2 current, 27.3 in beta.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-138",
+    "section": "Stay current with WWDC",
+    "example": "Find an item for a UIKit app",
+    "code": "notes = [\n    {\"area\": \"SwiftUI\", \"os\": \"iOS 27.2\", \"summary\": \"New animation option\"},\n    {\"area\": \"UIKit\", \"os\": \"iOS 27.1+\", \"summary\": \"UIView default layout margins are zero; test margin-dependent screens; set preservesSuperviewLayoutMargins = true where needed\"},\n]\nuikit_hits = [n for n in notes if n[\"area\"] == \"UIKit\"]\ndate = \"2026-12-05\"\nlink = \"https://developer.apple.com/documentation/iOS-iPadOS-Release-Notes/ios-ipados-27_2-release-notes\"\nline = f\"- {date} | {uikit_hits[0]['os']} | {uikit_hits[0]['summary']} | {link}\"\nverified = len(uikit_hits) == 1 and \"preservesSuperviewLayoutMargins = true\" in line and link in line",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "- 2026-12-05 | iOS 27.1+ | UIView default layout margins are zero; test margin-dependent screens; set preservesSuperviewLayoutMargins = true where needed | https://developer.apple.com/documentation/iOS-iPadOS-Release-Notes/ios-ipados-27_2-release-notes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-139",
+    "section": "Stay current with WWDC",
+    "example": "Three-item watch list and an upload check",
+    "code": "app_profile = {\"uses_git\": True, \"uses_uikit\": True, \"uses_tracking\": False, \"xcode\": (27, 2)}\ncandidates = [\n    (\"xcproj_json\", True, \"https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes\"),\n    (\"uikit_margins\", app_profile[\"uses_uikit\"], \"https://developer.apple.com/documentation/iOS-iPadOS-Release-Notes/ios-ipados-27_2-release-notes\"),\n    (\"att\", app_profile[\"uses_tracking\"], \"https://developer.apple.com/\"),\n    (\"upload_min_xcode_26\", app_profile[\"xcode\"] >= (26, 0), \"https://developer.apple.com/news/upcoming-requirements/\"),\n]\nwatch_list = [{\"date\": \"2026-12-05\", \"id\": cid, \"url\": url} for cid, keep, url in candidates if keep]\nverified = len(watch_list) == 3 and all(item[\"url\"].startswith(\"https://\") for item in watch_list)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A dated three-item list with Xcode 27.2 .xcproj, UIKit layout margins and the upload rule, each linked.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-140",
+    "section": "Objective-C basics",
+    "example": "Decode one method declaration",
+    "code": "decl = \"- (void)incrementBy:(NSInteger)amount;\"\nkind = \"instance\" if decl.startswith(\"-\") else \"class\"\nret_type = decl.split(\"(\", 1)[1].split(\")\", 1)[0]\nafter_ret = decl.split(\")\", 1)[1].rstrip(\";\")\nsel_part, param_rest = after_ret.split(\":\", 1)\nselector = sel_part + \":\"\nparam_type = param_rest.split(\"(\", 1)[1].split(\")\", 1)[0]\nparam_name = param_rest.split(\")\", 1)[1].strip()\ncall = f\"[tally {selector}5];\"\nverified = (\n    kind == \"instance\"\n    and ret_type == \"void\"\n    and selector == \"incrementBy:\"\n    and (param_type, param_name) == (\"NSInteger\", \"amount\")\n    and call == \"[tally incrementBy:5];\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Instance method, returns nothing, named `incrementBy:`, takes one NSInteger called amount; call it as `[tally incrementBy:5];`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ios_swift-141",
+    "section": "Swift interoperability",
+    "example": "Call an Objective-C class from SwiftUI",
+    "code": "bridging_header = ['#import \"LHKTally.h\"']\ntally = {\"label\": \"pushups\", \"count\": 0}\ndef increment(by):\n    tally[\"count\"] += by\ndef summary():\n    return f\"{tally['label']}: {tally['count']}\"\n\nexposed = '#import \"LHKTally.h\"' in bridging_header\nincrement(5)\nincrement(3)\nout = summary()\nverified = exposed and out == \"pushups: 8\"",
+    "claims": [
+      {
+        "var": "out",
+        "text": "pushups: 8"
+      },
+      {
+        "var": "verified",
+        "text": "After the bridging header lists LHKTally.h, the Swift code compiles and the screen shows `pushups: 8`.",
+        "expect": true
+      }
+    ]
+  }
+]

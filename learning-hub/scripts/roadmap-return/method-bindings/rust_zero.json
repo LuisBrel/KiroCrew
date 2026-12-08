@@ -1,0 +1,16 @@
+{
+  "RUST-101-K2": [],
+  "RUST-101-K3": [
+    {
+      "section": "Integer types, literals and overflow",
+      "example": "Ranges and literal forms",
+      "variables": [
+        "saturating",
+        "wrapping"
+      ]
+    }
+  ],
+  "RUST-101-K5": [],
+  "RUST-101-K7": [],
+  "RUST-101-K9": []
+}

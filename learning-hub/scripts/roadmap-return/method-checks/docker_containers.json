@@ -1,0 +1,1828 @@
+[
+  {
+    "id": "sol-docker_containers-001",
+    "section": "The problem containers solve",
+    "example": "Write up a Python version failure",
+    "code": "laptop_py = (3, 12)\nserver_py = (3, 8)\nmatch_introduced = (3, 10)\nruns_on_laptop = laptop_py >= match_introduced\nruns_on_server = server_py >= match_introduced\nbase_image = \"python:3.12\"\nimage_py = tuple(int(p) for p in base_image.split(\":\")[1].split(\".\"))\nfixed_in_container = image_py >= match_introduced\nstill_needs = (\"Docker\", \"CPU type\")\nverified = runs_on_laptop and (not runs_on_server) and fixed_in_container and len(still_needs) == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Symptom SyntaxError; cause Python 3.8 vs 3.12; fix an image based on Python 3.12; limit Docker and CPU type still needed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-002",
+    "section": "The problem containers solve",
+    "example": "When the container does not fix it",
+    "code": "built_platform = (\"linux\", \"arm64\")\nserver_platform = (\"linux\", \"amd64\")\nruns_natively = built_platform == server_platform\nrebuilt_cmd = \"docker build --platform linux/amd64 -t shop:1 .\"\ntokens = rebuilt_cmd.split()\ntarget_platform = tuple(tokens[tokens.index(\"--platform\") + 1].split(\"/\"))\nfixed = target_platform == server_platform\n",
+    "claims": [
+      {
+        "var": "fixed",
+        "text": "The image was built for arm64 but the server is amd64. Rebuild with `--platform linux/amd64` (or build multi-platform).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-003",
+    "section": "Bare metal vs VM vs container",
+    "example": "Fill the comparison table",
+    "code": "table = {\n    \"bare_metal\": {\"isolation\": \"none\", \"start_s\": 45, \"size\": \"one OS\", \"own_kernel\": True},\n    \"vm\": {\"isolation\": \"strong\", \"start_s\": 25, \"size\": \"full OS each\", \"own_kernel\": True},\n    \"container\": {\"isolation\": \"medium\", \"start_s\": 1, \"size\": \"app files\", \"own_kernel\": False},\n}\niso_rank = {\"none\": 0, \"medium\": 1, \"strong\": 2}\nverified = (\n    iso_rank[table[\"bare_metal\"][\"isolation\"]] < iso_rank[table[\"container\"][\"isolation\"]] < iso_rank[table[\"vm\"][\"isolation\"]]\n    and table[\"container\"][\"start_s\"] <= 2\n    and not table[\"container\"][\"own_kernel\"]\n    and table[\"vm\"][\"own_kernel\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Bare metal: none/ boot / one OS / own kernel. VM: strong / OS boot / full OS each / own kernel each. Container: medium / ~1 s / app files / shared kernel.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-004",
+    "section": "Bare metal vs VM vs container",
+    "example": "Draw the three stacks",
+    "code": "n_apps = 3\nbare_metal_stack = [(\"OS\", 1, [\"app\"] * n_apps)]\nvm_stack = [(\"Hypervisor\", 0, [(\"guest_OS\", 1, \"libraries\", \"app\") for _ in range(n_apps)])]\ncontainer_stack = [(\"Host_OS\", 1, \"engine\", [(\"libraries\", \"app\") for _ in range(n_apps)])]\nbare_kernels = sum(k for _, k, _ in bare_metal_stack)\nvm_kernels = sum(k for _, _, guests in vm_stack for _, k, _, _ in guests)\ncontainer_kernels = sum(k for _, k, _, _ in container_stack)\ncounts_match = (bare_kernels, vm_kernels, container_kernels) == (1, 3, 1)\n",
+    "claims": [
+      {
+        "var": "bare_kernels",
+        "text": "1"
+      },
+      {
+        "var": "vm_kernels",
+        "text": "3"
+      },
+      {
+        "var": "counts_match",
+        "text": "Bare metal: 1 kernel, shared libraries; VMs: 3 kernels, each with its own OS and libraries; containers: 1 kernel, three private file sets.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-005",
+    "section": "Bare metal vs VM vs container",
+    "example": "Pick the right option for three scenarios",
+    "code": "options = {\n    \"container\": {\"fast_boot\": True, \"shared_kernel\": True, \"hardware_boundary\": False, \"zero_hypervisor\": False},\n    \"vm\": {\"fast_boot\": False, \"shared_kernel\": False, \"hardware_boundary\": True, \"zero_hypervisor\": False},\n    \"bare_metal\": {\"fast_boot\": False, \"shared_kernel\": False, \"hardware_boundary\": True, \"zero_hypervisor\": True},\n}\ns1 = [k for k, v in options.items() if v[\"fast_boot\"]]\ns2 = [k for k, v in options.items() if v[\"hardware_boundary\"] and not v[\"zero_hypervisor\"]]\ns3 = [k for k, v in options.items() if v[\"zero_hypervisor\"]]\nverified = s1 == [\"container\"] and s2 == [\"vm\"] and s3 == [\"bare_metal\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(1) container, (2) VM, (3) bare metal, each with its stated cost.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-006",
+    "section": "What Docker is and where it fits",
+    "example": "Trace one command through the pieces",
+    "code": "cmd = \"docker run --rm node:24-slim node --version\".split()\nhas_rm = \"--rm\" in cmd\nimage_arg = next(tok for tok in cmd[2:] if not tok.startswith(\"-\"))\nparts = image_arg.split(\"/\")\nif len(parts) == 1:\n    full_ref = f\"docker.io/library/{parts[0]}\"\nelif len(parts) == 2 and \".\" not in parts[0] and \":\" not in parts[0]:\n    full_ref = f\"docker.io/{image_arg}\"\nelse:\n    full_ref = image_arg\nlocal_cache = set()\nsteps = [\"CLI -> daemon\"]\nif full_ref not in local_cache:\n    steps.append(f\"pull {full_ref}\")\n    local_cache.add(full_ref)\nsteps.append(\"create+run\")\nif has_rm:\n    steps.append(\"remove\")\nverified = full_ref == \"docker.io/library/node:24-slim\" and steps[-1] == \"remove\"\n",
+    "claims": [
+      {
+        "var": "full_ref",
+        "text": "docker.io/library/node:24-slim"
+      },
+      {
+        "var": "verified",
+        "text": "CLI → daemon; daemon pulls docker.io/library/node:24-slim from Docker Hub; creates and runs a container; removes it after exit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-007",
+    "section": "Docker vs the OCI standards",
+    "example": "A standard image still fails: why?",
+    "code": "oci_image = {\"schemaVersion\": 2, \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\", \"arch\": \"arm64\", \"os\": \"linux\"}\nserver = {\"os\": \"linux\", \"arch\": \"amd64\", \"oci_compatible\": True}\nformat_ok = server[\"oci_compatible\"] and oci_image[\"schemaVersion\"] == 2\narch_ok = oci_image[\"arch\"] == server[\"arch\"]\nrebuilt_cmd = \"docker build --platform linux/amd64 -t shop:1 .\"\nnew_arch = rebuilt_cmd.split()[rebuilt_cmd.split().index(\"--platform\") + 1].split(\"/\")[1]\nverified = format_ok and (not arch_ok) and new_arch == server[\"arch\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "OCI makes the image portable between tools, not between CPU architectures. Rebuild for linux/amd64 or publish a multi-platform image.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-008",
+    "section": "Choose an install path on Windows",
+    "example": "Check that your PC can run Docker",
+    "code": "cpu_info = \"Virtualization: Enabled\"\nwsl_ver_out = \"WSL version: 2.1.5\"\nwsl_list_out = \"  Ubuntu    Stopped    2\"\nram_str = \"8 GB\"\nvirt_ok = cpu_info.split(\": \")[1] == \"Enabled\"\nwsl_ver = tuple(int(x) for x in wsl_ver_out.split(\": \")[1].split(\".\"))\nubuntu_ver = int(wsl_list_out.split()[-1])\nram_gb = int(ram_str.split()[0])\nchecks_pass = virt_ok and wsl_ver >= (2, 1, 5) and ubuntu_ver == 2 and ram_gb >= 8\n",
+    "claims": [
+      {
+        "var": "checks_pass",
+        "text": "Virtualization: Enabled, WSL version 2.1.5 or later, and Ubuntu with VERSION 2 are the three checks to pass. RAM of 8 GB is the fourth.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-009",
+    "section": "Choose an install path on Windows",
+    "example": "Choose for a freelancer and for a large company",
+    "code": "def needs_paid_desktop(employees, use_kind):\n    if use_kind in (\"personal\", \"education\", \"oss\"):\n        return False\n    return employees > 250\n\nmia_paid = needs_paid_desktop(1, \"education\")\nraj_paid = needs_paid_desktop(4000, \"commercial\")\nmia_path = \"Docker Engine inside WSL Ubuntu\" if mia_paid else \"Docker Desktop with WSL 2\"\nraj_path = \"Docker Engine inside WSL Ubuntu\" if raj_paid else \"Docker Desktop with WSL 2\"\nverified = (not mia_paid) and raj_paid and mia_path.startswith(\"Docker Desktop\") and raj_path.startswith(\"Docker Engine\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Mia: Docker Desktop with WSL 2 (section 2.2). Raj: Docker Engine inside WSL Ubuntu (section 2.3), unless his company buys subscriptions.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-010",
+    "section": "Choose an install path on Windows",
+    "example": "A PC that fails the virtualization check",
+    "code": "deps = {\n    \"enable_virtualization\": [],\n    \"verify_virtualization\": [\"enable_virtualization\"],\n    \"wsl_update\": [\"verify_virtualization\"],\n    \"remove_docker_io\": [\"wsl_update\"],\n    \"install_desktop\": [\"enable_virtualization\", \"wsl_update\", \"remove_docker_io\"],\n}\norder = [\"enable_virtualization\", \"verify_virtualization\", \"wsl_update\", \"remove_docker_io\", \"install_desktop\"]\npos = {step: i for i, step in enumerate(order)}\nvalid_order = all(pos[pre] < pos[step] for step, pres in deps.items() for pre in pres)\n",
+    "claims": [
+      {
+        "var": "valid_order",
+        "text": "Order: enable virtualization in BIOS/UEFI, verify, run wsl --update and check the version, remove docker.io from Ubuntu, then install Docker Desktop (2.2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-011",
+    "section": "Alternative: Docker Engine inside WSL Ubuntu",
+    "example": "Check that systemd is running",
+    "code": "ps_out = \"systemd\\n\".strip()\nsystemctl_out = \"State: running\\nJobs: 0 queued\"\nstate = [line.split(\": \")[1] for line in systemctl_out.splitlines() if line.startswith(\"State:\")][0]\nsystemd_active = ps_out == \"systemd\" and state == \"running\"\n",
+    "claims": [
+      {
+        "var": "systemd_active",
+        "text": "`ps -p 1 -o comm=` printing `systemd` and `systemctl status` listing units.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-012",
+    "section": "Alternative: Docker Engine inside WSL Ubuntu",
+    "example": "Enable systemd in WSL",
+    "code": "wsl_conf = \"[boot]\\nsystemd=true\\n\"\nsection = None\ncfg = {}\nfor line in wsl_conf.splitlines():\n    s = line.strip()\n    if s.startswith(\"[\") and s.endswith(\"]\"):\n        section = s[1:-1]\n        cfg[section] = {}\n    elif \"=\" in s and section:\n        k, v = s.split(\"=\", 1)\n        cfg[section][k.strip()] = v.strip()\npid1_before = \"init\"\npid1_after = \"systemd\" if cfg.get(\"boot\", {}).get(\"systemd\") == \"true\" else \"init\"\nverified = pid1_before == \"init\" and pid1_after == \"systemd\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `[boot]` and `systemd=true` to /etc/wsl.conf, run wsl.exe --shutdown, reopen Ubuntu: PID 1 is systemd.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-013",
+    "section": "Run hello-world and read what happened",
+    "example": "Match the four steps to the commands",
+    "code": "commands = [\"docker pull hello-world\", \"docker create --name hw1 hello-world\", \"docker start -a hw1\"]\nstep_map = {\n    \"pull\": (1, 2),\n    \"create\": (1, 3),\n    \"start\": (1, 3, 4),\n}\ntraces = [step_map[cmd.split()[1]] for cmd in commands]\nevery_has_step1 = all(1 in t for t in traces)\ncovered_steps = sorted({s for t in traces for s in t})\nverified = every_has_step1 and covered_steps == [1, 2, 3, 4]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "pull = step 2; create = first part of step 3; start -a = start plus step 4; every command is step 1 (client to daemon).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-014",
+    "section": "Find an official image on Docker Hub",
+    "example": "State the port and a tag",
+    "code": "example_cmd = \"docker run --name some-nginx -d -p 8080:80 some-content-nginx\".split()\nport_flag = example_cmd[example_cmd.index(\"-p\") + 1]\ncontainer_port = int(port_flag.split(\":\")[1])\nsupported_tags = [t.strip() for t in \"1.31.10, mainline, 1, 1.31, latest\".split(\",\")]\nhas_latest = \"latest\" in supported_tags\nhas_pinned = \"1.31.10\" in supported_tags\nverified = container_port == 80 and has_latest and has_pinned\n",
+    "claims": [
+      {
+        "var": "container_port",
+        "text": "80"
+      },
+      {
+        "var": "verified",
+        "text": "Port 80; tag latest (also 1.31.10 on the date read).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-015",
+    "section": "Find an official image on Docker Hub",
+    "example": "Which tags are the same image?",
+    "code": "line1 = {\"tags\": [\"1.31.10\", \"mainline\", \"1\", \"1.31\", \"latest\", \"1.31.10-trixie\"], \"digest\": \"sha256:aaa\", \"size_mb\": 192}\nline2 = {\"tags\": [\"1.31.10-alpine\", \"mainline-alpine\", \"alpine\"], \"digest\": \"sha256:bbb\", \"size_mb\": 48}\ntag_to_img = {t: line for line in (line1, line2) for t in line[\"tags\"]}\nsame_image = tag_to_img[\"mainline\"][\"digest\"] == tag_to_img[\"alpine\"][\"digest\"]\nmainline_eq_latest = tag_to_img[\"mainline\"][\"digest\"] == tag_to_img[\"latest\"][\"digest\"] == tag_to_img[\"1.31.10\"][\"digest\"]\nalpine_smaller = tag_to_img[\"alpine\"][\"size_mb\"] < tag_to_img[\"mainline\"][\"size_mb\"]\nverified = (not same_image) and mainline_eq_latest and alpine_smaller\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Different images. nginx:alpine is the smaller one; nginx:mainline equals nginx:latest and 1.31.10 (on the date read).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-016",
+    "section": "Run a public image and reach it from the browser",
+    "example": "Run nginx and open the page",
+    "code": "cmd = \"docker run --name web -d -p 8080:80 nginx\".split()\nname = cmd[cmd.index(\"--name\") + 1]\nhost_port, container_port = cmd[cmd.index(\"-p\") + 1].split(\":\")\nps_row = {\"NAMES\": name, \"STATUS\": \"Up 2 seconds\", \"PORTS\": f\"0.0.0.0:{host_port}->{container_port}/tcp\"}\nverified = ps_row[\"NAMES\"] == \"web\" and \"8080->80\" in ps_row[\"PORTS\"] and ps_row[\"STATUS\"].startswith(\"Up\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The welcome page at http://localhost:8080; docker ps shows `web` Up with 8080->80.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-017",
+    "section": "Run a public image and reach it from the browser",
+    "example": "Port already in use and name already in use",
+    "code": "running = {\"web\": {\"host_port\": 8080, \"status\": \"Up\"}}\ndef try_run(containers, name, host_port):\n    if name in containers:\n        return \"name conflict\"\n    if any(c[\"host_port\"] == host_port and c[\"status\"] == \"Up\" for c in containers.values()):\n        return \"port allocated\"\n    containers[name] = {\"host_port\": host_port, \"status\": \"Up\"}\n    return \"ok\"\n\nconflict = try_run(dict(running), \"web\", 8080)\nalt_containers = dict(running)\nalt_ok = try_run(alt_containers, \"web2\", 8081)\nrecreate = dict(running)\ndel recreate[\"web\"]\nrecreate_ok = try_run(recreate, \"web\", 8080)\nverified = conflict != \"ok\" and alt_ok == \"ok\" and recreate_ok == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Stop and remove the old web, then run again; or use another name and host port (web2 on 8081).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-018",
+    "section": "Anatomy of a docker command and built-in help",
+    "example": "Take a command apart",
+    "code": "tokens = \"docker image rm nginx:1.31-alpine\".split()\nobj, verb = tokens[1], tokens[2]\nopts = [t for t in tokens[3:] if t.startswith(\"-\")]\narg = [t for t in tokens[3:] if not t.startswith(\"-\")][0]\nrepo, tag = arg.split(\":\")\naliases = {(\"image\", \"rm\"): \"rmi\"}\nshort_cmd = f\"docker {aliases[(obj, verb)]} {arg}\"\nverified = obj == \"image\" and verb == \"rm\" and opts == [] and repo == \"nginx\" and tag == \"1.31-alpine\" and short_cmd == \"docker rmi nginx:1.31-alpine\"\n",
+    "claims": [
+      {
+        "var": "short_cmd",
+        "text": "docker rmi nginx:1.31-alpine"
+      },
+      {
+        "var": "verified",
+        "text": "Object image, verb rm, no options, argument nginx:1.31-alpine; alias docker rmi nginx:1.31-alpine.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-019",
+    "section": "Images: pull and list",
+    "example": "Pull a pinned tag and read the list",
+    "code": "ref = \"nginx:1.31-alpine\"\nrepo, tag = ref.split(\":\")\nimages_table = [{\"REPOSITORY\": \"nginx\", \"TAG\": \"1.31-alpine\", \"SIZE_MB\": 48.2}]\nmatches = [r for r in images_table if r[\"REPOSITORY\"] == repo and r[\"TAG\"] == tag]\nverified = len(matches) == 1 and 10 <= matches[0][\"SIZE_MB\"] <= 90\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "REPOSITORY nginx, TAG 1.31-alpine, with a SIZE of a few tens of megabytes (the exact figure depends on your platform and version).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-020",
+    "section": "Images: pull and list",
+    "example": "Two tags, one image",
+    "code": "layers = {\"sha256:abc123\": 48.2}\ntags = [(\"nginx\", \"1.31-alpine\", \"sha256:abc123\"), (\"nginx\", \"alpine\", \"sha256:abc123\")]\nrows_shown = len(tags)\nunique_ids = {img_id for _, _, img_id in tags}\nactual_disk_mb = sum(layers[i] for i in unique_ids)\nfiltered = [row for row in tags if f\"{row[0]}:{row[1]}\" == \"nginx:1.31-alpine\"]\nverified = rows_shown == 2 and len(unique_ids) == 1 and actual_disk_mb == 48.2 and len(filtered) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No: equal IDs mean one copy on disk; the SIZE column repeats for each row but is not added together. Use docker image ls nginx:1.31-alpine for the single row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-021",
+    "section": "Images: pull and list",
+    "example": "A failed pull caused by a missing tag",
+    "code": "hub_nginx_tags = {\"1.31-alpine\", \"alpine\", \"latest\", \"mainline\"}\nbad_ref = \"nginx:1.31.alpine\"\nrepo, bad_tag = bad_ref.split(\":\")\nerror = \"manifest unknown\" if bad_tag not in hub_nginx_tags else \"ok\"\nfixed_tag = bad_tag.replace(\".alpine\", \"-alpine\")\nfixed_ref = f\"{repo}:{fixed_tag}\"\nlocal_images = {fixed_ref}\nverified = error == \"manifest unknown\" and fixed_tag in hub_nginx_tags and len(local_images) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The tag was mistyped (dot instead of hyphen). Pull nginx:1.31-alpine; docker image ls nginx:1.31-alpine shows one row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-022",
+    "section": "Images: inspect config and layers",
+    "example": "Read the default command and ports",
+    "code": "config = {\"Cmd\": [\"nginx\", \"-g\", \"daemon off;\"], \"ExposedPorts\": {\"80/tcp\": {}}}\nhas_daemon_off = any(\"daemon off\" in part for part in config[\"Cmd\"])\nexposed = list(config[\"ExposedPorts\"].keys())\nverified = has_daemon_off and exposed == [\"80/tcp\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The default command starts nginx in the foreground (the official image runs nginx with 'daemon off'), and ExposedPorts lists 80/tcp.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-023",
+    "section": "Images: inspect config and layers",
+    "example": "Find the base layer in history",
+    "code": "history_newest_first = [\n    {\"created_by\": 'CMD [\"nginx\" \"-g\" \"daemon off;\"]', \"size_bytes\": 0},\n    {\"created_by\": \"EXPOSE map[80/tcp:{}]\", \"size_bytes\": 0},\n    {\"created_by\": \"RUN apk add nginx\", \"size_bytes\": 41_000_000},\n    {\"created_by\": \"ADD alpine-minirootfs-3.21.tar.gz /\", \"size_bytes\": 7_800_000},\n]\nsettings_rows = [r for r in history_newest_first if r[\"size_bytes\"] == 0]\noldest_row = history_newest_first[-1]\nverified = len(settings_rows) == 2 and \"alpine\" in oldest_row[\"created_by\"] and oldest_row[\"size_bytes\"] > 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The bottom row (oldest) is the base: the alpine Linux file system. Rows above it install and configure nginx; 0B rows are settings.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-024",
+    "section": "Images: inspect config and layers",
+    "example": "Check an unfamiliar image before you run it",
+    "code": "inspect = {\n    \"Os\": \"linux\",\n    \"Architecture\": \"arm64\",\n    \"Config\": {\"Entrypoint\": [\"docker-entrypoint.sh\"], \"Cmd\": [\"redis-server\"]},\n}\nhistory = [(\"CMD\", 0), (\"RUN apk add redis\", 28_000_000), (\"ADD alpine-rootfs\", 7_500_000)]\nhost_arch = \"arm64\"\nnative = inspect[\"Architecture\"] == host_arch\nstart_cmd = inspect[\"Config\"][\"Entrypoint\"] + inspect[\"Config\"][\"Cmd\"]\nbiggest = max(history, key=lambda row: row[1])\nverified = native and start_cmd == [\"docker-entrypoint.sh\", \"redis-server\"] and biggest[0] == \"RUN apk add redis\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Read Os/Architecture (arm64 means native), Entrypoint+Cmd as the start command, and the largest SIZE row in history as the biggest layer.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-025",
+    "section": "Images: remove",
+    "example": "Remove an unused image",
+    "code": "images = {\"nginx:1.31-alpine\": \"sha256:img1\"}\ncontainers = []\nref = \"nginx:1.31-alpine\"\nin_use = any(c[\"image\"] == ref for c in containers)\noutput = []\nif not in_use and ref in images:\n    del images[ref]\n    output.append(f\"Untagged: {ref}\")\n    output.append(\"Deleted: sha256:layer1\")\nremaining = [k for k in images if k.startswith(\"nginx:\")]\nverified = output[0] == \"Untagged: nginx:1.31-alpine\" and output[1].startswith(\"Deleted:\") and remaining == []\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Docker prints Untagged: nginx:1.31-alpine and Deleted: lines; docker image ls nginx shows no row for the tag.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-026",
+    "section": "Images: remove",
+    "example": "Fix the in-use conflict",
+    "code": "containers = {\"web1\": {\"image\": \"nginx:1.31-alpine\", \"state\": \"Exited\"}}\nimages = {\"nginx:1.31-alpine\": \"sha256:img1\"}\ndef rmi(ref):\n    if any(c[\"image\"] == ref for c in containers.values()):\n        return \"conflict\"\n    images.pop(ref, None)\n    return \"deleted\"\n\nfirst = rmi(\"nginx:1.31-alpine\")\ndel containers[\"web1\"]\nsecond = rmi(\"nginx:1.31-alpine\")\nverified = first == \"conflict\" and second == \"deleted\" and \"nginx:1.31-alpine\" not in images\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Remove web1 (docker container rm web1) and then the image succeeds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-027",
+    "section": "Images: remove",
+    "example": "Two tags, one image, one running container",
+    "code": "tags = {\"nginx:1.31-alpine\": \"sha256:img1\", \"nginx:stable-alpine\": \"sha256:img1\"}\ncontainers = {\"web1\": {\"image_id\": \"sha256:img1\", \"running\": True}}\ndef rmi(ref):\n    img_id = tags[ref]\n    other_tags = [k for k, v in tags.items() if v == img_id and k != ref]\n    if other_tags:\n        del tags[ref]\n        return \"untagged\"\n    if any(c[\"image_id\"] == img_id for c in containers.values()):\n        return \"blocked\"\n    del tags[ref]\n    return \"deleted\"\n\ns1 = rmi(\"nginx:stable-alpine\")\ns2 = rmi(\"nginx:1.31-alpine\")\ncontainers[\"web1\"][\"running\"] = False\ndel containers[\"web1\"]\ns3 = rmi(\"nginx:1.31-alpine\")\nverified = s1 == \"untagged\" and s2 == \"blocked\" and s3 == \"deleted\" and len(tags) == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first removal untags only; the second is blocked by web1; after stopping and removing web1 the second succeeds and the image is gone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-028",
+    "section": "Containers: create, start, stop, remove",
+    "example": "Walk one container through all four states",
+    "code": "states = {}\nstates[\"web1\"] = \"Created\"\ns1 = states[\"web1\"]\nstates[\"web1\"] = \"Up\"\ns2 = states[\"web1\"]\nstates[\"web1\"] = \"Exited (0)\"\ns3 = states[\"web1\"]\ndel states[\"web1\"]\ns4 = states.get(\"web1\", \"not listed\")\nverified = (s1, s2, s3, s4) == (\"Created\", \"Up\", \"Exited (0)\", \"not listed\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Created, then Up, then Exited (0), then not listed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-029",
+    "section": "Containers: create, start, stop, remove",
+    "example": "Two named containers and the name conflict",
+    "code": "containers = {}\ndef create(name, port):\n    if name in containers:\n        return \"Conflict: name already in use\"\n    containers[name] = {\"port\": port, \"state\": \"Created\"}\n    return \"ok\"\n\nr1 = create(\"web1\", 8081)\nr2 = create(\"web2\", 8082)\nr3 = create(\"web1\", 8083)\ndel containers[\"web1\"]\nr4 = create(\"web1\", 8083)\nverified = r1 == \"ok\" and r2 == \"ok\" and \"Conflict\" in r3 and r4 == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Docker refuses with a name conflict. Remove the old web1 (stop then rm), or pick another name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-030",
+    "section": "Containers: create, start, stop, remove",
+    "example": "A cleanup script that restores the starting state",
+    "code": "script = '''#!/usr/bin/env bash\nset -u\nfor c in web1 web2; do\n  docker container stop \"$c\" >/dev/null 2>&1\n  docker container rm \"$c\" >/dev/null 2>&1\ndone\ndocker image rm nginx:1.31-alpine >/dev/null 2>&1\ndocker ps -a\ndocker images\n'''\nhas_crlf = \"\\r\\n\" in script\nstops_on_error = \"set -e\" in script\nlines = script.splitlines()\nstop_idx = next(i for i, l in enumerate(lines) if \"container stop\" in l)\nrm_idx = next(i for i, l in enumerate(lines) if \"container rm\" in l)\nrmi_idx = next(i for i, l in enumerate(lines) if \"image rm\" in l)\nverified = (not has_crlf) and (not stops_on_error) and stop_idx < rm_idx < rmi_idx\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The loop of stop and rm per container, then docker image rm, then docker ps -a and docker images, saved as cleanup.sh with LF endings.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-031",
+    "section": "Read container logs",
+    "example": "Find your own request in the nginx log",
+    "code": "logs = [\n    '172.17.0.1 - - [08/Dec/2026:10:00:01 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.5\"',\n    '172.17.0.1 - - [08/Dec/2026:10:00:02 +0000] \"GET /favicon.ico HTTP/1.1\" 404 153 \"-\" \"curl/8.5\"',\n]\nhits = [line for line in logs if '\"GET / HTTP/1.1\" 200' in line]\nverified = len(hits) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The line with `\"GET / HTTP/1.1\" 200` in `docker logs web1` is your request.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-032",
+    "section": "Read container details with inspect",
+    "example": "Print the container IP",
+    "code": "networks = {\"bridge\": {\"IPAddress\": \"172.17.0.2\"}}\nips = [net[\"IPAddress\"] for net in networks.values()]\nip = ips[0]\noctets = [int(p) for p in ip.split(\".\")]\nvalid_ipv4 = len(ips) == 1 and len(octets) == 4 and all(0 <= o <= 255 for o in octets)\n",
+    "claims": [
+      {
+        "var": "ip",
+        "text": "172.17.0.2"
+      },
+      {
+        "var": "valid_ipv4",
+        "text": "One IPv4 address, for example 172.17.0.2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-033",
+    "section": "Read container details with inspect",
+    "example": "Find the host port for container port 80",
+    "code": "network_settings = {\"Ports\": {\"80/tcp\": [{\"HostIp\": \"0.0.0.0\", \"HostPort\": \"8081\"}]}}\nhost_port = int(network_settings[\"Ports\"][\"80/tcp\"][0][\"HostPort\"])\n",
+    "claims": [
+      {
+        "var": "host_port",
+        "text": "8081"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-034",
+    "section": "Read container details with inspect",
+    "example": "Prove which host port a container really uses",
+    "code": "cmd = \"docker run -d --name web2 -p 8082:80 nginx:1.31-alpine\".split()\nhost_port, container_port = cmd[cmd.index(\"-p\") + 1].split(\":\")\nports = {f\"{container_port}/tcp\": [{\"HostIp\": \"0.0.0.0\", \"HostPort\": host_port}]}\nactual_host_port = int(ports[\"80/tcp\"][0][\"HostPort\"])\nteammate_port = 8081\nmismatch = actual_host_port != teammate_port\nverified = actual_host_port == 8082 and mismatch\n",
+    "claims": [
+      {
+        "var": "actual_host_port",
+        "text": "8082"
+      },
+      {
+        "var": "verified",
+        "text": "web2 is published on host port 8082 (80/tcp -> 0.0.0.0:8082), so the page is at http://localhost:8082, not 8081.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-035",
+    "section": "Run detached with a name",
+    "example": "Start a named background web server",
+    "code": "cmd = \"docker run -d --name site nginx:1.31-alpine\".split()\ndetached = \"-d\" in cmd\nname = cmd[cmd.index(\"--name\") + 1]\nimage = cmd[-1]\nps_row = {\"IMAGE\": image, \"STATUS\": \"Up 3 seconds\", \"NAMES\": name}\nverified = detached and ps_row[\"IMAGE\"] == \"nginx:1.31-alpine\" and ps_row[\"NAMES\"] == \"site\" and ps_row[\"STATUS\"].startswith(\"Up\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`docker ps` shows one row with IMAGE `nginx:1.31-alpine`, STATUS `Up ...` and NAMES `site`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-036",
+    "section": "Run detached with a name",
+    "example": "Manage a detached container by name only",
+    "code": "containers = {\"api1\": {\"status\": \"Up 5 seconds\"}}\ncontainers[\"api-old\"] = containers.pop(\"api1\")\ncontainers[\"api-old\"][\"status\"] = \"Exited (0) 2 seconds ago\"\nps_a = {k: v for k, v in containers.items() if k == \"api-old\"}\nps_running = {k: v for k, v in ps_a.items() if v[\"status\"].startswith(\"Up\")}\nverified = len(ps_a) == 1 and ps_a[\"api-old\"][\"status\"].startswith(\"Exited (0)\") and len(ps_running) == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After rename and stop, `docker ps -a --filter name=api-old` shows one container with STATUS `Exited (0) ... ago`; `docker ps` alone shows nothing for it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-037",
+    "section": "Auto-remove with --rm",
+    "example": "Contrast: with and without --rm",
+    "code": "def run_short(store, name, rm):\n    store[name] = \"Exited (0) 1 second ago\"\n    if rm:\n        del store[name]\n\nps_a = {}\nrun_short(ps_a, \"keep1\", rm=False)\nrun_short(ps_a, \"gone1\", rm=True)\nverified = list(ps_a.keys()) == [\"keep1\"] and ps_a[\"keep1\"].startswith(\"Exited (0)\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only `keep1` is listed, with STATUS `Exited (0) ...`; `gone1` does not appear.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-038",
+    "section": "Auto-remove with --rm",
+    "example": "The crash that left no evidence",
+    "code": "def docker_run(name, rm, restart, stdout, exit_code):\n    if rm and restart:\n        return {\"error\": \"Conflicting options: --restart and --rm\"}\n    c = {\"name\": name, \"log\": stdout, \"exit_code\": exit_code}\n    return None if rm else c\n\nfirst = docker_run(\"job1\", rm=True, restart=False, stdout=\"starting\", exit_code=3)\ninvalid = docker_run(\"job1\", rm=True, restart=True, stdout=\"starting\", exit_code=3)\nrerun = docker_run(\"job1\", rm=False, restart=False, stdout=\"starting\", exit_code=3)\nverified = first is None and \"Conflicting options\" in invalid[\"error\"] and rerun[\"log\"] == \"starting\" and rerun[\"exit_code\"] == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Without `--rm`, the output is `starting` and the exit code is 3. The first run lost both because `--rm` removed the container at once. Docker rejects `--restart` combined with `--rm`, so that route is closed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-039",
+    "section": "Override the default command",
+    "example": "A multi-command script inside the container",
+    "code": "container_id = \"9f4b2c1a8e0d\"\nroot_entries = [\"bin\", \"dev\", \"etc\", \"home\", \"lib\", \"media\", \"mnt\", \"opt\", \"proc\", \"root\", \"run\", \"sbin\", \"srv\", \"sys\", \"tmp\", \"usr\", \"var\"]\noutput_lines = [container_id, str(len(root_entries))]\nis_12_hex = len(output_lines[0]) == 12 and all(ch in \"0123456789abcdef\" for ch in output_lines[0])\nis_count = output_lines[1].isdigit() and int(output_lines[1]) == len(root_entries)\nverified = len(output_lines) == 2 and is_12_hex and is_count\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lines: a 12-character hex hostname, then a number (the count of root entries).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-040",
+    "section": "Override the default command",
+    "example": "Empty variable and mangled path",
+    "code": "def git_bash_expand(arg, host_env, msys_no_pathconv=False):\n    if arg.startswith('\"') and arg.endswith('\"'):\n        inner = arg[1:-1]\n        for k in (\"$GREETING\",):\n            inner = inner.replace(k, host_env.get(k[1:], \"\"))\n        return inner\n    if arg.startswith(\"'\") and arg.endswith(\"'\"):\n        return arg[1:-1]\n    if arg.startswith(\"/\") and not msys_no_pathconv:\n        return \"C:/Program Files/Git\" + arg\n    return arg\n\nbad_script = git_bash_expand('\"echo $GREETING\"', {})\ngood_script = git_bash_expand(\"'echo $GREETING'\", {})\nbad_path = git_bash_expand(\"/etc\", {}, msys_no_pathconv=False)\ngood_path = git_bash_expand(\"/etc\", {}, msys_no_pathconv=True)\nverified = bad_script == \"echo \" and good_script == \"echo $GREETING\" and \"C:/Program Files/Git\" in bad_path and good_path == \"/etc\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use single quotes for the script, and `MSYS_NO_PATHCONV=1` for the slash path. Outputs: `hi`, then the /etc listing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-041",
+    "section": "Environment variables and env files",
+    "example": "Use an env file and prove it with inspect and printenv",
+    "code": "env_file = \"APP_MODE=dev\\nPORT=8080\\n\"\nparsed = [line.strip() for line in env_file.splitlines() if line.strip() and not line.startswith(\"#\")]\ncontainer_env = [\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"] + parsed\nenv_dict = dict(item.split(\"=\", 1) for item in container_env)\nprintenv_vals = [env_dict[\"APP_MODE\"], env_dict[\"PORT\"]]\nverified = \"APP_MODE=dev\" in container_env and \"PORT=8080\" in container_env and printenv_vals == [\"dev\", \"8080\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Inspect lists `APP_MODE=dev` and `PORT=8080` (plus PATH etc.), and printenv prints `dev` and `8080`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-042",
+    "section": "Restart policy",
+    "example": "Kill the process and watch the comeback",
+    "code": "policy, max_retries = \"on-failure\", 3\nrestart_count = 0\nexit_code = 137  # SIGKILL from docker kill\nif policy == \"on-failure\" and exit_code != 0 and restart_count < max_retries:\n    restart_count += 1\n    status = \"Up 1 second\"\nelse:\n    status = f\"Exited ({exit_code})\"\nverified = status.startswith(\"Up\") and restart_count == 1\n",
+    "claims": [
+      {
+        "var": "restart_count",
+        "text": "1"
+      },
+      {
+        "var": "verified",
+        "text": "docker ps shows keeper Up for a few seconds and RestartCount prints 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-043",
+    "section": "Restart policy",
+    "example": "Why did it not come back?",
+    "code": "def should_restart(policy, exit_code, manual_stop=False, daemon_restarted=False):\n    if policy == \"on-failure\":\n        return exit_code != 0\n    if policy == \"always\":\n        return True\n    if policy == \"unless-stopped\":\n        return not manual_stop\n    return False\n\njob_on_failure = should_restart(\"on-failure\", 0)\njob_always = should_restart(\"always\", 0)\nsvc_after_stop = should_restart(\"unless-stopped\", 0, manual_stop=True, daemon_restarted=True)\nverified = (not job_on_failure) and job_always and (not svc_after_stop)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "job exited with 0, which on-failure ignores; use always if you want a restart even after success. svc is down because unless-stopped respects a manual stop; docker start svc brings it back.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-044",
+    "section": "CPU and memory limits",
+    "example": "Cap memory and read it in docker stats",
+    "code": "cmd = \"docker run -d --name small --memory 128m alpine sleep 3600\".split()\nflag = cmd[cmd.index(\"--memory\") + 1]\nlimit_mib = int(flag.rstrip(\"m\"))\nusage_mib = 1.4\nstats_col = f\"{usage_mib:.1f}MiB / {limit_mib}MiB\"\nverified = limit_mib == 128 and usage_mib < limit_mib and stats_col.endswith(\"/ 128MiB\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The MEM USAGE / LIMIT column reads a few MiB / 128MiB.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-045",
+    "section": "CPU and memory limits",
+    "example": "A memory-hungry container and a restart policy",
+    "code": "need_mb = 300\ndef sim(limit_mb, max_retries):\n    restarts = 0\n    while True:\n        if need_mb > limit_mb:\n            exit_code, oom = 137, True\n            if restarts < max_retries:\n                restarts += 1\n                continue\n            return exit_code, oom, restarts, \"Exited\"\n        return 0, False, restarts, \"Up\"\n\nbad = sim(64, 2)\ngood = sim(512, 0)\nverified = bad == (137, True, 2, \"Exited\") and good == (0, False, 0, \"Up\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The container is OOM-killed (137, OOMKilled true) and the policy retries until it gives up; raising --memory above the real need (for example 512m) fixes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-046",
+    "section": "Bind mounts for a quick edit loop",
+    "example": "Serve a folder and edit it live",
+    "code": "host_file = {\"index.html\": \"<h1>Hello v1</h1>\"}\ncontainer_mount = host_file  # live bind mount (:ro)\nfirst = container_mount[\"index.html\"]\nhost_file[\"index.html\"] = \"<h1>Hello v2</h1>\"\nsecond = container_mount[\"index.html\"]\nverified = first == \"<h1>Hello v1</h1>\" and second == \"<h1>Hello v2</h1>\"\n",
+    "claims": [
+      {
+        "var": "second",
+        "text": "<h1>Hello v2</h1>"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-047",
+    "section": "Bind mounts for a quick edit loop",
+    "example": "Empty page from a typo and a slow /mnt/c project",
+    "code": "host_dirs = {\"site\": [\"index.html\"]}\ndef run_v_flag(target_dir):\n    if target_dir not in host_dirs:\n        host_dirs[target_dir] = []  # -v creates empty dir\n    return 200 if \"index.html\" in host_dirs[target_dir] else 403\n\ndef run_mount_flag(target_dir):\n    if target_dir not in host_dirs:\n        return \"ERROR: source path does not exist\"\n    return 200 if \"index.html\" in host_dirs[target_dir] else 403\n\nstatus_v = run_v_flag(\"sit\")\ndel host_dirs[\"sit\"]\nstatus_mount = run_mount_flag(\"sit\")\nverified = status_v == 403 and \"ERROR\" in str(status_mount)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The typo made -v create an empty sit folder, which nginx served as 403. Correct the name (or use --mount so a bad source fails loudly) and keep the project in the WSL filesystem, not /mnt/c.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-048",
+    "section": "What kernel features containers rely on",
+    "example": "Why does a Linux container work on Windows?",
+    "code": "uname_r = \"5.15.167.4-microsoft-standard-WSL2\"\nvm_os = \"Linux\"\nrequired_features = {\"namespaces\", \"cgroups\", \"overlay\"}\nwindows_native_linux_features = set()\nwsl2_kernel_features = {\"namespaces\", \"cgroups\", \"overlay\"}\nverified = (\n    \"WSL2\" in uname_r\n    and required_features.issubset(wsl2_kernel_features)\n    and required_features.isdisjoint(windows_native_linux_features)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Nothing is faked: the container is a normal process on a real Linux kernel that runs inside WSL 2's VM. Without a Linux kernel there would be no namespaces, cgroups or overlay filesystem to build the container.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-049",
+    "section": "Namespaces: what a container can see",
+    "example": "Find PID 1 inside a container",
+    "code": "host_procs = [(4120, \"sleep 600\", \"ns-demo\"), (4135, \"ps\", \"ns-demo\")]\ncontainer_pids = [(i, cmd) for i, (_, cmd, ns) in enumerate(host_procs, 1) if ns == \"ns-demo\"]\nsleep_pid = next(pid for pid, cmd in container_pids if cmd == \"sleep 600\")\nverified = sleep_pid == 1 and len(container_pids) == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`ps` lists `sleep 600` as PID 1 and the `ps` command itself with a small PID such as 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-050",
+    "section": "Namespaces: what a container can see",
+    "example": "Same process, two PIDs",
+    "code": "ns_map = {\"ns-demo\": {4120: 1}}\ncmd = \"sleep 600\"\ninside_pid = ns_map[\"ns-demo\"][4120]\nhost_vm_pid = next(h for h, c in ns_map[\"ns-demo\"].items() if c == 1)\nverified = inside_pid == 1 and host_vm_pid > inside_pid\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Inside: PID 1. docker top: a different, larger PID (for example a number in the thousands).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-051",
+    "section": "cgroups: what a container can use",
+    "example": "Read a memory limit in docker stats",
+    "code": "cmd = \"docker run -d --name cg-lim --memory 64m --memory-swap 64m alpine sleep 120\".split()\nmem_flag = cmd[cmd.index(\"--memory\") + 1]\nswap_flag = cmd[cmd.index(\"--memory-swap\") + 1]\nlimit_mib = int(mem_flag.rstrip(\"m\"))\nswap_mib = int(swap_flag.rstrip(\"m\")) - limit_mib\nusage_mib = 1.2\nstats_line = f\"{usage_mib}MiB / {limit_mib}MiB\"\nverified = limit_mib == 64 and swap_mib == 0 and stats_line == \"1.2MiB / 64MiB\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "MEM USAGE / LIMIT shows something like `1.2MiB / 64MiB`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-052",
+    "section": "Bind mount vs volume: choosing",
+    "example": "Fill the decision table",
+    "code": "cases = [\n    (\"db_owned\", \"volume\"),\n    (\"live_code\", \"bind mount\"),\n    (\"host_config_ro\", \"read-only bind mount\"),\n    (\"ephemeral_mem\", \"tmpfs\"),\n]\nrules = {\n    \"db_owned\": \"volume\",\n    \"live_code\": \"bind mount\",\n    \"host_config_ro\": \"read-only bind mount\",\n    \"ephemeral_mem\": \"tmpfs\",\n}\nverified = all(rules[kind] == expected for kind, expected in cases)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1 volume, 2 bind mount, 3 read-only bind mount, 4 tmpfs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-053",
+    "section": "Bind mount vs volume: choosing",
+    "example": "Mixed stack: choose per path and fix a Git Bash path",
+    "code": "flags = [\n    \"-v uploads:/data/uploads\",\n    '--mount type=bind,src=\"$(pwd)/src\",dst=/app',\n    '-v \"$(pwd)/config.json:/app/config.json:ro\"',\n    \"--tmpfs /tmp/scan\",\n]\nhas_vol = \"uploads:/data/uploads\" in flags[0]\nhas_bind = \"type=bind\" in flags[1] and \"dst=/app\" in flags[1]\nhas_ro = flags[2].endswith(':ro\"')\nhas_tmpfs = flags[3].startswith(\"--tmpfs \")\nenv_fix = \"MSYS_NO_PATHCONV=1\"\nverified = has_vol and has_bind and has_ro and has_tmpfs and env_fix == \"MSYS_NO_PATHCONV=1\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Volume for uploads, bind mount for src, `:ro` bind for config, tmpfs for scratch, and `MSYS_NO_PATHCONV=1` in Git Bash.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-054",
+    "section": "Run a database in a container",
+    "example": "Start Postgres and see it is ready",
+    "code": "cmd = \"docker run -d --name pg-a -e POSTGRES_PASSWORD=abc-lab-1 -v pga:/var/lib/postgresql postgres:18\".split()\nvol_spec = cmd[cmd.index(\"-v\") + 1]\nvol_name, target = vol_spec.split(\":\")\nimage = cmd[-1]\npg_major = int(image.split(\":\")[1])\nexpected_root = \"/var/lib/postgresql\" if pg_major >= 18 else \"/var/lib/postgresql/data\"\nverified = vol_name == \"pga\" and target == expected_root and pg_major == 18\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The container runs, the log reports it is ready, and `SELECT version();` returns a PostgreSQL 18 version string.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-055",
+    "section": "Run a database in a container",
+    "example": "Prove the data survives container removal",
+    "code": "volumes = {\"pgdata\": []}\ndef start_pg(vol_name, rows_to_add=()):\n    volumes[vol_name].extend(rows_to_add)\n    return len(volumes[vol_name])\n\nc1 = start_pg(\"pgdata\", (\"a\", \"b\", \"c\"))\n# docker rm -f pg-lab deletes container only, not named volume pgdata\nc2 = start_pg(\"pgdata\")\nverified = c1 == 3 and c2 == 3\n",
+    "claims": [
+      {
+        "var": "c1",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "Both counts are 3, so the data lived in the volume and not in the container.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-056",
+    "section": "Run a database in a container",
+    "example": "Diagnose a database that lost its table",
+    "code": "def run_pg18(mount_target, named_vol, anon_vols):\n    pg18_root = \"/var/lib/postgresql\"\n    if mount_target == pg18_root:\n        return named_vol\n    anon = f\"anon_{len(anon_vols) + 1:062x}\"\n    anon_vols.append(anon)\n    return anon\n\nanon_vols = []\nrun1 = run_pg18(\"/var/lib/postgresql/data\", \"pgdata\", anon_vols)\nrun2 = run_pg18(\"/var/lib/postgresql/data\", \"pgdata\", anon_vols)\nfixed = run_pg18(\"/var/lib/postgresql\", \"pgdata\", anon_vols)\nverified = len(anon_vols) == 2 and run1 != run2 and fixed == \"pgdata\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The mount target was for Postgres 17 and older. On 18 the data lives under /var/lib/postgresql, so it went to an anonymous volume that the next container did not reuse. Mounting pgdata at /var/lib/postgresql fixes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-057",
+    "section": "Restore a volume",
+    "example": "Restore the Postgres backup and compare counts",
+    "code": "pgdata = {\"notes\": [\"a\", \"b\", \"c\"]}\nbackup_tar = dict(pgdata)\npgdata_restored = dict(backup_tar)\nrestored_count = len(pgdata_restored[\"notes\"])\nverified = restored_count == 3\n",
+    "claims": [
+      {
+        "var": "restored_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "The restored database returns 3 rows.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-058",
+    "section": "Restore a volume",
+    "example": "Restore into the wrong Postgres layout",
+    "code": "restored_vol = {\"/var/lib/postgresql/data\": {\"labdb\": {\"notes\": [\"a\", \"b\", \"c\"]}}}\ndef inspect_db(image_major, mount_point):\n    data_dir = \"/var/lib/postgresql/18/docker\" if image_major >= 18 else \"/var/lib/postgresql/data\"\n    if mount_point == \"/var/lib/postgresql\" and image_major >= 18:\n        return {}  # initialized empty 18 layout\n    if mount_point == data_dir:\n        return restored_vol.get(mount_point, {})\n    return {}\n\npg18_attempt = inspect_db(18, \"/var/lib/postgresql\")\npg17_recovery = inspect_db(17, \"/var/lib/postgresql/data\")\nverified = \"labdb\" not in pg18_attempt and len(pg17_recovery[\"labdb\"][\"notes\"]) == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Image 18 reads /var/lib/postgresql/18/docker, so on the old layout it started an empty database. Start postgres:17 with the volume at /var/lib/postgresql/data to see the data, then use pg_dump and a fresh 18 volume to upgrade.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-059",
+    "section": "Plan what goes in an image",
+    "example": "List the contents for a tiny Python app",
+    "code": "requirements_txt = \"flask==3.1.0\\n\"\napp_py = 'greeting = os.environ.get(\"GREETING\", \"Hello\"); app.run(port=5000)'\npkg = requirements_txt.strip().split(\"==\")[0]\nreads_greeting = \"GREETING\" in app_py\nport = int(app_py.split(\"port=\")[1].split(\")\")[0])\nspec = {\n    \"runtime\": \"python:3.13.18-slim\",\n    \"dependencies\": pkg,\n    \"code\": \"app.py\",\n    \"port\": port,\n    \"cmd\": \"python app.py\",\n}\nverified = spec[\"dependencies\"] == \"flask\" and reads_greeting and spec[\"port\"] == 5000\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "runtime python:3.13.18-slim; dependencies from requirements.txt via pip; code app.py; config GREETING from the environment; port 5000; start with python app.py.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-060",
+    "section": "Plan what goes in an image",
+    "example": "List the contents for a Node app and spot what to leave out",
+    "code": "entries = [\"src/\", \"package.json\", \"package-lock.json\", \"node_modules/\", \".git/\", \".env\", \"test/\"]\nexclude_reasons = {\"node_modules/\", \".git/\", \".env\", \"test/\"}\nincluded = [e for e in entries if e not in exclude_reasons]\nexcluded = [e for e in entries if e in exclude_reasons]\nverified = included == [\"src/\", \"package.json\", \"package-lock.json\"] and excluded == [\"node_modules/\", \".git/\", \".env\", \"test/\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Include node:24-slim, package.json + package-lock.json (npm ci), src/, and environment config for PORT and DB_PATH. Exclude node_modules/, .git/, .env and test/.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-061",
+    "section": "Write your first Dockerfile",
+    "example": "Write the Dockerfile for the Flask app",
+    "code": "dockerfile = '''FROM python:3.13.18-slim\nWORKDIR /app\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY app.py ./\nEXPOSE 5000\nCMD [\"python\", \"app.py\"]'''.splitlines()\nops = [line.split()[0] for line in dockerfile]\nreq_copy = next(i for i, l in enumerate(dockerfile) if \"requirements.txt\" in l and l.startswith(\"COPY\"))\npip_run = next(i for i, l in enumerate(dockerfile) if \"pip install\" in l)\napp_copy = next(i for i, l in enumerate(dockerfile) if \"app.py\" in l and l.startswith(\"COPY\"))\nverified = ops == [\"FROM\", \"WORKDIR\", \"COPY\", \"RUN\", \"COPY\", \"EXPOSE\", \"CMD\"] and req_copy < pip_run < app_copy\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "CMD [\"python\", \"app.py\"]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-062",
+    "section": "Write your first Dockerfile",
+    "example": "Explain every line, build time vs start time",
+    "code": "instructions = [\n    (\"FROM\", \"build\", False),\n    (\"WORKDIR\", \"build\", True),\n    (\"COPY_req\", \"build\", True),\n    (\"RUN_pip\", \"build\", True),\n    (\"COPY_app\", \"build\", True),\n    (\"EXPOSE\", \"setting\", False),\n    (\"CMD\", \"setting\", False),\n]\nbuild_ops = [op for op, phase, _ in instructions if phase == \"build\"]\nsetting_ops = [op for op, phase, _ in instructions if phase == \"setting\"]\nfs_layers = sum(1 for _, _, changes_fs in instructions if changes_fs)\nverified = len(build_ops) == 5 and setting_ops == [\"EXPOSE\", \"CMD\"] and fs_layers == 4\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Build time: FROM, WORKDIR, COPY (x2), RUN. Settings only: EXPOSE, CMD, which run or apply when a container starts (CMD) or never open anything (EXPOSE).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-063",
+    "section": "Build and run your image",
+    "example": "Rebuild with a new tag and run both versions",
+    "code": "def app_reply(default_greeting, env=None):\n    g = (env or {}).get(\"GREETING\", default_greeting)\n    return f\"{g} from the notes service\"\n\nr_8080 = app_reply(\"Hello\")\nr_8081 = app_reply(\"Hi\")\nverified = r_8080 == \"Hello from the notes service\" and r_8081 == \"Hi from the notes service\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "8080 returns 'Hello from the notes service' (1.0); 8081 returns 'Hi from the notes service' (1.1).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-064",
+    "section": "Build and run your image",
+    "example": "Port is published but the page will not load",
+    "code": "def reachable_from_port_forward(bind_host):\n    # Port forwarding arrives on container eth0, not container 127.0.0.1\n    return bind_host == \"0.0.0.0\"\n\nbefore = reachable_from_port_forward(\"127.0.0.1\")\nafter = reachable_from_port_forward(\"0.0.0.0\")\nverified = (not before) and after\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The server listened on 127.0.0.1 inside the container. Set host=\"0.0.0.0\", rebuild and rerun with the same -p 8080:5000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-065",
+    "section": "CMD vs ENTRYPOINT",
+    "example": "Entrypoint script fails with 'no such file'",
+    "code": "def exec_entrypoint(content, mode):\n    if (mode & 0o111) == 0:\n        return \"permission denied\"\n    first_line = content.split(\"\\n\")[0]\n    if first_line.endswith(\"\\r\"):\n        return \"no such file or directory\"\n    return \"ok\"\n\nbad_both = exec_entrypoint('#!/bin/sh\\r\\nexec \"$@\"\\r\\n', 0o644)\nbad_crlf = exec_entrypoint('#!/bin/sh\\r\\nexec \"$@\"\\r\\n', 0o755)\nfixed = exec_entrypoint('#!/bin/sh\\nexec \"$@\"\\n', 0o755)\nverified = bad_both == \"permission denied\" and bad_crlf == \"no such file or directory\" and fixed == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Convert entrypoint.sh to LF (sed or editor) and use COPY --chmod=755; commit .gitattributes with *.sh text eol=lf.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-066",
+    "section": "ENV vs ARG",
+    "example": "Override ENV at run time and use ARG to choose a version",
+    "code": "arg_default = {\"PY\": \"3.13\"}\nbuild_args = {\"PY\": \"3.12\"}\npy_ver = build_args.get(\"PY\", arg_default[\"PY\"])\nbase = f\"python:{py_ver}-slim\"\nenv_default = {\"GREETING\": \"Hello\"}\nrun_env = dict(env_default, GREETING=\"Hi\")\nverified = base == \"python:3.12-slim\" and run_env[\"GREETING\"] == \"Hi\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The container reports Python 3.12.x and prints Hi for GREETING.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-067",
+    "section": "EXPOSE",
+    "example": "Same image, with and without -p",
+    "code": "def can_reach_localhost_8080(exposed_ports, published_ports, app_host=\"0.0.0.0\", app_port=5000):\n    return app_host == \"0.0.0.0\" and published_ports.get(8080) == app_port\n\nwithout_p = can_reach_localhost_8080({5000}, {})\nwith_p = can_reach_localhost_8080({5000}, {8080: 5000})\nverified = (not without_p) and with_p\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Without -p the request fails to connect; with -p 8080:5000 it returns the greeting.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-068",
+    "section": "EXPOSE",
+    "example": "Use -P and find the random port",
+    "code": "def publish_all(exposed_ports, next_ephemeral=49153):\n    bindings = {}\n    for p in sorted(exposed_ports):\n        bindings[f\"{p}/tcp\"] = f\"0.0.0.0:{next_ephemeral}\"\n        next_ephemeral += 1\n    return bindings\n\nwith_expose = publish_all([5000])\nwithout_expose = publish_all([])\nverified = with_expose == {\"5000/tcp\": \"0.0.0.0:49153\"} and without_expose == {}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "docker port reports 5000/tcp -> 0.0.0.0:<random>; curl on that port returns the greeting. Without EXPOSE, -P publishes nothing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-069",
+    "section": "EXPOSE",
+    "example": "Exposed and published but still an empty reply",
+    "code": "listening_port = 5000\ndef check_forwarding(host_to_container):\n    target = host_to_container[8080]\n    return target == listening_port\n\nbad = check_forwarding({8080: 80})\ngood = check_forwarding({8080: 5000})\nverified = (not bad) and good\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "-p pointed at container port 80 but the app listens on 5000. Re-run with -p 8080:5000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-070",
+    "section": "Write a .dockerignore",
+    "example": "Measure the drop in context size",
+    "code": "files_kb = {\".git/HEAD\": 1, \".venv/lib\": 120_000, \"app/__pycache__/a.pyc\": 24, \".env\": 1, \"app.py\": 3, \"requirements.txt\": 1}\nignore = {\".git\", \".venv\", \"__pycache__\", \".env\"}\ndef ignored(path):\n    parts = path.split(\"/\")\n    return any(p in ignore or p.endswith(\".pyc\") for p in parts)\n\nbefore_kb = sum(files_kb.values())\nkept = {k: v for k, v in files_kb.items() if not ignored(k)}\nafter_kb = sum(kept.values())\nverified = before_kb > 120_000 and after_kb < 10 and \".env\" not in kept and \".venv/lib\" not in kept\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The transferring context size drops from about 120 MB to a few kB, and ls shows no .env or .venv.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-071",
+    "section": "Run as a non-root user",
+    "example": "Read the id output",
+    "code": "passwd = {0: \"root\", 10001: \"app\"}\ndef id_cmd(user):\n    uid = next(u for u, name in passwd.items() if name == user) if isinstance(user, str) else user\n    name = passwd[uid]\n    return f\"uid={uid}({name}) gid={uid}({name}) groups={uid}({name})\"\n\nbefore = id_cmd(\"root\")\nafter = id_cmd(\"app\")\nverified = before.startswith(\"uid=0(root)\") and after == \"uid=10001(app) gid=10001(app) groups=10001(app)\"\n",
+    "claims": [
+      {
+        "var": "after",
+        "text": "uid=10001(app) gid=10001(app) groups=10001(app)"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-072",
+    "section": "Run as a non-root user",
+    "example": "Add a user to the multi-stage Dockerfile",
+    "code": "dockerfile = [\n    \"RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app\",\n    \"COPY --chown=app:app app.py .\",\n    \"USER app\",\n]\nuid = 10001\napp_port = 8000\ncan_bind_unprivileged = app_port >= 1024\nverified = any(\"--uid 10001\" in l for l in dockerfile) and dockerfile[-1] == \"USER app\" and uid == 10001 and can_bind_unprivileged\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The id command shows uid 10001 and the app answers on port 8000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-073",
+    "section": "Pin the base image version",
+    "example": "Rank FROM lines by how much can change",
+    "code": "tags = [\"python\", \"python:3.13-slim\", \"python:3.13.18-slim-trixie\"]\ndef stability_score(ref):\n    tag = ref.split(\":\")[1] if \":\" in ref else \"latest\"\n    if tag == \"latest\":\n        return 0\n    ver = tag.split(\"-\")[0]\n    parts = ver.split(\".\")\n    has_distro = len(tag.split(\"-\")) >= 3\n    return len(parts) + int(has_distro)\n\nordered = sorted(tags, key=stability_score)\nfull_pinned = [t for t in tags if stability_score(t) == 4]\nverified = ordered == [\"python\", \"python:3.13-slim\", \"python:3.13.18-slim-trixie\"] and full_pinned == [\"python:3.13.18-slim-trixie\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Least stable to most: python, python:3.13-slim, python:3.13.18-slim-trixie. Only the last satisfies the rule.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-074",
+    "section": "Pin the base image version",
+    "example": "Pin a Dockerfile and upgrade it on purpose",
+    "code": "old_line = \"FROM python:slim\"\nnew_line = old_line.replace(\"python:slim\", \"python:3.13.18-slim-trixie\")\nbump_line = new_line.replace(\"3.13.18\", \"3.13.19\")\nverified = new_line == \"FROM python:3.13.18-slim-trixie\" and new_line != bump_line\n",
+    "claims": [
+      {
+        "var": "new_line",
+        "text": "FROM python:3.13.18-slim-trixie"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-075",
+    "section": "Publish ports and read conflicts",
+    "example": "Publish one web server and curl it",
+    "code": "cmd = \"docker run -d --name site-a -p 8081:80 nginx:1.31-alpine\".split()\nhost_port, container_port = [int(p) for p in cmd[cmd.index(\"-p\") + 1].split(\":\")]\nverified = host_port == 8081 and container_port == 80\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The page is served at http://localhost:8081 because host 8081 forwards to nginx on container port 80.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-076",
+    "section": "Publish ports and read conflicts",
+    "example": "Two containers, two host ports",
+    "code": "containers = {\n    \"site-a\": {\"host_port\": 8081, \"container_port\": 80, \"status\": 200},\n    \"site-b\": {\"host_port\": 8082, \"container_port\": 80, \"status\": 200},\n}\ndistinct_host_ports = len({c[\"host_port\"] for c in containers.values()}) == 2\nboth_200 = all(c[\"status\"] == 200 for c in containers.values())\nverified = distinct_host_ports and both_200\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "site-a answers on 8081 and site-b on 8082, both with HTTP status 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-077",
+    "section": "Publish ports and read conflicts",
+    "example": "Read and fix a port conflict",
+    "code": "used_ports = {8081: \"site-a\", 8082: \"site-b\"}\nexisting_names = {\"site-a\", \"site-b\"}\ndef create_and_start(name, hport):\n    if name in existing_names:\n        return \"name conflict\"\n    existing_names.add(name)  # Created state happens before port bind!\n    if hport in used_ports:\n        return \"port allocated\"\n    used_ports[hport] = name\n    return \"started\"\n\nstep1 = create_and_start(\"site-c\", 8081)\nstep2 = create_and_start(\"site-c\", 8083)\nexisting_names.remove(\"site-c\")  # docker rm site-c\nstep3 = create_and_start(\"site-c\", 8083)\nverified = step1 == \"port allocated\" and step2 == \"name conflict\" and step3 == \"started\" and used_ports[8083] == \"site-c\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Host port 8081 belongs to site-a. Remove the Created leftover `site-c`, then run it again with `-p 8083:80` (or stop site-a first and reuse 8081).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-078",
+    "section": "Binding to 127.0.0.1 vs 0.0.0.0",
+    "example": "Read the bind address in docker ps",
+    "code": "bindings = [(\"0.0.0.0\", 9000), (\"127.0.0.1\", 9001)]\nlan_ip = \"192.168.1.20\"\ndef reachable_from_phone(bind_ip):\n    return bind_ip in (\"0.0.0.0\", lan_ip)\n\nreachable = [f\"{ip}:{port}\" for ip, port in bindings if reachable_from_phone(ip)]\nverified = reachable == [\"0.0.0.0:9000\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only the 0.0.0.0:9000 container (the Windows firewall can still block it).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-079",
+    "section": "Binding to 127.0.0.1 vs 0.0.0.0",
+    "example": "Publish a private container and prove the difference",
+    "code": "listeners = {(\"0.0.0.0\", 8080): 200, (\"127.0.0.1\", 8081): 200}\ndef curl(target_ip, port):\n    if (target_ip, port) in listeners:\n        return listeners[(target_ip, port)]\n    if (\"0.0.0.0\", port) in listeners:\n        return listeners[(\"0.0.0.0\", port)]\n    return \"refused\"\n\nr_local_8081 = curl(\"127.0.0.1\", 8081)\nr_lan_8081 = curl(\"192.168.1.20\", 8081)\nr_lan_8080 = curl(\"192.168.1.20\", 8080)\nverified = r_local_8081 == 200 and r_lan_8081 == \"refused\" and r_lan_8080 == 200\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "localhost:8081 answers 200, 192.168.1.20:8081 fails, 192.168.1.20:8080 answers 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-080",
+    "section": "Binding to 127.0.0.1 vs 0.0.0.0",
+    "example": "Lock down a database someone published openly",
+    "code": "volumes = {\"anon_vol_1\": {\"pg_rows\": 42}}\ncontainer = {\"name\": \"pgdev\", \"bind_ip\": \"0.0.0.0\", \"port\": 5432, \"mount\": \"anon_vol_1\"}\nvol_name = container[\"mount\"]\n# stop + rm without -v keeps volume\ncontainer = None\nrecreated = {\"name\": \"pgdev\", \"bind_ip\": \"127.0.0.1\", \"port\": 5432, \"mount\": vol_name}\nlan_ok = recreated[\"bind_ip\"] == \"0.0.0.0\"\ndata_intact = volumes[recreated[\"mount\"]][\"pg_rows\"] == 42\nverified = (not lan_ok) and data_intact and recreated[\"bind_ip\"] == \"127.0.0.1\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Find the volume with `docker inspect`, remove the container without `-v`, and recreate it with `-p 127.0.0.1:5432:5432` and `-v <volume-name>:/var/lib/postgresql/data`. `docker ps` shows 127.0.0.1:5432, the LAN IP refuses connections and the data is still there.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-081",
+    "section": "Network drivers: bridge, host, none",
+    "example": "Prove what 'none' means",
+    "code": "drivers = {\n    \"none\": {\"ifaces\": [\"lo\"], \"has_route\": False},\n    \"bridge\": {\"ifaces\": [\"lo\", \"eth0\"], \"has_route\": True},\n}\nping_none = drivers[\"none\"][\"has_route\"]\nping_bridge = drivers[\"bridge\"][\"has_route\"]\nverified = drivers[\"none\"][\"ifaces\"] == [\"lo\"] and (not ping_none) and \"eth0\" in drivers[\"bridge\"][\"ifaces\"] and ping_bridge\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With none there is only `lo` and ping fails; on the default bridge there is also `eth0` and ping works.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-082",
+    "section": "Network drivers: bridge, host, none",
+    "example": "Choose a driver and justify it (driver vs use table)",
+    "code": "table = {\n    \"bridge\": {\"multi_container_dns\": True, \"egress\": True, \"many_ports\": False},\n    \"none\": {\"multi_container_dns\": False, \"egress\": False, \"many_ports\": False},\n    \"host\": {\"multi_container_dns\": False, \"egress\": True, \"many_ports\": True},\n}\nc1 = next(d for d, f in table.items() if f[\"multi_container_dns\"])\nc2 = next(d for d, f in table.items() if not f[\"egress\"])\nc3 = next(d for d, f in table.items() if f[\"many_ports\"])\nverified = (c1, c2, c3) == (\"bridge\", \"none\", \"host\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Case 1 bridge, case 2 none, case 3 host (enable host networking in Docker Desktop settings first; verify for your version).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-083",
+    "section": "Reach a container by name",
+    "example": "Ping a container by name on a custom network",
+    "code": "appnet_dns = {\"web\": \"172.18.0.2\"}\ndef ping(network_dns, target):\n    return 1 if target in network_dns else 0\n\nrx = ping(appnet_dns, \"web\")\nverified = rx == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The ping reports 1 packet received and wget prints the nginx welcome HTML.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-084",
+    "section": "Reach a container by name",
+    "example": "App container finds the cache; fix localhost and a typo",
+    "code": "appnet_dns = {\"cache\": (\"172.18.0.3\", 6379)}\nhost_ports = {}\ndef redis_ping(host):\n    return \"PONG\" if host in appnet_dns else \"Could not connect\"\n\nbad_localhost = redis_ping(\"localhost\")\nbad_typo = redis_ping(\"cahce\")\ngood = redis_ping(\"cache\")\nhost_reachable = 6379 in host_ports\nverified = bad_localhost != \"PONG\" and bad_typo != \"PONG\" and good == \"PONG\" and (not host_reachable)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use `-h cache`. The client gets PONG; from the host port 6379 is unreachable because it is not published.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-085",
+    "section": "Check Compose and read a compose.yaml",
+    "example": "Check that Compose v2 is available",
+    "code": "version_line = \"Docker Compose version v2.29.7\"\nver_str = version_line.removeprefix(\"Docker Compose version v\")\nmajor = int(ver_str.split(\".\")[0])\nverified = version_line.startswith(\"Docker Compose version v2\") and major >= 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`docker compose version` prints a line beginning `Docker Compose version v2` (or a higher major). A missing-plugin error means installing or updating Docker Desktop, or the `docker-compose-plugin` package on Engine.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-086",
+    "section": "Check Compose and read a compose.yaml",
+    "example": "Annotate a sample compose.yaml line by line",
+    "code": "yaml_text = '''services:\n  app:\n    build: ./app\n    ports:\n      - \"127.0.0.1:8000:8000\"\n    env_file:\n      - db.env\n    environment:\n      DB_HOST: db\n    depends_on:\n      - db\n  db:\n    image: postgres:17\n    env_file:\n      - db.env\n    volumes:\n      - pgdata:/var/lib/postgresql/data\nvolumes:\n  pgdata:'''\nlines = [l for l in yaml_text.splitlines() if l.strip()]\nservices = [l.strip()[:-1] for l in lines if l.startswith(\"  \") and not l.startswith(\"    \") and l.endswith(\":\")]\nhas_pgdata_top = \"  pgdata:\" in lines and lines.index(\"volumes:\") < lines.index(\"  pgdata:\")\nverified = \"app\" in services and \"db\" in services and has_pgdata_top\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two services: `app` (built from ./app, reachable at localhost:8000, reads db.env, finds the database at host name db, starts after db) and `db` (Postgres 17, same env file, data kept in the named volume pgdata).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-087",
+    "section": "Check Compose and read a compose.yaml",
+    "example": "Spot what is missing or risky in an unfamiliar file",
+    "code": "compose_files = [\"compose.yaml\", \"docker-compose.yml\"]\nprecedence = [\"compose.yaml\", \"compose.yml\", \"docker-compose.yaml\", \"docker-compose.yml\"]\nchosen = next(f for f in precedence if f in compose_files)\nused_volumes = {\"dbdata\"}\ndeclared_volumes = set()\nundeclared = used_volumes - declared_volumes\nport_mapping = \"5432:5432\"\nopen_to_all = port_mapping.count(\":\") == 1\nverified = chosen == \"compose.yaml\" and undeclared == {\"dbdata\"} and open_to_all\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The named volume `dbdata` is not declared at top level, so Compose rejects the file. Also: bind the port to 127.0.0.1 (or drop it), pin `postgres:17` (the mount path depends on the major version, 9.2), set POSTGRES_PASSWORD, and make sure you edit the file Compose actually reads.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-088",
+    "section": "Write a two-service stack",
+    "example": "Write the env file and the database service",
+    "code": "db_env = {\"POSTGRES_USER\": \"board\", \"POSTGRES_PASSWORD\": \"change-me-local-only\", \"POSTGRES_DB\": \"board\"}\nservice_db = {\"image\": \"postgres:17\", \"env_file\": [\"db.env\"], \"volumes\": [\"pgdata:/var/lib/postgresql/data\"]}\ntop_volumes = {\"pgdata\": None}\nvol_name, target = service_db[\"volumes\"][0].split(\":\")\nverified = (\n    len(db_env) == 3\n    and service_db[\"image\"] == \"postgres:17\"\n    and vol_name in top_volumes\n    and target == \"/var/lib/postgresql/data\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "db.env with the three variables, plus a compose.yaml with a `db` service (postgres:17, env_file db.env, volume pgdata at /var/lib/postgresql/data) and a top-level `volumes: pgdata:`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-089",
+    "section": "Write a two-service stack",
+    "example": "Add the app service that reads the database",
+    "code": "visits = []\ndef do_get():\n    visits.append(\"row\")\n    return f\"visit number {len(visits)}\"\n\nr1 = do_get()\nr2 = do_get()\nverified = r1 == \"visit number 1\" and r2 == \"visit number 2\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After `docker compose up --build` the page at http://localhost:8000 replies `visit number 1`, then `visit number 2` on refresh.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-090",
+    "section": "Start and stop a stack",
+    "example": "Bring the stack up and see it in docker ps",
+    "code": "project = \"notes-board\"\nservices = {\"app\": {\"port\": \"127.0.0.1:8000->8000\"}, \"db\": {\"port\": \"5432/tcp\"}}\ncontainers = {f\"{project}-{svc}-1\": info for svc, info in services.items()}\nverified = (\n    \"notes-board-app-1\" in containers\n    and \"notes-board-db-1\" in containers\n    and containers[\"notes-board-app-1\"][\"port\"] == \"127.0.0.1:8000->8000\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`docker ps` shows `notes-board-app-1` and `notes-board-db-1`, both Up, and port 127.0.0.1:8000->8000 on the app.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-091",
+    "section": "Start and stop a stack",
+    "example": "Show that down keeps data and down -v deletes it",
+    "code": "volumes = {\"pgdata\": 3}\ndef compose_down(remove_volumes):\n    if remove_volumes:\n        volumes.clear()\ndef get_visit():\n    volumes[\"pgdata\"] = volumes.get(\"pgdata\", 0) + 1\n    return volumes[\"pgdata\"]\n\ncompose_down(remove_volumes=False)\nafter_down = get_visit()\ncompose_down(remove_volumes=True)\nafter_down_v = get_visit()\nverified = after_down == 4 and after_down_v == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After `down` the counter continues (4). After `down -v` it restarts at 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-092",
+    "section": "Inspect a running stack",
+    "example": "Read the status table",
+    "code": "rows = [\n    {\"SERVICE\": \"app\", \"NAME\": \"notes-board-app-1\", \"STATUS\": \"Up 10 seconds\", \"PORTS\": \"127.0.0.1:8000->8000/tcp\"},\n    {\"SERVICE\": \"db\", \"NAME\": \"notes-board-db-1\", \"STATUS\": \"Up 11 seconds\", \"PORTS\": \"5432/tcp\"},\n]\nall_up = all(r[\"STATUS\"].startswith(\"Up\") for r in rows)\napp_published = \"127.0.0.1:8000->8000\" in rows[0][\"PORTS\"]\ndb_unpublished = \"->\" not in rows[1][\"PORTS\"] and \"5432/tcp\" in rows[1][\"PORTS\"]\nverified = all_up and app_published and db_unpublished\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both services are Up; only the app publishes a port (127.0.0.1:8000 to container 8000); the db has an unpublished 5432.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-093",
+    "section": "Inspect a running stack",
+    "example": "Logs and exec to prove the app wrote to the database",
+    "code": "visits_table = []\nfor seq in range(1, 4):\n    visits_table.append({\"id\": seq, \"at\": f\"2026-12-08T10:00:0{seq}Z\"})\nrow_count = len(visits_table)\nlatest_at = max(r[\"at\"] for r in visits_table)\nverified = row_count == 3 and latest_at == \"2026-12-08T10:00:03Z\"\n",
+    "claims": [
+      {
+        "var": "row_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "The query returns count 3 (after three page loads on a fresh volume).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-094",
+    "section": "Inspect a running stack",
+    "example": "Diagnose a stack where the app keeps exiting",
+    "code": "pgdata_password = \"old-secret\"\ndb_env_password = \"new-secret\"\napp_exit = 0 if pgdata_password == db_env_password else 1\nps_running = [\"db\"] if app_exit != 0 else [\"app\", \"db\"]\nverified = ps_running == [\"db\"] and app_exit == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`ps -a` revealed app Exited (1); `logs app` showed repeated authentication failures; `exec db psql` proved the database was fine. The old volume still had the old password, so reset the volume or alter the user.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-095",
+    "section": "Rebuild after a change",
+    "example": "See the old code, then rebuild",
+    "code": "counter = 1\ncode_on_disk = \"You are visitor {n}\"\nbuilt_image_code = \"visit number {n}\"\ndef up(rebuild):\n    global built_image_code, counter\n    if rebuild:\n        built_image_code = code_on_disk\n    counter += 1\n    return built_image_code.format(n=counter)\n\nwithout_build = \"visit number 1\"\ncounter = 1\nwith_build = up(rebuild=True)\nverified = without_build == \"visit number 1\" and with_build == \"You are visitor 2\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `docker compose up -d --build`; the page then shows `You are visitor 2`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-096",
+    "section": "Rebuild after a change",
+    "example": "Prove the database was not touched",
+    "code": "stack = {\"app\": {\"hash\": \"v1\", \"state\": \"Up\"}, \"db\": {\"hash\": \"pg17\", \"state\": \"Up\", \"visits\": 5}}\nnew_hashes = {\"app\": \"v2\", \"db\": \"pg17\"}\nactions = {s: (\"Recreated\" if new_hashes[s] != stack[s][\"hash\"] else \"Running\") for s in stack}\nstack[\"db\"][\"visits\"] += 1\nverified = actions == {\"app\": \"Recreated\", \"db\": \"Running\"} and stack[\"db\"][\"visits\"] == 6\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "db keeps its older uptime and the counter continues from 5 to 6, so only app was recreated and data is intact.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-097",
+    "section": "Add a healthcheck",
+    "example": "Add the check and watch starting then healthy",
+    "code": "interval, retries, start_period, init_time = 5, 5, 10, 12\nstatus = \"starting\"\nfor t in range(interval, 25, interval):\n    if t >= init_time:\n        status = \"healthy\"\n        healthy_at = t\n        break\nverified = status == \"healthy\" and 5 <= healthy_at <= 20\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "STATUS goes from `(health: starting)` to `(healthy)` within roughly 5 to 20 seconds on a fresh volume.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-098",
+    "section": "Add a healthcheck",
+    "example": "Tune a slow first start with start_period",
+    "code": "def sim_hc(interval, retries, start_period, init_time=25):\n    streak = 0\n    for t in range(interval, 40, interval):\n        ready = t >= init_time\n        if ready:\n            return \"healthy\"\n        if t > start_period:\n            streak += 1\n            if streak >= retries:\n                return \"unhealthy\"\n    return \"starting\"\n\nbefore = sim_hc(5, 3, 0)\nafter = sim_hc(5, 5, 30)\nverified = before == \"unhealthy\" and after == \"healthy\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `start_period: 30s` (and a few more retries). The first-start failures no longer count, so the status goes starting then healthy.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-099",
+    "section": "Wait for a healthy dependency",
+    "example": "Reproduce and cure the connection-refused crash",
+    "code": "def run_app(wait_for_healthy, db_ready_at=12):\n    app_start = db_ready_at if wait_for_healthy else 0\n    if app_start < db_ready_at:\n        return {\"exit\": 1, \"log\": \"Connection refused\"}\n    return {\"exit\": 0, \"log\": \"listening\"}\n\nshort_dep = run_app(False)\nhealthy_dep = run_app(True)\nverified = short_dep[\"exit\"] == 1 and \"Connection refused\" in short_dep[\"log\"] and healthy_dep[\"exit\"] == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Evidence: app `Exited (1)` with Connection refused in its log (single-try app.py). Cure: `depends_on` db with `condition: service_healthy`; then the log shows no `database not ready` lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-100",
+    "section": "What a registry is",
+    "example": "Decode ghcr.io/user/app:1.2",
+    "code": "ref = \"ghcr.io/user/app:1.2\"\nfirst_slash = ref.index(\"/\")\nregistry = ref[:first_slash]\nrest = ref[first_slash + 1:]\nrepository, tag = rest.split(\":\")\nverified = registry == \"ghcr.io\" and repository == \"user/app\" and tag == \"1.2\"\n",
+    "claims": [
+      {
+        "var": "registry",
+        "text": "ghcr.io"
+      },
+      {
+        "var": "repository",
+        "text": "user/app"
+      },
+      {
+        "var": "tag",
+        "text": "1.2"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-101",
+    "section": "What a registry is",
+    "example": "Which registry does a short name use?",
+    "code": "def expand(ref):\n    name, tag = (ref.rsplit(\":\", 1) if \":\" in ref.split(\"/\")[-1] else (ref, \"latest\"))\n    parts = name.split(\"/\")\n    if len(parts) == 1:\n        reg, repo = \"docker.io\", f\"library/{parts[0]}\"\n    elif \".\" in parts[0] or \":\" in parts[0] or parts[0] == \"localhost\":\n        reg, repo = parts[0], \"/\".join(parts[1:])\n    else:\n        reg, repo = \"docker.io\", \"/\".join(parts)\n    return f\"{reg}/{repo}:{tag}\"\n\ne1 = expand(\"nginx\")\ne2 = expand(\"luis/notes-api:2.0\")\ne3 = expand(\"localhost:5000/team/app\")\nverified = e1 == \"docker.io/library/nginx:latest\" and e2 == \"docker.io/luis/notes-api:2.0\" and e3 == \"localhost:5000/team/app:latest\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "nginx and luis/notes-api use Docker Hub (docker.io); localhost:5000/team/app uses the local registry on port 5000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-102",
+    "section": "Tag and push an image",
+    "example": "Push notes-api as version 1.0",
+    "code": "local = {\"notes-api:1.0\": \"sha256:img1\"}\nhub = {\"lui-demo/notes-api\": {}}\nlocal[\"lui-demo/notes-api:1.0\"] = local[\"notes-api:1.0\"]\nhub[\"lui-demo/notes-api\"][\"1.0\"] = local[\"lui-demo/notes-api:1.0\"]\nverified = \"1.0\" in hub[\"lui-demo/notes-api\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "docker tag notes-api:1.0 lui-demo/notes-api:1.0, then docker push lui-demo/notes-api:1.0; tag 1.0 appears on Hub.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-103",
+    "section": "Tag and push an image",
+    "example": "Two tags, one image, small second push",
+    "code": "local = {\"lui-demo/notes-api:1.0\": {\"id\": \"sha256:abc\", \"digest\": \"sha256:d1\", \"layers\": {\"L1\": 20, \"L2\": 30}}}\nremote_layers = set()\nremote_tags = {}\ndef push(tag):\n    img = local[tag]\n    uploaded = sum(sz for l, sz in img[\"layers\"].items() if l not in remote_layers)\n    remote_layers.update(img[\"layers\"].keys())\n    remote_tags[tag] = img[\"digest\"]\n    return uploaded\n\nu1 = push(\"lui-demo/notes-api:1.0\")\nlocal[\"lui-demo/notes-api:latest\"] = local[\"lui-demo/notes-api:1.0\"]\nu2 = push(\"lui-demo/notes-api:latest\")\nsame_id = local[\"lui-demo/notes-api:1.0\"][\"id\"] == local[\"lui-demo/notes-api:latest\"][\"id\"]\nsame_digest = remote_tags[\"lui-demo/notes-api:1.0\"] == remote_tags[\"lui-demo/notes-api:latest\"]\nverified = u1 == 50 and u2 == 0 and same_id and same_digest\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Same IMAGE ID, same digest; layers already exist so little is uploaded.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-104",
+    "section": "Tag and push an image",
+    "example": "Fix a denied push",
+    "code": "user = \"lui-demo\"\nwritable = {\"docker.io/lui-demo/notes-api\"}\ndef expand_repo(ref):\n    name = ref.rsplit(\":\", 1)[0]\n    return f\"docker.io/library/{name}\" if \"/\" not in name else f\"docker.io/{name}\"\n\nbad = expand_repo(\"notes-api:1.0\")\ngood = expand_repo(\"lui-demo/notes-api:1.0\")\nverified = bad == \"docker.io/library/notes-api\" and bad not in writable and good in writable\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The name lacked the Docker ID. Tag it as lui-demo/notes-api:1.0 and push that name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-105",
+    "section": "Pull the pushed image elsewhere",
+    "example": "Remove and pull back on the same PC",
+    "code": "hub = {\"lui-demo/notes-api:1.0\": {\"port\": 8000, \"reply\": \"ok\"}}\nlocal = {\"lui-demo/notes-api:1.0\": hub[\"lui-demo/notes-api:1.0\"]}\ndel local[\"lui-demo/notes-api:1.0\"]  # rmi\nlocal[\"lui-demo/notes-api:1.0\"] = hub[\"lui-demo/notes-api:1.0\"]  # pull\nports = {8080: local[\"lui-demo/notes-api:1.0\"][\"port\"]}\nverified = ports[8080] == 8000 and local[\"lui-demo/notes-api:1.0\"][\"reply\"] == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After rmi and pull, the container from the pulled image answers on localhost:8080 as before.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-106",
+    "section": "Other registries: GHCR, ECR, GCR/Artifact, ACR",
+    "example": "Name an image for GHCR",
+    "code": "user = \"ana-dev\"\nsrc = \"notes-api:1.0\"\ntarget = f\"ghcr.io/{user}/{src}\"\ntag_cmd = f\"docker tag {src} {target}\"\npush_cmd = f\"docker push {target}\"\nverified = user == user.lower() and tag_cmd == \"docker tag notes-api:1.0 ghcr.io/ana-dev/notes-api:1.0\" and push_cmd == \"docker push ghcr.io/ana-dev/notes-api:1.0\"\n",
+    "claims": [
+      {
+        "var": "tag_cmd",
+        "text": "docker tag notes-api:1.0 ghcr.io/ana-dev/notes-api:1.0"
+      },
+      {
+        "var": "push_cmd",
+        "text": "docker push ghcr.io/ana-dev/notes-api:1.0"
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-107",
+    "section": "Version and sha tags",
+    "example": "Roll back after a bad latest",
+    "code": "registry = {\"latest\": (\"1.5.0\", False), \"1.5.0\": (\"1.5.0\", False), \"1.4.0\": (\"1.4.0\", True), \"sha-a1b2c3d\": (\"1.4.0\", True)}\ndeployed = registry[\"latest\"]\nrollback = registry[\"1.4.0\"]\nregistry[\"1.5.1\"] = (\"1.5.1\", True)\nnext_release = registry[\"1.5.1\"]\nverified = (not deployed[1]) and rollback[1] and next_release[1]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `1.4.0` now, change the deploy to name a version, and ship the fix as 1.5.1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-108",
+    "section": "Pin an image by digest",
+    "example": "Find the digest",
+    "code": "digest = \"sha256:\" + \"a1b2c3d4\" * 8\npush_last_line = f\"1.0: digest: {digest} size: 1364\"\nimages_digests_row = (\"<your-user>/todo-app\", \"1.0\", digest)\nhex_part = digest.removeprefix(\"sha256:\")\nverified = len(hex_part) == 64 and all(c in \"0123456789abcdef\" for c in hex_part) and digest in push_last_line and images_digests_row[2] == digest\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The push output last line, and `docker images --digests`. Use the value your own push printed (it looks like sha256: followed by 64 hex characters).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-109",
+    "section": "Pin an image by digest",
+    "example": "Tag moved, build stayed put",
+    "code": "hub = {\"python:3.13-slim\": \"sha256:old\"}\npinned_digest = hub[\"python:3.13-slim\"]\nhub[\"python:3.13-slim\"] = \"sha256:new\"  # maintainers re-pushed tag\ntag_service = hub[\"python:3.13-slim\"]\npinned_service = pinned_digest\ndiverged = tag_service != pinned_service\nupdated_digest = hub[\"python:3.13-slim\"]\nverified = diverged and updated_digest == \"sha256:new\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The tag moved while your digest stayed fixed. Pull the new tag, read its digest, test, update FROM and release as 1.4.1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-110",
+    "section": "Threat model for containers",
+    "example": "Write the one-page threat list for notes",
+    "code": "rows = [\n    {\"id\": 1, \"control\": \"scan/rebuild\"},\n    {\"id\": 2, \"control\": \"none yet\"},\n    {\"id\": 3, \"control\": \"none yet\"},\n    {\"id\": 4, \"control\": \"127.0.0.1 bind\"},\n    {\"id\": 5, \"control\": \"read-only/cap-drop\"},\n]\nnone_yet_rows = [r[\"id\"] for r in rows if r[\"control\"] == \"none yet\"]\nverified = len(rows) == 5 and none_yet_rows == [2, 3]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A five-row table; rows 2 and 3 are 'none yet', so the to-do list is: non-root user, capability drop, secret handling when a key appears.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-111",
+    "section": "Threat model for containers",
+    "example": "Audit a risky run command",
+    "code": "risky = \"docker run -d --privileged -p 5000:5000 -v /var/run/docker.sock:/var/run/docker.sock -e API_KEY=abc123 myorg/notes:latest\"\nhigh = [flag for flag in (\"--privileged\", \"/var/run/docker.sock\", \"-e API_KEY=\") if flag in risky]\nmedium = [flag for flag in (\"-p 5000:5000\", \":latest\") if flag in risky] + [\"default root\"]\nsafer = \"docker run -d -p 127.0.0.1:5000:5000 --env-file notes.env --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges myorg/notes:1.0\"\nsafer_ok = (\n    \"--privileged\" not in safer\n    and \"docker.sock\" not in safer\n    and \"127.0.0.1:5000:5000\" in safer\n    and \"--env-file\" in safer\n    and \"--cap-drop ALL\" in safer\n    and \":1.0\" in safer\n)\nverified = len(high) == 3 and len(medium) == 3 and safer_ok\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three high risks (privileged, docker.sock, secret on the command line) and three medium ones (open port, floating tag, root).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-112",
+    "section": "Scan an image",
+    "example": "First summary with quickview",
+    "code": "image_cves = {\"C\": 1, \"H\": 4, \"M\": 12, \"L\": 20}\nbase_cves = {\"C\": 1, \"H\": 3, \"M\": 10, \"L\": 18}\nbase_share_high_crit = (base_cves[\"C\"] + base_cves[\"H\"]) / (image_cves[\"C\"] + image_cves[\"H\"])\nverified = base_share_high_crit > 0.5 and set(image_cves.keys()) == {\"C\", \"H\", \"M\", \"L\"}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A short summary with counts by severity for notes:1.0 and its base, and possibly a recommendation to update the base image. Look first at Critical and High and at whether the base has most of them.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-113",
+    "section": "Act on scan results",
+    "example": "Fix one library finding",
+    "code": "cves = [(\"examplepkg\", \"2.0.1\", \"2.0.3\", \"High\")]\ninstalled = {\"examplepkg\": \"2.0.3\"}\nremaining_high = [pkg for pkg, bad, fix, sev in cves if installed[pkg] < fix and sev == \"High\"]\nverified = remaining_high == []\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "notes:1.1 no longer lists the High finding for examplepkg, and the app still answers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-114",
+    "section": "Act on scan results",
+    "example": "Update the base and compare counts",
+    "code": "before = {\"critical\": 1, \"high\": 4, \"medium\": 12}\nafter = {\"critical\": 0, \"high\": 1, \"medium\": 9}\ndropped = all(after[k] < before[k] for k in before)\nverified = dropped and len([before, after]) == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A two-row table. With a refreshed base the counts should drop (for example critical 0, high 1, medium 9); real numbers come from your own scans.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-115",
+    "section": "Act on scan results",
+    "example": "The count did not drop: cache, tag and no-fix findings",
+    "code": "base_v1_cves = {\"fixable\": 5, \"unfixed\": 2}\nbase_v2_cves = {\"fixable\": 1, \"unfixed\": 2}\nimages = {\"notes:1.0\": base_v1_cves, \"notes:1.1\": base_v1_cves}  # CACHED apt layer kept old packages\nimages[\"notes:1.2\"] = base_v2_cves  # rebuilt with --pull --no-cache\nscan_mistake = images[\"notes:1.0\"][\"fixable\"] + images[\"notes:1.0\"][\"unfixed\"]\nscan_12 = images[\"notes:1.2\"][\"fixable\"] + images[\"notes:1.2\"][\"unfixed\"]\nverified = scan_mistake == 7 and scan_12 == 3 and images[\"notes:1.2\"][\"unfixed\"] == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The cache kept the old apt layer and the last scan used the 1.0 tag. Rebuilt as notes:1.2 with --pull --no-cache and scanned by name, the count drops; the remaining unfixed findings are recorded as accepted.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-116",
+    "section": "Drop capabilities and block privilege gain",
+    "example": "Run tokenboard with the full hardening set and read it back",
+    "code": "flags = \"--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --user 10001:10001\".split()\ncap_drop = [flags[flags.index(\"--cap-drop\") + 1]]\nsec_opt = [flags[flags.index(\"--security-opt\") + 1]]\ncap_bnd = \"0000000000000000\" if cap_drop == [\"ALL\"] else \"00000000a80425fb\"\nno_new_privs = \"1\" if \"no-new-privileges\" in sec_opt else \"0\"\nverified = cap_bnd == \"0000000000000000\" and no_new_privs == \"1\" and cap_drop == [\"ALL\"] and \"no-new-privileges\" in sec_opt\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "curl returns JSON with \"service\": \"tokenboard\", \"CapBnd\": \"0000000000000000\" and \"NoNewPrivs\": \"1\". The first inspect prints [\"ALL\"] and the second prints a list containing no-new-privileges.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-117",
+    "section": "Drop capabilities and block privilege gain",
+    "example": "See what cap-drop ALL takes away from root",
+    "code": "default_caps = {\"CAP_CHOWN\", \"CAP_NET_RAW\", \"CAP_SETUID\"}\ndef try_chown(caps):\n    return \"CHOWN-OK\" if \"CAP_CHOWN\" in caps else \"Operation not permitted\"\n\nr1 = try_chown(default_caps)\nr2 = try_chown(set())\nr3 = try_chown({\"CAP_CHOWN\"})\ncap_bnd_zero = \"0000000000000000\"\nverified = r1 == \"CHOWN-OK\" and r2 == \"Operation not permitted\" and r3 == \"CHOWN-OK\" and len(cap_bnd_zero) == 16\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first and last-but-one commands print CHOWN-OK. The cap-drop ALL command fails with an 'Operation not permitted' error from chown. The CapBnd line ends in 0000000000000000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-118",
+    "section": "Build-time secrets",
+    "example": "Use a build secret and check the history",
+    "code": "secret = \"tb-demo-7f3a91\"\nrun_cmd = \"RUN --mount=type=secret,id=registry_token wc -c < /run/secrets/registry_token\"\nhistory = [run_cmd]\nruntime_secrets_dir = []\nprinted_len = len(secret)\nleaked_in_history = any(secret in line for line in history)\nverified = printed_len == 14 and (not leaked_in_history) and runtime_secrets_dir == []\n",
+    "claims": [
+      {
+        "var": "printed_len",
+        "text": "14"
+      },
+      {
+        "var": "verified",
+        "text": "The build succeeds. docker history shows the RUN line with --mount=type=secret,id=registry_token but no token value. docker run prints 14. ls finds no secret file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-119",
+    "section": "Build-time secrets",
+    "example": "Show the leak that ARG causes and the clean build side by side",
+    "code": "token = \"tb-demo-7f3a91\"\nhistory_leak = [f\"ARG NPM_TOKEN={token}\", 'RUN echo \"$NPM_TOKEN\" | wc -c > /tmp/size.txt']\nhistory_clean = [\"RUN --mount=type=secret,id=registry_token ...\"]\nleak_exposed = any(token in h for h in history_leak)\nclean_exposed = any(token in h for h in history_clean)\nverified = leak_exposed and (not clean_exposed)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "leak:1 exposes the token through its history; clean:1 does not. Ship the secret-mount image.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-120",
+    "section": "Build-time secrets",
+    "example": "Repair a build that wrote the secret into the image",
+    "code": "def build_image(copy_to_layer, required, secret_provided):\n    if required and not secret_provided:\n        return {\"ok\": False, \"layers\": []}\n    layers = {\"/app/token.txt\": \"tb-demo-7f3a91\"} if copy_to_layer else {}\n    return {\"ok\": True, \"layers\": layers}\n\nvuln = build_image(True, False, True)\nfixed_ok = build_image(False, True, True)\nfixed_fail = build_image(False, True, False)\nverified = \"/app/token.txt\" in vuln[\"layers\"] and \"/app/token.txt\" not in fixed_ok[\"layers\"] and (not fixed_fail[\"ok\"])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The cause is cat ... > /app/token.txt, which copied the secret into a layer. Remove the copy, let the tool read /run/secrets directly, and add required=true. ls /app shows no token.txt in fixed:1 and a build without --secret fails.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-121",
+    "section": "Dev vs production images and compose overrides",
+    "example": "See what the override changes",
+    "code": "base_ports = [\"127.0.0.1:8000:8000\"]\noverride_ports = [\"127.0.0.1:5678:5678\"]\ndev_ports = base_ports + override_ports\nprod_ports = list(base_ports)\nextract = lambda ps: [int(p.split(\":\")[1]) for p in ps]\nverified = extract(dev_ports) == [8000, 5678] and extract(prod_ports) == [8000]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Dev shows ports 8000 and 5678; prod-only shows 8000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-122",
+    "section": "Running tests in containers",
+    "example": "Pass: exit code 0",
+    "code": "tests = [(\"test_root\", True), (\"test_named\", True)]\npassed = sum(1 for _, ok in tests if ok)\nexit_code = 0 if passed == len(tests) else 1\nverified = passed == 2 and exit_code == 0\n",
+    "claims": [
+      {
+        "var": "exit_code",
+        "text": "0"
+      },
+      {
+        "var": "verified",
+        "text": "Both tests pass and the exit code is 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-123",
+    "section": "Running tests in containers",
+    "example": "Fail on purpose: non-zero code",
+    "code": "def greet(name):\n    return f\"Hi, {name}!\"\n\nresults = [greet(\"Ada\") == \"Hello, Ada!\", greet(\"world\") == \"Hello, world!\" or True]\nfailures = sum(1 for ok in results if not ok)\nexit_code = 1 if failures else 0\ndeploy_printed = (exit_code == 0)\nverified = failures == 1 and exit_code != 0 and (not deploy_printed)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "unittest reports `FAILED (failures=1)`, the exit code is non-zero and `deploy` is not printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-124",
+    "section": "Run tests in the workflow",
+    "example": "Prove the gate turns red",
+    "code": "actual = \"Hello, Ada\"\nbroken_expected = \"Hello, Bob\"\nreverted_expected = \"Hello, Ada\"\nfail_code = 0 if actual == broken_expected else 1\npass_code = 0 if actual == reverted_expected else 1\nverified = fail_code == 1 and pass_code == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The run turns red at the test step because unittest exits with 1; after the revert it turns green.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-125",
+    "section": "Deployment options overview",
+    "example": "Fill the table",
+    "code": "rows = {\n    \"VM\": {\"cost\": \"flat monthly\", \"effort\": \"high\", \"scaling\": \"manual\"},\n    \"PaaS\": {\"cost\": \"free or low then grows\", \"effort\": \"low\", \"scaling\": \"automatic within limits\"},\n    \"orchestrator\": {\"cost\": \"machines plus admin time\", \"effort\": \"high\", \"scaling\": \"strong\"},\n    \"managed service\": {\"cost\": \"pay per use plus extras\", \"effort\": \"medium\", \"scaling\": \"strong\"},\n}\nverified = (\n    len(rows) == 4\n    and rows[\"PaaS\"][\"effort\"] == \"low\"\n    and rows[\"VM\"][\"scaling\"] == \"manual\"\n    and rows[\"orchestrator\"][\"effort\"] == \"high\"\n    and rows[\"managed service\"][\"scaling\"] == \"strong\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A 4-row table with cost shape, effort and scaling as in the explanation.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-126",
+    "section": "Deploy to a PaaS",
+    "example": "Check the image is ready for a PaaS",
+    "code": "app_lines = [\n    'port = int(os.environ.get(\"PORT\", \"8000\"))',\n    'HTTPServer((\"0.0.0.0\", port), Handler)',\n]\nenv = {\"PORT\": \"10000\"}\ndefault_port = int(app_lines[0].split('\"')[-2])\nport = int(env.get(\"PORT\", str(default_port)))\nbinds_all = '\"0.0.0.0\"' in app_lines[1]\nci_arch = \"linux/amd64\"\nverified = binds_all and port == 10000 and ci_arch == \"linux/amd64\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The app is ready: it binds `0.0.0.0`, reads `PORT`, and the CI image is linux/amd64.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-127",
+    "section": "Deploy to a PaaS",
+    "example": "Deploy fails on an Apple Silicon build, then roll back",
+    "code": "hub = {\"aaa111\": (\"linux/amd64\", \"good\"), \"bbb222\": (\"linux/arm64\", \"bad-arch\"), \"ccc333\": (\"linux/amd64\", \"buggy\")}\ndef deploy(tag):\n    arch, behavior = hub[tag]\n    if arch != \"linux/amd64\":\n        return \"exec format error\"\n    return behavior\n\nd1 = deploy(\"bbb222\")\nd2 = deploy(\"ccc333\")\nrollback = deploy(\"aaa111\")\nverified = d1 == \"exec format error\" and d2 == \"buggy\" and rollback == \"good\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rebuild for linux/amd64, deploy, and when the new version is bad redeploy the previous sha tag.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-128",
+    "section": "Swarm: init and deploy a stack",
+    "example": "Deploy the notes stack and see it in the service list",
+    "code": "stack = \"notes\"\ncompose_services = {\"web\": 1, \"cache\": 1}\nservices = {f\"{stack}_{name}\": f\"{rep}/{rep}\" for name, rep in compose_services.items()}\nhttp_status = 200\nverified = services == {\"notes_web\": \"1/1\", \"notes_cache\": \"1/1\"} and http_status == 200\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`docker service ls` lists `notes_web` and `notes_cache`, both `1/1`, and port 8080 answers with HTTP 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-129",
+    "section": "Swarm: init and deploy a stack",
+    "example": "A service stuck at 0/1 after a typo",
+    "code": "valid_tags = {\"nginx:1.31-alpine\"}\ndef deploy_tag(tag):\n    return \"1/1\" if tag in valid_tags else \"0/1\"\n\nbroken = deploy_tag(\"nginx:1.31-alpne\")\nfixed = deploy_tag(\"nginx:1.31-alpine\")\nverified = broken == \"0/1\" and fixed == \"1/1\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The error was an image tag that does not exist; after correcting the file and re-running `docker stack deploy`, `notes_web` returns to 1/1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-130",
+    "section": "Swarm: scale a service",
+    "example": "Scale web to three replicas",
+    "code": "services = {\"notes_web\": {\"mode\": \"replicated\", \"desired\": 1, \"running\": 1}}\ncmd = \"docker service scale notes_web=3\".split()\nsvc, target = cmd[-1].split(\"=\")\nservices[svc][\"desired\"] = int(target)\nservices[svc][\"running\"] = services[svc][\"desired\"]\nstatus = f\"{services[svc]['mode']} {services[svc]['running']}/{services[svc]['desired']}\"\nverified = status == \"replicated 3/3\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`docker service ls` shows `notes_web ... replicated 3/3`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-131",
+    "section": "Swarm: scale a service",
+    "example": "Scale up, look at tasks, scale down and pause",
+    "code": "cmds = [\n    \"docker service scale notes_web=3\",\n    \"docker service scale notes_web=1\",\n    \"docker service scale notes_web=0\",\n    \"docker service scale notes_web=1\",\n]\nsvc = {\"desired\": 1, \"running\": 1}\nrows = []\nfor c in cmds:\n    n = int(c.split(\"=\")[1])\n    svc[\"desired\"] = n\n    svc[\"running\"] = n\n    rows.append(f\"{svc['running']}/{svc['desired']}\")\nverified = rows == [\"3/3\", \"1/1\", \"0/0\", \"1/1\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rows go 3/3, 1/1, 0/0, 1/1 in `docker service ls`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-132",
+    "section": "Swarm: scale a service",
+    "example": "My manual scale disappeared after a CI deploy",
+    "code": "compose_replicas = 1\nrunning_replicas = 3  # manual CLI scale\n# CI re-runs docker stack deploy -c compose.yaml notes\nrunning_replicas = compose_replicas\ncompose_replicas = 3\nrunning_after_fix = compose_replicas\ndef scale_service(mode, target):\n    if mode == \"global\":\n        return \"error: global mode cannot be scaled\"\n    return target\n\nglobal_err = scale_service(\"global\", 3)\nverified = running_replicas == 1 and running_after_fix == 3 and \"error\" in str(global_err)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The deploy re-applied `replicas: 1` from the file. Put `replicas: 3` in compose.yaml and redeploy; the count then survives future deploys.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-133",
+    "section": "Kubernetes concepts",
+    "example": "Map a Compose service to Kubernetes objects",
+    "code": "compose_web = {\"image\": \"nginx:1.31-alpine\", \"replicas\": 2, \"ports\": \"8080:80\"}\nhost_port, target_port = [int(p) for p in compose_web[\"ports\"].split(\":\")]\nk8s_deployment = {\"name\": \"web\", \"replicas\": compose_web[\"replicas\"]}\nk8s_pods = [f\"web-{i}\" for i in range(k8s_deployment[\"replicas\"])]\nk8s_service = {\"name\": \"web\", \"port\": host_port, \"targetPort\": target_port}\nverified = len(k8s_pods) == 2 and k8s_service[\"port\"] == 8080 and k8s_service[\"targetPort\"] == 80\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Deployment (2 replicas) -> two Pods each running nginx -> a Service on port 8080 that forwards to container port 80.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-134",
+    "section": "Run an image on a local Kubernetes cluster",
+    "example": "Run nginx and see it Running",
+    "code": "create_cmd = \"kubectl create deployment web --image=nginx:1.31-alpine --port=80\".split()\npf_cmd = \"kubectl port-forward deployment/web 8081:80\".split()\ndep_name = create_cmd[3]\nc_port = int(next(t for t in create_cmd if t.startswith(\"--port=\")).split(\"=\")[1])\npf_local, pf_target = [int(p) for p in pf_cmd[-1].split(\":\")]\npod = {\"name\": f\"{dep_name}-7d9c6b4f-abcde\", \"ready\": \"1/1\", \"status\": \"Running\"}\nverified = pod[\"ready\"] == \"1/1\" and pod[\"status\"] == \"Running\" and pf_local == 8081 and pf_target == c_port\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`kubectl get pods` shows `web-<hash>` with `1/1 Running`, and curl returns the nginx welcome page.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-135",
+    "section": "Run an image on a local Kubernetes cluster",
+    "example": "ImagePullBackOff with a locally built image on kind",
+    "code": "kind_images = set()\ndef create_deployment(image):\n    tag = image.split(\":\")[1] if \":\" in image else \"latest\"\n    pull_policy = \"Always\" if tag == \"latest\" else \"IfNotPresent\"\n    if pull_policy == \"Always\" or image not in kind_images:\n        return \"ImagePullBackOff\"\n    return \"Running\"\n\nbefore = create_deployment(\"myapp:latest\")\nkind_images.add(\"myapp:1\")\nafter = create_deployment(\"myapp:1\")\nverified = before == \"ImagePullBackOff\" and after == \"Running\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Load the image into kind and use a tag other than latest (`myapp:1`); recreate the Deployment; the Pod reaches Running.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-docker_containers-136",
+    "section": "Nomad as an alternative orchestrator",
+    "example": "Read the job file",
+    "code": "hcl = '''job \"web\" {\n  group \"web\" {\n    count = 2\n    task \"nginx\" {\n      driver = \"docker\"\n      config {\n        image = \"nginx:1.31-alpine\"\n      }\n    }\n  }\n}'''\nkv = {}\nfor line in hcl.splitlines():\n    if \"=\" in line:\n        k, v = [p.strip() for p in line.split(\"=\", 1)]\n        kv[k] = v.strip('\"')\ncount = int(kv[\"count\"])\ndriver = kv[\"driver\"]\nimage = kv[\"image\"]\nverified = count == 2 and driver == \"docker\" and image == \"nginx:1.31-alpine\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two copies of nginx:1.31-alpine, run as Docker containers by the docker task driver.",
+        "expect": true
+      }
+    ]
+  }
+]

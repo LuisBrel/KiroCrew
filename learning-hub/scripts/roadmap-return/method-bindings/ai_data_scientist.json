@@ -1,0 +1,122 @@
+{
+  "DS-ADS-101-K1": [
+    {
+      "section": "Probability rules by counting and simulation",
+      "example": "At least one six in four rolls",
+      "variables": [
+        "hits",
+        "p6"
+      ]
+    }
+  ],
+  "DS-ADS-101-K2": [
+    {
+      "section": "Conditional probability and Bayes' rule",
+      "example": "Base rates, a second test and a 99% test",
+      "variables": [
+        "p99",
+        "p2"
+      ]
+    },
+    {
+      "section": "Conditional probability and Bayes' rule",
+      "example": "The 1% base-rate posterior",
+      "variables": [
+        "post",
+        "pos_all"
+      ]
+    }
+  ],
+  "DS-ADS-101-K4": [
+    {
+      "section": "Expectation, variance and covariance",
+      "example": "Mean, variance and covariance by hand",
+      "variables": [
+        "var_n",
+        "cov_n",
+        "var_n1",
+        "cov_n1"
+      ]
+    },
+    {
+      "section": "Expectation, variance and covariance",
+      "example": "The correlation above 1",
+      "variables": [
+        "corr"
+      ]
+    }
+  ],
+  "DS-ADS-101-K5": [
+    {
+      "section": "Why least squares needs calculus",
+      "example": "Solve the slope of three points by hand",
+      "variables": [
+        "b",
+        "sse"
+      ]
+    }
+  ],
+  "DS-ADS-101-K6": [
+    {
+      "section": "Design an A/B test",
+      "example": "Sample size for a 10% to 11% conversion lift",
+      "variables": [
+        "n",
+        "total"
+      ]
+    }
+  ],
+  "DS-ADS-101-K7": [
+    {
+      "section": "Ratio metrics and the delta method",
+      "example": "Delta-method standard error for four users, by hand",
+      "variables": [
+        "R",
+        "varR",
+        "se"
+      ]
+    }
+  ],
+  "DS-ADS-101-K8": [
+    {
+      "section": "Standard error and confidence intervals",
+      "example": "Interval for a conversion rate",
+      "variables": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    },
+    {
+      "section": "Standard error and confidence intervals",
+      "example": "When Wald fails: zero successes and rare events",
+      "variables": [
+        "zero_hi"
+      ]
+    }
+  ],
+  "DS-ADS-101-K10": [
+    {
+      "section": "Multiple comparisons",
+      "example": "20 tests on pure noise: raw versus corrected",
+      "variables": [
+        "bonf",
+        "bonf20"
+      ]
+    }
+  ],
+  "DS-ADS-101-K11": [],
+  "DS-ADS-101-K12": [
+    {
+      "section": "AI coding assistants with verification",
+      "example": "Catch a scaler fitted on all rows",
+      "variables": [
+        "sd2",
+        "s2"
+      ]
+    }
+  ],
+  "DS-ADS-101-K13": []
+}

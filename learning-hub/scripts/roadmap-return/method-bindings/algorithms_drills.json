@@ -1,0 +1,20 @@
+{
+  "ALGO-101-K1": [
+    {
+      "section": "Read a coding interview format",
+      "example": "Check that a stage plan adds up to 45",
+      "variables": [
+        "total"
+      ]
+    }
+  ],
+  "ALGO-101-K2": [
+    {
+      "section": "Binary search on the answer",
+      "example": "Smallest unloading pace",
+      "variables": [
+        "pace"
+      ]
+    }
+  ]
+}

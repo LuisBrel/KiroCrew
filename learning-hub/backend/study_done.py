@@ -63,6 +63,13 @@ def read_course(course_id: str) -> set[str]:
         return set(_read_all().get(course_id, []))
 
 
+def read_courses(course_ids) -> dict[str, set[str]]:
+    """Return a consistent completion snapshot for the requested courses."""
+    with _LOCK:
+        state = _read_all()
+        return {course_id: set(state.get(course_id, ())) for course_id in course_ids}
+
+
 def set_sections(course_id: str, section_ids: list[str], done: bool) -> list[str]:
     """Mark one or more section IDs as done or not done for *course_id*."""
     if not isinstance(section_ids, list) or not section_ids or len(section_ids) > 500:

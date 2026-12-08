@@ -55,6 +55,21 @@ def test_plain_math_the_guide_renders_as_math_passes():
     assert "rendered" in row["reason"]
 
 
+def test_comparison_survives_escaped_markdown_operators():
+    c = mini()
+    c["units"][0]["sections"][0]["explanation"] = "At the \x60threshold\x60, x<=3 and x>1."
+    out = page(c)
+    annotations = [html.unescape(tex) for tex in AM.findall(out)]
+    assert any("x<=3" in text for text in annotations)
+    assert any("x>1" in text for text in annotations)
+    assert quality.rubric_math(c, html=out)["status"] == "pass"
+
+
+def test_visible_text_scan_keeps_line_breaks_and_rendered_math_separate():
+    prose = '<p data-atom="explanation">0<br>for days.</p>'
+    assert quality._raw_math_in_page(prose, render.plain_math_field, render._explicit_spans) == []
+
+
 def test_an_undetected_raw_formula_fails():
     """Red first: the guide shows P(A)=0.5 as plain text -- the formula was not detected in the output."""
     c = mini()
@@ -123,3 +138,15 @@ def test_the_row_uses_the_shared_detector(monkeypatch):
     c = mini()
     quality.rubric_math(c, html=page(c))
     assert calls
+
+
+def test_fenced_code_blocks_are_not_scanned_as_math():
+    c = mini()
+    c["units"][0]["sections"][0]["procedure"] = [
+        {"step": "1", "action": "Run code", "write": "```python\nx = 1_000_000\ny = x + 1\n```"},
+        {"step": "2", "action": "Doctest", "write": "````rust\n/// ```\n/// assert_eq!(average(&[2, 4]), Some(3.0));\n/// ```\n````"},
+    ]
+    out = page(c)
+    assert "<pre class=\"code\"><code>" in out
+    row = quality.rubric_math(c, html=out)
+    assert row["status"] == "pass", row

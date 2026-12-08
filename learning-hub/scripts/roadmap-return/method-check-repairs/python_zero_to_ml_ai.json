@@ -1,0 +1,8 @@
+{
+  "PYDEV-RM-K9": {
+    "example": "First, last and length"
+  },
+  "PYDEV-RM-K7": {
+    "code": "data = [41, 7, 93, 15, 62, 3, 28, 77]\nsmall = sorted(data)[:3]\nlarge = sorted(data, reverse=True)[:3]\n"
+  }
+}

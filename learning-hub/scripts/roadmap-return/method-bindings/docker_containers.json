@@ -1,0 +1,22 @@
+{
+  "DOCK-101-K1": [],
+  "DOCK-101-K3": [
+    {
+      "section": "cgroups: what a container can use",
+      "example": "Kill a memory hog (exit 137)",
+      "variables": [
+        "oom_exit"
+      ]
+    }
+  ],
+  "DOCK-101-K6": [],
+  "DOCK-101-K7": [
+    {
+      "section": "What a registry is",
+      "example": "Same tag, different image",
+      "variables": [
+        "tag"
+      ]
+    }
+  ]
+}

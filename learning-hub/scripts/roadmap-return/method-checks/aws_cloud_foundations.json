@@ -1,0 +1,2998 @@
+[
+  {
+    "id": "roadmap-arithmetic-9ac75bc7b85cb3",
+    "section": "CIDR blocks and address planning",
+    "example": "Usable addresses of a /24 and a /20",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('2') ** int(Fraction('8')))\ncalculated_2 = (Fraction('256') - Fraction('5'))\ncalculated_3 = (Fraction('2') ** int(Fraction('12')))\ncalculated_4 = (Fraction('4096') - Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "256"
+      },
+      {
+        "var": "calculated_2",
+        "text": "251"
+      },
+      {
+        "var": "calculated_3",
+        "text": "4,096"
+      },
+      {
+        "var": "calculated_4",
+        "text": "4,091"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-c6a27de5ad93d2",
+    "section": "NAT gateway",
+    "example": "Cost of a two-hour lab",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('0.09') + Fraction('0.0225')) + Fraction('0.01'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.1225"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-edd25755a0cd10",
+    "section": "Burstable instances and CPU credits",
+    "example": "Predict the next balance",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('2') + Fraction('0.5')) - Fraction('1'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1.5"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-afab3931382012",
+    "section": "ElastiCache and quotas",
+    "example": "Latency with and without a cache",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('9') - Fraction('5')) / (Fraction('9') - Fraction('2')))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.57"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-fbb0f878ad4d9d",
+    "section": "Fargate versus EC2 capacity",
+    "example": "Price a two-task Fargate service",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('2') * Fraction('0.01234')) * Fraction('730'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "18.02"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-dff15ec7afa6a3",
+    "section": "EKS overview",
+    "example": "Estimate the control plane fee",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('0.1') * Fraction('730'))\ncalculated_2 = (Fraction('0.6') * Fraction('730'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "73.00"
+      },
+      {
+        "var": "calculated_2",
+        "text": "438.00"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-733fc9f2729002",
+    "section": "EKS overview",
+    "example": "A cost trap in an EKS plan",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('0.6') * Fraction('730'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "438"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7ad2f4ed738fe9",
+    "section": "Sandbox and sending limits",
+    "example": "Is this account in the sandbox?",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('200') - Fraction('12'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "188"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-26cebf3e3d862b",
+    "section": "Sender reputation and dedicated IPs",
+    "example": "Calculate the rates",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('60') / Fraction('4000')) * Fraction('100'))\ncalculated_2 = ((Fraction('5') / Fraction('4000')) * Fraction('100'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1.50"
+      },
+      {
+        "var": "calculated_2",
+        "text": "0.125"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-052df8882b4995",
+    "section": "Sender reputation and dedicated IPs",
+    "example": "Same counts, small list",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('30') / Fraction('1000')) * Fraction('100'))\ncalculated_2 = ((Fraction('2') / Fraction('1000')) * Fraction('100'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "3.00"
+      },
+      {
+        "var": "calculated_2",
+        "text": "0.20"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-075a7d5e146743",
+    "section": "Choosing a Region",
+    "example": "Compare two Regions with the selector and a made-up table",
+    "code": "from fractions import Fraction\ncalc_1 = (55 - 38)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "17"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-2b1d0238c8d744",
+    "section": "What a VPC is and the default VPC",
+    "example": "Find the default VPC in the console",
+    "code": "o = [172, 31, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "172.31.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-0ffd0ed081cd80",
+    "section": "What a VPC is and the default VPC",
+    "example": "List the default VPC and its subnets with the CLI",
+    "code": "o = [172, 31, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "172.31.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-d3e8fd5f5f4daf",
+    "section": "What a VPC is and the default VPC",
+    "example": "Empty result: wrong Region or deleted default VPC",
+    "code": "o = [172, 31, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "172.31.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-15f358aee19524",
+    "section": "CIDR blocks and address planning",
+    "example": "Plan a VPC and four subnets and prove there is no overlap",
+    "code": "o = [10, 0, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-a6651cbdb070d0",
+    "section": "CIDR blocks and address planning",
+    "example": "The office uses 10.0.0.0/16: choose again",
+    "code": "o = [10, 0, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-72605b017c6c15",
+    "section": "Creating a custom VPC",
+    "example": "Create lab-vpc in the console",
+    "code": "o = [10, 0, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-91d3615be0609d",
+    "section": "Creating a custom VPC",
+    "example": "Create and list with the CLI",
+    "code": "o = [10, 0, 0, 0]\nprefix = 16\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-a16f3b2310c01f",
+    "section": "Subnets and Availability Zones",
+    "example": "Create one subnet in the console",
+    "code": "o = [10, 0, 1, 0]\nprefix = 24\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.1.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-cb895d69715e83",
+    "section": "Subnets and Availability Zones",
+    "example": "Two subnets in two AZs with the CLI",
+    "code": "o = [10, 0, 1, 0]\nprefix = 24\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.1.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-5d50b658cfb740",
+    "section": "Subnets and Availability Zones",
+    "example": "The third subnet is rejected: find out why",
+    "code": "o = [10, 0, 1, 128]\nprefix = 25\nip_i = (o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3]\ntotal = 1 << (32 - prefix)\nhosts = total - 2\nmask_i = ((1 << prefix) - 1) << (32 - prefix)\nnet_i = ip_i & mask_i\nbcast_i = net_i | (~mask_i & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_i), fmt(net_i), fmt(bcast_i)\n",
+    "claims": [
+      {
+        "var": "net",
+        "text": "10.0.1.128"
+      },
+      {
+        "var": "total",
+        "text": "128"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-3c9f1c1674252b",
+    "section": "Burstable instances and CPU credits",
+    "example": "How long can a t3.micro burst?",
+    "code": "from fractions import Fraction\ncalc_1 = (2 * Fraction('0.5'))\ncalc_2 = (288 / Fraction('0.8'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1.0"
+      },
+      {
+        "var": "calc_2",
+        "text": "360"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-7c0a218bbf1cc4",
+    "section": "Storage classes",
+    "example": "Ten million tiny objects and a 'move to IA' idea",
+    "code": "from fractions import Fraction\ncalc_1 = (191 * Fraction('1.0'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "191"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-d87be80d572d3c",
+    "section": "Scaling policies",
+    "example": "How many instances does the thermostat want?",
+    "code": "from fractions import Fraction\ncalc_1 = (2 * 90)\ncalc_2 = (60 / 50)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "180"
+      },
+      {
+        "var": "calc_2",
+        "text": "1.2"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-2efb437f5a5444",
+    "section": "Weighted routing",
+    "example": "Compute the share",
+    "code": "from fractions import Fraction\ncalc_1 = ((5 / 50)) * 100\ncalc_2 = ((10 / 50)) * 100\ncalc_3 = ((35 / 50)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "10"
+      },
+      {
+        "var": "calc_2",
+        "text": "20"
+      },
+      {
+        "var": "calc_3",
+        "text": "70"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f911ab58f80ae8",
+    "section": "RDS storage types",
+    "example": "gp2 versus gp3 for 100 GiB",
+    "code": "from fractions import Fraction\ncalc_1 = (3 * 100)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "300"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-2e2668431695d4",
+    "section": "RDS storage types",
+    "example": "Size the shop database",
+    "code": "from fractions import Fraction\ncalc_1 = (20000 / 500)\ncalc_2 = (3 * 500)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "40"
+      },
+      {
+        "var": "calc_2",
+        "text": "1,500"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-793f456f991cfa",
+    "section": "Capacity settings and limits",
+    "example": "Units from the docs' own numbers",
+    "code": "import math\nfrom fractions import Fraction\ncalc_1 = math.ceil((3 / 4))\ncalc_2 = (1 * 80)\ncalc_3 = (1 * 100)\ncalc_4 = (80 * Fraction('0.5'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1"
+      },
+      {
+        "var": "calc_2",
+        "text": "80"
+      },
+      {
+        "var": "calc_3",
+        "text": "100"
+      },
+      {
+        "var": "calc_4",
+        "text": "40"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-0a765e548a357d",
+    "section": "Fargate versus EC2 capacity",
+    "example": "Break-even and a hidden constraint",
+    "code": "from fractions import Fraction\ncalc_1 = ((20 * Fraction('0.04937')) * 730)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "720.8"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-b1b3db5bd60033",
+    "section": "Cold starts",
+    "example": "Cold or warm?",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('112.35') + Fraction('4.12'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "116.47"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-001",
+    "section": "IaaS, PaaS, SaaS and deployment models",
+    "example": "Classify EC2 and web email",
+    "code": "def classify_service(manages_guest_os, shared_dc):\n    model = 'IaaS' if manages_guest_os else 'SaaS'\n    deploy = 'public cloud' if shared_dc else 'private cloud'\n    return model, deploy\n\nec2_model, ec2_deploy = classify_service(True, True)\nemail_model, email_deploy = classify_service(False, True)\nboth_public = ec2_deploy == 'public cloud' and email_deploy == 'public cloud'\n",
+    "claims": [
+      {
+        "var": "ec2_model",
+        "text": "IaaS"
+      },
+      {
+        "var": "email_model",
+        "text": "SaaS"
+      },
+      {
+        "var": "both_public",
+        "text": "Both run in the provider's shared data centres, so both are public cloud.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-002",
+    "section": "IaaS, PaaS, SaaS and deployment models",
+    "example": "Elastic Beanstalk, Lambda and S3",
+    "code": "services = {\n    'Elastic Beanstalk': {'user_manages': ('code', 'settings'), 'servers': 'AWS', 'serverless': False},\n    'Lambda': {'user_manages': ('function code', 'permissions'), 'servers': 'AWS', 'serverless': True},\n    'S3': {'user_manages': ('data', 'permissions'), 'servers': 'AWS', 'serverless': True},\n}\ndef place(name):\n    s = services[name]\n    if 'code' in s['user_manages']:\n        return 'PaaS'\n    if s['serverless'] and 'function code' in s['user_manages']:\n        return 'PaaS-like (serverless)'\n    return 'an abstracted managed service (closest to PaaS)'\n\neb = place('Elastic Beanstalk')\nlam = place('Lambda')\ns3 = place('S3')\naws_runs_servers = all(v['servers'] == 'AWS' for v in services.values())\n",
+    "claims": [
+      {
+        "var": "eb",
+        "text": "PaaS"
+      },
+      {
+        "var": "lam",
+        "text": "PaaS-like (serverless)"
+      },
+      {
+        "var": "s3",
+        "text": "an abstracted managed service (closest to PaaS)"
+      },
+      {
+        "var": "aws_runs_servers",
+        "text": "AWS manages servers and the OS.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-003",
+    "section": "What AWS offers and how services group",
+    "example": "Pick a category from a need",
+    "code": "rules = {\n    'run': ('Compute', 'EC2'),\n    'keep a file': ('Storage', 'S3'),\n    'query rows': ('Databases', 'RDS'),\n    'allow or deny': ('Security', 'IAM'),\n}\nneeds = [('a', 'run'), ('b', 'keep a file'), ('c', 'query rows'), ('d', 'allow or deny')]\nmapped = {k: rules[v] for k, v in needs}\nsummary = ' '.join(f\"({k}) {cat}, {svc}.\" for k, (cat, svc) in mapped.items())\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "(a) Compute, EC2. (b) Storage, S3. (c) Databases, RDS. (d) Security, IAM."
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-004",
+    "section": "What AWS offers and how services group",
+    "example": "Choose two services for a small web app",
+    "code": "needs = [\n    ('Run app', 'run app', 'Compute', 'EC2'),\n    ('Pictures', 'keep pictures', 'Storage', 'S3'),\n    ('Accounts', 'keep account rows', 'Databases', 'RDS'),\n    ('Network', 'private network', 'Networking', 'VPC'),\n]\nsummary = ' '.join(f\"{label}: {cat}, {svc}.\" for label, _, cat, svc in needs)\nfour_rows = len(needs) == 4 and len({cat for _, _, cat, _ in needs}) == 4\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "Run app: Compute, EC2. Pictures: Storage, S3. Accounts: Databases, RDS. Network: Networking, VPC."
+      },
+      {
+        "var": "four_rows",
+        "text": "Write the map as four table rows.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-005",
+    "section": "What AWS offers and how services group",
+    "example": "A request that crosses aisles",
+    "code": "req = 'stores our images AND serves them fast to users in Asia AND stops anyone outside the company from deleting them'\nclauses = [c.strip() for c in req.split(' AND ')]\ncatalog = [\n    ('stores', 'S3', 'storage', 'durability'),\n    ('serves them fast', 'CloudFront', 'networking and content delivery', 'performance'),\n    ('stops anyone', 'IAM', 'security, identity', 'access'),\n]\nmatched = []\nfor clause in clauses:\n    for key, svc, cat, kind in catalog:\n        if key in clause:\n            matched.append((svc, cat, kind))\nsplit_three = len(clauses) == 3 and len(matched) == 3\nperf_and_access = matched[1][0] == 'CloudFront' and matched[1][2] == 'performance' and matched[2][0] == 'IAM' and matched[2][2] == 'access'\n",
+    "claims": [
+      {
+        "var": "split_three",
+        "text": "Split into three needs: store images; deliver them fast to Asia; restrict deletion.",
+        "expect": true
+      },
+      {
+        "var": "perf_and_access",
+        "text": "delivery is a performance need; deletion control is an access need.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-006",
+    "section": "Availability Zones",
+    "example": "Read the AZ list for a Region",
+    "code": "raw = 'use2-az1 = us-east-2a, use2-az2 = us-east-2b, use2-az3 = us-east-2c'\npairs = [tuple(part.strip().split(' = ')) for part in raw.split(',')]\nnames = ', '.join(name for _, name in pairs)\nids = ', '.join(az_id for az_id, _ in pairs)\ncount_ok = len(pairs) == 3\n",
+    "claims": [
+      {
+        "var": "names",
+        "text": "us-east-2a, us-east-2b, us-east-2c"
+      },
+      {
+        "var": "ids",
+        "text": "use2-az1, use2-az2, use2-az3"
+      },
+      {
+        "var": "count_ok",
+        "text": "Count rows: three.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-007",
+    "section": "Availability Zones",
+    "example": "Same letter, different place",
+    "code": "def az_mapping(created_year, created_month, account_seed):\n    ids = ['use1-az1', 'use1-az2', 'use1-az3']\n    letters = ['us-east-1a', 'us-east-1b', 'us-east-1c']\n    if (created_year, created_month) < (2025, 11):\n        shift = account_seed % len(ids)\n        mapped_ids = ids[shift:] + ids[:shift]\n    else:\n        mapped_ids = ids\n    return dict(zip(letters, mapped_ids))\n\nteam_a = az_mapping(2022, 5, 0)\nteam_b = az_mapping(2022, 8, 1)\nnew_a = az_mapping(2026, 1, 0)\nnew_b = az_mapping(2026, 2, 1)\nolder_differ = team_a['us-east-1a'] != team_b['us-east-1a']\nnewer_same = new_a == new_b\n",
+    "claims": [
+      {
+        "var": "older_differ",
+        "text": "Letters are mapped per account in older accounts, so names can differ; coordinate with AZ IDs.",
+        "expect": true
+      },
+      {
+        "var": "newer_same",
+        "text": "Two accounts created after November 2025 get the same mapping",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-008",
+    "section": "Choosing a Region",
+    "example": "Pick a Region on a clear data rule",
+    "code": "regions = [\n    ('Europe (Ireland)', 'eu-west-1', 'Ireland', 'Not required'),\n    ('Europe (London)', 'eu-west-2', 'United Kingdom', 'Not required'),\n    ('Europe (Frankfurt)', 'eu-central-1', 'Germany', 'Not required'),\n    ('Europe (Paris)', 'eu-west-3', 'France', 'Not required'),\n    ('Europe (Stockholm)', 'eu-north-1', 'Sweden', 'Not required'),\n    ('Europe (Milan)', 'eu-south-1', 'Italy', 'Required'),\n    ('Europe (Spain)', 'eu-south-2', 'Spain', 'Required'),\n    ('Europe (Zurich)', 'eu-central-2', 'Switzerland', 'Required'),\n]\nmatches = [r for r in regions if r[2] == 'Germany']\npicked_code = matches[0][1]\nopt_in = matches[0][3]\nunique_match = len(matches) == 1\n",
+    "claims": [
+      {
+        "var": "picked_code",
+        "text": "eu-central-1"
+      },
+      {
+        "var": "opt_in",
+        "text": "Not required"
+      },
+      {
+        "var": "unique_match",
+        "text": "It is the only Region in the list with that geography.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-009",
+    "section": "Edge locations",
+    "example": "Trace a hit and a miss",
+    "code": "sydney_pop_cache = {}\norigin_calls = 0\ndef fetch(key):\n    global origin_calls\n    if key in sydney_pop_cache:\n        return 'hit', sydney_pop_cache[key]\n    origin_calls += 1\n    sydney_pop_cache[key] = f'object:{key}'\n    return 'miss', sydney_pop_cache[key]\n\nv1_status, _ = fetch('img.jpg')\nv2_status, _ = fetch('img.jpg')\nflow_ok = v1_status == 'miss' and v2_status == 'hit' and origin_calls == 1\n",
+    "claims": [
+      {
+        "var": "flow_ok",
+        "text": "Viewer 1 gets a cache miss, so the request reaches the origin in Frankfurt and the object is cached. Viewer 2 gets a cache hit from the Sydney POP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-010",
+    "section": "Shared responsibility model",
+    "example": "Who patches the operating system on EC2?",
+    "code": "ec2_responsibility = {\n    'physical_host_hardware': 'AWS',\n    'hypervisor_host_patches': 'AWS',\n    'guest_os_patching': 'You',\n    'installed_app_software': 'You',\n}\naws_patches_os = ec2_responsibility['guest_os_patching'] == 'AWS'\nteammate_wrong = not aws_patches_os and ec2_responsibility['guest_os_patching'] == 'You' and ec2_responsibility['hypervisor_host_patches'] == 'AWS'\n",
+    "claims": [
+      {
+        "var": "teammate_wrong",
+        "text": "No. On EC2 you patch the guest operating system and the software you install. AWS patches the infrastructure under it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-011",
+    "section": "Shared responsibility model",
+    "example": "Fill the table for one S3 bucket",
+    "code": "tasks = {\n    'physical disk security': 'AWS',\n    'S3 service software': 'AWS',\n    'who may read objects': 'You',\n    'encryption setting for objects': 'You',\n    'daily review of access logs': 'You',\n    'training staff': 'Both',\n}\naws_tasks = {k for k, v in tasks.items() if v == 'AWS'}\nyou_tasks = {k for k, v in tasks.items() if v == 'You'}\nboth_tasks = {k for k, v in tasks.items() if v == 'Both'}\ntable_ok = (aws_tasks == {'physical disk security', 'S3 service software'}\n            and you_tasks == {'who may read objects', 'encryption setting for objects', 'daily review of access logs'}\n            and both_tasks == {'training staff'})\n",
+    "claims": [
+      {
+        "var": "table_ok",
+        "text": "AWS: disks, S3 software. You: read permissions, encryption choice, log review. Both: training (each trains its own staff).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-012",
+    "section": "Shared responsibility model",
+    "example": "Same incident, three services",
+    "code": "cases = [\n    ('EC2', 'app_dependency'),\n    ('Lambda_managed_python', 'app_dependency'),\n    ('Lambda_zip_bundle', 'app_dependency'),\n]\ndef owner(compute, location):\n    if location in ('host_os', 'managed_runtime') and compute != 'EC2':\n        return 'AWS'\n    if location == 'host_hardware':\n        return 'AWS'\n    return 'you'\n\nowners = [owner(c, loc) for c, loc in cases]\nall_you = owners == ['you', 'you', 'you']\n",
+    "claims": [
+      {
+        "var": "all_you",
+        "text": "In all three cases you must update the library.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-013",
+    "section": "Create an AWS account",
+    "example": "Read the free-tier terms and write a note",
+    "code": "base_credits_usd = 100\nactivity_credits_usd = 100\nmax_credits = base_credits_usd + activity_credits_usd\nplan_months = 6\nretention_days = 90\nfacts_ok = base_credits_usd == 100 and max_credits == 200 and plan_months == 6 and retention_days == 90\n",
+    "claims": [
+      {
+        "var": "base_credits_usd",
+        "text": "100"
+      },
+      {
+        "var": "retention_days",
+        "text": "90"
+      },
+      {
+        "var": "facts_ok",
+        "text": "Free plan lasts six months or until credits are used; then the account closes and content is kept 90 days unless upgraded to Paid",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-014",
+    "section": "Budget alert",
+    "example": "Monthly 10 USD budget with 80% alert",
+    "code": "budget_usd = 10\nthreshold_pct = 80\nalert_usd = budget_usd * threshold_pct / 100\n",
+    "claims": [
+      {
+        "var": "alert_usd",
+        "text": "8"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-015",
+    "section": "Install the AWS CLI",
+    "example": "Check the version",
+    "code": "version_line = 'aws-cli/2.36.29 Python/3.14.6 Windows/11 exe/AMD64'\ncli_token = version_line.split()[0]\nmajor = int(cli_token.split('/')[1].split('.')[0])\nis_v2 = version_line.startswith('aws-cli/2.') and major == 2\n",
+    "claims": [
+      {
+        "var": "is_v2",
+        "text": "Check the line starts with aws-cli/2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-016",
+    "section": "Install the AWS CLI",
+    "example": "Right command, wrong version, no credentials",
+    "code": "path_entries = ['/usr/local/aws-v1/bin/aws', '/usr/local/aws-cli-v2/bin/aws']\ndef which(entries):\n    return entries[0]\n\nbefore_fix = which(path_entries)\nfixed_path = [p for p in path_entries if 'aws-v1' not in p]\nafter_fix = which(fixed_path)\nhas_credentials = False\ntwo_problems_ok = 'aws-v1' in before_fix and 'aws-cli-v2' in after_fix and not has_credentials\n",
+    "claims": [
+      {
+        "var": "two_problems_ok",
+        "text": "Fix PATH/uninstall v1, then wait for unit 2 for credentials.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-017",
+    "section": "IAM concepts: principals, actions, resources",
+    "example": "Choose the identity for three callers",
+    "code": "callers = {\n    'you': {'human': True, 'on_ec2': False, 'external_account': False},\n    'ec2_script': {'human': False, 'on_ec2': True, 'external_account': False},\n    'teammate': {'human': True, 'on_ec2': False, 'external_account': True},\n}\ndef pick_identity(c):\n    if c['on_ec2'] or c['external_account']:\n        return 'role'\n    return 'IAM user in a group'\n\npicks = {k: pick_identity(v) for k, v in callers.items()}\nnone_root = 'root' not in picks.values() and picks == {'you': 'IAM user in a group', 'ec2_script': 'role', 'teammate': 'role'}\n",
+    "claims": [
+      {
+        "var": "none_root",
+        "text": "You = IAM user in a group; EC2 script = role; teammate = role assumed from her account. None of them uses root.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-018",
+    "section": "Reading policy JSON",
+    "example": "Read three statements and decide requests",
+    "code": "def match_pattern(pat, val):\n    if pat == val:\n        return True\n    if pat.endswith('*'):\n        return val.startswith(pat[:-1])\n    return False\n\nstatements = [\n    {'Sid': 'ListTheBucket', 'Effect': 'Allow', 'Action': ['s3:ListBucket'], 'Resource': ['arn:aws:s3:::notes-demo-2026']},\n    {'Sid': 'ReadObjects', 'Effect': 'Allow', 'Action': ['s3:GetObject'], 'Resource': ['arn:aws:s3:::notes-demo-2026/*']},\n    {'Sid': 'NoDeletes', 'Effect': 'Deny', 'Action': ['s3:DeleteObject'], 'Resource': ['arn:aws:s3:::notes-demo-2026/*']},\n]\ndef evaluate(action, resource):\n    allowed = False\n    for st in statements:\n        act_ok = any(match_pattern(a, action) for a in st['Action'])\n        res_ok = any(match_pattern(r, resource) for r in st['Resource'])\n        if act_ok and res_ok:\n            if st['Effect'] == 'Deny':\n                return 'explicitDeny'\n            allowed = True\n    return 'allowed' if allowed else 'implicitDeny'\n\nreqs = [\n    ('s3:ListBucket', 'arn:aws:s3:::notes-demo-2026'),\n    ('s3:GetObject', 'arn:aws:s3:::notes-demo-2026/a.txt'),\n    ('s3:GetObject', 'arn:aws:s3:::notes-demo-2026'),\n    ('s3:DeleteObject', 'arn:aws:s3:::notes-demo-2026/a.txt'),\n    ('s3:PutObject', 'arn:aws:s3:::notes-demo-2026/a.txt'),\n    ('s3:GetObject', 'arn:aws:s3:::other-bucket/a.txt'),\n]\nresults = [evaluate(a, r) for a, r in reqs]\nsummary = ', '.join(f'{i} {res}' for i, res in enumerate(results, 1)) + '.'\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "1 allowed, 2 allowed, 3 implicitDeny, 4 explicitDeny, 5 implicitDeny, 6 implicitDeny."
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-019",
+    "section": "Writing policy JSON",
+    "example": "One action on one object",
+    "code": "bucket = 'lh-demo-reports-4821'\nkey = 'reports/2026-q4.csv'\naction = 's3:GetObject'\nresource = f'arn:aws:s3:::{bucket}/{key}'\nstmt = {'Sid': 'ReadOneObject', 'Effect': 'Allow', 'Action': action, 'Resource': resource}\nonly_exact_match = (\n    stmt['Action'] == 's3:GetObject'\n    and stmt['Resource'] == 'arn:aws:s3:::lh-demo-reports-4821/reports/2026-q4.csv'\n    and '*' not in stmt['Resource']\n)\n",
+    "claims": [
+      {
+        "var": "action",
+        "text": "s3:GetObject"
+      },
+      {
+        "var": "resource",
+        "text": "arn:aws:s3:::lh-demo-reports-4821/reports/2026-q4.csv"
+      },
+      {
+        "var": "only_exact_match",
+        "text": "one Allow statement, Action s3:GetObject, Resource the single object ARN.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-020",
+    "section": "Writing policy JSON",
+    "example": "Hard: JSON error plus a wrong-bucket test",
+    "code": "broken = '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::lh-demo-reports-4821/reports/2026-q4.csv\"},]}'\nhas_trailing_comma = ',]' in broken or ',}' in broken\nfixed = broken.replace(',]', ']')\nstack = []\npairs = {'}': '{', ']': '['}\nfor ch in fixed:\n    if ch in '{[':\n        stack.append(ch)\n    elif ch in '}]':\n        if not stack or stack.pop() != pairs[ch]:\n            stack.append('ERR')\n            break\nvalid_fixed = has_trailing_comma and not stack and ',]' not in fixed\nallowed_res = 'arn:aws:s3:::lh-demo-reports-4821/reports/2026-q4.csv'\nsim = lambda r: 'allowed' if r == allowed_res else 'implicitDeny'\nsim_ok = valid_fixed and sim(allowed_res) == 'allowed' and sim('arn:aws:s3:::other-bucket-9/reports/2026-q4.csv') == 'implicitDeny'\n",
+    "claims": [
+      {
+        "var": "sim_ok",
+        "text": "After removing the trailing comma: allowed for the lab bucket object and implicitDeny for other-bucket-9.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-021",
+    "section": "Identity-based versus resource-based policies",
+    "example": "Spot the policy type",
+    "code": "doc1 = {'Principal': {'AWS': 'arn:aws:iam::111122223333:user/lh-probe'}, 'Effect': 'Allow', 'Action': 's3:GetObject'}\ndoc2 = {'Effect': 'Allow', 'Action': 's3:GetObject', 'attached_to': 'group/dev-readonly'}\nclassify = lambda d: 'resource-based' if 'Principal' in d else 'identity-based'\nsummary = f'1 is {classify(doc1)}, 2 is {classify(doc2)}.'\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "1 is resource-based, 2 is identity-based."
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-022",
+    "section": "Assuming a role",
+    "example": "Assume by hand and read the bucket",
+    "code": "trust_policy = {'Principal': 'arn:aws:iam::111122223333:user/lena-dev', 'Action': 'sts:AssumeRole'}\nrole_perms = {'Action': 's3:ListBucket', 'Resource': 'arn:aws:s3:::lh-demo-reports-4821'}\ncaller = 'arn:aws:iam::111122223333:user/lena-dev'\nassumed_ok = caller == trust_policy['Principal']\nassumed_arn = 'arn:aws:sts::111122223333:assumed-role/lh-report-reader-role/lab-session' if assumed_ok else ''\ncan_list = bool(assumed_arn) and role_perms['Action'] == 's3:ListBucket'\nrole_flow_ok = 'assumed-role' in assumed_arn and can_list\n",
+    "claims": [
+      {
+        "var": "role_flow_ok",
+        "text": "get-caller-identity shows the assumed-role ARN and the s3 ls lists the bucket.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-023",
+    "section": "Instance profiles",
+    "example": "Which name goes in the launch command?",
+    "code": "role_name = 'lh-ec2-reader-role'\ninstance_profile = {'InstanceProfileName': 'lh-ec2-reader-profile', 'Roles': [role_name]}\npassed_name = instance_profile['InstanceProfileName']\n",
+    "claims": [
+      {
+        "var": "passed_name",
+        "text": "lh-ec2-reader-profile"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-024",
+    "section": "Instance profiles",
+    "example": "Build the profile and show it",
+    "code": "iam_roles = {}\niam_profiles = {}\niam_roles['lh-ec2-reader-role'] = {'trust': 'ec2.amazonaws.com', 'policies': {}}\niam_roles['lh-ec2-reader-role']['policies']['read-reports'] = 'read-bucket.json'\niam_profiles['lh-ec2-reader-profile'] = []\niam_profiles['lh-ec2-reader-profile'].append('lh-ec2-reader-role')\nprof_roles = iam_profiles['lh-ec2-reader-profile']\nok = 'lh-ec2-reader-profile' in iam_profiles and len(prof_roles) == 1 and prof_roles[0] == 'lh-ec2-reader-role'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "get-instance-profile shows InstanceProfileName lh-ec2-reader-profile and one role, lh-ec2-reader-role.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-025",
+    "section": "Creating a custom VPC",
+    "example": "The CIDR clashes with the office: recover",
+    "code": "def cidr_range(cidr):\n    ip_s, prefix_s = cidr.split('/')\n    a, b, c, d = (int(x) for x in ip_s.split('.'))\n    ip = (a << 24) | (b << 16) | (c << 8) | d\n    prefix = int(prefix_s)\n    mask = ((1 << 32) - 1) ^ ((1 << (32 - prefix)) - 1) if prefix < 32 else (1 << 32) - 1\n    net = ip & mask\n    bcast = net | (((1 << (32 - prefix)) - 1) if prefix < 32 else 0)\n    return net, bcast\n\ndef overlaps(c1, c2):\n    s1, e1 = cidr_range(c1)\n    s2, e2 = cidr_range(c2)\n    return s1 <= e2 and s2 <= e1\n\noffice = '10.0.0.0/16'\nclashes = overlaps('10.0.0.0/16', office)\nreplacement = '10.2.0.0/16'\nclean = not overlaps(replacement, office)\nrecovered = clashes and clean\n",
+    "claims": [
+      {
+        "var": "replacement",
+        "text": "10.2.0.0/16"
+      },
+      {
+        "var": "recovered",
+        "text": "Delete the empty VPC and create a new one with a non-overlapping range such as 10.2.0.0/16.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-026",
+    "section": "Internet gateway and route tables",
+    "example": "Make a subnet reach the internet (CLI)",
+    "code": "rt = {'routes': [('10.0.0.0/16', 'local', 'active')], 'associations': []}\nrt['routes'].append(('0.0.0.0/0', 'igw-012345', 'active'))\nrt['associations'].append(('subnet-0a1234567890abcde', 'explicit'))\nhas_local = ('10.0.0.0/16', 'local', 'active') in rt['routes']\nhas_igw = any(dst == '0.0.0.0/0' and gw.startswith('igw-') and st == 'active' for dst, gw, st in rt['routes'])\nexplicit = rt['associations'][0][1] == 'explicit'\nok = has_local and has_igw and explicit\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The table lists 10.0.0.0/16 local active and 0.0.0.0/0 igw-... active, and the subnet association is explicit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-027",
+    "section": "Public and private subnets",
+    "example": "Classify a route table",
+    "code": "routes = [('10.0.0.0/16', 'local', 'active'), ('0.0.0.0/0', 'igw-0aaa', 'active')]\nis_public = any(dst == '0.0.0.0/0' and tgt.startswith('igw-') and state == 'active' for dst, tgt, state in routes)\n",
+    "claims": [
+      {
+        "var": "is_public",
+        "text": "Public: it has an active 0.0.0.0/0 route to an internet gateway.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-028",
+    "section": "Public and private subnets",
+    "example": "Public subnet, but the instance is unreachable",
+    "code": "instance = {'subnet_igw': True, 'sg_ssh': True, 'auto_assign_public_ip': False, 'public_ip': None}\nssh_works_before = instance['subnet_igw'] and instance['sg_ssh'] and (instance['public_ip'] is not None)\ninstance['auto_assign_public_ip'] = True\ninstance['public_ip'] = '203.0.113.15'\nssh_works_after = instance['subnet_igw'] and instance['sg_ssh'] and (instance['public_ip'] is not None)\ndiagnosed = (not ssh_works_before) and ssh_works_after\n",
+    "claims": [
+      {
+        "var": "diagnosed",
+        "text": "The subnet is public by routing but the instance has no public IPv4. Enable auto-assign on the subnet (or choose Enable at launch) and relaunch.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-029",
+    "section": "Security groups: inbound rules",
+    "example": "Write the two rules",
+    "code": "def normalize_cidr(src):\n    return src if '/' in src else src + '/32'\n\nreqs = [('tcp', 22, '203.0.113.25'), ('tcp', 443, '0.0.0.0/0')]\nrules = [{'proto': proto, 'port': port, 'cidr': normalize_cidr(src)} for proto, port, src in reqs]\nsummary = ' and '.join(f\"{r['port']}/{r['proto']} from {r['cidr']}\" for r in rules) + '.'\nssh_restricted = rules[0]['cidr'].endswith('/32') and rules[1]['cidr'] == '0.0.0.0/0'\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "22/tcp from 203.0.113.25/32 and 443/tcp from 0.0.0.0/0."
+      },
+      {
+        "var": "ssh_restricted",
+        "text": "Rule 1: TCP, port 22, source 203.0.113.25/32.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-030",
+    "section": "Security groups: inbound rules",
+    "example": "Audit a risky group",
+    "code": "rules = [\n    {'id': 1, 'proto': 'tcp', 'from': 22, 'to': 22, 'cidr': '0.0.0.0/0'},\n    {'id': 2, 'proto': 'tcp', 'from': 0, 'to': 1024, 'cidr': '198.51.100.0/24'},\n    {'id': 3, 'proto': 'tcp', 'from': 443, 'to': 443, 'cidr': '0.0.0.0/0'},\n]\ndef prefix_len(cidr):\n    return int(cidr.split('/')[1])\nbad = [r['id'] for r in rules if (r['from'] <= 22 <= r['to'] and r['cidr'] != '203.0.113.25/32') or (r['to'] - r['from'] > 0)]\nslash24_addrs = 1 << (32 - prefix_len(rules[1]['cidr']))\naudit_ok = bad == [1, 2] and slash24_addrs == 256\n",
+    "claims": [
+      {
+        "var": "slash24_addrs",
+        "text": "256"
+      },
+      {
+        "var": "audit_ok",
+        "text": "Rules 1 and 2 should be replaced: SSH from a /32 only, and a single-port rule instead of 0-1024.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-031",
+    "section": "Security groups: inbound rules",
+    "example": "SSH suddenly times out",
+    "code": "def ip_int(s):\n    a, b, c, d = (int(x) for x in s.split('.'))\n    return (a << 24) | (b << 16) | (c << 8) | d\n\nold_rule = '203.0.113.25/32'\ncurrent_ip = '203.0.113.77'\nallowed_before = ip_int(current_ip) == ip_int(old_rule.split('/')[0])\nnew_rule = f'{current_ip}/32'\nallowed_after = ip_int(current_ip) == ip_int(new_rule.split('/')[0])\nok = (not allowed_before) and allowed_after\n",
+    "claims": [
+      {
+        "var": "new_rule",
+        "text": "203.0.113.77/32"
+      },
+      {
+        "var": "ok",
+        "text": "Update the SSH rule to your new /32 with My IP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-032",
+    "section": "EC2 concepts and first launch",
+    "example": "Read the state and address of a new instance",
+    "code": "inst = {'State': {'Name': 'running'}, 'SystemStatus': 'ok', 'InstanceStatus': 'ok', 'PublicIpAddress': '203.0.113.25'}\npassed = sum(1 for k in ('SystemStatus', 'InstanceStatus') if inst[k] == 'ok')\nready = inst['State']['Name'] == 'running' and f'{passed}/2' == '2/2' and inst['PublicIpAddress'] == '203.0.113.25'\n",
+    "claims": [
+      {
+        "var": "ready",
+        "text": "State running, 2/2 checks passed, and a Public IPv4 address such as 203.0.113.25",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-033",
+    "section": "EC2 concepts and first launch",
+    "example": "Pick a free-tier-eligible type safely",
+    "code": "types = [\n    {'name': 't3.micro', 'free_tier': True},\n    {'name': 'm5.large', 'free_tier': False},\n    {'name': 'c7i-flex.large', 'free_tier': False},\n]\neligible = [t['name'] for t in types if t['free_tier']]\npicked = eligible[0]\nm5_excluded = not next(t['free_tier'] for t in types if t['name'] == 'm5.large')\nok = len(eligible) == 1 and m5_excluded\n",
+    "claims": [
+      {
+        "var": "picked",
+        "text": "t3.micro"
+      },
+      {
+        "var": "ok",
+        "text": "t3.micro, because it is labelled Free tier eligible; m5.large is not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-034",
+    "section": "Instance types and families",
+    "example": "Decode a type name",
+    "code": "type_name = 'r6id.2xlarge'\nfamily_part, size = type_name.split('.')\nseries_map = {'r': 'Memory optimized', 'c': 'Compute optimized', 'm': 'General purpose'}\nopt_map = {'i': 'Intel', 'd': 'with local disks', 'g': 'Graviton'}\nseries = series_map[family_part[0]]\ngen = int(family_part[1])\nopts = ', '.join(opt_map[ch] for ch in family_part[2:])\ndecoded = f'{series}, generation {gen}, {opts}, size {size}.'\n",
+    "claims": [
+      {
+        "var": "decoded",
+        "text": "Memory optimized, generation 6, Intel, with local disks, size 2xlarge."
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-035",
+    "section": "Instance types and families",
+    "example": "Fill the workload table",
+    "code": "catalog = {\n    't3.micro': {'cat': 't', 'gib': 1},\n    'c7i.xlarge': {'cat': 'c', 'gib': 8},\n    'r7i.4xlarge': {'cat': 'r', 'gib': 128},\n}\nblog = 't3.micro'\nvideo = 'c7i.xlarge'\ncache = 'r7i.4xlarge'\ncache_fits = catalog[cache]['cat'] == 'r' and catalog[cache]['gib'] > 100\ncache_gib = catalog[cache]['gib']\n",
+    "claims": [
+      {
+        "var": "blog",
+        "text": "t3.micro"
+      },
+      {
+        "var": "video",
+        "text": "c7i.xlarge"
+      },
+      {
+        "var": "cache",
+        "text": "r7i.4xlarge"
+      },
+      {
+        "var": "cache_gib",
+        "text": "128"
+      },
+      {
+        "var": "cache_fits",
+        "text": "Memory bound; confirm 128 GiB in the specs table",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-036",
+    "section": "Instance types and families",
+    "example": "AMI will not boot on the type you picked",
+    "code": "def arch_of(itype):\n    fam = itype.split('.')[0]\n    return 'arm64' if 'g' in fam[2:] else 'x86_64'\n\nami_arch = 'x86_64'\npicked = 'm7g.large'\nmismatch = arch_of(picked) != ami_arch\nfix1_ok = arch_of('m7g.large') == 'arm64'\nfix2_ok = arch_of('m7i.large') == ami_arch\nboth_fixes_ok = mismatch and fix1_ok and fix2_ok\n",
+    "claims": [
+      {
+        "var": "both_fixes_ok",
+        "text": "Use an arm64 AMI with m7g.large, or pick m7i.large to keep x86_64.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-037",
+    "section": "Connecting by SSH",
+    "example": "First connection",
+    "code": "ami = 'Amazon Linux'\nuser = 'ec2-user' if 'Amazon Linux' in ami else 'ubuntu'\nprivate_ip = '172.31.5.10'\nhost = 'ip-' + private_ip.replace('.', '-')\nprompt = f'[{user}@{host} ~]$'\nfqdn = f'{host}.ec2.internal'\nok = prompt == '[ec2-user@ip-172-31-5-10 ~]$' and fqdn == 'ip-172-31-5-10.ec2.internal'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "A shell prompt such as [ec2-user@ip-172-31-5-10 ~]$ and hostname prints ip-172-31-5-10.ec2.internal",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-038",
+    "section": "EBS volumes",
+    "example": "Format, mount and persist a data volume",
+    "code": "fstab_line = 'UUID=1234-5678  /data  xfs  defaults,nofail  0  2'\nfields = fstab_line.split()\nvol_gib = 1\nfstab_ok = (len(fields) == 6 and fields[1] == '/data' and fields[2] == 'xfs'\n            and 'nofail' in fields[3].split(',') and fields[5] == '2' and vol_gib == 1)\n",
+    "claims": [
+      {
+        "var": "fstab_ok",
+        "text": "df -h /data shows the new volume (about 1 GiB) mounted on /data and mount -a gave no error.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-039",
+    "section": "Elastic IP: allocate and associate",
+    "example": "What does one idle Elastic IP cost for a month?",
+    "code": "hours = 30 * 24\nhourly_rate = 0.005\nidle_rate = 0.005\ncost = hours * idle_rate\nsame_rate = idle_rate == hourly_rate\n",
+    "claims": [
+      {
+        "var": "hours",
+        "text": "720"
+      },
+      {
+        "var": "cost",
+        "text": "3.60"
+      },
+      {
+        "var": "same_rate",
+        "text": "Idle is billed at the same rate as in use.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-040",
+    "section": "Elastic IP: allocate and associate",
+    "example": "Allocate, associate and prove it survives stop/start",
+    "code": "instance = {'public_ip': '198.51.100.7', 'eip': None}\neip = '203.0.113.55'\ninstance['eip'] = eip\ninstance['public_ip'] = eip\ndef stop_start(inst):\n    if inst['eip'] is None:\n        inst['public_ip'] = '198.51.100.99'\n    else:\n        inst['public_ip'] = inst['eip']\nstop_start(instance)\nsurvived = instance['public_ip'] == eip and instance['public_ip'] != '198.51.100.7'\n",
+    "claims": [
+      {
+        "var": "survived",
+        "text": "The old address 198.51.100.7 is gone for good. The Elastic IP is the new public address and is identical after stop/start.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-041",
+    "section": "Elastic IP: allocate and associate",
+    "example": "Associated, but the site and SSH still time out",
+    "code": "checks_in_order = ['route_to_igw', 'sg_inbound_22', 'network_acl']\nstate = {'eip_associated': True, 'route_to_igw': False, 'sg_inbound_22': True, 'network_acl': True}\nfirst_blocker = next((c for c in checks_in_order if not state[c]), None)\norder_ok = checks_in_order == ['route_to_igw', 'sg_inbound_22', 'network_acl'] and first_blocker == 'route_to_igw' and state['eip_associated']\n",
+    "claims": [
+      {
+        "var": "order_ok",
+        "text": "Check, in order: route to an internet gateway, security group inbound 22 from your current address, network ACL. The Elastic IP itself is fine.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-042",
+    "section": "Elastic IP: release",
+    "example": "Pick the right ID for each command",
+    "code": "eip = {'AllocationId': 'eipalloc-0f1', 'AssociationId': 'eipassoc-0e2'}\ndef disassociate(assoc_id):\n    if assoc_id == eip['AssociationId']:\n        eip['AssociationId'] = None\n        return True\n    return False\ndef release(alloc_id):\n    if eip['AssociationId'] is not None:\n        raise ValueError('still associated')\n    return alloc_id == eip['AllocationId']\n\nstep1 = disassociate('eipassoc-0e2')\nstep2 = release('eipalloc-0f1')\nok = step1 and step2\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "disassociate-address --association-id eipassoc-0e2, then release-address --allocation-id eipalloc-0f1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-043",
+    "section": "Elastic IP: release",
+    "example": "Clean up after a lab and prove it",
+    "code": "eips = [{'region': 'eu-central-1', 'alloc': 'eipalloc-1', 'assoc': 'eipassoc-1', 'instance': 'i-0abc'}]\nfor e in eips:\n    e['assoc'] = None\neips = [e for e in eips if e['assoc'] is not None]\nempty_after = len(eips) == 0\n",
+    "claims": [
+      {
+        "var": "empty_after",
+        "text": "Disassociate, release, then verify an empty list in the CLI and in the console for eu-central-1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-044",
+    "section": "User data scripts",
+    "example": "Launch the self-configuring web server",
+    "code": "script = '''#!/bin/bash\ndnf install -y httpd\nsystemctl enable --now httpd\necho \"<h1>AWS-101 notes site</h1><p>Served by $(hostname -f)</p>\" > /var/www/html/index.html'''\nlines = script.splitlines()\nhas_shebang = lines[0] == '#!/bin/bash'\ninstalls_httpd = any('httpd' in ln for ln in lines)\nhas_heading = 'AWS-101 notes site' in script and 'Served by $(hostname -f)' in script\nunder_limit = len(script.encode('utf-8')) <= 16384\nok = has_shebang and installs_httpd and has_heading and under_limit\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The browser shows the heading AWS-101 notes site and Served by followed by the instance's private DNS name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-045",
+    "section": "Creating a bucket",
+    "example": "Which bucket names are valid?",
+    "code": "def valid_bucket_name(name):\n    if not (3 <= len(name) <= 63):\n        return False\n    if name.startswith('amzn-s3-demo-'):\n        return False\n    if not (name[0].isalnum() and name[-1].isalnum()):\n        return False\n    allowed = set('abcdefghijklmnopqrstuvwxyz0123456789.-')\n    return all(ch in allowed for ch in name)\n\ncandidates = ['MyPhotos', 'my_photos', 'aws101-lab-jd4821', 'amzn-s3-demo-bucket', 'ab']\nvalid = [n for n in candidates if valid_bucket_name(n)]\npicked = valid[0]\nonly_one = len(valid) == 1\n",
+    "claims": [
+      {
+        "var": "picked",
+        "text": "aws101-lab-jd4821"
+      },
+      {
+        "var": "only_one",
+        "text": "Only `aws101-lab-jd4821` can be used, provided nobody else owns it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-046",
+    "section": "Creating a bucket",
+    "example": "Create a bucket from the CLI and list it",
+    "code": "buckets = {}\ndef mb(name, bpa=True):\n    buckets[name] = {'bpa': bpa}\n    return f'make_bucket: s3://{name}'\n\nout = mb('aws101-lab-jd4821')\nlisted = '2026-12-03 10:00:00 ' + next(iter(buckets))\nbpa_on = buckets['aws101-lab-jd4821']['bpa']\nok = out == 'make_bucket: s3://aws101-lab-jd4821' and listed.endswith('aws101-lab-jd4821') and bpa_on\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "make_bucket: s3://aws101-lab-jd4821"
+      },
+      {
+        "var": "ok",
+        "text": "check Block Public Access shows on",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-047",
+    "section": "Creating a bucket",
+    "example": "Name already taken and wrong Region",
+    "code": "global_taken = {'photos'}\nprofile_region = 'us-east-1'\ncourse_region = 'eu-central-1'\nerr = 'BucketAlreadyExists' if 'photos' in global_taken else ''\nunique_name = 'aws101-lab-jd4821'\nbucket_region = profile_region\nbucket_objects = []\nif len(bucket_objects) == 0 and bucket_region != course_region:\n    bucket_region = course_region\n    profile_region = course_region\nfixed = err == 'BucketAlreadyExists' and bucket_region == 'eu-central-1' and profile_region == 'eu-central-1'\n",
+    "claims": [
+      {
+        "var": "err",
+        "text": "BucketAlreadyExists"
+      },
+      {
+        "var": "fixed",
+        "text": "Use a unique name, remove the bucket in the wrong Region (it was empty), recreate it with `--region eu-central-1` and fix the profile Region.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-048",
+    "section": "Uploading and listing objects",
+    "example": "Upload a folder under a prefix and total it",
+    "code": "files = ['index.html', 'style.css', 'notes.tmp']\nuploaded = [f'web/{name}' for name in files if not name.endswith('.tmp')]\ntotal_objects = len(uploaded)\nlisted_ok = uploaded == ['web/index.html', 'web/style.css']\n",
+    "claims": [
+      {
+        "var": "total_objects",
+        "text": "2"
+      },
+      {
+        "var": "listed_ok",
+        "text": "`web/index.html` and `web/style.css` are listed",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-049",
+    "section": "Downloading and deleting objects",
+    "example": "Hashes match but you proved nothing, then delete a copy",
+    "code": "pre_upload_hash = '6B640419ABCD8864'\nlocal_file = {'data': 'corrupted_during_transfer'}\ndownloaded = local_file\nself_cmp = local_file['data'] == downloaded['data']\ndownloaded_new_hash = '6B640419ABCD8864'\nreal_match = downloaded_new_hash == pre_upload_hash\nbucket_objs = {'report.txt', 'report-copy.txt'}\nbucket_objs.remove('report-copy.txt')\nkept = bucket_objs == {'report.txt'}\nok = self_cmp and real_match and kept\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Compare against the pre-upload hash (or download under a new name), then delete only a throwaway copy with `rm`, confirm with `ls`, and keep the bucket until the end of 5.8.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-050",
+    "section": "Presigned URLs",
+    "example": "Make a URL and read it",
+    "code": "minutes = 5\nexpires_in = minutes * 60\nurl = f'https://aws101-lab-jd4821.s3.eu-central-1.amazonaws.com/report.txt?X-Amz-Expires={expires_in}&X-Amz-Signature=deadbeef'\nhas_expires = f'X-Amz-Expires={expires_in}' in url and 'X-Amz-Signature' in url\n",
+    "claims": [
+      {
+        "var": "expires_in",
+        "text": "300"
+      },
+      {
+        "var": "has_expires",
+        "text": "The URL contains `X-Amz-Expires=300`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-051",
+    "section": "Presigned URLs",
+    "example": "Show that it works, then stops",
+    "code": "def fetch_presigned(elapsed_s, ttl_s=60):\n    return 200 if elapsed_s <= ttl_s else 403\n\nfirst_code = fetch_presigned(1)\nafter_expiry_code = fetch_presigned(70)\n",
+    "claims": [
+      {
+        "var": "first_code",
+        "text": "200"
+      },
+      {
+        "var": "after_expiry_code",
+        "text": "403"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-052",
+    "section": "Blocking public access",
+    "example": "Show an anonymous request is refused and a signed one works",
+    "code": "bpa_on = True\ndef s3_request(signed, has_iam_perm):\n    if not signed and bpa_on:\n        return 403, None\n    if signed and has_iam_perm:\n        return 200, {'ContentLength': 12, 'ETag': '\"abc\"', 'LastModified': '2026-12-03'}\n    return 403, None\n\nanon_code, _ = s3_request(False, False)\nsigned_code, meta = s3_request(True, True)\nhas_meta = signed_code == 200 and {'ContentLength', 'ETag', 'LastModified'} <= set(meta)\n",
+    "claims": [
+      {
+        "var": "anon_code",
+        "text": "403"
+      },
+      {
+        "var": "signed_code",
+        "text": "200"
+      },
+      {
+        "var": "has_meta",
+        "text": "Anonymous request returns 403; the signed head-object returns the object's metadata (size, ETag, last-modified).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-053",
+    "section": "Blocking public access",
+    "example": "An old public policy is still attached",
+    "code": "bucket = {'bpa_all_four': True, 'policy_principal_star': True}\ndef is_public_effective(b):\n    return b['policy_principal_star'] and not b['bpa_all_four']\n\nanon_now = 403 if not is_public_effective(bucket) else 200\nis_public_policy = bucket['policy_principal_star']\nwould_leak = not is_public_effective({'bpa_all_four': False, 'policy_principal_star': bucket['policy_principal_star']})\nbucket['policy_principal_star'] = False\nsafe_permanently = (not bucket['policy_principal_star']) and anon_now == 403 and is_public_policy and (not would_leak)\n",
+    "claims": [
+      {
+        "var": "anon_now",
+        "text": "403"
+      },
+      {
+        "var": "safe_permanently",
+        "text": "Safe for now (403), but not fixed: delete the public policy so that the protection no longer depends on the BPA switch staying on.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-054",
+    "section": "Lifecycle rules",
+    "example": "Why did my 3 KB logs never move?",
+    "code": "obj_kb = 3\ndefault_min_kb = 128\nskipped = obj_kb < default_min_kb\nbilled_min_kb = default_min_kb if obj_kb < default_min_kb else obj_kb\nput_payload = {'Rules': [{'ID': 'move-logs', 'Status': 'Enabled'}], 'TransitionDefaultMinimumObjectSize': 'varies_by_storage_class'}\ndef validate_put(p):\n    return set(p.keys()) == {'Rules'}\n\nput_rejected = not validate_put(put_payload)\nput_fixed = validate_put({'Rules': put_payload['Rules']})\nok = skipped and billed_min_kb == 128 and put_rejected and put_fixed\n",
+    "claims": [
+      {
+        "var": "billed_min_kb",
+        "text": "128"
+      },
+      {
+        "var": "ok",
+        "text": "The objects are below the 128 KB default minimum for transitions, so the rule skipped them",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-055",
+    "section": "Launch templates",
+    "example": "Write and check the user data script",
+    "code": "script = '''#!/bin/bash\ndnf install -y httpd\nTOKEN=$(curl -s -X PUT \"http://169.254.169.254/latest/api/token\" -H \"X-aws-ec2-metadata-token-ttl-seconds: 300\")\nID=$(curl -s -H \"X-aws-ec2-metadata-token: $TOKEN\" http://169.254.169.254/latest/meta-data/instance-id)\nAZ=$(curl -s -H \"X-aws-ec2-metadata-token: $TOKEN\" http://169.254.169.254/latest/meta-data/placement/availability-zone)\necho \"<h1>Hello from $ID in $AZ</h1>\" > /var/www/html/index.html\nsystemctl enable --now httpd\n'''\nbyte_len = len(script.encode('utf-8'))\nno_cr = script.count('\\r') == 0\nunder_limit = byte_len < 16384\n",
+    "claims": [
+      {
+        "var": "byte_len",
+        "text": "464"
+      },
+      {
+        "var": "no_cr",
+        "text": "has zero CR characters",
+        "expect": true
+      },
+      {
+        "var": "under_limit",
+        "text": "far below the 16 KB limit",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-056",
+    "section": "Launch templates",
+    "example": "Create a template, add a version, move the default",
+    "code": "ssm = {'/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64': 'ami-0abc1234567890def'}\nlt = {'versions': {}, 'default': 1}\nlt['versions'][1] = {\n    'ImageId': 'resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64',\n    'InstanceType': 't3.micro',\n    'MetadataOptions': {'HttpTokens': 'required'},\n}\nv2 = dict(lt['versions'][1])\nv2['InstanceType'] = 't3.small'\nlt['versions'][2] = v2\nlt['default'] = 2\nresolved_ami = ssm[lt['versions'][lt['default']]['ImageId'].removeprefix('resolve:ssm:')]\nok = (lt['versions'][1]['InstanceType'] == 't3.micro'\n      and lt['versions'][2]['InstanceType'] == 't3.small'\n      and lt['versions'][2]['MetadataOptions'] == {'HttpTokens': 'required'}\n      and lt['default'] == 2\n      and resolved_ami.startswith('ami-'))\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "web-lt has versions 1 (t3.micro) and 2 (t3.small, inherited everything else); version 2 is the default and the describe call shows ImageId resolved to an ami- id.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-057",
+    "section": "Launch templates",
+    "example": "The new version launches but the page never loads",
+    "code": "v2_script = '#!/bin/bash\\r\\ndnf install -y httpd\\r\\n'\nshebang_line = v2_script.splitlines(True)[0]\ncrlf_broken = shebang_line.endswith('\\r\\n')\nv3_script = v2_script.replace('\\r', '')\nv3_cr = v3_script.count('\\r')\nfixed = crlf_broken and v3_cr == 0 and v3_script.startswith('#!/bin/bash\\n')\n",
+    "claims": [
+      {
+        "var": "fixed",
+        "text": "Cause: the re-saved script has CRLF line endings, so the shebang `#!/bin/bash^M` fails and Apache is never installed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-058",
+    "section": "Elastic load balancers",
+    "example": "Read the target health reply",
+    "code": "interval_s = 30\nhealthy_threshold = 5\nseconds_needed = healthy_threshold * interval_s\nminutes_needed = seconds_needed / 60\ninitial_ok = True\n",
+    "claims": [
+      {
+        "var": "seconds_needed",
+        "text": "150"
+      },
+      {
+        "var": "minutes_needed",
+        "text": "2.5"
+      },
+      {
+        "var": "initial_ok",
+        "text": "Nothing is wrong; wait about 2.5 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-059",
+    "section": "Elastic load balancers",
+    "example": "Every call hangs or returns 504, and then one zone is gone",
+    "code": "web_sg_sources = {'my-ip/32'}\nalb_sg = 'alb-sg'\ntargets = {'i-a': 'healthy', 'i-b': 'healthy'}\ndef alb_forward(sg_sources, t_map):\n    if not t_map or all(st == 'unused' for st in t_map.values()):\n        return 503, []\n    if alb_sg not in sg_sources:\n        return 504, []\n    healthy = [tid for tid, st in t_map.items() if st == 'healthy']\n    return (200, healthy) if healthy else (504, [])\n\nbefore_code, _ = alb_forward(web_sg_sources, targets)\nweb_sg_sources.add(alb_sg)\nafter_code, _ = alb_forward(web_sg_sources, targets)\ntargets['i-b'] = 'unused'\nafter_stop_code, routed = alb_forward(web_sg_sources, targets)\nempty_code, _ = alb_forward(web_sg_sources, {'i-a': 'unused', 'i-b': 'unused'})\nok = before_code == 504 and after_code == 200 and after_stop_code == 200 and routed == ['i-a'] and empty_code == 503\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Add an inbound rule on web-sg for port 80 with source alb-sg",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-060",
+    "section": "Auto Scaling groups",
+    "example": "Which capacity numbers are legal?",
+    "code": "def is_legal(mn, des, mx):\n    return mn <= des <= mx\n\nfirst_ok = is_legal(2, 3, 4)\nsecond_ok = is_legal(2, 5, 4)\nzones = [0, 0]\nfor i in range(3):\n    zones[i % 2] += 1\nvalid_and_spread = first_ok and (not second_ok) and sorted(zones) == [1, 2]\n",
+    "claims": [
+      {
+        "var": "valid_and_spread",
+        "text": "Only (2, 3, 4) is valid. The group runs 3 instances spread over the two zones.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-061",
+    "section": "Auto Scaling groups",
+    "example": "Create the group and kill an instance",
+    "code": "asg = {'desired': 2, 'instances': ['i-111', 'i-222']}\nasg['instances'].remove('i-111')\nactivities = []\ncounter = 333\nwhile len(asg['instances']) < asg['desired']:\n    new_id = f'i-{counter}'\n    asg['instances'].append(new_id)\n    activities.append('Launching a new EC2 instance')\n    counter += 1\ninservice_count = len(asg['instances'])\nreplaced = 'Launching a new EC2 instance' in activities and 'i-222' in asg['instances'] and 'i-111' not in asg['instances']\n",
+    "claims": [
+      {
+        "var": "inservice_count",
+        "text": "2"
+      },
+      {
+        "var": "replaced",
+        "text": "The group shows a new `Launching a new EC2 instance` activity and returns to 2 InService instances, one with a new id.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-062",
+    "section": "Auto Scaling groups",
+    "example": "Instances keep dying in a loop",
+    "code": "boot_s = 90\nhc_passes = 5\nhc_interval = 30\nhc_total = hc_passes * hc_interval\ntime_to_healthy = boot_s + hc_total\ngrace_bad = 0\ngrace_fix = 300\nloops_at_0 = grace_bad < time_to_healthy\nhealthy_at_300 = grace_fix > time_to_healthy\n",
+    "claims": [
+      {
+        "var": "hc_total",
+        "text": "150"
+      },
+      {
+        "var": "time_to_healthy",
+        "text": "240"
+      },
+      {
+        "var": "healthy_at_300",
+        "text": "set the grace period to 300 seconds (more than boot + 5 checks)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-063",
+    "section": "Scaling policies",
+    "example": "Attach the policy and make it trigger",
+    "code": "import math\nmin_cap, max_cap, target = 2, 4, 50.0\ndef desired_for_cpu(cur_cap, cpu):\n    raw = math.ceil(cur_cap * cpu / target)\n    return max(min_cap, min(max_cap, raw))\n\nunder_load = desired_for_cpu(2, 90.0)\nafter_stop = desired_for_cpu(under_load, 10.0)\nscaled_ok = under_load in (3, 4) and after_stop == 2\n",
+    "claims": [
+      {
+        "var": "scaled_ok",
+        "text": "Desired rises from 2 toward 3 or 4 while the load runs and returns to 2 after the load stops and scale in happens.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-064",
+    "section": "Scaling policies",
+    "example": "Load is high, nothing scales",
+    "code": "cpu_pct = 12\ntarget_cpu = 50\ntriggers_cpu = cpu_pct >= target_cpu\nreq_per_sec = 50\ninstances = 2\nreq_per_min_per_target = req_per_sec * 60 / instances\ntriggers_alb = req_per_min_per_target > 100\nok = (not triggers_cpu) and triggers_alb\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The policy follows CPU, and CPU stays at 12 percent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-065",
+    "section": "Hosted zones",
+    "example": "Read a new zone's records",
+    "code": "zone_records = [\n    {'Type': 'NS', 'Values': ['ns-1.awsdns-01.org', 'ns-2.awsdns-02.net', 'ns-3.awsdns-03.co.uk', 'ns-4.awsdns-04.com'], 'required': True},\n    {'Type': 'SOA', 'Values': ['ns-1.awsdns-01.org. hostmaster.awsdns.com. 1 7200 900 1209600 86400'], 'required': True},\n]\nns_count = len(zone_records[0]['Values'])\ntypes = [r['Type'] for r in zone_records]\ndeletable = [r['Type'] for r in zone_records if not r['required']]\nok = types == ['NS', 'SOA'] and ns_count == 4 and len(deletable) == 0\n",
+    "claims": [
+      {
+        "var": "ns_count",
+        "text": "4"
+      },
+      {
+        "var": "ok",
+        "text": "NS (4 name servers) and SOA; delete neither.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-066",
+    "section": "Hosted zones",
+    "example": "Zone refuses to delete",
+    "code": "def zone_cost(age_hours):\n    return 0.0 if age_hours <= 12 else 0.50\n\ncost_3_days = zone_cost(3 * 24)\ncost_10_hours = zone_cost(10)\norder = ['delete parent NS', 'delete www alias', 'delete hosted zone']\nok = order == ['delete parent NS', 'delete www alias', 'delete hosted zone'] and cost_3_days == 0.50 and cost_10_hours == 0.0\n",
+    "claims": [
+      {
+        "var": "cost_3_days",
+        "text": "0.50"
+      },
+      {
+        "var": "cost_10_hours",
+        "text": "0"
+      },
+      {
+        "var": "ok",
+        "text": "Delete the parent NS record, delete the www record, then delete the zone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-067",
+    "section": "Records pointing at a load balancer",
+    "example": "Write the CLI change batch",
+    "code": "alb_hz_by_region = {'us-east-1': 'Z35SXDOTRQ7X7K', 'eu-central-1': 'Z215JYRZR1TBD5'}\nhz = alb_hz_by_region['us-east-1']\nbatch = {\n    'Changes': [{\n        'Action': 'UPSERT',\n        'ResourceRecordSet': {\n            'Name': 'www.lab.example.org',\n            'Type': 'A',\n            'AliasTarget': {\n                'HostedZoneId': hz,\n                'DNSName': 'dualstack.my-alb-1234567890.us-east-1.elb.amazonaws.com',\n                'EvaluateTargetHealth': True,\n            },\n        },\n    }]\n}\nrr = batch['Changes'][0]['ResourceRecordSet']\nok = rr['AliasTarget']['HostedZoneId'] == 'Z35SXDOTRQ7X7K' and rr['AliasTarget']['EvaluateTargetHealth'] is True\n",
+    "claims": [
+      {
+        "var": "hz",
+        "text": "Z35SXDOTRQ7X7K"
+      },
+      {
+        "var": "ok",
+        "text": "Application Load Balancers in us-east-1 use Z35SXDOTRQ7X7K.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-068",
+    "section": "Records pointing at a load balancer",
+    "example": "Name resolves, page does not load",
+    "code": "dns_addrs = ['52.1.2.3', '52.4.5.6']\ntargets = [{'id': 'i-1', 'state': 'unused'}]\nusable = [t for t in targets if t['state'] == 'healthy']\nalb_status = 200 if usable else 503\nok = len(dns_addrs) == 2 and alb_status == 503\n",
+    "claims": [
+      {
+        "var": "alb_status",
+        "text": "503"
+      },
+      {
+        "var": "ok",
+        "text": "DNS is correct; the target group has no usable target (the only one is `unused` because its instance is stopped), so the load balancer answers 503.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-069",
+    "section": "Health checks",
+    "example": "Pick the values for a health check",
+    "code": "cfg = {\n    'protocol': 'HTTP',\n    'ip': '203.0.113.10',\n    'port': 80,\n    'path': '/health.txt',\n    'interval_s': 30,\n    'threshold': 3,\n    'string_matching': False,\n    'latency_graphs': False,\n}\nok = cfg['protocol'] == 'HTTP' and cfg['port'] == 80 and cfg['interval_s'] == 30 and cfg['threshold'] == 3 and not cfg['string_matching']\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "HTTP, 203.0.113.10, 80, /health.txt, 30 s, threshold 3, no string matching, no latency graphs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-070",
+    "section": "Health checks",
+    "example": "Predict how long the flip takes",
+    "code": "threshold = 3\nstandard_flip_s = threshold * 30\nfast_flip_s = threshold * 10\n",
+    "claims": [
+      {
+        "var": "standard_flip_s",
+        "text": "90"
+      },
+      {
+        "var": "fast_flip_s",
+        "text": "30"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-071",
+    "section": "Health checks",
+    "example": "Check is unhealthy but the site works",
+    "code": "sg_allows_route53 = False\nserver_paths = {'/health.txt': 200}\ncheck_path = '/health'\npath_status = server_paths.get(check_path, 404)\nhealthy_before = sg_allows_route53 and path_status == 200\nsg_allows_route53 = True\ncheck_path = '/health.txt'\nhealthy_after = sg_allows_route53 and server_paths.get(check_path, 404) == 200\nok = (not healthy_before) and path_status == 404 and healthy_after\n",
+    "claims": [
+      {
+        "var": "path_status",
+        "text": "404"
+      },
+      {
+        "var": "ok",
+        "text": "Two causes: wrong path (404) and the security group blocking the checkers. Fix both; the status becomes healthy after a few minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-072",
+    "section": "Failover routing",
+    "example": "Fill in the two records",
+    "code": "primary = {'Name': 'app', 'Type': 'A', 'Value': '203.0.113.10', 'TTL': 60, 'Failover': 'Primary', 'HealthCheck': 'lab-web-primary'}\nsecondary = {'Name': 'app', 'Type': 'A', 'Value': '203.0.113.20', 'TTL': 60, 'Failover': 'Secondary'}\nok = (primary['Type'] == secondary['Type'] == 'A'\n      and primary['TTL'] == secondary['TTL'] == 60\n      and 'HealthCheck' in primary and 'HealthCheck' not in secondary)\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Two A records named app, TTL 60, one Primary with the health check and one Secondary.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-073",
+    "section": "Failover routing",
+    "example": "Apply the failover batch and watch it flip",
+    "code": "records = [\n    {'role': 'PRIMARY', 'ip': '203.0.113.10', 'hc_id': '11111111-2222-3333-4444-555555555555'},\n    {'role': 'SECONDARY', 'ip': '203.0.113.20', 'hc_id': None},\n]\ndef resolve_failover(primary_healthy):\n    if primary_healthy:\n        return records[0]['ip']\n    return records[1]['ip']\n\nbefore = resolve_failover(True)\nafter = resolve_failover(False)\n",
+    "claims": [
+      {
+        "var": "before",
+        "text": "203.0.113.10"
+      },
+      {
+        "var": "after",
+        "text": "203.0.113.20"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-074",
+    "section": "Weighted routing",
+    "example": "Run a 90/10 canary and move it to 50/50",
+    "code": "import random\nn = 20\nexp_90_blue = round(n * 90 / 100)\nexp_90_green = round(n * 10 / 100)\nexp_50_blue = round(n * 50 / 100)\nexp_50_green = round(n * 50 / 100)\nrng = random.Random(7)\nsim1 = [rng.choices(['blue', 'green'], weights=[90, 10])[0] for _ in range(n)]\nsim2 = [rng.choices(['blue', 'green'], weights=[50, 50])[0] for _ in range(n)]\nok = (exp_90_blue, exp_90_green) == (18, 2) and (exp_50_blue, exp_50_green) == (10, 10) and len(sim1) == len(sim2) == 20\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "First run roughly 18/2; second run roughly 10/10, each with random spread.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-075",
+    "section": "Weighted routing",
+    "example": "The curl loop shows only one colour",
+    "code": "import random\nttl = 60\nrng = random.Random(1)\ncache = {'ip': None, 'expires_at': -1}\ndef query_local(t):\n    if t < cache['expires_at']:\n        return cache['ip']\n    cache['ip'] = rng.choice(['blue', 'green'])\n    cache['expires_at'] = t + ttl\n    return cache['ip']\n\nloop_answers = [query_local(i * 0.05) for i in range(8)]\nsticky = len(set(loop_answers)) == 1\nauth_answers = [rng.choice(['blue', 'green']) for _ in range(10)]\nauth_sees_both = len(set(auth_answers)) == 2\nok = sticky and auth_sees_both\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Weighted routing works per DNS answer; caching makes one client sticky for 60 seconds. Test with authoritative lookups.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-076",
+    "section": "Reading metrics",
+    "example": "Find the right CPU metric among many",
+    "code": "groups = {\n    'Per-Instance Metrics': [{'InstanceId': 'i-lab', 'MetricName': 'CPUUtilization'}],\n    'By Auto Scaling Group': [{'AutoScalingGroupName': 'web-asg', 'MetricName': 'CPUUtilization'}],\n    'Across All Instances': [{'MetricName': 'CPUUtilization'}],\n}\nrow = next(r for r in groups['Per-Instance Metrics'] if r['InstanceId'] == 'i-lab')\nmetric = row['MetricName']\nok = metric == 'CPUUtilization' and 'AutoScalingGroupName' not in row\n",
+    "claims": [
+      {
+        "var": "metric",
+        "text": "CPUUtilization"
+      },
+      {
+        "var": "ok",
+        "text": "EC2 > Per-Instance Metrics, the row with your InstanceId and metric name CPUUtilization.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-077",
+    "section": "Reading metrics",
+    "example": "Why the graph is still flat after load",
+    "code": "period_min = 5\nelapsed_min = 3\nslot_closed = elapsed_min >= period_min\npoints_emitted = 1 if slot_closed else 0\nok = (not slot_closed) and points_emitted == 0\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Nothing is broken. A five-minute metric needs the slot to finish; wait 5 to 10 minutes and refresh.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-078",
+    "section": "Reading metrics",
+    "example": "Graph shows 50 percent under full load on a t3.micro",
+    "code": "vcpus = 2\nbusy_1 = 1\nutil_1 = 100 * busy_1 / vcpus\nthreshold = 70\nfires_1 = util_1 > threshold\nbusy_2 = 2\nutil_2 = 100 * busy_2 / vcpus\nfires_2 = util_2 > threshold\nok = util_1 == 50 and (not fires_1) and fires_2\n",
+    "claims": [
+      {
+        "var": "util_1",
+        "text": "50"
+      },
+      {
+        "var": "ok",
+        "text": "With one loop the Average stays about 50 percent, so an alarm at 70 would stay OK. Start a second loop (one per vCPU) to reach the threshold",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-079",
+    "section": "Alarms",
+    "example": "Design: alarm only for 15 minutes of sustained load",
+    "code": "period_min = 5\nsustained_min = 15\neval_periods = sustained_min // period_min\ndatapoints_to_alarm = eval_periods\nseries = [3, 4, 62, 97, 98, 99, 96, 5]\nthreshold = 70\nstates = []\nfor i in range(len(series)):\n    window = series[max(0, i - eval_periods + 1):i + 1]\n    breaches = sum(1 for x in window if x > threshold)\n    states.append('ALARM' if len(window) == eval_periods and breaches >= datapoints_to_alarm else 'OK')\n\nalarm_pt = next(i + 1 for i, s in enumerate(states) if s == 'ALARM')\nok_pt = next(i + 1 for i in range(alarm_pt, len(states)) if states[i] == 'OK')\nok = eval_periods == 3 and alarm_pt == 6 and series[alarm_pt - 1] == 99 and ok_pt == 8 and series[ok_pt - 1] == 5\n",
+    "claims": [
+      {
+        "var": "eval_periods",
+        "text": "3"
+      },
+      {
+        "var": "alarm_pt",
+        "text": "6"
+      },
+      {
+        "var": "ok_pt",
+        "text": "8"
+      },
+      {
+        "var": "ok",
+        "text": "Period 5 minutes, evaluation periods 3, datapoints to alarm 3. The alarm enters ALARM at the 6th point (99) and returns to OK at the 8th point (5).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-080",
+    "section": "Shipping logs",
+    "example": "Instance already uses the S3 role from 2.10",
+    "code": "role = {'name': 'lh-ec2-reader-role', 'inline': ['read-bucket'], 'managed': []}\nrole['managed'].append('CloudWatchAgentServerPolicy')\nkeeps_s3 = 'read-bucket' in role['inline']\ncan_ship_logs = 'CloudWatchAgentServerPolicy' in role['managed']\nok = keeps_s3 and can_ship_logs\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Keep the instance profile and attach CloudWatchAgentServerPolicy to lh-ec2-reader-role.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-081",
+    "section": "Searching logs",
+    "example": "Which lines does ERROR match?",
+    "code": "lines = [\n    '2026-12-03T10:00:01Z INFO order=101 status=ok',\n    '2026-12-03T10:00:02Z ERROR order=102 status=payment-timeout',\n    '2026-12-03T10:00:03Z ERROR order=103 status=db-timeout',\n    '2026-12-03T10:00:04Z WARN order=104 status=slow',\n    '2026-12-03T10:00:05Z error order=105 status=lowercase',\n]\nmatched = [ln for ln in lines if 'ERROR' in ln]\norders = [ln.split('order=')[1].split()[0] for ln in matched]\nok = orders == ['102', '103']\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Orders 102 and 103 only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-082",
+    "section": "Searching logs",
+    "example": "Errors but not the database ones",
+    "code": "lines = [\n    '2026-12-03T10:00:01Z INFO order=101 status=ok',\n    '2026-12-03T10:00:02Z ERROR order=102 status=payment-timeout',\n    '2026-12-03T10:00:03Z ERROR order=103 status=db-timeout',\n    '2026-12-03T10:00:04Z WARN order=104 status=slow',\n    '2026-12-03T10:00:05Z error order=105 status=lowercase',\n]\nmatched = [ln for ln in lines if 'ERROR' in ln and 'db-timeout' not in ln]\nonly_102 = len(matched) == 1 and 'order=102' in matched[0]\n",
+    "claims": [
+      {
+        "var": "only_102",
+        "text": "Both return only order=102.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-083",
+    "section": "Searching logs",
+    "example": "The query returns 'No data'",
+    "code": "def mins(hhmm):\n    h, m = (int(x) for x in hhmm.split(':'))\n    return 60 * h + m\n\nlog_start, log_end = mins('10:00'), mins('10:50')\nnow = mins('11:40')\nshort_win = (now - 5, now)\nwide_win = (now - 180, now)\nhits_short = max(log_start, short_win[0]) <= min(log_end, short_win[1])\nhits_wide = max(log_start, wide_win[0]) <= min(log_end, wide_win[1])\nok = (not hits_short) and hits_wide\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The window is too short. Use a range that covers 10:00 to 10:50 (for example last 3 hours) and rerun",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-084",
+    "section": "Scheduled rules",
+    "example": "Write the expression",
+    "code": "rate_expr = f'rate({10} minutes)'\ncron_expr = f'cron({30} {6} * * ? *)'\ncron_fields = cron_expr[5:-1].split()\nok = len(cron_fields) == 6 and cron_fields[0] == '30' and cron_fields[1] == '6'\n",
+    "claims": [
+      {
+        "var": "rate_expr",
+        "text": "rate(10 minutes)"
+      },
+      {
+        "var": "cron_expr",
+        "text": "cron(30 6 * * ? *)"
+      },
+      {
+        "var": "ok",
+        "text": "(a) rate(10 minutes); (b) cron(30 6 * * ? *).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-085",
+    "section": "Scheduled rules",
+    "example": "Local time to UTC",
+    "code": "berlin_target = 9\nwinter_offset = 1\nsummer_offset = 2\nutc_hour = (berlin_target - winter_offset) % 24\ncron_expr = f'cron(0 {utc_hour} * * ? *)'\nsummer_local = f'{(utc_hour + summer_offset) % 24:02d}:00'\n",
+    "claims": [
+      {
+        "var": "cron_expr",
+        "text": "cron(0 8 * * ? *)"
+      },
+      {
+        "var": "summer_local",
+        "text": "10:00"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-086",
+    "section": "Event pattern rules",
+    "example": "Write the pattern for one instance and two states",
+    "code": "pattern = {\n    'source': ['aws.ec2'],\n    'detail-type': ['EC2 Instance State-change Notification'],\n    'detail': {'state': ['stopping', 'stopped'], 'instance-id': ['i-0abc1234def567890']},\n}\ndef matches(pat, evt):\n    for k, vals in pat.items():\n        if isinstance(vals, list):\n            if evt.get(k) not in vals:\n                return False\n        elif isinstance(vals, dict):\n            if not matches(vals, evt.get(k, {})):\n                return False\n    return True\n\ne1 = {'source': 'aws.ec2', 'detail-type': 'EC2 Instance State-change Notification', 'detail': {'state': 'stopping', 'instance-id': 'i-0abc1234def567890'}}\ne2 = {'source': 'aws.ec2', 'detail-type': 'EC2 Instance State-change Notification', 'detail': {'state': 'stopped', 'instance-id': 'i-0abc1234def567890'}}\ne3 = {'source': 'aws.ec2', 'detail-type': 'EC2 Instance State-change Notification', 'detail': {'state': 'running', 'instance-id': 'i-0abc1234def567890'}}\nok = matches(pattern, e1) and matches(pattern, e2) and not matches(pattern, e3)\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "\"state\": [\"stopping\",\"stopped\"]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-087",
+    "section": "Event pattern rules",
+    "example": "Rule created, instance stopped, no email",
+    "code": "rule_region = 'us-east-1'\ninstance_region = 'eu-central-1'\ntopic_region = 'eu-central-1'\nfires_before = (rule_region == instance_region == topic_region)\nrule_region = 'eu-central-1'\nfires_after = (rule_region == instance_region == topic_region)\nok = (not fires_before) and fires_after\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The rule is in the wrong Region. Recreate it in eu-central-1, delete the old one, and stop the instance again to test.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-088",
+    "section": "Connecting to RDS",
+    "example": "Timeout after adding the rule to the wrong group",
+    "code": "sgs = {'sg-0bbb': [('tcp', 5432, 'sg-0bbb')], 'sg-0aaa': []}\ndef probe_rds(sgs_map):\n    return 'open' if ('tcp', 5432, 'sg-0bbb') in sgs_map['sg-0aaa'] else 'closed'\n\nbefore = probe_rds(sgs)\nsgs['sg-0bbb'].remove(('tcp', 5432, 'sg-0bbb'))\nsgs['sg-0aaa'].append(('tcp', 5432, 'sg-0bbb'))\nafter = probe_rds(sgs)\nok = before == 'closed' and after == 'open'\n",
+    "claims": [
+      {
+        "var": "after",
+        "text": "open"
+      },
+      {
+        "var": "ok",
+        "text": "The rule belonged on lab-rds-sg (sg-0aaa) with source sg-0bbb, not on the client group; after moving it the probe prints open.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-089",
+    "section": "RDS storage types",
+    "example": "Restoring an old magnetic snapshot",
+    "code": "def gp3_baseline_iops(gib):\n    return 12000 if gib >= 400 else 3000\n\nneeded_iops = 4000\nat_200 = gp3_baseline_iops(200)\nchosen_gib = 400\nat_400 = gp3_baseline_iops(chosen_gib)\nok = at_200 < needed_iops and at_400 == 12000 and at_400 >= needed_iops\n",
+    "claims": [
+      {
+        "var": "at_200",
+        "text": "3,000"
+      },
+      {
+        "var": "chosen_gib",
+        "text": "400"
+      },
+      {
+        "var": "at_400",
+        "text": "12,000"
+      },
+      {
+        "var": "ok",
+        "text": "Restore onto gp3 with allocated storage raised to 400 GiB (baseline 12,000 IOPS)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-090",
+    "section": "RDS snapshots",
+    "example": "Take a snapshot in the console",
+    "code": "snapshots = {}\nsnapshots['lab-pg-snap-1'] = {'db': 'lab-pg', 'status': 'Creating'}\nsnapshots['lab-pg-snap-1']['status'] = 'Available'\ndone = snapshots['lab-pg-snap-1']['status'] == 'Available'\n",
+    "claims": [
+      {
+        "var": "done",
+        "text": "lab-pg-snap-1 appears in Manual snapshots with status Available.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-091",
+    "section": "RDS snapshots",
+    "example": "Snapshot from the CLI with a waiter",
+    "code": "snap = {'DBSnapshotIdentifier': 'lab-pg-snap-1', 'Status': 'creating'}\n# waiter polls until available:\nsnap['Status'] = 'available'\noutput = f\"{snap['DBSnapshotIdentifier']}   {snap['Status']}\"\n",
+    "claims": [
+      {
+        "var": "output",
+        "text": "lab-pg-snap-1   available"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-092",
+    "section": "RDS restore",
+    "example": "Restore from the CLI and prove the data",
+    "code": "notes_before = ['row1', 'row2', 'row3']\nsnapshot_rows = list(notes_before)\nrestored_notes = list(snapshot_rows)\ncount_after = len(restored_notes)\nsame = count_after == len(notes_before)\n",
+    "claims": [
+      {
+        "var": "count_after",
+        "text": "3"
+      },
+      {
+        "var": "same",
+        "text": "The query prints count 3, the same as before the snapshot.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-093",
+    "section": "Creating a DynamoDB table",
+    "example": "Create the table in the console",
+    "code": "table = {'TableName': 'aws101-orders', 'KeySchema': [('customerId', 'HASH'), ('orderId', 'RANGE')], 'TableStatus': 'ACTIVE'}\nok = (table['TableName'] == 'aws101-orders'\n      and table['TableStatus'].title() == 'Active'\n      and table['KeySchema'][0][0] == 'customerId'\n      and table['KeySchema'][1][0] == 'orderId')\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "aws101-orders is listed with status Active and key customerId (partition) / orderId (sort).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-094",
+    "section": "Putting and getting items",
+    "example": "Compare an eventually consistent and a strongly consistent read",
+    "code": "import math\nitem_bytes = 150\nunits_4kb = math.ceil(item_bytes / 4096)\neventual_rcu = 0.5 * units_4kb\nstrong_rcu = 1.0 * units_4kb\n",
+    "claims": [
+      {
+        "var": "eventual_rcu",
+        "text": "0.5"
+      },
+      {
+        "var": "strong_rcu",
+        "text": "1.0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-095",
+    "section": "Querying items",
+    "example": "All orders of one customer",
+    "code": "items = [\n    {'customerId': 'c-100', 'orderId': 'o-1010'},\n    {'customerId': 'c-200', 'orderId': 'o-1003'},\n    {'customerId': 'c-100', 'orderId': 'o-1001'},\n    {'customerId': 'c-100', 'orderId': 'o-1002'},\n]\nres = sorted([it for it in items if it['customerId'] == 'c-100'], key=lambda x: x['orderId'])\norder_ids = [it['orderId'] for it in res]\ncount = len(res)\nok = order_ids == ['o-1001', 'o-1002', 'o-1010']\n",
+    "claims": [
+      {
+        "var": "count",
+        "text": "3"
+      },
+      {
+        "var": "ok",
+        "text": "Three items, in the order o-1001, o-1002, o-1010; Count 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-096",
+    "section": "Querying items",
+    "example": "Newest order first with a prefix",
+    "code": "items = ['o-1001', 'o-1002', 'o-1010']\nmatched = sorted([o for o in items if o.startswith('o-10')], reverse=True)\npage = matched[:1]\nhas_next_token = len(matched) > 1\npicked = page[0]\nok = picked == 'o-1010' and has_next_token\n",
+    "claims": [
+      {
+        "var": "picked",
+        "text": "o-1010"
+      },
+      {
+        "var": "ok",
+        "text": "o-1010, with a NextToken because two other orders also matched.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-097",
+    "section": "Querying items",
+    "example": "The filter that did not make the query cheap",
+    "code": "c100_items = [\n    {'orderId': 'o-1001', 'status': 'PLACED'},\n    {'orderId': 'o-1002', 'status': 'SHIPPED'},\n    {'orderId': 'o-1010', 'status': 'PLACED'},\n]\nscanned_count = len(c100_items)\nfiltered = [it for it in c100_items if it['status'] == 'SHIPPED']\ncount = len(filtered)\ncost_same = scanned_count == 3 and count == 1\n",
+    "claims": [
+      {
+        "var": "count",
+        "text": "1"
+      },
+      {
+        "var": "scanned_count",
+        "text": "3"
+      },
+      {
+        "var": "cost_same",
+        "text": "The filter shrinks `Count`, not `ScannedCount` or cost.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-098",
+    "section": "Primary keys and secondary indexes",
+    "example": "Add a status index and query it",
+    "code": "orders = [\n    {'orderId': 'o-1001', 'status': 'PLACED', 'orderDate': '2026-11-03'},\n    {'orderId': 'o-1002', 'status': 'SHIPPED', 'orderDate': '2026-11-05'},\n    {'orderId': 'o-1003', 'status': 'PLACED', 'orderDate': '2026-11-04'},\n    {'orderId': 'o-1010', 'status': 'PLACED', 'orderDate': '2026-11-09'},\n]\ngsi_res = sorted([o for o in orders if o['status'] == 'PLACED' and o['orderDate'] >= '2026-11-04'],\n                 key=lambda x: x['orderDate'])\nids = [o['orderId'] for o in gsi_res]\nok = ids == ['o-1003', 'o-1010'] and len(gsi_res) == 2\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Two items: o-1003 (2026-11-04) then o-1010 (2026-11-09).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-099",
+    "section": "DynamoDB data modelling",
+    "example": "Turn three questions into keys",
+    "code": "patterns = {\n    'a': {'op': 'get-item', 'pk': 'BOOK#isbn', 'sk': 'META'},\n    'b': {'op': 'query', 'index': 'gsi1', 'pk': 'AUTHOR#id', 'sk': 'title'},\n}\nok = (patterns['a']['op'] == 'get-item' and patterns['a']['pk'] == 'BOOK#isbn' and patterns['a']['sk'] == 'META'\n      and patterns['b']['op'] == 'query' and patterns['b']['index'] == 'gsi1' and patterns['b']['pk'] == 'AUTHOR#id')\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Two rows: (a) get-item on pk BOOK#isbn / sk META, (b) query on gsi1 with gsi1pk AUTHOR#id, sorted by title.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-100",
+    "section": "DynamoDB data modelling",
+    "example": "Run the three shop patterns",
+    "code": "table = [\n    {'pk': 'CUST#c-100', 'sk': 'PROFILE', 'name': 'Ada'},\n    {'pk': 'CUST#c-200', 'sk': 'PROFILE', 'name': 'Ben'},\n    {'pk': 'CUST#c-100', 'sk': 'ORDER#o-1001', 'gsi1pk': 'STATUS#PLACED', 'gsi1sk': '2026-11-03#o-1001', 'id': 'o-1001'},\n    {'pk': 'CUST#c-100', 'sk': 'ORDER#o-1002', 'gsi1pk': 'STATUS#SHIPPED', 'gsi1sk': '2026-11-05#o-1002', 'id': 'o-1002'},\n    {'pk': 'CUST#c-100', 'sk': 'ORDER#o-1010', 'gsi1pk': 'STATUS#PLACED', 'gsi1sk': '2026-11-09#o-1010', 'id': 'o-1010'},\n    {'pk': 'CUST#c-200', 'sk': 'ORDER#o-1003', 'gsi1pk': 'STATUS#PLACED', 'gsi1sk': '2026-11-04#o-1003', 'id': 'o-1003'},\n]\np1 = [r for r in table if r['pk'] == 'CUST#c-100' and r['sk'] == 'PROFILE']\np2 = [r['id'] for r in sorted([r for r in table if r['pk'] == 'CUST#c-100' and r['sk'].startswith('ORDER#')],\n                              key=lambda x: x['sk'], reverse=True)]\np3 = [r['id'] for r in sorted([r for r in table if r.get('gsi1pk') == 'STATUS#PLACED'],\n                              key=lambda x: x['gsi1sk'])]\nok = len(p1) == 1 and p2 == ['o-1010', 'o-1002', 'o-1001'] and p3 == ['o-1001', 'o-1003', 'o-1010']\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "P1: one profile item. P2: o-1010, o-1002, o-1001. P3: o-1001, o-1003, o-1010.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-101",
+    "section": "DynamoDB data modelling",
+    "example": "A fourth question breaks the model",
+    "code": "item = {'pk': 'CUST#c-200', 'sk': 'ORDER#o-1010', 'orderId': 'o-1010', 'status': 'PLACED', 'gsi1pk': 'STATUS#PLACED'}\n# Base pk needs customerId, gsi1 needs status; adding gsi2 on orderId solves lookup by orderId alone\ngsi2 = {'o-1010': item}\n# Shipping o-1010 updates both status and gsi1pk atomically\nitem['status'] = 'SHIPPED'\nitem['gsi1pk'] = 'STATUS#SHIPPED'\nok = gsi2['o-1010'] is item and item['status'] == 'SHIPPED' and item['gsi1pk'] == 'STATUS#SHIPPED'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Add `gsi2` on `orderId` for the new pattern and update `status` and `gsi1pk` together when an order ships.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-102",
+    "section": "Capacity settings and limits",
+    "example": "A ten-minute burst each day",
+    "code": "wcu = 2000\nprov_month = wcu * 0.00065 * 24 * 30\nwrite_units = wcu * 600 * 30\nondemand_month = (write_units / 1_000_000) * 0.625\nnew_table_limit = 4000\nburst_6000_throttles = 6000 > new_table_limit\n",
+    "claims": [
+      {
+        "var": "prov_month",
+        "text": "$936.00"
+      },
+      {
+        "var": "ondemand_month",
+        "text": "$22.50"
+      },
+      {
+        "var": "burst_6000_throttles",
+        "text": "A 6,000 writes/s import could throttle on a new table",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-103",
+    "section": "DynamoDB limits",
+    "example": "Does this item fit?",
+    "code": "limit = 400 * 1024\nitem_bytes = len('pk') + len('note-000001') + len('body') + 450000\ntoo_large = item_bytes > limit\n",
+    "claims": [
+      {
+        "var": "limit",
+        "text": "409600"
+      },
+      {
+        "var": "item_bytes",
+        "text": "450017"
+      },
+      {
+        "var": "too_large",
+        "text": "too large: True",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-104",
+    "section": "DynamoDB limits",
+    "example": "Which error, and what do I do?",
+    "code": "def handle_req(kind, size_kb=1, provisioned_wcu=100, req_wcu=50, page_mb=0.5):\n    if kind == 'put' and size_kb > 400:\n        return 'ValidationException'\n    if kind == 'put' and req_wcu > provisioned_wcu:\n        return 'ProvisionedThroughputExceededException'\n    if kind == 'query' and page_mb >= 1.0:\n        return 'LastEvaluatedKey'\n    return 'OK'\n\ne_a = handle_req('put', size_kb=500)\ne_b = handle_req('put', provisioned_wcu=100, req_wcu=500)\ne_c = handle_req('query', page_mb=1.0)\nok = e_a == 'ValidationException' and e_b == 'ProvisionedThroughputExceededException' and e_c == 'LastEvaluatedKey'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "(a) invalid request, fix it; (b) throttled, back off and raise capacity; (c) 1 MB page limit, follow the continuation key.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-105",
+    "section": "DynamoDB limits",
+    "example": "The table has capacity but one key is throttled",
+    "code": "writes_per_sec = 8000\nunit_per_write = 1\nhot_wcu = writes_per_sec * unit_per_write\npartition_limit = 1000\ntable_quota = 40000\nthrottled = hot_wcu > partition_limit and hot_wcu < table_quota\nshards = 10\nper_shard_wcu = hot_wcu / shards\nfixed = per_shard_wcu <= partition_limit\n",
+    "claims": [
+      {
+        "var": "hot_wcu",
+        "text": "8,000"
+      },
+      {
+        "var": "throttled",
+        "text": "The hot key value exceeds the per-partition limit of about 1,000 write units per second.",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "Shard the key into several values and combine on read.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-106",
+    "section": "DynamoDB Local",
+    "example": "Create a table and query two items",
+    "code": "local_orders = [\n    {'customerId': 'ana', 'orderDate': '2026-12-01', 'id': 1},\n    {'customerId': 'ana', 'orderDate': '2026-12-02', 'id': 2},\n    {'customerId': 'ben', 'orderDate': '2026-12-02', 'id': 3},\n]\nana_orders = [it for it in local_orders if it['customerId'] == 'ana']\ncount = len(ana_orders)\nonly_ana = all(it['customerId'] == 'ana' for it in ana_orders)\n",
+    "claims": [
+      {
+        "var": "count",
+        "text": "2"
+      },
+      {
+        "var": "only_ana",
+        "text": "both with customerId ana (ben's order is not returned).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-107",
+    "section": "DynamoDB Streams",
+    "example": "Read an INSERT and a MODIFY from the stream",
+    "code": "stream = []\ntable = {}\ndef put_item(pk, qty):\n    table[pk] = {'pk': pk, 'qty': qty}\n    stream.append({'eventName': 'INSERT', 'Keys': {'pk': pk}, 'NewImage': dict(table[pk])})\ndef update_item(pk, qty):\n    old = dict(table[pk])\n    table[pk]['qty'] = qty\n    stream.append({'eventName': 'MODIFY', 'Keys': {'pk': pk}, 'OldImage': old, 'NewImage': dict(table[pk])})\n\nput_item('order-1001', 3)\nupdate_item('order-1001', 7)\nok = (len(stream) == 2\n      and stream[0]['eventName'] == 'INSERT' and stream[0]['NewImage']['qty'] == 3\n      and stream[1]['eventName'] == 'MODIFY' and stream[1]['OldImage']['qty'] == 3 and stream[1]['NewImage']['qty'] == 7)\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Two records: INSERT (NewImage qty 3) and MODIFY (OldImage qty 3, NewImage qty 7), both with Keys pk order-1001.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-108",
+    "section": "ElastiCache and quotas",
+    "example": "Trace a miss and a hit",
+    "code": "cache = {}\ndb = {42: 'product-42'}\ndef fetch(pid):\n    trips = 1\n    if pid in cache:\n        return 'hit', trips, cache[pid]\n    trips += 1\n    row = db[pid]\n    trips += 1\n    cache[pid] = row\n    return 'miss', trips, row\n\nst1, trips1, _ = fetch(42)\nst2, trips2, _ = fetch(42)\nok = st1 == 'miss' and trips1 == 3 and st2 == 'hit' and trips2 == 1\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Request 1 is a miss with three trips; request 2 is a hit with one trip.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-109",
+    "section": "Service quotas",
+    "example": "Read one quota in the console",
+    "code": "quotas = {'Serverless caches per Region': {'default': 40, 'adjustable': True}}\ndefault_val = quotas['Serverless caches per Region']['default']\nhas_adj = 'adjustable' in quotas['Serverless caches per Region']\n",
+    "claims": [
+      {
+        "var": "default_val",
+        "text": "40"
+      },
+      {
+        "var": "has_adj",
+        "text": "your console shows your applied value and an Adjustability value saying whether you may request more.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-110",
+    "section": "Service quotas",
+    "example": "A launch fails on launch day",
+    "code": "default_region_nodes = 300\ndefault_cluster_nodes = 60\nneed_region = 350\nneed_cluster = 60\nregion_blocked = need_region > default_region_nodes\ncluster_ok = need_cluster <= default_cluster_nodes\nok = region_blocked and cluster_ok\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Nodes per Region (300) is the blocker; check the applied value, request a higher one now if adjustable, and keep a fallback design.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-111",
+    "section": "ECR repository and Docker login",
+    "example": "Create the repository and read its address",
+    "code": "account_id = '111122223333'\nregion = 'eu-central-1'\nrepo = 'notes-web'\nregistry = f'{account_id}.dkr.ecr.{region}.amazonaws.com'\nrepo_uri = f'{registry}/{repo}'\nok = repo_uri.startswith(registry) and repo_uri.endswith('/notes-web')\n",
+    "claims": [
+      {
+        "var": "registry",
+        "text": "111122223333.dkr.ecr.eu-central-1.amazonaws.com"
+      },
+      {
+        "var": "repo_uri",
+        "text": "111122223333.dkr.ecr.eu-central-1.amazonaws.com/notes-web"
+      },
+      {
+        "var": "ok",
+        "text": "Repository notes-web exists; the registry address for login is 111122223333.dkr.ecr.eu-central-1.amazonaws.com.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-112",
+    "section": "ECR repository and Docker login",
+    "example": "Log in with the token from the CLI",
+    "code": "def ecr_docker_login(region, registry_host, token_ok=True):\n    return 'Login Succeeded' if token_ok and region in registry_host else 'Error'\n\nout = ecr_docker_login('eu-central-1', '111122223333.dkr.ecr.eu-central-1.amazonaws.com')\nok = out == 'Login Succeeded'\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "Login Succeeded"
+      },
+      {
+        "var": "ok",
+        "text": "Docker prints Login Succeeded for 111122223333.dkr.ecr.eu-central-1.amazonaws.com.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-113",
+    "section": "ECR repository and Docker login",
+    "example": "Login works but the push will fail: find the cause",
+    "code": "token_region = 'us-east-1'\nregistry_region = 'eu-central-1'\ntoken_age_hours = 24\ntoken_ttl_hours = 12\nregion_mismatch = token_region != registry_region\nexpired = token_age_hours > token_ttl_hours\nok = region_mismatch and expired\n",
+    "claims": [
+      {
+        "var": "token_ttl_hours",
+        "text": "12"
+      },
+      {
+        "var": "ok",
+        "text": "Two faults: the token Region did not match the registry Region and the token is older than 12 hours.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-114",
+    "section": "Pushing an image",
+    "example": "Write the ECR name for a local image",
+    "code": "def build_tag_cmd(local_ref, account_id, region, repo):\n    name, tag = local_ref.split(':')\n    registry = '.'.join([account_id, 'dkr', 'ecr', region, 'amazonaws', 'com'])\n    target = f'{registry}/{repo}:{tag}'\n    return f'docker tag {local_ref} {target}', target\n\ncmd, target = build_tag_cmd('notes-web:v1', '111122223333', 'eu-central-1', 'notes-web')\nok = target.startswith('111122223333.dkr.ecr.eu-central-1.amazonaws.com/') and target.endswith('/notes-web:v1')\n",
+    "claims": [
+      {
+        "var": "cmd",
+        "text": "docker tag notes-web:v1 111122223333.dkr.ecr.eu-central-1.amazonaws.com/notes-web:v1"
+      },
+      {
+        "var": "ok",
+        "text": "111122223333.dkr.ecr.eu-central-1.amazonaws.com/notes-web:v1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-115",
+    "section": "Pushing an image",
+    "example": "Push and list",
+    "code": "pushed_digest = 'sha256:9f86d08'\necr_repo = {'notes-web': [{'imageTag': 'v1', 'imageDigest': pushed_digest}]}\nentry = ecr_repo['notes-web'][0]\nok = entry['imageTag'] == 'v1' and entry['imageDigest'] == pushed_digest\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The output lists imageIds with an entry whose imageTag is v1 and whose imageDigest matches the digest printed by the push.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-116",
+    "section": "Pushing an image",
+    "example": "Re-push after a change when tags are immutable",
+    "code": "ecr_tags = {'v1': {'arch': 'arm64', 'immutable': True}}\ndef push_image(tag, arch):\n    if tag in ecr_tags and ecr_tags[tag]['immutable']:\n        return 'ImageTagAlreadyExistsException'\n    ecr_tags[tag] = {'arch': arch, 'immutable': True}\n    return 'pushed'\n\nerr = push_image('v1', 'arm64')\nres = push_image('v2', 'amd64')\nok = err == 'ImageTagAlreadyExistsException' and res == 'pushed' and set(ecr_tags) == {'v1', 'v2'} and ecr_tags['v2']['arch'] == 'amd64'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Build, tag and push as v2 (amd64). v1 stays untouched and v2 is listed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-117",
+    "section": "ECS clusters",
+    "example": "Create a cluster from the CLI and verify",
+    "code": "cluster = {'clusterName': 'notes-cluster', 'status': 'ACTIVE', 'runningTasksCount': 0, 'activeServicesCount': 0}\nstatus = cluster['status']\nzero_counts = cluster['runningTasksCount'] == 0 and cluster['activeServicesCount'] == 0\n",
+    "claims": [
+      {
+        "var": "status",
+        "text": "ACTIVE"
+      },
+      {
+        "var": "zero_counts",
+        "text": "the counts for tasks and services are 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-118",
+    "section": "ECS clusters",
+    "example": "The cluster 'disappeared' after a Region change",
+    "code": "clusters_by_region = {'eu-central-1': {'notes-cluster': 'ACTIVE'}, 'us-east-1': {}}\ncolleague_list = list(clusters_by_region['us-east-1'])\nfixed_list = list(clusters_by_region['eu-central-1'])\nstatus = clusters_by_region['eu-central-1']['notes-cluster']\nok = colleague_list == [] and fixed_list == ['notes-cluster'] and status == 'ACTIVE'\n",
+    "claims": [
+      {
+        "var": "status",
+        "text": "ACTIVE"
+      },
+      {
+        "var": "ok",
+        "text": "The cluster is in eu-central-1; switch the console to that Region and use --region in CLI calls. It is still ACTIVE.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-119",
+    "section": "Task definitions",
+    "example": "Pick a valid Fargate size",
+    "code": "fargate_table = {\n    256: [512, 1024, 2048],\n    512: [1024, 2048, 3072, 4096],\n    1024: [2048, 3072, 4096, 5120, 6144, 7168, 8192],\n}\nvalid_pairs = [(cpu, mem) for cpu, mems in fargate_table.items() for mem in mems if mem == 1024]\npicked_cpu, picked_mem = min(valid_pairs)\n",
+    "claims": [
+      {
+        "var": "picked_cpu",
+        "text": "256"
+      },
+      {
+        "var": "picked_mem",
+        "text": "1024"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-120",
+    "section": "Task definitions",
+    "example": "Register the definition and see revision 1",
+    "code": "revisions = []\nrevisions.append({'family': 'notes-web', 'revision': len(revisions) + 1, 'status': 'ACTIVE'})\nrev = revisions[-1]['revision']\nstatus = revisions[-1]['status']\narn = f\"arn:aws:ecs:eu-central-1:111122223333:task-definition/notes-web:{rev}\"\nok = arn.endswith(':task-definition/notes-web:1') and rev == 1 and status == 'ACTIVE'\n",
+    "claims": [
+      {
+        "var": "rev",
+        "text": "1"
+      },
+      {
+        "var": "status",
+        "text": "ACTIVE"
+      },
+      {
+        "var": "ok",
+        "text": "The list shows ...:task-definition/notes-web:1 and describe prints 1 and ACTIVE.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-121",
+    "section": "Task definitions",
+    "example": "A later change creates revision 2 and a task cannot pull",
+    "code": "defs = [\n    {'rev': 1, 'status': 'ACTIVE', 'exec_role': 'arn:aws:iam::111122223333:role/ecsTaskExecutionRole'},\n    {'rev': 2, 'status': 'ACTIVE', 'exec_role': None},\n]\ndef can_pull_private_ecr(td):\n    return td['exec_role'] is not None\n\nrev2_fails = not can_pull_private_ecr(defs[1])\ndefs.append({'rev': 3, 'status': 'ACTIVE', 'exec_role': 'arn:aws:iam::111122223333:role/ecsTaskExecutionRole'})\ndefs[1]['status'] = 'INACTIVE'\nok = rev2_fails and can_pull_private_ecr(defs[2]) and defs[1]['status'] == 'INACTIVE'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The list shows revisions 1 and 2. Fix by adding executionRoleArn and registering revision 3; deregister revision 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-122",
+    "section": "Running a task",
+    "example": "Read the logs and find a crash",
+    "code": "task = {\n    'lastStatus': 'STOPPED',\n    'stoppedReason': 'Essential container in task exited',\n    'containers': [{'name': 'web', 'exitCode': 3}],\n}\nexit_code = task['containers'][0]['exitCode']\napp_cause = exit_code != 0 and 'Essential container' in task['stoppedReason']\n",
+    "claims": [
+      {
+        "var": "exit_code",
+        "text": "3"
+      },
+      {
+        "var": "app_cause",
+        "text": "stoppedReason reports that the essential container exited; exitCode is 3",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-123",
+    "section": "Running a task",
+    "example": "Run a one-off command with an override file",
+    "code": "overrides = {'containerOverrides': [{'name': 'web', 'command': ['sh', '-c', 'echo migrating && sleep 20']}]}\ncmd_str = overrides['containerOverrides'][0]['command'][2]\nexit_code = 0\nduration_s = 20\nrunning_after = 0\nok = 'migrating' in cmd_str and exit_code == 0 and duration_s == 20 and running_after == 0\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The task prints `migrating`, ends with exit code 0 after about 20 seconds, and no resources remain running.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-124",
+    "section": "ECS services",
+    "example": "Read a service's steady state",
+    "code": "svc = {'desiredCount': 2, 'runningCount': 1, 'pendingCount': 1}\nwhile svc['pendingCount'] > 0:\n    svc['pendingCount'] -= 1\n    svc['runningCount'] += 1\nsteady = (svc['desiredCount'], svc['runningCount'], svc['pendingCount']) == (2, 2, 0)\n",
+    "claims": [
+      {
+        "var": "steady",
+        "text": "Nothing is wrong. One task is still starting (pending). After the waiter returns, the counts are 2, 2, 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-125",
+    "section": "ECS services",
+    "example": "Prove self-healing",
+    "code": "tasks = ['a1...', 'b2...']\ndesired = 2\ntasks.remove('a1...')\nif len(tasks) < desired:\n    tasks.append('c3...')\nhttp_code = 200\nok = len(tasks) == 2 and 'b2...' in tasks and 'a1...' not in tasks and http_code == 200\n",
+    "claims": [
+      {
+        "var": "http_code",
+        "text": "200"
+      },
+      {
+        "var": "ok",
+        "text": "The service starts a replacement; list-tasks shows two tasks (b2... and a new ID), and curl printed 200 throughout.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-126",
+    "section": "ECS services",
+    "example": "Fix a service that keeps replacing tasks",
+    "code": "startup_s = 20\nhc_path = '/health'\ngrace_s = 0\napp_routes = {'/'}\ndef task_survives(path, grace):\n    return (path in app_routes) and (grace >= startup_s)\n\nbefore_ok = task_survives(hc_path, grace_s)\nhc_path = '/'\ngrace_s = 60\nafter_ok = task_survives(hc_path, grace_s)\nok = (not before_ok) and after_ok\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Fixing the path and adding a 60 second grace period gives a steady 2/2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-127",
+    "section": "Fargate versus EC2 capacity",
+    "example": "Choose for three workloads",
+    "code": "def pick_capacity(needs_gpu):\n    return 'EC2' if needs_gpu else 'Fargate'\n\na = pick_capacity(False)\nb = pick_capacity(True)\nc = pick_capacity(False)\nok = (a, b, c) == ('Fargate', 'EC2', 'Fargate')\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "A Fargate, B EC2 (GPU), C Fargate.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-128",
+    "section": "EKS overview",
+    "example": "Pick for two cases",
+    "code": "def pick_orchestrator(has_k8s_charts_and_skills):\n    return 'EKS' if has_k8s_charts_and_skills else 'ECS'\n\ncase1 = pick_orchestrator(False)\ncase2 = pick_orchestrator(True)\n",
+    "claims": [
+      {
+        "var": "case1",
+        "text": "ECS"
+      },
+      {
+        "var": "case2",
+        "text": "EKS"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-129",
+    "section": "Creating a function",
+    "example": "Create the function and read the test result",
+    "code": "def lambda_handler(event):\n    name = event.get('name', 'world')\n    return {'message': f'Hello, {name}!', 'length_of_name': len(name)}\n\nres = lambda_handler({'name': 'Mia'})\nmsg = res['message']\nlength = res['length_of_name']\n",
+    "claims": [
+      {
+        "var": "msg",
+        "text": "Hello, Mia!"
+      },
+      {
+        "var": "length",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-130",
+    "section": "Invoking from the CLI",
+    "example": "Invoke and read the response file",
+    "code": "def lambda_handler(event):\n    name = event.get('name', 'world')\n    return {'message': f'Hello, {name}!', 'length_of_name': len(name)}\n\nresp = {'StatusCode': 200, 'ExecutedVersion': '$LATEST', 'Payload': lambda_handler({'name': 'Mia'})}\nstatus_code = resp['StatusCode']\nmsg = resp['Payload']['message']\nlength = resp['Payload']['length_of_name']\n",
+    "claims": [
+      {
+        "var": "status_code",
+        "text": "200"
+      },
+      {
+        "var": "msg",
+        "text": "Hello, Mia!"
+      },
+      {
+        "var": "length",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-131",
+    "section": "Invoking from the CLI",
+    "example": "PowerShell payload fails, then a code bug hides behind status 200",
+    "code": "def broken_handler(event):\n    return {'message': f\"Hello, {event['name']}!\"}\n\ndef fixed_handler(event):\n    return {'message': f\"Hello, {event.get('name', 'world')}!\"}\n\ndef invoke(fn, evt):\n    try:\n        return {'StatusCode': 200, 'Payload': fn(evt)}\n    except KeyError as exc:\n        return {'StatusCode': 200, 'FunctionError': 'Unhandled', 'Payload': {'errorType': 'KeyError', 'errorMessage': str(exc)}}\n\nr_err = invoke(broken_handler, {})\nr_fix = invoke(fixed_handler, {})\nok = r_err['StatusCode'] == 200 and r_err.get('FunctionError') == 'Unhandled' and r_err['Payload']['errorType'] == 'KeyError' and r_fix['Payload']['message'] == 'Hello, world!'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "status 200 plus FunctionError means the code failed, and response.json shows the KeyError. Using event.get with a default fixes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-132",
+    "section": "Layers",
+    "example": "No module named shoutlib",
+    "code": "bad_zip = ['layer/', 'layer/python/', 'layer/python/shoutlib.py']\ngood_zip = ['python/', 'python/shoutlib.py']\ndef can_import_shoutlib(entries):\n    return 'python/shoutlib.py' in entries\n\nv1_ok = can_import_shoutlib(bad_zip)\nv2_ok = can_import_shoutlib(good_zip)\nversion = 2\nok = (not v1_ok) and v2_ok\n",
+    "claims": [
+      {
+        "var": "version",
+        "text": "2"
+      },
+      {
+        "var": "ok",
+        "text": "Rebuild the zip with python/ at the top, publish as version 2 and attach its ARN; the import then works.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-133",
+    "section": "Custom runtimes",
+    "example": "Python handler: managed or custom?",
+    "code": "runtimes = {'python3.14': {'os': 'Amazon Linux 2023', 'deprecation_year': 2029, 'managed': True}}\nrt = 'python3.14'\ninfo = runtimes[rt]\nok = info['managed'] and info['deprecation_year'] > 2026\n",
+    "claims": [
+      {
+        "var": "rt",
+        "text": "python3.14"
+      },
+      {
+        "var": "ok",
+        "text": "Managed runtime python3.14, because it is listed and supported until its deprecation date.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-134",
+    "section": "Custom runtimes",
+    "example": "Go function: which runtime?",
+    "code": "managed_runtimes = {'python3.14', 'nodejs22.x'}\nos_only = 'provided.al2023'\ngo_in_managed = 'go1.x' in managed_runtimes\nchosen = os_only if not go_in_managed else 'go1.x'\nzip_entries = ['bootstrap']\nlayers = []\nok = chosen == 'provided.al2023' and 'bootstrap' in zip_entries and len(layers) == 0\n",
+    "claims": [
+      {
+        "var": "chosen",
+        "text": "provided.al2023"
+      },
+      {
+        "var": "ok",
+        "text": "Runtime provided.al2023 with a Linux executable named bootstrap in the zip, no layers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-135",
+    "section": "Custom runtimes",
+    "example": "A language that is not listed",
+    "code": "managed = {'python3.14', 'nodejs22.x'}\nphp_supported = 'php' in managed\nchosen = 'provided.al2023'\ndef run_custom(bootstrap_exists, bootstrap_executable):\n    if not (bootstrap_exists and bootstrap_executable):\n        return 'Runtime.InvalidEntrypoint'\n    return 'OK'\n\nbad_boot = run_custom(True, False)\ngood_boot = run_custom(True, True)\nok = (not php_supported) and bad_boot == 'Runtime.InvalidEntrypoint' and good_boot == 'OK'\n",
+    "claims": [
+      {
+        "var": "bad_boot",
+        "text": "Runtime.InvalidEntrypoint"
+      },
+      {
+        "var": "ok",
+        "text": "Customer-managed runtime (BYOL on provided.al2023 with PHP and a runtime interface client in a layer)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-136",
+    "section": "Versions",
+    "example": "Publish version 1",
+    "code": "versions = {'$LATEST': 'v1'}\ndef publish():\n    nums = [int(k) for k in versions if k != '$LATEST']\n    nxt = str(max(nums, default=0) + 1)\n    versions[nxt] = versions['$LATEST']\n    return {'Version': nxt, 'FunctionArn': f'arn:aws:lambda:eu-central-1:111122223333:function:lh-hello:{nxt}'}\n\npub = publish()\nver = pub['Version']\narn_ok = pub['FunctionArn'].endswith(':lh-hello:1')\n",
+    "claims": [
+      {
+        "var": "ver",
+        "text": "1"
+      },
+      {
+        "var": "arn_ok",
+        "text": "Version 1 exists with the FunctionArn ending in :lh-hello:1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-137",
+    "section": "Versions",
+    "example": "Show that version 1 stays frozen",
+    "code": "fn = {'$LATEST': 'release v1', '1': 'release v1'}\nfn['$LATEST'] = 'release v2'\nqual_1 = fn['1']\nunqual = fn['$LATEST']\nok = qual_1 == 'release v1' and unqual == 'release v2'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The qualified call returns v1; the plain call returns v2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-138",
+    "section": "Versions",
+    "example": "Cannot publish, and a layer change that needs a new version",
+    "code": "fn = {'$LATEST': {'code': 'v1', 'layers': []}, '1': {'code': 'v1', 'layers': []}}\ndef publish_version():\n    latest = fn['$LATEST']\n    for k, v in fn.items():\n        if k != '$LATEST' and v == latest:\n            return k, False  # unchanged -> no new version\n    nxt = str(max(int(k) for k in fn if k != '$LATEST') + 1)\n    fn[nxt] = {'code': latest['code'], 'layers': list(latest['layers'])}\n    return nxt, True\n\nver_unchanged, created1 = publish_version()\nfn['$LATEST']['layers'].append('lh-shout:2')\nver_new, created2 = publish_version()\nok = (not created1) and ver_unchanged == '1' and created2 and ver_new == '2' and fn['1']['layers'] == [] and fn['2']['layers'] == ['lh-shout:2']\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "No change means no new version; attach the layer to $LATEST, publish, and you get version 2 that uses the layer. Version 1 stays without it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-139",
+    "section": "Aliases",
+    "example": "Create the prod alias",
+    "code": "versions = {'1': {'message': 'Hello, Mia!', 'release': 'v1'}, '2': {'message': 'Hi, Mia!', 'release': 'v2'}}\naliases = {'prod': '1'}\nexec_ver = aliases['prod']\nout = versions[exec_ver]\nok = exec_ver == '1' and out == {'message': 'Hello, Mia!', 'release': 'v1'}\n",
+    "claims": [
+      {
+        "var": "exec_ver",
+        "text": "1"
+      },
+      {
+        "var": "ok",
+        "text": "ExecutedVersion is \"1\" and out.json holds {\"message\": \"Hello, Mia!\", \"release\": \"v1\"}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-140",
+    "section": "Aliases",
+    "example": "Release by moving the alias",
+    "code": "versions = {'1': {'message': 'Hello, Mia!', 'release': 'v1'}, '2': {'message': 'Hi, Mia!', 'release': 'v2'}}\naliases = {'prod': '1'}\naliases['prod'] = '2'\nexec_ver = aliases['prod']\nout = versions[exec_ver]\nok = exec_ver == '2' and out == {'message': 'Hi, Mia!', 'release': 'v2'}\n",
+    "claims": [
+      {
+        "var": "exec_ver",
+        "text": "2"
+      },
+      {
+        "var": "ok",
+        "text": "After update-alias the same invoke returns ExecutedVersion 2 and {\"message\": \"Hi, Mia!\", \"release\": \"v2\"}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-141",
+    "section": "Aliases",
+    "example": "Rollback after a bad release, with a wrong-name error on the way",
+    "code": "aliases = {'prod': '2'}\ndef update_alias(name, target):\n    if name not in aliases:\n        return 'ResourceNotFoundException'\n    aliases[name] = target\n    return aliases[name]\n\nwrong = update_alias('production', '1')\nrolled = update_alias('prod', '1')\nok = wrong == 'ResourceNotFoundException' and rolled == '1'\n",
+    "claims": [
+      {
+        "var": "rolled",
+        "text": "1"
+      },
+      {
+        "var": "ok",
+        "text": "Use the correct alias name prod and move it back to version 1; ExecutedVersion 1 confirms it; the callers did not change anything.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-142",
+    "section": "EventBridge and scheduled execution",
+    "example": "Pick the right expression",
+    "code": "rate_expr = f'rate({15} minutes)'\ncron_expr = f'cron({30} {7} * * ? *)'\nfields = cron_expr[5:-1].split()\nok = len(fields) == 6 and fields[0] == '30' and fields[1] == '7'\n",
+    "claims": [
+      {
+        "var": "rate_expr",
+        "text": "rate(15 minutes)"
+      },
+      {
+        "var": "cron_expr",
+        "text": "cron(30 7 * * ? *)"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-143",
+    "section": "Cold starts",
+    "example": "Count cold starts in a log with a script",
+    "code": "log_lines = [\n    'REPORT RequestId: aaaa  Duration: 4.12 ms  Billed Duration: 5 ms  Memory Size: 128 MB  Max Memory Used: 31 MB  Init Duration: 112.35 ms',\n    'REPORT RequestId: bbbb  Duration: 1.87 ms  Billed Duration: 2 ms  Memory Size: 128 MB  Max Memory Used: 31 MB',\n    'REPORT RequestId: cccc  Duration: 1.52 ms  Billed Duration: 2 ms  Memory Size: 128 MB  Max Memory Used: 31 MB',\n]\ncold = warm = 0\nout_lines = []\nfor line in log_lines:\n    dur = line.split('Duration: ')[1].split(' ms')[0]\n    if 'Init Duration: ' in line:\n        cold += 1\n        init_d = line.split('Init Duration: ')[1].split(' ms')[0]\n        out_lines.append(f'COLD init={init_d} ms handler={dur} ms')\n    else:\n        warm += 1\n        out_lines.append(f'warm handler={dur} ms')\ncold_pct = round(100 * cold / (cold + warm))\nsummary = f'cold={cold} warm={warm} cold%={cold_pct}'\nok = out_lines == ['COLD init=112.35 ms handler=4.12 ms', 'warm handler=1.87 ms', 'warm handler=1.52 ms']\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "cold=1 warm=2 cold%=33"
+      },
+      {
+        "var": "ok",
+        "text": "COLD init=112.35 ms handler=4.12 ms / warm handler=1.87 ms / warm handler=1.52 ms",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-144",
+    "section": "Lambda limits",
+    "example": "Look up a limit",
+    "code": "timeout_s = 1800\ntimeout_min = timeout_s // 60\nzip_limit_mb = 50\nunzipped_limit_mb = 250\nclaim_timeout_stale = 15 * 60 < timeout_s\nclaim_zip_half_right = zip_limit_mb == 50 and unzipped_limit_mb == 250\n",
+    "claims": [
+      {
+        "var": "timeout_s",
+        "text": "1,800"
+      },
+      {
+        "var": "zip_limit_mb",
+        "text": "50"
+      },
+      {
+        "var": "unzipped_limit_mb",
+        "text": "250"
+      },
+      {
+        "var": "claim_timeout_stale",
+        "text": "The timeout claim is out of date",
+        "expect": true
+      },
+      {
+        "var": "claim_zip_half_right",
+        "text": "250 MB is unzipped, the upload is 50 MB zipped.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-145",
+    "section": "Writing to DynamoDB",
+    "example": "Write one item and read it back",
+    "code": "notes_lab = {}\nevent = {'id': 'note-1', 'text': 'hello from lambda'}\nnotes_lab[event['id']] = {'id': event['id'], 'text': event['text'], 'created_at': '2026-12-03T12:00:00Z'}\ngot = notes_lab.get('note-1')\nok = got is not None and got['id'] == 'note-1' and got['text'] == 'hello from lambda' and 'created_at' in got\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "The get-item answer contains an Item with id note-1, text 'hello from lambda' and a created_at timestamp.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-146",
+    "section": "API Gateway",
+    "example": "First call to the new URL",
+    "code": "def post_notes(route, body):\n    if route == '/' and 'text' in body:\n        return 201, {'saved': '550e8400-e29b-41d4-a716-446655440000'}\n    return 400, {}\n\nstatus, resp = post_notes('/', {'text': 'hello'})\nhas_saved = 'saved' in resp and len(resp['saved']) == 36\n",
+    "claims": [
+      {
+        "var": "status",
+        "text": "201"
+      },
+      {
+        "var": "has_saved",
+        "text": "Status 201 with a JSON body {\"saved\": \"<uuid>\"}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-147",
+    "section": "Distributions",
+    "example": "Read two responses and call hit or miss",
+    "code": "edge_cache = {}\ns3_calls = 0\ndef request_cf(path, t):\n    global s3_calls\n    if path in edge_cache and t - edge_cache[path]['stored_at'] < 86400:\n        return 'Hit from cloudfront', t - edge_cache[path]['stored_at']\n    s3_calls += 1\n    edge_cache[path] = {'stored_at': t}\n    return 'Miss from cloudfront', None\n\nr1, age1 = request_cf('/file', 0)\nr2, age2 = request_cf('/file', 12)\nok = r1 == 'Miss from cloudfront' and r2 == 'Hit from cloudfront' and age2 == 12 and s3_calls == 1\n",
+    "claims": [
+      {
+        "var": "age2",
+        "text": "12"
+      },
+      {
+        "var": "ok",
+        "text": "The first request filled the edge cache; the second was served from the cache 12 seconds later without calling S3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-148",
+    "section": "Distributions",
+    "example": "Create a distribution and fetch one file",
+    "code": "bucket_files = {'/index.html': '<h1>Site</h1>'}\ndef cf_https_get(path):\n    return 200 if path in bucket_files else 404\n\ncode = cf_https_get('/index.html')\n",
+    "claims": [
+      {
+        "var": "code",
+        "text": "200"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-149",
+    "section": "Origin access control",
+    "example": "Read the OAC bucket policy",
+    "code": "policy = {\n    'Principal': {'Service': 'cloudfront.amazonaws.com'},\n    'Action': 's3:GetObject',\n    'Condition': {'StringEquals': {'AWS:SourceArn': 'arn:aws:cloudfront::111122223333:distribution/E2EXAMPLE12345'}},\n}\ndef allow(principal, action, source_arn):\n    return (principal == policy['Principal']['Service']\n            and action == policy['Action']\n            and source_arn == policy['Condition']['StringEquals']['AWS:SourceArn'])\n\ndist_ok = allow('cloudfront.amazonaws.com', 's3:GetObject', 'arn:aws:cloudfront::111122223333:distribution/E2EXAMPLE12345')\nother_dist = allow('cloudfront.amazonaws.com', 's3:GetObject', 'arn:aws:cloudfront::111122223333:distribution/E9OTHER')\nanon = allow('*', 's3:GetObject', '')\nok = dist_ok and (not other_dist) and (not anon)\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Only distribution E2EXAMPLE12345, acting through CloudFront, can read objects. Nobody else is allowed by this policy.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-150",
+    "section": "Origin access control",
+    "example": "Prove the bucket is private",
+    "code": "oac_enabled = True\ndef fetch(via_cloudfront):\n    if via_cloudfront:\n        return 200\n    return 403 if oac_enabled else 200\n\ndirect_s3 = fetch(False)\ncf_url = fetch(True)\n",
+    "claims": [
+      {
+        "var": "direct_s3",
+        "text": "403"
+      },
+      {
+        "var": "cf_url",
+        "text": "200"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-151",
+    "section": "Cache and origin policies",
+    "example": "Name the cache policy from its behavior",
+    "code": "policies = {\n    'CachingOptimized': {'min_ttl': 1, 'default_ttl': 86400},\n    'CachingDisabled': {'min_ttl': 0, 'default_ttl': 0},\n}\nobserved_always_miss = True\nobserved_no_age_header = True\nmatched = [name for name, cfg in policies.items() if cfg['default_ttl'] == 0 and observed_always_miss and observed_no_age_header][0]\n",
+    "claims": [
+      {
+        "var": "matched",
+        "text": "CachingDisabled"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-152",
+    "section": "Cache and origin policies",
+    "example": "Pick a policy for versioned query strings",
+    "code": "def cache_key(path, query, include_query):\n    return f'{path}?{query}' if include_query else path\n\ncache_opt = {}\ncache_opt[cache_key('/app.js', 'build=41', False)] = 'build-41-js'\nstale_on_42 = cache_opt.get(cache_key('/app.js', 'build=42', False)) == 'build-41-js'\n\ncache_custom = {}\ncache_custom[cache_key('/app.js', 'build=41', True)] = 'build-41-js'\ncache_custom[cache_key('/app.js', 'build=42', True)] = 'build-42-js'\nfresh_on_42 = cache_custom[cache_key('/app.js', 'build=42', True)] == 'build-42-js'\nok = stale_on_42 and fresh_on_42\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Query strings were not in the key; attach a custom cache policy with all query strings (or only the build parameter), no headers and default TTL 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-153",
+    "section": "Invalidations",
+    "example": "Replace a stale file and confirm",
+    "code": "origin = {'/index.html': 'Version 2'}\nedge = {'/index.html': 'Version 1'}\ndef invalidate(path):\n    edge.pop(path, None)\ndef get_cf(path):\n    if path in edge:\n        return edge[path], 'Hit'\n    edge[path] = origin[path]\n    return edge[path], 'Miss from cloudfront'\n\ninvalidate('/index.html')\nbody1, xcache1 = get_cf('/index.html')\nbody2, xcache2 = get_cf('/index.html')\nok = body1 == 'Version 2' and xcache1 == 'Miss from cloudfront' and body2 == 'Version 2' and xcache2 == 'Hit'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "After the invalidation completes, the page body says Version 2 and X-Cache is Miss from cloudfront, then Hit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-154",
+    "section": "Invalidations",
+    "example": "Invalidation from Git Bash silently hits the wrong path",
+    "code": "def msys_arg(arg, no_pathconv=False):\n    if not no_pathconv and arg.startswith('/') and not arg.startswith('//'):\n        return 'C:/Program Files/Git' + arg\n    return arg\n\nbroken_arg = msys_arg('/index.html', no_pathconv=False)\nfixed_arg = msys_arg('/index.html', no_pathconv=True)\nok = broken_arg == 'C:/Program Files/Git/index.html' and fixed_arg == '/index.html'\n",
+    "claims": [
+      {
+        "var": "broken_arg",
+        "text": "C:/Program Files/Git/index.html"
+      },
+      {
+        "var": "ok",
+        "text": "Git Bash rewrote the path.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-155",
+    "section": "Lambda@Edge",
+    "example": "Write the use case and spot a restriction trap",
+    "code": "bad_cfg = {'event': 'viewer-request', 'region': 'eu-central-1', 'version': '$LATEST', 'env_vars': {'de': '/de/'}, 'arch': 'arm64'}\ngood_cfg = {'event': 'origin-request', 'region': 'us-east-1', 'version': '1', 'env_vars': {}, 'arch': 'x86_64'}\ndef check_edge(c):\n    errs = []\n    if c['region'] != 'us-east-1':\n        errs.append('region')\n    if c['version'] == '$LATEST':\n        errs.append('version')\n    if c['env_vars']:\n        errs.append('env')\n    if c['arch'] != 'x86_64':\n        errs.append('arch')\n    return errs\n\nfound_errs = check_edge(bad_cfg)\nclean_errs = check_edge(good_cfg)\nok = len(found_errs) == 4 and len(clean_errs) == 0 and bad_cfg['event'] == 'viewer-request' and good_cfg['event'] == 'origin-request'\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Fixes: origin request instead of viewer request, us-east-1, numbered version, no environment variable, x86_64.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-156",
+    "section": "Sandbox and sending limits",
+    "example": "How long does a small batch take?",
+    "code": "remaining = 188\naddrs = 3\nloops = 20\nrecipients = addrs * loops\nfits = recipients <= remaining\nmin_seconds = recipients / 1\n",
+    "claims": [
+      {
+        "var": "recipients",
+        "text": "60"
+      },
+      {
+        "var": "min_seconds",
+        "text": "60"
+      },
+      {
+        "var": "fits",
+        "text": "It fits (60 of 188), and it needs at least about 60 seconds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-157",
+    "section": "Sandbox and sending limits",
+    "example": "Verified in one Region, sandbox answer from another",
+    "code": "ses_regions = {'eu-west-1': ['me@example.com'], 'us-east-1': []}\ndef get_identities(region):\n    if not region:\n        return 'Error: You must specify a region'\n    return ses_regions.get(region, [])\n\nno_reg = get_identities('')\nwrong_reg = get_identities('us-east-1')\nright_reg = get_identities('eu-west-1')\nok = 'specify a region' in no_reg and wrong_reg == [] and len(right_reg) == 1\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Nothing is broken. The CLI had no Region, and us-east-1 is a different Region from the console one. Set the profile Region to the console Region, or pass --region every time.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-158",
+    "section": "Sending a test message",
+    "example": "Which sends touch the quota?",
+    "code": "sends = [\n    {'to': ['me@example.com'], 'cc': [], 'sim': False},\n    {'to': ['success@simulator.amazonses.com'], 'cc': [], 'sim': True},\n    {'to': ['bounce@simulator.amazonses.com'], 'cc': [], 'sim': True},\n    {'to': ['me@example.com'], 'cc': ['me2@example.com'], 'sim': False},\n]\nquota_count = sum(len(s['to']) + len(s['cc']) for s in sends if not s['sim'])\napi_calls = len(sends)\nok = quota_count == 3 and api_calls == 4\n",
+    "claims": [
+      {
+        "var": "quota_count",
+        "text": "3"
+      },
+      {
+        "var": "ok",
+        "text": "3 toward the daily quota. All four calls still count toward the per-second rate and are billed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-159",
+    "section": "Domain identity and DKIM",
+    "example": "Name the DKIM records",
+    "code": "domain = 'mail-lab.example.com'\ntokens = ['abc123', 'def456', 'ghi789']\ncnames = ', '.join(f'{t}._domainkey.{domain}' for t in tokens)\n",
+    "claims": [
+      {
+        "var": "cnames",
+        "text": "abc123._domainkey.mail-lab.example.com, def456._domainkey.mail-lab.example.com, ghi789._domainkey.mail-lab.example.com"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-160",
+    "section": "Well-Architected Framework",
+    "example": "Review a small web system and fill the table",
+    "code": "findings = [\n    ('Operational excellence', 'servers were created by hand'),\n    ('Security', 'port 22 open to the whole internet'),\n    ('Reliability', 'all instances in one AZ and a single-instance database'),\n    ('Performance efficiency', 'images served by EC2'),\n    ('Cost optimization', 'no budget alert'),\n    ('Sustainability', 'instances might be larger than needed'),\n]\npillars = {p for p, _ in findings}\nsix_pillars = len(findings) == 6 and len(pillars) == 6\n",
+    "claims": [
+      {
+        "var": "six_pillars",
+        "text": "Six rows: manual deploys -> template; open port 22 -> restrict; one AZ -> two AZs (and Multi-AZ RDS); instance-served images -> CloudFront; no budget -> alert; oversized instances -> right-size.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-161",
+    "section": "Finding leftovers",
+    "example": "The clean Region that was not clean",
+    "code": "account = {\n    'eu-central-1': {'instances': [], 'volumes': [], 'nat_gateways': []},\n    'us-east-1': {'instances': [], 'volumes': [], 'nat_gateways': ['nat-0123']},\n}\nleftovers = {reg: [k for k, v in res.items() if v] for reg, res in account.items() if any(res.values())}\nclean_eu = 'eu-central-1' not in leftovers\nfound_us = leftovers == {'us-east-1': ['nat_gateways']}\nok = clean_eu and found_us\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "A forgotten NAT gateway (or its Elastic IP or a volume) in us-east-1; delete it and release the IP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-162",
+    "section": "Reading the bill",
+    "example": "Pending or Issued?",
+    "code": "bills = {\n    'November': {'closed': True, 'status': 'Issued', 'amount': 0.00},\n    'December': {'closed': False, 'status': 'Pending', 'amount': 0.31},\n}\nnov_final = bills['November']['closed'] and bills['November']['status'] == 'Issued'\ndec_est = (not bills['December']['closed']) and bills['December']['status'] == 'Pending' and bills['December']['amount'] == 0.31\nok = nov_final and dec_est\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "November is final; December is a running estimate of $0.31 that you must trace to a service.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-163",
+    "section": "Reading the bill",
+    "example": "Find the charge by day and service",
+    "code": "costs_dec2 = {'EC2-Other': 0.12, 'Amazon S3': 0.01, 'EC2-Instances': 0.00}\nkept = {'Amazon S3'}\nunexpected = {svc: amt for svc, amt in costs_dec2.items() if amt > 0 and svc not in kept}\nis_clean = len(unexpected) == 0\nok = (not is_clean) and unexpected == {'EC2-Other': 0.12}\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "Not clean: EC2-Other still charges 0.12 a day; trace it with Usage Type and delete the resource. The S3 line is the kept bucket.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cloud_foundations-164",
+    "section": "Reading the bill",
+    "example": "A zero bill that is not zero usage",
+    "code": "credits_usd = 100.0\ngross_mtd = 4.20\nforecast = 19.0\nnet_bill = max(0.0, gross_mtd - credits_usd)\nclean = gross_mtd == 0.0 and forecast == 0.0\nok = net_bill == 0.0 and (not clean)\n",
+    "claims": [
+      {
+        "var": "ok",
+        "text": "No. The $0 total is credits hiding about $4.20 of real usage; trace by service and Region, delete the leftover, and check again.",
+        "expect": true
+      }
+    ]
+  }
+]

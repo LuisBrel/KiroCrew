@@ -24,7 +24,9 @@ def _split(text: str):
     if latexlite._THOUSANDS.fullmatch(t.replace(" ", "")):
         return [t]
     parts, depth, cur = [], 0, ""
-    for ch in t.strip("{}()[] "):
+    if len(t) >= 2 and {"(": ")", "[": "]", "{": "}"}.get(t[0]) == t[-1]:
+        t = t[1:-1]
+    for ch in t:
         depth += ch in "({[" and 1 or ch in ")}]" and -1 or 0
         if ch == "," and depth == 0:
             parts.append(cur)
@@ -35,11 +37,22 @@ def _split(text: str):
 
 
 def compare(computed, text):
+    # A CLI result can intentionally contain several values in one string.
+    # Preserve their exact order and spelling before attempting numerical comparison.
+    if isinstance(computed, str) and computed.strip() == text.strip():
+        return True, "literal output matches"
     if isinstance(computed, (list, tuple, set, frozenset)):
         want = _split(text)
         have = list(computed)
         if len(want) != len(have):
             return False, f"{len(have)} values computed, {len(want)} shown"
+        expression = latexlite._clean(text)
+        if isinstance(computed, (list, tuple)) and expression.startswith(("[", "(")):
+            for index, (seen, shown) in enumerate(zip(have, want), 1):
+                matches, why = compare(seen, shown)
+                if not matches:
+                    return False, f"position {index}: {why}"
+            return True, f"{len(want)} values match in order"
         left = list(range(len(have)))
         for w in want:
             hit = next((i for i in left if latexlite.same(have[i], w)[0]), None)

@@ -1,0 +1,1162 @@
+[
+  {
+    "id": "roadmap-arithmetic-c88521a9492395",
+    "section": "List candidate events from your work",
+    "example": "Use one prompt to get three events",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('9') + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "12"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-4aedd6470bf0ff",
+    "section": "Build the bank and the coverage matrix",
+    "example": "Read the matrix",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('16') - Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "11"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-df07422681670a",
+    "section": "Write an Invent and Simplify story",
+    "example": "Compute the saving",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('95') - Fraction('20'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "75"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-8d9be6e2798e59",
+    "section": "Write an Invent and Simplify story",
+    "example": "The simple version caused errors",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('20') + Fraction('3'))\ncalculated_2 = (Fraction('95') - Fraction('23'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "23"
+      },
+      {
+        "var": "calculated_2",
+        "text": "72"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-ba5f1bdaa6ea29",
+    "section": "Write a Learn and Be Curious story",
+    "example": "Compute time and payback",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('180') - Fraction('25'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "155"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-f9909bafce9e74",
+    "section": "Build and use a scoring rubric",
+    "example": "Score one mock answer with notes",
+    "code": "from fractions import Fraction\ncalculated_1 = ((((Fraction('3') + Fraction('2')) + Fraction('3')) + Fraction('4')) + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "15"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-933464c19aefe1",
+    "section": "Rate gaps and plan the first three actions",
+    "example": "Compute one priority",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('3') - Fraction('1'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "2"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7306c6b42b0dc8",
+    "section": "Choose a bridge role",
+    "example": "The best option is not available",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('12') + Fraction('3')) + Fraction('6'))\ncalculated_2 = ((Fraction('10') + Fraction('9')) + Fraction('9'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "21"
+      },
+      {
+        "var": "calculated_2",
+        "text": "28"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-1fa873b3c36c8c",
+    "section": "Run the final mock loop",
+    "example": "Tally a whole loop and test the three acceptance rules",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('59') / Fraction('20'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "2.95"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-c2aaf11ef943e1",
+    "section": "Close with a result that has a number",
+    "example": "Replace a vague result with a checkable one",
+    "code": "from fractions import Fraction\ncalc_1 = (5 - 14)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "-9"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-dee5f09547135f",
+    "section": "Find the number for each event",
+    "example": "Estimated saving with a wrong-baseline trap",
+    "code": "from fractions import Fraction\ncalc_1 = ((55 / 95)) * 100\ncalc_2 = (55 * 50)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "57.9"
+      },
+      {
+        "var": "calc_2",
+        "text": "2750"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f31f40b1503afe",
+    "section": "Write an Earn Trust story",
+    "example": "Make the sentence specific",
+    "code": "from fractions import Fraction\ncalc_1 = ((94 / 120)) * 100\ncalc_2 = ((86 / 120)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "78.3"
+      },
+      {
+        "var": "calc_2",
+        "text": "71.7"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-69c47c00eb7041",
+    "section": "Choose a bridge role",
+    "example": "Rate one option",
+    "code": "from fractions import Fraction\ncalc_1 = (3 * 2)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "6"
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-001",
+    "section": "What a behavioural question tests",
+    "example": "Turn a claim into evidence the interviewer can score",
+    "code": "receipts = [100 + 11 * van for van in range(40)]\nsheet = receipts.copy()\nfor van in range(0, len(sheet), 7):\n    sheet[van] += 10\nwrong = [van for van, (entry, receipt) in enumerate(zip(sheet, receipts)) if entry != receipt]\nfor van in wrong:\n    sheet[van] = receipts[van]\nrecheck = sum(entry != receipt for entry, receipt in zip(sheet, receipts))\nverified = (len(wrong), recheck) == (6, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "I found 6 wrong entries and fixed them. The next month's check found none.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-002",
+    "section": "What a behavioural question tests",
+    "example": "Find the missing signal in a smooth-sounding answer",
+    "code": "QUESTION = \"Sam says: 'Last quarter our team rebuilt the depot rota and everyone was happy with it. It was a great success.' The interviewer asks 'What did you personally do, and why that approach?' Which signals were missing, and what must Sam add?\"\n\ndraft = QUESTION.split(\"Sam says: '\", 1)[1].split(\"'\", 1)[0].lower()\nwords = draft.replace(\".\", \"\").split()\ngaps = [label for label, present in [\n    ('personal action', 'i' in words),\n    ('decision reason', 'because' in words),\n    ('measured result', any(char.isdigit() for char in draft))\n] if not present]\nverified = len(gaps) == 3 and 'team' in words and 'happy' in words",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "no 'I' action, no reason, and 'everyone was happy' is not a measured outcome.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-003",
+    "section": "Map a question to its principles",
+    "example": "Re-tag after a day and handle changes",
+    "code": "KNOWNS = ['Day 1 tags: Q1 Dive Deep; Q2 Ownership; Q3 Bias for Action; Q4 Earn Trust; Q5 Customer Obsession.', 'Day 2 tags: Q1 Dive Deep; Q2 Deliver Results; Q3 Bias for Action; Q4 Have Backbone; Q5 Customer Obsession.', 'Limit: at most two changes per ten questions; here only five were done (invented scenario).']\n\ndef read_tags(line):\n    return dict(pair.strip().split(' ', 1) for pair in line.split(': ', 1)[1].rstrip('.').split(';'))\nday_one, day_two = map(read_tags, KNOWNS[:2])\nchanged = {key for key, tag in day_one.items() if day_two[key] != tag}\nfinal = {key: {tag, day_two[key]} for key, tag in day_one.items()}\nmulti_tag = {key for key, tags in final.items() if len(tags) > 1}\nverified = changed == multi_tag == {'Q2', 'Q4'} and len(changed) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2 changes: it meets the limit exactly.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-004",
+    "section": "Name and separate the four STAR parts",
+    "example": "Mark a clean eight-sentence paragraph",
+    "code": "QUESTION = 'Mark each sentence of the paragraph S, T, A or R. Paragraph:\\n1. Our depot runs 120 vans, and each van needs a safety inspection every 90 days.\\n2. In March, 38 of the 120 vans were overdue, and an audit was due in April.\\n3. The depot managers asked me to get the overdue list down before the audit.\\n4. I pulled the inspection dates from the team sheet and sorted the vans by days overdue.\\n5. I phoned the three depots with the longest lists and agreed a booking slot for each van.\\n6. I sent every depot manager a one-page list each Monday.\\n7. By the end of April, 9 vans were overdue, down from 38.\\n8. The audit closed with no overdue-inspection finding.'\n\nsentences = [line.partition('. ')[2] for line in QUESTION.splitlines() if line[:1].isdigit()]\ndef part(sentence):\n    if 'asked me to' in sentence:\n        return 'T'\n    if sentence.startswith('I '):\n        return 'A'\n    if sentence.startswith('By the end') or 'audit closed' in sentence:\n        return 'R'\n    return 'S'\nverified = ' '.join(map(part, sentences)) == 'S S T A A A R R'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "S S T A A A R R",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-005",
+    "section": "Name and separate the four STAR parts",
+    "example": "Mark a paragraph with a task trap and a 'we' action",
+    "code": "QUESTION = 'Mark each sentence:\\n1. Last winter, drivers kept complaining that their route sheets arrived late.\\n2. The sheets reached the depots at 6:40 on average, but shifts began at 6:00.\\n3. My manager gave me the job of fixing the delay before the end of January.\\n4. We checked the nightly export and found it ran at 5:30, after the depot printers had stopped.\\n5. I moved the export to 3:00 after agreeing the change with the data owner.\\n6. I re-ran it for five nights to confirm the sheets were ready by 5:45.\\n7. Complaints fell from 14 a month to 5 in February.\\n8. I now check what every job depends on before I blame a person.'\n\nsentences = [line.partition('. ')[2] for line in QUESTION.splitlines() if line[:1].isdigit()]\ndef part(sentence):\n    if 'gave me the job' in sentence:\n        return 'T'\n    if 'fell from' in sentence or sentence.startswith('I now'):\n        return 'R'\n    if sentence.startswith(('We ', 'I ')):\n        return 'A'\n    return 'S'\nmarks = list(map(part, sentences))\nverified = ' '.join(marks) == 'S S T A A A R R' and sentences[3].startswith('We checked') and marks[3] == 'A'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Sentence 4 uses 'We checked', but it is still an action: A.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-006",
+    "section": "Name and separate the four STAR parts",
+    "example": "Mark a spoken-style paragraph that starts with the result",
+    "code": "QUESTION = \"The interviewer asked: 'Tell me about a time you fixed a recurring problem.' Mark this answer:\\n1. Complaints about late route sheets fell from 14 a month to 5 within a month, and I am proud of how that happened.\\n2. The depots needed sheets before the 6:00 shift, but they were arriving at 6:40.\\n3. Drivers were starting late and the depot managers were escalating every morning.\\n4. My job was to find the cause and fix it without breaking the other nightly jobs.\\n5. I listed the six jobs that ran overnight and timed each one for a week.\\n6. I found the export waited on a backup that finished at 5:25, so I proposed moving the backup instead.\\n7. I tested the new order on a copy of the schedule and asked the data owner to approve it.\\n8. After the change, sheets arrived by 5:45 on average.\"\n\nsentences = [line.partition('. ')[2] for line in QUESTION.splitlines() if line[:1].isdigit()]\ndef part(sentence):\n    if 'fell from' in sentence or sentence.startswith('After the change'):\n        return 'R'\n    if sentence.startswith('My job was'):\n        return 'T'\n    if sentence.startswith('I '):\n        return 'A'\n    return 'S'\nverified = ' '.join(map(part, sentences)) == 'R S S T A A A R'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "R S S T A A A R",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-007",
+    "section": "Write a tight situation and task",
+    "example": "Trim a rambling opener to three sentences",
+    "code": "ANSWER = \"In March, 38 of our depot's 120 vans were overdue for their 90-day safety inspection, and an audit was due in April. My task was to cut the overdue list before the audit. The three depot managers relied on my weekly list to book the vans.\"\n\nsentences = [sentence.strip() for sentence in ANSWER.split('.') if sentence.strip()]\ngoals = [s for s in sentences if s.startswith('My task was to') and 'cut' in s and 'before the audit' in s]\nreliance = [s for s in sentences if 'depot managers relied on my' in s and 'to book' in s]\nverified = len(sentences) == 3 and len(goals) == len(reliance) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The three depot managers relied on my weekly list to book the vans.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-008",
+    "section": "Write a tight situation and task",
+    "example": "Repair an opener that has no goal and no 'I'",
+    "code": "ANSWER = 'Route sheets reached our depots at 6:40 on average, but driver shifts began at 6:00. My job was to find the cause and get the sheets out before shift start, without breaking other overnight jobs. Drivers and depot managers relied on me to give them an answer by the end of January.'\n\ndef minutes(clock):\n    hours, minutes = map(int, clock.split(':'))\n    return hours * 60 + minutes\nsituation, task, reliance = ANSWER.rstrip('.').split('. ')\nclocks = [word for word in situation.replace('00,', '00').split() if ':' in word]\nverified = minutes(clocks[0]) - minutes(clocks[1]) == 40 and task.startswith('My job was') and 'without breaking' in task and 'relied on me' in reliance and 'end of January' in reliance",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Write sentence 3 naming who relied on Sam and the deadline.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-009",
+    "section": "Write a tight situation and task",
+    "example": "Write an honest opener when you were not in charge",
+    "code": "ANSWER = \"During a depot move, the new site's van wash queue had grown to a 40-minute wait. Our site lead owned the fix, and I was given one piece: working out when vans actually arrived. The lead relied on my arrival counts to choose new shift starts.\\nMarks: S T T\"\n\nparagraph = ANSWER.splitlines()[0]\nsentences = paragraph.rstrip('.').split('. ')\ndef part(sentence):\n    if 'owned the fix' in sentence and 'I was given' in sentence or 'relied on my' in sentence:\n        return 'T'\n    if 'queue' in sentence and 'wait' in sentence:\n        return 'S'\n    return '?'\nverified = len(sentences) == 3 and ' '.join(map(part, sentences)) == 'S T T'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Marks: S T T",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-010",
+    "section": "Write the action as ordered steps",
+    "example": "Turn a vague 'we' paragraph into ordered steps",
+    "code": "ANSWER = '1. I pulled the inspection dates from the team sheet and sorted the vans by days overdue.\\n2. I phoned the three depots with the longest lists and agreed a booking slot for each van.\\n3. I sent each depot manager a one-page list every Monday.\\nBecause: I started with the three longest lists because they held 26 of the 38 overdue vans, so each call cleared the most.'\n\nlines = ANSWER.splitlines()\nsteps = [line.split('. ', 1)[1] for line in lines if line[:1].isdigit()]\nbecause = next(line for line in lines if line.startswith('Because:'))\ncounts = [int(token) for token in because.split() if token.isdigit()]\nverified = [step.split()[1] for step in steps if step.startswith('I ')] == ['pulled', 'phoned', 'sent'] and counts[0] * 2 > counts[1]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Order them as they happened: pull, phone, send.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-011",
+    "section": "Write the action as ordered steps",
+    "example": "Pick the key decision and give a reason that is evidence, not a feeling",
+    "code": "ANSWER = '1. I traced the delay to the nightly export, which ran at 5:30.\\n2. I asked the data owner whether the export could move earlier, and agreed 3:00.\\n3. I moved the export to 3:00 and re-ran it for five nights.\\n4. I checked the sheets arrived by 5:45 each morning.\\nBecause: I asked the data owner before moving the job because the same export fed a finance report, and I did not want to break it.'\n\nlines = ANSWER.splitlines()\nsteps = [line.partition('. ')[2] for line in lines if line[:1].isdigit()]\nverbs = [step.split()[1] for step in steps if step.startswith('I ')]\nreason = next(line for line in lines if line.startswith('Because:'))\nverified = len(steps) == 4 and len(verbs) == len(steps) and verbs.index('asked') < verbs.index('moved') and 'because the same export fed a finance report' in reason",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Replace the feeling with the risk it avoided.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-012",
+    "section": "Write the action as ordered steps",
+    "example": "Prune ten steps to five and keep the step that shows judgement",
+    "code": "ANSWER = '1. I listed the six overnight jobs and timed each for a week.\\n2. I found the export waited on a backup that ended at 5:25.\\n3. I tested moving the backup on a copy of the schedule.\\n4. I asked the data owner to approve the change.\\n5. I applied it and re-ran for five nights.\\nBecause: I tested on a copy first because the backup also fed the finance report, and a failed live test would have blocked month-end.'\n\nlines = ANSWER.splitlines()\nsteps = [line.partition('. ')[2] for line in lines if line[:1].isdigit()]\nverbs = [line.split()[1] for line in steps if line.startswith('I ')]\nreason = next(line for line in lines if line.startswith('Because:'))\nverified = len(steps) <= 5 and len(verbs) == len(steps) and verbs.index('tested') < verbs.index('asked') < verbs.index('applied') and 'copy' in steps[verbs.index('tested')] and 'finance report' in reason",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Keep 8 and 9, and write the because line for the test-on-a-copy choice.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-013",
+    "section": "Add what you learned and pick a variant",
+    "example": "Write the same story in a long and a short shape",
+    "code": "ANSWER = \"LONG:\\nIn March, 38 of our depot's 120 vans were overdue for their 90-day safety inspection, and an audit was due in April. My task was to cut the overdue list before the audit, and the three depot managers relied on my weekly list. I pulled the inspection dates from the team sheet and sorted the vans by days overdue. I phoned the three depots with the longest lists and agreed a booking slot for each van. I sent each depot manager a one-page list every Monday. I started with the longest lists because they held 26 of the 38 overdue vans. Overdue vans fell from 38 to 9 over six weeks, and the audit closed with no overdue finding. I learned that a short list sent on a fixed day gets acted on, so I now send a weekly one-page list for any recurring backlog.\\n\\nSHORT (CAR):\\nAn audit was due in April with 38 of 120 vans overdue for inspection. I sorted vans by days overdue, phoned the three depots with the longest lists and sent each manager a weekly one-page list. Overdue vans fell from 38 to 9 in six weeks, and the audit had no overdue finding.\"\n\nlong, short = ANSWER.split('SHORT (CAR):', 1)\nlong = long.split('LONG:', 1)[1]\nlong_words, short_words = len(long.split()), len(short.split())\ndef outcome(text):\n    sentence = next(s for s in text.split('. ') if 'Overdue vans fell' in s)\n    return [int(word) for word in sentence.split() if word.isdigit()]\nverified = short_words < 70 and long_words < 250 and short_words < long_words and outcome(long) == outcome(short) == [38, 9] and 'I learned' in long",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Keep two or three action verbs and the result number.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-014",
+    "section": "Add what you learned and pick a variant",
+    "example": "Pick the variant for three real-time situations and fix a weak lesson on the fly",
+    "code": "QUESTION = \"Three moments: (1) a 20-minute phone screen with six questions; (2) an in-person round: 'Tell me about a time you learned something the hard way.'; (3) a follow-up: 'And what happened with the audit?' Choose a shape for each and give the one-sentence lesson for (2) from this failure: Sam once sent an unvalidated list that listed 6 vans already inspected, and a depot manager lost half a day (invented).\"\nANSWER = '(1) short/CAR; (2) long with lesson; (3) one or two sentences.\\nLesson (2): I learned that a list I send can cost others time, so I now check every list against the source sheet before I send it.'\n\nscreen = QUESTION.split('20-minute phone screen with ', 1)[1].split(' questions', 1)[0]\ntime_text = QUESTION.split('phone screen', 1)[0].split()[-1]\nper_question = int(time_text.split('-')[0]) / {'six': 6}[screen]\nlesson = ANSWER.split('Lesson (2):', 1)[1].strip()\nsentence_count = sum(bool(sentence.strip()) for sentence in lesson.split('.'))\nverified = round(per_question) == 3 and per_question > 3 and sentence_count == 1 and 'I now check' in lesson and 'against the source sheet' in lesson",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Screen with six questions in 20 minutes gives about three minutes each",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-015",
+    "section": "List candidate events from your work",
+    "example": "Turn a claim into an event",
+    "code": "ANSWER = '2026-03 | I rebuilt the weekly late-delivery report so it ran in 40 minutes instead of 95.'\n\ndate, event = [field.strip() for field in ANSWER.split('|')]\nyear, month = map(int, date.split('-'))\ntimings = [int(word.strip('.')) for word in event.split() if word.strip('.').isdigit()]\nverified = year == 2026 and month == 3 and event.startswith('I rebuilt') and timings[1] - timings[0] > 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2026-03 | I rebuilt the weekly late-delivery report so it ran in 40 minutes instead of 95.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-016",
+    "section": "Attach evidence to each event",
+    "example": "Write one pointer",
+    "code": "ANSWER = \"record: task 'late-report' (March 2026) + file versions v1/v2; witness: Priya; both.\"\n\nfields = [field.strip() for field in ANSWER.rstrip('.').split(';')]\nevidence = dict(field.split(': ', 1) for field in fields if ': ' in field)\navailable = set()\nif 'late-report' in evidence.get('record', '') and 'v1/v2' in evidence['record']:\n    available.add('show')\nif 'Priya' in evidence.get('witness', ''):\n    available.add('ask')\nverified = len(available) == 2 and fields[-1] == 'both'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Mark show_or_ask: both.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-017",
+    "section": "Redact a story so it can be shared",
+    "example": "Round a number safely",
+    "code": "before, after, runs = 95, 40, 50\nsaving = before - after\nannual_hours = runs * saving / 60\nverified = saving / before > 0.5 and 5 * round(annual_hours / 5) == 45",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "more than half, saving about 45 hours a year (estimated)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-018",
+    "section": "Redact a story so it can be shared",
+    "example": "Over-redaction repaired",
+    "code": "QUESTION = \"A peer reads Sam's redacted story: 'A person did a thing in a system and it got better.' Find what went wrong and fix it, using the full facts.\"\nANSWER = \"'I found two data feeds wrote dates in different formats, fixed the import, and late-shipment flags fell from about 8% to under 6% (measured).'\"\n\ndraft = QUESTION.split(\"story: '\", 1)[1].split(\"'\", 1)[0]\ndef has_measurable_action(story):\n    return 'fixed the import' in story and 'different formats' in story and story.count('%') == 2\nrates = [int(token.rstrip('%')) for token in ANSWER.split() if token.endswith('%')]\nverified = not has_measurable_action(draft) and has_measurable_action(ANSWER) and 'under' in ANSWER and rates[0] > rates[1]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "late-shipment flags fell from about 8% to under 6%",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-019",
+    "section": "Build the bank and the coverage matrix",
+    "example": "Fill one bank row",
+    "code": "WORKS = ['Assign the id and month: S01, 2026-03.', 'Tags: the clearest are Dive Deep (found the slow step in the data) and Ownership (took over the broken report). Two tags.', 'Strength: own action yes, number yes, evidence yes = 3.', 'Write the row: S01,2026-03,rebuilt weekly late report,57.9% less,measured,task + files + witness,yes,Dive Deep|Ownership,3,,']\n\nrow = WORKS[-1].split('Write the row: ', 1)[1].split(',')\nstory_id, month, event, result, measure, evidence, redaction, tags, strength = row[:9]\npresent = [event.startswith('rebuilt'), any(char.isdigit() for char in result), any(pointer in evidence for pointer in ('task', 'files', 'witness'))]\nverified = story_id == 'S01' and len(set(tags.split('|'))) == 2 and sum(present) == int(strength)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "S01 row with two tags and strength 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-020",
+    "section": "Write a Customer Obsession story",
+    "example": "Write the whole Customer Obsession story",
+    "code": "before, after = {'missed': 9, 'reading': 25}, {'missed': 2, 'reading': 5}\nimproved = {metric: before[metric] - after[metric] for metric in before}\ndispatch_test = {'shadowed': 3, 'users': 6, 'horizon_hours': 48}\nsample_covers_half = dispatch_test['shadowed'] * 2 == dispatch_test['users']\nverified = improved == {'missed': 7, 'reading': 20} and sample_covers_half",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "missed deadlines 9 to 2 a month; reading time 25 to 5 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-021",
+    "section": "Write a Customer Obsession story",
+    "example": "Fix a story with no named customer",
+    "code": "QUESTION = \"A draft says: 'The business wanted better reporting, so I built a dashboard and everyone liked it.' Rewrite the first three sentences and add a check and a number.\"\nANSWER = \"Rewritten opening: 'Four depot supervisors told me they could not see which vans left late until noon. My task was to give them that view by 08:00.' plus the check and the number.\"\nWORKS = [\"Replace 'the business' with 'four depot supervisors'.\", \"Write the need in their words: 'I cannot see which vans leave late until noon.'\", 'Add an action: I asked two supervisors to use a draft board for two weeks and noted what they ignored.', \"Replace 'everyone liked it' with: late departures fell from 11 to 6 a week.\"]\n\nopening = ANSWER.split(\"opening: '\", 1)[1].split(\"'\", 1)[0]\ndraft = QUESTION.split(\"says: '\", 1)[1].split(\"'\", 1)[0]\nresult = WORKS[-1].split('with: ', 1)[1]\nbefore, after = [int(word) for word in result.split() if word.isdigit()]\nverified = 'depot supervisors' in opening and 'depot supervisors' not in draft and '08:00' in opening and 'two weeks' in WORKS[2] and before > after",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "late departures fell from 11 to 6 a week.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-022",
+    "section": "Write an Ownership story",
+    "example": "Write the whole Ownership story",
+    "code": "WORKS = ['State the edge: my task was the list; the export belonged to another team.', 'Write the crossing: traced the failures, took dates and effect to the owner with a proposed fix.', 'Write the check and the follow-up: a 06:00 warning; checked daily for 30 days; fixed one false alarm.', 'Write what stayed: a one-page runbook.', 'Write the result: 6 to 0 stale days a month over three months.']\n\n# Model the listed export failures and a warning that prompts same-day recovery.\nfailed_export_days = {2, 4, 8, 15, 16, 29}\ndef stale_days(failures, warning_active):\n    days_since_refresh = count = 0\n    for day in range(1, 31):\n        if day not in failures or warning_active:\n            days_since_refresh = 0\n        else:\n            days_since_refresh += 1\n        count += days_since_refresh > 0\n    return count\nbaseline = stale_days(failed_export_days, False)\nfollow_up = [stale_days(failed_export_days, True) for month in range(3)]\nverified = baseline == 6 and follow_up == [0, 0, 0] and 'checked daily for 30 days' in WORKS[2]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "6 to 0 stale days a month over three months.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-023",
+    "section": "Write an Ownership story",
+    "example": "Repair a story that stops at launch",
+    "code": "raw_odometer = [1000, 1250, 1500, 1750]\nold = [miles * 1.04 for miles in raw_odometer]\nchecked = raw_odometer.copy()\nchecked[-1] += 5\nerrors = [100 * (sum(weekly) - sum(raw_odometer)) / sum(raw_odometer) for weekly in (old, checked)]\nverified = len(checked) == 4 and sum(a != b for a, b in zip(raw_odometer, checked)) == 1 and round(errors[0]) == 4 and 0 < errors[1] < 0.5",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "4 percent to under 0.5 percent",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-024",
+    "section": "Write a Dive Deep story",
+    "example": "Write the whole Dive Deep story",
+    "code": "unique = list(enumerate([26] * 350 + [25] * 150))\nrecords = unique + list(enumerate([78] * 90 + [77] * 10))\nfirst_by_id = {}\nfor stop_id, idle in records:\n    first_by_id.setdefault(stop_id, idle)\nreported = sum(idle for stop_id, idle in records) / len(records)\ncorrected = sum(first_by_id.values()) / len(first_by_id)\nverified = len(records) - len(first_by_id) == 100 and (round(reported, 1), round(corrected, 1)) == (34.4, 25.7)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "34.4 with repeats and 25.7 without.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-025",
+    "section": "Write a Dive Deep story",
+    "example": "Make a vague Dive Deep draft specific",
+    "code": "rows = [(depot, unit) for depot, unit in enumerate(['litres', 'gallons', 'litres', 'gallons']) for sample in range(10)]\nby_depot = {}\nfor depot, unit in rows:\n    by_depot.setdefault(depot, []).append(unit)\noutliers = [depot for depot, units in by_depot.items() if set(units) == {'gallons'}]\nverified = all(len(units) == 10 for units in by_depot.values()) and len(outliers) == 2 and len({unit for depot, unit in rows}) > 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "two depots reported gallons; the rest litres.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-026",
+    "section": "Write a Bias for Action story",
+    "example": "Write the whole Bias for Action story",
+    "code": "def should_revert(hourly_rates):\n    return any(first > 18 and second > 18 for first, second in zip(hourly_rates, hourly_rates[1:]))\ntrial = [14, 19, 18, 9]\nverified = not should_revert(trial) and should_revert([14, 19, 20]) and trial[-1] < trial[0] and 12 - 1 == 11",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "revert above 18 percent for two hours.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-027",
+    "section": "Write a Deliver Results story",
+    "example": "Fix an inflated result",
+    "code": "target, previous, achieved = 95, 78, 91\ngap = target - achieved\nimprovement = achieved - previous\nverified = gap == 4 and improvement == 13 and previous < achieved < target",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "91 against 95, a 4-point gap; from 78 percent the month before.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-028",
+    "section": "Write an Earn Trust story",
+    "example": "Write the full story under 250 words",
+    "code": "ANSWER = \"Each Monday I send a fleet utilisation report to my manager and 4 depot leads. After two depots merged their van lists, I saw on Tuesday that the depot totals did not match. I found 8 vans counted twice. I told my manager: 'The utilisation figure I sent on Monday is wrong. It counts 8 vans twice; the correct figure is 72 percent, and I will send a fixed file by noon.' She asked me for the cause and told the depot leads herself. I sent the fixed file at 11:40 and added a check that flags any duplicate vehicle ID. Over the next 12 weeks there were 0 corrections, and depot queries fell from 5 a week to 1. I learned to say it first, because the check only works if people believe the number.\"\n\nfirst_depot = list(range(20))\nsecond_depot = list(range(12, 32))\nmerged = first_depot + second_depot\ndef duplicates(ids):\n    seen, repeated = set(), set()\n    for vehicle in ids:\n        if vehicle in seen:\n            repeated.add(vehicle)\n        seen.add(vehicle)\n    return repeated\nfixed_reports = [sorted(set(merged)) for week in range(12)]\nverified = len(ANSWER.split()) < 250 and len(duplicates(merged)) == 8 and sum(bool(duplicates(report)) for report in fixed_reports) == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "0 corrections in 12 reports",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-029",
+    "section": "Write an Insist on the Highest Standards story",
+    "example": "Write the full story under 250 words",
+    "code": "def minutes(clock):\n    hours, minute = map(int, clock.split(':'))\n    return 60 * hours + minute\ndef accepts_file(clocks):\n    return all(minutes('06:00') <= minutes(clock) <= minutes('22:00') for clock in clocks)\nold, new = 31 / 2480, 3 / 2510\nrates = tuple(round(100 * rate, 2) for rate in (old, new))\nverified = rates == (1.25, 0.12) and round(100 * (1 - new / old), -1) == 90 and accepts_file(['06:00', '22:00']) and not accepts_file(['12:00', '22:01']) and not accepts_file(['05:59'])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1.25 percent to 0.12 percent",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-030",
+    "section": "Write an Insist on the Highest Standards story",
+    "example": "The check slowed people down",
+    "code": "cleanup, original_check, scripted_check = 90, 10, 1\nnet = {time: cleanup - time for time in (original_check, scripted_check)}\nverified = net[scripted_check] == 89 and net[scripted_check] > net[original_check]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "a net saving of about 89 minutes a week",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-031",
+    "section": "Write an Invent and Simplify story",
+    "example": "Write the full story under 250 words",
+    "code": "ANSWER = 'Every week I built a maintenance schedule sheet with 11 manual steps, 95 minutes and about 4 errors a month. A colleague had a template for another depot, so I borrowed it. I removed the re-typing of vehicle IDs, the manual colour-coding and the email approval step. I ran it beside the old sheet for two weeks to check the results matched. The new process has 4 steps and 20 minutes, and errors fell from 4 to 1 a month. Three colleagues now use it. I learned to remove steps before automating them.'\n\ndef measures(sentence):\n    return [int(word.strip(',.')) for word in sentence.split() if word.strip(',.').isdigit()]\nsentences = ANSWER.rstrip('.').split('. ')\nbefore = measures(next(s for s in sentences if 'manual steps' in s))\nafter_steps, after_minutes, previous_errors, after_errors = measures(next(s for s in sentences if 'new process' in s))\nsteps_saved = before[0] - after_steps\nminutes_saved = before[1] - after_minutes\nerrors_avoided = previous_errors - after_errors\nverified = len(ANSWER.split()) < 250 and previous_errors == before[2] and (steps_saved, minutes_saved, errors_avoided) == (7, 75, 3)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "4 steps, 20 minutes, 1 error",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-032",
+    "section": "Write a Learn and Be Curious story",
+    "example": "Write the full story under 250 words",
+    "code": "ANSWER = 'Every week I spent 180 minutes exporting fleet data by hand. I did not know SQL. I followed a free tutorial for 12 hours over 3 weeks, using a practice copy with synthetic data. I compared my first query with the manual export and the totals matched. I then used it for the real export, which now takes 25 minutes. I shared a one-page note with two colleagues. I learned to start with the problem and a small practice set.'\n\npractice = [('north', 12), ('south', 7), ('north', 15), ('south', 5), ('north', 6)]\nmanual = {}\nfor depot, count in practice:\n    manual[depot] = manual.get(depot, 0) + count\nquery_style = {depot: sum(count for key, count in practice if key == depot) for depot, count in practice}\nbefore, after = 180, 25\nverified = manual == query_style and sum(query_style.values()) == sum(count for depot, count in practice) and after < before and len(ANSWER.split()) < 250",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "I compared my first query with the manual export and the totals matched.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-033",
+    "section": "Scope a story: your part versus the team's",
+    "example": "Sort actions into three columns",
+    "code": "ANSWER = \"My part: traced the stale list, wrote the 06:00 check. Team's part: agreed the alert wording. Others' part: the data engineer moved the export.\"\n\nactions = [('traced the stale list', 'Sam'), ('wrote the 06:00 check', 'Sam'), ('moved the export', 'data engineer'), ('agreed the alert wording', 'team meeting')]\nroles = {'Sam': 'My part', 'data engineer': \"Others' part\", 'team meeting': \"Team's part\"}\nbuckets = {}\nfor action, actor in actions:\n    buckets.setdefault(roles[actor], []).append(action)\nsections = dict(line.split(': ', 1) for line in ANSWER.rstrip('.').split('. '))\nverified = all(all(action in sections[role] for action in bucket) for role, bucket in buckets.items()) and len(buckets['My part']) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "My part: traced the stale list, wrote the 06:00 check.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-034",
+    "section": "Scope a story: your part versus the team's",
+    "example": "Rewrite a 'we' story",
+    "code": "ANSWER = 'I traced the stale list to a 02:00 export that finished after the list was built. I wrote a 06:00 check that flags a list older than 24 hours. My team reviewed the alert wording and agreed to use it. The data engineer moved the export to 01:00. Stale days fell from 6 a month to 1.'\n\nactor_for_action = {'traced': 'I ', 'wrote': 'I ', 'reviewed': 'My team ', 'moved': 'The data engineer '}\nsentences = ANSWER.rstrip('.').split('. ')\nobserved = {verb: next(s for s in sentences if verb in s.split()).startswith(actor) for verb, actor in actor_for_action.items()}\nstale = [int(word.strip('.')) for word in sentences[-1].split() if word.strip('.').isdigit()]\nverified = all(observed.values()) and stale[0] - stale[1] == 5",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Stale days fell from 6 a month to 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-035",
+    "section": "Scope a story: your part versus the team's",
+    "example": "Rewrite after a probe exposes an inflated claim",
+    "code": "ANSWER = 'I wrote the query and the Monday summary for the depot managers. My teammate Priya chose the layout, and our lead approved the send list. The finance team fixed the card codes. Disputes fell from 14 to 5 in two months.'\n\nclauses = ANSWER.rstrip('.').replace(', and our lead', '. Our lead').split('. ')\nactors = {'wrote': 'I ', 'chose': 'My teammate ', 'approved': 'Our lead ', 'fixed': 'The finance team '}\nby_verb = {verb: [clause for clause in clauses if verb in clause.split()] for verb in actors}\nverified = all(len(by_verb[verb]) == 1 and by_verb[verb][0].startswith(actor) for verb, actor in actors.items())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "I wrote the query and the Monday summary for the depot managers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-036",
+    "section": "Prepare and answer probing follow-ups",
+    "example": "Write the five probes",
+    "code": "ANSWER = '1 Why 06:00? 2 What else did you consider? 3 How did you measure stale days? 4 What would you change? 5 Did anyone disagree?'\n\nquestions = [part.strip().partition(' ')[2].lower() for part in ANSWER.split('?') if part.strip()]\nsignals = [('why ', '06:00'), ('what else ', 'consider'), ('how ', 'measure'), ('what ', 'change'), ('did ', 'disagree')]\nverified = len(questions) == len(signals) and all(question.startswith(prefix) and cue in question for question, (prefix, cue) in zip(questions, signals))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1 Why 06:00? 2 What else did you consider? 3 How did you measure stale days? 4 What would you change? 5 Did anyone disagree?",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-037",
+    "section": "Tell a failure story with ownership",
+    "example": "Rewrite a blaming draft",
+    "code": "ANSWER = 'I made the mistake of using a date filter that included a partial week, so the cost per vehicle looked 12% too low. I had checked totals but not the date range, and I had not asked anyone to review the query. I sent a correction the same afternoon and added a date-range check.'\n\ndaily_costs = [15, 17, 14, 16, 13, 13, 12]\ndef per_vehicle(costs, days, fleet_size):\n    return sum(costs[:days]) / fleet_size\nfull = per_vehicle(daily_costs, 7, 10)\npartial = per_vehicle(daily_costs, 6, 10)\nfirst, second, repair = ANSWER.rstrip('.').split('. ')\nverified = round(100 * (full - partial) / full) == 12 and first.startswith('I made the mistake') and 'date range' in second and 'correction' in repair and 'date-range check' in repair",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The cost per vehicle looked 12% too low.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-038",
+    "section": "Tell a failure story with ownership",
+    "example": "The mistake was partly the team's",
+    "code": "ANSWER = 'As a fleet operations analyst, I sent depot managers a weekly fuel cost summary. I made the mistake of using a date filter that included a partial week, so the cost per vehicle looked 12% too low. A depot manager spotted it two days later because it did not match her invoices. I sent a correction the same afternoon, said exactly which figures were wrong, and reran the previous eight weeks to confirm only the latest was affected. I then asked what let the error through. I had checked the totals but not the date range, and my lead approved the query without seeing it. I added a check that compares the row count with the source and prints the date range at the top of every summary. I also asked a teammate to review the query before each send. In the next twelve weeks the summary went out without a correction, and the same check caught a late file in week five before it was sent. What I learned is to check inputs as well as totals.'\n\ndef pre_send_check(source, extract):\n    return len(source) == len(extract) and (min(source), max(source)) == (min(extract), max(extract))\nsource = list(range(7))\nweekly_extracts = [source if week != 5 else source[:-1] for week in range(1, 13)]\ncaught = [week for week, extract in enumerate(weekly_extracts, 1) if not pre_send_check(source, extract)]\nverified = caught == [5] and not pre_send_check(source, [0, 1, 2, 3, 4, 5, 5]) and len(ANSWER.split()) < 250 and ANSWER.index('I made the mistake') < ANSWER.index('my lead approved')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the same check caught a late file in week five before it was sent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-039",
+    "section": "Tell a conflict story",
+    "example": "Write the other view fairly",
+    "code": "ANSWER = 'My lead wanted a single 10,000 km interval because the workshop could not run several schedules.'\n\nposition, marker, reason = ANSWER.rstrip('.').partition(' because ')\nkilometres = next(int(word.replace(',', '')) for word in position.split() if word.replace(',', '').isdigit())\nverified = position.startswith('My lead wanted') and kilometres == 10000 and 'single' in position and marker and 'workshop could not run several schedules' in reason\nverified = bool(verified)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "wanted a single 10,000 km interval",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-040",
+    "section": "Tell a conflict story",
+    "example": "Fix a caricature",
+    "code": "ANSWER = 'My lead wanted a single 10,000 km interval because the workshop could not run several schedules. I showed that vans more than 8,000 km past service were 20% of the fleet but 9 of the 14 breakdowns in twelve months (breakdown log), and asked what evidence would change the decision.'\n\nevidence = ANSWER.split('I showed that ', 1)[1]\ntokens = evidence.replace(',', '').split()\nfleet_share = int(next(token.rstrip('%') for token in tokens if token.endswith('%'))) / 100\nincident_counts = tokens[tokens.index('but') + 1:tokens.index('breakdowns')]\nvan_breakdowns, total = int(incident_counts[0]), int(incident_counts[3])\nverified = van_breakdowns / total > 3 * fleet_share and 'breakdown log' in evidence and 'stubborn' not in ANSWER and 'workshop could not run several schedules' in ANSWER",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "20% of the fleet but 9 of the 14 breakdowns in twelve months (breakdown log)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-041",
+    "section": "Tell a conflict story",
+    "example": "A story you lost, plus a probe",
+    "code": "ANSWER = 'As a fleet operations analyst, I disagreed with my lead about service intervals. My lead wanted one flat interval of 10,000 km for every vehicle because the workshop could not run several schedules. I believed vans needed a shorter interval. I pulled twelve months of breakdown records and showed that vans that had passed 8,000 km since service were 20% of the fleet but 9 of the 14 breakdowns in twelve months (breakdown log). I put the table and a one-page proposal in front of my lead and asked what evidence would change the decision. My lead replied that the workshop had no room for a second schedule this quarter, and decided on the flat interval. I lost that decision. I said I would commit to it, and I offered to track breakdowns by vehicle type each month so we could review in three months. At the review, vans, still about 20% of the fleet, made up 8 of 11 breakdowns. My lead agreed to a van-only interval of 8,000 km from the next quarter, and the workshop took it on.'\n\nfrom collections import Counter\nblocks = [('van', 9), ('other', 5)], [('van', 8), ('other', 3)]\nlogs = [Counter(vehicle for vehicle, n in block for event in range(n)) for block in blocks]\nshares = [tally['van'] / sum(tally.values()) for tally in logs]\ndecision_order = [ANSWER.index(cue) for cue in ('decided on the flat interval', 'I lost that decision', 'I offered to track', 'At the review', 'agreed to a van-only interval')]\nverified = logs[1]['van'] == 8 and sum(logs[1].values()) == 11 and shares[1] > shares[0] > 0.2 and decision_order == sorted(decision_order)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "8 of 11 breakdowns",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-042",
+    "section": "Tell a data-driven story",
+    "example": "Define the metric",
+    "code": "ANSWER = 'Late-arrival rate = deliveries more than 15 minutes after their window divided by all deliveries, over four weeks, from the dispatch log.'\n\ndispatch_log = [(1, 0), (1, 15), (2, 16), (4, 25), (4, -2), (5, 31)]\ndef late_rate(log, weeks):\n    delays = [delay for week, delay in log if 1 <= week <= weeks]\n    return sum(delay > 15 for delay in delays) / len(delays)\nverified = late_rate(dispatch_log, 4) == 2 / 5 and late_rate(dispatch_log, 5) == 3 / 6 and 'more than 15 minutes' in ANSWER and 'divided by all deliveries' in ANSWER",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "deliveries more than 15 minutes after their window divided by all deliveries, over four weeks, from the dispatch log.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-043",
+    "section": "Tell a data-driven story",
+    "example": "Show the decision before and after",
+    "code": "late_before, late_after = 132, 72\ndeliveries = 1200\nrates = [100 * late / deliveries for late in (late_before, late_after)]\nverified = rates == [11, 6] and rates[0] - rates[1] == 5",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The late rate fell from 11% to 6%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-044",
+    "section": "Cut a story to fit three minutes",
+    "example": "Trim a 409-word story and log the cut",
+    "code": "KNOWNS = ['Full story: 409 words, saved as full2.txt', 'Budget: 390 words', 'The story: Sam checks why a supervisor stopped reading a report, tests a one-page version with supervisors, and the time to find the worst route fell from about twenty minutes to under two']\nWORKS = ['(Get-Content .\\\\full2.txt | Measure-Object -Word).Words', \"Find sentences with no 'I' action and no number. The sentence 'Our team lead had asked for the report to be accurate, and it was, but nobody had asked whether it was usable.' is background about the team lead.\", \"Delete that sentence (22 words) and save as cut2.txt. Log it in cut-list.txt: '22 words: team lead asked for accuracy; use if asked who set the original goal'.\", '(Get-Content .\\\\cut2.txt | Measure-Object -Word).Words', 'Re-read the result paragraph: the 20-to-2 minute figure, the 3-of-8 to 8-of-8 open rate and the one-fifth drop in late minutes are all still there.']\n\nbackground = WORKS[1].split(\"The sentence '\", 1)[1].split(\"'\", 1)[0]\nfull_words = next(int(word.rstrip(',')) for word in KNOWNS[0].split() if word.rstrip(',').isdigit())\nbudget = int(KNOWNS[1].split()[1])\nremoved = len(background.split())\nverified = removed == 22 and full_words - removed == 387 and full_words - removed <= budget and 'I' not in background.split() and not any(char.isdigit() for char in background)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "387 words after cutting one 22-word background sentence",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-045",
+    "section": "Cut a story to fit three minutes",
+    "example": "Do not cut from the end",
+    "code": "KNOWNS = ['Full story: 489 words in full3.txt', 'Budget: 390', 'Roughly a quarter of the story is background about the dashboard and team; the original numbers are 6 percent idle shown, 11 percent real, 10.8 percent company-wide after a full rerun', 'Review meeting in nine days']\nWORKS = [\"Truncate at word 390 and read the last words: '...Over the next four days I reran the calculation for all nine depots, wrote a one-page explanation of the change and flagged the old figure on the'\", \"Cut the opening line 'I want to tell you about a time I found a problem in a number everyone trusted' into 'I found a problem in a number everyone trusted' inside the first sentence.\", 'Remove history: who built the dashboard and that Sam had joined eight months earlier; log it.', \"Merge the three actions on the raw data into one sentence each, keeping 'I pulled', 'I rebuilt', 'I asked a second analyst', 'I compared'.\", 'Keep every result figure: 6 percent shown, 11 percent for one depot, 10.8 percent company-wide, 8.9 percent after a quarter.', 'Count the cut version: it comes to 349 words.']\n\nboundary = WORKS[0].split(\": '\", 1)[1].rstrip(\"'\")\nrequired_figures = ['6 percent', '11 percent', '10.8 percent', '8.9 percent']\nretention = {figure: figure in boundary for figure in required_figures}\nfull_words = int(KNOWNS[0].split()[2])\nbudget = int(KNOWNS[1].split()[-1])\nverified = full_words > budget and boundary.endswith('on the') and 'reran the calculation' in boundary and not any(retention.values()) and all(figure in WORKS[4] for figure in required_figures)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Truncation fails because it drops the result",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-046",
+    "section": "Tell two stories aloud to a listener",
+    "example": "Check the pace of a timed telling",
+    "code": "KNOWNS = ['Words: 387', 'Time: 2:58 = 178 seconds', 'Pass line: under 3:00']\n\nclock = KNOWNS[1].split()[1]\nminutes, seconds = map(int, clock.split(':'))\nwords = int(KNOWNS[0].split()[-1])\nelapsed = 60 * minutes + seconds\npace = 60 * words / elapsed\nverified = elapsed < 3 * 60 and round(pace) == 130",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pass at 2:58, pace about 130 words per minute.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-047",
+    "section": "Tell two stories aloud to a listener",
+    "example": "Read a run log and decide what to fix",
+    "code": "KNOWNS = ['Story A run 1: 409 words, 3:15, listener named Customer Obsession', 'Story A run 2: 387 words, 2:58, listener named Customer Obsession and the result', 'Story B run 1: 349 words, 2:40, listener named Dive Deep but could not say the result']\n\nruns = {}\nfor line in KNOWNS:\n    label, stats = line.split(': ', 1)\n    words, clock, report = stats.split(', ')\n    mins, secs = map(int, clock.split(':'))\n    duration = 60 * mins + secs\n    pace = int(words.split()[0]) * 60 / duration\n    runs[label] = (duration < 180, 'and the result' in report, pace)\npassing = [label for label, (on_time, result_heard, pace) in runs.items() if on_time and result_heard]\nverified = passing == ['Story A run 2'] and not runs['Story A run 1'][0] and runs['Story B run 1'][:2] == (True, False)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only Story A run 2 fully passes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-048",
+    "section": "Tell two stories aloud to a listener",
+    "example": "A good time but a read-aloud",
+    "code": "KNOWNS = ['Time: 2:41', 'Listener: right principle and result', 'Sam read from a full script', 'Real call may not allow notes on screen (unknown, so prepare for none)']\n\nclock = KNOWNS[0].split()[-1]\nminutes, seconds = map(int, clock.split(':'))\nchecks = {\n    'time': 60 * minutes + seconds < 180,\n    'listener': all(cue in KNOWNS[1] for cue in ('principle', 'result')),\n    'told without reading': 'read from a full script' not in KNOWNS[2]\n}\nfailed = [aspect for aspect, passed in checks.items() if not passed]\nverified = failed == ['told without reading'] and not all(checks.values())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The 2:41 run does not pass because it was read.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-049",
+    "section": "Build and use a scoring rubric",
+    "example": "Two scorers disagree",
+    "code": "KNOWNS = ['Own part: Sam 2, peer 4 (gap of 2)', 'Delivery: peer 4', 'Stopwatch: 3:12', \"Anchor for delivery 4: under 3:00; own part 4: 'I' actions plus a clear boundary\", \"Transcript: one 'I' sentence, no statement of what others did.\"]\n\ndef elapsed(clock):\n    minutes, seconds = map(int, clock.split(':'))\n    return 60 * minutes + seconds\nstopwatch = KNOWNS[2].split()[-1]\nanchor = KNOWNS[3].split('under ', 1)[1].split(';')[0]\ntranscript = [\"I checked the figures.\"]\ni_count = sum(sentence.startswith('I ') for sentence in transcript)\nboundary = 'no statement of what others did' not in KNOWNS[4]\ndelivery = 4 if elapsed(stopwatch) < elapsed(anchor) else 2\nown_part = 4 if i_count > 1 and boundary else 2\nverified = (delivery, own_part) == (2, 2)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Delivery becomes 2 (3:12) and own part is 2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-050",
+    "section": "Collect and act on peer feedback",
+    "example": "Turn a vague comment into a useful one",
+    "code": "ANSWER = \"Two questions: 'Which moment lost you?' and 'What did you think I personally did there?' The answers become change 1.\"\nKNOWNS = ['Peer comment: good but confusing', 'No moment named']\n\ndraft = KNOWNS[0].split(': ', 1)[1].lower()\nquestions = [part for part in ANSWER.split(\"'\") if part.endswith('?')]\nlocation, ownership = questions\nverified = location.startswith('Which moment') and 'personally did there' in ownership and all(cue not in draft for cue in ('moment', 'personally'))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'Which moment lost you?' and 'What did you think I personally did there?'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-051",
+    "section": "Collect and act on peer feedback",
+    "example": "Fill one feedback log row",
+    "code": "pace = 130\nspare_seconds = 180 - (2 * 60 + 58)\nspare_words = int(spare_seconds * pace / 60)\nadded, removed = 6, 10\nnet = added - removed\nseconds = round(60 * net / pace)\nverified = added > spare_words and net == -4 and 178 + seconds == 176",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "net -4 words is about 2 seconds faster",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-052",
+    "section": "Collect and act on peer feedback",
+    "example": "Conflicting advice and a budget",
+    "code": "words, seconds, budget = 386, 179, 390\nremove, add = 25, 20\nrevised = words - remove + add\nestimated_time = round(seconds * revised / words)\nverified = budget - words == 4 and add > budget - words and revised <= budget and revised - words == -5 and divmod(estimated_time, 60) == (2, 57)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "net -5 words, rerun about 2:57",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-053",
+    "section": "Think aloud during a timed coding exercise",
+    "example": "Clarify before coding",
+    "code": "def longest_run(days, limit):\n    current = best = 0\n    for minutes in days:\n        current = current + 1 if minutes > limit else 0\n        best = max(best, current)\n    return best\nverified = [longest_run(days, 30) for days in ([], [30, 30], [31, 30, 31], [30.5])] == [0, 0, 1, 1]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "empty returns 0; exactly 30 is not above",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-054",
+    "section": "Think aloud during a timed coding exercise",
+    "example": "Narrate approach, tests and complexity",
+    "code": "def longest_run(days, limit=30):\n    best = current = 0\n    for minutes in days:\n        current = current + 1 if minutes > limit else 0\n        best = max(best, current)\n    return best\ncases = [[10, 40, 50, 20, 35, 36, 37, 5], [], [10, 20], [31, 32, 33], [30, 30]]\noutputs = [longest_run(days) for days in cases]\nverified = outputs == [3, 0, 0, 3, 0]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the five outputs are 3, 0, 0, 3, 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-055",
+    "section": "Think aloud during a timed coding exercise",
+    "example": "Stuck and silent",
+    "code": "KNOWNS = ['Timer: 20 minutes', '6 minutes silence', 'Edge cases named only when prompted', \"Error at 'exactly 30' found late\"]\nWORKS = ['Score: approach before code - no (no statement); edge cases unprompted - 0; complexity - not said', \"Trace the cause: the clarifying question 'is exactly 30 above?' was skipped\", \"Plan: set a 30-second silence rule: if no speech for 30 seconds, say 'I am checking...'\", 'Rerun with the five-part script, recorded; count unprompted edge cases', 'Log the second scorecard next to the first']\n\ndef narration_score(events):\n    coding = events.index('code')\n    prompt = events.index('listener prompt')\n    return ('approach' in events[:coding], events[:prompt].count('edge case'), 'complexity' in events)\nlog = ['code', 'boundary error', 'listener prompt', 'edge case']\nsilence_seconds = int(KNOWNS[1].split()[0]) * 60\nsilence_rule = int(WORKS[2].split('set a ', 1)[1].split('-', 1)[0])\nverified = narration_score(log) == (False, 0, False) and silence_seconds // silence_rule == 12",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1 scores no approach, zero unprompted edge cases and no complexity.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-056",
+    "section": "Read a posting and split it into requirements",
+    "example": "A posting with no headings and a hidden gate",
+    "code": "QUESTION = \"Sam saves a posting with no headings. One paragraph says: 'You will own reporting for our northern depots and mentor two new analysts. You must be able to work on site three days a week. Experience with Python is a plus. Candidates need 4+ years in analytics.' Label every sentence and say which label could stop Sam from applying at all, even if Sam is strong on skills.\"\nKNOWNS = ['No headings, so wording decides.', 'Sam lives in a city 300 km away and cannot relocate for now (invented).', \"Combine with 7.1's logistics label.\"]\n\nposting = QUESTION.split(\"says: '\", 1)[1].split(\"'\", 1)[0].rstrip('.')\ndef classify(sentence):\n    if 'work on site' in sentence and 'must' in sentence:\n        return {'logistics'}\n    if 'is a plus' in sentence:\n        return {'preferred'}\n    if 'years' in sentence and 'need' in sentence:\n        return {'basic', 'level'}\n    if 'own' in sentence and 'mentor' in sentence:\n        return {'duties', 'level'}\n    return set()\nlabels = [classify(sentence) for sentence in posting.split('. ')]\ncan_relocate = 'cannot relocate' not in KNOWNS[1]\nverified = labels == [{'duties', 'level'}, {'logistics'}, {'preferred'}, {'basic', 'level'}] and not can_relocate",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Logistics gate: on-site three days.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-057",
+    "section": "Build a requirement table with evidence",
+    "example": "Score one row",
+    "code": "def score(deliveries, real_users, taught, improved):\n    if deliveries >= 2 and real_users and (taught or improved):\n        return 3\n    if deliveries >= 2 and real_users:\n        return 2\n    return int(deliveries > 0)\nportfolio = [{'self_built': True, 'in_use': True}, {'self_built': True, 'in_use': True}]\nindependent_uses = sum(work['self_built'] and work['in_use'] for work in portfolio)\nverified = score(independent_uses, 2, False, False) == 2 and score(independent_uses, 2, True, False) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Score 2; evidence",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-058",
+    "section": "Build a requirement table with evidence",
+    "example": "Apply the pointer rule",
+    "code": "draft = {'SQL': (3, 'task list'), 'Dashboards': (2, 'file version'), 'Python': (2, ''), 'Mentoring': (2, ''), 'Cloud': (0, '')}\nscores = {skill: score if pointer else min(score, 1) for skill, (score, pointer) in draft.items()}\nstrong = {skill for skill, score in scores.items() if score >= 2}\nverified = strong == {'SQL', 'Dashboards'} and [scores[skill] for skill in ('Python', 'Mentoring', 'Cloud')] == [1, 1, 0]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "two rows (SQL, Dashboards) remain 2 or 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-059",
+    "section": "Build a requirement table with evidence",
+    "example": "A peer disagrees by two points",
+    "code": "QUESTION = \"Sam scored 'Stakeholder communication' as 3 with the pointer 'thanks message from a depot manager, 2026-05'. A peer reads the message, which says only 'thanks for the report', and gives 1. Sam is annoyed. Decide the final score and what Sam should do to earn a 3 honestly.\"\n\ndef evidence_score(presentations, witness, workshop, agenda, written_follow_up):\n    if workshop and agenda and written_follow_up:\n        return 3\n    if presentations >= 2 and witness:\n        return 2\n    return int(presentations > 0)\nmessage = QUESTION.split(\"which says only '\", 1)[1].split(\"'\", 1)[0]\nobservable_work = 'workshop' in message or 'presented' in message\ncurrent = evidence_score(2, False, observable_work, False, False)\nwith_witness = evidence_score(2, True, False, False, False)\nwith_workshop = evidence_score(2, True, True, True, True)\nverified = [current, with_witness, with_workshop] == [1, 2, 3]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Final score 1 now (2 if Sam gets a witness); to earn 3, run a workshop with written follow-up.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-060",
+    "section": "Rate gaps and plan the first three actions",
+    "example": "Top gap is not closable in 90 days",
+    "code": "def advance(date, days):\n    year, month, day = date\n    while days:\n        leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n        sizes = (31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)\n        day += 1\n        if day > sizes[month - 1]:\n            day = 1\n            month += 1\n        if month > 12:\n            month = 1\n            year += 1\n        days -= 1\n    return f'{year:04d}-{month:02d}-{day:02d}'\nstart = (2026, 12, 5)\ntwo_year_gap_days = 365 * (4 - 2)\nverified = [advance(start, days) for days in (30, 60, 90)] == ['2027-01-04', '2027-02-03', '2027-03-05'] and two_year_gap_days > 90",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2027-01-04, 2027-02-03, 2027-03-05",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-061",
+    "section": "Choose a bridge role",
+    "example": "Compare three options",
+    "code": "weights = [3, 2, 2]\nskills = {'b': [2, 1, 2], 'c': [3, 3, 0]}\nclosed = {role: sum(weight * skill for weight, skill in zip(weights, gaps)) for role, gaps in skills.items()}\nclosed['a'] = 6\nratings = {'a': (2, 2), 'b': (3, 3), 'c': (1, 1)}\ntotals = {role: closed[role] + 3 * time + 3 * risk for role, (time, risk) in ratings.items()}\nwinner = max(totals, key=totals.get)\nverified = winner == 'b' and sorted(totals.values()) == [18, 21, 30]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Choose (b) own the internal tool, total 30.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-062",
+    "section": "Map clusters, cities and eligibility rules",
+    "example": "Name clusters for three postings",
+    "code": "KNOWNS = ['Posting 1 duties: build weekly dashboards, find causes of delay.', 'Posting 2 duties: plan rollout dates, track vendor tasks.', 'Posting 3 duties: build weekly route reports, explain trends.']\n\nclusters = {}\nfor item in KNOWNS:\n    posting, duties = item.split(' duties: ', 1)\n    if 'build weekly' in duties and ('dashboards' in duties or 'reports' in duties):\n        theme = 'metrics reporting'\n    elif 'plan rollout dates' in duties:\n        theme = 'rollout planning'\n    else:\n        theme = 'unknown'\n    clusters.setdefault(theme, []).append(int(posting.split()[-1]))\nverified = clusters == {'metrics reporting': [1, 3], 'rollout planning': [2]}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Postings 1 and 3 form one cluster ('metrics reporting'); posting 2 is its own cluster.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-063",
+    "section": "Map clusters, cities and eligibility rules",
+    "example": "Record rules and your own status",
+    "code": "QUESTION = \"Sam's invented posting P4 in a city Sam does not live in says 'on-site 4 days a week' and 'security clearance required'. Sam has no clearance. How should the row look?\"\nANSWER = \"Row: rules_stated='on-site 4 days a week; security clearance required'; my_status='move needed; clearance no, ask'.\"\nKNOWNS = ['P4 city: Lyon (invented).', 'Sam currently lives elsewhere.', 'Sam does not know whether a clearance can be started later.']\n\nparts = QUESTION.split(\" says \", 1)[1].split(\"'\")\nstated_rules = [parts[1], parts[3]]\nstatus = []\nif any('on-site' in rule for rule in stated_rules) and 'lives elsewhere' in KNOWNS[1]:\n    status.append('move needed')\nif 'security clearance required' in stated_rules and 'no clearance' in QUESTION:\n    status.append('clearance no')\nif any('does not know' in item for item in KNOWNS):\n    status[-1] += ', ask'\nrow = {'rules_stated': '; '.join(stated_rules), 'my_status': '; '.join(status)}\nverified = all(f\"{key}='{value}'\" in ANSWER for key, value in row.items())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "rules_stated='on-site 4 days a week; security clearance required'; my_status='move needed; clearance no, ask'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-064",
+    "section": "Map clusters, cities and eligibility rules",
+    "example": "Rank cities and teams after a failed assumption",
+    "code": "cities = {'Berlin': (3, 2.1, 0), 'Lyon': (3, 2.4, 2), 'Dublin': (2, 1.8, 0)}\nrank_keys = {city: (postings - gated, coverage) for city, (postings, coverage, gated) in cities.items()}\nranked = sorted(rank_keys, key=rank_keys.get, reverse=True)\nverified = ranked == ['Berlin', 'Dublin', 'Lyon'] and rank_keys['Lyon'][0] == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cities: 1 Berlin, 2 Dublin, 3 Lyon.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-065",
+    "section": "Build a target list with one action each",
+    "example": "Fix a weak action",
+    "code": "ANSWER = \"'Present a 5-minute summary of the route report at Thursday's meeting and note two questions asked.'\"\nKNOWNS = ['Gap: no evidence of presenting to managers.', 'Sam has a weekly team meeting.', 'Sam controls the agenda item.']\n\naction = ANSWER.strip(\"'\").rstrip('.')\nmain, finish = action.split(' and ', 1)\ndays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']\nday = next(day for day in days if day in main)\nduration = int(next(token.split('-')[0] for token in main.split() if token.endswith('-minute')))\nverified = main.startswith('Present ') and 'route report' in main and 0 < duration <= 5 and 1 <= days.index(day) + 1 <= 7 and finish == 'note two questions asked' and any('controls the agenda' in fact for fact in KNOWNS)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Present a 5-minute summary of the route report at Thursday's meeting and note two questions asked.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-066",
+    "section": "Build a target list with one action each",
+    "example": "Write one full row",
+    "code": "QUESTION = \"Write the row for invented posting P1 (Ops Analyst, Fleet Metrics, Berlin, level 'analyst').\"\nANSWER = 'P1 | analyst | Berlin | matches: story 4, story 2, dashboard | gaps: forecasting, mentoring | action: tutorial notes by Sunday.'\nWORKS = ['Fill level and city from the posting.', 'List three matches with pointers.', 'List two gaps, then choose the action that starts the cheaper gap.', \"Write the action: 'Read one forecasting tutorial from a vendor's official docs and write 5 lines of notes by Sunday.'\"]\n\nposting_id, level, city, matches, gaps, action = (field.strip() for field in ANSWER.rstrip('.').split('|'))\ngap_names = {gap.strip() for gap in gaps.split(': ', 1)[1].split(',')}\ndetail = WORKS[-1]\naddressed = [gap for gap in gap_names if gap in detail]\nverified = posting_id == 'P1' and city in QUESTION and level in QUESTION and len(matches.split(',')) == 3 and addressed == ['forecasting'] and '5 lines' in detail and detail.endswith(\"Sunday.'\") and 'Sunday' in action",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "tutorial notes by Sunday.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-067",
+    "section": "Build a target list with one action each",
+    "example": "Spot the repeated gap",
+    "code": "QUESTION = \"Sam's six rows list these gaps (invented): P1 forecasting, mentoring; P2 mentoring, stakeholder reporting; P3 stakeholder reporting, SQL joins; P4 stakeholder reporting, vendor contracts; P5 mentoring, forecasting; P6 SQL joins, forecasting. Count them, pick the priority gap and write a week-1 action.\"\n\nfrom collections import Counter\nlisted = QUESTION.split('(invented): ', 1)[1].split('. Count', 1)[0]\npostings = [row.strip().split(' ', 1)[1].split(', ') for row in listed.split(';')]\ncounts = Counter(gap for row in postings for gap in row)\nimportance = {'stakeholder reporting': 3, 'forecasting': 2, 'mentoring': 1}\nmost_common = {gap for gap in counts if counts[gap] == max(counts.values())}\npriority = max(most_common, key=importance.get)\nverified = len(most_common) == 3 and all(counts[gap] == 3 for gap in most_common) and priority == 'stakeholder reporting'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Repeated gaps: forecasting, mentoring and stakeholder reporting (3 each); priority: stakeholder reporting",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-068",
+    "section": "Tailor a CV and application to a posting",
+    "example": "Turn a duty into an evidence bullet",
+    "code": "ANSWER = \"'Rebuilt the weekly route report; cut preparation from 3 days to 1 for six coordinators.'\"\n\nbullet = ANSWER.strip(\"'.\")\naction, impact = bullet.split('; ')\ndays = [int(token) for token in impact.split() if token.isdigit()]\nverified = action.split()[0] == 'Rebuilt' and 'weekly route report' in action and days[0] - days[1] == 2 and 'six coordinators' in impact",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "cut preparation from 3 days to 1 for six coordinators.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-069",
+    "section": "Tailor a CV and application to a posting",
+    "example": "Peer review finds an unbackable claim",
+    "code": "WORKS = ['Apply the claim test: Sam cannot tell a ten-person story.', \"Rewrite true: 'Coordinated two interns for four weeks using a shared checklist; both finished their tasks on time.'\", 'Score the requirement 1 and add a plan to gain more evidence (8.2).', \"Fix the profile: remove 'team leader'; write 'early experience coordinating small groups'.\"]\n\nbullet = WORKS[1].split(\"true: '\", 1)[1].strip(\"'\")\nclaimed_team = 10\nevidence = {'two': 2, 'four': 4}\nwords = bullet.lower().split()\nteam_size = evidence[words[words.index('interns') - 1]]\nduration = evidence[words[words.index('weeks') - 1]]\nverified = team_size < claimed_team and team_size == 2 and duration == 4 and bullet.startswith('Coordinated') and 'shared checklist' in bullet and 'both finished' in bullet",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Coordinated two interns for four weeks using a shared checklist; both finished their tasks on time.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-070",
+    "section": "Prepare an internal-move conversation",
+    "example": "Write and count the note",
+    "code": "ANSWER = \"Draft (invented): Hello Alex, I am Sam, an operations analyst on a fleet reporting team. I saw your team's posting for a metrics analyst and liked its focus on route delays. I would value 20 minutes to learn how your team works. One question: how does your team judge reporting quality? Could we find a time next week? If now is not a good time, no problem. Thank you, Sam  Word count: 68.\"\n\nnote, word_count_annotation = ANSWER.split('Word count:', 1)\nbody = note.split('Draft (invented): ', 1)[1]\nactual = len(body.split())\nverified = actual == int(word_count_annotation.strip().rstrip('.')) and actual < 120 and '20 minutes' in body and 'next week' in body",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Word count: 68.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-071",
+    "section": "Prepare an internal-move conversation",
+    "example": "Six questions after a hidden doubt",
+    "code": "WORKS = ['List five neutral questions.', \"Write the doubt question concretely: 'I built reporting dashboards and a script used daily by six coordinators; would that count as professional software experience, and if not, what would close the gap?'\", 'Put it third, after two easier ones.', 'Write the three answers you might hear (yes, partly, no) and your next step for each.']\n\ndoubt = WORKS[1].split(\"concretely: '\", 1)[1].rstrip(\"'\")\nneutral = ['What does the team focus on?', 'How do you assess reporting quality?', 'What would I own first?', 'Who uses the reports?', 'How is success measured?']\nagenda = neutral[:2] + [doubt] + neutral[2:]\nroutes = {'yes': 'prepare evidence', 'partly': 'ask which qualifying work is missing', 'no': 'plan qualifying experience'}\nverified = len(agenda) == 6 and [i for i, question in enumerate(agenda, 1) if 'professional software experience' in question] == [3] and 'script used daily by six coordinators' in agenda[2] and all(routes.values())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Six questions with the doubt question in position 3",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-072",
+    "section": "Run a disagree-and-commit drill",
+    "example": "Score a short transcript on five checks",
+    "code": "QUESTION = \"Score this invented transcript out of 5 on the scorecard. Sam: 'I think we should fix the feed lag first. It feels more important.' Jo: 'We promised the map view.' Sam: 'Okay, whatever you decide.'\"\n\ntranscript = QUESTION.split('scorecard. ', 1)[1].lower()\nopening, rest = transcript.split(\" jo: \", 1)\njo, closing = rest.split(\" sam: \", 1)\nsam = opening + closing\nchecks = {\n    'data': any(char.isdigit() for char in sam) and any(source in sam for source in ('log', 'report')),\n    'listened': 'promised the map view' in jo and 'promised the map view' in sam,\n    'trade-off': any(cue in sam for cue in ('delay', 'give up', 'wait')),\n    'decision': any(cue in closing for cue in ('map view', 'feed lag')),\n    'commitment': any(cue in closing for cue in ('i will', \"i'll\"))\n}\nverified = len(checks) == 5 and sum(checks.values()) == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "0 of 5. All five checks fail.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-073",
+    "section": "Run a disagree-and-commit drill",
+    "example": "Write the opening and the commitment for a new scenario",
+    "code": "WORKS = [\"Write the data: 'The manual weekly export takes me about 3 hours and gave 2 wrong figures in the last 8 weeks (my own log).'\", \"Write the trade-off: 'Automating takes the sprint; the filter then waits one sprint.'\", \"Write the recommendation: 'I recommend automating first because wrong figures reach the depot reports.'\", \"Write the commitment: 'If the filter goes first, I will help test it on Wednesday and keep logging wrong figures so we can look again in six weeks.'\"]\n\nlines = [line.split(\": '\", 1)[1].rstrip(\"'\") for line in WORKS]\ndata, trade_off, recommendation, commitment = lines\nwords = sum(len(line.split()) for line in lines)\nestimated_seconds = 60 * words / 130\nverified = len(lines) == 4 and estimated_seconds < 90 and 'my own log' in data and 'waits one sprint' in trade_off and recommendation.startswith('I recommend') and 'test it on Wednesday' in commitment",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Four short pieces that together take under 90 seconds to say.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-074",
+    "section": "Run a negotiation drill",
+    "example": "Prepare the one-page sheet for a scope request",
+    "code": "WORKS = ['Interests: mine, protect the sprint goal and avoid errors; theirs, depot managers get the information.', 'Options: (a) swap the new report for the lowest-priority task; (b) deliver a simple version first; (c) ask for a second person for two days.', 'Fallback: finish the sprint as planned and put the report on the next sprint plan.', \"Ask: 'I want to do this and keep the sprint goal. Which task can move if I add the report?'\"]\n\nparts = dict(line.split(': ', 1) for line in WORKS)\nask = parts['Ask'].strip(\"'\")\ninterest_holders = ['mine', 'theirs']\noptions = [option for option in parts['Options'].split('; ') if option.startswith(('(a)', '(b)', '(c)'))]\nverified = len(parts) == 4 and len(options) == 3 and all(holder in parts['Interests'] for holder in interest_holders) and 'next sprint' in parts['Fallback'] and len(ask.split()) <= 25 and ask.endswith('?')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A one-page sheet with four parts and an ask of about 25 words.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-075",
+    "section": "Run the final mock loop",
+    "example": "Fill in one rubric sheet",
+    "code": "WORKS = ['List the scores: 3, 3, 4, 3, 3.', 'Add them (16) and divide by 5 to get 3.2.', 'Compare with 3: 3.2 is above the line.']\n\nscores = [int(token.strip(',.')) for token in WORKS[0].split() if token.strip(',.').isdigit()]\naverage = sum(scores) / len(scores)\nverified = len(scores) == 5 and f'{average:.2f}' == '3.20' and average >= 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Round 1 average is 3.20 (on track).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-behavioral_interviews-076",
+    "section": "Run the final mock loop",
+    "example": "A loop that fails on stories and on scores",
+    "code": "from collections import Counter\nrounds = [[3, 2, 3, 3, 3], [3, 2, 3, 2, 3], [3, 3, 3, 3, 2], [3, 3, 2, 3, 3]]\nstories = [['S1', 'S2'], ['S1', 'S3'], ['S1', 'S4'], ['S2', 'S5', 'S6']]\ndimensions = ['structure', 'own part', 'specifics', 'result', 'delivery']\nmeans = {name: sum(values) / len(values) for name, values in zip(dimensions, zip(*rounds))}\naverage = sum(means.values()) / len(means)\nuses = Counter(story for round_stories in stories for story in round_stories)\nrepeats = sum(count - 1 for count in uses.values())\nlowest = min(means, key=means.get)\nverified = (len(uses), repeats, average, lowest, means[lowest]) == (6, 3, 2.75, 'own part', 2.5) and average < 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "6 distinct, 3 repeats, average 2.75, lowest dimension own part at 2.50.",
+        "expect": true
+      }
+    ]
+  }
+]

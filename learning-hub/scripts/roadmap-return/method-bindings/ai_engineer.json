@@ -1,0 +1,106 @@
+{
+  "AIENG-101-K1": [
+    {
+      "section": "Next-token generation",
+      "example": "Change temperature and compare",
+      "variables": [
+        "paris_t05",
+        "a_t05",
+        "the_t05",
+        "paris_t2",
+        "a_t2",
+        "the_t2"
+      ]
+    },
+    {
+      "section": "Next-token generation",
+      "example": "Narrate one step with three candidates",
+      "variables": [
+        "paris",
+        "a",
+        "the"
+      ]
+    }
+  ],
+  "AIENG-101-K2": [
+    {
+      "section": "Context window and what counts as context",
+      "example": "Retrieved text and tools push it over",
+      "variables": [
+        "inp2",
+        "over",
+        "spare2"
+      ]
+    },
+    {
+      "section": "Context window and what counts as context",
+      "example": "Does this chat fit an 8k window?",
+      "variables": [
+        "history",
+        "inp",
+        "spare"
+      ]
+    }
+  ],
+  "AIENG-101-K5": [
+    {
+      "section": "Reasoning prompts (CoT)",
+      "example": "Same question with and without steps",
+      "variables": [
+        "expected"
+      ]
+    },
+    {
+      "section": "Reasoning prompts (CoT)",
+      "example": "Reasoning tokens and a cap that cuts the answer",
+      "variables": [
+        "visible"
+      ]
+    }
+  ],
+  "AIENG-101-K6": [
+    {
+      "section": "What an embedding is",
+      "example": "Cosine of three hand-made vectors",
+      "variables": [
+        "cos_kitten",
+        "cos_car"
+      ]
+    },
+    {
+      "section": "What an embedding is",
+      "example": "Rank four words for a new query with one matrix product",
+      "variables": [
+        "p_kitten",
+        "p_cat"
+      ]
+    }
+  ],
+  "AIENG-101-K7": [
+    {
+      "section": "Why vector databases",
+      "example": "Estimate memory for an array of embeddings",
+      "variables": [
+        "gb_1m"
+      ]
+    }
+  ],
+  "AIENG-101-K9": [
+    {
+      "section": "Speech to text",
+      "example": "A 10-minute stereo recording is rejected",
+      "variables": [
+        "meeting_mb",
+        "mono16_mb"
+      ]
+    },
+    {
+      "section": "Speech to text",
+      "example": "Check a clip before you upload it",
+      "variables": [
+        "size",
+        "minutes"
+      ]
+    }
+  ]
+}

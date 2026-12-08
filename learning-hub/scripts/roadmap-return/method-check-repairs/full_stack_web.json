@@ -1,0 +1,8 @@
+{
+  "FSWD-101-K5-worked-1": {
+    "code": "exp = 1300819380\ndays = exp // 86400\nrem = exp % 86400\nhh, mm, ss = rem // 3600, (rem % 3600) // 60, rem % 60\nz = days + 719468\nera = (z if z >= 0 else z - 146096) // 146097\ndoe = z - era * 146097\nyoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\ny = yoe + era * 400\ndoy = doe - (365 * yoe + yoe // 4 - yoe // 100)\nmp = (5 * doy + 2) // 153\nd = doy - (153 * mp + 2) // 5 + 1\nm = mp + 3 if mp < 10 else mp - 9\ny = y + (1 if m <= 2 else 0)\nwhen = f'{y:04d}-{m:02d}-{d:02d}T{hh:02d}:{mm:02d}:{ss:02d}Z'\nlife = 1796475586 - 1796474686\nlife_text = f'{life} seconds'\nminutes = life // 60\n"
+  },
+  "FSWD-101-K5-worked-2": {
+    "code": "exp = 1300819380\ndays = exp // 86400\nrem = exp % 86400\nhh, mm, ss = rem // 3600, (rem % 3600) // 60, rem % 60\nz = days + 719468\nera = (z if z >= 0 else z - 146096) // 146097\ndoe = z - era * 146097\nyoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\ny = yoe + era * 400\ndoy = doe - (365 * yoe + yoe // 4 - yoe // 100)\nmp = (5 * doy + 2) // 153\nd = doy - (153 * mp + 2) // 5 + 1\nm = mp + 3 if mp < 10 else mp - 9\ny = y + (1 if m <= 2 else 0)\nwhen = f'{y:04d}-{m:02d}-{d:02d}T{hh:02d}:{mm:02d}:{ss:02d}Z'\nlife = 1796475586 - 1796474686\nlife_text = f'{life} seconds'\nminutes = life // 60\n"
+  }
+}

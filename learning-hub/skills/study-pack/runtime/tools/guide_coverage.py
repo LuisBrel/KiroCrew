@@ -37,6 +37,10 @@ __all__ = ["check", "parse_guide", "tokens", "contains", "main"]
 _MATH = lv.MATH_SPAN
 _LIST_MARK = re.compile(r"(?m)^\s*(?:\d+[.)]|[-*+])\s+")
 _FENCE = re.compile(r"(?m)^\s*```[^\n]*$")
+_CODE = re.compile(r"^\s*(?P<fence>`{3,}|~{3,})[^\n]*\n(?P<body>[\s\S]*?)^\s*(?P=fence)[ \t]*$"
+                   r"|(?<!`)(?P<ticks>`+)(?P<inline>[^\n]*?)(?P=ticks)(?!`)", re.M)
+_STRONG = re.compile(r"(?<![\\\w*)\]])\*\*([^\s*](?:[^\n*]*?[^\s*])?)\*\*(?!\*)")
+_CODE_LITERAL = str.maketrans({"$": "\ue000", "\\": "\ue001"})
 _WORD = re.compile(r"[^\W_]+")
 _VOID = {"br", "hr", "img", "input", "meta", "link", "wbr", "col", "source", "area", "base", "embed",
          "param", "track"}
@@ -52,19 +56,31 @@ def tokens(text: str, *, expected: bool = True) -> list[str]:
     List markers and code-fence lines are markup the renderer may turn into structure, so they
     are dropped from the expected (contract) side only."""
     text = str(text)
-    if expected:
-        text = _FENCE.sub(" ", _LIST_MARK.sub(" ", text))
-    text = _MATH.sub(" mathseg ", text)
-    return _WORD.findall(text.casefold())
+    if not expected:
+        return _WORD.findall(_MATH.sub(" mathseg ", text).casefold())
+
+    def prose(value):
+        value = _FENCE.sub(" ", _LIST_MARK.sub(" ", value))
+        value = _STRONG.sub(r"\1", value)
+        return _WORD.findall(_MATH.sub(" mathseg ", value).casefold())
+
+    result = []
+    end = 0
+    for code in _CODE.finditer(text):
+        result.extend(prose(text[end:code.start()]))
+        result.extend(_WORD.findall((code['body'] or code['inline'] or '').casefold()))
+        end = code.end()
+    result.extend(prose(text[end:]))
+    return result
 
 
 def _is_math_class(cls: str) -> bool:
     return any(c in ("tex", "katex") or c.startswith(("md-math", "math-")) for c in cls.split())
 
 
-def contains(expected: str, have: str, *, have_tokens=None) -> bool:
+def contains(expected: str, have: str, *, have_tokens=None, verbatim: bool = False) -> bool:
     """True when the expected text's tokens appear, in order, inside ``have``."""
-    e = tokens(expected)
+    e = _WORD.findall(expected.casefold()) if verbatim else tokens(expected)
     if not e:
         return True
     h = have_tokens if have_tokens is not None else tokens(have, expected=False)
@@ -184,6 +200,8 @@ class _Guide(HTMLParser):
     def handle_data(self, data):
         if self._silent() or not self.open:
             return
+        if ("$" in data or "\\" in data) and any(tag == "code" for tag, *_ in self.stack):
+            data = data.translate(_CODE_LITERAL)
         for c in self.open:
             c["t"].append(data)
 
@@ -261,25 +279,26 @@ def check(view: dict, html: str, *, contract: dict | None = None) -> dict:
     missing, mismatched = [], []
     for aid, (text, _mode) in exp.items():
         field = lv.field_pattern(aid)
+        literal = kinds.get(aid) == "code"
         by_field[field]["atoms"] += 1
         status = None
         if aid in g.direct:
             if kinds.get(aid) == "math" and "mathseg" in toks(aid):
                 status = "direct"
             else:
-                status = "direct" if contains(text, "", have_tokens=toks(aid)) else "mismatch"
+                status = "direct" if contains(text, "", have_tokens=toks(aid), verbatim=literal) else "mismatch"
         elif aid in g.refs:
             targets = g.refs[aid]
             if targets and all(t in g.direct for t in targets):
                 joined = [w for t in targets for w in toks(t)]
-                ok = contains(text, "", have_tokens=joined) or (kinds.get(aid) == "math" and "mathseg" in joined)
+                ok = contains(text, "", have_tokens=joined, verbatim=literal) or (kinds.get(aid) == "math" and "mathseg" in joined)
                 status = "ref" if ok else "mismatch"
             else:
                 status = "mismatch"
         else:
             texts = list(_pattern_texts(aid, pidx))
             if texts:
-                status = "pattern" if any(contains(text, "", have_tokens=ptoks(t)) for t in texts) else "mismatch"
+                status = "pattern" if any(contains(text, "", have_tokens=ptoks(t), verbatim=literal) for t in texts) else "mismatch"
         if status is None:
             missing.append(aid)
             by_field[field]["missing"] += 1

@@ -1,0 +1,5 @@
+{
+  "DOCK-101-K5": {
+    "code": "base = (172 << 24) | (18 << 16)\ndef fmt(offset):\n    ip = base + offset\n    return f'{(ip >> 24) & 255}.{(ip >> 16) & 255}.{(ip >> 8) & 255}.{ip & 255}/16'\nweb_ip = fmt(2)\ntools_ip = fmt(3)\nprint(web_ip, tools_ip)\n"
+  }
+}

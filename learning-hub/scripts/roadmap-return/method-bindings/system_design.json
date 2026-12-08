@@ -1,0 +1,119 @@
+{
+  "SYSD-101-K1": [
+    {
+      "section": "Compute percentiles from raw timings",
+      "example": "Mean and median of five timings",
+      "variables": [
+        "mean_ms",
+        "median_ms"
+      ]
+    }
+  ],
+  "SYSD-101-K2": [
+    {
+      "section": "Convert availability to downtime",
+      "example": "The 99.9% promise and the late alarm",
+      "variables": [
+        "budget",
+        "over",
+        "avail_50",
+        "avail_35"
+      ]
+    },
+    {
+      "section": "Convert availability to downtime",
+      "example": "How much budget is left, and does the maintenance fit?",
+      "variables": [
+        "left"
+      ]
+    }
+  ],
+  "SYSD-101-K4": [
+    {
+      "section": "Combine availabilities in series and parallel",
+      "example": "The pair that shares a config service",
+      "variables": [
+        "shared"
+      ]
+    },
+    {
+      "section": "Combine availabilities in series and parallel",
+      "example": "A pair inside a chain",
+      "variables": [
+        "chain"
+      ]
+    }
+  ],
+  "SYSD-101-K7": [
+    {
+      "section": "Compute hit ratio and effective latency",
+      "example": "Is a cache worth it at an 18% hit ratio?",
+      "variables": [
+        "eff_18"
+      ]
+    },
+    {
+      "section": "Compute hit ratio and effective latency",
+      "example": "Effective latency of a catalogue lookup",
+      "variables": [
+        "eff_75"
+      ]
+    }
+  ],
+  "SYSD-101-K8": [
+    {
+      "section": "Apply backpressure and drain a backlog",
+      "example": "Predict the backlog and the drain time",
+      "variables": [
+        "backlog",
+        "drain"
+      ]
+    }
+  ],
+  "SYSD-101-K9": [
+    {
+      "section": "Retry with exponential backoff and jitter",
+      "example": "Compute the backoff ceilings and the longest total wait",
+      "variables": [
+        "total_wait"
+      ]
+    },
+    {
+      "section": "Retry with exponential backoff and jitter",
+      "example": "Three retrying layers and duplicate creates",
+      "variables": [
+        "calls_per_s"
+      ]
+    }
+  ],
+  "SYSD-101-K10": [
+    {
+      "section": "Design fleet telemetry ingestion",
+      "example": "Size the pipeline",
+      "variables": [
+        "rate",
+        "gb_day",
+        "tb_year"
+      ]
+    }
+  ],
+  "SYSD-101-K3": [],
+  "SYSD-101-K5": [
+    {
+      "section": "Estimate load and storage for a fleet",
+      "example": "Messages per second and bytes per day",
+      "variables": [
+        "gb_day"
+      ]
+    },
+    {
+      "section": "Estimate load and storage for a fleet",
+      "example": "Peak, bandwidth, stored size and instances",
+      "variables": [
+        "stored_day",
+        "tb_30",
+        "mbit_peak"
+      ]
+    }
+  ]
+}

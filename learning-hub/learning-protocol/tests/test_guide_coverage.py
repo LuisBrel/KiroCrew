@@ -87,7 +87,31 @@ def test_tokens_treat_math_and_markup_as_equivalent():
     assert gc.contains("1. one\n2. two", "<ol><li>one</li><li>two</li></ol>")
     assert gc.contains("Use **bold** text", "Use bold text")
     assert not gc.contains("x = 0.1*0+0.3*1", "x = 0.10+0.31")
+    assert gc.contains("Variance is sum(x**2) / sum(y**2)", "Variance is sum(x**2) / sum(y**2)")
     assert gc.contains("abc def", "zz abc yy def")
+
+
+def test_shell_and_sql_dollars_remain_literal_in_code():
+    contract = tiny_contract()
+    section = contract["units"][0]["sections"][0]
+    section["explanation"] = '```bash\nSRC="$HOME/source"\nprintf "%s" "$SRC"\n```'
+    section["worked_examples"] = [{"title": "Database function", "answer": "One row",
+                                   "steps": [{"format": "code", "work": "$$ SELECT 7 $$"}]}]
+    view = lv.learner_view(contract)
+    html = render.render_guide(view)
+    assert gc.check(view, html, contract=contract)["ok"]
+    assert gc.check(view, html.replace("SELECT", "DELETE"), contract=contract)["mismatched"] > 0
+
+
+def test_shell_brackets_in_verbatim_code_are_not_math():
+    contract = tiny_contract()
+    section = contract["units"][0]["sections"][0]
+    section["worked_examples"] = [{"title": "Literal JSON", "answer": "Match bracketed values",
+                                   "steps": [{"format": "code", "work": r"grep '\[ready\]' status.txt"}]}]
+    view = lv.learner_view(contract)
+    html = render.render_guide(view)
+    assert gc.check(view, html, contract=contract)["ok"]
+    assert gc.check(view, html.replace("ready", "waiting"), contract=contract)["mismatched"] > 0
 
 
 def test_relative_ids_resolve_through_data_ap():

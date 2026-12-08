@@ -1,0 +1,11 @@
+{
+  "AWS-101-K1-worked-1": {
+    "code": "own_month = 4800 / 48 + 60\nbreak_even_hours = round(own_month / 0.30)\nshare = round((own_month / 0.30) / 730 * 100)\nrent_176 = 0.30 * 176\nbase = 2 * 0.30 * 8760\npeak = 8 * 0.30 * 240\nrent_year = base + peak\nforgotten = 10 * 0.30 * 8760\n"
+  },
+  "AWS-101-K1-worked-2": {
+    "code": "own_month = 4800 / 48 + 60\nbreak_even_hours = round(own_month / 0.30)\nshare = round((own_month / 0.30) / 730 * 100)\nrent_176 = 0.30 * 176\nbase = 2 * 0.30 * 8760\npeak = 8 * 0.30 * 240\nrent_year = base + peak\nforgotten = 10 * 0.30 * 8760\n"
+  },
+  "AWS-101-K2": {
+    "code": "n24 = 1 << (32 - 24)\nn20 = 1 << (32 - 20)\nusable24 = n24 - 5\nusable20 = n20 - 5\nprint(n24, usable24, n20, usable20)\n"
+  }
+}

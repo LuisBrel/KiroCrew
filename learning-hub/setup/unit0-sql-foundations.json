@@ -19,8 +19,14 @@
         "Distinguish table names, column names, and the values that identify individual rows."
       ],
       "definitions": [
-        {"term": "Row", "definition": "A record for one item, such as one copy of a book."},
-        {"term": "Identifier", "definition": "In SQL syntax, a name such as a table or column name."}
+        {
+          "term": "Row",
+          "definition": "A record for one item, such as one copy of a book."
+        },
+        {
+          "term": "Identifier",
+          "definition": "In SQL syntax, a name such as a table or column name."
+        }
       ],
       "tiered_examples": {
         "everyday": "Two coats may look identical at a cloakroom. The number on each claim tag tells the attendant which coat belongs to which ticket.",
@@ -52,12 +58,48 @@
             "If the table was created as STRICT, the same whole-number column rejects the entry because the word cannot be converted to a number."
           ],
           "answer": "The ordinary table can store the word as text. The STRICT table rejects it in a column declared as INTEGER."
+        },
+        {
+          "title": "Name the parts",
+          "difficulty": "Foundation",
+          "question": "Table customers: (1, Ana, Porto), (2, Bruno, Lisbon), (3, Chen, Porto), with columns customer_id, name, city. How many rows and columns? What does the second row mean?",
+          "steps": [
+            "Count the lines under the header: there are 3, so 3 rows.",
+            "Count the header names: customer_id, name, city, so 3 columns.",
+            "Read row 2 left to right: id 2, name Bruno, city Lisbon.",
+            "Say it as a sentence about one thing."
+          ],
+          "answer": "3 rows, 3 columns. Row 2 means one customer: Bruno, who lives in Lisbon, with id 2.",
+          "answer_explanation": "Rows are counted from the lines of data, columns from the header names, and a row is read across as one description.",
+          "answer_example": "If the table also held (4, Dara, Oslo), it would have 4 rows and still 3 columns."
+        },
+        {
+          "title": "Spot the odd one out",
+          "difficulty": "Bridge",
+          "question": "A table orders has columns order_id, customer_id, total. Someone adds a row (9, Ana, 'Porto'). What is wrong, and what does a database server do that a spreadsheet may not?",
+          "steps": [
+            "Read the column kinds: order_id is a number, customer_id is a number, total is an amount.",
+            "The new row puts text 'Ana' where a number is expected and 'Porto' where an amount is expected.",
+            "A spreadsheet accepts any text in any cell.",
+            "A database server checks each column's declared kind and rejects the row with an error."
+          ],
+          "answer": "The values do not fit the column kinds. A database server rejects the row; a spreadsheet would accept it.",
+          "answer_explanation": "Each column has a declared kind of value, and the server enforces it. This is one reason databases are trusted with important facts.",
+          "answer_example": "A valid row would be (9, 1, 24.50)."
         }
       ],
       "watch_out": [
         {
           "mistake": "Assuming every row has a unique name or a permanent position on screen.",
           "fix": "Use an ID chosen to be unique. Later you will tell the database to enforce uniqueness with a key."
+        },
+        {
+          "mistake": "Calling the whole spreadsheet file 'a table' and a tab 'a database'.",
+          "fix": "A database holds many tables; each table is one grid about one kind of thing."
+        },
+        {
+          "mistake": "Thinking a row is a list of one column's values.",
+          "fix": "A row runs across the columns and describes one thing; a column runs down all rows."
         }
       ],
       "exercises": [
@@ -72,9 +114,452 @@
           "type": "foundation",
           "hint": "Each physical copy gets its own record.",
           "answer": "Three rows. Give the new copy its own copy ID."
+        },
+        {
+          "question": "In the table (id, title): (1, Atlas), (2, Dunes), what does one row stand for?",
+          "type": "foundation",
+          "hint": "Think of one library item.",
+          "answer": "One book.",
+          "answer_explanation": "The title column is the same kind of fact for every row; each row is one thing.",
+          "answer_example": "(1, Atlas) is one book."
+        },
+        {
+          "question": "A table has 5 rows and 4 columns. How many cells hold values?",
+          "type": "foundation",
+          "hint": "Rows times columns.",
+          "answer": "20.",
+          "answer_explanation": "Each row has one value in each column.",
+          "answer_example": "5 x 4 = 20."
+        },
+        {
+          "question": "Name two tables an online bookshop probably has and the one thing a row means in each.",
+          "type": "bridge",
+          "hint": "Think of the things the shop must remember.",
+          "answer": "For example books (one book per row) and orders (one purchase per row).",
+          "answer_explanation": "Each table is about one kind of thing, so its row meaning is unique.",
+          "answer_example": "customers: one person; payments: one payment."
         }
       ],
       "deep_formal_note": "Ordinary SQLite tables use flexible typing. A declared type gives the column a type affinity, which guides conversion. For example, an ordinary INTEGER-affinity column can store '42' as an integer and keep 'unknown' as text if no constraint prevents it. In a STRICT table, an INTEGER column rejects text that cannot be converted losslessly to an integer. STRICT is set per table, and its ANY type accepts values of any storage class without coercion."
+    },
+    {
+      "id": "SQL0.7",
+      "title": "Terminal on Windows 11",
+      "layer": "L0",
+      "prereq_ids": [],
+      "plain_english_hook": "Almost every database admin job is done by typing short commands. The terminal is the window where you do that, so being at ease in it saves hours later.",
+      "summary": "A terminal is a window where you type a command and read the text answer. Windows Terminal hosts PowerShell, the command-line program used in this course.",
+      "intuitive_explanation": "A terminal works like a conversation with strict rules. You type one line, the command, and press Enter. The computer runs it and prints text back, the output. Then it shows a prompt, such as PS C:\\Users\\Ana>, to say it is ready again. PS stands for PowerShell, and the path shows the folder you are standing in. Everything before you press Enter is the command; everything printed afterwards is output. Beginners often copy a prompt together with a command and get an error, because the prompt is not part of the command. To open it on Windows 11, press the Windows key, type Terminal, and press Enter; the first tab is normally PowerShell. Ctrl+Shift+T opens a new tab. A first harmless command is Get-Date, which prints today's date. If you mistype, PowerShell prints a red error message and nothing is broken; just try again. Use the Up arrow to bring back the last command and edit it. You will use this window to check WSL, Docker and PostgreSQL later, so spend some minutes here typing the commands rather than only reading them. On macOS: open the Terminal app (Cmd+Space, type Terminal); the shell is zsh and the prompt ends in %. Use date instead of Get-Date.",
+      "learning_objectives": [
+        "Can open Windows Terminal and see a PowerShell prompt.",
+        "Can run Get-Date and point at the command and the output.",
+        "Can recall the previous command with the Up arrow."
+      ],
+      "definitions": [
+        {
+          "term": "terminal",
+          "definition": "The window where you type commands and read their text output."
+        },
+        {
+          "term": "shell",
+          "definition": "The program inside the terminal that reads your command and runs it; PowerShell is one."
+        },
+        {
+          "term": "command",
+          "definition": "One line of text you type and run with Enter."
+        },
+        {
+          "term": "prompt",
+          "definition": "The text shown before the cursor, telling you the shell is ready."
+        },
+        {
+          "term": "output",
+          "definition": "The text a command prints back."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Ordering at a counter: you say one clear request, wait, and the person answers. Then they ask 'next?', which is the prompt.",
+        "academic": "In a maths exam you write the question, then the working, then the answer. In a terminal the command is the question and the output is the answer; mixing them up loses the marks.",
+        "domain": "A database administrator checks the server by typing a one-line command, reads the output, and decides what to do. Almost all later labs follow this pattern."
+      },
+      "worked_examples": [
+        {
+          "title": "Run your first command",
+          "difficulty": "Foundation",
+          "question": "Open Windows Terminal, run Get-Date, and decide which text is the command and which is the output.",
+          "steps": [
+            "Press the Windows key, type Terminal, press Enter.",
+            "Check that the prompt begins with PS.",
+            "Type Get-Date and press Enter.",
+            "Read the line printed below, for example 'Thursday, 3 December 2026 10:15:00'.",
+            "The text you typed is the command; the printed date is the output."
+          ],
+          "answer": "Command: Get-Date. Output: the current date and time line.",
+          "answer_explanation": "The line you typed after the prompt is the command; any line the shell prints below it is output.",
+          "answer_example": "On macOS the same experiment is the command date."
+        },
+        {
+          "title": "Read an error",
+          "difficulty": "Bridge",
+          "question": "Type Get-Dat and press Enter. What happened and what is the fix?",
+          "steps": [
+            "Press Enter after typing Get-Dat.",
+            "PowerShell prints a red message saying the term 'Get-Dat' is not recognized.",
+            "Nothing was changed; the command simply did not exist.",
+            "Press the Up arrow, fix the spelling to Get-Date, and press Enter."
+          ],
+          "answer": "A 'not recognized' error because of a typo; the fix is to correct the spelling.",
+          "answer_explanation": "Errors from unknown commands are harmless and tell you which word the shell could not find.",
+          "answer_example": "Typing wsl --statu gives a different error, because the command wsl exists but the option does not."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Typing the prompt (PS C:\\Users\\Ana>) along with the command.",
+          "fix": "Type only the command text that follows the prompt."
+        },
+        {
+          "mistake": "Closing the window when a long command seems stuck.",
+          "fix": "Press Ctrl+C to stop the running command first, and read the output before retrying."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "In the line 'PS C:\\Users\\Ana> Get-Date', which part do you type?",
+          "type": "foundation",
+          "hint": "The prompt is printed by the shell.",
+          "answer": "Only Get-Date.",
+          "answer_explanation": "The prompt is the shell's text.",
+          "answer_example": "Get-Date"
+        },
+        {
+          "question": "How do you reopen your last command without retyping it?",
+          "type": "foundation",
+          "hint": "A key on the keyboard.",
+          "answer": "Press the Up arrow.",
+          "answer_explanation": "The shell keeps a history of commands.",
+          "answer_example": "Up arrow, then Enter."
+        },
+        {
+          "question": "A command prints 'The term Get-Foo is not recognized'. Is your computer damaged?",
+          "type": "bridge",
+          "hint": "Think about what 'not recognized' says.",
+          "answer": "No; the shell does not know that command, usually from a typo.",
+          "answer_explanation": "Errors are text about one command only.",
+          "answer_example": "Retype as Get-Date."
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "sequence",
+        "title": "One terminal round trip",
+        "caption": "You type a command, press Enter, the shell runs it, prints output and shows the prompt again.",
+        "alt_text": "Sequence: type command, press Enter, shell runs it, output appears, prompt returns.",
+        "nodes": [
+          {
+            "label": "Prompt",
+            "detail": "PS C:\\Users\\Ana> waits"
+          },
+          {
+            "label": "You type",
+            "detail": "Get-Date"
+          },
+          {
+            "label": "Enter",
+            "detail": "Shell runs the command"
+          },
+          {
+            "label": "Output",
+            "detail": "A date line appears"
+          },
+          {
+            "label": "Prompt again",
+            "detail": "Ready for the next command"
+          }
+        ],
+        "id": "foundation-0.2"
+      }
+    },
+    {
+      "id": "SQL0.8",
+      "title": "Files, folders and paths",
+      "layer": "L0",
+      "prereq_ids": [
+        "SQL0.7"
+      ],
+      "plain_english_hook": "Config files, backups and logs are all just files in folders. A path is the address you use to point at them.",
+      "summary": "A path is the address of a file or folder. From the terminal you can see where you are, list what is there, move, and read a plain-text file.",
+      "intuitive_explanation": "Your drive is organised like nested boxes. A folder is a box that can hold files and more folders. A path writes the boxes from outside to inside, separated by backslashes on Windows: C:\\Users\\Ana\\Documents\\notes.txt means drive C, folder Users, folder Ana, folder Documents, file notes.txt. A full path starting at the drive is absolute. A short one such as notes.txt or .\\notes.txt is relative: it is counted from the folder you are currently in. PowerShell and Git Bash also accept forward slashes, so C:/tmp/notes.txt and C:\\tmp\\notes.txt name the same file; this course sometimes writes paths with forward slashes. The shell always has a current folder, shown in the prompt. In PowerShell Get-Location prints it, Get-ChildItem lists what is inside, Set-Location moves, and Get-Content prints a text file. The short names pwd, ls, cd and cat work too. The shortcut $HOME stands for your own user folder, so Set-Location $HOME takes you home. A plain-text file holds only characters, no fonts or pictures, so Get-Content can show it on screen; PostgreSQL's settings are kept in files of this kind. Windows hides file extensions in Explorer by default, so a file shown as notes may really be notes.txt. On macOS: the separator is a forward slash, home is ~, and the commands are pwd, ls, cd and cat.",
+      "learning_objectives": [
+        "Can say whether a path is absolute or relative.",
+        "Can use Get-Location, Get-ChildItem and Set-Location to move around.",
+        "Can print a text file with Get-Content."
+      ],
+      "definitions": [
+        {
+          "term": "path",
+          "definition": "The written address of a file or folder."
+        },
+        {
+          "term": "absolute path",
+          "definition": "A path that starts at the drive, so it means the same place from anywhere."
+        },
+        {
+          "term": "relative path",
+          "definition": "A path counted from the current folder."
+        },
+        {
+          "term": "current folder",
+          "definition": "The folder the shell is standing in right now."
+        },
+        {
+          "term": "plain-text file",
+          "definition": "A file of only characters that any text editor can open."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Telling a taxi 'Main Street 12, third floor' is an absolute address; telling a friend 'second door on the left' is relative to where you stand.",
+        "academic": "A school project folder has Maths, Science and Essays inside; Essays\\draft1.txt is a relative path from the project folder.",
+        "domain": "A DBA is asked to read a config file at a given path, so first checks the folder with Get-ChildItem and then prints the file with Get-Content."
+      },
+      "worked_examples": [
+        {
+          "title": "Find and read a file",
+          "difficulty": "Foundation",
+          "question": "Create a note in your home folder and read it back using its path.",
+          "steps": [
+            "Run Set-Location $HOME to stand in your user folder.",
+            "Run Get-Location and read the folder printed.",
+            "Run Set-Content -Path .\\hello.txt -Value 'my first file' to create the file.",
+            "Run Get-ChildItem and find hello.txt in the list.",
+            "Run Get-Content .\\hello.txt and read the text."
+          ],
+          "answer": "Get-Content prints: my first file.",
+          "answer_explanation": "The relative path .\\hello.txt was counted from the current folder, so the file was found without writing the full path.",
+          "answer_example": "On macOS: cd ~; echo 'my first file' > hello.txt; cat hello.txt."
+        },
+        {
+          "title": "Same file, two paths",
+          "difficulty": "Bridge",
+          "question": "From your home folder, write both the relative and the absolute path of hello.txt, and test both.",
+          "steps": [
+            "Run Set-Location $HOME.",
+            "Run Resolve-Path .\\hello.txt to see the absolute path, for example C:\\Users\\Ana\\hello.txt.",
+            "Run Get-Content C:\\Users\\Ana\\hello.txt using your own absolute path.",
+            "Run Set-Location C:\\ and then Get-Content .\\hello.txt.",
+            "The last one fails because C:\\ has no hello.txt."
+          ],
+          "answer": "The absolute path always works; the relative path works only from the right folder.",
+          "answer_explanation": "Relative paths depend on the current folder; absolute ones do not.",
+          "answer_example": "Test-Path .\\hello.txt prints True or False and is a safe way to check."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Running a command in the wrong current folder and concluding the file does not exist.",
+          "fix": "Check Get-Location first, or use the absolute path."
+        },
+        {
+          "mistake": "Opening notes.txt.txt because Explorer hides extensions.",
+          "fix": "Turn on View > Show > File name extensions in File Explorer, or list with Get-ChildItem."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Is C:\\Users\\Ana\\notes.txt absolute or relative?",
+          "type": "foundation",
+          "hint": "Does it start at the drive?",
+          "answer": "Absolute.",
+          "answer_explanation": "It starts at drive C.",
+          "answer_example": "Yes, absolute."
+        },
+        {
+          "question": "Which command prints the folder you are in?",
+          "type": "foundation",
+          "hint": "Think 'print working directory'.",
+          "answer": "Get-Location (or pwd).",
+          "answer_explanation": "It reports the current folder.",
+          "answer_example": "PS C:\\Users\\Ana>"
+        },
+        {
+          "question": "You are in C:\\Users\\Ana. Write a relative path to C:\\Users\\Ana\\Documents\\a.txt.",
+          "type": "bridge",
+          "hint": "Start with a dot.",
+          "answer": ".\\Documents\\a.txt",
+          "answer_explanation": "Relative paths drop the part you already stand in.",
+          "answer_example": "Documents\\a.txt also works."
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "flow",
+        "title": "From drive to file",
+        "caption": "A path reads from the outside box to the file inside.",
+        "alt_text": "Flow: drive C, then Users, then Ana, then Documents, then notes.txt.",
+        "nodes": [
+          {
+            "label": "C:\\",
+            "detail": "The drive"
+          },
+          {
+            "label": "Users",
+            "detail": "Folder of all users"
+          },
+          {
+            "label": "Ana",
+            "detail": "Your user folder"
+          },
+          {
+            "label": "Documents",
+            "detail": "A folder you own"
+          },
+          {
+            "label": "notes.txt",
+            "detail": "The file"
+          }
+        ],
+        "id": "foundation-0.3"
+      }
+    },
+    {
+      "id": "SQL0.9",
+      "title": "Client, server, host and port",
+      "layer": "L0",
+      "prereq_ids": [
+        "SQL0.7"
+      ],
+      "plain_english_hook": "PostgreSQL is a server program. If you see that your tools are clients talking to it by address, 'cannot connect' errors stop being mysterious.",
+      "summary": "A server program waits for requests, and a client program sends them. The host says which computer, and the port says which program on that computer.",
+      "intuitive_explanation": "Some programs wait quietly in the background for someone to talk to them. These are servers. A program that starts a conversation is a client. A web browser is a client; the website's program is the server. For the two to meet, the client needs two things. The host is the name of the computer, such as example.org, or localhost, a special name meaning this very computer. The port is a number from 0 to 65535 that picks one program on that computer, like a flat number in a building. A server listens on one port, and a client connects to host and port together, written host:port. PostgreSQL listens by default on port 5432, so a database tool on your PC reaches a local server at localhost:5432. Two programs cannot listen on the same port on the same computer, so a second one needs a different number. In PowerShell you can ask whether anything answers with Test-NetConnection localhost -Port 5432; TcpTestSucceeded True means something is listening, False means nothing is. On some PCs a line starting with WARNING about a failed ::1 (IPv6) attempt appears first; ignore it and read the TcpTestSucceeded line. Later labs run the server inside a container and publish its port so that localhost:5432 reaches it. On macOS: use nc -vz localhost 5432 instead.",
+      "learning_objectives": [
+        "Can name the client and the server in a simple example.",
+        "Can explain host and port with an address analogy.",
+        "Can read localhost:5432 aloud."
+      ],
+      "definitions": [
+        {
+          "term": "client",
+          "definition": "A program that sends requests."
+        },
+        {
+          "term": "server",
+          "definition": "A program that waits for requests and answers them."
+        },
+        {
+          "term": "host",
+          "definition": "The computer that a connection goes to; localhost means this computer."
+        },
+        {
+          "term": "port",
+          "definition": "A number that selects one program on a host."
+        },
+        {
+          "term": "localhost",
+          "definition": "The name every computer uses for itself."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "A hotel: the street address is the host, the room number is the port, the guest in the room is the server, and a visitor knocking is the client.",
+        "academic": "A student emails a teacher: the student is the client, the school mail system is the server, and the address says which mailbox.",
+        "domain": "A database tool on your PC (client) connects to PostgreSQL (server) at localhost:5432. If the server is stopped, the connection is refused."
+      },
+      "worked_examples": [
+        {
+          "title": "Name the roles",
+          "difficulty": "Foundation",
+          "question": "A tool on your PC connects to localhost:5432. Name the client, the server, the host and the port.",
+          "steps": [
+            "The tool starts the conversation, so it is the client.",
+            "The program waiting at the address is the server, PostgreSQL.",
+            "Read before the colon: the host is localhost.",
+            "Read after the colon: the port is 5432."
+          ],
+          "answer": "Client: the tool. Server: PostgreSQL. Host: localhost. Port: 5432.",
+          "answer_explanation": "The part before the colon is the computer, and the part after is the program on it.",
+          "answer_example": "With 192.168.1.20:5432 the host is another computer on the network."
+        },
+        {
+          "title": "Test a port",
+          "difficulty": "Bridge",
+          "question": "Run Test-NetConnection localhost -Port 5432 and decide what the result says.",
+          "steps": [
+            "Run the command in PowerShell.",
+            "Find the line TcpTestSucceeded.",
+            "If it says True, a server is listening on that port.",
+            "If it says False, nothing is listening, or the server is stopped.",
+            "Either answer is a normal result; it simply reports the state."
+          ],
+          "answer": "True means a program answers at that port; False means nothing does. On a new PC with no PostgreSQL, False is expected.",
+          "answer_explanation": "The test only checks if something is listening, not that it is PostgreSQL.",
+          "answer_example": "Try -Port 135 and compare."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Thinking localhost reaches a server on another machine.",
+          "fix": "localhost always means the computer you are typing on; use the other machine's name or address."
+        },
+        {
+          "mistake": "Starting two servers on the same port.",
+          "fix": "Give each its own port, for example 5432 and 5433."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "In a browser visiting a site, which is the client?",
+          "type": "foundation",
+          "hint": "Who starts the request?",
+          "answer": "The browser.",
+          "answer_explanation": "The browser sends the request.",
+          "answer_example": "The site's program is the server."
+        },
+        {
+          "question": "What port does PostgreSQL use by default?",
+          "type": "foundation",
+          "hint": "Four digits.",
+          "answer": "5432.",
+          "answer_explanation": "It is the default.",
+          "answer_example": "localhost:5432"
+        },
+        {
+          "question": "Why can two servers not both listen on port 5432 of one computer?",
+          "type": "bridge",
+          "hint": "Think about room numbers.",
+          "answer": "The port picks one program, so each listener needs its own number.",
+          "answer_explanation": "A second try is refused.",
+          "answer_example": "Use 5433 for the second."
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "Host and port",
+        "caption": "A client asks host:port; the port selects one server program on the host.",
+        "alt_text": "Diagram: a client program connects to localhost on port 5432 where the PostgreSQL server listens.",
+        "nodes": [
+          {
+            "label": "Client",
+            "detail": "Sends the request"
+          },
+          {
+            "label": "Host: localhost",
+            "detail": "This computer"
+          },
+          {
+            "label": "Port: 5432",
+            "detail": "Selects the program"
+          },
+          {
+            "label": "Server",
+            "detail": "PostgreSQL listens here"
+          },
+          {
+            "label": "Reply",
+            "detail": "Server answers the client"
+          }
+        ],
+        "id": "foundation-0.4"
+      }
     },
     {
       "id": "SQL0.2",
@@ -113,12 +598,49 @@
             "`SELECT` shows only the ID and title. `ORDER BY` puts Atlas first and uses the ID if titles tie."
           ],
           "answer": "Two rows with columns book_id and title, in order `(1, 'Atlas')` and `(3, 'Comet')`."
+        },
+        {
+          "title": "Predict the rows",
+          "difficulty": "Foundation",
+          "question": "customers: (1,Ana,Porto), (2,Bruno,Lisbon), (3,Chen,Porto). Query: SELECT name FROM customers WHERE city = 'Porto' ORDER BY name DESC; What comes back?",
+          "steps": [
+            "FROM customers: all three rows.",
+            "WHERE city = 'Porto' keeps Ana and Chen.",
+            "SELECT name keeps only the name column.",
+            "ORDER BY name DESC sorts Z to A: Chen, then Ana."
+          ],
+          "answer": "Two rows: Chen, Ana.",
+          "answer_explanation": "Filter, then choose columns, then sort; Bruno fails the filter.",
+          "answer_example": "Without DESC the answer would be Ana, Chen."
+        },
+        {
+          "title": "Two conditions and a tie",
+          "difficulty": "Bridge",
+          "question": "orders: (1,10.0,paid), (2,25.0,paid), (3,25.0,failed), (4,5.0,paid). Query: SELECT order_id, total FROM orders WHERE status = 'paid' AND total >= 10 ORDER BY total DESC, order_id; What comes back?",
+          "steps": [
+            "Test each row against both conditions joined by AND.",
+            "Order 1: paid and 10 >= 10, kept.",
+            "Order 2: paid and 25, kept.",
+            "Order 3: status failed, dropped. Order 4: total 5, dropped.",
+            "Sort by total from high to low, break ties by order_id: order 2 (25), then order 1 (10)."
+          ],
+          "answer": "(2, 25.0) then (1, 10.0).",
+          "answer_explanation": "AND requires both parts to be true, and the second sort column breaks ties.",
+          "answer_example": "If order 3 were paid, it would tie with order 2 at 25 and come after it, because 2 is the smaller order_id."
         }
       ],
       "watch_out": [
         {
           "mistake": "Relying on the order in which a query happened to show rows last time.",
           "fix": "Write an `ORDER BY` when order matters. Add a unique tie-breaker if the full order must be reproducible."
+        },
+        {
+          "mistake": "Using double quotes around text, such as \"Porto\".",
+          "fix": "In SQL, text values use single quotes: 'Porto'."
+        },
+        {
+          "mistake": "Assuming rows come back in a fixed order without ORDER BY.",
+          "fix": "Write ORDER BY whenever order matters."
         }
       ],
       "exercises": [
@@ -133,6 +655,30 @@
           "type": "foundation",
           "hint": "Change the direction for the title sort.",
           "answer": "Use `ORDER BY title DESC, book_id ASC`. Comet comes before Atlas."
+        },
+        {
+          "question": "Which clause chooses the columns?",
+          "type": "foundation",
+          "hint": "It starts the query.",
+          "answer": "SELECT.",
+          "answer_explanation": "SELECT lists columns.",
+          "answer_example": "SELECT name, city"
+        },
+        {
+          "question": "Write a query for the names in a table pupils(pupil_id, name, mark) with mark over 50.",
+          "type": "foundation",
+          "hint": "Use WHERE.",
+          "answer": "SELECT name FROM pupils WHERE mark > 50;",
+          "answer_explanation": "The condition filters rows.",
+          "answer_example": "Add ORDER BY name to sort."
+        },
+        {
+          "question": "Does SELECT * FROM customers change any stored row?",
+          "type": "bridge",
+          "hint": "It only asks.",
+          "answer": "No.",
+          "answer_explanation": "A plain SELECT only reads.",
+          "answer_example": "The table is the same afterwards."
         }
       ],
       "deep_formal_note": "In a simple SQLite SELECT, a column name is an identifier and a single-quoted string is a literal value. Without ORDER BY, the result has no guaranteed order. A query can sort by a column that is absent from the result of this kind of simple SELECT."
@@ -185,12 +731,48 @@
             "Jo matches two loans, so Jo appears twice. Sam has no matching loan."
           ],
           "answer": "The pairs are `(41, 'Jo')`, `(42, 'Jo')`, and `(43, 'Lin')`."
+        },
+        {
+          "title": "Orders per customer",
+          "difficulty": "Foundation",
+          "question": "customers: (1,Ana),(2,Bruno). orders: (10,1),(11,1),(12,2). Query: SELECT c.name, COUNT(o.order_id) AS orders FROM customers c JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.name ORDER BY c.name; What comes back?",
+          "steps": [
+            "Join: order 10 pairs with Ana, 11 with Ana, 12 with Bruno.",
+            "Group by name: Ana has 2 rows, Bruno has 1.",
+            "COUNT gives 2 and 1.",
+            "Sort by name."
+          ],
+          "answer": "(Ana, 2) and (Bruno, 1).",
+          "answer_explanation": "The key links each order to its customer, and counting works per group.",
+          "answer_example": "You can run it with WITH customers(customer_id,name) AS (VALUES (1,'Ana'),(2,'Bruno')), orders(order_id,customer_id) AS (VALUES (10,1),(11,1),(12,2)) before the SELECT."
+        },
+        {
+          "title": "The missing customer",
+          "difficulty": "Bridge",
+          "question": "Add customer (3, Chen) with no orders. Does the same query show Chen? Fix it so Chen appears with 0.",
+          "steps": [
+            "A plain JOIN keeps only rows with a match, so Chen vanishes.",
+            "Change JOIN to LEFT JOIN, which keeps every customer.",
+            "Chen then has no order, so o.order_id is NULL.",
+            "COUNT(o.order_id) skips NULL and gives 0."
+          ],
+          "answer": "With JOIN Chen is missing; with LEFT JOIN the result includes (Chen, 0).",
+          "answer_explanation": "LEFT JOIN keeps the left table's rows, and COUNT of a NULL column is 0.",
+          "answer_example": "Replace JOIN with LEFT JOIN and re-read the result."
         }
       ],
       "watch_out": [
         {
           "mistake": "Expecting a join to automatically return a single row for each member.",
           "fix": "Count the matching pairs first. To get one row for each member with a match, group the joined rows by member ID."
+        },
+        {
+          "mistake": "Selecting a column that is neither in GROUP BY nor inside COUNT.",
+          "fix": "Add it to GROUP BY or wrap it in an aggregate."
+        },
+        {
+          "mistake": "Forgetting the ON condition and pairing every row with every row.",
+          "fix": "Always say which key matches."
         }
       ],
       "exercises": [
@@ -205,6 +787,30 @@
           "type": "foundation",
           "hint": "Check whether any loan has member ID 9.",
           "answer": "A plain join only returns matching pairs, and no loan row refers to Sam."
+        },
+        {
+          "question": "What does ON o.customer_id = c.customer_id do?",
+          "type": "foundation",
+          "hint": "It's the matching rule.",
+          "answer": "It pairs each order with its customer.",
+          "answer_explanation": "Foreign key equals primary key.",
+          "answer_example": "Order 10 to Ana."
+        },
+        {
+          "question": "Which clause gives one row per customer?",
+          "type": "foundation",
+          "hint": "It groups.",
+          "answer": "GROUP BY.",
+          "answer_explanation": "Rows with equal values collapse into one.",
+          "answer_example": "GROUP BY c.name"
+        },
+        {
+          "question": "Why might COUNT(*) after a LEFT JOIN show 1 for a customer with no orders?",
+          "type": "bridge",
+          "hint": "The unmatched row still exists.",
+          "answer": "The joined row exists with NULLs, so COUNT(*) counts it; COUNT(o.order_id) gives 0.",
+          "answer_explanation": "COUNT(column) skips NULL.",
+          "answer_example": "Use COUNT(o.order_id)."
         }
       ],
       "deep_formal_note": "Counting after a join counts joined rows. If a join matches one source row several times, its values repeat in those rows and can inflate a sum. In SQLite, `SUM(column)` skips NULL inputs and returns NULL when it has no non-NULL input. `COUNT(*)` counts rows, and `COUNT(column)` counts rows where that column has a value."
@@ -291,9 +897,18 @@
         "Distinguish a missing value from zero and choose a rule that enforces a data requirement."
       ],
       "definitions": [
-        {"term": "Primary key", "definition": "The designated column or combination of columns that identifies each row."},
-        {"term": "Foreign key", "definition": "A column or combination of columns whose present values must match a referenced key when enforcement is enabled."},
-        {"term": "NULL", "definition": "A missing or unknown value. Use IS NULL to find it."}
+        {
+          "term": "Primary key",
+          "definition": "The designated column or combination of columns that identifies each row."
+        },
+        {
+          "term": "Foreign key",
+          "definition": "A column or combination of columns whose present values must match a referenced key when enforcement is enabled."
+        },
+        {
+          "term": "NULL",
+          "definition": "A missing or unknown value. Use IS NULL to find it."
+        }
       ],
       "tiered_examples": {
         "everyday": "A numbered raffle ticket proves which entry a person holds, even when two entrants share a name. An empty phone field tells the organizer there is no number on file.",
@@ -317,6 +932,33 @@
             "To verify the foreign key rejection, run `PRAGMA foreign_keys = ON;` in a local SQLite session before running the block, then try `INSERT INTO scores VALUES (99, 10);` in that same session. The browser Worksheet does not accept PRAGMA statements."
           ],
           "answer": "The query returns student ID `12`. With foreign key checks enabled, adding a score for student `99` fails."
+        },
+        {
+          "title": "Label each word",
+          "difficulty": "Foundation",
+          "question": "customers(customer_id, name, phone): (1,Ana,555), (2,Bruno,NULL). orders(order_id, customer_id, total): (7,2,30.0). Name the primary key, foreign key and NULL.",
+          "steps": [
+            "customer_id in customers identifies each customer: primary key.",
+            "customer_id in orders points to customers: foreign key.",
+            "Bruno's phone cell holds NULL: unknown."
+          ],
+          "answer": "Primary key: customers.customer_id. Foreign key: orders.customer_id. NULL: Bruno's phone.",
+          "answer_explanation": "Each word is spotted by its job.",
+          "answer_example": "Order 7 belongs to Bruno because 2 matches his customer_id."
+        },
+        {
+          "title": "Why the count is short",
+          "difficulty": "Bridge",
+          "question": "customers has 4 rows and phone is NULL for 1 of them. Why does counting phone give 3 but counting all rows give 4?",
+          "steps": [
+            "Counting all rows counts every row.",
+            "Counting the phone column counts only rows where phone has a value.",
+            "One row has NULL, so it is skipped.",
+            "So 3 and 4."
+          ],
+          "answer": "COUNT(phone) skips NULL (3); COUNT(*) counts rows (4).",
+          "answer_explanation": "NULL means no value, so it is not counted as one.",
+          "answer_example": "SELECT COUNT(*) ... versus SELECT COUNT(phone) ..."
         }
       ],
       "watch_out": [
@@ -327,6 +969,14 @@
         {
           "mistake": "Using a `CHECK (score >= 0)` and assuming it also requires a score.",
           "fix": "Add `NOT NULL` when the field must be filled. This example intentionally permits an ungraded row."
+        },
+        {
+          "mistake": "Writing WHERE phone = NULL.",
+          "fix": "Write WHERE phone IS NULL."
+        },
+        {
+          "mistake": "Treating NULL as 0 or empty text.",
+          "fix": "NULL means unknown; zero and '' are real values."
         }
       ],
       "exercises": [
@@ -341,9 +991,313 @@
           "type": "foundation",
           "hint": "Read the rule inside CHECK.",
           "answer": "SQLite rejects the update because the check evaluates to false."
+        },
+        {
+          "question": "Why is a name a poor primary key?",
+          "type": "foundation",
+          "hint": "Can two people share it?",
+          "answer": "Names can repeat.",
+          "answer_explanation": "A key must be unique.",
+          "answer_example": "Two Anas."
+        },
+        {
+          "question": "In plain words, what does an order's foreign key to customers promise?",
+          "type": "foundation",
+          "hint": "The matching row exists.",
+          "answer": "That the customer exists.",
+          "answer_explanation": "The database enforces it.",
+          "answer_example": "Order for customer 99 is refused."
+        },
+        {
+          "question": "A pupil has mark NULL. Did they score zero?",
+          "type": "bridge",
+          "hint": "What does NULL mean?",
+          "answer": "No; the mark is unknown or missing.",
+          "answer_explanation": "Zero is a value.",
+          "answer_example": "Not yet marked."
         }
       ],
       "deep_formal_note": "SQL uses three-valued logic: a comparison with NULL, such as `score = NULL`, yields UNKNOWN. WHERE keeps rows only when the condition is TRUE. In SQLite, a CHECK rejects a false result and permits NULL. A UNIQUE constraint allows multiple NULLs. A nullable foreign key permits a missing reference, so add NOT NULL when a reference is required. SQLite foreign key enforcement must be enabled per connection, outside any active transaction."
+    },
+    {
+      "id": "SQL0.10",
+      "title": "Check WSL2 and Docker Desktop",
+      "layer": "L1",
+      "prereq_ids": [
+        "SQL0.7",
+        "SQL0.8"
+      ],
+      "plain_english_hook": "This course runs real PostgreSQL inside Linux and containers on your PC. Two short commands tell you in seconds whether your machine is ready.",
+      "summary": "wsl --status and wsl --version show whether WSL2 is installed, and docker version shows whether Docker Desktop is installed and its engine is running.",
+      "intuitive_explanation": "Most labs here need two helpers. WSL2, the Windows Subsystem for Linux, runs a real Ubuntu Linux inside Windows, so Linux tools work without a second computer. Docker Desktop runs containers: small, packaged programs that bring their own software, which is how you will start PostgreSQL without installing it by hand. Both can be missing, installed but stopped, or running, and the two commands tell these apart. Run wsl --status in PowerShell: if WSL is set up it prints information such as the default distribution and default version; the default version should be 2. If it only prints help or an error, WSL needs installing, which Microsoft describes at learn.microsoft.com. Run wsl --version to print the installed WSL, kernel and Windows versions. Run wsl --list --verbose to see installed distributions, their state and version; if you have WSL but no distribution, it prints a message saying there are no installed distributions and suggesting wsl --install, so Ubuntu still has to be installed (topic 0.10). Docker Desktop needs virtualization switched on in the PC firmware and its WSL 2 based engine enabled (Docker Desktop settings, General). Systemd inside Ubuntu is a later check in section 2.7, not here. Then run docker version. It prints a Client section for the command-line tool and a Server section for the engine. If you see the Client section but an error about connecting to the engine, Docker Desktop is installed but not running: start it from the Start menu and wait until it says it is running. If PowerShell says docker is not recognized, Docker Desktop is not installed or not on the path. This lesson only checks; it changes nothing. On macOS there is no WSL; Docker Desktop for Mac gives the same docker version output, and Apple Silicon uses arm64 images automatically.",
+      "learning_objectives": [
+        "Can run wsl --status and read whether WSL and its default version are present.",
+        "Can run docker version and tell Client from Server.",
+        "Can say what to do for installed-but-stopped versus missing."
+      ],
+      "definitions": [
+        {
+          "term": "WSL2",
+          "definition": "A feature of Windows that runs a real Linux system, such as Ubuntu, alongside it."
+        },
+        {
+          "term": "distribution",
+          "definition": "One flavour of Linux, such as Ubuntu."
+        },
+        {
+          "term": "Docker Desktop",
+          "definition": "The app that runs the Docker engine and containers on your PC."
+        },
+        {
+          "term": "container",
+          "definition": "A packaged program that runs isolated with its own software."
+        },
+        {
+          "term": "engine",
+          "definition": "The background part of Docker that actually runs containers."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Before a trip you check the passport and tickets. Here you check two tools exist and work before the lab starts.",
+        "academic": "Before an experiment a student checks the equipment is present and switched on; a missing or switched-off tool needs a different fix.",
+        "domain": "A DBA confirms the lab machine can run Ubuntu and containers before downloading a PostgreSQL image."
+      },
+      "worked_examples": [
+        {
+          "title": "Run the two checks",
+          "difficulty": "Foundation",
+          "question": "Check WSL and Docker on your PC and write one line per tool.",
+          "steps": [
+            "Open Windows Terminal.",
+            "Run wsl --status and read the output.",
+            "Run docker version.",
+            "If you see a Server section, the engine is running.",
+            "Write: WSL present or missing; Docker running, stopped or missing."
+          ],
+          "answer": "Example record: 'WSL present, default version 2; Docker running.'",
+          "answer_explanation": "The first command shows the Linux layer; the second shows the Client and Server sections.",
+          "answer_example": "On macOS skip WSL and run docker version only."
+        },
+        {
+          "title": "Decide the fix",
+          "difficulty": "Bridge",
+          "question": "docker version prints a Client section and then an error that it could not connect to the Docker engine. What is the state and what do you do?",
+          "steps": [
+            "The Client section means the docker command exists.",
+            "The connect error means the engine is not answering.",
+            "Open Docker Desktop from the Start menu.",
+            "Wait until it reports that the engine is running.",
+            "Run docker version again and look for the Server section."
+          ],
+          "answer": "Installed but stopped; start Docker Desktop and re-run.",
+          "answer_explanation": "A missing Server section with a connect error means the tool is installed and the engine is off.",
+          "answer_example": "If PowerShell says docker is not recognized, install Docker Desktop instead."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Running docker commands before Docker Desktop has finished starting.",
+          "fix": "Wait for Docker Desktop to say it is running, then re-run docker version."
+        },
+        {
+          "mistake": "Assuming WSL is ready because Windows 11 is installed.",
+          "fix": "Run wsl --status; the feature may need installing and a restart."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Which command shows WSL's default version?",
+          "type": "foundation",
+          "hint": "It has --status.",
+          "answer": "wsl --status.",
+          "answer_explanation": "It prints default distribution and version.",
+          "answer_example": "Default Version: 2"
+        },
+        {
+          "question": "What does a missing Server section in docker version usually mean?",
+          "type": "foundation",
+          "hint": "The engine.",
+          "answer": "The engine is not running or not reachable.",
+          "answer_explanation": "Client works alone.",
+          "answer_example": "Start Docker Desktop."
+        },
+        {
+          "question": "PowerShell says 'docker is not recognized'. Which state is that?",
+          "type": "bridge",
+          "hint": "The command does not exist.",
+          "answer": "Docker Desktop is not installed or not on the path.",
+          "answer_explanation": "No client was found.",
+          "answer_example": "Install, restart the terminal."
+        }
+      ],
+      "stage": "foundations",
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Readiness check",
+        "caption": "Run two commands and decide present, stopped or missing.",
+        "alt_text": "Flow: run wsl --status, run docker version, read Client and Server, decide next step.",
+        "nodes": [
+          {
+            "label": "wsl --status",
+            "detail": "Shows default distribution and version"
+          },
+          {
+            "label": "wsl --list --verbose",
+            "detail": "Shows state and version of each distro"
+          },
+          {
+            "label": "docker version",
+            "detail": "Client and Server sections"
+          },
+          {
+            "label": "Decide",
+            "detail": "Ready, stopped or missing"
+          }
+        ],
+        "id": "foundation-0.7"
+      }
+    },
+    {
+      "id": "SQL0.11",
+      "title": "Edit a text config file safely",
+      "layer": "L1",
+      "prereq_ids": [
+        "SQL0.8"
+      ],
+      "plain_english_hook": "PostgreSQL is tuned by editing plain text files. One careless save can break the server, so you need the habit of backing up, changing one thing and checking.",
+      "summary": "Make a backup copy, change one line, save as plain text without renaming, check the result, and restore the backup if it went wrong.",
+      "intuitive_explanation": "A configuration file is a plain-text file with settings, such as port = 5432. Changing a setting means editing the text and saving. Several things can go wrong without any warning. Saving can add .txt to the name, so the program no longer finds the file. A word processor can add formatting that makes the file unreadable. The line endings can change: Windows normally ends a line with two invisible characters called CRLF, while Linux, containers and WSL expect one, called LF, and a file with CRLF can be read wrongly there. So the safe routine has four steps. First copy the file as a backup with Copy-Item settings.conf settings.conf.bak. Second, open it in a plain-text editor such as Notepad and change only the line you mean. Third, save with the same name and check it: Get-Content shows the text, and Compare-Object (Get-Content settings.conf.bak) (Get-Content settings.conf) lists every difference. Fourth, if it is wrong, undo by copying the backup back with Copy-Item settings.conf.bak settings.conf -Force. Note that Set-Content in Windows PowerShell 5.1 writes CRLF, so for a file meant for Linux use an editor that can save LF, or convert it as shown in the worked example. On macOS: use cp for the backup, nano or TextEdit in plain-text mode, and diff to compare; macOS already uses LF.",
+      "learning_objectives": [
+        "Can make a backup, edit one line, save with the same name and check the change.",
+        "Can restore the backup after a bad edit.",
+        "Can say what CRLF and LF are and which one to keep for WSL and containers."
+      ],
+      "definitions": [
+        {
+          "term": "configuration file",
+          "definition": "A text file whose lines set how a program behaves."
+        },
+        {
+          "term": "backup copy",
+          "definition": "A duplicate made before a change so you can go back."
+        },
+        {
+          "term": "encoding",
+          "definition": "How characters are stored as bytes; UTF-8 is the common choice."
+        },
+        {
+          "term": "line ending",
+          "definition": "The invisible mark at the end of each line: CRLF on Windows, LF on Linux."
+        },
+        {
+          "term": "diff",
+          "definition": "A comparison that lists the lines that differ between two files."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Before rewriting a recipe card you photocopy it. If the new version spoils the dish, you go back to the copy.",
+        "academic": "A student keeps essay_v1 before editing to essay_v2, so a bad change costs nothing.",
+        "domain": "A DBA changes max_connections in a config file, compares with the backup, and restores the backup if the server will not start."
+      },
+      "worked_examples": [
+        {
+          "title": "Edit and undo",
+          "difficulty": "Foundation",
+          "question": "In a scratch folder, create demo.conf containing port = 5432, change it to port = 5433, then undo it.",
+          "steps": [
+            "Run Set-Location $HOME.",
+            "Run Set-Content demo.conf 'port = 5432' to create the file.",
+            "Run Copy-Item demo.conf demo.conf.bak to back it up.",
+            "Run notepad demo.conf, change 5432 to 5433, press Ctrl+S and close.",
+            "Run Get-Content demo.conf and see port = 5433.",
+            "Run Copy-Item demo.conf.bak demo.conf -Force and Get-Content demo.conf to see port = 5432 again."
+          ],
+          "answer": "The file ends as port = 5432 after restoring the backup.",
+          "answer_explanation": "The backup is an untouched copy, so copying it back undoes every edit.",
+          "answer_example": "On macOS: cp demo.conf demo.conf.bak; nano demo.conf; cp demo.conf.bak demo.conf."
+        },
+        {
+          "title": "Check and fix line endings",
+          "difficulty": "Bridge",
+          "question": "A file lf.conf must use LF. Check whether it has CRLF and convert it.",
+          "steps": [
+            "Run Set-Content lf.conf 'a=1','b=2' to make a test file; PowerShell 5.1 gives it CRLF.",
+            "Run ``(Get-Content -Raw lf.conf).Contains(\"`r`n\")``; True means CRLF is present.",
+            "Run $p = Resolve-Path .\\lf.conf and $t = [IO.File]::ReadAllText($p).",
+            "Run ``[IO.File]::WriteAllText($p, $t.Replace(\"`r`n\",\"`n\"), (New-Object System.Text.UTF8Encoding $false))``.",
+            "Run the Contains check again; False means only LF remains."
+          ],
+          "answer": "The first check prints True and the second prints False, so the file now uses LF.",
+          "answer_explanation": "Writing through .NET lets you pick LF and UTF-8 without a byte-order mark.",
+          "answer_example": "On macOS no conversion is needed; check with file lf.conf."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Saving with Notepad's Save As and getting demo.conf.txt.",
+          "fix": "Choose 'All files' as the type and keep the exact name, then check with Get-ChildItem."
+        },
+        {
+          "mistake": "Editing a file that WSL or a container reads and leaving CRLF line endings.",
+          "fix": "Check with ``Contains(\"`r`n\")`` and convert to LF before using it."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Which command makes a backup of demo.conf?",
+          "type": "foundation",
+          "hint": "Copy.",
+          "answer": "Copy-Item demo.conf demo.conf.bak",
+          "answer_explanation": "The copy keeps the old content.",
+          "answer_example": "cp on macOS."
+        },
+        {
+          "question": "How do you list differences between the file and its backup?",
+          "type": "foundation",
+          "hint": "Compare-Object with two Get-Content calls.",
+          "answer": "Compare-Object (Get-Content demo.conf.bak) (Get-Content demo.conf)",
+          "answer_explanation": "It outputs only changed lines.",
+          "answer_example": "diff on macOS."
+        },
+        {
+          "question": "Why keep LF in a file used inside a container?",
+          "type": "bridge",
+          "hint": "Linux tools expect one end mark.",
+          "answer": "Linux tools expect LF and may misread CRLF.",
+          "answer_explanation": "A stray carriage return can end up inside a setting's value.",
+          "answer_example": "Convert before mounting it."
+        }
+      ],
+      "stage": "foundations",
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Safe edit loop",
+        "caption": "Back up, edit one line, save, compare, restore if needed.",
+        "alt_text": "Flow: copy to .bak, edit one line, save with same name, compare, keep or restore.",
+        "nodes": [
+          {
+            "label": "Back up",
+            "detail": "Copy-Item to .bak"
+          },
+          {
+            "label": "Edit",
+            "detail": "Change one line only"
+          },
+          {
+            "label": "Save",
+            "detail": "Same name, plain text"
+          },
+          {
+            "label": "Compare",
+            "detail": "Compare-Object with the backup"
+          },
+          {
+            "label": "Restore",
+            "detail": "Copy backup over file if bad"
+          }
+        ],
+        "id": "foundation-0.8"
+      }
     },
     {
       "id": "SQL0.6",
@@ -417,6 +1371,296 @@
         }
       ],
       "deep_formal_note": "Logical query order describes how to interpret the result. The optimizer can choose a different physical plan. A fuller reading order places DISTINCT after SELECT and LIMIT after ORDER BY. For portable SQL, use source columns in WHERE and reserve output aliases for ORDER BY or an outer query. Storing each event title on one event row avoids conflicting copies of that fact on booking rows."
+    },
+    {
+      "id": "SQL0.12",
+      "title": "Bridge: Ubuntu shell in WSL",
+      "layer": "L2",
+      "prereq_ids": [
+        "SQL0.10"
+      ],
+      "plain_english_hook": "Many server tools you will manage only exist for Linux. WSL gives you an Ubuntu shell in a click, so you need its basic moves.",
+      "summary": "wsl opens the default Ubuntu shell; there you use pwd, cd, ls and cat to move and read, and sudo once to run a command as the administrator.",
+      "intuitive_explanation": "If wsl --list --verbose shows no Ubuntu, open PowerShell as administrator, run wsl --install -d Ubuntu, restart if asked, and start Ubuntu from the Start menu. The first launch asks you to choose a Linux username and a password; the password is not shown while you type, not even as dots, and that is normal. Remember it, because sudo asks for it later. After a distribution is installed, typing wsl in PowerShell opens a Linux shell, usually Ubuntu's bash. The prompt changes to something like ana@PC:~$, meaning user ana on computer PC in the home folder, written ~. Linux paths use forward slashes: /home/ana/notes.txt. There is no C: drive letter; your Windows drives appear under /mnt, so C: is /mnt/c. The commands you need are few. pwd prints the current folder. ls lists files. cd folder moves into a folder, cd .. goes up, and cd alone returns home. cat file prints a file. Names are case-sensitive: Notes.txt and notes.txt differ. Some actions need administrator rights, and sudo in front of a command asks for your Linux password once and runs it as the administrator root. A harmless test is sudo whoami, which prints root. The password does not show as you type; that is normal. To leave WSL type exit and you are back in PowerShell. Prefer keeping lab files inside the Linux home folder rather than under /mnt/c, because it is faster and avoids permission surprises. On macOS: you already have a Unix shell in Terminal; the same commands work, and sudo asks for your Mac password.",
+      "learning_objectives": [
+        "Can open an Ubuntu shell with wsl and leave with exit.",
+        "Can move with cd, list with ls, and view a file with cat.",
+        "Can run one command with sudo."
+      ],
+      "definitions": [
+        {
+          "term": "bash",
+          "definition": "The common Linux shell that reads your typed commands."
+        },
+        {
+          "term": "home folder",
+          "definition": "Your personal folder, written ~."
+        },
+        {
+          "term": "sudo",
+          "definition": "Runs one command with administrator rights after asking for your password."
+        },
+        {
+          "term": "root",
+          "definition": "The administrator account of a Linux system."
+        },
+        {
+          "term": "/mnt/c",
+          "definition": "Where Windows drive C: appears inside WSL."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Entering a second room in your house: same you, different furniture and rules about where things are.",
+        "academic": "A student switching from the school's English textbook to the Spanish one: same ideas, different spelling of paths.",
+        "domain": "A DBA opens WSL, moves to a folder with config files, reads one with cat and uses sudo to restart a service later in the course."
+      },
+      "worked_examples": [
+        {
+          "title": "Look around",
+          "difficulty": "Foundation",
+          "question": "From PowerShell open Ubuntu and see where you are.",
+          "steps": [
+            "Run wsl.",
+            "Read the new prompt, for example ana@PC:~$.",
+            "Run pwd and read something like /home/ana.",
+            "Run ls to list files, which may be empty.",
+            "Run exit to return to PowerShell."
+          ],
+          "answer": "pwd prints your Linux home, for example /home/ana.",
+          "answer_explanation": "The shell starts in the Linux home folder.",
+          "answer_example": "On macOS skip wsl; run pwd in Terminal."
+        },
+        {
+          "title": "Make, read and elevate",
+          "difficulty": "Bridge",
+          "question": "Create a file, read it, and use sudo once.",
+          "steps": [
+            "Run wsl.",
+            "Run echo 'hello' > hi.txt to create hi.txt.",
+            "Run cat hi.txt and read hello.",
+            "Run sudo whoami and type your password; it will not show.",
+            "Read root as the output, then run exit."
+          ],
+          "answer": "cat prints hello and sudo whoami prints root.",
+          "answer_explanation": "sudo ran the single command as the administrator without switching your account.",
+          "answer_example": "Only use sudo when the instructions ask for it."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Typing Linux commands such as ls in PowerShell and expecting the same output.",
+          "fix": "Check the prompt; run wsl first if you want Linux."
+        },
+        {
+          "mistake": "Using Windows backslash paths inside WSL.",
+          "fix": "Use forward slashes, and /mnt/c for drive C."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "How does C:\\Users appear inside WSL?",
+          "type": "foundation",
+          "hint": "Under /mnt.",
+          "answer": "/mnt/c/Users",
+          "answer_explanation": "Windows drives are mounted there.",
+          "answer_example": "cd /mnt/c/Users"
+        },
+        {
+          "question": "Which command goes up one folder?",
+          "type": "foundation",
+          "hint": "Two dots.",
+          "answer": "cd ..",
+          "answer_explanation": "Dot-dot means the parent.",
+          "answer_example": "pwd after to check."
+        },
+        {
+          "question": "Why keep lab files in the Linux home rather than /mnt/c?",
+          "type": "bridge",
+          "hint": "Speed and permissions.",
+          "answer": "It is faster and avoids Windows permission mismatches.",
+          "answer_explanation": "Linux file permissions work properly there.",
+          "answer_example": "Keep PostgreSQL data in /home."
+        }
+      ],
+      "external_prereq_ids": [
+        "linux#Y7KjVfSI6CAduyHd4mBFT",
+        "linux#NIBSZGE9PskVrluJpdom0"
+      ],
+      "stage": "prerequisite_bridge",
+      "visual_spec": {
+        "kind": "sequence",
+        "title": "Into WSL and out",
+        "caption": "Open the shell, look around, run one admin command, leave.",
+        "alt_text": "Sequence: wsl, pwd, ls and cat, sudo whoami, exit.",
+        "nodes": [
+          {
+            "label": "wsl",
+            "detail": "Opens Ubuntu shell"
+          },
+          {
+            "label": "pwd / ls",
+            "detail": "Where am I, what is here"
+          },
+          {
+            "label": "cd / cat",
+            "detail": "Move and read a file"
+          },
+          {
+            "label": "sudo whoami",
+            "detail": "Prints root after password"
+          },
+          {
+            "label": "exit",
+            "detail": "Back to PowerShell"
+          }
+        ],
+        "id": "foundation-0.10"
+      }
+    },
+    {
+      "id": "SQL0.13",
+      "title": "Bridge: one container with a port",
+      "layer": "L2",
+      "prereq_ids": [
+        "SQL0.10",
+        "SQL0.9"
+      ],
+      "plain_english_hook": "Containers are how this course starts PostgreSQL in minutes. Starting one, reaching it by port and cleaning it up is the whole routine in miniature.",
+      "summary": "docker run -d -p 8080:80 starts a container with a published port; docker stop and docker rm stop and remove it.",
+      "intuitive_explanation": "A container runs a program in its own sealed space. Its ports are closed to your PC until you publish them. The option -p 8080:80 means: connect port 8080 on my computer (the host) to port 80 inside the container. The first number is the host side and the second is the container side. With a web server image such as nginx:alpine, a browser at http://localhost:8080 then reaches the web server inside. The same pattern will later connect port 5432 for PostgreSQL. A full routine is: docker run -d --name web -p 8080:80 nginx:alpine starts it in the background (-d) with the name web; docker ps lists running containers; curl.exe http://localhost:8080 fetches the page (write curl.exe, because plain curl in Windows PowerShell 5.1 is an alias for another command); docker stop web stops it; docker rm web removes it. A stopped container still exists until removed, and its name stays taken, so running the same name again fails until you docker rm it. If the host port is busy, choose another such as 8081:80. Docker Desktop must be running first. Only use official images and synthetic data in labs. On macOS: the same docker commands work in Terminal, and curl is available as curl.",
+      "learning_objectives": [
+        "Can start a container in the background with a published port.",
+        "Can reach it at localhost and list it with docker ps.",
+        "Can stop and remove it."
+      ],
+      "definitions": [
+        {
+          "term": "image",
+          "definition": "The packaged program and its files from which containers are started."
+        },
+        {
+          "term": "published port",
+          "definition": "A host port connected to a port inside the container."
+        },
+        {
+          "term": "-d",
+          "definition": "Run in the background (detached)."
+        },
+        {
+          "term": "docker ps",
+          "definition": "Lists running containers."
+        },
+        {
+          "term": "docker rm",
+          "definition": "Deletes a stopped container."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "A shop with a locked side door: publishing a port is opening a door in the wall and labelling which room it leads to.",
+        "academic": "A school lab computer shared by classes: each class gets a clean session and it is wiped after.",
+        "domain": "A DBA starts PostgreSQL in a container with -p 5432:5432, connects from the PC, then stops and removes it, keeping the PC clean."
+      },
+      "worked_examples": [
+        {
+          "title": "Run a tiny web server",
+          "difficulty": "Foundation",
+          "question": "Start nginx in a container, fetch its page, then clean up.",
+          "steps": [
+            "Make sure Docker Desktop is running (docker version shows Server).",
+            "Run docker run -d --name web -p 8080:80 nginx:alpine.",
+            "Run docker ps and find web with 8080->80.",
+            "Run curl.exe http://localhost:8080 and see HTML text.",
+            "Run docker stop web, then docker rm web."
+          ],
+          "answer": "The page's HTML text appears, and afterwards docker ps -a no longer lists web.",
+          "answer_explanation": "The host port 8080 forwards to port 80 inside the container.",
+          "answer_example": "On macOS use curl instead of curl.exe."
+        },
+        {
+          "title": "Fix a name clash",
+          "difficulty": "Bridge",
+          "question": "You run the same docker run command again and Docker says the name web is already in use. What now?",
+          "steps": [
+            "A stopped container still holds the name.",
+            "Run docker ps -a to see it.",
+            "Run docker rm web.",
+            "Run the docker run command again.",
+            "Alternatively, choose a different --name."
+          ],
+          "answer": "Remove the old container with docker rm web, or pick a new name.",
+          "answer_explanation": "Names are unique among existing containers, even stopped ones.",
+          "answer_example": "If a running one holds the port, docker stop web first."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Reversing the numbers in -p 8080:80.",
+          "fix": "Host port first, container port second."
+        },
+        {
+          "mistake": "Using plain curl in Windows PowerShell 5.1.",
+          "fix": "Use curl.exe or open the address in a browser."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "In -p 5433:5432, which is the host port?",
+          "type": "foundation",
+          "hint": "The left number.",
+          "answer": "5433.",
+          "answer_explanation": "Left is host, right is container.",
+          "answer_example": "localhost:5433"
+        },
+        {
+          "question": "Which command lists running containers?",
+          "type": "foundation",
+          "hint": "Two words.",
+          "answer": "docker ps",
+          "answer_explanation": "It lists the running ones.",
+          "answer_example": "docker ps -a adds stopped ones."
+        },
+        {
+          "question": "After docker stop web, is web gone?",
+          "type": "bridge",
+          "hint": "Think about names.",
+          "answer": "No; it is stopped but still exists until docker rm web.",
+          "answer_explanation": "Stopping does not delete.",
+          "answer_example": "docker ps -a still shows it."
+        }
+      ],
+      "external_prereq_ids": [
+        "docker#6eu5NRA1sJuaHTlHtNurc"
+      ],
+      "stage": "prerequisite_bridge",
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Container lifecycle",
+        "caption": "Run, check, reach, stop, remove.",
+        "alt_text": "Flow: docker run, docker ps, open localhost:8080, docker stop, docker rm.",
+        "nodes": [
+          {
+            "label": "docker run -d -p 8080:80",
+            "detail": "Start with published port"
+          },
+          {
+            "label": "docker ps",
+            "detail": "See it running"
+          },
+          {
+            "label": "localhost:8080",
+            "detail": "Reach it from your PC"
+          },
+          {
+            "label": "docker stop",
+            "detail": "Stop it"
+          },
+          {
+            "label": "docker rm",
+            "detail": "Remove it"
+          }
+        ],
+        "id": "foundation-0.11"
+      }
     }
   ]
 }

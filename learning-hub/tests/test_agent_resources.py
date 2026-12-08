@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import runpy
 import sys
 import types
 from pathlib import Path
@@ -20,9 +21,8 @@ URI = re.compile(r"skill://~/\.kiro/crew/skills/learning-hub/([a-z0-9-]+)/SKILL\
 MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 SKILLS = {Path(entry).name: entry for entry in MANIFEST["skills"]}
 AGENTS = [(rel, json.loads((ROOT / rel).read_text(encoding="utf-8"))) for rel in MANIFEST["agents"]]
-TUTORS = ("math-analysis", "computer-vision", "statistics", "artificial-intelligence",
-          "german", "german-c1", "spanish", "python", "cloud-computing", "oop-functional-python", "sql-databases",
-          "research-methods", "interdisciplinary-knowledge", "communication-business")
+TUTORS = runpy.run_path(str(ROOT / "backend/course_catalog.py"))["COURSES"]
+APP_AGENTS = {"learning-hub-conductor", "learning-hub-study-coach"}
 
 
 def front_matter_name(path):
@@ -34,8 +34,9 @@ def front_matter_name(path):
 
 def test_every_agent_file_is_declared_in_the_manifest():
     on_disk = {f"agents/{p.name}" for p in (ROOT / "agents").glob("*.json")}
-    assert on_disk == set(MANIFEST["agents"])
-    assert len(MANIFEST["agents"]) == 16 == len(set(MANIFEST["agents"]))
+    expected = {f"agents/{name}.json" for name in set(TUTORS) | APP_AGENTS}
+    assert on_disk == set(MANIFEST["agents"]) == expected
+    assert len(MANIFEST["agents"]) == len(expected)
 
 
 def test_skill_leaves_are_unique_so_each_uri_resolves_to_one_skill():

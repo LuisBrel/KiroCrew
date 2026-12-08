@@ -1,0 +1,28 @@
+{
+  "PGDBA-101-K1": {
+    "example": "Review a risky proposal",
+    "claims": [
+      {
+        "var": "mb",
+        "text": "65024"
+      },
+      {
+        "var": "gb",
+        "text": "63.5"
+      }
+    ],
+    "code": "mb = 1024 + 500 * 64 * 2\ngb = round(mb / 1024, 1)\n"
+  },
+  "PGDBA-101-K6": {
+    "code": "diff = 0x6A3F2C8 - 0x1000028\nmib = round(diff / (1024 * 1024))\nsegment = '%08X%08X%08X' % (1, 0, 0x6A3F2C8 >> 24)\n"
+  },
+  "PGDBA-101-K10": {
+    "code": "mib_s = round(108800 / 1024)\n"
+  },
+  "PGDBA-101-K2": {
+    "code": "total_minutes = 90000\nnov = min(total_minutes, 30 * 1440)\ndec = min(total_minutes - nov, 31 * 1440)\njan = total_minutes - nov - dec\n"
+  },
+  "PGDBA-101-K8": {
+    "code": "def to_days(y, m, d):\n    y -= m <= 2\n    era = (y if y >= 0 else y - 399) // 400\n    yoe = y - era * 400\n    doy = (153 * (m + (-3 if m > 2 else 9)) + 2) // 5 + d - 1\n    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy\n    return era * 146097 + doe - 719468\ndef from_days(z):\n    z += 719468\n    era = (z if z >= 0 else z - 146096) // 146097\n    doe = z - era * 146097\n    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\n    y = yoe + era * 400\n    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)\n    mp = (5 * doy + 2) // 153\n    d = doy - (153 * mp + 2) // 5 + 1\n    m = mp + 3 if mp < 10 else mp - 9\n    return y + (1 if m <= 2 else 0), m, d\ngrowth = (27 - 20) / 3\nsix = 27 + 6 * growth\nmonths = round((80 - 27) / growth, 1)\ny, m, d = from_days(to_days(2026, 12, 1) + int(months * 30.4))\ndate_text = f'{y:04d}-{m:02d}-{d:02d}'\n"
+  }
+}

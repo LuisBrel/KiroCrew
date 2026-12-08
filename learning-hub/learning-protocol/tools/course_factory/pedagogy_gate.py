@@ -94,7 +94,7 @@ def _is_svg(markup) -> bool:
 def _has_visual(topic) -> bool:
     from tools.guide_html import svg
 
-    for visual in [*_items(topic.get("diagrams")), *_items(topic.get("visual_spec"))]:
+    for visual in [*_items(topic.get("visuals")), *_items(topic.get("diagrams")), *_items(topic.get("visual_spec"))]:
         if isinstance(visual, dict) and not visual.get("kind"):
             visual = visual.get("svg")
         if isinstance(visual, dict):

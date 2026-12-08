@@ -8,7 +8,7 @@ import {COURSES} from './shell.mjs';
 const API = '/apps/learning-hub/api';
 const SERVER_MOCK_KEY = '__fixture_server_done_math_analysis__';
 
-function readServerDone() {
+export function readServerDone() {
   try {
     const raw = globalThis.sessionStorage?.getItem(SERVER_MOCK_KEY);
     if (!raw) return new Set(['sec-1-1', 'sec-1-2']);

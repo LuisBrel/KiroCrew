@@ -1,0 +1,2059 @@
+[
+  {
+    "id": "roadmap-arithmetic-048ee775070d25",
+    "section": "Current workflow and alternatives incl. doing nothing",
+    "example": "Build the alternatives table with payback",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('6') / Fraction('3.5'))\ncalculated_2 = (Fraction('60') / Fraction('5.25'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1.7"
+      },
+      {
+        "var": "calculated_2",
+        "text": "11.4"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-f5ba1e6d05a676",
+    "section": "Compute RICE scores in Python",
+    "example": "Score two items by hand",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('288') / Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "144"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-b4eab28a90a8a9",
+    "section": "Rank by cost of delay and WSJF",
+    "example": "One WSJF row",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('18') / Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "9"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-904e20b3f386f5",
+    "section": "Compute the primary metric from seeded data",
+    "example": "Hand calculation on five rows matches the query",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('2') / Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.4"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-51d0f827251ab5",
+    "section": "Compute the primary metric from seeded data",
+    "example": "The number is too good: find the NULL trap",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('2') / Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.6667"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-743bbb866f78f3",
+    "section": "Design the test: unit, split, duration, guardrails",
+    "example": "Shared screen: before/after with a comparison depot",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('66') - Fraction('58'))\ncalculated_2 = (Fraction('8') - Fraction('1'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "8"
+      },
+      {
+        "var": "calculated_2",
+        "text": "7"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-fe4ea1276f1b1c",
+    "section": "Estimate hours saved with a range",
+    "example": "Base case in one line",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('1600') / Fraction('60'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "26.67"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-fde3304abfc9a3",
+    "section": "Compute cost and payback",
+    "example": "Low case that never pays back",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('21600') / Fraction('90'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "240"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7b7f7143a4588f",
+    "section": "Plan a beta for an internal tool",
+    "example": "Count the cohort and add up the rollback",
+    "code": "from fractions import Fraction\ncalculated_1 = ((((Fraction('2') + Fraction('1')) + Fraction('3')) + Fraction('4')) + Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "12"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-660b3823c55683",
+    "section": "Run a weekly cycle: feedback, backlog, release, metric",
+    "example": "Write week 2 of FleetDesk",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('5.9') - Fraction('6.8'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "-0.9"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-bccb71867afae7",
+    "section": "Metrics and prioritisation drill",
+    "example": "The drop that is a logging change",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('72') + Fraction('40')) / Fraction('130'))\ncalculated_2 = ((((Fraction('120') + Fraction('96')) + Fraction('72')) + Fraction('40')) / Fraction('400'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.862"
+      },
+      {
+        "var": "calculated_2",
+        "text": "0.82"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-14365729a5be81",
+    "section": "Write a two-page PRD",
+    "example": "Turn a vague wish into a goal and a metric",
+    "code": "from fractions import Fraction\ncalc_1 = ((2 / 40)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-ecd30cc382271f",
+    "section": "Write a spec with five measurable acceptance checks",
+    "example": "Derive a cost threshold from a batch rule",
+    "code": "from fractions import Fraction\ncalc_1 = (70 * Fraction('0.002'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.140"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-fac2a437be7553",
+    "section": "Build a metric tree",
+    "example": "Check the tree against the seeded numbers and find the lever",
+    "code": "from fractions import Fraction\ncalc_1 = (170 / 200)\ncalc_2 = (128 / 170)\ncalc_3 = (95 / 128)\ncalc_4 = ((Fraction('0.85') * Fraction('0.7529')) * Fraction('0.7422'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.85"
+      },
+      {
+        "var": "calc_2",
+        "text": "0.7529"
+      },
+      {
+        "var": "calc_3",
+        "text": "0.7422"
+      },
+      {
+        "var": "calc_4",
+        "text": "0.475"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-13defeea7d00a2",
+    "section": "Build a metric tree",
+    "example": "A tree that does not add up",
+    "code": "from fractions import Fraction\ncalc_1 = ((Fraction('0.85') * Fraction('0.64')) * Fraction('0.7422'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.4038"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-c4dc722787a70b",
+    "section": "Separate inputs, outputs and guardrails",
+    "example": "Write two guardrails with limit and action and check them on data",
+    "code": "from fractions import Fraction\ncalc_1 = (15 / 130)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.1154"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-e653898c9b19bc",
+    "section": "Compute the primary metric from seeded data",
+    "example": "Run the metric on the seeded 200-row file",
+    "code": "from fractions import Fraction\ncalc_1 = ((Fraction('0.85') * Fraction('0.7529')) * Fraction('0.7422'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.475"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-c3a72425cfe591",
+    "section": "Build a KPI dashboard",
+    "example": "A dashboard whose tiles do not agree",
+    "code": "from fractions import Fraction\ncalc_1 = (96 / 109)\ncalc_2 = (170 / 200)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.8807"
+      },
+      {
+        "var": "calc_2",
+        "text": "0.85"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f2ea45664c74ce",
+    "section": "Design the test: unit, split, duration, guardrails",
+    "example": "Compute run length and set the stop rule",
+    "code": "from fractions import Fraction\ncalc_1 = (1471 / 300)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "4.9"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-535affeceb9d51",
+    "section": "Estimate sample size and power in Python",
+    "example": "The test is too long: what are the honest options?",
+    "code": "from fractions import Fraction\ncalc_1 = (4129 / 300)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "13.8"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-3e44f7f87f4c53",
+    "section": "Estimate hours saved with a range",
+    "example": "Adoption changes the user line",
+    "code": "from fractions import Fraction\ncalc_1 = (((56 * 5) * 4) / 60)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "18.67"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-737ebabe6c1de3",
+    "section": "Compute cost and payback",
+    "example": "Find the assumption that matters and the cost of leaving your time out",
+    "code": "from fractions import Fraction\ncalc_1 = (200 * 60)\ncalc_2 = (12000 / 1480)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "12,000"
+      },
+      {
+        "var": "calc_2",
+        "text": "8.1"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-00f19587ecfca9",
+    "section": "One-page business summary for a non-technical reader",
+    "example": "A good analogy that hides the risk",
+    "code": "from fractions import Fraction\ncalc_1 = (30000 / 2327)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "12.9"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-e377b1f898b483",
+    "section": "Plan a beta for an internal tool",
+    "example": "Plan survives a failed first rollback rehearsal",
+    "code": "from fractions import Fraction\ncalc_1 = ((((2 + 1) + 14) + 4) + 2)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "23"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-05f2cb704437eb",
+    "section": "Write a monthly review with a data-driven decision",
+    "example": "Write the one-page review",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('2.2') * 60)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "132"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-5ecd73969d0bd9",
+    "section": "Guardrails, success criteria and the evaluation report",
+    "example": "Group failures into three causes",
+    "code": "from fractions import Fraction\ncalc_1 = ((3 + 3) + 4)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "10"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-14d9f405ebde0c",
+    "section": "Guardrails, success criteria and the evaluation report",
+    "example": "A 95% pass rate that must not ship",
+    "code": "from fractions import Fraction\ncalc_1 = ((19 / 20)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "95"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-bb01ac2781682b",
+    "section": "Metrics and prioritisation drill",
+    "example": "Size the drop and name the first check",
+    "code": "from fractions import Fraction\ncalc_1 = ((Fraction('0.72') / Fraction('0.8')) - 1)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "-0.10"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-316fb7f8baeb6e",
+    "section": "Conflict drill with an engineering lead",
+    "example": "Put the two positions on one unit",
+    "code": "from fractions import Fraction\ncalc_1 = (1455 * 3)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "4,365"
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-001",
+    "section": "Product versus project, tool versus script",
+    "example": "Classify six items",
+    "code": "def classify(recurs, audience, fixed_end):\n    if fixed_end:\n        return 'project'\n    if recurs and audience != 'author only':\n        return 'product'\n    return 'one-off script'\n\nitems = [(True, 'drivers', False), (False, 'depot', True),\n         (True, 'author only', False), (True, 'leads', False),\n         (False, 'depots', True), (True, 'shift leads', False)]\nclassifications = [classify(*item) for item in items] == [\n    'product', 'project', 'one-off script', 'product', 'project', 'product']",
+    "claims": [
+      {
+        "var": "classifications",
+        "text": "1 product, 2 project, 3 one-off script, 4 product, 5 project, 6 product.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-002",
+    "section": "Product versus project, tool versus script",
+    "example": "A script that became a dependency",
+    "code": "users = {'lead-' + str(i) for i in range(1, 6)}\ntool = len(users - {'Ben'}) == 5 and len([users for week in range(8)]) > 1\n\ndef retire(automatic_naming, weekly_users):\n    return automatic_naming or (len(weekly_users) >= 8 and max(weekly_users[-8:]) < 2)\n\nretirement = (retire(True, [5]) and retire(False, [5] + [1] * 8)\n              and not retire(False, [1] * 7) and not retire(False, [1] * 7 + [2]))",
+    "claims": [
+      {
+        "var": "tool",
+        "text": "tool (internal product), because 5 others rely on it weekly.",
+        "expect": true
+      },
+      {
+        "var": "retirement",
+        "text": "retire when the depot system names photos itself, or when fewer than 2 leads use it for 8 weeks.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-003",
+    "section": "One-pager with the bottom line first",
+    "example": "Write the three top lines",
+    "code": "request, recommendation, deadline = 'Request: approve 6 engineer-weeks', 'Recommendation: yes', 'Decision needed by 8 January 2027'\nask = request.partition(': ')[2]\nanswer = recommendation.partition(': ')[2]\ndate = deadline.removeprefix('Decision needed by ')\neditorial_lines = '**Ask:** Approve 6 engineer-weeks for a phone handover form at Depot North.', '**Answer:** Yes. It should cut disputes from about 18 to under 8 a month.', '**Date:** Decide by 8 January 2027 so work starts the week of 11 January.'\nbody = [line.partition(':** ')[2] for line in editorial_lines]\ntop_lines = (body[0].lower().startswith(ask) and body[1].lower().startswith(answer)\n             and '18 to under 8 a month' in body[1] and body[2].startswith('Decide by ' + date))",
+    "claims": [
+      {
+        "var": "top_lines",
+        "text": "Ask: approve 6 engineer-weeks; Answer: yes, disputes 18 to under 8 a month; Date: decide by 8 January 2027.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-004",
+    "section": "Structured Markdown note with a table",
+    "example": "A note with two heading levels and a list",
+    "code": "note = '\\n'.join(['# Fleet notes', '## Open defects', '- Van 12: dead indicator\\n- Van 31: scratched door'])\nlines = note.splitlines()\nheadings = [len(line.split()[0]) for line in lines if line.startswith('#')]\nstructure = headings == [1, 2] and sum(line.startswith('- ') for line in lines) == 2",
+    "claims": [
+      {
+        "var": "structure",
+        "text": "Heading levels [1, 2] and 2 bullets.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-005",
+    "section": "Structured Markdown note with a table",
+    "example": "Add a three-column table",
+    "code": "note = '\\n'.join(['- Van 31: scratched door', '', '| Van | Defect | Days open |', '| --- | --- | --- |', '| 12 | Indicator | 3 |\\n| 31 | Door scratch | 9 |'])\nlines = note.splitlines()\nheader_index = next(i for i, line in enumerate(lines) if line.startswith('|'))\nrows = [line.strip().strip('|').split('|') for line in lines[header_index:]]\nheader, separator = rows[:2]\ndata = rows[2:]\ntable = [cell.strip() for cell in header] == ['Van', 'Defect', 'Days open'] and len(data) == 2\nlint = (table and lines[header_index - 1] == '' and all(len(row) == len(header) for row in rows)\n        and all(set(cell.strip()) == {'-'} and len(cell.strip()) >= 3 for cell in separator))",
+    "claims": [
+      {
+        "var": "table",
+        "text": "a header row and two data rows",
+        "expect": true
+      },
+      {
+        "var": "lint",
+        "text": "tables: 1 problems: 0",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-006",
+    "section": "Structured Markdown note with a table",
+    "example": "Repair a broken note",
+    "code": "def cells(row):\n    return [cell.replace('PIPE_TOKEN', '|').strip()\n            for cell in row.strip('| ').replace(r'\\|', 'PIPE_TOKEN').split('|')]\n\ndef problems(lines):\n    before, header, separator, data = lines\n    width = len(cells(header))\n    return sum([bool(before), len(cells(separator)) != width, len(cells(data)) != width])\n\nheader = '| Van | Defect | Days open |'\nbroken = ['- open defects', header, '| --- | --- |', '| 31 | Door | scratch | 9 |']\nfixed = ['', header, '| --- | --- | --- |', '| 31 | Door scratch | 9 |']\nrepair = problems(broken) == 3 and problems(fixed) == 0\nescape = cells(r'| 31 | A\\|B | 9 |') == ['31', 'A|B', '9']",
+    "claims": [
+      {
+        "var": "repair",
+        "text": "Three faults fixed: blank line added, separator row has 3 cells, data row has 3 cells.",
+        "expect": true
+      },
+      {
+        "var": "escape",
+        "text": "escape it as \\|.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-007",
+    "section": "Narrative document in prose",
+    "example": "A whole three-slide deck into a narrative",
+    "code": "# Draft a compact narrative from the three slides and lint its structure.\nnarrative_text = \"\"\"## Context\nForty shared vans are booked on a sheet.\n## Problem\nThe depot records three double bookings every week.\n## Options\nOption A keeps the sheet and adds rules, but collisions can still happen. Option B adds a booking tool and takes six weeks.\n## Recommendation\nPilot Option B for six weeks from 12 January. Option A is rejected because rules leave the cause in place. Stop at week eight if clashes persist.\"\"\"\nlines = narrative_text.splitlines()\nheadings = [line.removeprefix('## ') for line in lines if line.startswith('## ')]\nnarrative = (headings == ['Context', 'Problem', 'Options', 'Recommendation']\n             and not any(line.startswith(('- ', '* ', '+ ')) for line in lines)\n             and 'Option A is rejected' in lines[-1])",
+    "claims": [
+      {
+        "var": "narrative",
+        "text": "four headed sections, no bullet lines, naming Option A as rejected.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-008",
+    "section": "Press release and FAQ working backwards",
+    "example": "Full PR and FAQ with a script check",
+    "code": "headline = 'Cityford pilots Fleet Pool Planner'\nrelease_text = ('Cityford depot is piloting Fleet Pool Planner so six teams can book forty vans in under one minute. '\n                'Today the booking sheet allows three double bookings each week. The planner reserves a slot for one team at a time. '\n                'The pilot aims for one or fewer clashes a week by week eight. '\n                '\"I can tell whether a van is free before my shift,\" says Ana Ortiz, a fictional driver.')\ncustomer = ['How do I book?', 'What if the van is taken?', 'Can I cancel?',\n            'Does this replace the sheet?', 'Who can help?']\ninternal = ['Why build it?', 'What does it cost?', 'What is the biggest risk?',\n            'How will we know it worked?', 'When do we stop?']\nrelease = len((headline + ' ' + release_text).split()) < 500 and release_text.count('\"') == 2\nfaq = all(len({q for q in group if q.endswith('?')}) >= 5 for group in [customer, internal])",
+    "claims": [
+      {
+        "var": "release",
+        "text": "well under the 500-word page limit",
+        "expect": true
+      },
+      {
+        "var": "faq",
+        "text": "at least 5 customer and 5 internal questions",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-009",
+    "section": "Plan a discovery study",
+    "example": "Turn a vague request into three learning goals",
+    "code": "goals_from_plan = [line.split(': ', 1)[1] for line in [\"Ask 'who needs to know what, and when?' -> G1: How do dispatchers learn a van is due for service today?\", \"Ask 'what goes wrong?' -> G2: What do they do when the reminder is missing or wrong?\", \"Ask 'what does it cost?' -> G3: How often does a missed service take a van off the road, and what happens then?\"]]\ngoals = (len(set(goals_from_plan)) == 3 and all(q.endswith('?') for q in goals_from_plan)\n         and all(q.startswith(stem) for q, stem in zip(goals_from_plan, ['How do', 'What do', 'How often']))\n         and not any(word in ' '.join(goals_from_plan).lower().split() for word in ('email', 'app', 'dashboard')))",
+    "claims": [
+      {
+        "var": "goals",
+        "text": "G1 how they find out today; G2 what they do when it fails; G3 how often a miss takes a van off the road.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-010",
+    "section": "Plan a discovery study",
+    "example": "Fix a plan that breaks the consent and data rule",
+    "code": "def plan_issues(notes, voluntary, can_stop, record):\n    issues = []\n    if {kind for _, kind, _, _ in notes} != {'internal', 'external'}:\n        issues.append('need internal and external types')\n    if not all(label == 'P' + str(i) and not name and not plate\n               for i, (label, _, name, plate) in enumerate(notes, 1)):\n        issues.append('use anonymous labels')\n    if not voluntary or not can_stop or record:\n        issues.append('repair consent and recording')\n    return issues\n\nrepaired = [('P' + str(i), 'internal' if i < 4 else 'external', '', '') for i in range(1, 5)]\nrepaired_plan = (plan_issues(repaired[:3], True, True, False) == ['need internal and external types']\n                 and not plan_issues(repaired, True, True, False)\n                 and bool(plan_issues(repaired, False, False, True)))",
+    "claims": [
+      {
+        "var": "repaired_plan",
+        "text": "Add one external role; label notes P1 to P4 with no real names or plates; invite people openly with the right to decline or stop; do not record.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-011",
+    "section": "Write neutral open questions",
+    "example": "Rewrite eight leading or hypothetical questions",
+    "code": "# The shard includes four of the original/rewrite pairs.\npairs = [line.split(' -> ') for line in [\"Rewrite 'Would you use a dashboard...' -> 'Walk me through how you built the service list last Monday.'\", \"Rewrite 'Do you find the service reminder confusing?' -> 'Think back to the last time a reminder was missing. What did you do next?'\", \"Rewrite 'Is the Monday list a waste of your time?' -> 'What did you do the last time the list and the workshop calendar disagreed?'\", \"Rewrite 'Would you pay more for automatic alerts?' -> 'Tell me about the last van pulled off the road. How did you find out?'\"]]\ndef lint(question):\n    normalized = question.lower().strip(\"'\")\n    leading = normalized.startswith(('would you', 'do you find', 'is the'))\n    grounded = 'last' in normalized and any(word in normalized for word in ('built', 'missing', 'disagreed', 'pulled'))\n    return not leading and grounded\n\nquestion_rewrites = len(pairs) == 4 and all(not lint(old.removeprefix(\"Rewrite '\")) and lint(new) for old, new in pairs)",
+    "claims": [
+      {
+        "var": "question_rewrites",
+        "text": "Walk me through how you built the service list last Monday.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-012",
+    "section": "Run an interview and capture quotes",
+    "example": "Build a full sheet from a role-played interview and check it",
+    "code": "# Represent the documented row slots and numeric field; verbatim quote text is unavailable.\nquote_ids = ['Q' + str(i) for i in range(1, 7)]\nmeasurements = {'Q1': '40 min per week'}\nrows = [(quote_id, measurements.get(quote_id, '')) for quote_id in quote_ids]\nwith_number = [(quote_id, entry) for quote_id, entry in rows if any(ch.isdigit() for ch in entry)]\nsheet_shape = (len(set(quote_id for quote_id, entry in rows)) == 6 and len(with_number) == 1\n               and with_number[0][0] == quote_ids[0] and int(with_number[0][1].split()[0]) == 40)",
+    "claims": [
+      {
+        "var": "sheet_shape",
+        "text": "Six quotes, one number (40 min per week)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-013",
+    "section": "Synthesise notes into evidenced findings",
+    "example": "Code four quotes and name the theme",
+    "code": "quotes = [('Q1', 'P1', 'I rebuild the service list by hand every Monday'),\n          ('Q7', 'P2', 'Monday morning is me, a spreadsheet and the workshop calendar'),\n          ('Q14', 'P4', 'The list takes me most of Monday'),\n          ('Q5', 'P1', 'Nobody told me the van was booked in')]\npeople = {}\nfor quote, person, words in quotes:\n    code = 'manual-rebuild' if 'monday' in words.lower() else 'handover-gap'\n    people.setdefault(code, []).append(person)\ntheme = len(set(people['manual-rebuild'])) == 3 and len(people['handover-gap']) == 1",
+    "claims": [
+      {
+        "var": "theme",
+        "text": "One theme 'manual-rebuild' with 3 people, and one separate quote 'handover-gap'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-014",
+    "section": "Synthesise notes into evidenced findings",
+    "example": "Count themes across four role-played people",
+    "code": "# Use the quote-to-person links given in the neighboring worked examples.\ncoded = [('Q1', 'P1', 'manual-rebuild'), ('Q7', 'P2', 'manual-rebuild'), ('Q14', 'P4', 'manual-rebuild'),\n         ('Q5', 'P1', 'handover-gap'), ('Q11', 'P4', 'handover-gap'),\n         ('Q2', 'P2', 'reminder-misses'), ('Q10', 'P3', 'reminder-misses'), ('Q15', 'P1', 'reminder-misses')]\nparticipants = {}\nfor quote_id, person, code in coded:\n    participants.setdefault(code, set()).add(person)\ncohort = {person for quote_id, person, code in coded}\nmanual_rebuild = (len(participants['manual-rebuild']), len(cohort)) == (3, 4)\nhandover_gap = (len(participants['handover-gap']), len(cohort)) == (2, 4)\nreminder_misses = (len(participants['reminder-misses']), len(cohort)) == (3, 4)",
+    "claims": [
+      {
+        "var": "manual_rebuild",
+        "text": "manual-rebuild 3 of 4",
+        "expect": true
+      },
+      {
+        "var": "handover_gap",
+        "text": "handover-gap 2 of 4",
+        "expect": true
+      },
+      {
+        "var": "reminder_misses",
+        "text": "reminder-misses 3 of 4",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-015",
+    "section": "Synthesise notes into evidenced findings",
+    "example": "Catch findings that are opinions, and an outlier",
+    "code": "evidence = {'Q5': 'P1', 'Q11': 'P4', 'Q6': 'P3'}\ncohort = set(['P1', 'P2', 'P3', 'P4'])\ndef count_people(ids):\n    return len({evidence[ref] for ref in ids})\n\nproposal = 'The list should be automatic.'\nopinion = 'should' in proposal.lower().split() and count_people([]) == 0\nreplacement = (count_people(['Q5', 'Q11']), len(cohort)) == (2, 4)\noutlier = (count_people(['Q6']), len(cohort)) == (1, 4)",
+    "claims": [
+      {
+        "var": "opinion",
+        "text": "F2 moved to ideas",
+        "expect": true
+      },
+      {
+        "var": "replacement",
+        "text": "Two of four people sent out or planned a van that was already booked (Q5, Q11).",
+        "expect": true
+      },
+      {
+        "var": "outlier",
+        "text": "single mention (1 of 4; Q6)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-016",
+    "section": "Write and confirm the problem statement",
+    "example": "Strip the solution and keep the need",
+    "code": "quote_rows = [\"Q2 (P2, workshop planner): 'The reminder did not show for van 7, so I found out at the gate.'\", \"Q10 (P3, driver): 'Last month a service reminder never arrived, and the van ran two weeks late.'\", \"Q15 (P1, dispatcher): 'Twice this quarter the reminder came after the due date.' These three quotes are the 2.4 theme reminder-misses (3 of 4 people).\"]\ncodes = [line.split()[0] for line in quote_rows]\nparticipants = {line.split('(', 1)[1].split(',', 1)[0] for line in quote_rows}\nrewrite = 'Write: \\'Dispatchers, planners and drivers need to know a van is due for service before the due date, because reminders are missing or late. Today they find out at the gate or when the van runs late; one van ran two weeks late last month. They will know it works when they \"find out first\" and no reminder arrives after the due date.\\''\nwords = set(rewrite.lower().split())\nevidence = (codes == ['Q2', 'Q10', 'Q15'] and len(participants) == 3\n            and participants <= {'P1', 'P2', 'P3', 'P4'}\n            and not words.intersection({'ai', 'dashboard', 'alerts'})\n            and 'two weeks late last month' in rewrite and 'before the due date' in rewrite)",
+    "claims": [
+      {
+        "var": "evidence",
+        "text": "names no solution and carries Q2, Q10 and Q15 as evidence (3 of 4 people).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-017",
+    "section": "Write and confirm the problem statement",
+    "example": "Count people, not quotes",
+    "code": "quotes = [('Q5', 'P1'), ('Q11', 'P4')]\nquotes.append(('Q17', 'P1'))\npeople = {person for quote, person in quotes}\ncohort = ['P1', 'P2', 'P3', 'P4']\ncorrected_count = len(people) == 2 and len(quotes) == 3 and len(people) / len(cohort) <= .5\nreply = \"Asha (P1, role-played) replied to the draft: 'sort of, but the checking is the longer part.'\"\nconfirmation = 'sort of' in reply and 'the checking is the longer part' in reply and not reply.endswith(\"'yes.'\")",
+    "claims": [
+      {
+        "var": "corrected_count",
+        "text": "2 of 4 people (3 quotes)",
+        "expect": true
+      },
+      {
+        "var": "confirmation",
+        "text": "Treat 'sort of' as no confirmation",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-018",
+    "section": "Role-play a discovery call with a vague request",
+    "example": "Classify questions from a transcript",
+    "code": "turns = [\"Min 3 PM: 'Tell me about the last time the Monday list was wrong.' Dana: 'Last Tuesday, two vans were a week overdue.'\", \"Min 5 PM: 'Who looked at it next?' Dana: 'Marcus, the planner.'\", \"Min 7 PM: 'Would a dashboard help?' Dana: 'Sure.'\", \"Min 9 PM: 'What were you trying to do with the list?' Dana: 'Know within a day which vans are overdue.'\"]\nquestions = [(int(turn.split()[1]), turn.split(\"'\")[1].lower()) for turn in turns]\nsolutions = {'dashboard', 'app', 'alert'}\nsolution_minutes = [minute for minute, question in questions if solutions.intersection(question.split())]\nmove_minutes = [minute for minute, question in questions\n                if question.startswith(('tell me about the last', 'who', 'what were you trying'))]\nmoves = move_minutes == [3, 5, 9] and solution_minutes == [7]\nsolution_timing = [minute for minute in solution_minutes if minute < 10] == [7]",
+    "claims": [
+      {
+        "var": "moves",
+        "text": "3 move questions (min 3, 5, 9); 1 non-move at minute 7",
+        "expect": true
+      },
+      {
+        "var": "solution_timing",
+        "text": "was broken at minute 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-019",
+    "section": "Scope under ambiguity and write the follow-up",
+    "example": "Date and risk check",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\ntoday = day_number('2026-12-05')\nmilestone = day_number('2026-12-18')\nrisk_check = day_number('2026-12-14')\nnames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']\ncalendar = names[milestone % 7] == 'Friday' and milestone - today == 13 and names[risk_check % 7] == 'Monday'",
+    "claims": [
+      {
+        "var": "calendar",
+        "text": "2026-12-18 is a Friday, 13 days after today, and 2026-12-14 (the risk check) is a Monday.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-020",
+    "section": "Job story with trigger and forces",
+    "example": "Rewrite a feature request as a job story",
+    "code": "story = 'When a driver hands me a key at 17:40 and says van 12 has a cracked mirror, with dispatch on the other line, I want to hand the defect over once with the detail a mechanic needs, so I can leave on time knowing it will be fixed. Workaround: paper pad, retyped into the shared sheet at end of shift.'\ntrigger, rest = story.split(', I want ', 1)\nwant, consequence = rest.split(', so I can ', 1)\noutcome, workaround = consequence.split('Workaround: ')\nrequest_terms = {'form', 'dropdown'}\njob_story = (trigger.startswith('When ') and all(x in trigger for x in ['17:40', 'key', 'dispatch'])\n             and not request_terms.intersection(want.lower().split()) and 'mechanic' in want\n             and 'leave on time' in outcome and 'paper pad' in workaround and 'retyped' in workaround)",
+    "claims": [
+      {
+        "var": "job_story",
+        "text": "I want to hand the defect over once with the detail a mechanic needs",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-021",
+    "section": "Job story with trigger and forces",
+    "example": "Fill the four forces from evidence",
+    "code": "evidence = {line.split()[0]: line.lower() for line in ['Q4 (P1, role-played): \"Retyping the pad is ten minutes I never get back.\" and the workflow measure of about 4 minutes of retyping per defect.', 'Q7 (P3): \"If I could see it at six in the morning I\\'d have the bay ready.\"', 'Q5 (P1): \"The pad lives in my jacket. It never needs a password.\"', 'Q8 (P4): \"The yard has no signal by the fuel island. If it loses a defect, that\\'s on me.\"']}\npush = '4 minutes of retyping per defect' in evidence['Q4']\nmorning_hours = {'six': 6}\npull = any(word in evidence['Q7'].split() and f'{hour:02}:00' == '06:00'\n           for word, hour in morning_hours.items()) and 'bay ready' in evidence['Q7']\nhabit = all(word in evidence['Q5'] for word in ['pad', 'jacket', 'never needs a password'])\nanxiety = all(word in evidence['Q8'] for word in ['no signal', 'loses a defect', \"that's on me\"])",
+    "claims": [
+      {
+        "var": "push",
+        "text": "about 4 min per defect (Q4)",
+        "expect": true
+      },
+      {
+        "var": "pull",
+        "text": "mechanic sees it by 06:00 (Q7)",
+        "expect": true
+      },
+      {
+        "var": "habit",
+        "text": "pad in the jacket, no password (Q5)",
+        "expect": true
+      },
+      {
+        "var": "anxiety",
+        "text": "no signal, blame if lost (Q8)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-022",
+    "section": "Job story with trigger and forces",
+    "example": "Spot and fix a story that hides its trigger and a solution",
+    "code": "prompt = \"A teammate offers two job stories for Northgate Depot. Story A: 'When I manage the fleet, I want a dashboard of open defects, so I can see defects.' Story B: 'When I start at 06:30 and some vans are marked unfit, I want to know which repairs to plan first, so I can book bays before drivers arrive.' Judge both against the finish check above and repair A. You have a finding that 5 of 6 people said the mechanic only sees defects the next morning.\"\nbad = prompt.split(\"Story A: '\", 1)[1].split(\".'\", 1)[0]\nother = prompt.split(\"Story B: '\", 1)[1].split(\".'\", 1)[0]\nrepaired = \"Story A fails: no watchable trigger, a feature in the want, circular outcome. Repaired A: 'When I open the shared sheet at 06:30 and find a defect reported at 17:40 yesterday, I want to know which vans are unfit before the first driver arrives, so I can book bays before drivers arrive.' Story B is acceptable once the workaround (sort sheet, phone the lead) is added.\".split(\"Repaired A: '\", 1)[1].split(\".'\", 1)[0]\ndef story_parts(story):\n    trigger, tail = story.split(', I want ', 1)\n    want, outcome = tail.split(', so I can ', 1)\n    return (any(word[:2].isdigit() and ':' in word for word in trigger.split()),\n            'dashboard' in want.split(),\n            want.split()[-1] == outcome.split()[-1])\ndiagnosis = story_parts(bad) == (False, True, True)\nworkaround = 'The mechanic (P3, role-played) currently sorts the shared sheet by van and phones the lead for missing detail.'\nrepair = (story_parts(repaired) == (True, False, False)\n          and story_parts(other) == (True, False, False)\n          and 'sorts the shared sheet' in workaround and 'phones the lead' in workaround)",
+    "claims": [
+      {
+        "var": "diagnosis",
+        "text": "Story A fails: no watchable trigger, a feature in the want, circular outcome.",
+        "expect": true
+      },
+      {
+        "var": "repair",
+        "text": "I want to know which vans are unfit before the first driver arrives",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-023",
+    "section": "Current workflow and alternatives incl. doing nothing",
+    "example": "A map that missed a role, and an optimistic estimate",
+    "code": "original_count = 5\nmechanic_steps = [('opens sheet', 3, 2), ('phones lead', 6, 3), ('books bay', 3, 1)]\nmap_size = original_count + len(mechanic_steps) == 8 and all(pain > 0 for task, mins, pain in mechanic_steps)\n\ndef payback(build_hours, saved_minutes):\n    return build_hours / (35 * saved_minutes / 60)\n\nsheet = [payback(6, minutes) for minutes in (3, 6, 9)]\nform = [payback(60, minutes) for minutes in (5, 9, 12)]\nspread = [round(x, 1) for x in (min(sheet), max(sheet), min(form), max(form))] == [1.1, 3.4, 8.6, 20.6]\nrecommendation = max(sheet) < min(form)",
+    "claims": [
+      {
+        "var": "map_size",
+        "text": "The map grows from 5 to 8 steps.",
+        "expect": true
+      },
+      {
+        "var": "spread",
+        "text": "sheet fix (payback 1.1 to 3.4 weeks), web form (8.6 to 20.6 weeks).",
+        "expect": true
+      },
+      {
+        "var": "recommendation",
+        "text": "The sheet fix first holds across the whole range.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-024",
+    "section": "Rank opportunities against an outcome",
+    "example": "From findings to three opportunities",
+    "code": "findings = ['F1: the mechanic learns of defects only the next morning (Q1, Q4, Q7, Q10, Q11).', 'F2: the defect arrives without the detail the mechanic needs (Q2, Q3, Q9, Q12).', 'F3: drivers learn a van is off road only when they reach it (Q6, Q13).']\nrewrites = [\"Rewrite F1 as: 'Mechanics cannot act on a defect until the morning after it is found.' Evidence: F1; Q1, Q4, Q7, Q10, Q11.\", \"Rewrite F2 as: 'Mechanics cannot tell which van or what fault a defect refers to without phoning.' Evidence: F2; Q2, Q3, Q9, Q12.\", \"Rewrite F3 as: 'Drivers cannot find out before the walk-round that their van is unfit.' Evidence: F3; Q6, Q13.\"]\ndef refs(text):\n    return {word.strip('.,;():') for word in text.split() if word.strip('.,;():').startswith(('F', 'Q'))\n            and word.strip('.,;():')[1:].isdigit()}\nstatements = [line.split(\"'\")[1] for line in rewrites]\nopportunities = (len(set(statements)) == 3 and all('cannot' in statement for statement in statements)\n                 and all(refs(finding) == refs(rewrite) for finding, rewrite in zip(findings, rewrites))\n                 and not set(' '.join(statements).lower().split()).intersection({'app', 'form', 'dashboard', 'alert'}))",
+    "claims": [
+      {
+        "var": "opportunities",
+        "text": "Check there is no solution word (app, form, dashboard, alert) in any of the three.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-025",
+    "section": "Rank opportunities against an outcome",
+    "example": "Rank with people times link and justify in two sentences",
+    "code": "inputs = [('O1', ['P1', 'P2', 'P3', 'P5', 'P6'], 2),\n          ('O2', ['P1', 'P3', 'P4', 'P6'], 2),\n          ('O3', ['P2', 'P5'], 1)]\nscores = sorted([(len(set(people)) * link, opportunity) for opportunity, people, link in inputs], reverse=True)\nranking = scores[0] == (10, 'O1')\nremaining = scores[1:] == [(8, 'O2'), (2, 'O3')]",
+    "claims": [
+      {
+        "var": "ranking",
+        "text": "Choose O1 (score 10).",
+        "expect": true
+      },
+      {
+        "var": "remaining",
+        "text": "O2 (8) is the next branch; O3 (2) waits.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-026",
+    "section": "Rank opportunities against an outcome",
+    "example": "Repair a tree that has an output, a solo opinion and a stray solution",
+    "code": "people_by_finding = {'F1': {'P1', 'P2', 'P3', 'P5', 'P6'}, 'F2': {'P1', 'P3', 'P4', 'P6'},\n                     'F3': {'P2', 'P5'}, 'F5': {'P3'}}\ncandidates = [('O1', 'F1', 2), ('O2', 'F2', 2), ('O3', 'F3', 1), ('O4', 'F5', 0), ('O5', 'F7', 1)]\nscores = sorted([(len(people_by_finding[ref]) * link, item) for item, ref, link in candidates\n                 if ref in people_by_finding and link > 0], reverse=True)\nranked_tree = scores == [(10, 'O1'), (8, 'O2'), (2, 'O3')]\ndifferent_outcome = [item for item, ref, link in candidates if ref in people_by_finding and link == 0]\nno_evidence = [item for item, ref, link in candidates if ref not in people_by_finding]\nparked = different_outcome == ['O4'] and no_evidence == ['O5']",
+    "claims": [
+      {
+        "var": "ranked_tree",
+        "text": "O1, O2, O3 ranked 10, 8, 2",
+        "expect": true
+      },
+      {
+        "var": "parked",
+        "text": "O4 parked under another outcome; O5 marked as an untested assumption",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-027",
+    "section": "Vision and strategy page with named choices",
+    "example": "Write the page and count words",
+    "code": "page = \"# Northgate defect handover: vision and strategy (synthetic case)\\n\\n**Ask:** agree this strategy by Friday 18 December 2026 so the 6-week build can start.\\n**Answer:** make the mechanic's same-evening view of the day's defects the centre of version 1 and keep the shared sheet as the record.\\n\\n## Vision\\nBy the end of next year no mechanic at the depot phones a shift lead to learn which van a defect is about.\\n\\n## Outcome (from 3.3)\\nMedian hours from defect reported (17:40) to mechanic able to act: about 15 (role-played estimate) to under 2.\\n\\n## Choices\\n- C1 [F1, F2] Start with the mechanic's same-evening view, not the driver's walk-round. We give up quick wins for drivers.\\n- C2 [F2, F4] Capture each defect once, at the source, with required detail. We give up free-text freedom.\\n- C3 [F4] Keep the shared sheet as the record in version 1. We give up a clean new database for now.\\n\\n## We will not\\n- N1 [F3, F6, K1] Build a driver mobile app: two people described a problem a driver app might address, signal is poor, and we have 6 weeks.\\n- N2 [K2] Replace the maintenance system: another team owns it.\\n- N3 [F5, K1] Add parts ordering: one person raised it, and it is a different outcome.\\n\\n## What would change our mind\\nIf two weeks of real use show under 3 minutes saved per defect, we stop and reconsider.\"\nlines = [line for line in page.splitlines() if line.strip()]\nwords = len(page.split()) == 241\nopening = any(line.startswith('**Ask:**') for line in lines[:3]) and any(\n    line.startswith('**Answer:**') for line in lines[:3])\ncounts = (sum(line.startswith('- C') for line in lines), sum(line.startswith('- N') for line in lines)) == (3, 3)",
+    "claims": [
+      {
+        "var": "words",
+        "text": "words: 241",
+        "expect": true
+      },
+      {
+        "var": "opening",
+        "text": "first 3 non-empty lines have Ask/Answer: True",
+        "expect": true
+      },
+      {
+        "var": "counts",
+        "text": "choices: 3 will-not: 3",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-028",
+    "section": "Vision and strategy page with named choices",
+    "example": "Trace every line to evidence",
+    "code": "page = \"# Northgate defect handover: vision and strategy (synthetic case)\\n\\n**Ask:** agree this strategy by Friday 18 December 2026 so the 6-week build can start.\\n**Answer:** make the mechanic's same-evening view of the day's defects the centre of version 1 and keep the shared sheet as the record.\\n\\n## Vision\\nBy the end of next year no mechanic at the depot phones a shift lead to learn which van a defect is about.\\n\\n## Outcome (from 3.3)\\nMedian hours from defect reported (17:40) to mechanic able to act: about 15 (role-played estimate) to under 2.\\n\\n## Choices\\n- C1 [F1, F2] Start with the mechanic's same-evening view, not the driver's walk-round. We give up quick wins for drivers.\\n- C2 [F2, F4] Capture each defect once, at the source, with required detail. We give up free-text freedom.\\n- C3 [F4] Keep the shared sheet as the record in version 1. We give up a clean new database for now.\\n\\n## We will not\\n- N1 [F3, F6, K1] Build a driver mobile app: two people described a problem a driver app might address, signal is poor, and we have 6 weeks.\\n- N2 [K2] Replace the maintenance system: another team owns it.\\n- N3 [F5, K1] Add parts ordering: one person raised it, and it is a different outcome.\\n\\n## What would change our mind\\nIf two weeks of real use show under 3 minutes saved per defect, we stop and reconsider.\"\nreferences = {}\nfor line in page.splitlines():\n    if line.startswith(('- C', '- N')):\n        label = line.split()[1]\n        references[label] = line.split('[', 1)[1].split(']', 1)[0].split(', ')\nfinding_ids = {'F' + str(i) for i in range(1, 7)}\nconstraint_ids = {'K1', 'K2'}\ntrace = len(references) == 6 and all(set(refs) <= (finding_ids | constraint_ids) for refs in references.values())\nparticipants = {'F1': {'P1', 'P2', 'P3', 'P5', 'P6'},\n                'F2': {'P1', 'P3', 'P4', 'P6'}, 'F5': {'P3'}}\nc1 = len(set().union(*(participants[ref] for ref in references['C1']))) == 6\nn2 = set(references['N2']) == {'K2'} and not set(references['N2']).intersection(finding_ids)\nn3 = set(references['N3']).intersection(constraint_ids) == {'K1'} and len(\n    set().union(*(participants[ref] for ref in references['N3'] if ref in participants))) == 1",
+    "claims": [
+      {
+        "var": "trace",
+        "text": "All six ids resolve.",
+        "expect": true
+      },
+      {
+        "var": "c1",
+        "text": "C1 6 of 6 people",
+        "expect": true
+      },
+      {
+        "var": "n2",
+        "text": "N2 constraint only",
+        "expect": true
+      },
+      {
+        "var": "n3",
+        "text": "N3 1 person plus K1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-029",
+    "section": "Vision and strategy page with named choices",
+    "example": "Repair a vague and untraceable strategy",
+    "code": "draft = 'Save the draft below as draft.md and run `& \"C:/Program Files/Python313/python.exe\" -B strat_check.py draft.md`. Output: \\'A FAIL no evidence or constraint\\', \\'B FAIL unknown id F9\\', \\'C FAIL no evidence or constraint\\', and the same FAIL for N1 to N3.\\n\\n# Draft strategy\\n\\n**Ask:** please review.\\n**Answer:** be the best fleet tool.\\n\\n## Choices\\n- A Be the best fleet tool\\n- B [F9] Use the sheet because it is simple\\n- C Focus on quality\\n\\n## We will not\\n- N1 Build a video game\\n- N2 Sell to other depots\\n- N3 Hire a clown'\nrepaired = \"# Northgate defect handover: vision and strategy (synthetic case)\\n\\n**Ask:** agree this strategy by Friday 18 December 2026 so the 6-week build can start.\\n**Answer:** make the mechanic's same-evening view of the day's defects the centre of version 1 and keep the shared sheet as the record.\\n\\n## Vision\\nBy the end of next year no mechanic at the depot phones a shift lead to learn which van a defect is about.\\n\\n## Outcome (from 3.3)\\nMedian hours from defect reported (17:40) to mechanic able to act: about 15 (role-played estimate) to under 2.\\n\\n## Choices\\n- C1 [F1, F2] Start with the mechanic's same-evening view, not the driver's walk-round. We give up quick wins for drivers.\\n- C2 [F2, F4] Capture each defect once, at the source, with required detail. We give up free-text freedom.\\n- C3 [F4] Keep the shared sheet as the record in version 1. We give up a clean new database for now.\\n\\n## We will not\\n- N1 [F3, F6, K1] Build a driver mobile app: two people described a problem a driver app might address, signal is poor, and we have 6 weeks.\\n- N2 [K2] Replace the maintenance system: another team owns it.\\n- N3 [F5, K1] Add parts ordering: one person raised it, and it is a different outcome.\\n\\n## What would change our mind\\nIf two weeks of real use show under 3 minutes saved per defect, we stop and reconsider.\"\nvalid_refs = {'F' + str(i) for i in range(1, 7)} | {'K1', 'K2'}\ndef lint(page):\n    bad = []\n    for line in page.splitlines():\n        if line.startswith('- '):\n            label = line.split()[1]\n            refs = line.partition('[')[2].partition(']')[0].split(', ')\n            if not set(refs) <= valid_refs:\n                bad.append(label)\n    return bad\nrequested = ['mobile app', 'maintenance system', 'parts ordering']\nrefusals = [line for line in repaired.splitlines() if line.startswith('- N')]\nstrategy = (lint(draft) == ['A', 'B', 'C', 'N1', 'N2', 'N3'] and not lint(repaired)\n            and sum(line.startswith('- C') for line in repaired.splitlines()) == 3\n            and len(refusals) == 3 and all(any(phrase in line for line in refusals) for phrase in requested))",
+    "claims": [
+      {
+        "var": "strategy",
+        "text": "all six lines ok, 3 choices, 3 refusals.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-030",
+    "section": "Three horizons and outcome roadmaps",
+    "example": "Turn one feature into an outcome and a metric",
+    "code": "def calls_per_100(calls, defects):\n    return 100 * calls / defects\nbaseline, target = [(40, 100), (15, 100)]\nrates = [calls_per_100(*period) for period in (baseline, target)]\nmetric = rates == [40, 15] and rates[1] < rates[0] and calls_per_100(30, 200) == rates[1]",
+    "claims": [
+      {
+        "var": "metric",
+        "text": "call-backs per 100 defects, 40 -> 15",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-031",
+    "section": "Three horizons and outcome roadmaps",
+    "example": "Restate three 'now' items as an outcome roadmap",
+    "code": "roadmap = [\n    ('photo', 'now', 'call-backs per 100 defects', 40, 15),\n    ('offline form', 'now', 'share before departure', 100 - 31, 90),\n    ('work order', 'now', 'median minutes to work order', 9, 1),\n    ('reminders', 'next', None, None, None),\n    ('parts lookup', 'next', None, None, None),\n    ('predictive maintenance', 'later', 'UNCERTAIN', None, None),\n]\nhorizon = {'now': 'H1', 'next': 'H2', 'later': 'H3'}\ncounts = {bucket: sum(horizon[timing] == bucket for item, timing, metric, before, after in roadmap)\n          for bucket in horizon.values()}\nhorizons = (counts == {'H1': 3, 'H2': 2, 'H3': 1} and\n            all(metric and before != after for item, timing, metric, before, after in roadmap if timing == 'now')\n            and all(metric == 'UNCERTAIN' for item, timing, metric, before, after in roadmap if timing == 'later'))\noffline = next((before, after) for item, timing, metric, before, after in roadmap if item == 'offline form') == (69, 90)",
+    "claims": [
+      {
+        "var": "horizons",
+        "text": "Three H1 rows with outcomes and metrics, two H2 items, and one H3 bet marked uncertain.",
+        "expect": true
+      },
+      {
+        "var": "offline",
+        "text": "69% -> 90%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-032",
+    "section": "Three horizons and outcome roadmaps",
+    "example": "Catch an outcome that is a feature in disguise",
+    "code": "from statistics import median\n# Illustrative paired timestamps exercise the indicator; no baseline has been collected.\ndef wait_metric(work_orders):\n    waits = [confirmed - opened for opened, confirmed in work_orders if confirmed is not None]\n    return median(waits) if waits else None\n\nunknown_baseline = wait_metric([])\nunresolved_stock_feed = True\nhorizon = 'H2' if unresolved_stock_feed else 'H1'\nconfidence = 'low' if unknown_baseline is None else 'measured'\nmetric_spec = (wait_metric([(0, 7), (2, 5), (10, 15), (3, None)]) == 5\n               and unknown_baseline is None and (confidence, horizon) == ('low', 'H2'))",
+    "claims": [
+      {
+        "var": "metric_spec",
+        "text": "median hours from work order to parts confirmed; baseline unknown; confidence low; H2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-033",
+    "section": "Dependencies and risks with owner and date",
+    "example": "Write one dependency row",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\nfields = [field.strip() for field in 'D2 | Offline daily check form | cached sign-in on tablets | Identity | Tom Eze | Noor Hale | 2027-01-20'.split('|')]\nidentifier, item, dependency, team, external_owner, internal_owner, needed = fields\nexpected_date = 'Needed by 2027-01-20'.removeprefix('Needed by ')\ndependency = (len(fields) == 7 and identifier.startswith('D') and identifier[1:].isdigit()\n              and item.lower().startswith('offline') and 'cached sign-in' in dependency\n              and team in 'Team: Identity (invented)' and external_owner in 'Owner at that team: Tom Eze (invented)' and internal_owner != external_owner\n              and day_number(needed) == day_number(expected_date))",
+    "claims": [
+      {
+        "var": "dependency",
+        "text": "D2 | Offline daily check form | cached sign-in on tablets | Identity | Tom Eze | Noor Hale | 2027-01-20",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-034",
+    "section": "Dependencies and risks with owner and date",
+    "example": "Score and sort four risks",
+    "code": "risks = [\n    ('R1', 'medium', 'high', 'Priya Rao', '2027-02-10', 'mock API; CSV export first'),\n    ('R2', 'low', 'high', 'Tom Eze', '2027-01-20', 'test on 2 tablets'),\n    ('R3', 'high', 'medium', 'Noor Hale', '2027-03-01', 'photo optional for minor items'),\n    ('R4', 'medium', 'medium', 'TBD', '2027-04-01', ''),\n]\nscale = {'low': 1, 'medium': 2, 'high': 3}\nrank = sorted(((-scale[likelihood] * scale[impact], due, risk_id)\n               for risk_id, likelihood, impact, owner, due, mitigation in risks))\nrisk_order = [(risk_id, -score) for score, due, risk_id in rank] == [('R1', 6), ('R3', 6), ('R4', 4), ('R2', 3)]\nissues = {risk_id: [name for name, invalid in [('owner', owner in ('TBD', '')), ('mitigation', not mitigation)] if invalid]\n          for risk_id, likelihood, impact, owner, due, mitigation in risks}\nincomplete = {risk_id: problems for risk_id, problems in issues.items() if problems} == {'R4': ['owner', 'mitigation']}",
+    "claims": [
+      {
+        "var": "risk_order",
+        "text": "R1=6, R3=6, R4=4, R2=3.",
+        "expect": true
+      },
+      {
+        "var": "incomplete",
+        "text": "R4 is flagged for missing owner and mitigation.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-035",
+    "section": "Dependencies and risks with owner and date",
+    "example": "A dependency owner leaves 'TBD' and the date slips",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\nrisk = {'R1': ('Priya Rao', 2, 3, '2027-02-03')}\nrequired = '2027-02-10'\nrequested = '2027-03-01'\nowner, likelihood, impact, check = risk['R1']\nupdated_risk = len(risk) == 1 and likelihood * impact == 6 and day_number(required) - day_number(check) == 7\nconfirmed_feed_owner = None\nincoming_team_contact = owner\nowner_due = '2027-01-15'\nstock_needed = '2027-04-01'\nstock_owner = ((confirmed_feed_owner or incoming_team_contact) == 'Priya Rao'\n               and day_number(owner_due) < day_number(stock_needed))\ndef route(api_arrival, tests_pass):\n    if tests_pass and day_number(api_arrival) <= day_number(required):\n        return requested\n    return 'CSV fallback'\nconditional_launch = (day_number(required) < day_number(requested)\n                      and route(required, True) == requested\n                      and route(required, False) == route('2027-02-11', True) == 'CSV fallback')",
+    "claims": [
+      {
+        "var": "updated_risk",
+        "text": "keep likelihood medium and impact high, move the check date to 2027-02-03",
+        "expect": true
+      },
+      {
+        "var": "stock_owner",
+        "text": "Priya Rao as the owner of D3",
+        "expect": true
+      },
+      {
+        "var": "conditional_launch",
+        "text": "planned 2027-03-01 if the API arrives 2027-02-10",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-036",
+    "section": "Roadmap view in GitHub Projects",
+    "example": "Plan the first three items in two-week iterations",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\nstart = day_number('2027-01-04')\ndef sprint(iso):\n    return (day_number(iso) - start) // 14 + 1\nwork_order_iteration = (start % 7 == 0\n                        and (sprint('2027-02-15'), sprint('2027-03-26')) == (4, 6)\n                        and sprint('2027-02-14') == 3)",
+    "claims": [
+      {
+        "var": "work_order_iteration",
+        "text": "Work order 4 to 6.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-037",
+    "section": "Roadmap view in GitHub Projects",
+    "example": "A dependency slips; move the bars",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\ndef monday_on_or_after(day):\n    return day + (-day) % 7\nnew_api = day_number('2027-03-10')\nstart = monday_on_or_after(new_api)\nduration = day_number('2027-03-26') - day_number('2027-02-15')\nend = start + duration\nreminder_start = monday_on_or_after(end + 1)\nwork_order = (start, end, duration) == (day_number('2027-03-15'), day_number('2027-04-23'), 39)\nreminders = reminder_start == day_number('2027-04-26') and reminder_start % 7 == 0 and reminder_start > end",
+    "claims": [
+      {
+        "var": "work_order",
+        "text": "Work orders 2027-03-15 to 2027-04-23",
+        "expect": true
+      },
+      {
+        "var": "reminders",
+        "text": "Reminders start after work orders end: Monday 2027-04-26.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-038",
+    "section": "Score value against effort on a 2x2",
+    "example": "Write anchors from a person-month estimate",
+    "code": "def effort(months):\n    return 1 + sum(months > upper for upper in (1, 2, 3, 5))\n\ndef box(value, effort_score):\n    quadrants = {(False, False): 'Fill in', (False, True): 'Avoid',\n                 (True, False): 'Do first', (True, True): 'Plan'}\n    return quadrants[value > 3, effort_score >= 3]\n\nvalue_by_pain = {'monthly': 3}\nvalue_score = value_by_pain['monthly']\neffort_score = effort(3)\nplacement = (value_score, effort_score, box(value_score, effort_score)) == (3, 3, 'Avoid')",
+    "claims": [
+      {
+        "var": "placement",
+        "text": "Value 3, effort 3, box 'Avoid'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-039",
+    "section": "Score value against effort on a 2x2",
+    "example": "Two scorers disagree on Mobile check-in",
+    "code": "def effort(months):\n    return 1 + sum(months > upper for upper in (1, 2, 3, 5))\n\ndef box(value, effort_score):\n    quadrants = {(False, False): 'Fill in', (False, True): 'Avoid',\n                 (True, False): 'Do first', (True, True): 'Plan'}\n    return quadrants[value > 3, effort_score >= 3]\n\nscopes = [('browser page', False, 1.5), ('native, offline, store review', True, 6)]\nrequired_offline = True\nfeasible = [(label, effort(months)) for label, offline, months in scopes if offline == required_offline]\nplacement = (len(feasible) == 1 and feasible[0][1] == 5 and 'offline' in feasible[0][0]\n             and box(5, feasible[0][1]) == 'Plan' and box(5, effort(scopes[0][2])) == 'Do first')",
+    "claims": [
+      {
+        "var": "placement",
+        "text": "Effort 5 with the scope written down; the item lands in 'Plan'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-040",
+    "section": "Compute RICE scores in Python",
+    "example": "A percent sneaks into the CSV",
+    "code": "def rice(reach, impact, confidence, effort):\n    return reach * impact * confidence / effort\n\nwrong_confidence = 80\ndef confidence_valid(confidence):\n    return 0 < confidence <= 1\n\nobserved = rice(180, 2, wrong_confidence, 2)\nfixed_confidence = wrong_confidence / 100\nfixed = rice(180, 2, fixed_confidence, 2)\nnormalized = not confidence_valid(wrong_confidence) and confidence_valid(fixed_confidence) and fixed_confidence == .8\ncorrected_score = observed == 14400 and fixed == 144",
+    "claims": [
+      {
+        "var": "normalized",
+        "text": "Confidence 80 should be 0.8",
+        "expect": true
+      },
+      {
+        "var": "corrected_score",
+        "text": "Compare with the hand value 144.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-041",
+    "section": "Classify features with the Kano model",
+    "example": "Take the mode of five answers",
+    "code": "from collections import Counter\nlookup = {('like', 'dislike'): 'O', ('like', 'livewith'): 'A', ('expect', 'dislike'): 'M'}\nresponses = [('like', 'dislike')] * 3 + [('like', 'livewith'), ('expect', 'dislike')]\ncounts = Counter(lookup[response] for response in responses)\nkano = counts == {'O': 3, 'A': 1, 'M': 1} and counts.most_common(1)[0][0] == 'O'",
+    "claims": [
+      {
+        "var": "kano",
+        "text": "Performance (O), counts O3 A1 M1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-042",
+    "section": "Rank by cost of delay and WSJF",
+    "example": "Explain a disagreement",
+    "code": "def rice(reach, impact, confidence, effort):\n    return reach * impact * confidence / effort\n\ndef wsjf(user_value, urgency, risk_reduction, size):\n    return (user_value + urgency + risk_reduction) / size\naccident_rice = rice(60, 2, .8, 2)\naccident_wsjf = wsjf(8, 5, 5, 2)\nscores = accident_rice == 48 and accident_wsjf == 9\n# Use the stated rankings and the insurer deadline to choose the ordering method.\nranks = {'reach-priority': 5, 'delay-priority': 2}\ninsurer_requires_digital_next_quarter = True\npriority = scores and ranks['delay-priority' if insurer_requires_digital_next_quarter else 'reach-priority'] == 2",
+    "claims": [
+      {
+        "var": "scores",
+        "text": "Recompute both from the inputs.",
+        "expect": true
+      },
+      {
+        "var": "priority",
+        "text": "Rank it 2nd in the plan",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-043",
+    "section": "Write the trade-off paragraph",
+    "example": "Name the cut and the reason",
+    "code": "effort, capacity = 6, 8\nreserved_share = 100 * effort / capacity\ntime_left = capacity - effort\ncapacity = reserved_share == 75 and time_left * 4 == capacity",
+    "claims": [
+      {
+        "var": "capacity",
+        "text": "6 of 8, 75 percent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-044",
+    "section": "Write the trade-off paragraph",
+    "example": "One-input sensitivity check",
+    "code": "def rice(reach, impact, confidence, effort):\n    return reach * impact * confidence / effort\n\ndark_mode = 75\nimpact_score = rice(180, 1, .8, 2)\nconfidence_score = rice(180, 2, .5, 2)\nimpact = impact_score == 72 and impact_score < dark_mode\nconfidence = confidence_score == 90 and confidence_score > dark_mode",
+    "claims": [
+      {
+        "var": "impact",
+        "text": "72 < 75, so Dark mode is first.",
+        "expect": true
+      },
+      {
+        "var": "confidence",
+        "text": "90 > 75, so it stays first.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-045",
+    "section": "Write a two-page PRD",
+    "example": "Spot the solution hiding in a problem section",
+    "code": "draft = \"A draft PRD says: 'Problem: coordinators need a dashboard page with a red banner for overdue vans.' Rewrite the Problem section so it holds no solution.\".lower()\nproblem_text = 'Fleet coordinators learn a van is overdue only after a driver reports a warning light. In 40 sampled work orders last quarter, 9 vans ran 7 or more days past due.'.lower()\nknowns = '40 sampled work orders last quarter: 9 vans ran 7+ days overdue.'\nsample_size = int(knowns.split()[0])\naffected = int(knowns.split(': ')[1].split()[0])\nterms = ('dashboard', 'page', 'red banner')\nproblem = (all(term in draft and term not in problem_text for term in terms)\n           and 'driver reports a warning light' in problem_text\n           and f'in {sample_size} sampled work orders' in problem_text\n           and f'{affected} vans ran 7 or more days past due' in problem_text)",
+    "claims": [
+      {
+        "var": "problem",
+        "text": "In 40 sampled work orders last quarter, 9 vans ran 7 or more days past due.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-046",
+    "section": "Write a two-page PRD",
+    "example": "Review a PRD that fails the cold read",
+    "code": "required = 'Section heads required: Problem, Goals, Non-goals, Requirements, Success metrics, Risks, Open questions.'.removeprefix('Section heads required: ').rstrip('.').split(', ')\ndraft = {name: '' for name in required if name != 'Risks'}\ndraft['Problem'] = 'Add a dashboard page so fleet coordinators at Northgate see due vans.'\ndraft['Goals'] = 'improve maintenance'\ndef lint(sections):\n    terms = ['dashboard', 'page', 'add a']\n    issues = [name for name in required if name not in sections]\n    return issues + [term for term in terms if term in sections['Problem'].lower()]\n\nrevised = dict(draft, Problem='Fleet coordinators learn a van is overdue only after a driver reports a warning light. In 40 sampled work orders last quarter, 9 vans ran 7 or more days past due.', Risks=\"Add '## Risks' with 'Odometer data may lag up to one day; likelihood medium, impact medium; owner: data lead; mitigation: show data age on the screen'.\", Goals='Vans 7+ days overdue: 5%',\n               Requirements='List vans due within 14 days')\nlint = lint(draft) == ['Risks', 'dashboard', 'page', 'add a'] and len(revised) == 7 and not lint(revised)\nbaseline = 100 * 9 / 40\ntarget = int(revised['Goals'].split(': ')[1].rstrip('%'))\ncold_read = baseline == 22.5 and target == 5 and '14 days' in revised['Requirements']",
+    "claims": [
+      {
+        "var": "lint",
+        "text": "seven sections PASS and the problem section PASS",
+        "expect": true
+      },
+      {
+        "var": "cold_read",
+        "text": "share of vans 7+ days overdue falling from 22.5% to 5%",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-047",
+    "section": "Write user stories and check their size",
+    "example": "Run the checklist on five stories",
+    "code": "stories = [\n    ('S1', 'coordinator', 'see service due dates', 2, ()),\n    ('S2', 'coordinator', 'focus on own depot', 1, ('S1',)),\n    ('S3', 'coordinator', 'manage maintenance', 25, ()),\n    ('S4', 'depot manager', 'review overdue count', 3, ('S1',)),\n    ('S5', '', '', 1, ()),\n]\ndef lint(user, reason, days, deps):\n    conditions = {'user': not user, 'reason': not reason, 'size': days > 5, 'dependencies': len(deps) > 1}\n    return {rule for rule, invalid in conditions.items() if invalid}\nissues = {key: lint(*story) for key, *story in stories}\npassing = [key for key, flags in issues.items() if not flags] == ['S1', 'S2', 'S4']\nfailures = issues['S3'] == {'size'} and issues['S5'] == {'user', 'reason'}",
+    "claims": [
+      {
+        "var": "passing",
+        "text": "S1, S2 and S4 pass.",
+        "expect": true
+      },
+      {
+        "var": "failures",
+        "text": "S3 fails size; S5 fails user and reason.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-048",
+    "section": "Write user stories and check their size",
+    "example": "Split a story that hides a dependency chain",
+    "code": "original = {'S3a': (2, ()), 'S3b': (3, ('S3a',)), 'S3c': (2, ('S3b',)), 'S3d': (4, ('S3c', 'S4'))}\ndependency_count = len(original['S3d'][1]) == 2 and set(original['S3d'][1]) == {'S3c', 'S4'}\ndef schedulable(days, dependencies, ready):\n    return days <= 5 and len(dependencies) <= 1 and set(dependencies) <= ready\n\nreplacement = {'S3d1': (1, ('S3a',)), 'S3d2': (4, ('vendor review',))}\nready = {'S3a', 'S3b', 'S3c', 'S4'}\nsplit = ([item for item, (days, deps) in replacement.items() if schedulable(days, deps, ready)] == ['S3d1']\n         and schedulable(*replacement['S3d2'], ready | {'vendor review'}))",
+    "claims": [
+      {
+        "var": "dependency_count",
+        "text": "S3d has two (S3c and S4).",
+        "expect": true
+      },
+      {
+        "var": "split",
+        "text": "S3d1 (red marker, depends on S3a) goes into the next iteration; S3d2 (email) waits for the vendor review",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-049",
+    "section": "Write given/when/then acceptance criteria",
+    "example": "Make a vague criterion testable",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\ntoday = day_number('2026-12-07')\ndates = {'VAN-01': '2026-12-10', 'VAN-03': '2026-12-22'}\nlisted = {van for van, due in dates.items() if 0 <= day_number(due) - today <= 14}\ndue_list = listed == {'VAN-01'}",
+    "claims": [
+      {
+        "var": "due_list",
+        "text": "VAN-01 is listed and VAN-03 is not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-050",
+    "section": "Write given/when/then acceptance criteria",
+    "example": "Add the failure case for a story",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\ndef board(records, today):\n    groups = {'Due': [], 'Missing date': []}\n    for van, due in records:\n        if not due:\n            groups['Missing date'].append(van)\n        elif 0 <= day_number(due) - today <= 14:\n            groups['Due'].append(van)\n    return groups\nsections = board([('VAN-05', None), ('VAN-01', '2026-12-10')], day_number('2026-12-07'))\nmissing = sections['Missing date'] == ['VAN-05'] and sections['Due'] == ['VAN-01']",
+    "claims": [
+      {
+        "var": "missing",
+        "text": "VAN-05 appears in a section named 'Missing date' and is not omitted from the board.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-051",
+    "section": "Write given/when/then acceptance criteria",
+    "example": "Prove that a boundary criterion catches an off-by-one change",
+    "code": "from operator import le, lt\ndata = [('VAN-01', 3), ('VAN-02', 14), ('VAN-03', 15), ('VAN-04', -2), ('VAN-05', None)]\ndef criteria(within_window):\n    due = sorted((days, van) for van, days in data if days is not None and within_window(days, 14))\n    overdue = [van for van, days in data if days is not None and days < 0]\n    missing = [van for van, days in data if days is None]\n    return ([van for days, van in due] == ['VAN-04', 'VAN-01', 'VAN-02'],\n            overdue == ['VAN-04'], missing == ['VAN-05'])\noriginal = all(criteria(le))\nmutation = criteria(lt) == (False, True, True)",
+    "claims": [
+      {
+        "var": "original",
+        "text": "Original: PASS on C1, C2, C3.",
+        "expect": true
+      },
+      {
+        "var": "mutation",
+        "text": "Mutated copy: FAIL on C1 only (C2 and C3 pass).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-052",
+    "section": "State non-functional requirements as numbers",
+    "example": "Replace 'fast' with a measurable latency requirement",
+    "code": "# Illustrative server-log fixtures test both boundaries of the requirement.\ndef complies(log, report_day):\n    durations = [ms for day, ms in log if 0 <= report_day - day < 7]\n    return len(durations) >= 200 and 100 * sum(ms <= 800 for ms in durations) >= 95 * len(durations)\nlog = [(1, 5000)] + [(2, 800)] * 190 + [(8, 801)] * 10\nlatency_spec = (complies(log, 8) and not complies(log[1:-1], 8)\n                and not complies(log + [(8, 801)], 8))",
+    "claims": [
+      {
+        "var": "latency_spec",
+        "text": "95% of board loads complete in 800 ms or less over a rolling 7 days (at least 200 loads)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-053",
+    "section": "State non-functional requirements as numbers",
+    "example": "Choose an availability target and compute the downtime budget",
+    "code": "from fractions import Fraction\nmonth_minutes = 30 * 24 * 60\ncheck_minutes = 5\nchecks = month_minutes // check_minutes\navailability = [Fraction(995, 1000), Fraction(999, 1000)]\nbudgets = [(1 - threshold) * month_minutes for threshold in availability]\nallowed_checks = [int((1 - threshold) * checks) for threshold in availability]\nrecommended_budget = (budgets == [216, Fraction(216, 5)] and allowed_checks == [43, 8]\n                      and allowed_checks[0] * check_minutes <= budgets[0]\n                      and (allowed_checks[0] + 1) * check_minutes > budgets[0])",
+    "claims": [
+      {
+        "var": "recommended_budget",
+        "text": "99.5% of 5-minute external checks succeed each calendar month (budget 216 minutes)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-054",
+    "section": "State non-functional requirements as numbers",
+    "example": "Catch an outlier that the average and p95 hide",
+    "code": "from statistics import mean, median\nfrom math import ceil\nloads = [180, 210, 190, 220, 250, 240, 200, 230, 260, 300, 310, 280, 270, 205, 215, 225, 1900, 235, 245, 255]\ndef rank_percentile(sample, percentile):\n    return sorted(sample)[ceil(len(sample) * percentile / 100) - 1]\nmean_pass = mean(loads) == 321 and mean(loads) < 800 and median(loads) == 237.5\noutlier = ([max(loads), rank_percentile(loads, 95), rank_percentile(loads, 99)] == [1900, 310, 1900]\n           and 100 * sum(ms > 800 for ms in loads) / len(loads) == 5)",
+    "claims": [
+      {
+        "var": "mean_pass",
+        "text": "The mean (321 ms) passes 'under 800 ms'",
+        "expect": true
+      },
+      {
+        "var": "outlier",
+        "text": "max 1900, p95 310, p99 1900, share over 800 ms = 5%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-055",
+    "section": "Break a feature into issues on a board",
+    "example": "Turn one requirement into a labelled issue",
+    "code": "def date_status(date_text):\n    if not date_text:\n        return 'missing_date'\n    year, month, day = map(int, date_text.split('-'))\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    if 1 <= month <= 12 and 1 <= day <= lengths[month - 1]:\n        return 'valid'\n    return 'bad_date'\n\ndates = ['', '2026-02-30', '2026-12-07']\nstatuses = sorted((date_status(date_text) for date_text in dates), key=lambda status: status != 'valid')\nquality_groups = statuses == ['valid', 'missing_date', 'bad_date']",
+    "claims": [
+      {
+        "var": "quality_groups",
+        "text": "they appear as missing_date and bad_date at the end instead of crashing the run",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-056",
+    "section": "Break a feature into issues on a board",
+    "example": "Run the checker and read the roadmap",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\nfirst_end = day_number('2026-12-17')\nold_start, old_end = map(day_number, ['2026-12-16', '2026-12-21'])\nduration = old_end - old_start + 1\nnew_start = first_end + 1\nnew_end = new_start + duration - 1\nlate_dependency = old_start < first_end\nrepair = ((new_start, new_end) == tuple(map(day_number, ['2026-12-18', '2026-12-23']))\n          and new_end - new_start + 1 == duration == 6)",
+    "claims": [
+      {
+        "var": "late_dependency",
+        "text": "#2: starts 2026-12-16 before #1 ends 2026-12-17",
+        "expect": true
+      },
+      {
+        "var": "repair",
+        "text": "start 2026-12-18 and target 2026-12-23 (same length, six days)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-057",
+    "section": "Break a feature into issues on a board",
+    "example": "Review a faulty plan with two defects",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\nprerequisite_end = day_number('2026-12-23')\nold_start = day_number('2026-12-20')\nnew_start = prerequisite_end + 1 + (-(prerequisite_end + 1)) % 7\nnew_end = new_start + 4 - 1\ndependency_repair = (old_start < prerequisite_end < new_start and\n                     (new_start, new_end) == tuple(map(day_number, ['2026-12-28', '2026-12-31'])))\ndef run(checks):\n    return len(checks), int(not all(checks))\ncriteria = 'Rewrite #6: Given the five checks from the spec, when check_spec.py runs on the main branch, then it prints five results and exits 0 only if all pass'.lower()\ncriterion_repair = (all(marker in criteria for marker in ('given the five', ', when ', ', then '))\n                    and run([True] * 5) == (5, 0) and run([True] * 4 + [False]) == (5, 1))",
+    "claims": [
+      {
+        "var": "dependency_repair",
+        "text": "Set #4 to 2026-12-28..2026-12-31.",
+        "expect": true
+      },
+      {
+        "var": "criterion_repair",
+        "text": "it prints five results and exits 0 only if all pass",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-058",
+    "section": "Write a spec with five measurable acceptance checks",
+    "example": "Turn a vague wish into a latency check",
+    "code": "from math import ceil\n# Synthetic stub durations exercise the p95 boundary and one additional slow lookup.\nvehicles = ['VAN-' + str(i).zfill(3) for i in range(200)]\ndef run_stub(slow_count):\n    times = [51 if i < slow_count else 50 for i, van in enumerate(vehicles)]\n    return sorted(times)[ceil(.95 * len(times)) - 1]\nlatency = len(set(vehicles)) == 200 and run_stub(10) == 50 and run_stub(11) > 50",
+    "claims": [
+      {
+        "var": "latency",
+        "text": "the 95th percentile of 200 single-van mileage lookups is at most 50 ms.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-059",
+    "section": "Write a spec with five measurable acceptance checks",
+    "example": "Repair a spec with an untestable check and a missing non-goal",
+    "code": "def status(days):\n    if days < 0:\n        return 'overdue'\n    if days <= 14:\n        return 'due_soon'\n    return 'ok'\nboundary = [status(days) for days in [-1, 0, 14, 15]] == ['overdue', 'due_soon', 'due_soon', 'ok']\n# In-memory CSV fixture with synthetic private columns.\ninput_text = b'van_id,driver_name,driver_phone,days\\nVAN-01,ROLE_A,000,14\\n'\nsnapshot = bytes(input_text)\nheader = input_text.splitlines()[0].decode().split(',')\noutput_header = [field for field in header if not field.startswith('driver_')]\nprivacy = (output_header == ['van_id', 'days'] and not any(field.startswith('driver_') for field in output_header)\n           and input_text == snapshot)",
+    "claims": [
+      {
+        "var": "boundary",
+        "text": "14 days left = due_soon and 15 = ok.",
+        "expect": true
+      },
+      {
+        "var": "privacy",
+        "text": "the output header has no column starting with driver_, and vans.csv is byte-for-byte unchanged",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-060",
+    "section": "Turn the checks into runnable scripts",
+    "example": "Write and run the run-time check",
+    "code": "# Exercise the check with deterministic clock readings and a 400-row report fixture.\ndef check_runtime(vans, clock):\n    start = clock()\n    report = [(van, days <= 14) for van, days in vans]\n    elapsed = clock() - start\n    return elapsed <= 3.0, len(report), elapsed\nvans = [('VAN-' + str(i).zfill(3), i % 30) for i in range(400)]\ndef timed(end):\n    readings = iter([8, end])\n    return check_runtime(vans, lambda: next(readings))\nruntime_contract = timed(11) == (True, 400, 3.0) and timed(11.25) == (False, 400, 3.25)",
+    "claims": [
+      {
+        "var": "runtime_contract",
+        "text": "for 400 vans (need <= 3.00 s)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-061",
+    "section": "Turn the checks into runnable scripts",
+    "example": "Fail on purpose and read the result",
+    "code": "from decimal import Decimal\nvans = list(range(70))\nprice, budget = Decimal('0.002'), Decimal('0.010')\ndef run(batch_size):\n    calls = len(range(0, len(vans), batch_size))\n    cost = calls * price\n    return calls, cost, cost <= budget\nreference = run(20)\nmutated = run(1)\ncost = (mutated[:2] == (70, Decimal('0.140')) and not mutated[2]\n        and reference[1] <= budget == Decimal('0.010'))\n# Isolate the billing change while holding the four unaffected outcomes fixed.\nresults = {'C1': True, 'C2': mutated[2], 'C3': True, 'C4': True, 'C5': True}\nexit_code = int(not all(results.values()))\ncheck_result = [key for key, passed in results.items() if not passed] == ['C2'] and exit_code == 1",
+    "claims": [
+      {
+        "var": "cost",
+        "text": "70 paid calls = 0.140 GBP (need <= 0.010)",
+        "expect": true
+      },
+      {
+        "var": "check_result",
+        "text": "the other four pass; exit code is 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-062",
+    "section": "Review a generated change against the spec",
+    "example": "Find a fail behind a one-character change",
+    "code": "# Preserve the two documented boundary rows and exercise the rest with stable representative offsets.\nrows = [('G03', 15, 'ok'), ('G12', 15, 'ok')]\nrows += [('G' + str(i).zfill(2), [2, 14, 16][i % 3], ['due_soon', 'due_soon', 'ok'][i % 3])\n         for i in range(1, 21) if i not in (3, 12)]\ndef mismatches(window):\n    return [van for van, days, expected in rows if ('due_soon' if days <= window else 'ok') != expected]\nrequired, changed = 14, 15\nwrong = mismatches(changed)\nregression = required != changed and not mismatches(required) and wrong == ['G03', 'G12'] and len(rows) - len(wrong) == 18",
+    "claims": [
+      {
+        "var": "regression",
+        "text": "S1 FAIL and C1 FAIL, 18/20; the vans G03 and G12 become due_soon instead of ok.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-063",
+    "section": "Review a generated change against the spec",
+    "example": "Full review with a gap and extras",
+    "code": "# Model the supplied hunks against output, privacy and traceability requirements.\nspec = {'window': 14, 'columns': {'van_id', 'status'}, 'email': False}\nhunk = {'window': 15, 'columns': ['van_id', 'status', 'driver_name'], 'email': True, 'log': True}\nquality_results = (18, 20)\nchecks = {'S1': hunk['window'] == spec['window'],\n          'O1': set(hunk['columns']) == spec['columns'],\n          'C1': quality_results[0] == quality_results[1],\n          'C4': not any(c.startswith('driver_') for c in hunk['columns']),\n          'N1': hunk['email'] == spec['email']}\nmapped = {'S1', 'S2', 'O1', 'C1', 'C2', 'C3', 'C4', 'C5', 'N1', 'N2', 'N3', 'N4'}\nprivacy = not checks['O1'] and not checks['C4']\nuncovered = ({'O1', 'O2'} - mapped) == {'O2'}\nunrequested = set(hunk) - set(spec)\nreview = not all(checks.values()) and unrequested == {'log'}",
+    "claims": [
+      {
+        "var": "privacy",
+        "text": "O1 FAIL and C4 FAIL",
+        "expect": true
+      },
+      {
+        "var": "uncovered",
+        "text": "O2 (order) -> NOT COVERED",
+        "expect": true
+      },
+      {
+        "var": "review",
+        "text": "Decision: reject.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-064",
+    "section": "Choose and test a north-star metric",
+    "example": "Compare three candidates in a table and choose",
+    "code": "# Compare outcome sensitivity and gaming using a fixed set of service events.\n# Keep the due date fixed, as required by the following worked example.\ndue_today = 7\nservices = [('A', 5), ('B', 9), ('C', 7), ('D', 10)]\nearlier_service = [(van, 6 if van == 'B' else done) for van, done in services]\ncoordinators = ['Ada', 'Ben']\nbookings = ['A', 'B', 'C', 'D']\n\ndef metrics(events, active, reservations):\n    return {'active coordinators': len(set(active)), 'bookings created': len(reservations),\n            'on-time service rate': sum(done <= due_today for van, done in events) / len(events)}\n\nbaseline = metrics(services, coordinators, bookings)\nimproved = metrics(earlier_service, coordinators, bookings)\ngaming = metrics(services, coordinators + ['Cy'], bookings + ['A'])\nscores = {name: 3 + int(improved[name] > baseline[name]) + int(gaming[name] == baseline[name])\n          for name in baseline}\nwinner = max(scores, key=scores.get)\nnorth_star = winner == 'on-time service rate' and scores[winner] == 5\nother_candidates = all(scores[name] == 3 and improved[name] == baseline[name] < gaming[name]\n                       for name in baseline if name != winner)",
+    "claims": [
+      {
+        "var": "north_star",
+        "text": "Choose on-time service rate (5 of 5).",
+        "expect": true
+      },
+      {
+        "var": "other_candidates",
+        "text": "score 3 each and fail value and not-gameable.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-065",
+    "section": "Choose and test a north-star metric",
+    "example": "A metric that passes until due dates become editable",
+    "code": "# Construct an aggregate-equivalent cohort at the lateness boundaries of the stated edit.\nlateness = [0] * 95 + [7] * 25 + [8] * (200 - 95 - 25)\ndue_before = [0 for days in lateness]\ncompleted = tuple(due + delay for due, delay in zip(due_before, lateness))\nedited = [i for i, (due, done) in enumerate(zip(due_before, completed)) if 0 < done - due <= 7]\ndue_after = [due + 7 if i in edited else due for i, due in enumerate(due_before)]\ndef rate(due_dates, done_dates):\n    return 100 * sum(done <= due for due, done in zip(due_dates, done_dates)) / len(due_dates)\ninflation = (rate(due_before, completed), rate(due_after, completed), len(edited)) == (47.5, 60.0, 25)",
+    "claims": [
+      {
+        "var": "inflation",
+        "text": "Rate rises from 47.5% to 60.0% by editing 25 due dates, with no van serviced sooner.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-066",
+    "section": "Separate inputs, outputs and guardrails",
+    "example": "A celebrated gain that guardrails reject",
+    "code": "before, after = .475, .62\nguardrails = {'early service': (.31, .10), 'downtime': (1.60, 2.0)}\nbreaches = {name for name, (value, limit) in guardrails.items() if value > limit}\nship = after > before and not breaches\nprimary_and_guardrail = (100 * after == 62 and after > before and not ship and breaches == {'early service'})",
+    "claims": [
+      {
+        "var": "primary_and_guardrail",
+        "text": "The primary metric rose to 62%",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-067",
+    "section": "Build a KPI dashboard",
+    "example": "Generate the dashboard and check it is rerunnable",
+    "code": "from math import prod\ninputs = [.8500, .7529, .7422]\ntiles = [('Primary', prod(inputs), 'On-time completion share'),\n         ('Input 1', inputs[0], 'Due services visible'),\n         ('Input 2', inputs[1], 'Visible services booked'),\n         ('Input 3', inputs[2], 'Booked services completed on time'),\n         ('Guardrail 1', .1154, 'Early-service share'),\n         ('Guardrail 2', 1.5462, 'Average downtime in days')]\nlimits = {'Guardrail 1': .10, 'Guardrail 2': 2.0}\ndef render(items):\n    sections = []\n    for name, value, definition in items:\n        verdict = ' BREACH' if name in limits and value > limits[name] else ''\n        sections.append(f'<section><h2>{name}</h2><p>{value:.4f}{verdict}</p><small>{definition}</small></section>')\n    return '\\n'.join(sections)\ndashboard = render(tiles)\nrerunnable = (dashboard.count('<section>') == dashboard.count('<small>') == 6\n              and render(list(tiles)) == dashboard)\nbreach = ('Guardrail 1</h2><p>0.1154 BREACH' in dashboard and dashboard.count('BREACH') == 1\n          and render([('Guardrail 1', .10, 'Early-service share')]).count('BREACH') == 0)\nidentity = f'{prod(inputs):.4f}' == '0.4750'",
+    "claims": [
+      {
+        "var": "rerunnable",
+        "text": "dash.html has six tiles",
+        "expect": true
+      },
+      {
+        "var": "breach",
+        "text": "guardrail 1 is marked BREACH",
+        "expect": true
+      },
+      {
+        "var": "identity",
+        "text": "the primary equals the product of the three inputs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-068",
+    "section": "Write a hypothesis and a decision rule first",
+    "example": "Turn a vague wish into a testable hypothesis",
+    "code": "statement = 'If we auto-fill the service history on the request form, the first-time-right rate will rise by at least 3 points from 60%, because coordinators stop forgetting the last service date.'\nbaseline = 60\nminimum_lift = 3\ndef actionable(after):\n    return after - baseline >= minimum_lift\nhypothesis = (statement.startswith('If we auto-fill') and 'forgetting the last service date' in statement\n              and not actionable(62) and actionable(63) and actionable(64))",
+    "claims": [
+      {
+        "var": "hypothesis",
+        "text": "first-time-right rate will rise by at least 3 points from 60%",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-069",
+    "section": "Write a hypothesis and a decision rule first",
+    "example": "Write the three-branch rule with actions",
+    "code": "def verdict(lift, lower, upper):\n    if lift >= 3 and lower > 0:\n        return 'win'\n    if upper < 3:\n        return 'lose'\n    return 'inconclusive'\ndef day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\naction = {'win': 'roll out', 'lose': 'switch off', 'inconclusive': 'extend once'}\nbranches = action[verdict(3, .01, 6)] == 'roll out' and verdict(3, 0, 6) == 'inconclusive'\nother_branches = (action[verdict(1, -1, 2.9)] == 'switch off'\n                  and action[verdict(1, -1, 3)] == 'extend once')\nlatest_end = day_number('2027-02-07') + 2 * 7\ndeadline = latest_end == day_number('2027-02-21') < day_number('2027-02-26')",
+    "claims": [
+      {
+        "var": "branches",
+        "text": "Win: lift >= 3 points and interval lower end > 0 -> roll out.",
+        "expect": true
+      },
+      {
+        "var": "other_branches",
+        "text": "Lose: interval upper end < 3 points -> switch off.",
+        "expect": true
+      },
+      {
+        "var": "deadline",
+        "text": "after 2027-02-21, the latest end if the one 2-week extension is used.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-070",
+    "section": "Design the test: unit, split, duration, guardrails",
+    "example": "Pick the unit of randomisation",
+    "code": "from random import Random\ncoordinators = list(range(80))\nRandom(7).shuffle(coordinators)\nassignment = {person: 'control' if i < len(coordinators) // 2 else 'treatment'\n              for i, person in enumerate(coordinators)}\nrequests = [(person, attempt) for person in coordinators for attempt in range(5)]\narms = {person: set() for person in coordinators}\nfor person, attempt in requests:\n    arms[person].add(assignment[person])\nrandomization = (list(assignment.values()).count('control') == list(assignment.values()).count('treatment') == 40\n                 and all(len(variants) == 1 for variants in arms.values()))",
+    "claims": [
+      {
+        "var": "randomization",
+        "text": "Randomise by coordinator, 40 per group.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-071",
+    "section": "Simulate two groups and read the result",
+    "example": "Read a clear win",
+    "code": "from random import Random\nfrom math import sqrt\n\ndef simulate(seed, n=400):\n    rng = Random(seed)\n    control = sum(rng.random() < .60 for _ in range(n)) / n\n    treatment = sum(rng.random() < .65 for _ in range(n)) / n\n    effect = treatment - control\n    margin = 1.96 * sqrt((control * (1 - control) + treatment * (1 - treatment)) / n)\n    return 100 * effect, 100 * (effect - margin), 100 * (effect + margin)\n\ndef verdict(lift, lower, upper):\n    if lift >= 3 and lower > 0:\n        return 'win'\n    if upper < 3:\n        return 'lose'\n    return 'inconclusive'\n\nresult = simulate(2)\nwin = verdict(*result) == 'win' and tuple(round(value, 1) for value in result) == (8.5, 1.8, 15.2)",
+    "claims": [
+      {
+        "var": "win",
+        "text": "Credible win under the rule; report 8.5 points with interval 1.8 to 15.2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-072",
+    "section": "Simulate two groups and read the result",
+    "example": "A lift of exactly 5 points that is still inconclusive",
+    "code": "from random import Random\nfrom math import sqrt\n\ndef simulate(seed, n=400):\n    rng = Random(seed)\n    control = sum(rng.random() < .60 for _ in range(n)) / n\n    treatment = sum(rng.random() < .65 for _ in range(n)) / n\n    effect = treatment - control\n    margin = 1.96 * sqrt((control * (1 - control) + treatment * (1 - treatment)) / n)\n    return 100 * effect, 100 * (effect - margin), 100 * (effect + margin)\n\ndef verdict(lift, lower, upper):\n    if lift >= 3 and lower > 0:\n        return 'win'\n    if upper < 3:\n        return 'lose'\n    return 'inconclusive'\n\nlift, lower, upper = simulate(42)\ninconclusive = (verdict(lift, lower, upper) == 'inconclusive' and lift >= 3 and lower <= 0 <= upper\n                and tuple(round(value, 1) for value in (lift, lower, upper)) == (5.0, -1.7, 11.7))",
+    "claims": [
+      {
+        "var": "inconclusive",
+        "text": "Inconclusive: the lift clears 3 points but the interval includes 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-073",
+    "section": "Simulate two groups and read the result",
+    "example": "A negative lift, a rule, and a tempting 'it failed'",
+    "code": "from random import Random\nfrom math import sqrt\n\ndef simulate(seed, n=400):\n    rng = Random(seed)\n    control = sum(rng.random() < .60 for _ in range(n)) / n\n    treatment = sum(rng.random() < .65 for _ in range(n)) / n\n    effect = treatment - control\n    margin = 1.96 * sqrt((control * (1 - control) + treatment * (1 - treatment)) / n)\n    return 100 * effect, 100 * (effect - margin), 100 * (effect + margin)\n\ndef verdict(lift, lower, upper):\n    if lift >= 3 and lower > 0:\n        return 'win'\n    if upper < 3:\n        return 'lose'\n    return 'inconclusive'\n\nfrom collections import Counter\nfrom math import ceil\nfrom statistics import NormalDist\n\ninconclusive = verdict(*simulate(1)) == 'inconclusive'\noutcomes = Counter(verdict(*simulate(seed)) for seed in range(2000))\nrepeats = outcomes == {'lose': 8, 'win': 630, 'inconclusive': 1362}\np1, p2 = .60, .65\npooled = (p1 + p2) / 2\nnormal = NormalDist()\nn = ceil(((normal.inv_cdf(.975) * sqrt(2 * pooled * (1 - pooled)) +\n           normal.inv_cdf(.8) * sqrt(p1 * (1 - p1) + p2 * (1 - p2))) / (p2 - p1)) ** 2)\nplanned_sample = n == 1471",
+    "claims": [
+      {
+        "var": "inconclusive",
+        "text": "Verdict: inconclusive",
+        "expect": true
+      },
+      {
+        "var": "repeats",
+        "text": "only 8 of 2,000 runs said lose and 630 said win",
+        "expect": true
+      },
+      {
+        "var": "planned_sample",
+        "text": "re-plan with n = 1,471 per group.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-074",
+    "section": "Estimate hours saved with a range",
+    "example": "Derive minutes saved from the experiment, without double counting",
+    "code": "users, weekly_runs, typing, followup = 80, 5, 2, 30\nlifts = [-1.7, 5, 11.7]\nminutes = [typing + followup * max(0, points) / 100 for points in lifts]\nhours = [round(users * weekly_runs * saving / 60, 2) for saving in minutes] == [13.33, 23.33, 36.73]",
+    "claims": [
+      {
+        "var": "hours",
+        "text": "Hours per week: low 13.33, base 23.33, high 36.73.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-075",
+    "section": "One-page stakeholder update",
+    "example": "Repair the first three lines",
+    "code": "lines = 'Line 1: Decision needed by 18 Dec 2026: approve extending FleetDesk to three more depots. Line 2: Owner: Priya Nair. Date of update: 7 Dec 2026. Line 3: Status: AT RISK - 11% of vehicle records at new depots lack a service date.'.removeprefix('Line 1: ').replace(' Line 2: ', '\\n').replace(' Line 3: ', '\\n').splitlines()\ndef lint(draft):\n    if len(draft) < 3:\n        return False\n    return (draft[0].startswith('Decision needed by ') and 'approve extending' in draft[0]\n            and draft[1].startswith('Owner: ') and 'Date of update: ' in draft[1]\n            and draft[2].startswith('Status: ') and ' - ' in draft[2])\n\nopening = lint(lines) and not lint(['Weekly update', lines[1], lines[2], lines[0]])\nstatus_name, reason = lines[2].removeprefix('Status: ').split(' - ')\nstatus = status_name == 'AT RISK' and all(part in reason for part in ('11%', 'lack a service date'))",
+    "claims": [
+      {
+        "var": "opening",
+        "text": "Decision needed by 18 Dec 2026: approve extending FleetDesk to three more depots.",
+        "expect": true
+      },
+      {
+        "var": "status",
+        "text": "AT RISK - 11% of vehicle records at new depots lack a service date.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-076",
+    "section": "One-page stakeholder update",
+    "example": "Choose the status from facts",
+    "code": "total, missing_share, records_per_hour = 640, .11, 10\nmissing = round(total * missing_share)\nhours = missing / records_per_hour\ndate_missed, target_reachable, owner_assigned = False, True, False\ndef label(missed, reachable, owned):\n    if missed or not reachable:\n        return 'OFF TRACK'\n    return 'ON TRACK' if owned else 'AT RISK'\nworkload = missing == 70 and hours == 7 and not owner_assigned\nstatus = label(date_missed, target_reachable, owner_assigned) == 'AT RISK'",
+    "claims": [
+      {
+        "var": "workload",
+        "text": "70 of 640 vehicle records lack a service date and the clean-up (about 7 hours) has no owner yet.",
+        "expect": true
+      },
+      {
+        "var": "status",
+        "text": "Status: AT RISK",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-077",
+    "section": "One-page stakeholder update",
+    "example": "Update after a missed date, with a numbers check",
+    "code": "def day_number(iso):\n    year, month, day = map(int, iso.split('-'))\n    previous_year = year - 1\n    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n    lengths = [31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n    return (365 * previous_year + previous_year // 4 - previous_year // 100\n            + previous_year // 400 + sum(lengths[:month - 1]) + day - 1)\n\ncleanup_due = day_number('2026-12-11')\nreported = day_number('2026-12-14')\npending = 70 - 0\nmissed = pending > 0 and cleanup_due < reported\nstatus = missed and pending == 70\ndeadline = day_number('2026-12-16')\noptions_line = \"Write line 1 as a single decision: 'Decision needed by 16 Dec 2026: choose go-live on 4 Jan 2027 (A) or go-live with reminders off (B).'\"\noptions = (reported < deadline < day_number('2027-01-04')\n           and '(A)' in options_line and '(B)' in options_line and 'reminders off' in options_line)",
+    "claims": [
+      {
+        "var": "status",
+        "text": "Status: OFF TRACK - clean-up of 70 records missed its 11 Dec date.",
+        "expect": true
+      },
+      {
+        "var": "options",
+        "text": "go-live on 4 Jan 2027 (A) or go-live with reminders off (B).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-078",
+    "section": "Decision request with options",
+    "example": "Turn an open question into a request",
+    "code": "monthly, extension_cost = 2327, 10000\nalternatives = {'A': (extension_cost, monthly), 'B': (0, 0)}\ncomputed = {option: round(cost / net, 1) if net else None for option, (cost, net) in alternatives.items()}\npayback = computed == {'A': 4.3, 'B': None} and max(alternatives, key=lambda option: alternatives[option][1]) == 'A'\nrequest = 'Write line 1: Decision needed by 18 Dec 2026 (Priya Nair): reply A or B.'\nchoices = request.partition('reply ')[2].strip(\".'\").split(' or ')\nreply = set(choices) == set(alternatives) and 'Priya Nair' in request and '18 Dec 2026' in request",
+    "claims": [
+      {
+        "var": "payback",
+        "text": "payback 4.3 months (recommended).",
+        "expect": true
+      },
+      {
+        "var": "reply",
+        "text": "reply A or B.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-079",
+    "section": "Decision request with options",
+    "example": "Compare three options with the same measures",
+    "code": "from fractions import Fraction\nper_depot = Fraction(2327, 3)\noptions = {'A': (24000, 6), 'B': (20000, 3 + 3), 'C': (0, 0)}\nmonthly = {option: per_depot * depots for option, (cost, depots) in options.items()}\npayback = {option: round(float(cost / monthly[option]), 1) if monthly[option] else None\n           for option, (cost, _) in options.items()}\ncompare = payback == {'A': 5.2, 'B': 4.3, 'C': None}\nchoice = min((option for option in payback if payback[option] is not None), key=payback.get) == 'B' and monthly['B'] == 4654",
+    "claims": [
+      {
+        "var": "compare",
+        "text": "A payback 5.2 months, B 4.3 months, C not applicable.",
+        "expect": true
+      },
+      {
+        "var": "choice",
+        "text": "Recommend B: cost 20,000, net 4,654 a month at full scale, payback 4.3 months.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-080",
+    "section": "Decision request with options",
+    "example": "A request that has to survive a challenge",
+    "code": "from fractions import Fraction\nmonthly = 2327\nplanned_week, march_week = 6, 12\nextra_weeks = march_week - planned_week\nextra_months = Fraction(extra_weeks * 12, 52)\nestimated_net = monthly * extra_months\ndelay_cost = extra_weeks == 6 and round(float(extra_months), 1) == 1.4 and round(estimated_net, -2) == 3200\nrequest = 'Write: Reply B1 or B2 by 18 Dec 2026.'\noptions = 'Define B1: wave 2 in March 2027, no extra budget; B2: ask Finance for wave 2 funds in January.'\nreply = (all(code in request and code + ':' in options for code in ('B1', 'B2'))\n         and '18 Dec 2026' in request and 'January' in options and 'March 2027' in options)",
+    "claims": [
+      {
+        "var": "delay_cost",
+        "text": "delay costs about 3,200 net benefit",
+        "expect": true
+      },
+      {
+        "var": "reply",
+        "text": "Reply B1 or B2 by 18 Dec 2026.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-081",
+    "section": "Executive summary of a longer document",
+    "example": "Count and test a summary",
+    "code": "# Reconstruct the three answer-bearing sentences from FleetDesk facts in the shard.\nopening = 'Decision needed by 18 Dec 2026 from Priya Nair: approve wave 1. The eight-week pilot met its target: overdue services fell from 42 to 17 a month and booking time from 14 to 6 minutes.'\nrisk = 'Line 1: Decision needed by 18 Dec 2026: approve extending FleetDesk to three more depots. Line 2: Owner: Priya Nair. Date of update: 7 Dec 2026. Line 3: Status: AT RISK - 11% of vehicle records at new depots lack a service date.'.split(' Line 3: ')[1].replace('11%', '11 percent')\nsummary = opening + ' ' + risk\nquestions = {'decision': ('18 Dec', 'approve wave 1'), 'result': ('42 to 17', 'overdue'),\n             'risk': ('11 percent', 'lack a service date')}\nanswers = {question for question, terms in questions.items() if all(term in summary for term in terms)}\ncold_read = answers == set(questions) and len(summary.split()) <= 150",
+    "claims": [
+      {
+        "var": "cold_read",
+        "text": "all three questions are answerable from the text.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-082",
+    "section": "Executive summary of a longer document",
+    "example": "Rewrite a background-first summary",
+    "code": "source = \"Rewrite this opening so that it states the decision and result first: 'Background: FleetDesk is a tool built to help depot teams manage servicing. Over recent quarters the team explored approaches and gathered feedback. This report describes an eight-week pilot and presents findings, costs and considerations.'\".split(\"first: '\", 1)[1].rstrip(\"'\")\nrevision = 'Decision needed by 18 Dec 2026 from Priya Nair: approve wave 1. The eight-week pilot met its target: overdue services fell from 42 to 17 a month and booking time from 14 to 6 minutes.'\nheadline, pilot_result = revision.split('. ', 1)\nopening = ('approve wave 1' not in source and 'approve wave 1' in headline and '18 Dec 2026' in headline\n           and 'Priya Nair' in headline)\nvalues = [int(token) for token in pilot_result.split() if token.isdigit()]\nresult = values == [42, 17, 14, 6] and all(before > after for before, after in zip(values[::2], values[1::2]))",
+    "claims": [
+      {
+        "var": "opening",
+        "text": "Decision needed by 18 Dec 2026 from Priya Nair: approve wave 1.",
+        "expect": true
+      },
+      {
+        "var": "result",
+        "text": "overdue services fell from 42 to 17 a month and booking time from 14 to 6 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-083",
+    "section": "Executive summary of a longer document",
+    "example": "The summary and the body disagree",
+    "code": "before, after = 42, 17\nreduction = 100 * (before - after) / before\ndrop = round(reduction, 1) == 59.5 and round(reduction) == 60\nofficial_deadline = 'Decision: approve wave 1 by 18 Dec 2026 (Priya Nair).'.split(' by ', 1)[1].split(' (', 1)[0]\ndraft = {'summary': '18 Dec 2026', 'body': '15 Dec 2026'}\nmismatches = {name for name, value in draft.items() if value != official_deadline}\nfor name in mismatches:\n    draft[name] = official_deadline\ndate = mismatches == {'body'} and len(set(draft.values())) == 1",
+    "claims": [
+      {
+        "var": "drop",
+        "text": "Compute 59.5%",
+        "expect": true
+      },
+      {
+        "var": "date",
+        "text": "Correct the body's 15 Dec.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-084",
+    "section": "One-page business summary for a non-technical reader",
+    "example": "Replace jargon",
+    "code": "old = \"Rewrite: 'The ETL job feeds the API; latency fell and the backlog of overdue services dropped from 42 to 17.'\".split(\"Rewrite: '\", 1)[1].rstrip(\"'\")\nnew = 'Overdue services fell from 42 to 17 a month over the eight-week pilot.'\njargon = ('etl', 'api', 'latency', 'backlog')\ndef flagged(text):\n    words = {word.strip('.,;').lower() for word in text.split()}\n    return {term for term in jargon if term in words}\ndef numbers(text):\n    return [int(word.strip('.')) for word in text.split() if word.strip('.').isdigit()]\nplain_language = (flagged(old) == set(jargon) and not flagged(new)\n                  and numbers(old) == numbers(new) == [42, 17] and 'a month' in new and 'eight-week' in new)",
+    "claims": [
+      {
+        "var": "plain_language",
+        "text": "Overdue services fell from 42 to 17 a month over the eight-week pilot.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-085",
+    "section": "One-page business summary for a non-technical reader",
+    "example": "Catch a number that is not on the dashboard",
+    "code": "draft = 'saving 2,400 a month'\ndashboard = {'net benefit': 2327}\ndef numbers_off_dashboard(sentence):\n    tokens = [word.replace(',', '') for word in sentence.split()]\n    return [int(word) for word in tokens if word.isdigit() and int(word) not in dashboard.values()]\nmismatch = numbers_off_dashboard(draft) == [2400]\ncorrected = not numbers_off_dashboard(draft.replace('2,400', format(dashboard['net benefit'], ',')))",
+    "claims": [
+      {
+        "var": "mismatch",
+        "text": "numbers not on dashboard: [2400]",
+        "expect": true
+      },
+      {
+        "var": "corrected",
+        "text": "Replace 2,400 with 2,327 and re-run the script.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-086",
+    "section": "Five-minute talk and follow-up questions",
+    "example": "Answer one follow-up in three beats",
+    "code": "script = \"'Because a rushed clean-up means wrong reminders at six depots. All six now costs 24,000 and pays back in 5.2 months, against 4.3 for two waves. So I recommend wave 1 now, and wave 2 once the first is clean.'\"\nwords = len(script.split())\ntimed_answer = len(script.strip(\"'\").split('. ')) == 3 and words / 130 * 60 < 30 and 'I recommend wave 1' in script\nmonthly = 2 * 2327\npaybacks = [round(cost / monthly, 1) for cost in (24000, 20000)] == [5.2, 4.3]",
+    "claims": [
+      {
+        "var": "timed_answer",
+        "text": "I recommend wave 1 now, and wave 2 once the first is clean.",
+        "expect": true
+      },
+      {
+        "var": "paybacks",
+        "text": "5.2 months, against 4.3 for two waves.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-087",
+    "section": "Five-minute talk and follow-up questions",
+    "example": "A question you cannot answer, in a timed talk",
+    "code": "pilot_depots = set(range(3))\ntracked_without_tool = set()\ncausal_limit = len(pilot_depots) == 3 and not tracked_without_tool and (42 - 17) > 0\nscript_words = round(3.62 * 130)\nrehearsal_seconds = 5 * 60 + 20\ntarget_seconds = 5 * 60\nwords_to_cut = script_words * (rehearsal_seconds - target_seconds) / rehearsal_seconds\ncut = round(words_to_cut, -1) == 30",
+    "claims": [
+      {
+        "var": "causal_limit",
+        "text": "the pilot had no comparison depots.",
+        "expect": true
+      },
+      {
+        "var": "cut",
+        "text": "cut about 30 words",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-088",
+    "section": "Plan a beta for an internal tool",
+    "example": "Turn a vague exit line into a numeric criterion",
+    "code": "from statistics import median, mean\ndef exit_ready(activity, tasks, p1, booking_times, survey):\n    return (len(activity) >= 2 and all(count / 8 >= .75 for count in activity[-2:])\n            and sum(tasks) / len(tasks) >= .9 and p1 == 0 and median(booking_times) <= 5\n            and len(survey) >= 6 and mean(survey) >= 4)\nbase = ([6, 6], [True] * 9 + [False], 0, [4.5, 5.5], [4] * 6)\nbeta_exit = (exit_ready(*base) and not exit_ready([5, 6], *base[1:])\n             and not exit_ready(base[0], base[1], 1, *base[3:])\n             and not exit_ready(*base[:3], [7.0], base[4]) and not exit_ready(*base[:4], [4] * 5))",
+    "claims": [
+      {
+        "var": "beta_exit",
+        "text": "active share >= 75% for 2 weeks, task success >= 90%, P1 bugs = 0, median <= 5.0 minutes, survey >= 4.0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-089",
+    "section": "Run a weekly cycle: feedback, backlog, release, metric",
+    "example": "Sort a week of feedback",
+    "code": "from collections import Counter\nitems = \"Nine feedback items arrived: 'filter hides vans in the workshop', 'can we export the calendar?', 'where is service history?', 'duplicate booking when I click twice', 'add a night-shift view', 'overdue colour hard to see', 'how do I reset my password?', 'show cost per service', 'slow on depot wifi'. Tag and count.\".split(': ', 1)[1].split(\"'. Tag\", 1)[0].strip(\"'\").split(\"', '\")\ndef tag(item):\n    if item.startswith(('can we', 'add ', 'show ')):\n        return 'request'\n    if item.startswith(('where ', 'how ')):\n        return 'question'\n    return 'bug'\ncounts = Counter(tag(item) for item in items)\nfeedback = len(items) == 9 and counts == {'bug': 4, 'request': 3, 'question': 2}",
+    "claims": [
+      {
+        "var": "feedback",
+        "text": "4 bugs, 3 requests, 2 questions (9 items).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-090",
+    "section": "Run a weekly cycle: feedback, backlog, release, metric",
+    "example": "The median improved, but who is measured?",
+    "code": "from statistics import median\nreturning = [4.8, 5.0, 5.2, 5.4, 5.6, 5.8]\nfirst_time = [9.0, 8.5]\nsegmented = ([round(median(sample), 2) for sample in (returning + first_time, returning, first_time)] == [5.5, 5.3, 8.75]\n             and median(returning + first_time) < 5.9 < median(first_time))",
+    "claims": [
+      {
+        "var": "segmented",
+        "text": "median 5.5 overall, 5.3 for returning users and 8.75 for new users",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-091",
+    "section": "Write a monthly review with a data-driven decision",
+    "example": "Apply a decision rule to four weeks",
+    "code": "weeks = [(5, 8, 6.8), (6, 8, 5.9), (7, 8, 4.7), (7, 8, 4.6)]\nvalid = [week for week, (active, cohort, median) in enumerate(weeks, 1)\n         if active / cohort >= .75 and median <= 5.0]\ndecision = valid == list(range(len(weeks) - 1, len(weeks) + 1))",
+    "claims": [
+      {
+        "var": "decision",
+        "text": "Expand: the rule is met in weeks 3 and 4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-092",
+    "section": "Write a monthly review with a data-driven decision",
+    "example": "The rule passes, but a required role has gone quiet",
+    "code": "required = {'Safety officer', 'Workshop lead'}\ninactive = {'Safety officer'}\nmissing = required.intersection(inactive)\nbasic_rule = 7 / 8 >= .75 and 4.6 <= 5.0\namended_rule = basic_rule and not missing\ndecision_week = 4\nhold = basic_rule and not amended_rule and decision_week + 1 == 5\nrequired_roles = missing == {'Safety officer'}",
+    "claims": [
+      {
+        "var": "hold",
+        "text": "Decision: hold expansion for one week",
+        "expect": true
+      },
+      {
+        "var": "required_roles",
+        "text": "required roles inactive: {'Safety officer'}",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-093",
+    "section": "Specify an AI feature with a business owner",
+    "example": "Check a spec for missing parts",
+    "code": "required = {'job', 'inputs', 'outputs', 'non-goals', 'never-do', 'fallback', 'reviewer', 'owner'}\n# In-memory specimen with the eight listed parts populated.\nspec = {'job': 'summarize the note', 'inputs': ['service note'], 'outputs': ['summary'],\n        'non-goals': ['booking'], 'never-do': ['drop the source', 'invent a date', 'suppress safety warnings'],\n        'fallback': 'human review', 'reviewer': 'workshop lead', 'owner': 'operations lead'}\ndef missing(parts):\n    return {key for key in required if not parts.get(key)}\ncomplete_spec = (len(required) == 8 and missing(spec) == set() and len(spec['never-do']) == 3\n                 and missing({key: value for key, value in spec.items() if key != 'owner'}) == {'owner'})",
+    "claims": [
+      {
+        "var": "complete_spec",
+        "text": "No part is missing; the never-do list has 3 items.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-094",
+    "section": "Specify an AI feature with a business owner",
+    "example": "Rewrite a vague request into a spec",
+    "code": "categories = {'brake', 'steering', 'tyre', 'electrical', 'service', 'other'}\ndef output_valid(note, output, human_reviewed):\n    severe = any(word in note.lower().split() for word in ('brake', 'steering'))\n    return (set(output) == {'category', 'urgent', 'summary'} and output['category'] in categories\n            and type(output['urgent']) is bool and len(output['summary']) <= 140\n            and (not severe or output['urgent'] or human_reviewed))\nmodel = {'category': 'brake', 'urgent': True, 'summary': 'x' * 140}\nspec_contract = (len(categories) == 6 and output_valid('brake trouble', model, False)\n                 and not output_valid('brake trouble', dict(model, summary='x' * 141), False))\nsafety = (not output_valid('steering trouble', dict(model, urgent=False), False)\n          and output_valid('steering trouble', dict(model, urgent=False), True))",
+    "claims": [
+      {
+        "var": "spec_contract",
+        "text": "category (6 values), urgent (2), summary (<= 140 chars)",
+        "expect": true
+      },
+      {
+        "var": "safety",
+        "text": "never mark a brake or steering note as not urgent without a human",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-095",
+    "section": "Build an evaluation set",
+    "example": "Validate a case file",
+    "code": "# Model the stated cases.json contract and exercise it with a synthetic case set.\ndef errors(cases):\n    ids = {case['id'] for case in cases}\n    hard = sum(case['difficulty'] == 'hard' for case in cases)\n    return [rule for rule, broken in [('count', len(cases) != 20), ('unique', len(ids) != len(cases)),\n                                       ('hard', hard < 5), ('pass rule', any(not c.get('pass_rule') for c in cases))]\n            if broken]\nsample = [{'id': 'case-' + str(i), 'difficulty': 'hard' if i < 5 else 'routine',\n           'pass_rule': 'mentions the supplied defect'} for i in range(20)]\nbroken = sample[:-1] + [dict(sample[0], pass_rule='')]\ncase_validation = not errors(sample) and errors(broken) == ['unique', 'pass rule']",
+    "claims": [
+      {
+        "var": "case_validation",
+        "text": "20 cases, 5 hard, no errors.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-096",
+    "section": "Timed product-sense drill",
+    "example": "Split 30 minutes and pick a customer",
+    "code": "details = 'Write the plan: 0-3 clarify, 3-8 customer, 8-13 problem, 13-21 options, 21-25 choice, 25-29 metrics, 29-30 risk.'.removeprefix('Write the plan: ').strip('.').split(', ')\nintervals = [tuple(map(int, detail.split()[0].split('-'))) for detail in details]\nagenda = (len(intervals) == 7 and intervals[0][0] == 0 and intervals[-1][1] == 30\n          and sum(end - start for start, end in intervals) == 30\n          and all(left[1] == right[0] for left, right in zip(intervals, intervals[1:])))",
+    "claims": [
+      {
+        "var": "agenda",
+        "text": "A 30-minute plan with seven blocks",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-097",
+    "section": "Timed product-sense drill",
+    "example": "Score three options and choose",
+    "code": "def rice(reach, impact, confidence, effort):\n    return reach * impact * confidence / effort\n\ninputs = {'A': (40, 2, .8, 1), 'B': (40, 1, .5, 3), 'C': (12, 2, .8, .5)}\nscores = {name: round(rice(*values), 1) for name, values in inputs.items()}\noptions = sorted(scores.items(), key=lambda item: -item[1]) == [('A', 64.0), ('C', 38.4), ('B', 6.7)]",
+    "claims": [
+      {
+        "var": "options",
+        "text": "Choose A (RICE 64.0). Runner-up C (38.4). B (6.7) is last.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-098",
+    "section": "Timed product-sense drill",
+    "example": "The interviewer changes a number mid-drill",
+    "code": "from statistics import mean, median\ndef rice(reach, impact, confidence, effort):\n    return reach * impact * confidence / effort\n\nscores = {'A': rice(40 / 2, 2, .8, 1), 'B': rice(40, 1, .5, 3), 'C': rice(12, 2, .8, .5)}\nreranked = max(scores, key=scores.get) == 'C' and round(scores['C'], 1) == 38.4 and scores['A'] == 32\nbefore = [22, 31, 18, 45, 27, 38, 25, 29, 41, 20]\nafter = [14, 19, 12, 30, 16, 21, 15, 18, 26, 13]\nchange = round(100 * (median(after) - median(before)) / median(before), 1)\npilot = (mean(before), mean(after), median(before), median(after), change) == (29.6, 18.4, 28.0, 17.0, -39.3)",
+    "claims": [
+      {
+        "var": "reranked",
+        "text": "Choose C (38.4 vs A 32.0).",
+        "expect": true
+      },
+      {
+        "var": "pilot",
+        "text": "mean 29.6 to 18.4, median 28.0 to 17.0 (change -39.3 per cent).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-099",
+    "section": "Metrics and prioritisation drill",
+    "example": "Find the segment",
+    "code": "from collections import Counter\n# Aggregate-equivalent fixture: only East changes version in week 2.\ndepots = {'North': 135, 'South': 135, 'East': 130}\nrows = []\nfor week in (1, 2):\n    for depot, n in depots.items():\n        version = 2 if depot == 'East' and week == 2 else 1\n        completed = round(n * (.55 if version == 2 else .80))\n        rows.extend((week, depot, i, version, i < completed) for i in range(n))\n\nids = {(week, depot, i) for week, depot, i, version, done in rows}\ncounts = Counter(week for week, depot, i, version, done in rows)\nquality = len(ids) == len(rows) and counts == {1: 400, 2: 400}\nhits = Counter((depot, week) for week, depot, i, version, done in rows if done)\nrates = [(round(hits[depot, 1] / n, 2), round(hits[depot, 2] / n, 2)) for depot, n in depots.items()]\nv2 = [done for week, depot, i, version, done in rows if version == 2]\nsegmentation = rates == [(.8, .8), (.8, .8), (.8, .55)] and round(sum(v2) / len(v2), 2) == .55\nlost = {depot: hits[depot, 1] - hits[depot, 2] for depot in depots}\nextra = sum(lost.values()) == lost['East'] == 32",
+    "claims": [
+      {
+        "var": "segmentation",
+        "text": "Segment lines: North 0.80 to 0.80, South 0.80 to 0.80, East 0.80 to 0.55; app v2 0.55.",
+        "expect": true
+      },
+      {
+        "var": "quality",
+        "text": "duplicate ids 0; rows per week 400 and 400.",
+        "expect": true
+      },
+      {
+        "var": "extra",
+        "text": "extra misses 32 of which East 32",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-100",
+    "section": "Conflict drill with an engineering lead",
+    "example": "Decision goes against you",
+    "code": "marks = {'data used': 1, 'listened': 1, 'trade-off named': 1, 'decision stated': 1, 'commitment shown': 0}\nevidence = [\"Say: 'I disagreed, and the decision is migration first. I will support it.'\", \"Act: move the alert item to 'next' in the roadmap and note the cost-of-delay of 4,365 euros in the risk list.\", \"Tell the depots in the stakeholder update: 'Alerts start after the migration, planned for week 4.'\"]\nactions = [phrase in step.lower() for phrase, step in zip(('support it', 'roadmap', 'week 4'), evidence)]\ninitial = sum(marks.values())\nmarks['commitment shown'] = int(all(actions))\nrubric = (initial, sum(marks.values()), len(marks)) == (4, 5, 5)",
+    "claims": [
+      {
+        "var": "rubric",
+        "text": "Peer's first score 4 of 5 (commitment 0). After the three actions, commitment shows and the score would be 5 of 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-101",
+    "section": "Assemble the dossier documents",
+    "example": "Link three documents in order",
+    "code": "pages = {'01-framing.md': '', '02-prd.md': \"Add to 02-prd.md: 'Depends on: [framing](01-framing.md)'.\", '03-backlog.md': \"Add to 03-backlog.md: 'Depends on: [PRD](02-prd.md)'.\"}\nlinks_found = {src: body.split('](')[1].split(')')[0] for src, body in pages.items() if '](' in body}\nordered = sorted(pages)\npredecessors = dict(zip(ordered[1:], ordered))\nlinks = len(links_found) == 2 and links_found == predecessors and all(target in pages for target in links_found.values())",
+    "claims": [
+      {
+        "var": "links",
+        "text": "Two OK lines: 02-prd.md to 01-framing.md and 03-backlog.md to 02-prd.md.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-102",
+    "section": "Dashboard, cross-check and present the dossier",
+    "example": "Regenerate the dashboard",
+    "code": "# Model 50 seeded vehicle slots per week. The two corrected week-1 records\n# begin at V032. Add two on-time slots per subsequent week in this fixture.\nvehicles_per_week = 50\nfirst_late_vehicle = 32\nweekly_increment = 2\nrows = [(week, vehicle, vehicle < first_late_vehicle + weekly_increment * (week - 1))\n        for week in range(1, 5) for vehicle in range(1, vehicles_per_week + 1)]\nweekly_rates = []\nfor week in range(1, 5):\n    group = [due_met for report_week, vehicle, due_met in rows if report_week == week]\n    weekly_rates.append(100 * sum(group) / len(group))\nrates = len(rows) == 200 and weekly_rates == [62, 66, 70, 74]",
+    "claims": [
+      {
+        "var": "rates",
+        "text": "Weeks 1 to 4: 62, 66, 70 and 74 per cent",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-103",
+    "section": "Dashboard, cross-check and present the dossier",
+    "example": "Cross-check finds a target that differs",
+    "code": "owner = '05-metric-tree.md'\nroadmap = '04-roadmap.md'\ndocs = {owner: '05-metric-tree.md owns {{target=85%}}.', roadmap: '04-roadmap.md was edited to {{target=80%}}.'}\ndef target(text):\n    return int(text.split('{{target=')[1].split('%}}')[0])\ndef differences(documents):\n    return {name: target(doc) for name, doc in documents.items() if target(doc) != target(documents[owner])}\nbad = differences(docs)\ndocs[roadmap] = docs[roadmap].replace('target=' + str(bad[roadmap]), 'target=' + str(target(docs[owner])))\ntarget_sync = bad == {roadmap: 80} and target(docs[owner]) == 85 and not differences(docs)",
+    "claims": [
+      {
+        "var": "target_sync",
+        "text": "The roadmap had 80 per cent; reset it to the owner's 85 per cent and the cross-check is clean.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-pm_craft-104",
+    "section": "Dashboard, cross-check and present the dossier",
+    "example": "The data changed but the documents did not",
+    "code": "baseline = 62\nbase_count = 50\nreference_hits = baseline * base_count // 100\nvehicle_flags = {'V' + str(i).zfill(3): i <= reference_hits for i in range(1, base_count + 1)}\ncorrections = ['V032', 'V033']\noriginal = 100 * sum(vehicle_flags.values()) // len(vehicle_flags)\nfor vehicle in corrections:\n    vehicle_flags[vehicle] = True\nregenerated = 100 * sum(vehicle_flags.values()) // len(vehicle_flags)\ndocuments = {number: original for number in [1, 2, 3, 4, 5, 7]}\ndocuments[6] = regenerated\nmismatched = {number: rate for number, rate in documents.items() if rate != documents[5]}\ndocuments[5] = regenerated\nfor number in documents:\n    documents[number] = documents[5]\nbaseline_sync = (original == 62 and mismatched == {6: 66} and set(documents.values()) == {66}\n                 and 85 - regenerated == 19)",
+    "claims": [
+      {
+        "var": "baseline_sync",
+        "text": "DIFF baseline (66% in the dashboard against 62% elsewhere); after the owner and all copies are set to 66% it is clean.",
+        "expect": true
+      }
+    ]
+  }
+]

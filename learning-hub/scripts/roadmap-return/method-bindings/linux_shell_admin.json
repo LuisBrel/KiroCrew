@@ -1,0 +1,23 @@
+{
+  "LNX-101-K1": [],
+  "LNX-101-K3": [],
+  "LNX-101-K4": [
+    {
+      "section": "cgroup v2 limit",
+      "example": "Create a group and show the file with the memory limit",
+      "variables": [
+        "mem_50"
+      ]
+    }
+  ],
+  "LNX-101-K5": [],
+  "LNX-101-K9": [
+    {
+      "section": "Ping",
+      "example": "Four pings and the summary",
+      "variables": [
+        "hops"
+      ]
+    }
+  ]
+}

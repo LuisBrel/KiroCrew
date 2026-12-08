@@ -1,0 +1,22 @@
+{
+  "ONCALL-101-K5": [
+    {
+      "section": "Pick a target and a window",
+      "example": "Price one more nine",
+      "variables": [
+        "bad_995"
+      ]
+    }
+  ],
+  "ONCALL-101-K7": [
+    {
+      "section": "Burn rate and two-window alerts",
+      "example": "Compute a burn rate by hand and in code",
+      "variables": [
+        "burn",
+        "days_to_exhaust"
+      ]
+    }
+  ],
+  "ONCALL-101-K8": []
+}

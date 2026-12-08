@@ -222,8 +222,14 @@ def _leaves(value, pointer=""):
         yield pointer, value
 
 
+_FENCED_CODE = re.compile(r"(?P<fence>`{3,})[^\n]*\n[\s\S]*?(?P=fence)")
 _INLINE_CODE = re.compile(r"(?<![\\`])(?P<delimiter>`+)(?!`).*?(?<!`)(?P=delimiter)(?!`)", re.S)
 _BARE_ARROWS = {"->", "→", "=>", "⇒"}
+
+
+def _prose_segments(text: str) -> list[str]:
+    """Split prose around fenced and inline code spans, which the HTML guide renders inside <code>."""
+    return _INLINE_CODE.sub("\0", _FENCED_CODE.sub("\0", text)).split("\0")
 
 
 def rubric_math(contract: dict, html: str | None = None) -> dict:
@@ -248,7 +254,7 @@ def rubric_math(contract: dict, html: str | None = None) -> dict:
         if not plain_math_field(pointer):
             continue
         read += 1
-        for prose in _INLINE_CODE.sub("\0", text).split("\0"):
+        for prose in _prose_segments(text):
             for kind, value in auto_math_segments(prose, split=_explicit_spans):
                 if kind == "auto" and value.strip() not in _BARE_ARROWS:
                     where = path_of(pointer)
@@ -265,6 +271,7 @@ AM_SPAN = re.compile(r'<math class="am"[^>]*>.*?<annotation encoding="applicatio
 TEX_FAILED = re.compile(r'<code class="tex">(.*?)</code>', re.S)
 _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 _NOT_PROSE = {"math", "code", "pre", "script", "style", "svg", "annotation", "kbd", "samp", "template"}
+_PROSE_BOUNDARY = {"br", "dd", "div", "dt", "li", "p", "td", "th", "tr"} | (_NOT_PROSE - {"math", "annotation"})
 
 
 def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple[str, str]]:
@@ -281,6 +288,9 @@ def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple
             self.stack = []  # [tag, atom-or-None, buffer-or-None, skip]
 
         def handle_starttag(self, tag, attrs):
+            parent_skipped = bool(self.stack and self.stack[-1][3])
+            if tag in _PROSE_BOUNDARY and not parent_skipped:
+                self.separate_prose()
             if tag in _VOID:
                 return
             attrs = dict(attrs)
@@ -291,14 +301,14 @@ def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple
             elif atom:
                 pointer = atom if atom.startswith("/") else ("/units/0/sections/0/" if in_lesson else "/units/0/") + atom
                 buf = [] if plain_math_field(pointer) else None
-            parent_skipped = bool(self.stack and self.stack[-1][3])
             skip = tag in _NOT_PROSE or parent_skipped
-            if tag in {"code", "pre"} and not parent_skipped:
-                for _, _, parent_buf, _ in reversed(self.stack):
-                    if parent_buf is not None:
-                        parent_buf.append("\0")
-                        break
             self.stack.append([tag, atom, buf, skip])
+
+        def separate_prose(self):
+            for _, _, parent_buf, _ in reversed(self.stack):
+                if parent_buf is not None:
+                    parent_buf.append("\0")
+                    break
 
         def handle_endtag(self, tag):
             if not any(t == tag for t, *_ in self.stack):
@@ -311,6 +321,8 @@ def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple
                                      if k == "auto" and v.strip() and v.strip() not in _BARE_ARROWS)
                 if t == tag:
                     break
+            if tag in _PROSE_BOUNDARY and not (self.stack and self.stack[-1][3]):
+                self.separate_prose()
 
         def handle_data(self, data):
             if not self.stack or self.stack[-1][3]:
@@ -338,7 +350,7 @@ def _rubric_math_output(contract: dict, page: str, explicit_spans, plain_math_fi
             continue
         read += 1
         # merged the way the guide merges them (render.plain_with_math), so a span is the guide's own unit
-        for prose in _INLINE_CODE.sub("\0", text).split("\0"):
+        for prose in _prose_segments(text):
             segs = merge_math_segments(auto_math_segments(prose, split=explicit_spans), math=("auto",), keep=("tex",))
             for kind, value in segs:
                 if kind == "auto" and value.strip() and value.strip() not in _BARE_ARROWS:

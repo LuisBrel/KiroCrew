@@ -437,7 +437,43 @@ def _conn() -> sqlite3.Connection:
 
 
 def _templates_for(course_id: str) -> list[dict]:
-    return TEMPLATES.get(course_id) or [FALLBACK_TEMPLATE]
+    built_in = TEMPLATES.get(course_id) or [FALLBACK_TEMPLATE]
+    if not SAFE_PROJECT_ID.fullmatch(course_id):
+        return built_in
+    directory = study_timer._app_data() / "imported-projects"
+    try:
+        with (directory / f"{course_id}.json").open("rb") as stream:
+            cap = 2 * 1024 * 1024
+            raw = stream.read(cap + 1)
+        document = json.loads(raw) if len(raw) <= cap else None
+    except (OSError, ValueError):
+        return built_in
+    if not isinstance(document, dict) or document.get("course_id") != course_id or document.get("version") != 1:
+        return built_in
+    briefs = document.get("projects")
+    if not isinstance(briefs, list) or len(briefs) > 64:
+        return built_in
+    seen = {template["id"] for template in built_in}
+    imported = []
+    for brief in briefs:
+        if not isinstance(brief, dict):
+            continue
+        pid, title, spec = (brief.get(key) for key in ("id", "title", "spec"))
+        if (not all(isinstance(field, str) and field.strip() for field in (pid, title, spec))
+                or not pid.startswith("roadmap-") or not SAFE_PROJECT_ID.fullmatch(pid)
+                or pid in seen or len(title) > 120 or len(spec.encode("utf-8")) > MAX_FILE_BYTES):
+            continue
+        seen.add(pid)
+        imported.append({
+            "id": pid, "title": title, "brief": "Project milestones and acceptance criteria in spec.md.",
+            "runner": "markdown",
+            "skeleton": [
+                {"path": "spec.md", "content": spec},
+                {"path": "work.md", "content": "# Project evidence\n\n## Work completed\n\n"
+                 "## Acceptance checks\n\n## Open questions\n"},
+            ],
+        })
+    return [*built_in, *imported]
 
 
 def _valid_path(path: str) -> str:

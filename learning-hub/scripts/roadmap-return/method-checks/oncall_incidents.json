@@ -1,0 +1,1887 @@
+[
+  {
+    "id": "roadmap-arithmetic-2229ef1a993077",
+    "section": "SLI as good events over valid events",
+    "example": "A flattering number from a bad definition",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('730') + Fraction('20'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "750"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-b549fda84d645d",
+    "section": "Compute SLIs from a request log",
+    "example": "Hand-check a 20-line slice",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('20') - Fraction('4'))\ncalculated_2 = (Fraction('226') + (Fraction('0.25') * (Fraction('1405') - Fraction('226'))))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "16"
+      },
+      {
+        "var": "calculated_2",
+        "text": "520.75"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-756f72d6854d67",
+    "section": "SLO one-pager for a Lambda tool",
+    "example": "Throttled runs hide in the success rate",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('92') + Fraction('4'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "96"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-14214930a8e752",
+    "section": "Metrics, dimensions, statistics, periods",
+    "example": "Duration looks fine but users complain",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('10250') / Fraction('50'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "205"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-015c056b8516ee",
+    "section": "Simulate metric aggregation",
+    "example": "Verify two 5-minute periods against hand arithmetic",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('7250') / Fraction('50'))\ncalculated_2 = (Fraction('10250') / Fraction('50'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "145"
+      },
+      {
+        "var": "calculated_2",
+        "text": "205"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-988d651a5e0556",
+    "section": "Canary health gate",
+    "example": "A seeded bad v2 halts at batch 1",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('0') / Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.00"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-6218dcf31cc05f",
+    "section": "Pick a target and a window",
+    "example": "Product asks for 99.99%",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('0.999') * Fraction('0.999'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.998"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-52910326215f61",
+    "section": "Error budget and its policy",
+    "example": "Event budget from the synthetic log",
+    "code": "from fractions import Fraction\ncalc_1 = (9298 * Fraction('0.005'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "46.49"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-5bca0cab8c2f60",
+    "section": "Burn rate and two-window alerts",
+    "example": "The 2-minute outage that is not a blip",
+    "code": "from fractions import Fraction\ncalc_1 = ((2 / Fraction('43.2'))) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "4.6"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-bfca496ea129df",
+    "section": "Severity levels",
+    "example": "Level from a raw request log",
+    "code": "from fractions import Fraction\ncalc_1 = ((3 / 9)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "33.3"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-b22e548c596a4d",
+    "section": "Stages and blast radius",
+    "example": "Compare two plans and justify the sizes",
+    "code": "from fractions import Fraction\ncalc_1 = ((4 / 8)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "50.0"
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-001",
+    "section": "Build a fair rotation table",
+    "example": "Catch a broken table with the validator",
+    "code": "table = [(\"Ana\", \"Bo\"), (\"Bo\", \"Chen\"), (\"Dara\", \"Dara\")]\nsame = [(week, primary) for week, (primary, secondary) in enumerate(table, 1) if primary == secondary]\noverlaps = [(week, person) for week, (left, right) in enumerate(zip(table, table[1:]), 1)\n            for person in set(left) & set(right)]\ndistinct_error = same == [(3, \"Dara\")]\nadjacent_error = overlaps == [(1, \"Bo\")]",
+    "claims": [
+      {
+        "var": "distinct_error",
+        "text": "week 3: primary and secondary are both Dara",
+        "expect": true
+      },
+      {
+        "var": "adjacent_error",
+        "text": "week 1->2: Bo is on call two weeks in a row",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-002",
+    "section": "Write a handover note",
+    "example": "Check a finished note",
+    "code": "# Recalculate the checker result from the reported heading and word counts.\nreport = \"sections found: 5  words: 178\"\nsection_field, word_field = report.split(\"  \")\nsection_count, word_count = [int(field.split(\": \")[1]) for field in (section_field, word_field)]\nreading_minutes = word_count / 200\nreport_matches = section_count == 5 and format(reading_minutes, \".1f\") == \"0.9\" and reading_minutes <= 3",
+    "claims": [
+      {
+        "var": "report_matches",
+        "text": "Five headings, 178 words, 0.9 minutes, verdict OK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-003",
+    "section": "Write a handover note",
+    "example": "A local time slips into the note",
+    "code": "failed_hour, failed_minute = map(int, \"03:00\".split(\":\"))\nrerun_hour, rerun_minute = map(int, \"09:15\".split(\":\"))\nfailed_local = 60 * failed_hour + failed_minute\nfailed_utc = failed_local - 60\nrerun_utc = 60 * rerun_hour + rerun_minute\nconverted = divmod(failed_utc, 60) == (2, 0)\nduration = rerun_utc - failed_utc == 435 and rerun_utc - failed_local == 375",
+    "claims": [
+      {
+        "var": "converted",
+        "text": "02:00 UTC",
+        "expect": true
+      },
+      {
+        "var": "duration",
+        "text": "435 minutes, not 375",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-004",
+    "section": "Draw an escalation path",
+    "example": "Print the schedule of the path",
+    "code": "from itertools import accumulate\nwaits = [5, 10, 15, 0]\nminutes = list(accumulate([0] + waits[:-1]))\nschedule_ok = minutes == [0, 5, 15, 30]",
+    "claims": [
+      {
+        "var": "schedule_ok",
+        "text": "levels at minutes 0, 5, 15, 30",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-005",
+    "section": "Draw an escalation path",
+    "example": "Validate a weak plan",
+    "code": "from itertools import accumulate\nplan = {\"wait_minutes\": [5, 0, 15, 0]}\nwaits = plan[\"wait_minutes\"]\nmessages = [\"level \" + str(level) + \" has no timeout\"\n            for level, wait in enumerate(waits[:-1], 1) if wait <= 0]\nif not plan.get(\"early_escalation\"):\n    messages.append(\"no early-escalation rule\")\nexit_code = int(bool(messages))\nminutes = list(accumulate([0] + waits[:-1]))\nerrors_match = \"; \".join(messages) == \"level 2 has no timeout; no early-escalation rule\" and exit_code == 1\ncollision = minutes[1:3] == [5, 5]",
+    "claims": [
+      {
+        "var": "errors_match",
+        "text": "level 2 has no timeout; no early-escalation rule' and exit code 1",
+        "expect": true
+      },
+      {
+        "var": "collision",
+        "text": "levels 2 and 3 are both paged at minute 5",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-006",
+    "section": "Draw an escalation path",
+    "example": "Acknowledged, then silent",
+    "code": "from itertools import accumulate\nack_minute, horizon = 4, 20\nschedule = enumerate(accumulate([0, 5, 10, 15]), 1)\nautomatic = [level for level, minute in schedule if minute < ack_minute and minute <= horizon]\ncustomers_affected, mitigation_started = True, False\nmanual = [(minute, 2) for minute in range(ack_minute, horizon + 1)\n          if customers_affected and not mitigation_started and minute - ack_minute == 15]\nautomatic_stops = automatic == [1]\nearly_rule = manual == [(19, 2)]",
+    "claims": [
+      {
+        "var": "automatic_stops",
+        "text": "Only level 1 is paged.",
+        "expect": true
+      },
+      {
+        "var": "early_rule",
+        "text": "Minute 19 triggers the early-escalation rule and the secondary is paged by hand.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-007",
+    "section": "Page etiquette",
+    "example": "Rewrite a vague help request",
+    "code": "def missing_fields(message):\n    required = (\"page id\", \"what I see\", \"what I tried\", \"what I need\", \"who/when\")\n    page = message.split()[0]\n    fields = (\"Impact:\", \"Tried:\", \"Need:\", \"By \")\n    present = [page.startswith(\"P-\") and page[2:].isdigit()]\n    present.extend(label in message for label in fields)\n    return [label for label, found in zip(required, present) if not found]\n\nvague = \"Can someone look at the database? It's bad.\"\nimpact = (40, \"/summary\", 503, \"09:40\")\nattempts = [(\"restarted fs-01\", \"09:50\", \"no change\"), (\"switched off trends\", \"09:55\", \"no change\")]\nrewritten = (\n    \"P-208 Impact: {} percent of {} calls return {} since {} UTC. \".format(*impact)\n    + \"Tried: \" + \", \".join(\"{} at {} UTC ({})\".format(*attempt) for attempt in attempts)\n    + \". Need: someone who knows database failover to join the call. By 10:10 UTC.\"\n)\nvague_fails = \", \".join(missing_fields(vague)) == \"page id, what I see, what I tried, what I need, who/when\"\nrewrite_passes = not missing_fields(rewritten)",
+    "claims": [
+      {
+        "var": "vague_fails",
+        "text": "MISSING: page id, what I see, what I tried, what I need, who/when",
+        "expect": true
+      },
+      {
+        "var": "rewrite_passes",
+        "text": "and read OK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-008",
+    "section": "Page etiquette",
+    "example": "Two people, one page",
+    "code": "paged = {\"Ana\": 0, \"Bo\": 5}\nack_arrival = {\"Ana\": 6}\nannouncements = []\nvisible_before_secondary = [owner for minute, owner in announcements if minute <= paged[\"Bo\"]]\nrestarts = [(5, \"Bo\", \"fs-01\"), (6, \"Ana\", \"fs-01\")]\nduplicate = restarts[1][0] - restarts[0][0] <= 1 and restarts[0][2] == restarts[1][2]\nmissed_announcement = ack_arrival[\"Ana\"] > paged[\"Bo\"] and not visible_before_secondary and duplicate",
+    "claims": [
+      {
+        "var": "missed_announcement",
+        "text": "Rule 2 was missed (no announcement).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-009",
+    "section": "Measure on-call load",
+    "example": "Change the limits and explain the difference",
+    "code": "# Use the aggregate data from both worked examples; enumerate the unreported counts.\nshift_totals = [3, 5, 24 - 3 - 5 - 4, 4]\nfeasible = [(1, b, c, d) for b in range(6) for c in range(shift_totals[2] + 1) for d in range(5)\n            if 1 + b + c + d == 7 and 100 * c > 40 * shift_totals[2]]\noutcomes = set()\nfor counts in feasible:\n    masks = [(total > 4, 100 * off > 40 * total) for total, off in zip(shift_totals, counts)]\n    outcomes.add(tuple((shift, mask) for shift, mask in enumerate(masks, 1) if any(mask)))\nflags = outcomes == {((2, (True, False)), (3, (True, True)))}",
+    "claims": [
+      {
+        "var": "flags",
+        "text": "Shifts 2 and 3 are flagged (shift 3 for both reasons); shifts 1 and 4 are not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-010",
+    "section": "Measure on-call load",
+    "example": "Berlin office hours and a dirty row",
+    "code": "# Recalculate the shares from the reported totals; the raw timestamps are unavailable.\npage_count, local_off_hours, baseline_off_hours = 24, 9, 7\nshares = [round(100 * off / page_count, 1) for off in [local_off_hours, baseline_off_hours]]\nberlin_start, berlin_end, utc_offset = 8, 18, 1\nutc_window = (berlin_start - utc_offset, berlin_end - utc_offset)\nberlin_share = utc_window == (7, 17) and shares == [37.5, 29.2]\ndef valid_timestamp(row):\n    stamp = row.split(\",\", 1)[0]\n    date, divider, clock = stamp.partition(\"T\")\n    return bool(date and divider and clock.endswith(\"Z\"))\nrows = [\"2026-11-09T13:40Z,latency-p99-high\", \"2026-11-09 13:40,latency-p99-high\"]\nskipped_count = sum(not valid_timestamp(row) for row in rows)\nskipped_row = skipped_count == 1 and valid_timestamp(rows[0]) and not valid_timestamp(rows[1])",
+    "claims": [
+      {
+        "var": "berlin_share",
+        "text": "9 of 24 pages off-hours (37.5 percent), not 7 (29.2 percent)",
+        "expect": true
+      },
+      {
+        "var": "skipped_row",
+        "text": "skipped rows 1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-011",
+    "section": "SLI as good events over valid events",
+    "example": "Write a freshness SLI",
+    "code": "# Boundary probes: at the freshness cutoff, one second over, and excluded routes/statuses.\nevents = [\n    {\"route\": \"/summary\", \"status\": 200, \"data_age_s\": 600},\n    {\"route\": \"/summary\", \"status\": 200, \"data_age_s\": 601},\n    {\"route\": \"/summary\", \"status\": 404},\n    {\"route\": \"/summary\", \"status\": 503},\n    {\"route\": \"/healthz\", \"status\": 200, \"data_age_s\": 1},\n]\nvalid = [event for event in events if event[\"route\"] == \"/summary\" and 200 <= event[\"status\"] < 400]\ngood = [event for event in valid if event[\"data_age_s\"] <= 10 * 60]\nfreshness_ok = len(good) / len(valid) == 0.5 and good == events[:1] and valid == events[:2]",
+    "claims": [
+      {
+        "var": "freshness_ok",
+        "text": "Freshness = (successful /summary answers with data_age_s <= 600) / (successful valid /summary answers)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-012",
+    "section": "Compute SLIs from a request log",
+    "example": "A corrupted line and an empty slice",
+    "code": "def sli(lines):\n    parsed, skipped = [], []\n    for line_no, line in enumerate(lines, 1):\n        try:\n            route, status, latency = line.split(\",\")\n            parsed.append((route, int(status), int(latency)))\n        except ValueError:\n            skipped.append(\"skip line \" + str(line_no) + \": cannot parse\")\n    valid = [(status, latency) for route, status, latency in parsed if route == \"/summary\"]\n    if not valid:\n        return (2, \"not enough valid events\"), skipped\n    return (len(parsed), sum(status < 500 for status, latency in valid) / len(valid)), skipped\n\nsample = [\"/summary,200,25\", \"/summary,503,250\"] * 5000\noriginal, clean_errors = sli(sample)\nwith_damage, bad_errors = sli(sample + [\"bad line here\"])\nskip_preserves = original == with_damage and not clean_errors and bad_errors == [\"skip line 10001: cannot parse\"]\nguarded = sli([\"/healthz,200,5\"]) == ((2, \"not enough valid events\"), [])",
+    "claims": [
+      {
+        "var": "skip_preserves",
+        "text": "The bad line is skipped with a message and results are unchanged",
+        "expect": true
+      },
+      {
+        "var": "guarded",
+        "text": "prints 'not enough valid events' and exits with 2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-013",
+    "section": "Pick a target and a window",
+    "example": "Write the availability SLO sentence",
+    "code": "from decimal import Decimal\nmeasured, target = Decimal(\"99.5375\"), Decimal(\"99.5\")\nmeets_target = round(measured, 2) == Decimal(\"99.54\") and measured >= target\noutage_day, today, window = 23, 33, 28\nrolling_keeps = today - window < outage_day <= today and today - outage_day == 10",
+    "claims": [
+      {
+        "var": "meets_target",
+        "text": "measured 99.54% already meets 99.5%",
+        "expect": true
+      },
+      {
+        "var": "rolling_keeps",
+        "text": "an outage should still count 10 days later",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-014",
+    "section": "Error budget and its policy",
+    "example": "Write a two-level policy and find the trigger",
+    "code": "from decimal import Decimal\nbudget = Decimal(\"43.2\")\nthresholds = {budget * fraction: action for fraction, action in\n              [(Decimal(\"0.75\"), \"fixes only\"), (Decimal(\"1\"), \"freeze and reliability sprint\")]}\nl1 = thresholds.get(Decimal(\"32.4\")) == \"fixes only\"\nl2 = thresholds.get(Decimal(\"43.2\")) == \"freeze and reliability sprint\"",
+    "claims": [
+      {
+        "var": "l1",
+        "text": "L1 at 32.4 bad minutes (fixes only)",
+        "expect": true
+      },
+      {
+        "var": "l2",
+        "text": "L2 at 43.2 (freeze and reliability sprint)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-015",
+    "section": "Burn rate and two-window alerts",
+    "example": "Outage fires, blip does not",
+    "code": "def evaluate(failures):\n    from itertools import accumulate\n    prefix = list(accumulate([0] + failures))\n    def burn(index, window):\n        return (prefix[index + 1] - prefix[index + 1 - window]) / (window * 100 * 0.001)\n    pages = []\n    peak_long, peak_short = 0, 0\n    for index in range(359, len(failures)):\n        short, long = burn(index, 5), burn(index, 60)\n        peak_short, peak_long = max(peak_short, short), max(peak_long, long)\n        if short >= 14.4 and long >= 14.4:\n            pages.append((index, \"page-fast\"))\n        elif burn(index, 30) >= 6 and burn(index, 360) >= 6:\n            pages.append((index, \"page-slow\"))\n    return pages, peak_short, peak_long\n\npages, short, long = evaluate([0] * 400 + [100] * 30 + [0] * 360)\noutage = pages[0] == (400, \"page-fast\") and (short, long) == (1000, 500)\npages, short, long = evaluate([0] * 400 + [20] * 2 + [0] * 360)\nblip = not pages and short == 80 and round(long, 1) == 6.7 and long < 14.4",
+    "claims": [
+      {
+        "var": "outage",
+        "text": "Outage pages at minute 400 with page-fast",
+        "expect": true
+      },
+      {
+        "var": "blip",
+        "text": "blip never pages because the 1-hour burn peaks at 6.7",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-016",
+    "section": "SLO one-pager for a Lambda tool",
+    "example": "Write and check the one-pager",
+    "code": "# Minimal one-pager with representative indicator entries.\nnote = [\n    \"Window: rolling 28 days\",\n    \"SLI-1: availability | Target: 99.5% | Source: requests | Action: inspect failures\",\n    \"SLI-2: latency | Target: 99% | Source: timings | Action: inspect slow calls\",\n    \"SLI-3: freshness | Target: 99% | Source: data ages | Action: inspect refresh\",\n]\ndef lint(lines):\n    issues = []\n    indicators = [line for line in lines if line.startswith(\"SLI-\")]\n    if len(indicators) != 3 or not any(line.startswith(\"Window: \") for line in lines):\n        issues.append(\"missing indicators or window\")\n    for line in indicators:\n        heading, *columns = line.split(\" | \")\n        fields = dict(column.split(\": \", 1) for column in columns)\n        if \"%\" not in fields.get(\"Target\", \"\") or not fields.get(\"Source\"):\n            issues.append(heading + \": missing target or source\")\n        if not fields.get(\"Action\"):\n            issues.append(heading.split(\":\")[0] + \": no action when missed\")\n    return issues\n\nmutated = note[:-1] + [note[-1].rsplit(\" | \", 1)[0]]\nmutation_detected = not lint(note) and lint(mutated) == [\"SLI-3: no action when missed\"]",
+    "claims": [
+      {
+        "var": "mutation_detected",
+        "text": "Checker prints OK on the real note and 'SLI-3: no action when missed' on the mutated copy.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-017",
+    "section": "Symptom versus cause",
+    "example": "Classify ten alerts",
+    "code": "def route(visible, actionable, contained, hours_to_impact):\n    if actionable and (visible or hours_to_impact <= 1):\n        return \"page\"\n    if actionable and not contained:\n        return \"ticket\"\n    return \"dashboard\"\n\nsignals = [\n    (\"success\", True, True, False, 0), (\"p95\", True, True, False, 0),\n    (\"freshness\", True, True, False, 0), (\"one CPU\", False, False, True, 999),\n    (\"disk 85\", False, True, False, (100 - 85) * 24 / 1),\n    (\"disk 97\", False, True, False, (100 - 97) / 5),\n    (\"queue\", False, True, False, 999), (\"one unhealthy\", False, False, 7 > 0, 999),\n    (\"log lines\", False, False, True, 999), (\"registry\", False, False, True, 999),\n]\ngroups = {}\nfor name, *facts in signals:\n    groups.setdefault(route(*facts), []).append(name)\nroutes_match = groups == {\n    \"page\": [\"success\", \"p95\", \"freshness\", \"disk 97\"],\n    \"ticket\": [\"disk 85\", \"queue\"],\n    \"dashboard\": [\"one CPU\", \"one unhealthy\", \"log lines\", \"registry\"],\n}",
+    "claims": [
+      {
+        "var": "routes_match",
+        "text": "Four alerts page: the three symptoms (success rate, p95 latency, freshness) and disk 97% growing 5% per hour.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-018",
+    "section": "Symptom versus cause",
+    "example": "One team's cause is another's symptom",
+    "code": "# Three incident-relative times consistent with the observed one-minute overlap.\nincidents = [(0, 0), (0, 1), (0, -1)]\nsymptom_action = (\"check site-registry status\", \"enable cached responses\")\ndependency_action = (\"check site-registry status\", \"enable cached responses\")\ncovered = all(abs(symptom - dependency) <= 1 for symptom, dependency in incidents)\nunique_actions = set(dependency_action) - set(symptom_action)\nroute = \"dashboard\" if covered and not unique_actions else \"page\"\ncausal_signal = route == \"dashboard\"",
+    "claims": [
+      {
+        "var": "causal_signal",
+        "text": "'site-registry returns 5xx' as a dashboard line",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-019",
+    "section": "Choose a threshold from data",
+    "example": "Read quiet versus incident levels",
+    "code": "quiet_max, outage_center = 1.93, 6\nblip = [5.0, 5.0]\nthreshold = 3.0\nseparates_quiet = quiet_max < 2 < threshold < min(blip) < outage_center\nblip_crosses = any(value > threshold for value in blip) and sum(value > threshold for value in blip) < 3",
+    "claims": [
+      {
+        "var": "separates_quiet",
+        "text": "Choose a threshold between 2 and 5; 3.0 is a sensible round number.",
+        "expect": true
+      },
+      {
+        "var": "blip_crosses",
+        "text": "Blips mean a threshold alone is not enough: add M of N.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-020",
+    "section": "Choose a threshold from data",
+    "example": "Compare two thresholds on the same series",
+    "code": "# Representative values obey the stated quiet, blip, and outage ranges.\noutages = [(200, 215), (700, 706), (1100, 1130)]\nseries = [0.79] * 1440\nfor start, stop in outages:\n    series[start:stop] = [6.0] * (stop - start)\nseries[40:42] = [5.0, 5.0]\ndef pages(threshold, window):\n    previous = False\n    result = []\n    for end in range(window, len(series) + 1):\n        state = all(value > threshold for value in series[end - window:end])\n        if state and not previous:\n            result.append(end - 1)\n        previous = state\n    return result\na, b = pages(2.0, 1), pages(3.0, 5)\ndelay = [slow - fast for fast, slow in zip(a[1:], b)]\nsetting_b = len(b) == len(outages) and all(lo <= page < hi for (lo, hi), page in zip(outages, b)) and delay == [4] * 3 and a[0] == 40",
+    "claims": [
+      {
+        "var": "setting_b",
+        "text": "no false pages and no missed outage, but pages arrive 4 minutes later than setting A.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-021",
+    "section": "Choose a threshold from data",
+    "example": "Missed event from too much smoothing",
+    "code": "from statistics import mean\nseries = [0.79] * 30\nseries[10:16] = [6.0] * 6\naverages = [mean(series[start:start + 5]) for start in range(0, len(series), 5)]\ncoarse_fires = any(sum(value > 1.5 for value in averages[end - 3:end]) == 3\n                   for end in range(3, len(averages) + 1))\nfine_counts = [sum(value > 3 for value in series[end - 5:end]) for end in range(11, 17)]\nshort_outage = not coarse_fires and any(count >= 3 for count in fine_counts) and max(fine_counts) == 5",
+    "claims": [
+      {
+        "var": "short_outage",
+        "text": "it misses the 6-minute outage. Use the 1-minute period with 3 of 5 (row C) or 5 of 5 (row B).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-022",
+    "section": "Make an alert actionable",
+    "example": "Repair a bare alert",
+    "code": "required = {\"what\", \"impact\", \"since\", \"link\", \"first_step\"}\nbare = {\"what\": \"ALARM fleet-summary-errors\"}\nsuccess, target, minutes = 93.1, 99, 10\nalert = {\n    \"what\": \"Success rate {}% (target {}%) for {} min on /summary\".format(success, target, minutes),\n    \"impact\": str(round(100 - success)) + \"% of site dashboards fail to load\",\n    \"since\": \"2026-12-05T02:14Z\",\n    \"link\": \"runbook/summary-errors\",\n    \"first_step\": \"Check the deploy list; if a release went out in the last hour, roll back.\",\n}\nbare_missing = required - set(bare) == {\"impact\", \"since\", \"link\", \"first_step\"} and \"%\" not in bare[\"what\"]\ncomplete = all(alert.get(field, \"\").strip() for field in required) and \"7%\" in alert[\"impact\"] and success < target",
+    "claims": [
+      {
+        "var": "bare_missing",
+        "text": "impact, since, link and first_step missing (what is only a label).",
+        "expect": true
+      },
+      {
+        "var": "complete",
+        "text": "good1 passes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-023",
+    "section": "Review a week of pages",
+    "example": "Label six pages by hand",
+    "code": "from collections import Counter\npages = [(\"success\", \"fixed\"), (\"CPU\", \"self_resolved\"), (\"CPU\", \"known_benign\"),\n         (\"freshness\", \"fixed\"), (\"instance\", \"duplicate\"), (\"error log\", \"known_benign\")]\nfixed = sum(outcome == \"fixed\" for alert, outcome in pages)\nnoise = Counter(alert for alert, outcome in pages if outcome != \"fixed\")\nshare = fixed == 2 and len(pages) == 6 and round(100 * fixed / len(pages)) == 33\nnoisiest = noise.most_common(1) == [(\"CPU\", 2)]",
+    "claims": [
+      {
+        "var": "share",
+        "text": "Actionable share 33% (2 of 6).",
+        "expect": true
+      },
+      {
+        "var": "noisiest",
+        "text": "The CPU alert is the noisiest with 2 non-actionable pages.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-024",
+    "section": "Review a week of pages",
+    "example": "Run the review script",
+    "code": "# Aggregate page counts supplied for this log in the next worked example.\nstats = [(\"cpu-above-80-one-instance\", 14, 0), (\"instance-unhealthy-1-of-8\", 9, 1),\n         (\"error-log-lines-high\", 5, 0), (\"queue\", 6, 3), (\"success\", 5, 5),\n         (\"freshness\", 3, 3), (\"disk\", 2, 2)]\npages = sum(total for name, total, fixed in stats)\nactionable = sum(fixed for name, total, fixed in stats)\nby_noise = sorted(((name, total - fixed) for name, total, fixed in stats), key=lambda row: -row[1])\nshare = (actionable, pages, round(100 * actionable / pages)) == (14, 44, 32)\nranking = by_noise[:3] == [(\"cpu-above-80-one-instance\", 14),\n                          (\"instance-unhealthy-1-of-8\", 8), (\"error-log-lines-high\", 5)]",
+    "claims": [
+      {
+        "var": "share",
+        "text": "14 of 44, 32%.",
+        "expect": true
+      },
+      {
+        "var": "ranking",
+        "text": "cpu-above-80-one-instance (14), instance-unhealthy-1-of-8 (8), error-log-lines-high (5).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-025",
+    "section": "Review a week of pages",
+    "example": "Ranking by count hides the worst proportion",
+    "code": "counts = {\"cpu\": (14, 0), \"instance\": (9, 1), \"error log\": (5, 0), \"queue\": (6, 3),\n          \"success\": (5, 5), \"freshness\": (3, 3), \"disk\": (2, 2)}\nrank = sorted(counts, key=lambda name: counts[name][0] - counts[name][1], reverse=True)\nqueue_pages, queue_fixed = counts[\"queue\"]\ndemoted = sum(counts[name][1] for name in rank[:3] + [\"queue\"])\ntotal = sum(fixed for pages, fixed in counts.values())\npriorities = rank[:3] == [\"cpu\", \"instance\", \"error log\"] and (queue_pages - queue_fixed) / queue_pages == 0.5\ndemotion_risk = (demoted, total) == (4, 14)",
+    "claims": [
+      {
+        "var": "priorities",
+        "text": "Fix cpu, instance and error log first (count), downgrade queue to a ticket or raise its threshold (proportion 50%)",
+        "expect": true
+      },
+      {
+        "var": "demotion_risk",
+        "text": "4 of the 14 actionable pages come from alerts you downgrade",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-026",
+    "section": "Group, route and silence safely",
+    "example": "Deduplicate repeated pages",
+    "code": "rows = [(\"same alert\", minute) for minute in [0, 3, 7, 20]]\nlast_kept = {}\nkept = []\nfor alert, minute in rows:\n    if alert not in last_kept or minute - last_kept[alert] >= 10:\n        last_kept[alert] = minute\n        kept.append(minute)\ndedupe = kept == [0, 20] and len(rows) - len(kept) == 2",
+    "claims": [
+      {
+        "var": "dedupe",
+        "text": "Pages kept at 03:00 and 03:20; two duplicates dropped.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-027",
+    "section": "Group, route and silence safely",
+    "example": "Apply a change list and re-score",
+    "code": "counts = {\"cpu\": (14, 0), \"instance\": (9, 1), \"queue\": (6, 3), \"error log\": (5, 0),\n          \"success\": (5, 5), \"freshness\": (3, 3), \"disk\": (2, 2)}\nchanges = {\"cpu\": \"dashboard\", \"instance\": \"ticket\", \"queue\": \"ticket\", \"error log\": \"ticket\"}\ndef totals(rows):\n    count, fixed = map(sum, zip(*rows))\n    return count, round(100 * fixed / count)\nbefore = totals(counts.values())\nafter = totals([data for alert, data in counts.items() if changes.get(alert, \"page\") == \"page\"])\nticketed = sum(counts[alert][1] for alert, route in changes.items() if route == \"ticket\")\nrescored = (before, after) == ((44, 32), (10, 100))\nticketed_four = ticketed == 4",
+    "claims": [
+      {
+        "var": "rescored",
+        "text": "pages 44 to 10, share 32% to 100%.",
+        "expect": true
+      },
+      {
+        "var": "ticketed_four",
+        "text": "4 previously actionable pages now arrive as tickets.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-028",
+    "section": "Group, route and silence safely",
+    "example": "A silence request and a hidden risk",
+    "code": "def valid_silence(hours, owner, reason):\n    return 0 < hours <= 24 and bool(owner.strip()) and bool(reason.strip())\nrequest_hours = 3 * 24\nsilence_rejected = request_hours == 72 and not valid_silence(request_hours, \"on-call\", \"migration\")\nshort_valid = all(valid_silence(hours, \"on-call\", \"migration\") for hours in [4, 4])",
+    "claims": [
+      {
+        "var": "silence_rejected",
+        "text": "Reject the 72-hour silence",
+        "expect": true
+      },
+      {
+        "var": "short_valid",
+        "text": "a 4-hour silence each working morning.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-029",
+    "section": "Metrics, dimensions, statistics, periods",
+    "example": "Name the five parts for Lambda Errors",
+    "code": "from collections import defaultdict\nfunction = \"toy-fleet-api\"\nmetric = (\"AWS/Lambda\", \"Errors\", \"FunctionName=\" + function, \"Sum\", 60)\n# Successful calls contribute zero. Other functions and metrics are outside the query.\nsamples = [\n    (\"AWS/Lambda\", \"Errors\", function, 1, 0), (\"AWS/Lambda\", \"Errors\", function, 59, 1),\n    (\"AWS/Lambda\", \"Errors\", function, 60, 1), (\"AWS/Lambda\", \"Errors\", \"other\", 59, 1),\n    (\"AWS/Lambda\", \"Duration\", function, 59, 90), (\"Custom\", \"Errors\", function, 59, 3),\n]\nnamespace, name, dimension, statistic, period = metric\nbuckets = defaultdict(list)\nfor source, signal, function_name, second, value in samples:\n    if (source, signal, \"FunctionName=\" + function_name) == (namespace, name, dimension):\n        buckets[second // period * period].append(value)\nstats = {\"Sum\": sum, \"Maximum\": max}\nmetric_ok = {minute: stats[statistic](values) for minute, values in buckets.items()} == {0: 1, 60: 1}",
+    "claims": [
+      {
+        "var": "metric_ok",
+        "text": "AWS/Lambda, Errors, FunctionName=toy-fleet-api, Sum, 60 seconds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-030",
+    "section": "Simulate metric aggregation",
+    "example": "A period hides or reveals the spike",
+    "code": "from math import ceil\n# Ten samples per minute, consistent with the stated totals, tails and slow points.\nquiet = [140] * 9 + [190]\nslow = [135] * 8 + [480, 490]\nminutes = [slow if 30 <= minute < 35 else quiet for minute in range(60)]\ndef aggregate(width):\n    results = []\n    for start in range(0, len(minutes), width):\n        samples = sorted(value for minute in minutes[start:start + width] for value in minute)\n        results.append((sum(samples) / len(samples), samples[ceil(0.95 * len(samples)) - 1]))\n    return results\none, five, thirty = map(aggregate, [1, 5, 30])\nshort_periods = [start for start, row in enumerate(one) if row[1] == 490] == list(range(30, 35)) and five[6:8] == [(205, 490), (145, 190)]\nlong_period = thirty[1] == (155, 190)",
+    "claims": [
+      {
+        "var": "short_periods",
+        "text": "1-minute: p95 490 for 5 minutes in a row; 5-minute: 490 in one row",
+        "expect": true
+      },
+      {
+        "var": "long_period",
+        "text": "30-minute: p95 190 and Average 155",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-031",
+    "section": "Alarm states in a local evaluator",
+    "example": "Non-consecutive breaches still alarm",
+    "code": "series = [0, 1, 2, 7, 8, 0, 9, 6, 1, 7]\nflags = [value > 5 for value in series[-5:]]\nstate = \"ALARM\" if sum(flags) >= 3 else \"OK\"\nthree_in_a_row = any(all(flags[start:start + 3]) for start in range(len(flags) - 2))\nnonconsecutive_alarm = state == \"ALARM\" and sum(flags) == 3 and not three_in_a_row",
+    "claims": [
+      {
+        "var": "nonconsecutive_alarm",
+        "text": "ALARM (3 of the last 5 breach).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-032",
+    "section": "Dashboard for the golden signals",
+    "example": "Map the four signals to Lambda metrics",
+    "code": "from math import ceil\n# Two representative traffic buckets and a long-tail duration sample.\nseries = {\"Invocations\": [4, 7], \"Errors\": [1, 2], \"Duration\": [20] * 18 + [400, 900],\n          \"ConcurrentExecutions\": [1, 5, 3]}\ndef p95(values):\n    return sorted(values)[ceil(len(values) * 0.95) - 1]\nsignals = {\"traffic\": (\"Invocations\", sum), \"error\": (\"Errors\", sum),\n           \"latency\": (\"Duration\", p95), \"saturation\": (\"ConcurrentExecutions\", max)}\nmeasures = {signal: stat(series[metric]) for signal, (metric, stat) in signals.items()}\nstats_match = measures == {\"traffic\": 11, \"error\": 3, \"latency\": 400, \"saturation\": 5}",
+    "claims": [
+      {
+        "var": "stats_match",
+        "text": "Invocations/Sum, Errors/Sum, Duration/p95, ConcurrentExecutions/Maximum",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-033",
+    "section": "Dashboard for the golden signals",
+    "example": "Render the dashboard locally",
+    "code": "from math import ceil\nslow_minutes = range(30, 35)\nsamples = sorted([135] * 8 * len(slow_minutes) + [480, 490] * len(slow_minutes))\np95 = samples[ceil(len(samples) * 0.95) - 1]\nerrors = sum(9 for minute in slow_minutes)\npeak = max(20 + minute % 6 + 22 for minute in slow_minutes)\nspec = {\"traffic\": None, \"latency\": p95, \"errors\": errors, \"saturation\": peak}\nhtml = \"\".join(\"<section><h2>\" + name + \"</h2></section>\" for name in spec)\ndashboard = html.count(\"<section>\") == 4 and (p95, errors, peak) == (490, 45, 46)",
+    "claims": [
+      {
+        "var": "dashboard",
+        "text": "Four sections; latency p95 490",
+        "expect": true
+      },
+      {
+        "var": "dashboard",
+        "text": "errors Sum 45 and saturation Max 46 at 10:30.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-034",
+    "section": "Dashboard for the golden signals",
+    "example": "Too many widgets, and unsafe text",
+    "code": "def escaped(text):\n    return text.replace(\"&\", \"&amp;\").replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\").replace('\"', \"&quot;\").replace(\"'\", \"&#x27;\")\nwidgets = [(\"<script>alert(1)</script> Traffic\", \"Demand\"), (\"Errors\", \"Failures\"),\n           (\"Latency\", \"Wait times\"), (\"Saturation\", \"Headroom\"), (\"CPU average\", \"\")]\nhtml = \"\".join(\"<section><h2>\" + escaped(title) + \"</h2><p>\" + escaped(reason) + \"</p></section>\"\n               for title, reason in widgets if reason.strip())\nsafe_render = (\"<script>\" in html, \"&lt;script&gt;\" in html, html.count(\"<section>\")) == (False, True, 4)",
+    "claims": [
+      {
+        "var": "safe_render",
+        "text": "False True 4 (raw tag absent, escaped tag present, four sections).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-035",
+    "section": "Structured logs and log queries",
+    "example": "Write one structured line",
+    "code": "def encode_scalar(value):\n    if isinstance(value, int):\n        return str(value)\n    return '\"' + value.replace(chr(92), chr(92) * 2).replace('\"', chr(92) + '\"').replace(chr(10), chr(92) + \"n\") + '\"'\nrecord = {\"ts\": \"<now>\", \"level\": \"INFO\", \"msg\": \"request ok\"}\nextra = {\"fields\": {\"request_id\": \"r-demo\", \"duration_ms\": 91}}\nrecord.update(extra[\"fields\"])\nlogged = \"{\" + \",\".join(encode_scalar(key) + \":\" + encode_scalar(value) for key, value in record.items()) + \"}\"\none_line = logged == '{\"ts\":\"<now>\",\"level\":\"INFO\",\"msg\":\"request ok\",\"request_id\":\"r-demo\",\"duration_ms\":91}' and len(logged.splitlines()) == 1",
+    "claims": [
+      {
+        "var": "one_line",
+        "text": "One line: {\"ts\":\"<now>\",\"level\":\"INFO\",\"msg\":\"request ok\",\"request_id\":\"r-demo\",\"duration_ms\":91}",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-036",
+    "section": "Structured logs and log queries",
+    "example": "Errors per 5-minute bucket, checked by hand",
+    "code": "from collections import Counter\nerrors = [(minute, event) for minute in range(60) for event in range(4)\n          if (22 <= minute <= 27 and event in (0, 2)) or (minute == 51 and event == 0)]\nbuckets = Counter(minute // 5 * 5 for minute, event in errors)\nbucket_counts = dict(buckets) == {20: 6, 25: 6, 50: 1} and sum(buckets.values()) == 13",
+    "claims": [
+      {
+        "var": "bucket_counts",
+        "text": "10:20 -> 6, 10:25 -> 6, 10:50 -> 1; total 13.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-037",
+    "section": "Structured logs and log queries",
+    "example": "Find the slowest requests and survive a broken line",
+    "code": "# Reported slow timings, with lower representative values for the undisclosed rows.\npeaks = {99: 1062, 111: 1048, 91: 1058, 97: 1046, 93: 1074}\nrecords = ['{{\"request_id\":\"r-{:04d}\",\"duration_ms\":{}}}'.format(i, peaks.get(i, 60 + i % 120))\n           for i in range(1, 241)] + [\"bad line here\"]\nevents, skipped = [], 0\nfor line in records:\n    if not (line.startswith(\"{\") and line.endswith(\"}\")):\n        skipped += 1\n        continue\n    fields = dict(pair.split(\":\", 1) for pair in line[1:-1].split(\",\"))\n    events.append((fields['\"request_id\"'].strip('\"'), int(fields['\"duration_ms\"'])))\nslowest = sorted(events, key=lambda event: event[1], reverse=True)[:5]\ntimes = [(int(request[2:]) - 1) * 15 for request, latency in slowest]\ntop_five = [request for request, latency in slowest] == [\"r-0093\", \"r-0099\", \"r-0091\", \"r-0111\", \"r-0097\"] and all(22 * 60 <= second < 28 * 60 for second in times)\nbad_line = (len(events), skipped) == (240, 1)",
+    "claims": [
+      {
+        "var": "top_five",
+        "text": "Slowest five: r-0093, r-0099, r-0091, r-0111, r-0097, all inside 10:22-10:27",
+        "expect": true
+      },
+      {
+        "var": "bad_line",
+        "text": "events 240 skipped 1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-038",
+    "section": "Hypothesis loop",
+    "example": "Two-step log for the empty tally",
+    "code": "logs = {\"oncall51/logs/ingest.log\": [\"t ERROR ingest\"],\n        \"oncall51/logs/export.log\": [\"t ERROR export\", \"t INFO done\", \"t ERROR retry\"]}\ndef tally(cwd):\n    prefix = cwd + \"logs/\"\n    files = [lines for path, lines in logs.items() if path.startswith(prefix)]\n    return len(files), sum(\" ERROR \" in line for lines in files for line in lines)\nparent, lab = tally(\"\"), tally(\"oncall51/\")\nhypotheses = parent == (0, 0) and lab == (2, 3)",
+    "claims": [
+      {
+        "var": "hypotheses",
+        "text": "Two log rows: H1 refuted, H2 confirmed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-039",
+    "section": "Hypothesis loop",
+    "example": "Count is lower than a colleague expects",
+    "code": "files = {\"logs/ingest.log\": 1, \"logs/export.log\": 2, \"logs/old/audit.log\": 2}\ndef tally(recursive):\n    rows = [count for path, count in files.items() if path.startswith(\"logs/\") and path.endswith(\".log\")\n            and (recursive or path.count(\"/\") == 1)]\n    return len(rows), sum(rows)\nrecursive_finds_more = tally(False) == (2, 3) and tally(True) == (3, 5)",
+    "claims": [
+      {
+        "var": "recursive_finds_more",
+        "text": "After the single change the script reports 3 files and 5 errors.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-040",
+    "section": "Build the toy lab",
+    "example": "Start the lab and see three services answer",
+    "code": "# Simulate the lab's local listeners and dependency calls.\nlisteners = dict(zip(range(18080, 18083), (\"web\", \"api\", \"db\")))\ndef request(port, route):\n    service = listeners.get(port)\n    if service is None:\n        return 0, {}\n    if route == \"/health\":\n        return 200, {\"service\": service}\n    if service == \"db\":\n        return 200, {\"service\": service, \"rows\": 42}\n    downstream = {\"web\": (18081, \"/work\", \"api\"), \"api\": (18082, \"/query\", \"db\")}\n    target, path, key = downstream[service]\n    code, body = request(target, path)\n    return (200 if code == 200 else 502), {\"service\": service, key + \"_status\": code, key: body}\nresults = [request(port, \"/health\") for port in listeners] + [request(18080, \"/\")]\nall_ok = all(code == 200 for code, body in results)\nnested_reply = results[-1][1][\"api\"][\"db\"] == {\"service\": \"db\", \"rows\": 42}",
+    "claims": [
+      {
+        "var": "all_ok",
+        "text": "All four calls print status 200",
+        "expect": true
+      },
+      {
+        "var": "nested_reply",
+        "text": "\"db\": {\"service\": \"db\", \"rows\": 42}",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-041",
+    "section": "Build the toy lab",
+    "example": "Switch one service off with a fault flag",
+    "code": "ports = {\"web\": 18080, \"api\": 18081, \"db\": 18082}\ndef start(fault):\n    return {port for service, port in ports.items() if fault != service + \"-down\"}\nlisteners = start(\"api-down\")\nprobe = \"OPEN\" if ports[\"api\"] in listeners else \"REFUSED\"\nweb = 200 if probe == \"OPEN\" else 502\ndb = 200 if ports[\"db\"] in listeners else 0\nfault_isolated = (probe, web, db) == (\"REFUSED\", 502, 200) and start(\"none\") - listeners == {18081}",
+    "claims": [
+      {
+        "var": "fault_isolated",
+        "text": "web / returns 502 with 'api unreachable ... actively refused it'; db /health is still 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-042",
+    "section": "Build the toy lab",
+    "example": "Prove loopback-only and survive a second start",
+    "code": "def start(host, first_port, count, bound):\n    for port in range(first_port, first_port + count):\n        if (host, port) in bound:\n            return \"port \" + str(port) + \" is already in use\"\n        bound[host, port] = \"LISTENING\"\n    return \"started\"\nbound = {}\nfirst = start(\"127.0.0.1\", 18080, 3, bound)\nsecond = start(\"127.0.0.1\", 18080, 3, bound)\nloopback_only = first == \"started\" and {host for host, port in bound} == {\"127.0.0.1\"} and len(bound) == 3\nrepeat_refused = second == \"port 18080 is already in use\"",
+    "claims": [
+      {
+        "var": "loopback_only",
+        "text": "no 0.0.0.0 rows",
+        "expect": true
+      },
+      {
+        "var": "repeat_refused",
+        "text": "port 18080 is already in use",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-043",
+    "section": "Host and port checks",
+    "example": "Service down: api is not running",
+    "code": "expected = {18080: \"web\", 18081: \"api\", 18082: \"db\"}\nlistening = {port: service for port, service in expected.items() if service != \"api\"}\nprobe = \"REFUSED\" if 18081 not in listening else \"OPEN\"\napi_down = probe == \"REFUSED\" and set(listening) == {18080, 18082} and \"api\" not in listening.values()",
+    "claims": [
+      {
+        "var": "api_down",
+        "text": "probe prints REFUSED 127.0.0.1:18081 and netstat lists only 127.0.0.1:18080 and 127.0.0.1:18082.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-044",
+    "section": "Host and port checks",
+    "example": "Port closed: api listens on the wrong port",
+    "code": "configured = dict([(\"api.lab\", \"127.0.0.1:18081\")])\nlisteners = {18080: \"web\", 18082: \"db\", 18085: \"api\"}\nexpected = int(configured[\"api.lab\"].rsplit(\":\", 1)[1])\nrefusal = expected not in listeners\nmatches = [(port, (200, {\"service\": service, \"ok\": True})) for port, service in listeners.items() if service == \"api\"]\nmismatch = refusal and matches == [(18085, (200, {\"service\": \"api\", \"ok\": True}))]",
+    "claims": [
+      {
+        "var": "mismatch",
+        "text": "REFUSED on 18081, LISTENING on 127.0.0.1:18085, and 200 {\"service\": \"api\", \"ok\": true} from 18085.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-045",
+    "section": "Host and port checks",
+    "example": "Slow failure that is not a timeout",
+    "code": "failure = \"actively refused it\"\nexpected_port = 18081\nlisteners = {18080: \"web\", 18082: \"db\", 18085: \"api\"}\ndef diagnose(message, port, bound):\n    if \"refused\" in message and port not in bound:\n        actual = next((p for p, service in bound.items() if service == \"api\"), None)\n        return (\"fix port\", actual) if actual is not None else (\"start api\", port)\n    return \"investigate timeout\", port\nport_fix = diagnose(failure, expected_port, listeners) == (\"fix port\", 18085)",
+    "claims": [
+      {
+        "var": "port_fix",
+        "text": "The refusal is explicit and api listens on 18085. Fix the port",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-046",
+    "section": "Name resolution check",
+    "example": "Wrong entry that points to a dead address",
+    "code": "entry = \"api.lab 127.0.0.1:18084\"\nreal = \"127.0.0.1:18081\"\nname, mapped = entry.split()\nlisteners = {real: \"api\"}\nhealth = lambda address: (200, listeners[address]) if address in listeners else (0, None)\nwrong_map = name == \"api.lab\" and health(mapped)[0] == 0 and health(real) == (200, \"api\")",
+    "claims": [
+      {
+        "var": "wrong_map",
+        "text": "The entry api.lab -> 127.0.0.1:18084 is wrong; the correct value is 127.0.0.1:18081.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-047",
+    "section": "Name resolution check",
+    "example": "Correct the entry and prove it",
+    "code": "names = dict([(\"api.lab\", \"127.0.0.1:18084\")])\nlisteners = {\"127.0.0.1:18081\": \"api\", \"127.0.0.1:18082\": \"db\"}\ndef web(mapping):\n    service = listeners.get(mapping[\"api.lab\"])\n    if not service:\n        return 502, {}\n    db = listeners[mapping[\"db.lab\"]]\n    return 200, {\"api\": {\"service\": service, \"db\": {\"service\": db}}}\nnames[\"db.lab\"] = \"127.0.0.1:18082\"\nbefore = web(names)\nnames[\"api.lab\"] = \"127.0.0.1:18081\"\nlookup = \"api.lab -> \" + names[\"api.lab\"]\nfixed = before == (502, {}) and lookup == \"api.lab -> 127.0.0.1:18081\" and web(names) == (200, {\"api\": {\"service\": \"api\", \"db\": {\"service\": \"db\"}}})",
+    "claims": [
+      {
+        "var": "fixed",
+        "text": "resolve prints 'api.lab -> 127.0.0.1:18081' and web / returns 200 with api and db answers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-048",
+    "section": "Name resolution check",
+    "example": "The name works but reaches the wrong service",
+    "code": "names = dict([(\"api.lab\", \"127.0.0.1:18082\")])\nhandlers = {\"127.0.0.1:18081\": {\"service\": \"api\", \"db_ms\": 3},\n            \"127.0.0.1:18082\": {\"service\": \"db\", \"rows\": 42}}\ndef read_web():\n    payload = handlers.get(names[\"api.lab\"])\n    return (200, payload) if payload else (502, {})\nbefore = read_web()\nactual = next(address for address, body in handlers.items() if body[\"service\"] == \"api\")\nnames[\"api.lab\"] = actual\ncode, payload = read_web()\nwrong_but_live = before[0] == 200 and before[1][\"service\"] == \"db\"\ncorrected = actual.endswith(\":18081\") and code == 200 and payload[\"service\"] == \"api\" and \"db_ms\" in payload",
+    "claims": [
+      {
+        "var": "wrong_but_live",
+        "text": "Wrong entry that points at a live but wrong service (db).",
+        "expect": true
+      },
+      {
+        "var": "corrected",
+        "text": "web / then returns the api object with db_ms.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-049",
+    "section": "Load balancer and health checks",
+    "example": "Find the backend that returns 503",
+    "code": "pool = list(range(18091, 18094))\nfaults = {18092: {\"/\", \"/health\"}}\ndef status(port, path):\n    return 503 if path in faults.get(port, set()) else 200\nround_robin = [(port, status(port, \"/\")) for port in pool * 2]\nhealth = [status(port, \"/health\") for port in pool]\nunhealthy = [code for port, code in round_robin] == [200, 503, 200] * 2 and health == [200, 503, 200]",
+    "claims": [
+      {
+        "var": "unhealthy",
+        "text": "Backend 18092 is unhealthy: it returns 503 on / and on /health; 18091 and 18093 return 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-050",
+    "section": "Load balancer and health checks",
+    "example": "Show the health check that removes it",
+    "code": "pool = [18091, 18092, 18093]\nfails = dict.fromkeys(pool, 0)\nactive_after_probe = []\nfor probe in range(3):\n    for port in pool:\n        healthy = port != 18092\n        fails[port] = 0 if healthy else fails[port] + 1\n    active_after_probe.append([port for port in pool if fails[port] < 2])\nactive = active_after_probe[-1]\nrequests = [(port, 503 if port == 18092 else 200) for port in active * 3]\nthreshold_applied = 18092 in active_after_probe[0] and 18092 not in active_after_probe[1]\nalternates = requests == [(18091, 200), (18093, 200)] * 3",
+    "claims": [
+      {
+        "var": "threshold_applied",
+        "text": "18092 has fails >= 2 and up false",
+        "expect": true
+      },
+      {
+        "var": "alternates",
+        "text": "six requests all return 200, alternating 18091 and 18093.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-051",
+    "section": "Load balancer and health checks",
+    "example": "The health check says healthy but users still fail",
+    "code": "pool = [18091, 18092, 18093]\ndef status(port, path):\n    return 503 if (port, path) == (18092, \"/\") else 200\ndef eligible(probe_path):\n    failures = {port: sum(status(port, probe_path) != 200 for attempt in range(8)) for port in pool}\n    return failures, [port for port in pool if failures[port] < 2]\nshallow_fails, shallow_pool = eligible(\"/health\")\nwork_fails, work_pool = eligible(\"/\")\nshallow_misses = shallow_pool == pool and [status(port, \"/\") for port in shallow_pool * 2] == [200, 503, 200] * 2\ndeep_removes = work_fails[18092] >= 8 and work_pool * 3 == [18091, 18093] * 3",
+    "claims": [
+      {
+        "var": "shallow_misses",
+        "text": "/health ignores the failing work path.",
+        "expect": true
+      },
+      {
+        "var": "deep_removes",
+        "text": "18092 shows fails 8+, up false, and requests alternate between 18091 and 18093.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-052",
+    "section": "Dependency faults and the full checklist",
+    "example": "Read the path: a wrong default gateway",
+    "code": "routes = [(\"0.0.0.0/0\", \"192.168.50.254\"), (\"10.20.0.0/16\", \"192.168.50.1\")]\ndef ipv4(address):\n    return sum(int(octet) << (8 * (3 - index)) for index, octet in enumerate(address.split(\".\")))\ndef gateway(dst):\n    matches = []\n    for cidr, via in routes:\n        network, width = cidr.split(\"/\")\n        bits = int(width)\n        if ipv4(dst) >> (32 - bits) == ipv4(network) >> (32 - bits):\n            matches.append((bits, via))\n    return max(matches)[1]\ndifferent_gateways = (gateway(\"10.20.0.5\"), gateway(\"172.16.4.9\")) == (\"192.168.50.1\", \"192.168.50.254\")",
+    "claims": [
+      {
+        "var": "different_gateways",
+        "text": "working traffic leaves via gateway 192.168.50.1; failing traffic only has the default route via 192.168.50.254.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-053",
+    "section": "Dependency faults and the full checklist",
+    "example": "Slow dependency behind healthy health checks",
+    "code": "def trace(delay_ms):\n    db_query_ms = 3 + delay_ms\n    timeout = 1000\n    api_code = 504 if db_query_ms > timeout else 200\n    web_code = 502 if api_code >= 500 else 200\n    return db_query_ms, min(timeout, db_query_ms), api_code, web_code\nfault_explained = trace(3000) == (3003, 1000, 504, 502) and trace(0)[-2:] == (200, 200)",
+    "claims": [
+      {
+        "var": "fault_explained",
+        "text": "db /query takes about 3003 ms, api times out after 1 s (504) and web reports 502.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-054",
+    "section": "Runbook anatomy",
+    "example": "Lint an incomplete entry",
+    "code": "required = {\"Meaning\", \"Impact\", \"First checks\", \"Safe mitigation\", \"Escalation\", \"Verification\"}\nbad = [\"# Alarm\", \"Owner: fleet core\", \"## Meaning\", \"Alarm fired\", \"## First checks\", \"1. Read stats\", \"2. Read logs\"]\ndef lint(lines):\n    headings = {line[3:] for line in lines if line.startswith(\"## \")}\n    start = lines.index(\"## First checks\") + 1\n    end = next((i for i in range(start, len(lines)) if lines[i].startswith(\"## \")), len(lines))\n    count = sum(line.partition(\". \")[0].isdigit() for line in lines[start:end])\n    date_present = any(line.startswith(\"Last reviewed: \") and line[15:].strip() for line in lines)\n    missing = required - headings\n    return missing, count, date_present, int(bool(missing or count != 3 or not date_present))\nmissing, count, date, code = lint(bad)\nfixed = bad + [\"3. Check health\"] + [\"## \" + section for section in sorted(missing)] + [\"Last reviewed: 2026-12-05\"]\nmissing_detected = missing == {\"Impact\", \"Safe mitigation\", \"Escalation\", \"Verification\"} and count == 2 and not date\nexit_codes = code == 1 and lint(fixed)[-1] == 0",
+    "claims": [
+      {
+        "var": "missing_detected",
+        "text": "Add four sections (Impact, Safe mitigation, Escalation, Verification), a Last reviewed date, and a third first check.",
+        "expect": true
+      },
+      {
+        "var": "exit_codes",
+        "text": "Exit code 1 until fixed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-055",
+    "section": "Runbook entries for three alarms",
+    "example": "Write and test the site-offline entry",
+    "code": "offline, fleet_size = 14, 40\nratio = offline / fleet_size\nselected = [name for name, count, size in [(\"berlin-1\", offline, fleet_size), (\"other\", 0, 40)] if count / size > 0.3]\noffline_ratio = selected == [\"berlin-1\"] and ratio == 0.35",
+    "claims": [
+      {
+        "var": "offline_ratio",
+        "text": "Check 1 shows berlin-1 offline_ratio 0.35",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-056",
+    "section": "Runbook entries for three alarms",
+    "example": "Walk the ingest-error entry end to end",
+    "code": "state = {\"healthy\": True, \"errors_5m\": 56, \"requests_5m\": 400}\nflags = set()\nlog = [\"INFO started\", \"ERROR site=berlin-1 ingest\"]\ndef stats(site):\n    return state[\"errors_5m\"] / state[\"requests_5m\"], site in flags\nsites = [word[5:] for line in log if line.startswith(\"ERROR \") for word in line.split() if word.startswith(\"site=\")]\nsite = sites[-1]\nbefore = stats(site)\nflags.add(site)\nmitigated = stats(site)\nstate[\"errors_5m\"] = 4\nafter = stats(site)\nwalkthrough = state[\"healthy\"] and sites == [\"berlin-1\"] and (before, mitigated, after) == ((0.14, False), (0.14, True), (0.01, True))",
+    "claims": [
+      {
+        "var": "walkthrough",
+        "text": "healthz ok; error_rate 0.14; log names berlin-1; after the flag, drained true for berlin-1; after the simulated recovery error_rate 0.01.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-057",
+    "section": "Runbook entries for three alarms",
+    "example": "A check result that skips the mitigation",
+    "code": "def respond(healthy, candidate):\n    status = 200 if healthy else 503\n    flags = set()\n    if status == 503:\n        return status, \"escalate\", flags\n    flags.add(candidate)\n    return status, \"drain\", flags\nstop_path = respond(False, \"berlin-1\") == (503, \"escalate\", set()) and respond(True, \"berlin-1\")[-1] == {\"berlin-1\"}",
+    "claims": [
+      {
+        "var": "stop_path",
+        "text": "503 means escalate without mitigating",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-058",
+    "section": "Verify recovery and cold test",
+    "example": "Prove recovery for the queue-age alarm",
+    "code": "def verify(readings, limit):\n    report = []\n    for index, value in enumerate(readings, 1):\n        prefix = \"read {}: queue_age_s={}\".format(index, value)\n        if value >= limit:\n            return 1, report + [prefix + \" NOT RECOVERED\"]\n        report.append(prefix + \" OK\")\n    return 0, report + [\"RECOVERED\"]\nbefore = verify([412] * 3, 60)\ncode, lines = verify([20] * 3, 60)\nfailure = before == (1, [\"read 1: queue_age_s=412 NOT RECOVERED\"])\nrecovery = code == 0 and sum(line.endswith(\" OK\") for line in lines) == 3 and lines[-1] == \"RECOVERED\"",
+    "claims": [
+      {
+        "var": "failure",
+        "text": "Before: 'read 1: queue_age_s=412 NOT RECOVERED' exit 1.",
+        "expect": true
+      },
+      {
+        "var": "recovery",
+        "text": "After: three OK reads then RECOVERED, exit 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-059",
+    "section": "argparse CLI for fleet events",
+    "example": "Same answer from JSON, and a bad format choice",
+    "code": "from collections import Counter\n# Represent the two formats at the loads' common record boundary.\nrows = [(str(i), \"berlin-1\", \"offline\" if i % 10 == 0 else \"ok\") for i in range(1000)]\nheader = \"ts,site,status\".split(\",\")\ncsv_rows = [dict(zip(header, \",\".join(row).split(\",\"))) for row in rows]\njson_records = [{\"status\": status, \"ts\": ts, \"site\": site} for ts, site, status in rows]\ndef summarize(records):\n    return Counter((event[\"site\"], event[\"status\"]) for event in records)\nsame = summarize(csv_rows) == summarize(json_records) and sum(summarize(csv_rows).values()) == 1000\nchoices = (\"auto\", \"csv\", \"json\")\ndef format_error(requested):\n    if requested not in choices:\n        return 2, \"invalid choice: \" + repr(requested) + \" (choose from \" + \", \".join(choices) + \")\"\n    return 0, \"\"\ninvalid = format_error(\"xml\") == (2, \"invalid choice: 'xml' (choose from auto, csv, json)\")",
+    "claims": [
+      {
+        "var": "same",
+        "text": "same-output",
+        "expect": true
+      },
+      {
+        "var": "invalid",
+        "text": "invalid choice: 'xml' (choose from auto, csv, json)' with exit code 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-060",
+    "section": "argparse CLI for fleet events",
+    "example": "Missing file, bad JSON, missing column",
+    "code": "fixtures = {\"bad.json\": '{\"a\":' + chr(10), \"thin.csv\": \"ts,site\" + chr(10) + \"1,x\"}\ndef load(path):\n    if path not in fixtures:\n        raise FileNotFoundError(path)\n    body = fixtures[path]\n    if path.endswith(\".json\") and body.rstrip().endswith(\":\"):\n        raise ValueError(path + \" is not valid JSON (Expecting value at line \" + str(body.count(chr(10)) + 1) + \")\")\n    columns = body.splitlines()[0].split(\",\")\n    if \"status\" not in columns:\n        raise KeyError(\"status\")\ndef main(path):\n    try:\n        load(path)\n    except FileNotFoundError as error:\n        return 1, \"file not found: \" + str(error)\n    except ValueError as error:\n        return 1, str(error)\n    except KeyError as error:\n        return 1, \"events are missing the column or key \" + str(error)\n    return 0, \"\"\nresults = [main(path) for path in [\"nope.csv\", \"bad.json\", \"thin.csv\"]]\nclear_errors = results == [(1, \"file not found: nope.csv\"),\n                           (1, \"bad.json is not valid JSON (Expecting value at line 2)\"),\n                           (1, \"events are missing the column or key 'status'\")]",
+    "claims": [
+      {
+        "var": "clear_errors",
+        "text": "Three one-line errors, each exit code 1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-061",
+    "section": "A safe runbook step as a CLI",
+    "example": "Dry run changes nothing",
+    "code": "def drain(flags, site, dry_run):\n    path = chr(92).join([\"data\", \"drain\", site + \".flag\"])\n    if dry_run:\n        return 0, \"INFO DRY RUN: would create \" + path\n    flags.add(path)\n    return 0, \"INFO drained site \" + site\nflags = set()\ncode, log = drain(flags, \"berlin-1\", True)\ndry_run = code == 0 and not flags and log.endswith(chr(92).join([\"drain\", \"berlin-1.flag\"]))\ndrain(flags, \"berlin-1\", False)\ndry_run = dry_run and len(flags) == 1",
+    "claims": [
+      {
+        "var": "dry_run",
+        "text": "exit code 0, and no flag file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-062",
+    "section": "A safe runbook step as a CLI",
+    "example": "Real run, repeat run and unknown site",
+    "code": "from collections import Counter\nknown = {\"berlin-1\", \"berlin-2\", \"lisbon-1\", \"porto-1\"}\ndrained = set()\ndef drain(site):\n    if site not in known:\n        return 2, \"ERROR\", \"unknown site \" + repr(site) + \"; known sites: \" + \", \".join(sorted(known))\n    if site in drained:\n        return 2, \"WARNING\", \"already drained\"\n    drained.add(site)\n    return 0, \"INFO\", \"drained site \" + site\nlog = [drain(site) for site in (\"berlin-1\", \"berlin-1\", \"paris-9\")]\nexit_codes = [code for code, level, message in log] == [0, 2, 2] and drained == {\"berlin-1\"}\none_each = dict(Counter(level for code, level, message in log)) == {\"INFO\": 1, \"WARNING\": 1, \"ERROR\": 1}",
+    "claims": [
+      {
+        "var": "exit_codes",
+        "text": "rc 0 (INFO drained site berlin-1), rc 2 (WARNING already drained), rc 2",
+        "expect": true
+      },
+      {
+        "var": "one_each",
+        "text": "level counts {'INFO': 1, 'WARNING': 1, 'ERROR': 1}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-063",
+    "section": "A safe runbook step as a CLI",
+    "example": "Use the tool inside the runbook with verification",
+    "code": "from collections import deque\nflags = {\"berlin-1\"}\nreadings = deque(maxlen=3)\ndef observe(rate):\n    readings.append(rate)\n    return len(readings) == 3 and max(readings) < 0.02\nbefore = [observe(0.14) for probe in range(3)]\nafter = [observe(0.01) for probe in range(3)]\nidle_while_healthy = after[-1] and \"berlin-1\" in flags\nflags.remove(\"berlin-1\")\nrecovery = not any(before) and after == [False, False, True] and idle_while_healthy and \"berlin-1\" not in flags",
+    "claims": [
+      {
+        "var": "recovery",
+        "text": "verify prints RECOVERED once errors stop; remove the flag to finish.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-064",
+    "section": "Read an Automation runbook document",
+    "example": "Read the properties of one step",
+    "code": "step = {\"timeoutSeconds\": 120, \"onFailure\": \"Abort\", \"Handler\": \"drain\"}\ndef drain(events, context):\n    return events[\"site\"]\ndef run(elapsed, success, payload):\n    if elapsed > min(600, step[\"timeoutSeconds\"]) or not success:\n        return step[\"onFailure\"]\n    handlers = {\"drain\": drain}\n    return handlers[step[\"Handler\"]](payload, {})\npayload = {\"site\": \"berlin-1\"}\nstep_semantics = run(120, True, payload) == \"berlin-1\" and run(121, True, payload) == \"Abort\" and run(30, False, payload) == \"Abort\"",
+    "claims": [
+      {
+        "var": "step_semantics",
+        "text": "On failure the automation aborts; it may run up to 120 seconds (limit 600); Handler names the function that receives the payload.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-065",
+    "section": "Read an Automation runbook document",
+    "example": "Find the gaps before you trust the automation",
+    "code": "required = {\"Meaning\", \"Impact\", \"First checks\", \"Safe mitigation\", \"Escalation\", \"Verification\"}\nstep_to_section = {\"ApproveDrain\": \"Safe mitigation\", \"DrainSite\": \"Safe mitigation\",\n                   \"WaitForAlarmOk\": \"Verification\"}\nmissing = required - set(step_to_section.values())\nmissing_sections = missing == {\"Meaning\", \"Impact\", \"First checks\", \"Escalation\"}\n# An OK alarm window can coexist with a recent above-threshold reading.\nalarm, readings = \"OK\", [0.01, 0.01, 0.03]\nweak_verification = alarm == \"OK\" and not all(rate < 0.02 for rate in readings)",
+    "claims": [
+      {
+        "var": "missing_sections",
+        "text": "Meaning, Impact, First checks, Escalation.",
+        "expect": true
+      },
+      {
+        "var": "weak_verification",
+        "text": "verification by alarm state alone is weaker",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-066",
+    "section": "Severity levels",
+    "example": "Classify a small failure after a release",
+    "code": "severity_bands = [(50, 1), (10, 2), (1, 3)]\nfailing = 3\nlevel = next(level for minimum, level in severity_bands if failing >= minimum)\npolicy = {1: (\"all\", \"high\", 15), 2: (\"primary and secondary\", \"high\", 30), 3: (\"primary\", \"low\", 60)}\nclassification = (level, *policy[level]) == (3, \"primary\", \"low\", 60)",
+    "claims": [
+      {
+        "var": "classification",
+        "text": "SEV3; the primary is paged on low urgency; updates every 60 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-067",
+    "section": "Severity levels",
+    "example": "The two-levels-fit case",
+    "code": "initial, current, minutes = 2, 8, 4\nbands = [(50, 1), (10, 2), (1, 3)]\nnominal = next(level for threshold, level in bands if current >= threshold)\nrising = (current - initial) / minutes > 0\nunsure = True\ndeclared = max(1, nominal - int(unsure and rising))\nraise_level = (nominal, declared) == (3, 2)",
+    "claims": [
+      {
+        "var": "raise_level",
+        "text": "Declare SEV2 with the reason 'unsure and rising'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-068",
+    "section": "Communication cadence",
+    "example": "Fill the template for the first update",
+    "code": "hour, minute = map(int, \"14:05\".split(\":\"))\ncadence = 30\nnext_hour, next_minute = divmod(hour * 60 + minute + cadence, 60)\nupdate = {\n    \"time\": \"14:05Z\",\n    \"impact\": \"35% of check-ins fail; map view still loads\",\n    \"known\": \"Began at 14:00Z after release 1.4.2; cause not confirmed\",\n    \"doing\": \"Cara preparing rollback\",\n    \"next\": \"{:02d}:{:02d}Z\".format(next_hour, next_minute),\n}\nrequired = {\"time\", \"impact\", \"known\", \"doing\", \"next\"}\ncomplete = set(update) == required and all(update.values()) and update[\"next\"] == \"14:35Z\"",
+    "claims": [
+      {
+        "var": "complete",
+        "text": "A five-field update with next update 14:35Z; the checker says ok.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-069",
+    "section": "Communication cadence",
+    "example": "Catch a bad update before it is sent",
+    "code": "def minute(clock):\n    hours, minutes = map(int, clock.split(\":\"))\n    return hours * 60 + minutes\ndef faults(sent, due, known):\n    delay = minute(due) - minute(sent)\n    issues = [(\"next update too far\", delay)] if not 0 < delay <= 30 else []\n    if \"back in \" in known.lower() and \"minutes\" in known.lower():\n        issues.append((\"fix-time promise\", None))\n    return issues\ndraft = faults(\"14:05\", \"15:30\", \"We should be back in 10 minutes\")\nrevised = faults(\"14:05\", \"14:35\", \"cause not confirmed; rollback prepared\")\ndetected_and_fixed = draft == [(\"next update too far\", 85), (\"fix-time promise\", None)] and not revised",
+    "claims": [
+      {
+        "var": "detected_and_fixed",
+        "text": "Two faults: next update too far (85 minutes) and a fix-time promise; both fixed before sending.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-070",
+    "section": "Communication cadence",
+    "example": "Three updates on a SEV1 rhythm, one of them late",
+    "code": "def minutes(value):\n    hour, minute = map(int, value.split(\":\"))\n    return 60 * hour + minute\nprevious, planned, actual, level_change = map(minutes, [\"02:25\", \"02:40\", \"02:45\", \"02:50\"])\ncadence = {\"SEV1\": 15, \"SEV2\": 30}\nlate = actual - planned == 5 and planned == previous + cadence[\"SEV1\"]\nnew_due = divmod(level_change + cadence[\"SEV2\"], 60)\nlevel_reset = new_due == (3, 20)",
+    "claims": [
+      {
+        "var": "late",
+        "text": "Update 3 was 5 minutes late",
+        "expect": true
+      },
+      {
+        "var": "level_reset",
+        "text": "after 02:50 the cadence is 30 minutes from the level-change message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-071",
+    "section": "Mitigate first",
+    "example": "Rollback after a release",
+    "code": "def options(release_age, previous_ok, flag, cpu, load):\n    candidates = []\n    if flag:\n        candidates.append(\"flag off\")\n    if release_age <= 60 and previous_ok:\n        candidates.append(\"rollback\")\n    if cpu >= 80 and load >= 50:\n        candidates.append(\"scale\")\n    return candidates\nselected = options(7, True, False, 40, 3)\nversions = [\"1.4.1\", \"1.4.2\"]\nrollback = selected == [\"rollback\"] and versions[versions.index(\"1.4.2\") - 1] == \"1.4.1\"",
+    "claims": [
+      {
+        "var": "rollback",
+        "text": "Roll back to 1.4.1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-072",
+    "section": "Mitigate first",
+    "example": "Flag off beats rollback when a flag exists",
+    "code": "candidates = [(\"rollback\", 600, True), (\"flag off new_parser\", 5, True)]\nordered = sorted((seconds, action) for action, seconds, available in candidates if available)\ndef followup(readings):\n    if readings[0] <= min(readings[1:]) and len(readings) - 1 >= 3:\n        return ordered[1][1]\n    return \"keep flag off\"\nuse_flag = ordered[0][1] == \"flag off new_parser\" and followup([35, 35, 35, 35]) == \"rollback\" and followup([35, 20, 10, 5]) == \"keep flag off\"",
+    "claims": [
+      {
+        "var": "use_flag",
+        "text": "Flag off new_parser; fallback rollback after 3 minutes without improvement.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-073",
+    "section": "Mitigate first",
+    "example": "Load, not a release, causes the failures",
+    "code": "release_minutes, cpu, traffic_up = 300, 92, 120\noptions = [option for option, fits in [(\"rollback\", release_minutes <= 60),\n                                      (\"scale\", cpu >= 80 and traffic_up >= 50)] if fits]\nscale = options == [\"scale\"]\ndef recovered(readings):\n    return len(readings) >= 5 and all(latency < 800 and usage < 70 for latency, usage in readings[-5:])\nsample = [(790, 69)] * 5\nverification = recovered(sample) and not recovered(sample[:4]) and not recovered(sample[:4] + [(799, 70)])",
+    "claims": [
+      {
+        "var": "scale",
+        "text": "Scale out; rejected rollback",
+        "expect": true
+      },
+      {
+        "var": "verification",
+        "text": "p95 latency under 800 ms and CPU under 70% for 5 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-074",
+    "section": "Keep a timeline",
+    "example": "Add and print one event",
+    "code": "allowed = {\"detect\", \"decision\", \"action\", \"comms\", \"observe\", \"todo\", \"resolve\"}\nevents = []\ndef add_event(stamp, kind, who, message):\n    if kind in allowed:\n        events.append((stamp[:16] + \"Z\", kind, who, message))\nadd_event(\"2026-12-05T17:43:39Z\", \"action\", \"Cara\", \"restart api\")\nadd_event(\"2026-12-05T17:43:39Z\", \"invalid\", \"Cara\", \"ignored\")\nlines = [\"{}  {:8}  {:4}   {}\".format(*event) for event in events]\nutc_minute = len(lines) == 1 and lines[0].split()[0] == \"2026-12-05T17:43Z\" and \"action\" in lines[0]",
+    "claims": [
+      {
+        "var": "utc_minute",
+        "text": "it ends with Z and has no seconds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-075",
+    "section": "Keep a timeline",
+    "example": "Run the 20-event tabletop and check gaps",
+    "code": "# Representative timeline retaining the specified count, endpoints, and 12-minute gap.\nminutes = list(range(0, 33, 2)) + [38, 50, 60]\ndef gaps(limit):\n    return [(left, right, right - left) for left, right in zip(minutes, minutes[1:]) if right - left > limit]\nlong_cadence = len(minutes) == 20 and not gaps(30)\nshort_cadence = gaps(10) == [(38, 50, 12)]",
+    "claims": [
+      {
+        "var": "long_cadence",
+        "text": "20 lines; check --cadence 30 prints 'timeline OK'",
+        "expect": true
+      },
+      {
+        "var": "short_cadence",
+        "text": "gap 12 min between 2026-12-05T14:38Z and 2026-12-05T14:50Z",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-076",
+    "section": "Keep a timeline",
+    "example": "Late entry across a time zone",
+    "code": "def utc_minute(clock, offset):\n    hour, minute = map(int, clock.split(\":\"))\n    return hour * 60 + minute - offset\nevents = [utc_minute(\"15:05\", 60), utc_minute(\"14:10\", 0), utc_minute(\"14:00\", 0)]\nout_of_order = sum(right < left for left, right in zip(events, events[1:]))\norder = [\"{:02d}:{:02d}Z\".format(*divmod(minute, 60)) for minute in sorted(events)]\nlag = events[0] - events[2]\ntimeline = out_of_order == 1 and order == [\"14:00Z\", \"14:05Z\", \"14:10Z\"] and lag == 5",
+    "claims": [
+      {
+        "var": "timeline",
+        "text": "check reports one out-of-order line; show prints 14:00Z, 14:05Z, 14:10Z; detection lag is 5 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-077",
+    "section": "Incident Manager overview",
+    "example": "Map the escalation path to an escalation plan",
+    "code": "plan = [(\"primary\", 10), (\"secondary\", 10), (\"manager\", 0)]\ndef pages(ack):\n    elapsed, result = 0, []\n    for name, wait in plan:\n        if ack is not None and ack <= elapsed:\n            break\n        result.append((name, elapsed))\n        elapsed += wait\n    return result\nprogression = pages(None) == [(\"primary\", 0), (\"secondary\", 10), (\"manager\", 20)] and pages(12) == [(\"primary\", 0), (\"secondary\", 10)]",
+    "claims": [
+      {
+        "var": "progression",
+        "text": "A three-stage escalation plan: primary (10 min), secondary (10 min), manager, with acknowledgement stopping progression.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-078",
+    "section": "Incident Manager overview",
+    "example": "Map a response plan to the severity table",
+    "code": "severity = {\"impact\": (10, 49), \"engagements\": (\"primary\", \"secondary\"),\n            \"cadence\": 30, \"runbook\": \"check-in runbook\"}\nfields = {\"impact\", \"engagements\", \"runbook\", \"chat channel\", \"tags\"}\nplan = {key: value for key, value in severity.items() if key in fields}\nmanual = {key: value for key, value in severity.items() if key not in fields}\nmapping = set(plan) == {\"impact\", \"engagements\", \"runbook\"} and manual == {\"cadence\": 30}",
+    "claims": [
+      {
+        "var": "mapping",
+        "text": "Impact, engagement and runbook map to the response plan; the 30-minute cadence stays a human rule.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-079",
+    "section": "Stages and blast radius",
+    "example": "Unequal instances change the plan",
+    "code": "from fractions import Fraction\nweights = {index: Fraction(30 if index == 1 else 10, 100) for index in range(1, 9)}\nbudget = 30 * 24 * 60 * Fraction(1, 1000)\ndef cost(index):\n    exposure = weights[index]\n    bad_minutes = exposure * 10\n    return exposure * 100, bad_minutes, round(100 * bad_minutes / budget, 1)\norder = sorted(weights, key=weights.get)\ncumulative = [100 * sum(weights[index] for index in order[:size]) for size in [1, 3, 8]]\ntraffic_weighted = cost(order[0]) == (10, 1, Fraction(23, 10)) and cost(1) == (30, 3, Fraction(69, 10))\nbatch_exposure = cumulative == [10, 30, 100]",
+    "claims": [
+      {
+        "var": "traffic_weighted",
+        "text": "10 percent exposure, 1.0 minute (2.3 percent of budget). With i1 first the exposure is 30 percent and the cost 3.0 minutes (6.9 percent).",
+        "expect": true
+      },
+      {
+        "var": "batch_exposure",
+        "text": "Cumulative exposures become 10, 30 and 100 percent if i1 is in the last batch.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-080",
+    "section": "Stand-in fleet and rollout script",
+    "example": "Start the fleet and prove v1",
+    "code": "def start(version, base_port, count):\n    return {port: {\"version\": version, \"running\": True} for port in range(base_port, base_port + count)}\nfleet = start(\"v1\", 8101, 8)\ntable = [(port, node[\"version\"], 200 if node[\"running\"] else 0) for port, node in sorted(fleet.items())]\nlog = \"fleet_started version={} instances={}\".format(table[0][1], len(table))\nfleet_ready = table[0][0] == 8101 and table[-1][0] == 8108 and len(table) == 8 and all(row[1:] == (\"v1\", 200) for row in table)\nlog_matches = log == \"fleet_started version=v1 instances=8\"",
+    "claims": [
+      {
+        "var": "fleet_ready",
+        "text": "status table lists 8101 to 8108 with version v1 and health 200",
+        "expect": true
+      },
+      {
+        "var": "log_matches",
+        "text": "fleet_started version=v1 instances=8",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-081",
+    "section": "Stand-in fleet and rollout script",
+    "example": "Push v2 in batches and read the output",
+    "code": "fleet = dict.fromkeys(range(8101, 8109), \"v1\")\nsizes = [1, 3, 8]\ndone = []\nprevious_size = 0\nfor size in sizes:\n    for port in sorted(fleet)[previous_size:size]:\n        fleet[port] = \"v2\"\n    done.append(sum(version == \"v2\" for version in fleet.values()))\n    previous_size = size\nrollout = done == [1, 3, 8] and set(fleet.values()) == {\"v2\"}",
+    "claims": [
+      {
+        "var": "rollout",
+        "text": "1, then 3, then 8 instances on v2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-082",
+    "section": "Stand-in fleet and rollout script",
+    "example": "A plan typo and a dead instance in the middle of work",
+    "code": "ports = list(range(8101, 8109))\nfleet = dict.fromkeys(ports, \"v1\")\ndef rollout(plan, version):\n    sizes = [0] + [int(size) for size in plan.split(\",\")]\n    if sizes[-1] != len(ports) or not all(a < b for a, b in zip(sizes, sizes[1:])):\n        return False\n    for start, stop in zip(sizes, sizes[1:]):\n        for port in ports[start:stop]:\n            fleet[port] = version\n    return True\nbefore = fleet.copy()\ntypo_rejected = not rollout(\"1,3,7\", \"v2\") and fleet == before\ndel fleet[8103]\nrepaired = rollout(\"8\", \"v1\") and fleet == before and len(fleet) == 8",
+    "claims": [
+      {
+        "var": "typo_rejected",
+        "text": "The typo is rejected before any change.",
+        "expect": true
+      },
+      {
+        "var": "repaired",
+        "text": "The dead instance is repaired by redeploying v1 to all 8; the final table shows 8 rows at v1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-083",
+    "section": "Canary health gate",
+    "example": "A good v2 passes every gate",
+    "code": "def rollout(healthy):\n    ports = list(range(8101, 8109))\n    fleet = dict.fromkeys(ports, \"v1\")\n    events = []\n    for size in [1, 3, 8]:\n        active = ports[:size]\n        fleet.update(dict.fromkeys(active, \"v2\"))\n        events.append((\"batch_start\", 100 * len(active) / len(ports)))\n        codes = [200 if healthy[port] else 503 for port in active]\n        if any(code != 200 for code in codes):\n            events.append((\"gate_failed\", size))\n            return events, 1\n        events.append((\"gate_passed\", size))\n        events.append((\"batch_done\", sum(version == \"v2\" for version in fleet.values())))\n    events.append((\"rollout_complete\", 0))\n    return events, 0\nhealthy = dict.fromkeys(range(8101, 8109), True)\nevents, code = rollout(healthy)\nfirst_batch = events[:3] == [(\"batch_start\", 12.5), (\"gate_passed\", 1), (\"batch_done\", 1)]\nhealthy[8101] = False\nfailed, failed_code = rollout(healthy)\ncompleted = events[-1] == (\"rollout_complete\", 0) and code == 0 and failed[-1] == (\"gate_failed\", 1) and failed_code != 0",
+    "claims": [
+      {
+        "var": "first_batch",
+        "text": "batch_start (exposed 12.5 percent), gate_passed, batch_done updated=1",
+        "expect": true
+      },
+      {
+        "var": "completed",
+        "text": "rollout_complete and exit code 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-084",
+    "section": "Canary health gate",
+    "example": "The green health check that lied",
+    "code": "from random import Random\nrandom = Random(42)\ndef status(route, bug_rate):\n    return 500 if route == \"/work\" and random.random() < bug_rate else 200\nport = 8101\nhealth = status(\"/health\", 1.0)\nwork = [status(\"/work\", 1.0) for attempt in range(10)]\nsuccesses = work.count(200)\nratio = successes / len(work)\nresult = (ratio >= 0.9, \"port {} /work success {}/{} = {:.2f} < {:.2f}\".format(port, successes, len(work), ratio, 0.9))\nhealth_misses = health == 200 and set(work) == {500}\nwork_fails = result == (False, \"port 8101 /work success 0/10 = 0.00 < 0.90\")",
+    "claims": [
+      {
+        "var": "health_misses",
+        "text": "/health returned 200 while /work returned 500",
+        "expect": true
+      },
+      {
+        "var": "work_fails",
+        "text": "port 8101 /work success 0/10 = 0.00 < 0.90",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-085",
+    "section": "Bake time and automatic rollback",
+    "example": "A good release with a bake wait",
+    "code": "def schedule(bake, fault_delay):\n    clock = 0.0\n    events = []\n    for size in [1, 3, 8]:\n        started = clock\n        clock += 0.8\n        if clock - started >= fault_delay:\n            return events + [(size, \"gate_failed\", \"gate\")], 3\n        events.append((size, \"gate_passed\", \"gate\"))\n        if bake > 0:\n            events.append((size, \"bake_wait\", bake))\n            clock += bake\n            if clock - started >= fault_delay:\n                return events + [(size, \"gate_failed\", \"bake_gate\")], 3\n            events.append((size, \"gate_passed\", \"bake_gate\"))\n    return events, 0\nlogs, code = schedule(2.0, float(\"inf\"))\nwithout_bake, _ = schedule(0, float(\"inf\"))\nwith_delayed_fault, fault_code = schedule(2.0, 1.5)\nwait = sum(detail for size, event, detail in logs if event == \"bake_wait\")\neach_batch = all([row[1:] for row in logs if row[0] == size] ==\n                 [(\"gate_passed\", \"gate\"), (\"bake_wait\", 2.0), (\"gate_passed\", \"bake_gate\")]\n                 for size in [1, 3, 8])\nbake_logged = each_batch and wait == 6 and code == 0 and len(without_bake) == 3\nbake_logged = bake_logged and fault_code == 3 and with_delayed_fault[-1] == (1, \"gate_failed\", \"bake_gate\")",
+    "claims": [
+      {
+        "var": "bake_logged",
+        "text": "Every batch shows two gate_passed lines (gate and bake_gate) and a bake_wait of 2.0 s",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-086",
+    "section": "Bake time and automatic rollback",
+    "example": "Slow fault caught by the bake gate and restored",
+    "code": "fleet = dict.fromkeys(range(8101, 8109), \"v1\")\nchanged = {min(fleet): 0.0}\nfor port in changed:\n    fleet[port] = \"v2\"\ndef gate(now):\n    return all(now - started < 5 for started in changed.values())\nfirst, baked = gate(0.8), gate(0.8 + 6)\nevents = []\ncode = 0\nif first and not baked:\n    events.append((\"restore_start\", \"v1\"))\n    for port in changed:\n        fleet[port] = \"v1\"\n        events.append((\"restored\", port, fleet[port]))\n    events.append((\"restore_verified\", sorted(set(fleet.values()))))\n    code = 3\nrestored = events == [(\"restore_start\", \"v1\"), (\"restored\", 8101, \"v1\"), (\"restore_verified\", [\"v1\"])] and len(fleet) == 8 and code == 3",
+    "claims": [
+      {
+        "var": "restored",
+        "text": "restored port=8101 version=v1 and restore_verified versions=v1",
+        "expect": true
+      },
+      {
+        "var": "restored",
+        "text": "all 8 instances at v1; exit code 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-087",
+    "section": "Bake time and automatic rollback",
+    "example": "A bake that is too short",
+    "code": "sizes = [1, 3, 8]\ndef rollout(bake):\n    # Use the gate timestamps from the example's first two batches.\n    batch_starts = [0, 3.7, 7.4]\n    live = {}\n    count = 0\n    for batch, (size, start) in enumerate(zip(sizes, batch_starts), 1):\n        for port in range(8101 + count, 8101 + size):\n            live[port] = start\n        count = size\n        for now in [start + 0.8, start + 0.8 + bake]:\n            if any(now - started >= 5 for started in live.values()):\n                exposed = 100 * len(live) / sizes[-1]\n                restorations = list(live)\n                live.clear()\n                return batch, exposed, restorations\nshort = rollout(2)\nlong = rollout(6)\ncaught_later = short == (2, 37.5, [8101, 8102, 8103]) and long == (1, 12.5, [8101])",
+    "claims": [
+      {
+        "var": "caught_later",
+        "text": "It stopped at batch 2, not 1, and restored 3 instances instead of 1.",
+        "expect": true
+      },
+      {
+        "var": "caught_later",
+        "text": "37.5 percent exposure instead of 12.5 percent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-088",
+    "section": "Roll back by previous release tag",
+    "example": "Tag two releases",
+    "code": "commands = ['git tag -a v0.1.0 -m \"Release 0.1.0\"', 'git tag -a v0.1.1 -m \"Release 0.1.1\"']\nannotations = {}\nfor command in commands:\n    head, message, tail = command.split('\"')\n    _, _, option, version, message_option = head.split()\n    if (option, message_option) == (\"-a\", \"-m\"):\n        annotations[version] = message\nlisting = [tag + \" \" + message for tag, message in sorted(annotations.items()) if tag.startswith(\"v\")]\nannotated = listing == [\"v0.1.0 Release 0.1.0\", \"v0.1.1 Release 0.1.1\"]",
+    "claims": [
+      {
+        "var": "annotated",
+        "text": "Two lines: 'v0.1.0 Release 0.1.0' and 'v0.1.1 Release 0.1.1'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-089",
+    "section": "Roll back by previous release tag",
+    "example": "Run the timed procedure to redeploy v0.1.0",
+    "code": "tags = [\"v0.1.0\", \"v0.1.1\"]\ncurrent = tags[-1]\ntarget = tags[tags.index(current) - 1]\nfleet = {port: current[1:] for port in range(8101, 8109)}\nfor port in fleet:\n    fleet[port] = target.removeprefix(\"v\")\nscript_seconds, human_seconds = 7, 2 * 60 + 40\nversions = len(fleet) == 8 and set(fleet.values()) == {\"0.1.0\"} and target == \"v0.1.0\"\nunder_objective = 0 < script_seconds < human_seconds < 10 * 60",
+    "claims": [
+      {
+        "var": "versions",
+        "text": "All 8 instances report 0.1.0",
+        "expect": true
+      },
+      {
+        "var": "under_objective",
+        "text": "the human total you record must be under 10 minutes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-090",
+    "section": "Roll back by previous release tag",
+    "example": "The rollback blocked by someone's edit",
+    "code": "workspace = {\"toy.py\": \"local edit\"}\nrelease = \"v0.1.1\"\nfleet = dict.fromkeys(range(8101, 8109), release)\nstash = {}\ndef redeploy(target):\n    if workspace:\n        return False\n    fleet.update(dict.fromkeys(fleet, target))\n    return True\nblocked = not redeploy(\"v0.1.0\") and set(fleet.values()) == {release}\nstash[\"hotfix-on-box\"] = workspace.copy()\nworkspace.clear()\npreserved = blocked and redeploy(\"v0.1.0\") and len(fleet) == 8 and set(fleet.values()) == {\"v0.1.0\"} and stash[\"hotfix-on-box\"].get(\"toy.py\") == \"local edit\"",
+    "claims": [
+      {
+        "var": "preserved",
+        "text": "Stash the change, redeploy v0.1.0, verify the 8 instances",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-091",
+    "section": "Feature flags as a kill switch",
+    "example": "Flip the kill switch without a restart",
+    "code": "settings = {\"new_ranking\": True}\nprocess = {\"pid\": 42, \"requests\": 0}\ndef handle():\n    process[\"requests\"] += 1\n    route = \"new_ranking: fast path v2\" if settings[\"new_ranking\"] else \"basic ranking: safe path\"\n    return process[\"pid\"], process[\"requests\"], route\nfirst = handle()\nsettings[\"new_ranking\"] = False\nsecond = handle()\nhot_reload = first[0] == second[0] and second[1] == first[1] + 1 and (first[2], second[2]) == (\"new_ranking: fast path v2\", \"basic ranking: safe path\")",
+    "claims": [
+      {
+        "var": "hot_reload",
+        "text": "First call prints 'new_ranking: fast path v2', after the edit 'basic ranking: safe path', and the service process was never restarted.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-092",
+    "section": "Plan a game day",
+    "example": "From a wish to a hypothesis",
+    "code": "from math import ceil\n# Boundary traces establish how the hypothesis can be scored.\ndef hypothesis(fault, alarm, diagnosis, recovery, probes):\n    if not probes:\n        return False\n    times = sorted(latency for code, latency in probes)\n    p95 = times[ceil(0.95 * len(times)) - 1]\n    return (5 * fault.count(503) == 3 * len(fault) and bool(fault)\n            and 0 <= alarm <= 10 and alarm <= diagnosis <= 3 * 60\n            and diagnosis <= recovery <= 10 * 60 and len(probes) == 10\n            and all(code < 500 for code, latency in probes) and p95 < 300)\nfault = [503] * 6 + [200] * 4\ngood = [(200, 200)] * 10\nmeasurable = hypothesis(fault, 10, 180, 600, good) and not hypothesis(fault, 11, 180, 600, good) and not hypothesis(fault, 10, 180, 600, good[:-1] + [(503, 200)])",
+    "claims": [
+      {
+        "var": "measurable",
+        "text": "the error alarm fires within 10 seconds, the responder finds the cause with the runbook within 3 minutes, and /summary is back to all 10 probes good within 10 minutes of the start.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-093",
+    "section": "Plan a game day",
+    "example": "Fix an unsafe scope and a vague abort",
+    "code": "def lint(scope, abort):\n    issues = []\n    if \"127.0.0.1\" not in scope:\n        issues.append(\"scope: must name 127.0.0.1\")\n    if \"0.0.0.0\" in scope:\n        issues.append(\"scope: unsafe or vague bind address\")\n    words = abort.lower().replace(\".\", \"\").split()\n    if not any(count.isdigit() and unit in {\"seconds\", \"minutes\"} for count, unit in zip(words, words[1:])):\n        issues.append(\"abort: needs a number with a unit\")\n    return issues\nscope = \"Only the toy service fleetsvc.py on 0.0.0.0:8086.\"\nbad = lint(scope, \"stop if it looks bad\")\nfixed_scope = scope.replace(\"0.0.0.0\", \"127.0.0.1\")\nfixed_abort = \"Stop and run inject.py clear if the service is down for more than 60 seconds or the exercise has run for 15 minutes.\"\nrepaired = len(bad) == 3 and not lint(fixed_scope, fixed_abort) and \"inject.py clear\" in fixed_abort",
+    "claims": [
+      {
+        "var": "repaired",
+        "text": "The checker then prints plan OK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-094",
+    "section": "Plan a game day",
+    "example": "A hypothesis the alarm cannot meet",
+    "code": "period = 60\nneeded = 3\npossible = [needed * period + alignment for alignment in range(period + 1)]\ntiming = 2 * 60 < min(possible) and max(possible) == 4 * 60\ndef abort(health_failed_seconds, elapsed_seconds):\n    return health_failed_seconds >= 60 or elapsed_seconds >= 15 * 60\nindependent_abort = not abort(59, 899) and abort(60, 100) and abort(0, 900)",
+    "claims": [
+      {
+        "var": "timing",
+        "text": "the error alarm fires within 4 minutes of the start",
+        "expect": true
+      },
+      {
+        "var": "independent_abort",
+        "text": "stop and run inject.py clear if probe.py shows /healthz failing for 60 seconds or after 15 minutes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-095",
+    "section": "Local fault injection toolkit",
+    "example": "Prove the latency switch",
+    "code": "from collections import Counter\nfrom statistics import median\n# Representative baseline jitter with the medians described by the recorded calls.\nbaseline = [(200, latency) for latency in [4, 5, 5, 5, 6] * 4]\nwith_fault = [(status, latency + 400) for status, latency in baseline[:1] * 3 + baseline[1:3]]\ndef report(probes):\n    return dict(Counter(status for status, latency in probes)), median(latency for status, latency in probes)\nbefore, after = report(baseline), report(with_fault)\nswitch_seen = before == ({200: 20}, 5) and after == ({200: 5}, 404) and abs(after[1] - before[1] - 400) <= 1",
+    "claims": [
+      {
+        "var": "switch_seen",
+        "text": "Status is unchanged, timing changed by about 400 ms.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-096",
+    "section": "Local fault injection toolkit",
+    "example": "Error rate: count the mix and see the health check lie",
+    "code": "def configure(value, previous):\n    if not 0 <= value <= 1:\n        return 1, previous\n    return 0, value\nset_code, applied = configure(0.5, 0)\nbad_code, retained = configure(50, applied)\nrejects_percentage = set_code == 0 and bad_code == 1 and retained == 0.5\n# The work status is driven by the draw; the health path bypasses the switch.\ndef probe(route, draw, rate):\n    return 503 if route == \"/summary\" and draw < rate else 200\ndraws = [0.1, 0.9] * 5\nhealth_stays_ok = all(probe(\"/healthz\", draw, applied) == 200 for draw in draws[:5]) and {probe(\"/summary\", draw, applied) for draw in draws} == {200, 503}\n# The recorded sample gives the 503 tally, so infer the 200 count without assuming an exact 50/50 split.\ntotal, errors = 40, 26\ntwo_codes = total - errors == 14 and errors / total > applied",
+    "claims": [
+      {
+        "var": "rejects_percentage",
+        "text": "The value 50 was rejected with an error and exit code 1.",
+        "expect": true
+      },
+      {
+        "var": "health_stays_ok",
+        "text": "/healthz returned 200 on all 5.",
+        "expect": true
+      },
+      {
+        "var": "two_codes",
+        "text": "/summary returned 503 on 26 of 40 and 200 on 14",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-097",
+    "section": "Local fault injection toolkit",
+    "example": "Crash switch, one-shot and the stale listener",
+    "code": "address = (\"127.0.0.1\", 8086)\nlisteners = [address]\nfaults = {\"crash\": True}\ndef request():\n    if address not in listeners:\n        return \"000\"\n    if faults[\"crash\"]:\n        faults[\"crash\"] = False\n        listeners.remove(address)\n        return \"ConnectionResetError\"\n    return \"200\"\nfirst, second = request(), request()\ncrashed_once = first == \"ConnectionResetError\" and second == \"000\" and faults == {\"crash\": False} and not listeners\nlisteners.append(address)\nsingle_listener = listeners.count(address) == 1 and request() == \"200\"",
+    "claims": [
+      {
+        "var": "crashed_once",
+        "text": "The caller sees ConnectionResetError; faults.json is {\"crash\": false}; /healthz returns 000 (no connection); netstat shows no listener.",
+        "expect": true
+      },
+      {
+        "var": "single_listener",
+        "text": "After restart, one 127.0.0.1:8086 LISTENING line must be present.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-098",
+    "section": "Run the game day",
+    "example": "Read a real run",
+    "code": "def seconds(stamp):\n    hour, minute, second = map(int, stamp.rstrip(\"Z\").split(\":\"))\n    return hour * 3600 + minute * 60 + second\nevents = {\"fault_start\": \"17:46:04Z\", \"alarm\": \"17:46:09Z\", \"recovered\": \"17:46:22Z\"}\nstart = seconds(events[\"fault_start\"])\ntimings = tuple(divmod(seconds(events[key]) - start, 60) for key in [\"alarm\", \"recovered\"])\nlatencies = timings == ((0, 5), (0, 18))",
+    "claims": [
+      {
+        "var": "latencies",
+        "text": "TTD = 00:05, TTR = 00:18.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-099",
+    "section": "Run the game day",
+    "example": "A timeline you cannot trust",
+    "code": "def seconds(stamp):\n    h, m, s = map(int, stamp.rstrip(\"Z\").split(\":\"))\n    return h * 3600 + m * 60 + s\nstart = seconds(\"17:46:04Z\")\nalarm_local = seconds(\"18:46:09\")\ncopied_recovery_local = seconds(\"18:46:12\")\nobserved_recovery = seconds(\"17:46:21Z\")\nwrong = (alarm_local - start, copied_recovery_local - start)\ncorrected = (alarm_local - 3600 - start, observed_recovery - start)\nfixes_align = wrong == (3605, 3608) and corrected == (5, 17) and observed_recovery > copied_recovery_local - 3600",
+    "claims": [
+      {
+        "var": "fixes_align",
+        "text": "TTD 00:05 and TTR 00:17.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-100",
+    "section": "Blameless postmortem document",
+    "example": "Impact from the access log",
+    "code": "# Recompute the rate from the access-log tallies reported in the example.\nsummary_calls, server_errors = 85, 11\nshare = round(100 * server_errors / summary_calls, 1)\nimpact_share = share == 12.9",
+    "claims": [
+      {
+        "var": "impact_share",
+        "text": "11 of 85 /summary requests returned 5xx (12.9%)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-101",
+    "section": "Root cause with five whys",
+    "example": "Finish a chain",
+    "code": "links = [(1, \"fault persists after restart\"), (2, \"runbook puts restart first\"),\n         (3, \"entry predates flag\"), (4, \"change checklist omits runbook review\"),\n         (5, \"no link from code changes to separate runbooks\")]\nfactors = {\"alarm evaluation delay\", \"shallow health checks\", \"missing flag recovery rehearsal\"}\ndef check(chain, contributors):\n    numbers = [number for number, explanation in chain if explanation.strip()]\n    if numbers != list(range(1, 6)) or len(contributors) < 3:\n        return \"incomplete\"\n    return \"whys OK: {} links, {} contributing factors\".format(len(numbers), len(contributors))\ncomplete = check(links, factors) == \"whys OK: 5 links, 3 contributing factors\" and check(links[:-1], factors) == \"incomplete\"",
+    "claims": [
+      {
+        "var": "complete",
+        "text": "whys OK: 5 links, 3 contributing factors",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-102",
+    "section": "Root cause with five whys",
+    "example": "Contributing factors from the evidence",
+    "code": "available_steps = [\"restart\", \"check health\"]\ncold_scenarios = {\"slow response\"}\nevaluations = [(1, True), (3, True), (5, True)]\ndef alarm_after(required_breaches):\n    consecutive = 0\n    for elapsed, breach in evaluations:\n        consecutive = consecutive + 1 if breach else 0\n        if consecutive >= required_breaches:\n            return elapsed\nevidence = {\n    \"delayed alarm\": (\"detect\", alarm_after(1) < alarm_after(3) == 5),\n    \"shallow health\": (\"detect\", all(code == 200 for code in [200, 200, 200]) and any(code >= 500 for code in [200, 503, 503])),\n    \"flag discovery gap\": (\"diagnose\", \"show-active-flags\" not in available_steps and \"flag fault\" not in cold_scenarios),\n}\ntags = [tag for tag, supported in evidence.values() if supported]\nsupported = tags == [\"detect\", \"detect\", \"diagnose\"]",
+    "claims": [
+      {
+        "var": "supported",
+        "text": "(1) Alarm needs 3 breaching evaluations: detect. (2) /healthz is always 200: detect. (3) No flag-listing step and no cold test with a flag fault: diagnose.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-103",
+    "section": "Action items that get done",
+    "example": "Rewrite a vague item",
+    "code": "draft = {\"text\": \"Improve the runbook.\", \"owner\": \"team\", \"due\": \"soon\"}\nincident_day = 5\nrevised = {\n    \"id\": \"AI-1\", \"type\": \"prevent\", \"owner\": \"Mara\",\n    \"due\": \"2026-12-{:02d}\".format(incident_day + 7),\n    \"steps\": [\"show-active-flags\", \"restart\"],\n    \"verification\": {\"kind\": \"test\", \"how\": \"test_runbook.py passes\", \"path\": \"test_runbook.py\"},\n}\ndef valid(item):\n    parts = item[\"due\"].split(\"-\")\n    test = item.get(\"verification\", {})\n    return (len(parts) == 3 and all(part.isdigit() for part in parts)\n            and item.get(\"owner\") not in {\"team\", \"\"}\n            and test.get(\"kind\") == \"test\" and bool(test.get(\"how\")) and bool(test.get(\"path\")))\nactionable = not valid(draft) and valid(revised) and revised[\"steps\"].index(\"show-active-flags\") < revised[\"steps\"].index(\"restart\")",
+    "claims": [
+      {
+        "var": "actionable",
+        "text": "Put show-active-flags before restart in runbook entry 5xx high.",
+        "expect": true
+      },
+      {
+        "var": "actionable",
+        "text": "Add verification: kind test, how 'test_runbook.py passes', path test_runbook.py.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-104",
+    "section": "Operational readiness checklist",
+    "example": "Make a vague item checkable",
+    "code": "dashboard_metrics = set(\"rate|errors|p95 latency|queue depth\".split(\"|\"))\nrequired = {\"rate\", \"errors\", \"p95 latency\", \"queue depth\"}\nelapsed = int(\"timed log 6 min\".split()[-2])\nchecks = [(\"R01\", \"monitoring\", required <= dashboard_metrics, \"dashboard.txt\"),\n          (\"R12\", \"rollback\", elapsed < 10, \"timed log \" + str(elapsed) + \" min\")]\nscored = [(item_id, area, \"yes\" if passed else \"no\", evidence)\n          for item_id, area, passed, evidence in checks if evidence.strip()]\nevidence_backed = scored == [(\"R01\", \"monitoring\", \"yes\", \"dashboard.txt\"), (\"R12\", \"rollback\", \"yes\", \"timed log 6 min\")]",
+    "claims": [
+      {
+        "var": "evidence_backed",
+        "text": "Two items: R01 (monitoring, yes, dashboard.txt) and R12 (rollback, yes, timed log 6 min).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-105",
+    "section": "Operational readiness checklist",
+    "example": "Score a 23-item checklist",
+    "code": "blockers = {\"R11\", \"R17\", \"R18\"}\n# Use anonymous placeholders for the four other gaps whose IDs are unspecified.\ngaps = blockers | {\"other gap \" + str(index) for index in range(4)}\nentries = [(item, \"no\") for item in sorted(gaps)] + [(\"R14\", \"n/a\")]\nentries += [(None, \"yes\")] * (23 - len(entries))\napplicable = [row for row in entries if row[1] != \"n/a\"]\npassed = sum(answer == \"yes\" for item, answer in applicable)\nopen_gaps = {item for item, answer in applicable if answer == \"no\"}\nopen_blockers = open_gaps & blockers\nverdict = \"NOT READY\" if open_blockers else \"READY\"\nscore = (passed, len(applicable), 100 * passed // len(applicable), len(open_gaps)) == (15, 22, 68, 7)\nblocked = verdict == \"NOT READY\" and open_blockers == {\"R11\", \"R17\", \"R18\"}",
+    "claims": [
+      {
+        "var": "score",
+        "text": "15 of 22 = 68 percent; seven gaps",
+        "expect": true
+      },
+      {
+        "var": "blocked",
+        "text": "blockers R11, R17, R18 make it NOT READY.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-106",
+    "section": "Operational readiness checklist",
+    "example": "90 percent and still not ready",
+    "code": "items = {\"R{:02d}\".format(index): \"yes\" for index in range(1, 24)}\nitems.update({\"R14\": \"n/a\", \"R17\": \"no\", \"R18\": \"no\"})\nblockers = {\"R11\", \"R17\", \"R18\"}\ndef score(items):\n    applicable = [answer for answer in items.values() if answer != \"n/a\"]\n    good = applicable.count(\"yes\")\n    remaining = sorted(item for item in blockers if items[item] == \"no\")\n    return good, len(applicable), 100 * good // len(applicable), remaining, \"NOT READY\" if remaining else \"READY\"\nresult = score(items)\nblocked_despite_score = result == (20, 22, 90, [\"R17\", \"R18\"], \"NOT READY\")\nitems.update(dict.fromkeys(result[3], \"yes\"))\nready_after_fix = score(items)[-1] == \"READY\"",
+    "claims": [
+      {
+        "var": "blocked_despite_score",
+        "text": "90 percent with two open blockers is NOT READY",
+        "expect": true
+      },
+      {
+        "var": "ready_after_fix",
+        "text": "close R17 and R18 with a backup and a timed restore, then re-score.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-107",
+    "section": "Readiness questions as a product owner",
+    "example": "Lint a table that has an untestable good answer",
+    "code": "def lint(row_id, answer):\n    has_number = any(character.isdigit() for character in answer)\n    names = (\"dashboard\", \".md\", \".csv\")\n    if not has_number and not any(name in answer.lower() for name in names):\n        return row_id + \": good answer has no number, file or name (not checkable)\"\n    return \"OK\"\ndraft = \"It is fast.\"\nrevised = \"We measure the share of /summary calls under 2 s and without 5xx over 28 days, target 99.5 percent, on one dashboard.\"\nrepair = lint(\"Q1\", draft) == \"Q1: good answer has no number, file or name (not checkable)\" and lint(\"Q1\", revised) == \"OK\"",
+    "claims": [
+      {
+        "var": "repair",
+        "text": "The lint prints Q1 as not checkable; after rewriting the answer with a target, window and dashboard, it prints OK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-108",
+    "section": "Readiness questions as a product owner",
+    "example": "Self-review that finds a hidden gap",
+    "code": "documents = {\"backup\": \"Backups run nightly\", \"last_restore\": \"\",\n             \"rpo\": \"\", \"rto\": \"\", \"load_test\": \"\"}\ndef mark(answer, required, unknown_if_missing):\n    if all(answer.get(field) for field in required):\n        return \"G\"\n    return \"?\" if unknown_if_missing else \"W\"\nquestions = {8: ([\"backup\", \"last_restore\"], False), 9: ([\"rpo\", \"rto\"], False),\n             10: ([\"load_test\"], True)}\nmarks = {question: mark(documents, *requirements) for question, requirements in questions.items()}\nrefs = {8: {\"R17\", \"R18\"}, 9: {\"R19\"}, 10: {\"load test\"}}\ngaps = set().union(*(refs[question] for question, mark in marks.items() if mark != \"G\"))\nrecovery_marks = marks == {8: \"W\", 9: \"W\", 10: \"?\"}\nchecklist_gaps = gaps == {\"R17\", \"R18\", \"R19\", \"load test\"}",
+    "claims": [
+      {
+        "var": "recovery_marks",
+        "text": "Recovery questions Q8 and Q9 are W, the load question Q10 is ?",
+        "expect": true
+      },
+      {
+        "var": "checklist_gaps",
+        "text": "The gaps are R17, R18, R19 (and a load-test item) in the checklist.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-109",
+    "section": "Hand-over README and runbook",
+    "example": "A README section the lint accepts",
+    "code": "teardown = [\"Ctrl+C in terminal 1, then delete the state folder:\", \"    rm -rf state\",\n            \"Expected: netstat -an shows no LISTENING line for 8085.\"]\ndef lint(name, lines):\n    problems = []\n    if not any(line.startswith(\"    \") and line.strip() for line in lines):\n        problems.append(\"README \" + name + \": no indented command\")\n    if not any(line.startswith(\"Expected: \") for line in lines):\n        problems.append(\"README \" + name + \": no expected result\")\n    return problems\ncommand_required = lint(\"Teardown\", teardown) == [] and lint(\"Teardown\", teardown[:1] + teardown[2:]) == [\"README Teardown: no indented command\"]",
+    "claims": [
+      {
+        "var": "command_required",
+        "text": "Without the indented command it printed 'README Teardown: no indented command'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-110",
+    "section": "Hand-over README and runbook",
+    "example": "Runbook entry for failure 1, with a real rehearsal",
+    "code": "state = {\"fault\": \"bug\", \"trends\": True}\ndef summary():\n    if state[\"fault\"] == \"bug\" and state[\"trends\"]:\n        return 503, {\"error\": \"trends failed\"}\n    return 200, {\"vehicles\": 42, \"trends\": state[\"trends\"]}\nbefore = summary()\nstate[\"trends\"] = False\nafter = summary()\ndef next_action(status, payload):\n    if status == 503:\n        return \"escalate\"\n    if status == 200 and payload.get(\"trends\") is False:\n        return \"verified\"\n    return \"investigate\"\nrehearsal = before == (503, {\"error\": \"trends failed\"}) and after == (200, {\"vehicles\": 42, \"trends\": False})\nrehearsal = rehearsal and next_action(*after) == \"verified\" and next_action(*before) == \"escalate\"",
+    "claims": [
+      {
+        "var": "rehearsal",
+        "text": "Entry: Check (curl, expect 503), Mitigate (set trends off), Verify (200 with \"trends\": false), Escalate (if 503 stays).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-111",
+    "section": "Hand-over README and runbook",
+    "example": "Slow answers: pick the mitigation and prove it",
+    "code": "def latency(route, fault, baseline):\n    return baseline + (3 if route == \"/summary\" and fault == \"slow\" else 0)\nbaseline = [0.005, 0.004, 0.004]\nbefore = latency(\"/summary\", \"slow\", baseline[0])\nhealth = latency(\"/healthz\", \"slow\", 0.003)\nafter = [latency(\"/summary\", \"none\", sample) for sample in baseline]\ndef verified(samples):\n    return len(samples) >= 3 and all(value < 1 for value in samples[-3:])\nreversible_fix = before > 2 and health < 1 and verified(after) and not verified(after[:2]) and not verified(after[:2] + [1])",
+    "claims": [
+      {
+        "var": "reversible_fix",
+        "text": "Verify: three answers under 1 s in a row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-112",
+    "section": "Seven-minute demo script",
+    "example": "Expected output for the mitigation step",
+    "code": "state = {\"trends\": \"on\", \"fault\": \"bug\"}\ndef perform(command):\n    verb, *args = command\n    if verb == \"set\":\n        key, value = args\n        state[key] = value\n        return None\n    if args == [\"/summary\"]:\n        if state[\"fault\"] == \"bug\" and state[\"trends\"] == \"on\":\n            return 503, '{\"error\": \"trends failed\"}'\n        return 200, '{\"trends\": ' + str(state[\"trends\"] == \"on\").lower() + '}'\ndef meets(response, status, text):\n    return response[0] == status and text in response[1]\nactions = [(\"set\", \"trends\", \"off\"), (\"get\", \"/summary\")]\nexpected = (200, '\"trends\": false')\nbefore = perform(actions[-1])\noutputs = [perform(action) for action in actions]\nmatches = not meets(before, *expected) and meets(outputs[-1], *expected)",
+    "claims": [
+      {
+        "var": "matches",
+        "text": "Expect: status 200 and the text \"trends\": false.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-113",
+    "section": "Seven-minute demo script",
+    "example": "The demo that fails because of the last demo",
+    "code": "state = {\"trends\": \"off\", \"fault\": \"none\", \"max_age_s\": 300}\ndef demo(reset):\n    if reset:\n        state.update({\"fault\": \"none\", \"trends\": \"on\", \"max_age_s\": 60})\n    initial_settings = state.copy()\n    state[\"fault\"] = \"bug\"\n    bad_code = 503 if state[\"trends\"] == \"on\" else 200\n    state[\"trends\"] = \"off\"\n    restored_code = 503 if state[\"fault\"] == \"bug\" and state[\"trends\"] == \"on\" else 200\n    return initial_settings, bad_code, restored_code\nbefore = demo(False)\nfirst = demo(True)\nsecond = demo(True)\nfails_with_dirty_state = before[1:] == (200, 200)\nreset_is_repeatable = first == second == ({\"trends\": \"on\", \"fault\": \"none\", \"max_age_s\": 60}, 503, 200)",
+    "claims": [
+      {
+        "var": "fails_with_dirty_state",
+        "text": "Step 4 fails with status 200 because trends was left off.",
+        "expect": true
+      },
+      {
+        "var": "reset_is_repeatable",
+        "text": "Add three set actions to step 1: fault none, trends on, max_age_s 60.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-114",
+    "section": "Cold run by someone else",
+    "example": "Score a finished cold run",
+    "code": "def minutes(clock):\n    hour, minute = map(int, clock.split(\":\"))\n    return hour * 60 + minute\nedits = [\"clarified prerequisites\", \"showed expected status\", \"documented teardown\"]\nelapsed = minutes(\"10:24\") - minutes(\"10:00\")\nquestions = len(edits)\npasses = 0 <= elapsed <= 30 and questions <= 3 and all(edit.strip() for edit in edits)\ncold_run = passes and (elapsed, questions) == (24, 3)",
+    "claims": [
+      {
+        "var": "cold_run",
+        "text": "Pass: 24 minutes, 3 questions, all with an edit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-oncall_incidents-115",
+    "section": "Cold run by someone else",
+    "example": "Over the limit: 41 minutes and four questions",
+    "code": "def minutes(clock):\n    hour, minute = map(int, clock.split(\":\"))\n    return hour * 60 + minute\ndef score(start, done, answers):\n    elapsed = minutes(done) - minutes(start)\n    missing = sum(not bool(edit.strip()) for edit in answers)\n    return elapsed, len(answers), missing, elapsed <= 30 and len(answers) <= 3 and missing == 0\nanswers = [\"clarified setup\", \"\", \"added expected output\", \"\"]\nfails = score(\"10:00\", \"10:41\", answers) == (41, 4, 2, False)",
+    "claims": [
+      {
+        "var": "fails",
+        "text": "Not accepted: 41 minutes, four questions and two unedited.",
+        "expect": true
+      }
+    ]
+  }
+]

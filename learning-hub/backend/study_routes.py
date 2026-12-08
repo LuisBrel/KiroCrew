@@ -11,6 +11,7 @@ from __future__ import annotations
 from urllib.parse import parse_qs
 
 import study_timer
+import study_paths
 import degree_progress
 import german_pace
 from service import COURSES, course_catalog, course_info, course_id, ensure_legacy_migration
@@ -55,6 +56,13 @@ def dispatch_study(hub, method, parts, payload, query):
         raise KeyError("Unknown study route")
 
     head = parts[0]
+
+    if head == "learning-paths" and method == "GET":
+        if len(parts) == 1:
+            return study_paths.index()
+        if len(parts) == 3:
+            return study_paths.detail(parts[1], parts[2])
+        raise KeyError("Unknown learning path route")
 
     if head == "degree":
         if len(parts) != 1:

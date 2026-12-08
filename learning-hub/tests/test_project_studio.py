@@ -1,6 +1,7 @@
 """Tests for Project Studio workspace state machine, security guards, and Tutor routes."""
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -33,6 +34,28 @@ def test_project_studio_initializes_python_and_sql_workspaces(isolated_app_data)
     sql = project_studio.workspace("sql-databases")
     assert sql["project"]["runner"] == "sql-suite"
     assert {f["path"] for f in sql["project"]["files"]} >= {"spec.md", "schema.sql", "seed.sql", "queries.sql"}
+
+
+def test_imported_project_brief_uses_normal_workspace_and_preserves_saved_files(isolated_app_data):
+    imported = isolated_app_data / "imported-projects"
+    imported.mkdir()
+    (imported / "python.json").write_text(json.dumps({
+        "version": 1, "course_id": "python", "projects": [
+            {"id": "roadmap-cli", "title": "Notes CLI", "spec": "# Notes CLI\n\nList saved notes."},
+            {"id": "../unsafe", "title": "Invalid", "spec": "Invalid"},
+        ],
+    }))
+    default = project_studio.workspace("python")["project"]
+    assert default["runner"] == "python-tests"
+    opened = project_studio.workspace("python", "roadmap-cli")
+    assert opened["project"]["runner"] == "markdown"
+    assert {t["id"] for t in opened["templates"]} >= {default["project_id"], "roadmap-cli"}
+    assert "../unsafe" not in {t["id"] for t in opened["templates"]}
+    assert not any(t["id"] == "roadmap-cli" for t in project_studio.workspace("sql-databases")["templates"])
+    assert {f["path"]: f["content"] for f in opened["project"]["files"]}["spec.md"].endswith("List saved notes.")
+    project_studio.save_file("python", "roadmap-cli", "work.md", "My acceptance evidence")
+    reopened = project_studio.workspace("python", "roadmap-cli")["project"]
+    assert {f["path"]: f["content"] for f in reopened["files"]}["work.md"] == "My acceptance evidence"
 
 
 def test_project_studio_stage_gate_and_non_stub_review_enforcement(isolated_app_data):

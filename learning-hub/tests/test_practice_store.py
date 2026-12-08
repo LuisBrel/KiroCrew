@@ -148,6 +148,23 @@ def test_an_explicit_protocol_root_takes_precedence_over_a_published_view(data, 
     assert practice.scope_items(index, "section:s-1-1", "quiz")[0][0]["prompt"] == "From the explicit root?"
 
 
+def test_installed_contract_fallback_preserves_an_explicit_source_contract(data, tmp_path):
+    root = tmp_path / "protocol"
+    catalog = root / "knowledge/learning-hub/catalog.json"
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text(json.dumps({"courses": [{"id": COURSE, "source_folder": "input/math"}]}), encoding="utf-8")
+    stored = data / "course-contracts" / COURSE / "study_package.json"
+    stored.parent.mkdir(parents=True)
+    stored.write_text("{}", encoding="utf-8")
+    assert practice.package_path(COURSE, root) == stored
+    assert practice.package_path("python", root) is None
+
+    authored = root / "input/math/study_package.json"
+    authored.parent.mkdir(parents=True)
+    authored.write_text("{}", encoding="utf-8")
+    assert practice.package_path(COURSE, root) == authored
+
+
 def test_without_the_learner_view_the_same_atoms_are_built_from_the_package(data, monkeypatch):
     with_view = practice.guide(COURSE)
     monkeypatch.setattr(practice, "learner_view_module", lambda root: None)

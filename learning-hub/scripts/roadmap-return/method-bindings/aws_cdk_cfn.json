@@ -1,0 +1,29 @@
+{
+  "IAC-101-K3": [
+    {
+      "section": "Explain what the SAM transform expands to",
+      "example": "List what the milestone function becomes",
+      "variables": [
+        "word_a"
+      ]
+    },
+    {
+      "section": "Explain what the SAM transform expands to",
+      "example": "Predict the list after two edits",
+      "variables": [
+        "word_b",
+        "three_events"
+      ]
+    }
+  ],
+  "IAC-101-K5": [
+    {
+      "section": "Read pricing and set a budget alert",
+      "example": "Turn a percent threshold into dollars",
+      "variables": [
+        "fire_10"
+      ]
+    }
+  ],
+  "IAC-101-K7": []
+}

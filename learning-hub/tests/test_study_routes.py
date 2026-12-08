@@ -9,6 +9,7 @@ the prefs and reflection validators, and the course roll-up used by the
 Learning dashboard.
 """
 import sys
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +18,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 import study_timer
+import study_done
 import degree_progress
 import german_pace
 from study_routes import dispatch_study
@@ -69,6 +71,32 @@ class StudyRouteTestCase(unittest.TestCase):
 
 
 class TimerEnvelopeTests(StudyRouteTestCase):
+    def test_learning_paths_share_canonical_study_completion(self):
+        self.assertEqual(self.dispatch("GET", "learning-paths"),
+                         {"version": 1, "roadmaps": [], "careers": []})
+        root = self.data / "learning-paths"
+        (root / "roadmaps").mkdir(parents=True)
+        (root / "careers").mkdir()
+        roadmap, career = "python-roadmap", "engineering"
+        (root / "index.json").write_text(json.dumps({
+            "version": 1, "roadmaps": [{"id": roadmap}], "careers": [{"id": career}],
+        }), encoding="utf-8")
+        lesson = {"course_id": "python", "unit_id": "u5", "section_id": "s-5-1", "title": "Functions"}
+        row = {"lessons": [lesson]}
+        (root / "roadmaps" / f"{roadmap}.json").write_text(json.dumps({"id": roadmap, "nodes": [row]}), encoding="utf-8")
+        stages = [{"groups": [{"steps": [row]}]}]
+        (root / "careers" / f"{career}.json").write_text(json.dumps({"id": career, "stages": stages}), encoding="utf-8")
+        original = self.dispatch("GET", f"learning-paths/roadmaps/{roadmap}")
+        self.assertFalse(original["nodes"][0]["lessons"][0]["completed"])
+
+        study_done.set_sections("python", ["s-5-1"], True)
+        from_roadmap = self.dispatch("GET", f"learning-paths/roadmaps/{roadmap}")["nodes"][0]["lessons"][0]
+        from_career = self.dispatch("GET", f"learning-paths/careers/{career}")["stages"][0]["groups"][0]["steps"][0]["lessons"][0]
+        self.assertEqual(from_roadmap, {**lesson, "available": True, "completed": True})
+        self.assertEqual(from_career, from_roadmap)
+        with self.assertRaises(KeyError):
+            self.dispatch("GET", "learning-paths/roadmaps/..")
+
     def test_degree_route_returns_the_template_without_inferring_completion(self):
         result = self.dispatch("GET", "degree")
         self.assertEqual(result["program"]["total_credits"], 180)

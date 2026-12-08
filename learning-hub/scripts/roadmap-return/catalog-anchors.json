@@ -1,0 +1,19 @@
+{
+  "python": {
+    "py.p00.ai-permission-levels": "s-1-2",
+    "py.p00.trace-and-prediction": "s-1-1",
+    "py.p02.testing": "s-9-1",
+    "py.p03.http-apis-retries-and-idempotency": "s-19-2",
+    "py.p03.search-recursion-and-dynamic-programming": "s-19-1",
+    "py.p03.stacks-queues-heaps-trees-and-graphs": "s-19-1",
+    "py.p04.reproducible-notebooks": "s-11-2",
+    "py.p06.losses-and-gradient-descent": "s-20-2",
+    "py.p11.embedding-models-and-similarity": "s-24-1",
+    "py.p11.hybrid-search-reranking-recall-at-k-latency-and-cost": "s-24-2",
+    "py.p13.agent-tool-adversarial-and-end-to-end-evaluation": "s-26-1",
+    "py.p14.drift-canary-rollback-incident-response-and-cost-control": "s-27-2",
+    "py.p14.live-requirement-change-seeded-defect-repair-and-delayed-maintenance-defense": "s-18-1",
+    "py.p14.nist-owasp-privacy-fairness-and-responsible-ai-controls": "s-17-2",
+    "py.p14.structured-logs-opentelemetry-metrics-traces-and-slos": "s-27-2"
+  }
+}

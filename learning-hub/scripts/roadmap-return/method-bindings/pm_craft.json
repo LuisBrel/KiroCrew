@@ -1,0 +1,95 @@
+{
+  "PMC-101-K3": [
+    {
+      "section": "Current workflow and alternatives incl. doing nothing",
+      "example": "Map the 17:40 handover in eight steps",
+      "variables": [
+        "minutes",
+        "pain_share"
+      ]
+    },
+    {
+      "section": "Current workflow and alternatives incl. doing nothing",
+      "example": "Build the alternatives table with payback",
+      "variables": [
+        "hours_nothing",
+        "cost_nothing",
+        "sheet_saved",
+        "sheet_payback",
+        "form_saved",
+        "form_payback"
+      ]
+    }
+  ],
+  "PMC-101-K4": [
+    {
+      "section": "Compute RICE scores in Python",
+      "example": "Score two items by hand",
+      "variables": [
+        "service_alerts",
+        "dark_mode"
+      ]
+    },
+    {
+      "section": "Compute RICE scores in Python",
+      "example": "Derive reach from a funnel",
+      "variables": [
+        "reach",
+        "rice_compliance"
+      ]
+    }
+  ],
+  "PMC-101-K5": [
+    {
+      "section": "Rank by cost of delay and WSJF",
+      "example": "Cost of delay in money",
+      "variables": [
+        "cod"
+      ]
+    },
+    {
+      "section": "Rank by cost of delay and WSJF",
+      "example": "One WSJF row",
+      "variables": [
+        "wsjf"
+      ]
+    }
+  ],
+  "PMC-101-K6": [
+    {
+      "section": "Estimate sample size and power in Python",
+      "example": "Run the script for two lifts",
+      "variables": [
+        "n_5pt",
+        "n_3pt",
+        "weeks"
+      ]
+    },
+    {
+      "section": "Estimate sample size and power in Python",
+      "example": "Change power and significance",
+      "variables": [
+        "n_power90",
+        "n_alpha10"
+      ]
+    }
+  ],
+  "PMC-101-K7": [
+    {
+      "section": "Compute cost and payback",
+      "example": "Base case payback",
+      "variables": [
+        "build",
+        "net",
+        "payback_base"
+      ]
+    },
+    {
+      "section": "Compute cost and payback",
+      "example": "Low case that never pays back",
+      "variables": [
+        "payback_low"
+      ]
+    }
+  ]
+}

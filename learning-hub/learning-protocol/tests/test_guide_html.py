@@ -192,9 +192,16 @@ def test_external_links_from_engines_become_visible_text():
     assert 'href="https' not in out and "https://docs.python.org/3/" in out and 'href="#x"' in out
     assert render._safe('<p><img src="x"></p>') is None
     assert render._safe('<a href="https://x/">x</a>') is None
+    assert render._safe('<a href=https://x/>x</a>') is None
+    assert render._safe('<p onclick="noop()">x</p>') is None
     assert "https://x/" in render._safe('<a href="https://x/">x</a>', allow_links=True)
     assert render._safe_svg('<svg><path marker-end="url(#a)"/><use href="#b"/></svg>') is not None
     assert render._safe_svg('<svg><use href="https://x/y"/></svg>') is None
+
+
+def test_escaped_code_examples_do_not_trip_attribute_safety_checks():
+    snippet = '<p>Assign <code>const one = 1</code> and load <code>&lt;script src="app.js"&gt;</code>.</p>'
+    assert render._safe(snippet) == snippet
 
 
 def test_kind_registry_override_keeps_coverage(page):

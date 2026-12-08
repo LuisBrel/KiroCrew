@@ -9,6 +9,7 @@ import {friendlyError, isSafeId} from '../api.mjs';
 import {createCustomSelect} from '../select-menu.mjs';
 import {formatMinutes} from '../store.mjs';
 import {careerRoadmapSection} from './career-roadmap.mjs';
+import {mountLearningPaths} from './learning-paths.mjs';
 import {mount as mountCatchupScheduler} from './catchup-scheduler.mjs';
 
 const STATUS = Object.freeze({
@@ -525,7 +526,14 @@ export function mount(el, ctx) {
   catchup.addEventListener('toggle', () => {
     if (catchup.open && !disposeCatchup) disposeCatchup = mountCatchupScheduler(catchupHost, ctx);
   });
-  el.append(h('div', {class: 'lh-stack'}, catchup, root));
+  const pathsHost = h('div', {class: 'lh-stack'});
+  const paths = h('details', {class: 'lh-card lh-degree', dataset: {part: 'learning-paths'}},
+    h('summary', {text: 'Skill roadmaps and career paths'}), pathsHost);
+  let disposePaths;
+  paths.addEventListener('toggle', () => {
+    if (paths.open && !disposePaths) disposePaths = mountLearningPaths(pathsHost, ctx);
+  });
+  el.append(h('div', {class: 'lh-stack'}, catchup, paths, root));
 
   async function load() {
     const mine = ++request;
@@ -733,6 +741,7 @@ export function mount(el, ctx) {
   return () => {
     disposed = true;
     disposeCatchup?.();
+    disposePaths?.();
     offStore();
     win.removeEventListener('focus', onWindowFocus);
   };

@@ -1,0 +1,94 @@
+{
+  "UXD-101-K2": [
+    {
+      "section": "CREATE action funnel",
+      "example": "Medium: pass rate vs people lost, then choose a change",
+      "variables": [
+        "ability"
+      ]
+    },
+    {
+      "section": "CREATE action funnel",
+      "example": "Hard: predict the effect of a fix, with an ethics catch",
+      "variables": [
+        "base",
+        "idea_a",
+        "idea_b"
+      ]
+    }
+  ],
+  "UXD-101-K4": [],
+  "UXD-101-K5": [
+    {
+      "section": "Simplicity and ease of completion",
+      "example": "Count steps and compute the reduction",
+      "variables": [
+        "pct1"
+      ]
+    },
+    {
+      "section": "Simplicity and ease of completion",
+      "example": "Cut a screen with two tasks to one",
+      "variables": [
+        "pct2"
+      ]
+    }
+  ],
+  "UXD-101-K6": [
+    {
+      "section": "Customer experience map",
+      "example": "Find the lowest point",
+      "variables": [
+        "mean"
+      ]
+    },
+    {
+      "section": "Customer experience map",
+      "example": "Rank three pain points",
+      "variables": [
+        "p1",
+        "p2",
+        "p3"
+      ]
+    }
+  ],
+  "UXD-101-K8": [
+    {
+      "section": "Design an A/B test",
+      "example": "Compute the sample size and run time",
+      "variables": [
+        "n_a",
+        "total_a",
+        "days_a"
+      ]
+    },
+    {
+      "section": "Design an A/B test",
+      "example": "Spot a plan that cannot be run",
+      "variables": [
+        "n_b",
+        "total_b",
+        "days_b"
+      ]
+    }
+  ],
+  "UXD-101-K10": [
+    {
+      "section": "Multivariate testing",
+      "example": "Count variations and traffic",
+      "variables": [
+        "t1",
+        "d1"
+      ]
+    },
+    {
+      "section": "Multivariate testing",
+      "example": "Shrink a grid that cannot run",
+      "variables": [
+        "t2",
+        "d2",
+        "t3"
+      ]
+    }
+  ]
+}

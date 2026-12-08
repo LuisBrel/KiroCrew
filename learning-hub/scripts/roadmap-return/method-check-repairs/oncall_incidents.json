@@ -1,0 +1,8 @@
+{
+  "ONCALL-101-K6": {
+    "code": "budget = 30 * 24 * 60 * 0.001\nspent_pct = round(30 / budget * 100)\nbudget = round(budget, 1)\n"
+  },
+  "ONCALL-101-K12": {
+    "code": "hm = lambda s: int(s[:2]) * 60 + int(s[3:])\nstart, alarm, recovered = hm('10:02'), hm('10:05'), hm('10:16')\nttd = alarm - start\nttr = f'{recovered - start} min'\n"
+  }
+}

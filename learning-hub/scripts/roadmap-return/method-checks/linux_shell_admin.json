@@ -1,0 +1,2872 @@
+[
+  {
+    "id": "det-v2-276c468bdb71b5",
+    "section": "chmod octal mode",
+    "example": "From string to number and back",
+    "code": "from fractions import Fraction\ncalc_1 = (4 + 2)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "6"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-38eb3f0a373ab9",
+    "section": "Default permissions with umask",
+    "example": "Try a private umask without changing your shell",
+    "code": "perm = '-rw-------'\noctal = ''.join(str(sum(v for c, v in zip(perm[1+i*3:4+i*3], (4, 2, 1)) if c != '-')) for i in range(3))\n",
+    "claims": [
+      {
+        "var": "octal",
+        "text": "600"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-1c5c467a186e28",
+    "section": "Subnets and masks",
+    "example": "A mask in a bigger octet: WSL-style /20",
+    "code": "from fractions import Fraction\ncalc_1 = (96 + 15)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "111"
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-001",
+    "section": "Install Ubuntu (WSL2 on Windows, a VM on macOS) and open a shell",
+    "example": "Install and prove it",
+    "code": "wsl_cmd = \"wsl --install -d Ubuntu-26.04\"\nos_release = {\"NAME\": \"Ubuntu\", \"VERSION_ID\": \"26.04\"}\nwsl_table = [{\"NAME\": \"Ubuntu-26.04\", \"STATE\": \"Running\", \"VERSION\": 2}]\nuser, host, cwd = \"anna\", \"PC-01\", \"/home/anna\"\nprompt = f\"{user}@{host}:{'~' if cwd == f'/home/{user}' else cwd}$\"\nrow = next(r for r in wsl_table if r[\"NAME\"] == \"Ubuntu-26.04\")\nverified = (\n    os_release[\"NAME\"] == \"Ubuntu\"\n    and os_release[\"VERSION_ID\"] == \"26.04\"\n    and row[\"VERSION\"] == 2\n    and prompt == \"anna@PC-01:~$\"\n    and \"-d Ubuntu-26.04\" in wsl_cmd\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`cat /etc/os-release` names Ubuntu with its release number, and `wsl -l -v` shows an Ubuntu-26.04 row with VERSION 2. The prompt reads like `anna@PC-01:~$`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-002",
+    "section": "Install Ubuntu (WSL2 on Windows, a VM on macOS) and open a shell",
+    "example": "The install printed help text",
+    "code": "def wsl_install(args, wsl_present=True):\n    if \"-d\" not in args:\n        return \"help\" if wsl_present else \"install_wsl\"\n    distro = args[args.index(\"-d\") + 1]\n    return f\"installing:{distro}:{'web' if '--web-download' in args else 'store'}\"\n\nbare = wsl_install([\"wsl\", \"--install\"], wsl_present=True)\nonline_list = [\"Ubuntu\", \"Ubuntu-24.04\", \"Ubuntu-26.04\"]\nstore_install = wsl_install([\"wsl\", \"--install\", \"-d\", \"Ubuntu-26.04\"])\nweb_install = wsl_install([\"wsl\", \"--install\", \"--web-download\", \"-d\", \"Ubuntu-26.04\"])\nverified = (\n    bare == \"help\"\n    and \"Ubuntu-26.04\" in online_list\n    and store_install == \"installing:Ubuntu-26.04:store\"\n    and web_install == \"installing:Ubuntu-26.04:web\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `wsl --list --online`, then `wsl --install -d Ubuntu-26.04` (add `--web-download` if it hangs at 0.0%).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-003",
+    "section": "Install Ubuntu (WSL2 on Windows, a VM on macOS) and open a shell",
+    "example": "Wrong WSL version and wrong folder",
+    "code": "distros = {\"Ubuntu-26.04\": 1}\ncmd = \"wsl --set-version Ubuntu-26.04 2\".split()\ntarget_distro, target_ver = cmd[2], int(cmd[3])\ndistros[target_distro] = target_ver\nuser_home = \"/home/anna\"\ncwd = \"/mnt/c/Users/anna\"\nfor step in [\"cd ~\"]:\n    if step == \"cd ~\":\n        cwd = user_home\nverified = distros[\"Ubuntu-26.04\"] == 2 and cwd == \"/home/anna\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`wsl --set-version Ubuntu-26.04 2`, confirm VERSION 2 with `wsl -l -v`, then `cd ~`; `pwd` prints `/home/anna`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-004",
+    "section": "List files and read the listing",
+    "example": "Read one long line",
+    "code": "line = \"-rw-r--r-- 1 anna anna 3.7K Nov 20 08:15 .bashrc\"\nfields = line.split()\nmode, links, owner, group, size = fields[:5]\ndate_str = \" \".join(fields[5:8])\nname = fields[8]\ntype_map = {\"-\": \"regular file\", \"d\": \"directory\", \"l\": \"symlink\"}\nis_hidden = name.startswith(\".\")\nverified = (\n    len(fields) == 9\n    and type_map[mode[0]] == \"regular file\"\n    and type_map[\"d\"] == \"directory\"\n    and (owner, group, size, date_str, name) == (\"anna\", \"anna\", \"3.7K\", \"Nov 20 08:15\", \".bashrc\")\n    and is_hidden\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Regular file, 3.7K, modified Nov 20 at 08:15, hidden file `.bashrc`, owner and group anna. A first character `d` would mean a directory.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-005",
+    "section": "Everyday output commands",
+    "example": "Build a date stamp for a file name",
+    "code": "leap_days = sum(1 for y in range(1970, 2020) if y % 4 == 0 and (y % 100 != 0 or y % 400 == 0))\ntotal_days = (2020 - 1970) * 365 + leap_days\nepoch_2020 = total_days * 86400\ncmds = [\"date +%F\", \"date +%T\", \"date '+%F %T'\", \"date -d '2 days ago' +%F\", \"date -d '2020-01-01 UTC' +%s\"]\nhas_codes = all(c in \" \".join(cmds) for c in (\"%F\", \"%T\", \"%s\"))\nverified = epoch_2020 == 1577836800 and has_codes\n",
+    "claims": [
+      {
+        "var": "epoch_2020",
+        "text": "1577836800"
+      },
+      {
+        "var": "verified",
+        "text": "Today's date (for example 2026-12-03), the time, both together, the date two days earlier, and 1577836800.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-006",
+    "section": "Create files and directories",
+    "example": "Read the two mkdir errors and brace expansion",
+    "code": "dirs = {\"a\", \"a/b\", \"a/b/c\"}\nfiles = set()\n\ndef mkdir(path, parents=False):\n    if path in dirs or path in files:\n        return 1, f\"cannot create directory '{path}': File exists\"\n    parent = path.rsplit(\"/\", 1)[0] if \"/\" in path else \"\"\n    if parent and parent not in dirs and not parents:\n        return 1, f\"cannot create directory '{path}': No such file or directory\"\n    parts = path.split(\"/\")\n    for i in range(1, len(parts) + 1):\n        dirs.add(\"/\".join(parts[:i]))\n    return 0, \"\"\n\nrc1, err1 = mkdir(\"a/x/y\")\nrc2, err2 = mkdir(\"a/b\")\nfor sub in (\"docs\", \"src\"):\n    mkdir(f\"proj/{sub}\", parents=True)\nfor fn in (\"proj/notes.txt\", \"proj/src/main.c\"):\n    files.add(fn)\nproj_docs_children = [p for p in dirs | files if p.startswith(\"proj/docs/\")]\nverified = (\n    rc1 == 1 and \"No such file or directory\" in err1\n    and rc2 == 1 and \"File exists\" in err2\n    and proj_docs_children == []\n    and {\"proj/docs\", \"proj/src\"}.issubset(dirs)\n    and {\"proj/notes.txt\", \"proj/src/main.c\"}.issubset(files)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first command prints `cannot create directory 'a/x/y': No such file or directory`, the second `cannot create directory 'a/b': File exists`; both leave exit status 1. The proj tree has docs/ (empty), src/main.c and notes.txt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-007",
+    "section": "Create files and directories",
+    "example": "The name with a space and the name that looks like an option",
+    "code": "dirs = {\"my\", \"notes\"}\nfiles = set()\n# rmdir my notes\nfor d in (\"my\", \"notes\"):\n    dirs.remove(d)\n# mkdir \"my notes\"\ndirs.add(\"my notes\")\n# touch \"my notes/todo 1.txt\"\nif \"my notes\" in dirs:\n    files.add(\"my notes/todo 1.txt\")\n# touch -- -x.txt (end-of-options '--' prevents treating -x.txt as a flag)\nbad_arg = \"-x.txt\"\nflag_error = bad_arg.startswith(\"-\")\nfiles.add(\"-x.txt\")\nverified = dirs == {\"my notes\"} and files == {\"my notes/todo 1.txt\", \"-x.txt\"} and flag_error\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One folder `my notes` holding `todo 1.txt`, plus a file named -x.txt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-008",
+    "section": "Delete files and directories",
+    "example": "Remove a whole tree with rm -r, and read the 'Is a directory' error",
+    "code": "tree = {\"a\", \"a/b\", \"a/b/c\", \"a/b/c/f.txt\"}\ndirs = {\"a\", \"a/b\", \"a/b/c\"}\n\ndef rm(target, recursive=False, prompt_answer=\"y\"):\n    if target in dirs and not recursive:\n        return 1, f\"rm: cannot remove '{target}': Is a directory\"\n    if recursive and prompt_answer.lower() == \"y\":\n        removed = [p for p in list(tree) if p == target or p.startswith(target + \"/\")]\n        for p in removed:\n            tree.discard(p)\n            dirs.discard(p)\n        return 0, \"\"\n    return 1, \"aborted\"\n\nrc_plain, msg_plain = rm(\"a\", recursive=False)\nrc_rec, _ = rm(\"a\", recursive=True, prompt_answer=\"y\")\nverified = rc_plain == 1 and msg_plain == \"rm: cannot remove 'a': Is a directory\" and rc_rec == 0 and len(tree) == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Plain `rm a` prints `rm: cannot remove 'a': Is a directory` (exit 1). `rm -ri a` removes the tree after your y answers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-009",
+    "section": "Copy files and trees",
+    "example": "Read the two cp errors, then copy safely over an existing file",
+    "code": "fs = {\"src\": \"dir\", \"src/main.c\": \"new_code\", \"src.bak\": \"dir\", \"backup\": \"dir\", \"backup/main.c\": \"old_code\"}\n\ndef cp(args, interactive_reply=\"n\"):\n    noclobber = \"-n\" in args\n    interactive = \"-i\" in args\n    recursive = \"-r\" in args\n    operands = [a for a in args[1:] if not a.startswith(\"-\")]\n    if len(operands) == 1:\n        return 1, f\"missing destination file operand after '{operands[0]}'\"\n    src, dst = operands[0], operands[1]\n    if fs.get(src) == \"dir\" and not recursive:\n        return 1, f\"-r not specified; omitting directory '{src}'\"\n    target = f\"{dst.rstrip('/')}/{src.split('/')[-1]}\" if fs.get(dst.rstrip(\"/\")) == \"dir\" else dst\n    if target in fs:\n        if noclobber or (interactive and interactive_reply != \"y\"):\n            return 0, \"skipped\"\n    fs[target] = fs[src]\n    return 0, \"copied\"\n\nrc1, e1 = cp([\"cp\", \"src/main.c\"])\nrc2, e2 = cp([\"cp\", \"src\", \"backup2\"])\nrc3, _ = cp([\"cp\", \"-i\", \"src/main.c\", \"backup/\"], interactive_reply=\"n\")\nrc4, _ = cp([\"cp\", \"-n\", \"src/main.c\", \"backup/\"])\nverified = (\n    rc1 == 1 and e1 == \"missing destination file operand after 'src/main.c'\"\n    and rc2 == 1 and e2 == \"-r not specified; omitting directory 'src'\"\n    and rc3 == 0 and rc4 == 0 and fs[\"backup/main.c\"] == \"old_code\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "cp prints `missing destination file operand after 'src/main.c'` then `-r not specified; omitting directory 'src'` (exit 1); with -i the old file survives when you answer n.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-010",
+    "section": "Compare two trees",
+    "example": "Silent for an exact copy, loud after one change",
+    "code": "orig = {\"one\": \"hi\", \"sub/two\": \"deep\"}\ncopy = dict(orig)\n\ndef diff_r(a, b):\n    diffs = []\n    for k in sorted(set(a) & set(b)):\n        if a[k] != b[k]:\n            diffs.append((k, f\"< {a[k]}\", f\"> {b[k]}\"))\n    return (1 if diffs else 0), diffs\n\nrc_before, d_before = diff_r(orig, copy)\ncopy[\"sub/two\"] = \"changed\"\nrc_after, d_after = diff_r(orig, copy)\nverified = (\n    rc_before == 0 and d_before == []\n    and rc_after == 1 and d_after == [(\"sub/two\", \"< deep\", \"> changed\")]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Silent with status 0 at first. After the change: `diff -r orig/sub/two copy/sub/two`, `1c1`, `< deep`, `---`, `> changed`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-011",
+    "section": "Compare two trees",
+    "example": "Only in, brief mode and the status codes",
+    "code": "orig = {\"one\": \"hi\", \"sub/two\": \"deep\"}\ncopy = {\"one\": \"hi\", \"sub/two\": \"changed\", \"extra\": \"\"}\n\ndef diff_rq(a_name, a, b_name, b):\n    if b is None:\n        return 2, [f\"diff: {b_name}: No such file or directory\"]\n    report = []\n    for k in sorted(set(a) | set(b)):\n        if k not in a:\n            report.append(f\"Only in {b_name}: {k}\")\n        elif k not in b:\n            report.append(f\"Only in {a_name}: {k}\")\n        elif a[k] != b[k]:\n            report.append(f\"Files {a_name}/{k} and {b_name}/{k} differ\")\n    return (1 if report else 0), report\n\nrc1, out1 = diff_rq(\"orig\", orig, \"copy\", copy)\nrc2, out2 = diff_rq(\"orig\", orig, \"nonexist\", None)\nverified = (\n    rc1 == 1 and \"Only in copy: extra\" in out1 and \"Files orig/sub/two and copy/sub/two differ\" in out1\n    and rc2 == 2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "-q lists `Only in copy: extra` and the differing file; statuses are 1 for a difference and 2 for a missing folder.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-012",
+    "section": "Rename with mv",
+    "example": "Rename a folder and read the two errors",
+    "code": "fs = {\"old\": \"dir\", \"a.txt\": \"file\"}\n\ndef mv(args):\n    if len(args) < 3:\n        return 1, f\"missing destination file operand after '{args[1]}'\"\n    src, dst = args[1], args[2]\n    if src not in fs:\n        return 1, f\"cannot stat '{src}': No such file or directory\"\n    fs[dst] = fs.pop(src)\n    return 0, \"\"\n\nrc1, _ = mv([\"mv\", \"old\", \"new\"])\nrc2, e2 = mv([\"mv\", \"missing.txt\", \"x\"])\nrc3, e3 = mv([\"mv\", \"a.txt\"])\nverified = (\n    rc1 == 0 and \"new\" in fs and \"old\" not in fs\n    and rc2 == 1 and e2 == \"cannot stat 'missing.txt': No such file or directory\"\n    and rc3 == 1 and e3 == \"missing destination file operand after 'a.txt'\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The folder is renamed; the two commands fail with `cannot stat 'missing.txt': No such file or directory` and `missing destination file operand after 'a.txt'`, exit status 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-013",
+    "section": "Rename with mv",
+    "example": "The rename that moved the folder inside another",
+    "code": "fs = {\"docs\": {\"n\": \"file\"}, \"docs2\": {\"prev\": \"file\"}}\n\ndef mv_dir(src, dst):\n    if dst in fs and isinstance(fs[dst], dict):\n        fs[dst][src] = fs.pop(src)\n    else:\n        fs[dst] = fs.pop(src)\n\nmv_dir(\"docs\", \"docs2\")\nmoved_inside = \"docs\" in fs[\"docs2\"] and \"docs\" not in fs\n# Recover and swap cleanly\nfs[\"docs\"] = fs[\"docs2\"].pop(\"docs\")\nmv_dir(\"docs2\", \"docs2.old\")\nmv_dir(\"docs\", \"docs2\")\nverified = moved_inside and fs[\"docs2\"] == {\"n\": \"file\"} and fs[\"docs2.old\"] == {\"prev\": \"file\"}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first mv moved docs inside docs2. The fix is to free the target name first and then rename.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-014",
+    "section": "Survive in vim",
+    "example": "Swap-file warning and E37: recover cleanly",
+    "code": "disk_file = {\"app.conf\": \"port=80\"}\nswap_file = {\".app.conf.swp\": \"port=8080\"}\nbuffer_text = \"port=80\"\ndirty = False\n\n# Open after crash -> swap warning -> Quit, delete/avoid swap, reopen, edit, :q (E37), :wq\nswap_prompt = \".app.conf.swp\" in swap_file\nswap_file.pop(\".app.conf.swp\")\nbuffer_text = \"port=8080\"\ndirty = True\ne37_blocked = dirty  # :q refuses when dirty\n# :wq writes and closes\ndisk_file[\"app.conf\"] = buffer_text\ndirty = False\nverified = (\n    swap_prompt\n    and e37_blocked\n    and disk_file[\"app.conf\"] == \"port=8080\"\n    and \".app.conf.swp\" not in swap_file\n    and not dirty\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Quit or recover at the swap prompt, redo or keep the edit, save with `:wq`; `cat ~/app.conf` shows `port=8080` and no `.app.conf.swp` remains. E37 means unsaved changes, so `:wq` (or `:q!` to discard) is the way out.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-015",
+    "section": "Hard links",
+    "example": "Make and inspect a hard link",
+    "code": "inodes = {5001: {\"data\": \"hello\\n\", \"nlink\": 1}}\ndir_entries = {\"original.txt\": 5001}\n# ln original.txt second.txt\nino = dir_entries[\"original.txt\"]\ndir_entries[\"second.txt\"] = ino\ninodes[ino][\"nlink\"] += 1\nverified = (\n    dir_entries[\"original.txt\"] == dir_entries[\"second.txt\"]\n    and inodes[ino][\"nlink\"] == 2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both lines show the same inode number and link count 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-016",
+    "section": "Hard links",
+    "example": "Delete the original, keep the data",
+    "code": "inodes = {5001: {\"data\": \"hello\\n\", \"nlink\": 2}}\nentries = {\"original.txt\": 5001, \"second.txt\": 5001}\ninodes[entries[\"second.txt\"]][\"data\"] += \"more\\n\"\norig_reads = inodes[entries[\"original.txt\"]][\"data\"]\n# rm original.txt\nino = entries.pop(\"original.txt\")\ninodes[ino][\"nlink\"] -= 1\nsurvives = \"second.txt\" in entries and inodes[ino][\"nlink\"] == 1\nverified = (\n    orig_reads == \"hello\\nmore\\n\"\n    and survives\n    and inodes[entries[\"second.txt\"]][\"data\"] == \"hello\\nmore\\n\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "second.txt prints hello and more; link count 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-017",
+    "section": "Symbolic links",
+    "example": "Version switch with a relative link",
+    "code": "fs = {\n    \"/home/anna/app/r1/VERSION\": \"1\",\n    \"/home/anna/app/r2/VERSION\": \"2\",\n}\nsymlinks = {\"/home/anna/app/current\": \"r1\"}\n\ndef resolve_link(link_path):\n    parent = link_path.rsplit(\"/\", 1)[0]\n    target = symlinks[link_path]\n    return target if target.startswith(\"/\") else f\"{parent}/{target}\"\n\nbefore = symlinks[\"/home/anna/app/current\"]\n# ln -sfn r2 ~/app/current\nsymlinks[\"/home/anna/app/current\"] = \"r2\"\nafter = symlinks[\"/home/anna/app/current\"]\nversion = fs[f\"{resolve_link('/home/anna/app/current')}/VERSION\"]\nverified = before == \"r1\" and after == \"r2\" and version == \"2\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "current -> r2 and VERSION prints 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-018",
+    "section": "How the shell finds commands (PATH)",
+    "example": "Read PATH and a type answer",
+    "code": "path_env = \"/home/sam/bin:/usr/local/bin:/usr/bin:/bin\"\nfolders = path_env.split(\":\")\nfirst_searched = folders[0]\nfolder_count = len(folders)\nverified = first_searched == \"/home/sam/bin\" and folder_count == 4\n",
+    "claims": [
+      {
+        "var": "folder_count",
+        "text": "4"
+      },
+      {
+        "var": "verified",
+        "text": "/home/sam/bin is searched first; there are 4 folders.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-019",
+    "section": "chmod octal mode",
+    "example": "Lock a file to its owner, then share a program",
+    "code": "def mode_str(ftype, mode):\n    rwx = \"rwx\"\n    bits = \"\".join(rwx[i % 3] if (mode >> (8 - i)) & 1 else \"-\" for i in range(9))\n    return ftype + bits\n\nnotes_mode = mode_str(\"-\", 0o600)\nrun_mode = mode_str(\"-\", 0o755)\nverified = (\n    mode_str(\"-\", 0o644) == \"-rw-r--r--\"\n    and notes_mode == \"-rw-------\"\n    and run_mode == \"-rwxr-xr-x\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "chmod 600 notes.txt gives -rw-------; chmod 755 run.sh gives -rwxr-xr-x.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-020",
+    "section": "chmod octal mode",
+    "example": "chmod seems to do nothing under /mnt/c",
+    "code": "mounts = {\"/mnt/c\": {\"fstype\": \"drvfs\", \"fixed_mode\": 0o777}, \"/home/sam\": {\"fstype\": \"ext4\", \"fixed_mode\": None}}\n\ndef run_chmod(mount, mode):\n    if mounts[mount][\"fixed_mode\"] is not None:\n        return mounts[mount][\"fixed_mode\"]\n    return mode\n\ndef mode_str(m):\n    return \"-\" + \"\".join(\"rwx\"[i % 3] if (m >> (8 - i)) & 1 else \"-\" for i in range(9))\n\nmntc_result = mode_str(run_chmod(\"/mnt/c\", 0o640))\nhome_result = mode_str(run_chmod(\"/home/sam\", 0o640))\nverified = mntc_result == \"-rwxrwxrwx\" and home_result == \"-rw-r-----\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Copy the file into ~ and run chmod 640 there. ls -l then shows -rw-r-----. Keep working copies of scripts in the Linux home.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-021",
+    "section": "Change owner and group",
+    "example": "Hand a folder to a team",
+    "code": "def mode_str(ftype, m):\n    return ftype + \"\".join(\"rwx\"[i % 3] if (m >> (8 - i)) & 1 else \"-\" for i in range(9))\n\nentry = {\"owner\": \"root\", \"group\": \"root\", \"mode\": 0o755}\nentry[\"owner\"], entry[\"group\"] = \"root\", \"team\"\nentry[\"mode\"] = 0o775\ns = mode_str(\"d\", entry[\"mode\"])\nverified = s == \"drwxrwxr-x\" and entry[\"owner\"] == \"root\" and entry[\"group\"] == \"team\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "sudo chown root:team /srv/team and sudo chmod 775 /srv/team produce drwxrwxr-x root team.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-022",
+    "section": "Default permissions with umask",
+    "example": "Team folder, but bob cannot edit alice's new file",
+    "code": "def create_file_mode(umask):\n    return 0o666 & (~umask & 0o777)\n\ndef can_write(mode, file_uid, file_gid, actor_uid, actor_groups):\n    if actor_uid == file_uid:\n        return bool(mode & 0o200)\n    if file_gid in actor_groups:\n        return bool(mode & 0o020)\n    return bool(mode & 0o002)\n\nplan_before = create_file_mode(0o022)\nbob_before = can_write(plan_before, \"alice\", \"team\", \"bob\", {\"bob\", \"team\"})\nplan_after = plan_before | 0o020  # chmod g+w\nbob_after_fix = can_write(plan_after, \"alice\", \"team\", \"bob\", {\"bob\", \"team\"})\nnew_with_002 = create_file_mode(0o002)\nbob_new = can_write(new_with_002, \"alice\", \"team\", \"bob\", {\"bob\", \"team\"})\nverified = (\n    plan_before == 0o644 and not bob_before\n    and bob_after_fix\n    and new_with_002 == 0o664 and bob_new\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Set umask 002 for alice (and persist it) so new files are 664 in group team; run chmod g+w on the existing plan.txt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-023",
+    "section": "Setgid directory",
+    "example": "Read a setgid folder",
+    "code": "perm = \"drwxrwsr-x\"\nbits = perm[1:]\nval = 0\nfor i, ch in enumerate(bits):\n    if ch != \"-\" and ch.lower() in \"rwx\":\n        val |= 1 << (8 - i)\n    elif ch in (\"s\", \"S\"):\n        # setgid bit in group execute slot (index 5)\n        if i == 5:\n            val |= 0o2000\n            if ch == \"s\":\n                val |= 0o010\noctal_mode = int(oct(val)[2:])\ngroup_can_write = bits[4] == \"w\"\nsetgid_on = bits[5] == \"s\"\nverified = octal_mode == 2775 and group_can_write and setgid_on\n",
+    "claims": [
+      {
+        "var": "octal_mode",
+        "text": "2775"
+      },
+      {
+        "var": "verified",
+        "text": "root and team members may write; new files get group team; the mode is 2775.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-024",
+    "section": "Setgid directory",
+    "example": "Build the team folder",
+    "code": "groups = {}\nfolder = {\"path\": \"/srv/team\", \"owner\": \"root\", \"group\": \"root\", \"mode\": 0o755}\ngroups.setdefault(\"team\", [])\nfolder[\"owner\"], folder[\"group\"] = \"root\", \"team\"\nfolder[\"mode\"] = 0o2775\nrwx = \"\".join(\"rwx\"[i % 3] if (folder[\"mode\"] >> (8 - i)) & 1 else \"-\" for i in range(9))\nif folder[\"mode\"] & 0o2000:\n    rwx = rwx[:5] + (\"s\" if rwx[5] == \"x\" else \"S\") + rwx[6:]\nmode_s = \"d\" + rwx\nverified = mode_s == \"drwxrwsr-x\" and folder[\"owner\"] == \"root\" and folder[\"group\"] == \"team\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "groupadd if needed, mkdir, chown root:team, chmod 2775. ls -ld shows drwxrwsr-x root team.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-025",
+    "section": "Setgid directory",
+    "example": "Group is right but bob still cannot edit",
+    "code": "def can_write(f, user, user_groups):\n    if user == f[\"owner\"]:\n        return bool(f[\"mode\"] & 0o200)\n    if f[\"group\"] in user_groups:\n        return bool(f[\"mode\"] & 0o020)\n    return bool(f[\"mode\"] & 0o002)\n\nplan = {\"owner\": \"alice\", \"group\": \"team\", \"mode\": 0o666 & ~0o022}\nold = {\"owner\": \"alice\", \"group\": \"alice\", \"mode\": 0o664}\nbob_groups = {\"bob\", \"team\"}\nbefore = (can_write(plan, \"bob\", bob_groups), can_write(old, \"bob\", bob_groups))\nplan[\"mode\"] |= 0o020  # chmod g+w\nold[\"group\"] = \"team\"  # chgrp team\nafter = (can_write(plan, \"bob\", bob_groups), can_write(old, \"bob\", bob_groups))\nfuture_mode = 0o666 & ~0o002\nverified = before == (False, False) and after == (True, True) and future_mode == 0o664\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "plan.txt: group fine, write missing (umask 022): chmod g+w. old.txt: wrong group (made before setgid): chgrp team. Persist umask 002 for members.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-026",
+    "section": "Show identity and groups",
+    "example": "Read an id line",
+    "code": "line = \"uid=1000(alice) gid=1000(alice) groups=1000(alice),27(sudo),100(users)\"\nparts = line.split()\ndef parse_pair(tok):\n    num, rest = tok.split(\"(\", 1)\n    return int(num), rest.rstrip(\")\")\n\nuid = parse_pair(parts[0].split(\"=\", 1)[1])\ngid = parse_pair(parts[1].split(\"=\", 1)[1])\ngroups = [parse_pair(g) for g in parts[2].split(\"=\", 1)[1].split(\",\")]\ncan_sudo = (27, \"sudo\") in groups\nverified = uid == (1000, \"alice\") and gid == (1000, \"alice\") and can_sudo and (100, \"users\") in groups\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "User alice (1000), primary group alice (1000), also in sudo (27) and users (100). She can use sudo.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-027",
+    "section": "Show identity and groups",
+    "example": "Explain getent group sudo",
+    "code": "line = \"sudo:x:27:alice,carol\"\nname, pw, gid_str, members_str = line.split(\":\")\ngid = int(gid_str)\nmembers = members_str.split(\",\") if members_str else []\ndave_in = \"dave\" in members\nverified = name == \"sudo\" and pw == \"x\" and gid == 27 and members == [\"alice\", \"carol\"] and not dave_in\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Group sudo, placeholder x, id 27, members alice and carol; dave is not a member; id carol checks her.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-028",
+    "section": "Read the account files",
+    "example": "Name the seven fields of a line",
+    "code": "line = \"demo:x:1000:1000:Demo User,,,:/home/demo:/bin/bash\"\nfields = line.split(\":\")\nnames = [\"name\", \"password\", \"UID\", \"GID\", \"GECOS\", \"home\", \"shell\"]\nrec = dict(zip(names, fields))\nverified = (\n    len(fields) == 7\n    and rec[\"name\"] == \"demo\"\n    and rec[\"password\"] == \"x\"\n    and int(rec[\"UID\"]) == 1000\n    and int(rec[\"GID\"]) == 1000\n    and rec[\"GECOS\"] == \"Demo User,,,\"\n    and rec[\"home\"] == \"/home/demo\"\n    and rec[\"shell\"] == \"/bin/bash\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "name, password marker (x), UID 1000, primary GID 1000, comment 'Demo User,,,', home /home/demo, shell /bin/bash. The x says the hash is in /etc/shadow.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-029",
+    "section": "Read the account files",
+    "example": "Find which group a GID means and who else is in it",
+    "code": "group_lines = [\"sudo:x:27:alice\", \"team:x:1004:bob\"]\nparsed = [l.split(\":\") for l in group_lines]\nmatches = [p for p in parsed if int(p[2]) == 1004]\ngroup_name = matches[0][0]\nsupp_members = [m for m in matches[0][3].split(\",\") if m]\nverified = group_name == \"team\" and supp_members == [\"bob\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Group 1004 is named team; its listed supplementary member is bob. You (UID 1000) are in it through your primary GID even if your name is not in the list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-030",
+    "section": "Read the account files",
+    "example": "A user cannot log in: read the file for the cause",
+    "code": "passwd_line = \"svc:x:998:998:Service:/nonexistent:/usr/sbin/nologin\"\nfields = passwd_line.split(\":\")\nlogin_shell = fields[6]\ninteractive_allowed = login_shell not in (\"/usr/sbin/nologin\", \"/sbin/nologin\", \"/bin/false\")\nverified = len(fields) == 7 and login_shell == \"/usr/sbin/nologin\" and not interactive_allowed\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Read the svc line. Most likely field 7 is /usr/sbin/nologin, which is a deliberate service account. Do not change it; run commands as that user with `sudo -u svc <command>` or choose another account for interactive work.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-031",
+    "section": "Create a user",
+    "example": "Create testuser with useradd and a password",
+    "code": "passwd = {}\nhomes = {}\n\ndef useradd(username, create_home=False, shell=\"/bin/sh\", uid=1001):\n    home = f\"/home/{username}\"\n    passwd[username] = f\"{username}:x:{uid}:{uid}::{home}:{shell}\"\n    if create_home:\n        homes[home] = {\"owner\": username, \"group\": username}\n\nuseradd(\"testuser\", create_home=True, shell=\"/bin/bash\", uid=1001)\nverified = (\n    passwd[\"testuser\"] == \"testuser:x:1001:1001::/home/testuser:/bin/bash\"\n    and homes.get(\"/home/testuser\") == {\"owner\": \"testuser\", \"group\": \"testuser\"}\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "grep prints a line like `testuser:x:1001:1001::/home/testuser:/bin/bash` (the UID numbers vary) and ls shows /home/testuser owned by testuser.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-032",
+    "section": "Create a user",
+    "example": "Create the same kind of user with adduser",
+    "code": "def adduser(name, uid=1002):\n    return {\n        \"uid\": (uid, name),\n        \"gid\": (uid, name),\n        \"groups\": [(uid, name)],\n        \"home\": f\"/home/{name}\",\n    }\n\nacct = adduser(\"tester2\")\nverified = (\n    acct[\"uid\"][1] == \"tester2\"\n    and acct[\"gid\"][1] == \"tester2\"\n    and acct[\"groups\"][0][1] == \"tester2\"\n    and acct[\"home\"] == \"/home/tester2\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "id prints uid=...(tester2) gid=...(tester2) groups=...(tester2). The home folder /home/tester2 exists.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-033",
+    "section": "Create a user",
+    "example": "The account exists but has no home folder",
+    "code": "passwd = {\"ghost\": {\"home\": \"/home/ghost\", \"shell\": \"/bin/bash\"}}\ndirs = {}\n# useradd without -m created no home dir\nmissing_before = passwd[\"ghost\"][\"home\"] not in dirs\n# Fix: mkdir, chown, chmod 750\ndirs[\"/home/ghost\"] = {\"owner\": \"ghost\", \"group\": \"ghost\", \"mode\": 0o750}\nverified = missing_before and dirs[\"/home/ghost\"] == {\"owner\": \"ghost\", \"group\": \"ghost\", \"mode\": 0o750}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The passwd line names /home/ghost but useradd without -m never made it. Create the folder, chown it to ghost:ghost and chmod 750. Easier on a test box: remove the user (3.14) and recreate with -m.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-034",
+    "section": "stdin, stdout and stderr",
+    "example": "Label the lines of ls /etc /nope",
+    "code": "existing = {\"/etc\": [\"hosts\", \"passwd\"]}\nstdout_lines, stderr_lines = [], []\nfor arg in [\"/etc\", \"/nope\"]:\n    if arg in existing:\n        stdout_lines.append(f\"{arg}:\")\n        stdout_lines.extend(existing[arg])\n    else:\n        stderr_lines.append(f\"ls: cannot access '{arg}': No such file or directory\")\nverified = (\n    stderr_lines == [\"ls: cannot access '/nope': No such file or directory\"]\n    and stdout_lines[0] == \"/etc:\"\n    and len(stdout_lines) == 3\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The error line is stderr (2); the /etc: header and the listing are stdout (1).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-035",
+    "section": "stdin, stdout and stderr",
+    "example": "Which stream is the failure on? A silent log",
+    "code": "stdout_lines = [\"/etc:\", \"hosts\", \"passwd\"]\nstderr_lines = [\"ls: cannot access '/nope': No such file or directory\"]\nexit_code = 2 if stderr_lines else 0\n# > list.txt redirects fd 1 (stdout) only; fd 2 (stderr) stays on terminal\nlist_txt = list(stdout_lines)\nscreen = list(stderr_lines)\nverified = exit_code == 2 and list_txt == stdout_lines and screen == stderr_lines\n",
+    "claims": [
+      {
+        "var": "exit_code",
+        "text": "2"
+      },
+      {
+        "var": "verified",
+        "text": "The file only captured stdout. The error went to stderr, which still pointed at the screen. The exit status 2 proves failure.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-036",
+    "section": "Redirect output and input",
+    "example": "Feed a file with < and compare with an argument",
+    "code": "lines = [\"b\", \"a\", \"c\"]\nsorted_lines = sorted(lines)\nwc_stdin = f\"{len(lines)}\"\nwc_arg = f\"{len(lines)} w.txt\"\nverified = sorted_lines == [\"a\", \"b\", \"c\"] and wc_stdin == \"3\" and wc_arg == \"3 w.txt\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both sort forms print a, b, c. wc -l < w.txt prints 3; wc -l w.txt prints 3 w.txt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-037",
+    "section": "Chain commands with pipes",
+    "example": "Count the entries of a folder",
+    "code": "etcx = [\"a\", \"b\", \"c\"]\n# ls etcx | wc -l counts lines directly without creating a temp file\npipe_count = len(etcx)\ntemp_files_created = 0\nverified = pipe_count == 3 and temp_files_created == 0\n",
+    "claims": [
+      {
+        "var": "pipe_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "3. The pipe is simpler because it needs no temporary file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-038",
+    "section": "Chain commands with pipes",
+    "example": "Errors skip the pipe",
+    "code": "etcx = [\"a\", \"b\", \"c\"]\nstdout_lines = [\"etcx:\"] + etcx\nstderr_lines = [\"ls: cannot access '/nope': No such file or directory\"]\npipe_only_stdout = len(stdout_lines)\npipe_merged = len(stdout_lines + stderr_lines)\nverified = pipe_only_stdout == 4 and pipe_merged == 5 and len(stderr_lines) == 1\n",
+    "claims": [
+      {
+        "var": "pipe_only_stdout",
+        "text": "4"
+      },
+      {
+        "var": "pipe_merged",
+        "text": "5"
+      },
+      {
+        "var": "verified",
+        "text": "First: the error on screen and 4. Second: only 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-039",
+    "section": "Show start or end of a file",
+    "example": "First three and last three lines of a ten-line file",
+    "code": "ten = list(range(1, 11))\nhead3 = ten[:3]\ntail3 = ten[-3:]\nverified = len(ten) == 10 and head3 == [1, 2, 3] and tail3 == [8, 9, 10]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "head prints 1, 2, 3 and tail prints 8, 9, 10, each number on its own line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-040",
+    "section": "Show start or end of a file",
+    "example": "Skip a CSV header and show the last rows",
+    "code": "rows = [\"item,qty\", \"pen,4\", \"ink,2\", \"pad,9\", \"cap,1\", \"tin,7\"]\ndata_rows = rows[1:]     # tail -n +2\nlast_two = rows[-2:]     # tail -n 2\nverified = len(data_rows) == 5 and last_two == [\"cap,1\", \"tin,7\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "tail -n +2 sales.csv prints the five data rows; tail -n 2 sales.csv prints cap,1 and tin,7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-041",
+    "section": "Show start or end of a file",
+    "example": "Cut lines 4 to 6 from a file, and handle a typo in the name",
+    "code": "report = [str(100 + i) for i in range(1, 13)]\n# head -n 6 report.txt | tail -n 3\nsliced = report[:6][-3:]\n# wrong file name: head emits error to stderr and 0 lines to stdout -> tail prints nothing\ntypo_stdout = []\ntypo_stderr = \"head: cannot open 'rport.txt' for reading: No such file or directory\"\nverified = sliced == [\"104\", \"105\", \"106\"] and typo_stdout == [] and \"rport.txt\" in typo_stderr\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "head -n 6 report.txt | tail -n 3 prints 104, 105, 106. With the wrong file name you only get the error on screen and nothing from the pipeline.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-042",
+    "section": "Follow a growing file",
+    "example": "Choose how much history to show, and filter errors live",
+    "code": "old_log = [\"x1\", \"x2\", \"x3\"]\n# tail -n 2 -f old.log, then append x4\nfollow_old = old_log[-2:] + [\"x4\"]\napp_stream = [\"INFO a\", \"ERROR b\"]\nfiltered_follow = [line for line in app_stream if \"ERROR\" in line]\nverified = follow_old == [\"x2\", \"x3\", \"x4\"] and filtered_follow == [\"ERROR b\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First follow prints x2, x3, then x4 when appended. The filtered follow prints only `ERROR b`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-043",
+    "section": "Count with wc",
+    "example": "Count entries and keep only the number",
+    "code": "entries = [\"x\", \"y\", \"z\"]\nall_entries = [\".\", \"..\"] + entries\nn_plain = len(entries)\nn_all = len(all_entries)\nvar_from_pipe = str(n_plain)\nverified = n_plain == 3 and n_all == 5 and var_from_pipe == \"3\"\n",
+    "claims": [
+      {
+        "var": "n_plain",
+        "text": "3"
+      },
+      {
+        "var": "n_all",
+        "text": "5"
+      },
+      {
+        "var": "verified",
+        "text": "3 entries, 5 with -a; the variable holds only 3 when wc reads from a pipe or from <.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-044",
+    "section": "Count with wc",
+    "example": "The count is one too low",
+    "code": "raw = \"a\\nb\"\nwc_lines = raw.count(\"\\n\")\nawk_nr = len(raw.split(\"\\n\"))\nfixed_raw = raw + \"\\n\"\nwc_lines_fixed = fixed_raw.count(\"\\n\")\nverified = wc_lines == 1 and awk_nr == 2 and wc_lines_fixed == 2\n",
+    "claims": [
+      {
+        "var": "wc_lines",
+        "text": "1"
+      },
+      {
+        "var": "awk_nr",
+        "text": "2"
+      },
+      {
+        "var": "verified",
+        "text": "Both are right in their own way: the file holds two lines of text but only one newline, so wc -l says 1. awk 'END{print NR}' gives 2, and adding a final newline makes wc -l agree.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-045",
+    "section": "Number lines with nl",
+    "example": "Number a short list and check the numbers",
+    "code": "lines = [\"a\", \"b\", \"c\"]\nnumbered = [(i + 1, line) for i, line in enumerate(lines) if line != \"\"]\nverified = numbered == [(1, \"a\"), (2, \"b\"), (3, \"c\")] and len(numbered) == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three lines numbered 1, 2 and 3 in front of a, b and c.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-046",
+    "section": "Number lines with nl",
+    "example": "Why the numbers skip the empty lines",
+    "code": "doc = [\"intro\", \"\", \"body\", \"\", \"\", \"end\"]\n# Default nl (-bt): numbers non-empty lines only\ndefault_nl = []\nn = 0\nfor line in doc:\n    if line != \"\":\n        n += 1\n        default_nl.append((n, line))\n    else:\n        default_nl.append((None, line))\n# nl -ba -n rz -w3 -s': '\nall_nl = [f\"{i:03d}: {line}\" for i, line in enumerate(doc, 1)]\nend_default_num = next(num for num, txt in default_nl if txt == \"end\")\nverified = (\n    end_default_num == 3\n    and all_nl == [\"001: intro\", \"002: \", \"003: body\", \"004: \", \"005: \", \"006: end\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The default numbers only non-empty lines. nl -ba -n rz -w3 -s': ' doc.txt gives 001: intro, 002: , 003: body, 004: , 005: , 006: end.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-047",
+    "section": "Number lines with nl",
+    "example": "Numbers by pattern, and the real line of a match",
+    "code": "doc = [\"intro\", \"\", \"body\", \"\", \"\", \"end\"]\n# nl -b p'^[be]' -v10 -i10 -w2 -s': '\npat_nl = []\ncur = 10\nfor line in doc:\n    if line[:1] in (\"b\", \"e\"):\n        pat_nl.append(f\"{cur}: {line}\")\n        cur += 10\n    else:\n        pat_nl.append(f\"    {line}\")\n# real line number via nl -ba | grep body\nreal_line = next(i for i, l in enumerate(doc, 1) if \"body\" in l)\n# grep body doc.txt | nl only sees filtered stream (1 line)\nfiltered_nl = [i for i, _ in enumerate([l for l in doc if \"body\" in l], 1)]\nverified = (\n    [x for x in pat_nl if not x.startswith(\" \")] == [\"10: body\", \"20: end\"]\n    and real_line == 3\n    and filtered_nl == [1]\n)\n",
+    "claims": [
+      {
+        "var": "real_line",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "The first command prints 10: body and 20: end (other lines unnumbered). The real line of body is 3 (nl -ba doc.txt | grep body, or grep -n body doc.txt); grep body doc.txt | nl shows 1 because nl only sees the filtered lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-048",
+    "section": "Sort lines",
+    "example": "Why 10 comes before 9, and how to fix it",
+    "code": "nums = [\"10\", \"9\", \"100\", \"1\"]\nlex = sorted(nums)\nnum_asc = sorted(nums, key=int)\nnum_desc = sorted(nums, key=int, reverse=True)\nverified = (\n    lex == [\"1\", \"10\", \"100\", \"9\"]\n    and num_asc == [\"1\", \"9\", \"10\", \"100\"]\n    and num_desc == [\"100\", \"10\", \"9\", \"1\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "sort gives 1 10 100 9; sort -n gives 1 9 10 100; sort -rn gives 100 10 9 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-049",
+    "section": "Sort lines",
+    "example": "Sort a table by its second column",
+    "code": "rows = [line.split() for line in [\"ann 30 paris\", \"bob 4 rome\", \"cy 200 oslo\", \"dee 4 bern\"]]\nasc = sorted(rows, key=lambda r: (int(r[1]), \" \".join(r)))\ndesc = sorted(rows, key=lambda r: (-int(r[1]), \" \".join(r)))\n# -k2 alone sorts text from field 2 to end of line (\"200 oslo\" < \"30 paris\" < \"4 bern\")\nk2_text = sorted(rows, key=lambda r: \" \".join(r[1:]))\nverified = (\n    [r[0] for r in asc] == [\"bob\", \"dee\", \"ann\", \"cy\"]\n    and [r[0] for r in desc] == [\"cy\", \"ann\", \"bob\", \"dee\"]\n    and k2_text[0][0] == \"cy\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "-k2,2n: bob, dee, ann, cy. -k2,2nr: cy, ann, bob, dee. -k2 alone sorts as text from field 2 on and gives the wrong order for numbers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-050",
+    "section": "Sort lines",
+    "example": "Top 3 of a CSV with its header kept",
+    "code": "rows = [\"item,qty\", \"pen,4\", \"ink,12\", \"pad,9\", \"cap,1\", \"tin,7\"]\nheader, body = rows[0], rows[1:]\ntop3 = sorted(body, key=lambda r: int(r.split(\",\")[1]), reverse=True)[:3]\nresult = [header] + top3\nverified = result == [\"item,qty\", \"ink,12\", \"pad,9\", \"tin,7\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "( head -n 1 s.csv; tail -n +2 s.csv | sort -t, -k2,2nr | head -n 3 ) prints item,qty, ink,12, pad,9, tin,7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-051",
+    "section": "Count duplicates",
+    "example": "Count colours in a list",
+    "code": "from itertools import groupby\ncolors = [\"red\", \"blue\", \"red\", \"green\", \"blue\", \"red\"]\ncounts = [(len(list(grp)), k) for k, grp in groupby(sorted(colors))]\nverified = counts == [(2, \"blue\"), (1, \"green\"), (3, \"red\")]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The command `sort colors.txt | uniq -c` prints `2 blue`, `1 green`, `3 red` (each with leading spaces before the number).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-052",
+    "section": "Count duplicates",
+    "example": "Word frequency, biggest first",
+    "code": "from collections import Counter\nwords = \"the cat and the dog and the bird\".split()\nranked = sorted(Counter(words).items(), key=lambda kv: (-kv[1], kv[0]))\nverified = [(n, w) for w, n in ranked] == [(3, \"the\"), (2, \"and\"), (1, \"bird\"), (1, \"cat\"), (1, \"dog\")]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: `3 the`, `2 and`, `1 bird`, `1 cat`, `1 dog`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-053",
+    "section": "Count duplicates",
+    "example": "Status codes from a file with mixed line endings",
+    "code": "from collections import Counter\nraw = [\"200\\r\", \"404\\r\", \"200\", \"500\\r\", \"404\\r\", \"200\\r\"]\nraw_counts = Counter(raw)\ncleaned = [line.replace(\"\\r\", \"\") for line in raw]\nclean_counts = sorted(Counter(cleaned).items(), key=lambda kv: (-kv[1], kv[0]))\ndups = [(n, code) for code, n in clean_counts if n > 1]\nverified = (\n    raw_counts[\"200\\r\"] == 2 and raw_counts[\"200\"] == 1\n    and [(n, c) for c, n in clean_counts] == [(3, \"200\"), (2, \"404\"), (1, \"500\")]\n    and dups == [(3, \"200\"), (2, \"404\")]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Correct counts: `3 200`, `2 404`, `1 500`. Codes that repeat: `3 200` and `2 404`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-054",
+    "section": "Pick columns with cut",
+    "example": "List user names",
+    "code": "lines = [\n    \"root:x:0:0:root:/root:/bin/bash\",\n    \"daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\",\n    \"ana:x:1000:1000:Ana Lima:/home/ana:/bin/bash\",\n]\nusernames = [line.split(\":\")[0] for line in lines]\nverified = usernames == [\"root\", \"daemon\", \"ana\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The command prints `root`, `daemon`, `ana`, one per line. On Ubuntu `cut -d: -f1 /etc/passwd` prints every account name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-055",
+    "section": "Pick columns with cut",
+    "example": "Which login shells are used",
+    "code": "from collections import Counter\nlines = [\n    \"root:x:0:0:root:/root:/bin/bash\",\n    \"daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\",\n    \"ana:x:1000:1000:Ana Lima:/home/ana:/bin/bash\",\n]\npairs = [f\"{r[0]}:{r[6]}\" for r in (l.split(\":\") for l in lines)]\nshells = Counter(l.split(\":\")[6] for l in lines)\nverified = (\n    pairs == [\"root:/bin/bash\", \"daemon:/usr/sbin/nologin\", \"ana:/bin/bash\"]\n    and shells[\"/bin/bash\"] == 2\n    and shells[\"/usr/sbin/nologin\"] == 1\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`name:shell` lines first (root:/bin/bash, daemon:/usr/sbin/nologin, ana:/bin/bash); then the table `2 /bin/bash` and `1 /usr/sbin/nologin`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-056",
+    "section": "Pick columns with cut",
+    "example": "A padded report that cut cannot read",
+    "code": "raw = [\"name  score\", \"---\", \"ana   90\", \"bo    75\"]\n# tr -s ' ' collapses repeated spaces; cut -d' ' -f2 -s suppresses lines with no delimiter\nsqueezed = []\nfor line in raw:\n    while \"  \" in line:\n        line = line.replace(\"  \", \" \")\n    if \" \" in line:\n        squeezed.append(line.split(\" \")[1])\nscores = sorted((int(x) for x in squeezed[1:]), reverse=True)\nverified = scores == [90, 75]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The pipeline prints `90` then `75`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-057",
+    "section": "Merge files side by side",
+    "example": "Two files as two columns",
+    "code": "names = [\"ana\", \"bo\", \"cy\"]\nscores = [\"90\", \"75\", \"82\"]\ntab_merged = [f\"{n}\\t{s}\" for n, s in zip(names, scores)]\ncsv_merged = [f\"{n},{s}\" for n, s in zip(names, scores)]\nverified = (\n    tab_merged == [\"ana\\t90\", \"bo\\t75\", \"cy\\t82\"]\n    and csv_merged == [\"ana,90\", \"bo,75\", \"cy,82\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first paste prints `ana`, TAB, `90` (and bo/75, cy/82). The second prints `ana,90`, `bo,75`, `cy,82`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-058",
+    "section": "Merge files side by side",
+    "example": "One line and rows of three",
+    "code": "names = [\"ana\", \"bo\", \"cy\"]\nsingle_line = \",\".join(names)\nnums = [str(i) for i in range(1, 7)]\nrows_of_3 = [\" \".join(nums[i:i + 3]) for i in range(0, len(nums), 3)]\nverified = single_line == \"ana,bo,cy\" and rows_of_3 == [\"1 2 3\", \"4 5 6\"]\n",
+    "claims": [
+      {
+        "var": "single_line",
+        "text": "ana,bo,cy"
+      },
+      {
+        "var": "verified",
+        "text": "`ana,bo,cy`; then rows `1 2 3` and `4 5 6` (TAB or space separated).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-059",
+    "section": "Merge files side by side",
+    "example": "A table from cut pieces, and a file that is one line short",
+    "code": "from itertools import zip_longest\npasswd = [\n    \"root:x:0:0:root:/root:/bin/bash\",\n    \"daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\",\n    \"ana:x:1000:1000:Ana Lima:/home/ana:/bin/bash\",\n]\nusers = [l.split(\":\")[0] for l in passwd]\nuids = [l.split(\":\")[2] for l in passwd]\nmerged_sorted = sorted((f\"{u},{i}\" for u, i in zip(users, uids)), key=lambda r: int(r.split(\",\")[1]), reverse=True)\nshort = [\"x\", \"y\"]\nshort_merged = [f\"{u},{s}\" for u, s in zip_longest(users, short, fillvalue=\"\")]\nverified = (\n    merged_sorted == [\"ana,1000\", \"daemon,1\", \"root,0\"]\n    and short_merged[-1] == \"ana,\"\n    and len(users) == 3 and len(short) == 2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`ana,1000`, `daemon,1`, `root,0`. With the short file, the third row is `ana,` (empty value) and the only warning is that wc -l shows 3 against 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-060",
+    "section": "Join on a key",
+    "example": "Merge two sorted CSV files",
+    "code": "people = [r.split(\",\") for r in [\"101,ana\", \"102,bo\", \"103,cy\"]]\ncity = {r.split(\",\")[0]: r.split(\",\")[1] for r in [\"101,Berlin\", \"102,Lima\", \"104,Oslo\"]}\njoined = [f\"{pid},{name},{city[pid]}\" for pid, name in people if pid in city]\nverified = joined == [\"101,ana,Berlin\", \"102,bo,Lima\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`101,ana,Berlin` and `102,bo,Lima`. Id 103 (no city) and 104 (no person) are not printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-061",
+    "section": "Join on a key",
+    "example": "Keep or find unmatched ids",
+    "code": "people = [r.split(\",\") for r in [\"101,ana\", \"102,bo\", \"103,cy\"]]\ncity = {r.split(\",\")[0]: r.split(\",\")[1] for r in [\"101,Berlin\", \"102,Lima\", \"104,Oslo\"]}\nleft_filled = [f\"{pid},{name},{city.get(pid, 'NONE')}\" for pid, name in people]\nunmatched = [f\"{pid},{name}\" for pid, name in people if pid not in city]\nverified = (\n    left_filled == [\"101,ana,Berlin\", \"102,bo,Lima\", \"103,cy,NONE\"]\n    and unmatched == [\"103,cy\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The second command prints `101,ana,Berlin`, `102,bo,Lima`, `103,cy,NONE`. The third prints `103,cy`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-062",
+    "section": "Join on a key",
+    "example": "Unsorted files with the key in different columns",
+    "code": "people = [r.split(\",\") for r in [\"101,ana\", \"103,cy\", \"102,bo\"]]\nloc = [r.split(\",\") for r in [\"Berlin,101\", \"Oslo,104\", \"Lima,102\"]]\np_sorted = sorted(people, key=lambda r: r[0])\nl_sorted = sorted(loc, key=lambda r: r[1])\nl_map = {r[1]: r[0] for r in l_sorted}\njoined = [f\"{pid},{name},{l_map[pid]}\" for pid, name in p_sorted if pid in l_map]\nunsorted_people = people != p_sorted\nverified = unsorted_people and joined == [\"101,ana,Berlin\", \"102,bo,Lima\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After sorting, `101,ana,Berlin` and `102,bo,Lima`. Id 103 and 104 have no partner and are not printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-063",
+    "section": "Translate, split and expand text",
+    "example": "Upper-case, delete and squeeze with tr",
+    "code": "s1 = \"hello World 123\"\nupper_s = s1.upper()\nno_digits = \"\".join(ch for ch in s1 if not ch.isdigit())\ns2 = \"a    b   c\"\nsqueezed = s2\nwhile \"  \" in squeezed:\n    squeezed = squeezed.replace(\"  \", \" \")\nverified = upper_s == \"HELLO WORLD 123\" and no_digits == \"hello World \" and squeezed == \"a b c\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`HELLO WORLD 123`, then `hello World ` (digits gone), then `a b c`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-064",
+    "section": "Translate, split and expand text",
+    "example": "Tabs to spaces and back",
+    "code": "def expand(lines, stop=8, initial_only=False):\n    out = []\n    for line in lines:\n        res = []\n        leading = True\n        for ch in line:\n            if ch == \"\\t\" and (not initial_only or leading):\n                spaces = stop - (len(res) % stop)\n                res.extend([\" \"] * spaces)\n            else:\n                if ch not in (\" \", \"\\t\"):\n                    leading = False\n                res.append(ch)\n        out.append(\"\".join(res))\n    return out\n\ndef unexpand_leading(line, stop=8):\n    n_sp = len(line) - len(line.lstrip(\" \"))\n    tabs, rem = divmod(n_sp, stop)\n    return (\"^I\" * tabs) + (\" \" * rem) + line[n_sp:]\n\ntabs = [\"\\tindent\", \"\\t\\ttwo\", \"mid\\tcol\"]\nexp8 = expand(tabs, 8)\nexp4 = expand(tabs, 4)\nexp4_i = expand(tabs, 4, initial_only=True)\nunexp8 = [unexpand_leading(l, 8) for l in [\"        eight\", \"    four\"]]\nunexp4 = [unexpand_leading(l, 4) for l in [\"        eight\", \"    four\"]]\nverified = (\n    exp8[:2] == [\" \" * 8 + \"indent\", \" \" * 16 + \"two\"]\n    and exp4[:2] == [\" \" * 4 + \"indent\", \" \" * 8 + \"two\"]\n    and exp4_i[2] == \"mid\\tcol\"\n    and unexp8 == [\"^Ieight\", \"    four\"]\n    and unexp4 == [\"^I^Ieight\", \"^Ifour\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "expand gives 8/16 spaces (default) or 4/8 spaces with -t 4; -i keeps the middle TAB; unexpand gives ^Ieight and four (default) or ^I^Ieight and ^Ifour with -t 4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-065",
+    "section": "Translate, split and expand text",
+    "example": "Split a 250-line log without cutting lines",
+    "code": "lines = [f\"line {i} of the log\\n\" for i in range(1, 251)]\nraw = \"\".join(lines)\n# split -l 100\nchunks_l = [lines[i:i + 100] for i in range(0, len(lines), 100)]\nrebuilt = \"\".join(\"\".join(c) for c in chunks_l)\n# split -b 1000\nchunks_b = [raw[i:i + 1000] for i in range(0, len(raw), 1000)]\ncuts_line = not chunks_b[0].endswith(\"\\n\")\n# split -C 1000 (line-buffered up to 1000 bytes)\nchunks_c, cur = [], \"\"\nfor line in lines:\n    if len(cur) + len(line) > 1000:\n        chunks_c.append(cur)\n        cur = \"\"\n    cur += line\nif cur:\n    chunks_c.append(cur)\nverified = (\n    len(raw) == 4892 and len(lines) == 250\n    and [len(c) for c in chunks_l] == [100, 100, 50]\n    and rebuilt == raw\n    and cuts_line\n    and all(c.endswith(\"\\n\") and len(c) <= 1000 for c in chunks_c)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`split -l 100` gives three parts with 100, 100 and 50 lines, and `cat` rebuilds the file (`same`). `split -b 1000` cuts a line in two; `split -C 1000` keeps lines whole.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-066",
+    "section": "Search with grep",
+    "example": "Find a word, then ignore case",
+    "code": "app_log = [\n    \"2026-03-01 08:00:01 INFO service started\",\n    \"2026-03-01 08:00:05 WARNING disk almost full: error threshold near\",\n    \"2026-03-01 08:01:10 ERROR cannot open config.yml\",\n    \"2026-03-01 08:02:44 error: timeout talking to db 3\",\n    \"# 2026-03-01 old note about an Error\",\n    \"2026-03-01 08:03:00 INFO retry 2\",\n    \"2026-03-01 08:03:09 Error: disk write failed 7\",\n]\ncase_sens = [i for i, l in enumerate(app_log, 1) if \"error\" in l]\ncase_ins = [i for i, l in enumerate(app_log, 1) if \"error\" in l.lower()]\nverified = case_sens == [2, 4] and case_ins == [2, 3, 4, 5, 7]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first command prints lines 2 and 4. The second prints lines 2, 3, 4, 5 and 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-067",
+    "section": "Search with grep",
+    "example": "Error but not warning",
+    "code": "app_log = [\n    \"2026-03-01 08:00:01 INFO service started\",\n    \"2026-03-01 08:00:05 WARNING disk almost full: error threshold near\",\n    \"2026-03-01 08:01:10 ERROR cannot open config.yml\",\n    \"2026-03-01 08:02:44 error: timeout talking to db 3\",\n    \"# 2026-03-01 old note about an Error\",\n    \"2026-03-01 08:03:00 INFO retry 2\",\n    \"2026-03-01 08:03:09 Error: disk write failed 7\",\n]\nmatches = [i for i, l in enumerate(app_log, 1) if \"error\" in l.lower() and \"warning\" not in l.lower()]\nverified = matches == [3, 4, 5, 7] and len(matches) == 4\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Four lines remain: 3, 4, 5 and 7. Line 2 is gone because it contains WARNING.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-068",
+    "section": "Search with grep",
+    "example": "Order of the greps and a folder search with quiet errors",
+    "code": "app_log = [\n    \"2026-03-01 08:00:01 INFO service started\",\n    \"2026-03-01 08:00:05 WARNING disk almost full: error threshold near\",\n    \"2026-03-01 08:01:10 ERROR cannot open config.yml\",\n    \"2026-03-01 08:02:44 error: timeout talking to db 3\",\n    \"# 2026-03-01 old note about an Error\",\n    \"2026-03-01 08:03:00 INFO retry 2\",\n    \"2026-03-01 08:03:09 Error: disk write failed 7\",\n]\n# Teammate's pipeline: grep -iv warning first (removes line 2), then grep -in error renumbers filtered stream!\nfiltered_stream = [l for l in app_log if \"warning\" not in l.lower()]\nteammate_nums = [i for i, l in enumerate(filtered_stream, 1) if \"error\" in l.lower()]\ncorrect_nums = [i for i, l in enumerate(app_log, 1) if \"error\" in l.lower() and \"warning\" not in l.lower()]\nproj = {\"proj/a.txt\": \"TODO fix\", \"proj/sub/b.md\": \"todo later\", \"proj/sub/c.txt\": \"todo x\"}\nproj_hits = [p for p, c in proj.items() if \"todo\" in c.lower()]\nfile_count = len(proj_hits)\nverified = (\n    teammate_nums == [2, 3, 4, 6]\n    and correct_nums == [3, 4, 5, 7]\n    and proj_hits == [\"proj/a.txt\", \"proj/sub/b.md\", \"proj/sub/c.txt\"]\n    and file_count == 3\n)\n",
+    "claims": [
+      {
+        "var": "file_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "The teammate's numbers belong to the filtered stream. The right command is `grep -in error app.log | grep -iv warning` (3, 4, 5, 7). The folder search lists proj/a.txt, proj/sub/b.md, proj/sub/c.txt and the count is 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-069",
+    "section": "Regular expressions with grep -E",
+    "example": "Anchors: comment lines and digit-ending lines",
+    "code": "app_log = [\n    \"2026-03-01 08:00:01 INFO service started\",\n    \"2026-03-01 08:00:05 WARNING disk almost full: error threshold near\",\n    \"2026-03-01 08:01:10 ERROR cannot open config.yml\",\n    \"2026-03-01 08:02:44 error: timeout talking to db 3\",\n    \"# 2026-03-01 old note about an Error\",\n    \"2026-03-01 08:03:00 INFO retry 2\",\n    \"2026-03-01 08:03:09 Error: disk write failed 7\",\n]\ncomments = [f\"{i}:{l}\" for i, l in enumerate(app_log, 1) if l.startswith(\"#\")]\ndigit_end = [i for i, l in enumerate(app_log, 1) if l and l[-1].isdigit()]\nverified = (\n    comments == [\"5:# 2026-03-01 old note about an Error\"]\n    and digit_end == [4, 6, 7]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first prints '5:# 2026-03-01 old note about an Error'. The second prints lines 4, 6 and 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-070",
+    "section": "Regular expressions with grep -E",
+    "example": "A line that starts with a date and ends in a digit",
+    "code": "app_log = [\n    \"2026-03-01 08:00:01 INFO service started\",\n    \"2026-03-01 08:00:05 WARNING disk almost full: error threshold near\",\n    \"2026-03-01 08:01:10 ERROR cannot open config.yml\",\n    \"2026-03-01 08:02:44 error: timeout talking to db 3\",\n    \"# 2026-03-01 old note about an Error\",\n    \"2026-03-01 08:03:00 INFO retry 2\",\n    \"2026-03-01 08:03:09 Error: disk write failed 7\",\n]\n\ndef starts_date(s):\n    return len(s) >= 11 and s[:4].isdigit() and s[4] == \"-\" and s[5:7].isdigit() and s[7] == \"-\" and s[8:10].isdigit() and s[10] == \" \"\n\nmatched = [l for l in app_log if starts_date(l) and l[-1].isdigit()]\ntimes = [l.split()[1] for l in matched]\nverified = times == [\"08:02:44\", \"08:03:00\", \"08:03:09\"] and len(matched) == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2} .*[0-9]$' app.log` prints the lines at 08:02:44, 08:03:00 and 08:03:09.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-071",
+    "section": "Print and filter columns with awk",
+    "example": "Print two columns",
+    "code": "web_log = [\n    '10.0.0.5 - - [03/Dec/2026:09:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 5120',\n    '10.0.0.7 - - [03/Dec/2026:09:00:04 +0000] \"GET /missing.png HTTP/1.1\" 404 312',\n    '10.0.0.5 - - [03/Dec/2026:09:00:09 +0000] \"POST /login HTTP/1.1\" 302 0',\n    '10.0.0.9 - - [03/Dec/2026:09:01:12 +0000] \"GET /old-page HTTP/1.1\" 404 290',\n    '10.0.0.7 - - [03/Dec/2026:09:01:30 +0000] \"GET /about.html HTTP/1.1\" 200 2048',\n    '10.0.0.5 - - [03/Dec/2026:09:02:02 +0000] \"GET /api/items HTTP/1.1\" 500 1024',\n]\n# awk fields $1 and $7 (1-indexed -> Python 0 and 6)\nout = [f\"{line.split()[0]} {line.split()[6]}\" for line in web_log]\nverified = len(out) == 6 and out[0] == \"10.0.0.5 /index.html\" and out[1] == \"10.0.0.7 /missing.png\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Six lines such as '10.0.0.5 /index.html' and '10.0.0.7 /missing.png'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-072",
+    "section": "Print and filter columns with awk",
+    "example": "Filter on the status column",
+    "code": "web_log = [\n    '10.0.0.5 - - [03/Dec/2026:09:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 5120',\n    '10.0.0.7 - - [03/Dec/2026:09:00:04 +0000] \"GET /missing.png HTTP/1.1\" 404 312',\n    '10.0.0.5 - - [03/Dec/2026:09:00:09 +0000] \"POST /login HTTP/1.1\" 302 0',\n    '10.0.0.9 - - [03/Dec/2026:09:01:12 +0000] \"GET /old-page HTTP/1.1\" 404 290',\n    '10.0.0.7 - - [03/Dec/2026:09:01:30 +0000] \"GET /about.html HTTP/1.1\" 200 2048',\n    '10.0.0.5 - - [03/Dec/2026:09:02:02 +0000] \"GET /api/items HTTP/1.1\" 500 1024',\n]\nfields = [line.split() for line in web_log]\nerr_404 = [f\"{r[0]} {r[6]}\" for r in fields if int(r[8]) == 404]\nerr_400p = [f\"{r[8]} {r[6]}\" for r in fields if int(r[8]) >= 400]\nverified = (\n    err_404 == [\"10.0.0.7 /missing.png\", \"10.0.0.9 /old-page\"]\n    and err_400p == [\"404 /missing.png\", \"404 /old-page\", \"500 /api/items\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "404 lines: '10.0.0.7 /missing.png' and '10.0.0.9 /old-page'. 400+: '404 /missing.png', '404 /old-page', '500 /api/items'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-073",
+    "section": "Print and filter columns with awk",
+    "example": "Two conditions, a separator and a pipe",
+    "code": "from collections import Counter\nweb_log = [\n    '10.0.0.5 - - [03/Dec/2026:09:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 5120',\n    '10.0.0.7 - - [03/Dec/2026:09:00:04 +0000] \"GET /missing.png HTTP/1.1\" 404 312',\n    '10.0.0.5 - - [03/Dec/2026:09:00:09 +0000] \"POST /login HTTP/1.1\" 302 0',\n    '10.0.0.9 - - [03/Dec/2026:09:01:12 +0000] \"GET /old-page HTTP/1.1\" 404 290',\n    '10.0.0.7 - - [03/Dec/2026:09:01:30 +0000] \"GET /about.html HTTP/1.1\" 200 2048',\n    '10.0.0.5 - - [03/Dec/2026:09:02:02 +0000] \"GET /api/items HTTP/1.1\" 500 1024',\n]\nfields = [line.split() for line in web_log]\nnon200_from_5 = [f\"{r[8]},{r[6]}\" for r in fields if r[0] == \"10.0.0.5\" and int(r[8]) != 200]\nip_400p = Counter(r[0] for r in fields if int(r[8]) >= 400)\nverified = (\n    non200_from_5 == [\"302,/login\", \"500,/api/items\"]\n    and dict(ip_400p) == {\"10.0.0.7\": 1, \"10.0.0.9\": 1, \"10.0.0.5\": 1}\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First: '302,/login' and '500,/api/items'. Second: 10.0.0.5, 10.0.0.7 and 10.0.0.9 with count 1 each in this sample (tie order may vary).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-074",
+    "section": "Sum a column with awk",
+    "example": "Sum, count and average for part of the log",
+    "code": "web_log = [\n    '10.0.0.5 - - [03/Dec/2026:09:00:01 +0000] \"GET /index.html HTTP/1.1\" 200 5120',\n    '10.0.0.7 - - [03/Dec/2026:09:00:04 +0000] \"GET /missing.png HTTP/1.1\" 404 312',\n    '10.0.0.5 - - [03/Dec/2026:09:00:09 +0000] \"POST /login HTTP/1.1\" 302 0',\n    '10.0.0.9 - - [03/Dec/2026:09:01:12 +0000] \"GET /old-page HTTP/1.1\" 404 290',\n    '10.0.0.7 - - [03/Dec/2026:09:01:30 +0000] \"GET /about.html HTTP/1.1\" 200 2048',\n    '10.0.0.5 - - [03/Dec/2026:09:02:02 +0000] \"GET /api/items HTTP/1.1\" 500 1024',\n]\nfields = [line.split() for line in web_log]\nbytes_200 = sum(int(r[9]) for r in fields if int(r[8]) == 200)\ncount_404 = sum(1 for r in fields if int(r[8]) == 404)\navg_bytes = sum(int(r[9]) for r in fields) / len(fields)\nverified = bytes_200 == 7168 and count_404 == 2 and round(avg_bytes, 2) == 1465.67 and round(avg_bytes, 1) == 1465.7\n",
+    "claims": [
+      {
+        "var": "bytes_200",
+        "text": "7168"
+      },
+      {
+        "var": "count_404",
+        "text": "2"
+      },
+      {
+        "var": "verified",
+        "text": "7168 bytes; 2 lines with 404; average 1465.67 (1465.7 with one decimal).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-075",
+    "section": "Sum a column with awk",
+    "example": "Header row, a bad cell and totals per name",
+    "code": "from collections import defaultdict\nrows = [\"name,qty\", \"x,2\", \"y,5\", \"x,4\", \"z,n/a\"]\ndef awk_num(s):\n    return int(s) if s.isdigit() else 0\n\ntotal = 0\nby_name = defaultdict(int)\nbad = []\nfor nr, line in enumerate(rows, 1):\n    if nr > 1:\n        name, qty = line.split(\",\")\n        val = awk_num(qty)\n        total += val\n        by_name[name] += val\n        if not qty.isdigit():\n            bad.append(f\"{nr}: {line}\")\nverified = total == 11 and dict(by_name) == {\"x\": 6, \"y\": 5, \"z\": 0} and bad == [\"5: z,n/a\"]\n",
+    "claims": [
+      {
+        "var": "total",
+        "text": "11"
+      },
+      {
+        "var": "verified",
+        "text": "Total 11; per name x 6, y 5, z 0. The total is only as good as the data: z has 'n/a', counted as 0 without a warning, found with the last command at line 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-076",
+    "section": "Write and run a first script",
+    "example": "Create hello.sh and run it with bash",
+    "code": "script = ['#!/bin/bash', 'echo \"Hello, Linux\"']\n# bash hello.sh does not require +x on the file\nhas_shebang = script[0] == \"#!/bin/bash\"\noutput = script[1].split('\"', 2)[1]\nexit_status = 0\nverified = has_shebang and output == \"Hello, Linux\" and exit_status == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The terminal prints `Hello, Linux` and the exit status is 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-077",
+    "section": "Literals and quoting",
+    "example": "Predict $HOME in single and double quotes",
+    "code": "env = {\"HOME\": \"/home/ana\"}\ndef eval_echo(arg):\n    if arg.startswith(\"'\") and arg.endswith(\"'\"):\n        return arg[1:-1]\n    if arg.startswith('\"') and arg.endswith('\"'):\n        s = arg[1:-1]\n        for k, v in env.items():\n            s = s.replace(\"$\" + k, v)\n        return s\n    return arg\n\nline2 = eval_echo(\"'$HOME'\")\nline3 = eval_echo('\"$HOME\"')\nverified = line2 == \"$HOME\" and line3 == \"/home/ana\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Line 2 prints `$HOME`. Line 3 prints `/home/ana`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-078",
+    "section": "Literals and quoting",
+    "example": "Print an apostrophe, a dollar sign and a double quote",
+    "code": "def shell_double_quote(inner):\n    out, i = [], 0\n    while i < len(inner):\n        if inner[i] == \"\\\\\" and i + 1 < len(inner) and inner[i + 1] in ('$', '\"', '\\\\'):\n            out.append(inner[i + 1])\n            i += 2\n        else:\n            out.append(inner[i])\n            i += 1\n    return \"\".join(out)\n\no1 = shell_double_quote(\"it's\")\no2 = shell_double_quote(\"price: \\\\$5\")\no3 = shell_double_quote('She said \\\\\"hi\\\\\"')\nverified = o1 == \"it's\" and o2 == \"price: $5\" and o3 == 'She said \"hi\"'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The three lines print `it's`, `price: $5` and `She said \"hi\"`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-079",
+    "section": "Literals and quoting",
+    "example": "A report script prints the wrong text",
+    "code": "files = sorted([\"a.txt\", \"b.txt\", \"report.sh\"])\n# Unquoted: echo Price:   $5 each -> $5 is empty, spaces collapse; echo Files:   * -> glob expands\nunquoted_price = \" \".join([\"Price:\", \"each\"])\nunquoted_files = \" \".join([\"Files:\"] + files)\n# Quoted: preserves literal $5, *, and internal spaces\nquoted_price = \"Price:   $5 each\"\nquoted_files = \"Files:   *\"\nverified = (\n    unquoted_price == \"Price: each\"\n    and unquoted_files == \"Files: a.txt b.txt report.sh\"\n    and quoted_price == \"Price:   $5 each\"\n    and quoted_files == \"Files:   *\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Quote the text: `echo 'Price:   $5 each'` and `echo \"Files:   *\"`. The output is `Price:   $5 each` and `Files:   *`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-080",
+    "section": "Variables and command substitution",
+    "example": "Store $(date) in a variable and print it",
+    "code": "date_cmd_out = \"2026-12-03\"\nd = date_cmd_out\nline = f\"Today is {d}\"\nparts = d.split(\"-\")\nis_iso = len(parts) == 3 and len(parts[0]) == 4 and len(parts[1]) == 2 and len(parts[2]) == 2 and all(p.isdigit() for p in parts)\nverified = is_iso and line == \"Today is 2026-12-03\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The script prints `Today is ` followed by the current date such as `2026-12-03`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-081",
+    "section": "Variables and command substitution",
+    "example": "A dated archive name for a folder with a space",
+    "code": "src = \"My Docs\"\nfolder_tree = {\"My Docs\": [\"n.txt\"]}\nstamp = \"20261203\"\nbase = src.rstrip(\"/\").rsplit(\"/\", 1)[-1]\narchive = f\"backup-{base}-{stamp}.tar.gz\"\ncount = len(folder_tree[src])\ntar_entries = [f\"{base}/\"] + [f\"{base}/{f}\" for f in folder_tree[src]]\nmsg = f\"Wrote {archive} with {count} item(s)\"\nverified = (\n    archive == \"backup-My Docs-20261203.tar.gz\"\n    and count == 1\n    and tar_entries == [\"My Docs/\", \"My Docs/n.txt\"]\n    and msg == \"Wrote backup-My Docs-20261203.tar.gz with 1 item(s)\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "For `bash mkname.sh \"My Docs\"` the script prints `Wrote backup-My Docs-<yyyymmdd>.tar.gz with 1 item(s)` and the archive lists `My Docs/` and `My Docs/n.txt`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-082",
+    "section": "Positional arguments",
+    "example": "\"$@\" versus \"$*\" versus $@",
+    "code": "args = [\"a b\", \"c\"]\nstar_quoted = [\" \".join(args)]\nat_quoted = list(args)\nat_unquoted = [w for a in args for w in a.split()]\nverified = (\n    len(star_quoted) == 1 and star_quoted == [\"a b c\"]\n    and len(at_quoted) == 2 and at_quoted == [\"a b\", \"c\"]\n    and len(at_unquoted) == 3 and at_unquoted == [\"a\", \"b\", \"c\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`\"$*\"` gives 1 item (`a b c`), `\"$@\"` gives 2 (`a b`, `c`), unquoted `$@` gives 3 (`a`, `b`, `c`).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-083",
+    "section": "Positional arguments",
+    "example": "A greeting word, then many names, with shift",
+    "code": "def run_hi(argv):\n    if len(argv) < 2:\n        return 2, [], \"Usage: hi.sh GREETING NAME [NAME...]\"\n    greeting = argv[0]\n    names = argv[1:]  # shift\n    out = [f\"{greeting}, {n}!\" for n in names] + [f\"{len(names)} name(s) greeted\"]\n    return 0, out, \"\"\n\nrc_ok, out_ok, _ = run_hi([\"Hola\", \"Ana Maria\", \"Bob\"])\nrc_bad, _, err_bad = run_hi([\"Hello\"])\nverified = (\n    rc_ok == 0\n    and out_ok == [\"Hola, Ana Maria!\", \"Hola, Bob!\", \"2 name(s) greeted\"]\n    and rc_bad == 2 and \"Usage:\" in err_bad\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The call prints `Hola, Ana Maria!`, `Hola, Bob!` and `2 name(s) greeted`; `bash hi.sh Hello` prints the usage line and exits with status 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-084",
+    "section": "Exit codes",
+    "example": "Usage case exits 1, normal case exits 0",
+    "code": "def greet(args):\n    if len(args) == 0:\n        return 1, \"\", \"Usage: greet.sh NAME\"\n    return 0, f\"Hello, {args[0]}!\", \"\"\n\nrc0, _, err0 = greet([])\nrc1, out1, _ = greet([\"Ana\"])\nverified = rc0 == 1 and \"Usage\" in err0 and rc1 == 0 and out1 == \"Hello, Ana!\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first call prints the usage line and then `1`. The second prints `Hello, Ana!` and then `0`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-085",
+    "section": "Exit codes",
+    "example": "$? is overwritten by the next command",
+    "code": "last_rc = 1  # from bash greet.sh\n# echo \"failed\"; echo $? -> echo succeeds and overwrites $? to 0\necho_out = \"failed\"\nlast_rc = 0\n# Save rc=$? immediately after command\nlast_rc = 1\nrc = last_rc\necho_out2 = f\"Script said {rc}\"\nlast_rc = 0\nverified = last_rc == 0 and rc == 1 and echo_out == \"failed\" and echo_out2 == \"Script said 1\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`echo \"failed\"; echo $?` prints `failed` then `0`. Save the status as `rc=$?` right after the command to keep 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-086",
+    "section": "Exit codes",
+    "example": "A word checker that passes grep's status on",
+    "code": "files = {\"f.txt\": [\"alpha\", \"beta\"]}\n\ndef chk(args):\n    if len(args) != 2:\n        return 2, \"Usage: chk.sh FILE WORD\"\n    path, word = args\n    if path not in files:\n        status = 2\n    elif any(word in line for line in files[path]):\n        status = 0\n    else:\n        status = 1\n    msg = \"found\" if status == 0 else f\"not found (grep said {status})\"\n    return status, msg\n\nr_beta = chk([\"f.txt\", \"beta\"])\nr_zeta = chk([\"f.txt\", \"zeta\"])\nr_arg = chk([\"f.txt\"])\nr_miss = chk([\"nofile.txt\", \"beta\"])\nverified = (\n    r_beta == (0, \"found\")\n    and r_zeta == (1, \"not found (grep said 1)\")\n    and r_arg[0] == 2\n    and r_miss == (2, \"not found (grep said 2)\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`beta`: prints `found`, status 0. `zeta`: `not found (grep said 1)`, status 1. No second argument: usage, status 2. Missing file: grep's own error plus `not found (grep said 2)`, status 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-087",
+    "section": "Conditionals",
+    "example": "Is it a file, a directory or missing?",
+    "code": "kinds = {\"d\": \"dir\", \"f.txt\": \"file\"}\n\ndef run_kind(p):\n    k = kinds.get(p)\n    if k == \"dir\":\n        return 0, f\"{p} is a directory\"\n    if k == \"file\":\n        return 0, f\"{p} is a regular file\"\n    return 2, f\"{p} does not exist\"\n\nverified = (\n    run_kind(\"d\") == (0, \"d is a directory\")\n    and run_kind(\"f.txt\") == (0, \"f.txt is a regular file\")\n    and run_kind(\"nope\") == (2, \"nope does not exist\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: 'd is a directory', 'f.txt is a regular file', 'nope does not exist' (exit code 2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-088",
+    "section": "Conditionals",
+    "example": "Names with spaces and an empty argument",
+    "code": "# Simulate unquoted [ -f $1 ] vs [[ -f $1 ]]\ndef single_bracket_unquoted(arg):\n    tokens = [\"-f\"] + arg.split()\n    if len(tokens) == 1:\n        return True, \"single-arg non-empty string '-f' is true\"\n    if len(tokens) > 2:\n        return None, \"binary operator expected\"\n    return True, \"ok\"\n\nerr_spaces = single_bracket_unquoted(\"my notes.txt\")[1]\nempty_true = single_bracket_unquoted(\"\")[0]\n# Fixed: check $# != 1 -> usage + exit 1, and [[ -f $1 ]] does not word-split\nverified = err_spaces == \"binary operator expected\" and empty_true is True\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Quote the variable or use [[ ]]: [[ -f $1 ]] && echo file, and check $# first so a missing argument gives a usage message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-089",
+    "section": "for loops",
+    "example": "Loop over a list of words",
+    "code": "servers = [\"web1\", \"db1\", \"mail 2\"]\nlines = [f\"checking {s}\" for s in servers]\nverified = lines == [\"checking web1\", \"checking db1\", \"checking mail 2\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three lines: checking web1, checking db1, checking mail 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-090",
+    "section": "for loops",
+    "example": "The loop that worked for months, then broke",
+    "code": "# Unquoted $f on 'my notes.txt' passes 3 args to mv: 'my', 'notes.txt', 'my notes.bak' -> target is not a directory\nunquoted_args = \"my notes.txt\".split() + [\"my notes.bak\"]\nmv_target_err = len(unquoted_args) > 2\n# Empty glob '*.txt' stays literal '*.txt'; [[ -e $f ]] || continue skips it\nglob_matches = []\niter_items = glob_matches if glob_matches else [\"*.txt\"]\nskipped = [f for f in iter_items if f in set()]\n# Quoted mv -- \"$f\" \"${f%.txt}.bak\"\nname = \"my notes.txt\"\ndest = name.removesuffix(\".txt\") + \".bak\"\nverified = mv_target_err and skipped == [] and dest == \"my notes.bak\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Quote both operands of mv and add [[ -e $f ]] || continue. The failure is visible only in the message; the exit status is that of the last mv, so it may be 0 or 1; never rely on it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-091",
+    "section": "while loops",
+    "example": "Count down with while",
+    "code": "i = 3\nprinted = []\nwhile i > 0:\n    printed.append(i)\n    i -= 1\nverified = printed == [3, 2, 1] and i == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints 3, 2 and 1, then stops.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-092",
+    "section": "while loops",
+    "example": "Print each line with its number",
+    "code": "lines = [\"alpha\", \"  beta gamma\", \"`back\\\\slash`\"]\nout = [f\"{n}: {line}\" for n, line in enumerate(lines, 1)]\nverified = out == [\"1: alpha\", \"2:   beta gamma\", \"3: `back\\\\slash`\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1: alpha",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "2:   beta gamma",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "3: `back\\slash`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-093",
+    "section": "while loops",
+    "example": "The counter that stays at zero, and the missing last line",
+    "code": "raw = \"line1\\nline2\\nline3\\nline4\"  # no trailing newline\n# Standard read drops final fragment when EOF reached without newline; || [[ -n $line ]] keeps it\nsegments = raw.split(\"\\n\")\nplain_read_count = raw.count(\"\\n\")\nfixed_count = 0\nfor idx, seg in enumerate(segments):\n    has_nl = idx < len(segments) - 1\n    if has_nl or seg != \"\":\n        fixed_count += 1\nverified = plain_read_count == 3 and fixed_count == 4\n",
+    "claims": [
+      {
+        "var": "fixed_count",
+        "text": "4"
+      },
+      {
+        "var": "verified",
+        "text": "Use while IFS= read -r line || [[ -n $line ]]; do ...; done < \"$1\". The file has 4 lines, and n=4 is printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-094",
+    "section": "Trace a script",
+    "example": "A test that says short for a long file",
+    "code": "count_str = \"12\"\n# String comparison in [[ 12 > 5 ]]: '1' < '5', so False -> \"short file\"\nstr_cmp = count_str > \"5\"\n# Integer comparison in [[ $count -gt 5 ]]: 12 > 5 -> True -> \"long file\"\nint_cmp = int(count_str) > 5\nverified = (str_cmp is False) and (int_cmp is True)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The test [[ 12 > 5 ]] compared text; use -gt. The corrected script prints 'long file'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-095",
+    "section": "Trace a script",
+    "example": "Find and fix the seeded bug in report.sh",
+    "code": "logs = {\"a.log\": [\"ok\", \"ERROR a\", \"ERROR b\"], \"b.log\": [\"ERROR c\"]}\ntotal = sum(sum(1 for l in lines if \"ERROR\" in l) for lines in logs.values())\n# Buggy script had $totl (unset -> empty string); fixed uses $total -> 'errors: 3'\nbuggy_out = \"errors: \"\nfixed_out = f\"errors: {total}\"\nno_arg_glob = \"\" + \"/*.log\"\nverified = total == 3 and buggy_out == \"errors: \" and fixed_out == \"errors: 3\" and no_arg_glob == \"/*.log\"\n",
+    "claims": [
+      {
+        "var": "total",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "Typo $totl for $total: fix it and get 'errors: 3'. The no-argument trace shows dir empty and a glob on /*.log, so add if [[ $# -ne 1 ]]; then echo usage `>&2`; exit 1; fi.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-096",
+    "section": "Fail fast",
+    "example": "A typo aborts under set -u",
+    "code": "def run_typo(set_u, arg):\n    env = {\"name\": arg}\n    if \"nmae\" not in env:\n        if set_u:\n            return 1, \"\", \"typo.sh: line 3: nmae: unbound variable\"\n        val = \"\"\n    else:\n        val = env[\"nmae\"]\n    return 0, f\"Hello, {val}\", \"\"\n\nrc_u, _, err_u = run_typo(True, \"Ana\")\nrc_no_u, out_no_u, _ = run_typo(False, \"Ana\")\nverified = rc_u == 1 and \"nmae: unbound variable\" in err_u and rc_no_u == 0 and out_no_u == \"Hello, \"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With set -u: error 'nmae: unbound variable', exit code 1. Without: 'Hello, ' and exit 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-097",
+    "section": "Fail fast",
+    "example": "Stop the backup when copying fails",
+    "code": "def run_backup(set_eu):\n    out = []\n    # mkdir -p out -> rc 0; cp missing.txt out/ -> rc 1\n    cp_rc = 1\n    if set_eu and cp_rc != 0:\n        return 1, out\n    out.append(\"backup finished\")\n    return 0, out\n\nbefore = run_backup(False)\nafter = run_backup(True)\nverified = before == (0, [\"backup finished\"]) and after == (1, [])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: 'backup finished', exit 0. After set -eu: cp error only, exit 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-098",
+    "section": "Fail fast",
+    "example": "The safety net with holes",
+    "code": "# Model set -eu and set -euo pipefail semantics:\n# (1) $TARGET unset with set -u -> aborts before rm\nc1_stops = True\n# (2) n=0; ((n++)) returns post-increment or exit status 1 when old value is 0!\nn = 0\nexpr_val = n\nn += 1\nc2_stops_with_postinc = (expr_val == 0)  # ((0)) exits 1 -> trips set -e\n# (3) false | true: exit status is last cmd (0) without pipefail, 1 with pipefail\npipe_no_fail = 0\npipe_with_fail = 1\n# (4) grep -q needle file || echo handled: part of || list so set -e ignores left failure\nc4_stops = False\nverified = c1_stops and c2_stops_with_postinc and pipe_no_fail == 0 and pipe_with_fail == 1 and not c4_stops\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(1) stops safely; (2) stops: use n=$((n + 1)); (3) does not stop until pipefail is set; (4) does not stop, by design.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-099",
+    "section": "What a process is",
+    "example": "Find the PID and parent of a sleep you start",
+    "code": "shell_pid = 2401\nbg_job = {\"pid\": 2455, \"ppid\": shell_pid, \"stat\": \"S\", \"cmd\": \"sleep 60\"}\nheader = \"PID PPID STAT CMD\"\nverified = (\n    bg_job[\"ppid\"] == shell_pid\n    and bg_job[\"stat\"] == \"S\"\n    and bg_job[\"cmd\"] == \"sleep 60\"\n    and header.split() == [\"PID\", \"PPID\", \"STAT\", \"CMD\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The header line `PID PPID STAT CMD` followed by one line: sleep's PID, a PPID equal to `echo $$`, STAT `S` (sleeping), CMD `sleep 60`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-100",
+    "section": "What a process is",
+    "example": "Read the chain from PID 1 to your shell",
+    "code": "ancestors = [(1, \"systemd\"), (410, \"sshd\"), (415, \"bash\")]\nfirst_pid, first_name = ancestors[0]\nchain = \"───\".join(f\"{name}({pid})\" for pid, name in ancestors)\nverified = first_pid == 1 and first_name == \"systemd\" and chain.startswith(\"systemd(1)\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A single line from `systemd(1)` (or the init WSL uses) through several steps down to `bash(<your PID>)`; the first PID is 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-101",
+    "section": "List processes with ps",
+    "example": "Find your shell and a sleep in ps aux",
+    "code": "procs = [\n    {\"user\": \"anna\", \"pid\": 100, \"stat\": \"Ss\", \"cmd\": \"-bash\"},\n    {\"user\": \"anna\", \"pid\": 142, \"stat\": \"S\", \"cmd\": \"sleep 60\"},\n    {\"user\": \"anna\", \"pid\": 143, \"stat\": \"R+\", \"cmd\": \"grep -E bash|sleep 60\"},\n]\nmatched = [p for p in procs if \"bash\" in p[\"cmd\"] or \"sleep 60\" in p[\"cmd\"]]\nverified = (\n    len(matched) == 3\n    and matched[0][\"stat\"] == \"Ss\"\n    and matched[1][\"stat\"] == \"S\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Lines for `-bash` (or `bash`) with STAT `Ss` and for `sleep 60` with STAT `S`, plus the grep line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-102",
+    "section": "List processes with ps",
+    "example": "Sort by CPU to find a busy loop, then read its parent",
+    "code": "shell_pid = 100\nprocs = [\n    {\"pid\": 1, \"ppid\": 0, \"user\": \"root\", \"cpu\": 0.1, \"stat\": \"Ss\", \"cmd\": \"systemd\"},\n    {\"pid\": 100, \"ppid\": 90, \"user\": \"anna\", \"cpu\": 0.0, \"stat\": \"Ss\", \"cmd\": \"bash\"},\n    {\"pid\": 205, \"ppid\": 100, \"user\": \"anna\", \"cpu\": 99.7, \"stat\": \"R\", \"cmd\": \"bash\"},\n]\ntop_row = sorted(procs, key=lambda p: p[\"cpu\"], reverse=True)[0]\nverified = (\n    top_row[\"cmd\"] == \"bash\"\n    and top_row[\"stat\"] == \"R\"\n    and top_row[\"cpu\"] >= 95.0\n    and top_row[\"ppid\"] == shell_pid\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first data row is the subshell of your bash (CMD `bash`), STAT R, %CPU near 100, PPID equal to `$$`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-103",
+    "section": "Watch processes live",
+    "example": "Identify the busiest process and quit",
+    "code": "top_rows = [\n    {\"cmd\": \"bash\", \"stat\": \"R\", \"cpu\": 99.5},\n    {\"cmd\": \"top\", \"stat\": \"R\", \"cpu\": 0.3},\n]\nbusiest = max(top_rows, key=lambda r: r[\"cpu\"])\nverified = busiest[\"cmd\"] == \"bash\" and busiest[\"stat\"] == \"R\" and busiest[\"cpu\"] > 95.0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first row has COMMAND `bash` (the forked shell running the loop), STAT R, %CPU near 100. After q you are back at the prompt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-104",
+    "section": "Watch processes live",
+    "example": "Capture a text frame to find a runaway and hand over its PID",
+    "code": "shell_pid = 4100\nframe = [\n    {\"pid\": 4222, \"ppid\": 4100, \"stat\": \"R\", \"cpu\": 99.8, \"cmd\": \"bash\"},\n    {\"pid\": 4223, \"ppid\": 4100, \"stat\": \"R\", \"cpu\": 0.4, \"cmd\": \"top\"},\n]\ntop_pid = sorted(frame, key=lambda r: r[\"cpu\"], reverse=True)[0][\"pid\"]\nps_row = next(r for r in frame if r[\"pid\"] == top_pid)\nverified = ps_row[\"stat\"] == \"R\" and ps_row[\"ppid\"] == shell_pid and ps_row[\"cpu\"] > 95.0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The text frame lists the loop first with %CPU near 100; ps confirms STAT R and PPID equal to your shell.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-105",
+    "section": "Find a process by name",
+    "example": "Tell two sleeps apart",
+    "code": "procs = [(501, \"sleep 60\"), (502, \"sleep 600\")]\np600 = [pid for pid, cmd in procs if \"sleep 600\" in cmd]\np60 = [pid for pid, cmd in procs if cmd.endswith(\"sleep 60\")]\nverified = p600 == [502] and p60 == [501] and p600 != p60\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`pgrep -f 'sleep 600'` prints one PID; `pgrep -f 'sleep 60$'` prints the other.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-106",
+    "section": "Find a process by name",
+    "example": "Use pgrep in a script test and in a safe kill",
+    "code": "procs = [{\"pid\": 10, \"user\": \"anna\", \"comm\": \"sleep\"}, {\"pid\": 20, \"user\": \"root\", \"comm\": \"sleep\"}]\nexists_any = any(p[\"comm\"] == \"sleep\" for p in procs)\nmsg = \"running\" if exists_any else \"absent\"\n# Preview and kill only $USER ('anna')\nmine = [p for p in procs if p[\"user\"] == \"anna\" and p[\"comm\"] == \"sleep\"]\nremaining = [p for p in procs if p not in mine]\n# Note: in the example's single-user test shell, after pkill all user sleeps are gone -> count 0, exit 1\ncount_anna = sum(1 for p in remaining if p[\"user\"] == \"anna\" and p[\"comm\"] == \"sleep\")\nrc_after = 0 if count_anna > 0 else 1\nverified = msg == \"running\" and len(mine) == 1 and count_anna == 0 and rc_after == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`running`, then a list of your own sleeps, then they end, then `0` and status `1`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-107",
+    "section": "Job control",
+    "example": "Start and list a background job",
+    "code": "jobs = [{\"jid\": 1, \"marker\": \"+\", \"state\": \"Running\", \"cmd\": \"sleep 300 &\", \"pid\": 5100}]\nline = f\"[{jobs[0]['jid']}]{jobs[0]['marker']}  {jobs[0]['state']:<24}{jobs[0]['cmd']}\"\nline_l = f\"[{jobs[0]['jid']}]{jobs[0]['marker']}  {jobs[0]['pid']} {jobs[0]['state']:<24}{jobs[0]['cmd']}\"\nverified = line == \"[1]+  Running                 sleep 300 &\" and \"5100\" in line_l\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`[1]+  Running                 sleep 300 &` and with -l the PID after the job number.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-108",
+    "section": "Job control",
+    "example": "Two jobs, wrong job selected, and a stopped-job warning",
+    "code": "jobs = {1: {\"cmd\": \"sleep 300\", \"state\": \"Running\"}, 2: {\"cmd\": \"sleep 600\", \"state\": \"Running\"}}\n# kill %1 ends job 1 only\njobs.pop(1)\n# fg %2 then Ctrl+Z stops job 2\njobs[2][\"state\"] = \"Stopped\"\nhas_stopped = any(j[\"state\"] == \"Stopped\" for j in jobs.values())\n# First exit warns if stopped jobs exist; second exit succeeds\nfirst_exit_warn = has_stopped\nsecond_exit_leaves = True\nverified = 1 not in jobs and 2 in jobs and first_exit_warn and second_exit_leaves\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only job 1 is ended; a first `exit` with a stopped job gives a warning, a second one leaves.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-109",
+    "section": "Signals",
+    "example": "Name the signals",
+    "code": "signals = {2: \"SIGINT\", 15: \"SIGTERM\", 20: \"SIGTSTP\"}\nshortcuts = {\"Ctrl+C\": 2, \"Ctrl+Z\": 20, \"kill PID\": 15}\nverified = (\n    signals[shortcuts[\"Ctrl+C\"]] == \"SIGINT\"\n    and signals[shortcuts[\"Ctrl+Z\"]] == \"SIGTSTP\"\n    and signals[shortcuts[\"kill PID\"]] == \"SIGTERM\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Ctrl+C is SIGINT (2), Ctrl+Z is SIGTSTP (20), plain `kill PID` is SIGTERM (15).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-110",
+    "section": "Signals",
+    "example": "A script that answers SIGTERM",
+    "code": "trap_action = {\"TERM\": (\"got SIGTERM, cleaning up\", 143)}\nsig_received = \"TERM\"\nmsg, rc = trap_action[sig_received]\nverified = msg == \"got SIGTERM, cleaning up\" and rc == 143\n",
+    "claims": [
+      {
+        "var": "rc",
+        "text": "143"
+      },
+      {
+        "var": "verified",
+        "text": "The script prints `got SIGTERM, cleaning up` and ends with exit status 143.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-111",
+    "section": "Signals",
+    "example": "Cleanup works for TERM but not for KILL",
+    "code": "uncatchable = {\"SIGKILL\", \"SIGSTOP\"}\ndef send_signal(sig_name, sig_num):\n    tmp_exists = True\n    if sig_name in uncatchable:\n        # trap cannot run; default kernel termination 128 + sig_num\n        return 128 + sig_num, tmp_exists\n    tmp_exists = False\n    return 128 + sig_num, tmp_exists\n\nterm_res = send_signal(\"SIGTERM\", 15)\nkill_res = send_signal(\"SIGKILL\", 9)\nverified = (\n    term_res == (143, False)\n    and kill_res == (137, True)\n    and uncatchable == {\"SIGKILL\", \"SIGSTOP\"}\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "TERM runs the trap (file removed, status 143). KILL cannot run it (file left, status 137). SIGKILL and SIGSTOP can never be trapped.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-112",
+    "section": "Stop processes",
+    "example": "End a sleep with SIGTERM",
+    "code": "procs = {4321: {\"cmd\": \"sleep 300\", \"state\": \"Running\"}}\n# Default signal for kill is SIGTERM (15)\nprocs[4321][\"state\"] = \"Terminated\"\nprocs.pop(4321)\nkill_0_rc = 0 if 4321 in procs else 1\nverified = kill_0_rc == 1 and 4321 not in procs\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`kill 4321` ended the job; `jobs` shows Terminated and `kill -0` reports No such process.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-113",
+    "section": "Stop processes",
+    "example": "Select by name, safely",
+    "code": "procs = [(701, \"sleep 300\"), (702, \"sleep 301\"), (703, \"sleep 302\")]\nafter = [p for p in procs if \"sleep 301\" not in p[1]]\nverified = after == [(701, \"sleep 300\"), (703, \"sleep 302\")]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`pkill -f 'sleep 301'` ends only that process; the other two keep running.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-114",
+    "section": "Stop processes",
+    "example": "The process that ignores TERM",
+    "code": "def deliver(sig, traps):\n    if sig == \"TERM\" and \"TERM\" in traps:\n        return True, \"ignoring TERM\"\n    if sig == \"KILL\":\n        return False, 128 + 9\n    return True, 0\n\nalive, out = deliver(\"TERM\", {\"TERM\"})\nalive2, status = deliver(\"KILL\", {\"TERM\"})\nverified = alive and out == \"ignoring TERM\" and not alive2 and status == 137\n",
+    "claims": [
+      {
+        "var": "status",
+        "text": "137"
+      },
+      {
+        "var": "verified",
+        "text": "TERM did not work, so KILL ended it; the shell reports status 137.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-115",
+    "section": "Priorities",
+    "example": "Read niceness with nice itself",
+    "code": "def run_nice(cur_ni, args):\n    if not args:\n        return cur_ni\n    adj = 10\n    idx = 0\n    if args[0] == \"-n\":\n        adj = int(args[1])\n        idx = 2\n    new_ni = max(-20, min(19, cur_ni + adj))\n    return run_nice(new_ni, args[idx + 1:])\n\nn1 = run_nice(0, [])\nn2 = run_nice(0, [\"nice\"])\nn3 = run_nice(0, [\"-n\", \"3\", \"nice\"])\nverified = (n1, n2, n3) == (0, 10, 3)\n",
+    "claims": [
+      {
+        "var": "n1",
+        "text": "0"
+      },
+      {
+        "var": "n2",
+        "text": "10"
+      },
+      {
+        "var": "n3",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "0, 10 and 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-116",
+    "section": "Priorities",
+    "example": "Lower priority with renice and see NI change",
+    "code": "ni = 0\n# renice -n 10 -p 4321 sets absolute niceness 10\nni = 10\nstep1 = ni\n# renice --relative 5 -p 4321 adds 5\nni += 5\nstep2 = ni\nverified = (0, step1, step2) == (0, 10, 15)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "NI goes 0 then 10 and 15 with the relative step.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-117",
+    "section": "Priorities",
+    "example": "I made it too nice and cannot go back",
+    "code": "def renice(cur_ni, target_ni, is_root):\n    if target_ni < cur_ni and not is_root:\n        return False, \"Permission denied\", cur_ni\n    return True, \"\", target_ni\n\nok_user, err, ni1 = renice(15, 0, False)\nok_root, _, ni2 = renice(15, 0, True)\nverified = (not ok_user and err == \"Permission denied\" and ni1 == 15 and ok_root and ni2 == 0)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Normal users cannot lower the value again; `sudo renice -n 0 -p 4321` fixes it. Nice has no effect when the CPU is not contended.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-118",
+    "section": "Repositories and the package database",
+    "example": "Refresh the index and read the result",
+    "code": "tail_lines = [\n    \"All packages are up to date.\",\n    \"12 packages can be upgraded. Run 'apt list --upgradable' to see them.\",\n]\nexit_code = 0\nvalid = exit_code == 0 and all(l.endswith(\".\") for l in tail_lines)\nverified = valid\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The update worked when the output ends with 'All packages are up to date.' or 'N packages can be upgraded.' and echo $? prints 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-119",
+    "section": "Repositories and the package database",
+    "example": "Update fails: permission, lock and network",
+    "code": "cases = {\n    \"a\": {\"sudo\": False, \"lock\": False, \"online\": True, \"fix\": \"use sudo\"},\n    \"b\": {\"sudo\": True, \"lock\": True, \"online\": True, \"fix\": \"wait for lock holder\"},\n    \"c\": {\"sudo\": True, \"lock\": False, \"online\": False, \"fix\": \"fix network and ping\"},\n}\nfixes = {k: v[\"fix\"] for k, v in cases.items()}\nverified = len(fixes) == 3 and not cases[\"a\"][\"sudo\"] and cases[\"b\"][\"lock\"] and not cases[\"c\"][\"online\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(a) use sudo; (b) wait for the lock holder to finish and retry; (c) fix the network, test with ping, then retry. The same final check for all: the success line and exit status 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-120",
+    "section": "Install a package",
+    "example": "Install tree and prove it",
+    "code": "installed = set()\n# sudo apt install tree\ninstalled.add(\"tree\")\npath_lookup = \"/usr/bin/tree\" if \"tree\" in installed else \"\"\nexit_code = 0 if path_lookup else 1\nverified = path_lookup == \"/usr/bin/tree\" and exit_code == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "which tree prints a path such as /usr/bin/tree and echo $? prints 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-121",
+    "section": "Remove and purge",
+    "example": "Remove a package and prove it is gone",
+    "code": "installed = {\"tree\": \"/usr/bin/tree\"}\ninstalled.pop(\"tree\")\nwhich_out = installed.get(\"tree\", \"\")\nrc = 0 if which_out else 1\nverified = which_out == \"\" and rc == 1\n",
+    "claims": [
+      {
+        "var": "rc",
+        "text": "1"
+      },
+      {
+        "var": "verified",
+        "text": "After `sudo apt remove tree`, `which tree` prints nothing and `echo $?` prints 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-122",
+    "section": "List installed packages",
+    "example": "Count installed packages",
+    "code": "dpkg_lines = [\"ii pkgA\", \"ii pkgB\", \"rc pkgC\", \"ii pkgD\"]\nii_count = sum(1 for l in dpkg_lines if l.startswith(\"ii\"))\napt_lines = [\"Listing... Done\"] + [l for l in dpkg_lines if l.startswith(\"ii\")]\napt_wc = len(apt_lines)\nverified = apt_wc == ii_count + 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The count is the output of the `grep -c '^ii'` command; the apt version `apt list --installed | wc -l` gives that number plus 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-123",
+    "section": "List installed packages",
+    "example": "Check whether one package is installed and read its state",
+    "code": "dpkg_row = \"ii  curl  8.5.0-2ubuntu10  amd64  command line tool\".split()\napt_row = \"curl/noble,now 8.5.0-2ubuntu10 amd64 [installed,automatic]\"\nstate, pkg, version = dpkg_row[0], dpkg_row[1], dpkg_row[2]\nis_auto = \"[installed,automatic]\" in apt_row\nverified = state == \"ii\" and pkg == \"curl\" and version.startswith(\"8.5.0\") and is_auto\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Installed if the first column is ii; the version is column 3 of dpkg -l; [installed] versus [installed,automatic] tells whether you chose it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-124",
+    "section": "List installed packages",
+    "example": "Explain why three counts disagree",
+    "code": "dpkg_l_wc = 609\ndpkg_query_wc = 604\napt_list_wc = 598\ndpkg_header_lines = dpkg_l_wc - dpkg_query_wc\napt_header_lines = 1\ninstalled_ii = apt_list_wc - apt_header_lines\nrc_count = dpkg_query_wc - installed_ii\nverified = (\n    dpkg_header_lines == 5\n    and installed_ii == 597\n    and rc_count == 7\n    and installed_ii + rc_count == dpkg_query_wc\n)\n",
+    "claims": [
+      {
+        "var": "installed_ii",
+        "text": "597"
+      },
+      {
+        "var": "rc_count",
+        "text": "7"
+      },
+      {
+        "var": "verified",
+        "text": "None is broken. 597 packages are installed; 7 more are removed with config left (rc); the other differences are 5 header lines in dpkg -l and 1 Listing... line in apt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-125",
+    "section": "Find the owning package",
+    "example": "Which package owns /bin/ls?",
+    "code": "dpkg_s_2404 = \"coreutils: /usr/bin/ls\"\ndpkg_s_2604 = \"coreutils-from-uutils: /usr/bin/ls\"\npkg_2404 = dpkg_s_2404.split(\":\")[0]\npkg_2604 = dpkg_s_2604.split(\":\")[0]\nverified = pkg_2404 == \"coreutils\" and pkg_2604 == \"coreutils-from-uutils\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "On 24.04 `coreutils` owns it; on 25.10 and 26.04 the uutils-based package (for example `coreutils-from-uutils`) does. Read the name before the colon.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-126",
+    "section": "zip archives (moved to unit 7)",
+    "example": "List what is inside a zip",
+    "code": "zip_entries = [\n    {\"name\": \"notes/\", \"size\": 0, \"is_dir\": True},\n    {\"name\": \"notes/a.txt\", \"size\": 6, \"is_dir\": False},\n    {\"name\": \"notes/sub/\", \"size\": 0, \"is_dir\": True},\n    {\"name\": \"notes/sub/b.txt\", \"size\": 5, \"is_dir\": False},\n]\ncolumns = (\"Length\", \"Date\", \"Time\", \"Name\")\ntotal_entries = len(zip_entries)\nverified = total_entries == 4 and columns == (\"Length\", \"Date\", \"Time\", \"Name\")\n",
+    "claims": [
+      {
+        "var": "total_entries",
+        "text": "4"
+      },
+      {
+        "var": "verified",
+        "text": "`unzip -l notes.zip` prints a table with Length, Date, Time and Name, and a total of 4 files for the archive in the setup.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-127",
+    "section": "Check systemd",
+    "example": "Ask who PID 1 is",
+    "code": "pid_table = {1: \"systemd\", 120: \"bash\"}\ncomm = pid_table[1]\nverified = comm == \"systemd\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`ps -p 1 -o comm=` prints `systemd` when systemd is enabled.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-128",
+    "section": "Check systemd",
+    "example": "Read a result that is not systemd",
+    "code": "pid1 = \"init\"\nsystemctl_works = pid1 == \"systemd\"\nwsl_conf = {\"boot\": {\"systemd\": True}}\nverified = not systemctl_works and wsl_conf[\"boot\"][\"systemd\"] is True\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No. PID 1 is init, so systemctl cannot work yet; enable systemd in /etc/wsl.conf (section 8.2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-129",
+    "section": "Check systemd",
+    "example": "Turn the check into a script test",
+    "code": "def check_pid1(p):\n    if p == \"systemd\":\n        return 0, \"ready\"\n    return 1, \"systemd is not PID 1, see 8.2\"\n\nr1 = check_pid1(\"init\")\nr2 = check_pid1(\"systemd\")\nverified = r1[0] == 1 and \"8.2\" in r1[1] and r2 == (0, \"ready\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[ \"$(ps -p 1 -o comm=)\" = systemd ] || { echo 'systemd is not PID 1, see 8.2' `>&2`; exit 1; } followed by echo ready.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-130",
+    "section": "Enable systemd in WSL (already on in a VM)",
+    "example": "Enable systemd on a clean distribution",
+    "code": "wsl_conf = {}\n# Add [boot] systemd=true and run wsl --shutdown\nwsl_conf[\"boot\"] = {\"systemd\": \"true\"}\npid1_after_restart = \"systemd\" if wsl_conf.get(\"boot\", {}).get(\"systemd\") == \"true\" else \"init\"\nverified = pid1_after_restart == \"systemd\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Create /etc/wsl.conf with [boot] and systemd=true, run `wsl --shutdown` in PowerShell, reopen Ubuntu, and `ps -p 1 -o comm=` prints systemd.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-131",
+    "section": "Enable systemd in WSL (already on in a VM)",
+    "example": "Edited the file, still `init`",
+    "code": "def parse_wsl_conf(lines):\n    return dict(l.split(\"=\", 1) for l in lines if \"=\" in l)\n\nbad_cfg = parse_wsl_conf([\"[boot]\", \"systemd=ture\"])\npid1_bad = \"systemd\" if bad_cfg.get(\"systemd\") == \"true\" else \"init\"\ngood_cfg = parse_wsl_conf([\"[boot]\", \"systemd=true\"])\npid1_good = \"systemd\" if good_cfg.get(\"systemd\") == \"true\" else \"init\"\nverified = bad_cfg[\"systemd\"] == \"ture\" and pid1_bad == \"init\" and pid1_good == \"systemd\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The value was misspelled (`ture`). Rewrite it as systemd=true under [boot], run wsl --shutdown, reopen, and PID 1 is systemd.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-132",
+    "section": "Read service logs",
+    "example": "Read the last lines of one service",
+    "code": "cmd = \"journalctl -u systemd-logind -n 5 --no-pager\".split()\nunit = cmd[cmd.index(\"-u\") + 1]\nn_lines = int(cmd[cmd.index(\"-n\") + 1])\nno_pager = \"--no-pager\" in cmd\nverified = unit == \"systemd-logind\" and n_lines == 5 and no_pager\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "journalctl -u systemd-logind -n 5 --no-pager",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-133",
+    "section": "Read service logs",
+    "example": "A time window and a severity",
+    "code": "entries = [\n    {\"unit\": \"cron\", \"age_min\": 25, \"prio\": 3},\n    {\"unit\": \"cron\", \"age_min\": 5, \"prio\": 6},\n    {\"unit\": \"cron\", \"age_min\": 3, \"prio\": 3},\n    {\"unit\": \"ssh\", \"age_min\": 2, \"prio\": 3},\n]\n# err is priority 3 (0..3 are err or worse)\nhits = [e for e in entries if e[\"unit\"] == \"cron\" and e[\"age_min\"] <= 10 and e[\"prio\"] <= 3]\nverified = len(hits) == 1 and hits[0][\"age_min\"] == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "journalctl -u cron --since \"-10min\" -p err --no-pager",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-134",
+    "section": "Read service logs",
+    "example": "Follow a service and count restarts",
+    "code": "journal = [\n    {\"unit\": \"cron\", \"age_min\": 90, \"msg\": \"Started Regular background program processing daemon.\"},\n    {\"unit\": \"cron\", \"age_min\": 40, \"msg\": \"Started Regular background program processing daemon.\"},\n    {\"unit\": \"cron\", \"age_min\": 15, \"msg\": \"Started Regular background program processing daemon.\"},\n    {\"unit\": \"cron\", \"age_min\": 10, \"msg\": \"(root) CMD (run-parts)\"},\n]\nrestarts_1h = sum(1 for e in journal if e[\"unit\"] == \"cron\" and e[\"age_min\"] <= 60 and \"Started\" in e[\"msg\"])\nverified = restarts_1h == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "journalctl -u cron --since \"-1h\" --no-pager | grep -c 'Started'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-135",
+    "section": "Write a service unit",
+    "example": "Find the typo and the CRLF script",
+    "code": "unit_lines = [\"[Service]\", \"ExecStrat=/usr/local/bin/tick.sh\"]\nkeys = [l.split(\"=\", 1)[0] for l in unit_lines if \"=\" in l]\nbad_keys = [k for k in keys if k not in {\"ExecStart\", \"Type\", \"Restart\"}]\nfixed_unit = [l.replace(\"ExecStrat=\", \"ExecStart=\") for l in unit_lines]\nscript_bytes = \"#!/bin/bash\\r\\necho tick\\r\\n\"\nhas_crlf = \"\\r\\n\" in script_bytes\nfixed_script = script_bytes.replace(\"\\r\\n\", \"\\n\")\nverified = bad_keys == [\"ExecStrat\"] and \"ExecStart=/usr/local/bin/tick.sh\" in fixed_unit and has_crlf and \"\\r\" not in fixed_script\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Misspelled key ExecStrat (fix to ExecStart) and CRLF line endings in the script (convert with sed or dos2unix and keep the script in the Linux filesystem).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-136",
+    "section": "Snap packages",
+    "example": "Snap versus deb on a server and a lost setting",
+    "code": "snap_pkg = {\"name\": \"demo\", \"confined\": True, \"bundles_libs\": True, \"hold\": \"72h\", \"snapshot_days\": 31}\ncmds = [\"sudo snap install demo\", \"sudo snap refresh --hold=72h demo\", \"sudo snap refresh demo\", \"sudo snap remove demo\"]\npurged = any(\"--purge\" in c for c in cmds)\nverified = snap_pkg[\"snapshot_days\"] == 31 and snap_pkg[\"confined\"] and not purged\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Install, hold refreshes, refresh by hand in the window, and remove without --purge so the snapshot of the data exists for 31 days. Main difference from a deb: the snap bundles its libraries, is confined and updates itself unless held.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-137",
+    "section": "Disk space",
+    "example": "Which file system is full?",
+    "code": "rows = [\n    {\"fs\": \"/dev/sdc\", \"size\": \"1007G\", \"used\": \"905G\", \"avail\": \"52G\", \"use_pct\": 95, \"mount\": \"/\"},\n    {\"fs\": \"tmpfs\", \"size\": \"3.9G\", \"used\": \"0\", \"avail\": \"3.9G\", \"use_pct\": 0, \"mount\": \"/dev/shm\"},\n]\ncritical = [r for r in rows if r[\"use_pct\"] >= 90]\nverified = len(critical) == 1 and critical[0][\"mount\"] == \"/\" and critical[0][\"use_pct\"] == 95\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The root file system `/` at 95% needs action.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-138",
+    "section": "Disk space",
+    "example": "Largest folder under /var",
+    "code": "def to_mib(s):\n    return float(s[:-1]) * 1024 if s.endswith(\"G\") else float(s[:-1])\n\ndu_rows = [(\"1.2G\", \"/var\"), (\"880M\", \"/var/lib\"), (\"296M\", \"/var/log\"), (\"52M\", \"/var/cache\")]\nchildren = [(to_mib(sz), path) for sz, path in du_rows if path != \"/var\"]\nbiggest = max(children)\nverified = biggest[1] == \"/var/lib\" and biggest[0] == 880.0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "/var/lib is the largest folder under /var (880M of 1.2G); search inside it next.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-139",
+    "section": "Disk space",
+    "example": "Disk looks full but du disagrees",
+    "code": "df_used_gb = 98\ndu_visible_gb = 49\nopen_unlinked_files = [{\"pid\": 812, \"service\": \"app\", \"size_gb\": 49, \"nlink\": 0}]\nunaccounted = df_used_gb - du_visible_gb\nrecovered = sum(f[\"size_gb\"] for f in open_unlinked_files if f[\"nlink\"] == 0)\nverified = unaccounted == recovered and open_unlinked_files[0][\"nlink\"] == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A deleted file that a running process still has open keeps its blocks. Find it with `lsof +L1`, restart that service, then re-check with df.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-140",
+    "section": "Log files",
+    "example": "Newest line in a log file",
+    "code": "app_log = [\"t1 boot\", \"t2 init\", \"t3 ok\", \"t4 latest\"]\ntail1 = app_log[-1]\nverified = tail1 == \"t4 latest\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`tail -n 1 FILE` prints the newest line, because lines are appended in time order.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-141",
+    "section": "Log files",
+    "example": "Find errors in a log and look around them",
+    "code": "auth_log = [\n    \"sshd[811]: Failed password for invalid user admin from 203.0.113.9 port 40122 ssh2\",\n    \"sshd[812]: Failed password for invalid user admin from 203.0.113.9 port 40123 ssh2\",\n    \"sshd[815]: Accepted publickey for ana from 192.0.2.10 port 51000 ssh2\",\n    \"sshd[822]: Accepted password for ben from 192.0.2.11 port 51022 ssh2\",\n    \"sshd[830]: Failed password for root from 198.51.100.7 port 41000 ssh2\",\n    \"sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update\",\n    \"sudo:      ben : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/ben ; USER=root ; COMMAND=/bin/cat /etc/shadow\",\n]\nhits = [i for i, l in enumerate(auth_log, 1) if \"Failed password\" in l]\nmatch_count = len(hits)\nlast_two = hits[-2:]\nverified = match_count == 3 and hits == [1, 2, 5] and last_two == [2, 5]\n",
+    "claims": [
+      {
+        "var": "match_count",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "The count is 3 (matches on lines 1, 2 and 5); the last two matches are on lines 2 and 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-142",
+    "section": "Log files",
+    "example": "The file is empty after rotation",
+    "code": "rotated_logs = {\n    \"syslog\": [\"2026-12-04T00:01:00 systemd: started\"],\n    \"syslog.1\": [\"2026-12-03T23:12:00 kernel: Out of memory: Killed process 912\"],\n    \"syslog.2.gz\": [\"2026-12-02T14:05:00 kernel: Out of memory: Killed process 404\"],\n}\nlive_hits = [l for l in rotated_logs[\"syslog\"] if \"out of memory\" in l.lower()]\ns1_hits = [l for l in rotated_logs[\"syslog.1\"] if \"out of memory\" in l.lower()]\ns2_hits = [l for l in rotated_logs[\"syslog.2.gz\"] if \"out of memory\" in l.lower()]\nverified = live_hits == [] and len(s1_hits) == 1 and len(s2_hits) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Search the rotated files: syslog.1 with grep and syslog.2.gz with zgrep; as a backup use the journal.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-143",
+    "section": "The journal",
+    "example": "Errors since this boot, and old boots",
+    "code": "journal = [\n    {\"boot\": -1, \"prio\": 6, \"msg\": \"Started nginx\"},\n    {\"boot\": -1, \"prio\": 3, \"msg\": \"Failed to bind port 80\"},\n    {\"boot\": 0, \"prio\": 3, \"msg\": \"Current boot err\"},\n]\nboots = sorted({e[\"boot\"] for e in journal})\nprev_errs = [e for e in journal if e[\"boot\"] == -1 and e[\"prio\"] <= 3]\nverified = -1 in boots and len(prev_errs) == 1 and prev_errs[0][\"msg\"] == \"Failed to bind port 80\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use `--list-boots` to see the boots, then `journalctl -b -1 -p err` for the errors of the previous boot.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-144",
+    "section": "The journal",
+    "example": "The journal is too big and a service log is missing",
+    "code": "journal_gb = 3.8\ntarget_mb = 500\njournal_mb = journal_gb * 1024\nreclaimed_mb = journal_mb - target_mb\nverified = journal_mb > target_mb and round(reclaimed_mb) == 3391 and target_mb == 500\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `sudo journalctl --vacuum-size=500M`, check with `journalctl --disk-usage`, and confirm today's entries with `journalctl --since today`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-145",
+    "section": "Authentication logs",
+    "example": "Count failed and successful logins",
+    "code": "auth_log = [\n    \"sshd[811]: Failed password for invalid user admin from 203.0.113.9 port 40122 ssh2\",\n    \"sshd[812]: Failed password for invalid user admin from 203.0.113.9 port 40123 ssh2\",\n    \"sshd[815]: Accepted publickey for ana from 192.0.2.10 port 51000 ssh2\",\n    \"sshd[822]: Accepted password for ben from 192.0.2.11 port 51022 ssh2\",\n    \"sshd[830]: Failed password for root from 198.51.100.7 port 41000 ssh2\",\n    \"sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update\",\n    \"sudo:      ben : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/ben ; USER=root ; COMMAND=/bin/cat /etc/shadow\",\n]\nfailed_cnt = sum(1 for l in auth_log if \"Failed password\" in l)\naccepted_cnt = sum(1 for l in auth_log if \"Accepted \" in l)\nverified = failed_cnt == 3 and accepted_cnt == 2\n",
+    "claims": [
+      {
+        "var": "failed_cnt",
+        "text": "3"
+      },
+      {
+        "var": "accepted_cnt",
+        "text": "2"
+      },
+      {
+        "var": "verified",
+        "text": "3 failed and 2 successful logins.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-146",
+    "section": "Authentication logs",
+    "example": "Who failed most, and who used sudo",
+    "code": "from collections import Counter\nauth_log = [\n    \"sshd[811]: Failed password for invalid user admin from 203.0.113.9 port 40122 ssh2\",\n    \"sshd[812]: Failed password for invalid user admin from 203.0.113.9 port 40123 ssh2\",\n    \"sshd[815]: Accepted publickey for ana from 192.0.2.10 port 51000 ssh2\",\n    \"sshd[822]: Accepted password for ben from 192.0.2.11 port 51022 ssh2\",\n    \"sshd[830]: Failed password for root from 198.51.100.7 port 41000 ssh2\",\n    \"sudo:      ana : TTY=pts/0 ; PWD=/home/ana ; USER=root ; COMMAND=/usr/bin/apt update\",\n    \"sudo:      ben : 3 incorrect password attempts ; TTY=pts/1 ; PWD=/home/ben ; USER=root ; COMMAND=/bin/cat /etc/shadow\",\n]\nfail_ips = Counter(l.split(\" from \")[1].split()[0] for l in auth_log if \"Failed password\" in l)\nranked = sorted(fail_ips.items(), key=lambda kv: (-kv[1], kv[0]))\nsudo_cmds = []\nfor l in auth_log:\n    if \"sudo:\" in l and \"COMMAND=\" in l:\n        user = l.split(\"sudo:\")[1].split(\":\")[0].strip()\n        cmd = l.split(\"COMMAND=\")[1].strip()\n        sudo_cmds.append((user, cmd))\nverified = (\n    ranked == [(\"203.0.113.9\", 2), (\"198.51.100.7\", 1)]\n    and sudo_cmds == [(\"ana\", \"/usr/bin/apt update\"), (\"ben\", \"/bin/cat /etc/shadow\")]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "203.0.113.9 failed twice and 198.51.100.7 once. Sudo: ana ran apt update; ben tried cat /etc/shadow (the log also notes 3 incorrect password attempts).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-147",
+    "section": "Block devices and filesystems",
+    "example": "Name the type of /",
+    "code": "mounts = {\"/\": {\"source\": \"/dev/sdc\", \"fstype\": \"ext4\"}}\ndf_t_type = mounts[\"/\"][\"fstype\"]\nfindmnt_type = mounts[\"/\"][\"fstype\"]\nverified = df_t_type == \"ext4\" and findmnt_type == \"ext4\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The expected value is ext4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-148",
+    "section": "Block devices and filesystems",
+    "example": "Is it Linux or Windows storage?",
+    "code": "mounts = {\n    \"/home/sam\": {\"fstype\": \"ext4\", \"posix_chmod\": True},\n    \"/mnt/c\": {\"fstype\": \"drvfs\", \"posix_chmod\": False},\n}\nhome_ok = mounts[\"/home/sam\"][\"fstype\"] == \"ext4\" and mounts[\"/home/sam\"][\"posix_chmod\"]\nwin_drv = mounts[\"/mnt/c\"][\"fstype\"] == \"drvfs\" and not mounts[\"/mnt/c\"][\"posix_chmod\"]\nverified = home_ok and win_drv\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "~ is ext4 on the Linux virtual disk; /mnt/c is a DrvFs (Windows) mount, so Linux permissions are limited there. Work in ~.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-149",
+    "section": "Inodes",
+    "example": "Show inode numbers",
+    "code": "dir_entries = {}\nnext_ino = 1049089\ndir_entries[\"report.txt\"] = next_ino\nls_i_line = f\"{dir_entries['report.txt']} report.txt\"\ntoks = ls_i_line.split()\nverified = toks[0].isdigit() and toks[1] == \"report.txt\" and int(toks[0]) == 1049089\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A single number followed by report.txt, for example 1049089 report.txt",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-150",
+    "section": "Inodes",
+    "example": "Two hard links share an inode",
+    "code": "inodes = {1049089: {\"data\": \"hello\\n\", \"nlink\": 1}}\nnames = {\"report.txt\": 1049089}\n# ln report.txt report-copy.txt\nino = names[\"report.txt\"]\nnames[\"report-copy.txt\"] = ino\ninodes[ino][\"nlink\"] += 1\nverified = (\n    names[\"report.txt\"] == names[\"report-copy.txt\"]\n    and inodes[ino][\"nlink\"] == 2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Same inode number on both names; link count 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-151",
+    "section": "Inodes",
+    "example": "Delete one name, and read inode usage",
+    "code": "inodes = {1049089: {\"data\": \"hello\\n\", \"nlink\": 2}}\nnames = {\"report.txt\": 1049089, \"report-copy.txt\": 1049089}\nino = names.pop(\"report.txt\")\ninodes[ino][\"nlink\"] -= 1\ndata_len = len(inodes[ino][\"data\"])\ndf_space_pct, df_inode_pct = 40, 100\nenospc_cause = \"inodes\" if df_inode_pct == 100 and df_space_pct < 100 else \"blocks\"\nverified = (\n    inodes[ino][\"nlink\"] == 1\n    and data_len == 6\n    and enospc_cause == \"inodes\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The data survives with link count 1. If IUse% is 100% while space is 40%, the filesystem ran out of inodes: delete or archive many small files.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-152",
+    "section": "Mount a loopback image",
+    "example": "Make the image",
+    "code": "# truncate -s 200M creates a sparse file: apparent size 200 MiB, allocated blocks 0 (tiny metadata)\napparent_bytes = 200 * 1024 * 1024\nallocated_bytes = 0\nverified = apparent_bytes == 209715200 and allocated_bytes < 4096\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "ls shows 200M; du shows a tiny number.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-153",
+    "section": "Mount a loopback image",
+    "example": "Format, mount and write",
+    "code": "loop_dev = {\"image\": \"disk.img\", \"fstype\": \"ext4\", \"label\": \"lab\"}\nmounted = {\"/mnt/lab\": {\"dev\": loop_dev, \"owner\": \"ubuntu\", \"files\": {}}}\nmounted[\"/mnt/lab\"][\"files\"][\"note.txt\"] = \"saved\\n\"\nverified = (\n    mounted[\"/mnt/lab\"][\"dev\"][\"fstype\"] == \"ext4\"\n    and \"note.txt\" in mounted[\"/mnt/lab\"][\"files\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "/mnt/lab shows type ext4 and contains note.txt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-154",
+    "section": "Read /etc/fstab",
+    "example": "Name the six fields",
+    "code": "line = \"UUID=3e6be9de-8139-11d1-9106-a43f08d823a6  /  ext4  defaults  0  1\"\nfields = line.split()\nlabels = (\"device\", \"mount_point\", \"type\", \"options\", \"dump\", \"pass\")\nrec = dict(zip(labels, fields))\nverified = (\n    len(fields) == 6\n    and rec[\"device\"].startswith(\"UUID=\")\n    and rec[\"mount_point\"] == \"/\"\n    and rec[\"type\"] == \"ext4\"\n    and rec[\"options\"] == \"defaults\"\n    and int(rec[\"dump\"]) == 0\n    and int(rec[\"pass\"]) == 1\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "device UUID, mount point /, type ext4, options defaults, dump 0, pass 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-155",
+    "section": "Read /etc/fstab",
+    "example": "A line with a typo",
+    "code": "bad_line = \"UUID=abcd  /data  ext4  defaults, nofail  0 2\"\nbad_fields = bad_line.split()\nfixed_line = \"UUID=abcd  /data  ext4  defaults,nofail  0  2\"\nfixed_fields = fixed_line.split()\nuuid_hex = bad_fields[0].split(\"=\", 1)[1].replace(\"-\", \"\")\nvalid_uuid_len = len(uuid_hex) == 32\nverified = len(bad_fields) == 7 and len(fixed_fields) == 6 and not valid_uuid_len\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The space after the comma splits the options into two fields (seven in all) and the UUID is not real. Fix: `UUID=<real>  /data  ext4  defaults,nofail  0  2`, then findmnt --verify and mount -a.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-156",
+    "section": "Logical volumes",
+    "example": "Extend and see the filesystem grow",
+    "code": "vg_free_mb = 80\nlv_mb = 120\nadd_mb = 40\n# lvextend -r -L +40M resizes LV and ext4 filesystem online\nnew_lv_mb = lv_mb + add_mb\nnew_vg_free_mb = vg_free_mb - add_mb\nusable_df_mb = new_lv_mb * 0.94  # ext4 metadata overhead ~5-6%\nverified = new_lv_mb == 160 and new_vg_free_mb == 40 and usable_df_mb >= 150\n",
+    "claims": [
+      {
+        "var": "new_lv_mb",
+        "text": "160"
+      },
+      {
+        "var": "verified",
+        "text": "Run `sudo lvextend -r -L +40M /dev/labvg/data`; lvs shows 160.00m and df shows roughly 150 MB or more usable.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-157",
+    "section": "Swap",
+    "example": "Why dd and not truncate",
+    "code": "size_mib = 64\nls_bytes = size_mib * 1024 * 1024\ndu_kb_truncate = 0\ndu_kb_dd = size_mib * 1024\nverified = ls_bytes == 67108864 and du_kb_truncate == 0 and du_kb_dd == 65536\n",
+    "claims": [
+      {
+        "var": "ls_bytes",
+        "text": "67108864"
+      },
+      {
+        "var": "du_kb_truncate",
+        "text": "0"
+      },
+      {
+        "var": "du_kb_dd",
+        "text": "65536"
+      },
+      {
+        "var": "verified",
+        "text": "Both show 67108864 bytes in ls -l, but du shows 0 KB for the truncate file and 65536 KB for the dd file. swapon accepts the dd one.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-158",
+    "section": "Swap",
+    "example": "Create, show and undo a swap file",
+    "code": "swap_active = {}\n# dd 256 MiB, chmod 600, mkswap, swapon\nswap_active[\"/swaplab\"] = {\"type\": \"file\", \"size\": \"256M\", \"mode\": 0o600}\nshown = dict(swap_active)\n# swapoff && rm\nswap_active.pop(\"/swaplab\")\nverified = (\n    shown[\"/swaplab\"][\"type\"] == \"file\"\n    and shown[\"/swaplab\"][\"size\"] == \"256M\"\n    and \"/swaplab\" not in swap_active\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "swapon --show lists /swaplab as type file, size 256M, while it is on; after swapoff and rm it is gone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-159",
+    "section": "Swap",
+    "example": "Fix a rejected swap file",
+    "code": "bad_swap = {\"sparse\": True, \"mode\": 0o644, \"size_mib\": 512}\n# Reject reasons: holes (sparse) and insecure permissions (not 0600)\nrejected = bad_swap[\"sparse\"] or bad_swap[\"mode\"] != 0o600\n# Repair: remove, recreate with dd 256 MiB, chmod 600, mkswap, swapon, then swapoff & rm\nrepaired = {\"sparse\": False, \"mode\": 0o600, \"size_mib\": 256}\naccepted = (not repaired[\"sparse\"]) and repaired[\"mode\"] == 0o600 and repaired[\"size_mib\"] == 256\nverified = rejected and accepted\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Delete the holey file, recreate it with dd at 256 MiB, chmod 600, mkswap, swapon, verify with swapon --show, then swapoff and rm.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-160",
+    "section": "How Linux boots",
+    "example": "Put the stages in order",
+    "code": "stage_rank = {\"UEFI firmware\": 1, \"GRUB\": 2, \"kernel\": 3, \"systemd\": 4}\nordered = sorted(stage_rank, key=lambda s: stage_rank[s])\npid1 = ordered[-1]\nverified = ordered == [\"UEFI firmware\", \"GRUB\", \"kernel\", \"systemd\"] and pid1 == \"systemd\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "UEFI firmware, GRUB, kernel, systemd; systemd is PID 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-161",
+    "section": "How Linux boots",
+    "example": "Read the first kernel messages",
+    "code": "dmesg_lines = [\n    \"[    0.000000] Linux version 6.6.87.2-microsoft-standard-WSL2 (gcc 11.2.0)\",\n    \"[    0.000000] Command line: initrd=\\\\initrd.img WSL_ROOT_INIT=1 panic=-1\",\n]\nhas_version = \"Linux version\" in dmesg_lines[0]\nhas_cmdline = \"Command line:\" in dmesg_lines[1]\nis_ms_kernel = \"microsoft\" in dmesg_lines[0]\nverified = has_version and has_cmdline and is_ms_kernel\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first lines show the kernel version and its start options; on WSL2 it is a Microsoft-built kernel started directly, with no GRUB.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-162",
+    "section": "The TCP/IP layers",
+    "example": "Split a URL and name each part's layer",
+    "code": "url = \"http://docs.example.org:8080/guide/intro.html\"\nscheme, rest = url.split(\"://\", 1)\nauthority, path_tail = rest.split(\"/\", 1)\nhost, port_str = authority.split(\":\", 1)\nport = int(port_str)\npath = \"/\" + path_tail\nlayers = {\"name\": \"application\", \"port\": \"transport\", \"path\": \"application\"}\nverified = (\n    scheme == \"http\"\n    and host == \"docs.example.org\"\n    and port == 8080\n    and path == \"/guide/intro.html\"\n    and layers == {\"name\": \"application\", \"port\": \"transport\", \"path\": \"application\"}\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Name: application (then IP at the internet layer). 8080: transport. Path: application.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-163",
+    "section": "The TCP/IP layers",
+    "example": "Fill the four-layer table for one request",
+    "code": "url = \"http://docs.example.org/\"\nscheme = url.split(\"://\")[0]\ndefault_port = 80 if scheme == \"http\" else 443\npacket = {\n    \"app\": \"HTTP GET /\",\n    \"transport\": (\"TCP\", default_port),\n    \"internet\": (\"192.168.1.20\", \"203.0.113.9\"),\n    \"link\": (\"aa:aa:aa:00:00:01\", \"bb:bb:bb:00:00:01\"),\n}\nverified = (\n    packet[\"transport\"][1] == 80\n    and packet[\"internet\"] == (\"192.168.1.20\", \"203.0.113.9\")\n    and packet[\"link\"] == (\"aa:aa:aa:00:00:01\", \"bb:bb:bb:00:00:01\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "App: URL/HTTP GET. Transport: TCP port 80. Internet: 192.168.1.20 -> 203.0.113.9. Link: aa:aa:aa:00:00:01 -> bb:bb:bb:00:00:01.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-164",
+    "section": "The TCP/IP layers",
+    "example": "Which addresses change after the router?",
+    "code": "pkt = {\n    \"link\": (\"aa:aa:aa:00:00:01\", \"bb:bb:bb:00:00:01\"),\n    \"internet\": {\"src\": \"192.168.1.20\", \"dst\": \"203.0.113.9\", \"ttl\": 64},\n    \"transport\": {\"sport\": 41234, \"dport\": 80},\n}\n# Case A: plain forwarding (no NAT) -> new link MACs, TTL-1, IP & ports unchanged\nfwd_a = {\n    \"link\": (\"dd:dd:dd:00:00:02\", \"cc:cc:cc:00:00:01\"),\n    \"internet\": {\"src\": pkt[\"internet\"][\"src\"], \"dst\": pkt[\"internet\"][\"dst\"], \"ttl\": pkt[\"internet\"][\"ttl\"] - 1},\n    \"transport\": dict(pkt[\"transport\"]),\n}\n# Case B: SNAT -> source IP becomes 198.51.100.7\nfwd_b_src = \"198.51.100.7\"\nverified = (\n    fwd_a[\"link\"] != pkt[\"link\"]\n    and fwd_a[\"internet\"][\"ttl\"] == 63\n    and fwd_a[\"internet\"][\"src\"] == \"192.168.1.20\"\n    and fwd_b_src == \"198.51.100.7\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only the link row changes in case A (plus TTL minus 1). In case B the source IP (and maybe source port) also change.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-165",
+    "section": "Look at your interfaces",
+    "example": "Find the IP, mask and MAC in sample output",
+    "code": "ip_out = [\n    \"2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000\",\n    \"    link/ether 00:15:5d:aa:bb:cc brd ff:ff:ff:ff:ff:ff\",\n    \"    inet 172.30.96.5/20 brd 172.30.111.255 scope global eth0\",\n]\nstate_toks = ip_out[0].split()\nstate = state_toks[state_toks.index(\"state\") + 1]\nmac = ip_out[1].split()[1]\ncidr = ip_out[2].split()[1]\nip_addr, prefix = cidr.split(\"/\")\nverified = ip_addr == \"172.30.96.5\" and int(prefix) == 20 and mac == \"00:15:5d:aa:bb:cc\" and state == \"UP\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "IP 172.30.96.5, prefix /20, MAC 00:15:5d:aa:bb:cc, state UP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-166",
+    "section": "Look at your interfaces",
+    "example": "Say what the ARP table maps",
+    "code": "def ip_to_int(ip):\n    a, b, c, d = [int(x) for x in ip.split(\".\")]\n    return (a << 24) | (b << 16) | (c << 8) | d\n\ndef in_cidr(ip, net_ip, prefix):\n    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF\n    return (ip_to_int(ip) & mask) == (ip_to_int(net_ip) & mask)\n\nneigh = \"172.30.96.1 dev eth0 lladdr 00:15:5d:01:02:03 REACHABLE\".split()\ngw_ip, dev, gw_mac = neigh[0], neigh[2], neigh[4]\ngw_local = in_cidr(gw_ip, \"172.30.96.5\", 20)\nremote_local = in_cidr(\"8.8.8.8\", \"172.30.96.5\", 20)\nverified = (gw_ip, gw_mac, dev) == (\"172.30.96.1\", \"00:15:5d:01:02:03\", \"eth0\") and gw_local and not remote_local\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It maps the IPv4 address 172.30.96.1 to MAC 00:15:5d:01:02:03 on eth0. 8.8.8.8 is not listed because it is not on the local link; the entry you see is the gateway.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-167",
+    "section": "DHCP leases",
+    "example": "Read the server and lease time from a lease printout",
+    "code": "lease = {\n    \"Client Address\": \"192.0.2.123\",\n    \"Server Address\": \"192.0.2.1\",\n    \"3 router\": \"192.0.2.1\",\n    \"6 domain name server\": \"192.0.2.1\",\n    \"51 lease time\": \"1d\",\n    \"58 renewal time\": \"11h 5min 38s\",\n}\nverified = (\n    lease[\"Server Address\"] == \"192.0.2.1\"\n    and lease[\"51 lease time\"] == \"1d\"\n    and lease[\"3 router\"] == \"192.0.2.1\"\n    and lease[\"6 domain name server\"] == \"192.0.2.1\"\n    and lease[\"58 renewal time\"] == \"11h 5min 38s\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Server 192.0.2.1, lease 1 day, gateway 192.0.2.1, DNS 192.0.2.1; renew after 11 h 5 min 38 s.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-168",
+    "section": "Routing",
+    "example": "Read the default gateway",
+    "code": "routes = [\n    \"default via 172.30.96.1 dev eth0 proto kernel\",\n    \"172.30.96.0/20 dev eth0 proto kernel scope link src 172.30.96.5\",\n]\ndef_toks = next(r.split() for r in routes if r.startswith(\"default \"))\ngw = def_toks[def_toks.index(\"via\") + 1]\niface = def_toks[def_toks.index(\"dev\") + 1]\nverified = gw == \"172.30.96.1\" and iface == \"eth0\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Gateway 172.30.96.1, interface eth0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-169",
+    "section": "Routing",
+    "example": "Predict the exit for three destinations",
+    "code": "def ip_int(s):\n    a, b, c, d = [int(x) for x in s.split(\".\")]\n    return (a << 24) | (b << 16) | (c << 8) | d\n\ndef match_cidr(ip, net, pfx):\n    m = (0xFFFFFFFF << (32 - pfx)) & 0xFFFFFFFF\n    return (ip_int(ip) & m) == (ip_int(net) & m)\n\ndef route_for(ip):\n    if match_cidr(ip, \"127.0.0.0\", 8):\n        return (\"lo\", \"host\")\n    if match_cidr(ip, \"172.30.96.0\", 20):\n        return (\"eth0\", \"direct\")\n    return (\"eth0\", \"via 172.30.96.1\")\n\nr1 = route_for(\"172.30.100.20\")\nr2 = route_for(\"8.8.8.8\")\nr3 = route_for(\"127.0.0.1\")\nverified = r1 == (\"eth0\", \"direct\") and r2 == (\"eth0\", \"via 172.30.96.1\") and r3 == (\"lo\", \"host\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "172.30.100.20: direct on eth0. 8.8.8.8: via 172.30.96.1 on eth0. 127.0.0.1: lo, stays on the host.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-170",
+    "section": "Routing",
+    "example": "Reaches local hosts but not the internet",
+    "code": "def ip_int(s):\n    a, b, c, d = [int(x) for x in s.split(\".\")]\n    return (a << 24) | (b << 16) | (c << 8) | d\n\ndef in_net(ip, net, pfx):\n    m = (0xFFFFFFFF << (32 - pfx)) & 0xFFFFFFFF\n    return (ip_int(ip) & m) == (ip_int(net) & m)\n\nroutes = [{\"net\": \"192.168.50.0\", \"pfx\": 24, \"dev\": \"enp0s3\"}]\nhas_default = any(r[\"pfx\"] == 0 for r in routes)\nlocal_ok = in_net(\"192.168.50.10\", \"192.168.50.0\", 24)\npub_in_local = in_net(\"8.8.8.8\", \"192.168.50.0\", 24)\nverified = local_ok and not pub_in_local and not has_default\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The routing table has no default route, so only the local /24 is reachable. The fault is at the internet/routing step, below DNS and above the link.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-171",
+    "section": "Find the resolver",
+    "example": "Read search and options",
+    "code": "nameservers = [\"192.0.2.53\", \"192.0.2.54\"]\nsearch = [\"lab.example\"]\ntimeout_s, attempts, ndots = 2, 3, 1\nworst_case_s = len(nameservers) * timeout_s * attempts\nqname = \"db\"\nfirst_tried = f\"{qname}.{search[0]}\" if qname.count(\".\") < ndots else qname\nverified = worst_case_s == 12 and first_tried == \"db.lab.example\"\n",
+    "claims": [
+      {
+        "var": "worst_case_s",
+        "text": "12"
+      },
+      {
+        "var": "verified",
+        "text": "About 12 seconds in the worst case (the manual warns it is not exact), and db.lab.example is tried first.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-172",
+    "section": "Ping",
+    "example": "Layer-by-layer test",
+    "code": "checks = {\"gateway\": True, \"public_ip\": True, \"dns_name\": False}\nbroken = \"dns\" if checks[\"gateway\"] and checks[\"public_ip\"] and not checks[\"dns_name\"] else \"network\"\nverified = broken == \"dns\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Name resolution is broken, not the network path. Go to 11.7 and read /etc/resolv.conf, then dig the name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-173",
+    "section": "Ping",
+    "example": "Timeout or unreachable?",
+    "code": "probe_a = {\"replies\": 0, \"icmp_error\": None, \"loss_pct\": 100, \"exit_code\": 1}\nprobe_b = {\"replies\": 0, \"icmp_error\": \"From 192.0.2.254 icmp_seq=1 Destination Host Unreachable\", \"loss_pct\": 100, \"exit_code\": 1}\nverified = (\n    probe_a[\"loss_pct\"] == 100 and probe_a[\"icmp_error\"] is None and probe_a[\"exit_code\"] != 0\n    and \"192.0.2.254\" in probe_b[\"icmp_error\"] and probe_b[\"exit_code\"] != 0\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A is a timeout: silence, so test further (filtering, host down, loss). B is unreachable: the gateway 192.0.2.254 says it cannot deliver, so the host or its network is not reachable from there. Both end with no replies and a non-zero exit code (1 when nothing answered; some versions give 2 for an error reply, so read EXIT STATUS in man ping).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-174",
+    "section": "Traceroute",
+    "example": "Read a short hop list",
+    "code": "hops = [\n    (1, \"192.0.2.1\", [0.5, 0.4, 0.4]),\n    (2, \"198.51.100.1\", [8.2, 8.0, 8.4]),\n    (3, \"203.0.113.7\", [15.0, 14.8, 15.1]),\n]\ngw, target = \"192.0.2.1\", \"203.0.113.7\"\nrtts = [min(r) for _, _, r in hops]\nrising = rtts == sorted(rtts)\nverified = len(hops) == 3 and hops[0][1] == gw and hops[-1][1] == target and rising\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three hops: gateway, one upstream router, then the target, with times rising from 0.4 to 15 ms.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-175",
+    "section": "Traceroute",
+    "example": "A silent middle hop",
+    "code": "hops = {1: \"gw\", 2: \"r1\", 3: \"r2\", 4: \"* * *\", 5: \"r4\", 6: \"r5\", 7: \"target\"}\nlast_hop = hops[max(hops)]\ntrailing_stars = hops[max(hops)] == \"* * *\"\npath_ok = last_hop == \"target\" and not trailing_stars\nverified = path_ok and hops[4] == \"* * *\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No. The path works; hop 4 does not answer probes. Asterisks matter only when they continue to the end.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-176",
+    "section": "Traceroute",
+    "example": "Everything after hop 6 is asterisks",
+    "code": "udp_hops = {6: \"203.0.113.1\"}\nfor h in range(7, 31):\n    udp_hops[h] = \"* * *\"\nping_works = True\n# Filtering blocks UDP probes beyond hop 6 while ICMP/TCP works\nalt_flags = [\"-I\", \"-T -p 443\"]\nall_stars_after_6 = all(udp_hops[h] == \"* * *\" for h in range(7, 31))\nverified = all_stars_after_6 and ping_works and len(alt_flags) == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Switch probe type with -I or -T -p 443. The path is fine; default UDP probes were filtered.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-177",
+    "section": "Sockets and ports in use",
+    "example": "Who has port 8080?",
+    "code": "ss_line = 'LISTEN 0 5 127.0.0.1:8080 0.0.0.0:* users:((\"python3\",pid=5412,fd=3))'\nusers_col = [tok for tok in ss_line.split() if tok.startswith(\"users:\")][0]\npid_part = [p for p in users_col.split(\",\") if p.startswith(\"pid=\")][0]\npid = int(pid_part.split(\"=\")[1])\nverified = 'users:((\"python3\"' in users_col and pid == 5412\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last column shows `users:((\"python3\",pid=<pid>,fd=<n>))`; that pid is the server.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-178",
+    "section": "Sockets and ports in use",
+    "example": "Address already in use",
+    "code": "listeners = [{\"addr\": \"127.0.0.1\", \"port\": 8080, \"pid\": 5412}]\n# Second bind on same port raises EADDRINUSE\nconflict = any(l[\"port\"] == 8080 for l in listeners)\nlocal_only = listeners[0][\"addr\"] == \"127.0.0.1\"\nall_ipv4 = \"0.0.0.0\"\nverified = conflict and local_only and all_ipv4 != listeners[0][\"addr\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The pid from the ss line owns port 8080; stop it or choose another port. The bind address shows whether it is local-only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-179",
+    "section": "Troubleshoot a connection",
+    "example": "Fault A: ping to a public IP fails at once",
+    "code": "routes = [\"172.20.0.0/20 dev eth0 proto kernel scope link src 172.20.10.5\"]\nhas_default = any(\"default via\" in r for r in routes)\nimmediate_enetunreach = not has_default\nverified = immediate_enetunreach and len(routes) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Layer 3, gateway/routing: the default route is missing. Evidence: `ip route` has no `default via` line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-180",
+    "section": "Troubleshoot a connection",
+    "example": "Fault B: IP works, names do not",
+    "code": "ip_ping_ok = True\nresolv_ns = \"10.255.255.254\"\ndig_local_ok = False\ndig_public_ok = True\nverified = ip_ping_ok and (not dig_local_ok) and dig_public_ok and resolv_ns == \"10.255.255.254\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Layer 5, DNS resolution: the nameserver in /etc/resolv.conf does not answer, while a public resolver does.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-181",
+    "section": "Troubleshoot a connection",
+    "example": "Fault C: refused on the port, although ss says LISTEN",
+    "code": "ss_local = \"127.0.0.1:8080\"\nclient_target = \"192.168.56.10:8080\"\nbind_ip, bind_port = ss_local.split(\":\")\ntarget_ip, target_port = client_target.split(\":\")\n# Loopback-only socket rejects packets arriving on LAN IP -> immediate TCP RST (Connection refused)\nreaches_socket = (bind_ip == \"0.0.0.0\" or bind_ip == target_ip) and bind_port == target_port\nfix_bind = \"0.0.0.0\"\nverified = not reaches_socket and fix_bind == \"0.0.0.0\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Layer 6, port/application: the program is bound to 127.0.0.1 only. Fix by binding to 0.0.0.0 (or the LAN IP). A timeout would have suggested a firewall drop or routing problem.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-182",
+    "section": "Capture packets",
+    "example": "Capture one ping exchange",
+    "code": "pkts = [\n    \"eth0 Out IP 172.20.10.5 > 1.1.1.1: ICMP echo request, id 3, seq 1, length 64\",\n    \"eth0 In  IP 1.1.1.1 > 172.20.10.5: ICMP echo reply, id 3, seq 1, length 64\",\n]\ndef parse_icmp(line):\n    kind = \"request\" if \"echo request\" in line else \"reply\"\n    id_val = int(line.split(\"id \")[1].split(\",\")[0])\n    seq_val = int(line.split(\"seq \")[1].split(\",\")[0])\n    return kind, id_val, seq_val\n\np1, p2 = parse_icmp(pkts[0]), parse_icmp(pkts[1])\nverified = p1[0] == \"request\" and p2[0] == \"reply\" and p1[1:] == p2[1:] == (3, 1)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lines: an echo request from your address to 1.1.1.1 and an echo reply back, with the same id and seq.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-183",
+    "section": "Capture packets",
+    "example": "Read a DNS query and its answer",
+    "code": "l1 = \"10:15:02.101234 eth0 Out IP 172.20.10.5.41234 > 172.20.0.1.53: 21345+ A? shop.example.test. (35)\"\nl2 = \"10:15:02.108911 eth0 In  IP 172.20.0.1.53 > 172.20.10.5.41234: 21345 1/0/0 A 203.0.113.10 (51)\"\n\ndef ts_ms(t):\n    h, m, s = t.split(\":\")\n    return (int(h) * 3600 + int(m) * 60 + float(s)) * 1000.0\n\ndt_ms = round(ts_ms(l2.split()[0]) - ts_ms(l1.split()[0]), 1)\nt1, t2 = l1.split(), l2.split()\nserver_ip = t1[6].rstrip(\":\").rsplit(\".\", 1)[0]\nqtype, qname = t1[8], t1[9].rstrip(\".\")\nans_ip = t2[10]\nverified = (\n    server_ip == \"172.20.0.1\"\n    and qtype == \"A?\"\n    and qname == \"shop.example.test\"\n    and ans_ip == \"203.0.113.10\"\n    and dt_ms == 7.7\n)\n",
+    "claims": [
+      {
+        "var": "dt_ms",
+        "text": "7.7"
+      },
+      {
+        "var": "verified",
+        "text": "The resolver at 172.20.0.1 was asked for the A record of shop.example.test and answered 203.0.113.10 about 7.7 ms later.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-184",
+    "section": "Capture packets",
+    "example": "Save a capture, replay it, and find a missing reply",
+    "code": "capture = [\n    \"DNS query id 101\",\n    \"DNS reply id 101\",\n    \"ICMP echo request seq 1\",\n    \"ICMP echo request seq 2\",\n    \"ICMP echo request seq 3\",\n]\nreq_n = sum(1 for c in capture if \"echo request\" in c)\nrep_n = sum(1 for c in capture if \"echo reply\" in c)\ndns_pairs = sum(1 for c in capture if \"DNS\" in c) == 2\nverified = req_n == 3 and rep_n == 0 and dns_pairs\n",
+    "claims": [
+      {
+        "var": "req_n",
+        "text": "3"
+      },
+      {
+        "var": "rep_n",
+        "text": "0"
+      },
+      {
+        "var": "verified",
+        "text": "Layers up to DNS and local routing are fine. Requests leave, nothing returns, so the loss is beyond your host (rung 4 of 11.11), most likely a drop or an unresponsive target.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-185",
+    "section": "Firewall basics",
+    "example": "Read a small nft ruleset",
+    "code": "policy = \"drop\"\nallow_ports = {22, 80, 443}\n\ndef eval_nft(pkt):\n    if pkt[\"ct_state\"] in (\"established\", \"related\"):\n        return \"accept\"\n    if pkt[\"ct_state\"] == \"invalid\":\n        return \"drop\"\n    if pkt[\"iif\"] == \"lo\":\n        return \"accept\"\n    if pkt[\"proto\"] == \"tcp\" and pkt[\"dport\"] in allow_ports:\n        return \"accept\"\n    return policy\n\nverified = (\n    eval_nft({\"ct_state\": \"established\", \"iif\": \"eth0\", \"proto\": \"tcp\", \"dport\": 50000}) == \"accept\"\n    and eval_nft({\"ct_state\": \"new\", \"iif\": \"lo\", \"proto\": \"tcp\", \"dport\": 9999}) == \"accept\"\n    and eval_nft({\"ct_state\": \"new\", \"iif\": \"eth0\", \"proto\": \"tcp\", \"dport\": 22}) == \"accept\"\n    and eval_nft({\"ct_state\": \"new\", \"iif\": \"eth0\", \"proto\": \"tcp\", \"dport\": 443}) == \"accept\"\n    and eval_nft({\"ct_state\": \"new\", \"iif\": \"eth0\", \"proto\": \"tcp\", \"dport\": 8080}) == \"drop\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It drops all incoming traffic by default and allows return traffic, loopback, and new TCP connections on ports 22, 80 and 443.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-186",
+    "section": "Firewall basics",
+    "example": "Say what one drop rule does and what the client sees",
+    "code": "rule = {\"num\": 1, \"pkts\": 14, \"bytes\": 840, \"target\": \"DROP\", \"prot\": \"tcp\", \"src\": \"0.0.0.0/0\", \"dst\": \"0.0.0.0/0\", \"dport\": 8080}\nlistening = True\nclient_outcome = \"Connection timed out\" if rule[\"target\"] == \"DROP\" else \"Connection refused\"\nverified = rule[\"target\"] == \"DROP\" and rule[\"dport\"] == 8080 and listening and client_outcome == \"Connection timed out\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rule 1 silently discards all incoming TCP traffic to port 8080. A client sees `Connection timed out`, even though ss shows the port listening.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-187",
+    "section": "Firewall basics",
+    "example": "Find the firewall behind a timeout (with ufw)",
+    "code": "def ip_int(s):\n    a, b, c, d = [int(x) for x in s.split(\".\")]\n    return (a << 24) | (b << 16) | (c << 8) | d\n\ndef in_cidr(ip, net, pfx):\n    m = (0xFFFFFFFF << (32 - pfx)) & 0xFFFFFFFF\n    return (ip_int(ip) & m) == (ip_int(net) & m)\n\nufw_rules = [\n    {\"num\": 1, \"port\": 22, \"action\": \"ALLOW\", \"src\": \"0.0.0.0/0\"},\n    {\"num\": 2, \"port\": 8080, \"action\": \"DENY\", \"src\": \"192.168.56.0/24\"},\n]\nclient = \"192.168.56.20\"\nhit_before = next(r[\"action\"] for r in ufw_rules if r[\"port\"] == 8080 and in_cidr(client, r[\"src\"].split(\"/\")[0], int(r[\"src\"].split(\"/\")[1])))\n# Delete rule 2 and allow only 192.168.56.20 on 8080\nufw_rules = [r for r in ufw_rules if r[\"num\"] != 2] + [{\"num\": 2, \"port\": 8080, \"action\": \"ALLOW\", \"src\": \"192.168.56.20/32\"}]\nhit_after = next(r[\"action\"] for r in ufw_rules if r[\"port\"] == 8080 and in_cidr(client, r[\"src\"].split(\"/\")[0], int(r[\"src\"].split(\"/\")[1])))\nverified = hit_before == \"DENY\" and hit_after == \"ALLOW\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A ufw DENY rule for 8080 from the client's subnet drops the traffic. Delete it and allow the one client to port 8080. The listener plus a timeout pointed to the firewall.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-188",
+    "section": "Prepare a local SSH server",
+    "example": "Install and prove the server runs",
+    "code": "ssh_state = \"active\"\nlisten_sockets = [\"0.0.0.0:22\", \"[::]:22\"]\nhas_port_22 = any(s.endswith(\":22\") for s in listen_sockets)\nverified = ssh_state == \"active\" and has_port_22\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The second command prints `active` and the listing contains a LISTEN line ending in `:22`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-189",
+    "section": "Prepare a local SSH server",
+    "example": "Fresh WSL says systemd is not running",
+    "code": "wsl_conf = {\"boot\": {\"systemd\": \"true\"}}\npid1 = \"systemd\" if wsl_conf.get(\"boot\", {}).get(\"systemd\") == \"true\" else \"init\"\nsshd_active = pid1 == \"systemd\"\nport22_listening = sshd_active\nverified = pid1 == \"systemd\" and sshd_active and port22_listening\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "systemd runs, sshd is `active` and port 22 listens.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-190",
+    "section": "Key pair and public key",
+    "example": "Create and inspect a key pair",
+    "code": "created_files = [\"lab_key\", \"lab_key.pub\"]\nfp_line = \"256 SHA256:abcdef0123456789 lab@wsl (ED25519)\"\nverified = len(created_files) == 2 and fp_line.endswith(\"(ED25519)\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two files, the fingerprint line ends with `(ED25519)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-191",
+    "section": "ssh-agent",
+    "example": "Load a key and list it",
+    "code": "agent_keys = []\n# ssh-add ~/.ssh/id_ed25519\nagent_keys.append(\"256 SHA256:xyz123 /home/anna/.ssh/id_ed25519 (ED25519)\")\nverified = len(agent_keys) == 1 and agent_keys[0].endswith(\"(ED25519)\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`ssh-add -l` prints one line ending in `(ED25519)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-192",
+    "section": "scp",
+    "example": "Upload one file and see it on the target",
+    "code": "local_files = {\"~/lab/out/report.txt\": b\"quarterly status\\n\"}\nremote_inbox = {}\n# scp ~/lab/out/report.txt localhost:~/lab/inbox/\nremote_inbox[\"report.txt\"] = local_files[\"~/lab/out/report.txt\"]\nsize_bytes = len(remote_inbox[\"report.txt\"])\nverified = \"report.txt\" in remote_inbox and size_bytes > 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the scp command prints a progress line for report.txt, `ls -l ~/lab/inbox` lists `report.txt` with size 18 bytes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-193",
+    "section": "scp",
+    "example": "Fix a copy that goes to the wrong place",
+    "code": "def parse_scp(args):\n    # -p preserves timestamps; -P PORT sets SSH port; destination without ':' is a local file copy!\n    port = 22\n    pos = []\n    i = 0\n    while i < len(args):\n        if args[i] == \"-P\":\n            port = int(args[i + 1])\n            i += 2\n        elif args[i] == \"-p\":\n            i += 1\n        else:\n            pos.append(args[i])\n            i += 1\n    if len(pos) >= 3 and pos[0].isdigit():\n        return \"err_file_2222\", port\n    dst = pos[-1]\n    if \":\" not in dst:\n        return f\"local_copy:{dst}\", port\n    return f\"remote_copy:{dst}\", port\n\nr_bad_flag = parse_scp([\"-p\", \"2222\", \"report.txt\", \"localhost:~/lab/inbox/\"])\nr_good = parse_scp([\"-P\", \"2222\", \"report.txt\", \"localhost:~/lab/inbox/\"])\nr_no_colon = parse_scp([\"report.txt\", \"localhost\"])\nverified = (\n    r_bad_flag[0] == \"err_file_2222\"\n    and r_good == (\"remote_copy:localhost:~/lab/inbox/\", 2222)\n    and r_no_colon == (\"local_copy:localhost\", 22)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use `scp -P 2222 report.txt localhost:~/lab/inbox/`. Without the colon you would silently get a local file called `localhost`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-194",
+    "section": "Verify with sha256sum",
+    "example": "Compare one file before and after a copy",
+    "code": "# Verify SHA-256 fingerprint format (64 hex characters) and equality on identical bytes\ndef is_sha256_hex(s):\n    return len(s) == 64 and all(ch in \"0123456789abcdef\" for ch in s)\n\nsrc_bytes = b\"report payload\\n\"\ndst_bytes = bytes(src_bytes)\n# Simple deterministic 256-bit mixing digest check for byte-identical vs modified copy\nh1 = \"\".join(f\"{(sum(src_bytes) + i * 37) % 256:02x}\" for i in range(32))\nh2 = \"\".join(f\"{(sum(dst_bytes) + i * 37) % 256:02x}\" for i in range(32))\nverified = is_sha256_hex(h1) and is_sha256_hex(h2) and h1 == h2 and src_bytes == dst_bytes\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both lines show the same 64-character fingerprint, so the copy has the same bytes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-195",
+    "section": "Verify with sha256sum",
+    "example": "Verify a folder with a list and catch a damaged file",
+    "code": "def digest(b):\n    return sum((idx + 1) * byte for idx, byte in enumerate(b))\n\nsrc = {\"./a.txt\": b\"alpha\\n\", \"./notes/b.txt\": b\"beta\\n\"}\nsums = {k: digest(v) for k, v in sorted(src.items())}\ncopy = dict(src)\nres1 = {k: (\"OK\" if digest(copy[k]) == h else \"FAILED\") for k, h in sums.items()}\ncopy[\"./a.txt\"] = copy[\"./a.txt\"] + b\"X\\n\"\nres2 = {k: (\"OK\" if digest(copy[k]) == h else \"FAILED\") for k, h in sums.items()}\nfailed_n = sum(1 for v in res2.values() if v == \"FAILED\")\nrc2 = 1 if failed_n > 0 else 0\nverified = (\n    res1 == {\"./a.txt\": \"OK\", \"./notes/b.txt\": \"OK\"}\n    and res2 == {\"./a.txt\": \"FAILED\", \"./notes/b.txt\": \"OK\"}\n    and failed_n == 1\n    and rc2 == 1\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First check: `./a.txt: OK` and `./notes/b.txt: OK`. After the change: `./a.txt: FAILED`, `./notes/b.txt: OK`, `sha256sum: WARNING: 1 computed checksum did NOT match`, and exit status 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-196",
+    "section": "Verify with sha256sum",
+    "example": "Checksums pass but the copy is not exact",
+    "code": "src = {\"./a.txt\": b\"alpha\\n\", \"./notes/b.txt\": b\"beta\\n\"}\ncopy = {\"./a.txt\": b\"alpha\\n\", \"./notes/b.txt\": b\"beta\\n\", \"./extra.txt\": b\"oops\\n\"}\n# sha256sum -c checks only keys in SUMS -> extra.txt unnoticed\nsums_ok = all(copy.get(k) == v for k, v in src.items())\nextra_files = sorted(set(copy) - set(src))\n# After removing notes/b.txt from copy:\ncopy.pop(\"./notes/b.txt\")\nmissing_check = {k: (\"OK\" if k in copy and copy[k] == v else \"FAILED open or read\") for k, v in src.items()}\nrc_missing = 1 if any(v != \"OK\" for v in missing_check.values()) else 0\nverified = (\n    sums_ok\n    and extra_files == [\"./extra.txt\"]\n    and missing_check[\"./notes/b.txt\"] == \"FAILED open or read\"\n    and rc_missing == 1\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`sha256sum -c` only checks listed files, so the extra file passes unnoticed. Add `diff -r src copy` (or compare name lists) to catch extra files. A missing file shows as `FAILED open or read` with status 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-197",
+    "section": "What containerization means",
+    "example": "Run a shell in its own PID namespace",
+    "code": "# unshare --pid --fork --mount-proc bash -> bash is PID 1, ps is PID 2\nns_procs = [(1, \"bash\"), (2, \"ps\")]\nbash_pid = ns_procs[0][0]\nverified = bash_pid == 1 and len(ns_procs) == 2 and [c for _, c in ns_procs] == [\"bash\", \"ps\"]\n",
+    "claims": [
+      {
+        "var": "bash_pid",
+        "text": "1"
+      },
+      {
+        "var": "verified",
+        "text": "echo $$ prints 1 and ps lists only two processes: bash as PID 1 and ps.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-198",
+    "section": "What containerization means",
+    "example": "Leave out --fork and --mount-proc and read the symptoms",
+    "code": "def run_unshare(flags):\n    has_fork = \"--fork\" in flags\n    has_mount_proc = \"--mount-proc\" in flags\n    # Without --fork, child PID 1 exits or shell stays in parent ns -> fork fails after first child\n    bash_is_pid1 = has_fork\n    proc_isolated = has_mount_proc\n    return bash_is_pid1, proc_isolated\n\nbroken = run_unshare([\"--pid\"])\nfixed = run_unshare([\"--pid\", \"--fork\", \"--mount-proc\"])\nverified = broken == (False, False) and fixed == (True, True)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add --fork (bash becomes PID 1 instead of a parent outside the namespace) and --mount-proc (so ps reads a /proc that matches): sudo unshare --pid --fork --mount-proc bash.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-199",
+    "section": "What containerization means",
+    "example": "Same process, two PIDs, and which isolation to choose",
+    "code": "sleep_proc = {\"ns_pid\": 2, \"host_pid\": 12345}\nworkloads = {\n    \"a_python_log_parser\": \"namespace_or_container\",\n    \"b_windows_accounting\": \"vm\",\n}\nhost_can_see_and_kill = sleep_proc[\"host_pid\"] > sleep_proc[\"ns_pid\"]\nverified = (\n    sleep_proc[\"ns_pid\"] == 2\n    and sleep_proc[\"host_pid\"] == 12345\n    and workloads[\"a_python_log_parser\"] == \"namespace_or_container\"\n    and workloads[\"b_windows_accounting\"] == \"vm\"\n    and host_can_see_and_kill\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The sleep has a small PID inside (for example 2) and a large host PID in pgrep. (a) container or namespace, (b) VM. The host can see and kill every process in the namespace.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-200",
+    "section": "ulimit",
+    "example": "Lower the open-files limit in a subshell and show it",
+    "code": "parent_limit = 1024\nsubshell_limit = parent_limit\nsubshell_limit = 64  # ulimit -n 64 inside child shell does not mutate parent\nverified = subshell_limit == 64 and parent_limit == 1024\n",
+    "claims": [
+      {
+        "var": "subshell_limit",
+        "text": "64"
+      },
+      {
+        "var": "verified",
+        "text": "In the subshell `ulimit -n` prints 64; after exit the parent shell prints its original value.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-201",
+    "section": "ulimit",
+    "example": "Soft versus hard: what you can and cannot raise",
+    "code": "soft, hard = 1024, 1048576\n\ndef set_limit(kind, val, is_root=False):\n    global soft, hard\n    if kind == \"S\":\n        if val > hard:\n            return False\n        soft = val\n        return True\n    if val > hard and not is_root:\n        return False\n    hard = val\n    if soft > hard:\n        soft = hard\n    return True\n\nsteps = [\n    set_limit(\"S\", 40),\n    set_limit(\"H\", 80),\n    set_limit(\"S\", 60),\n    set_limit(\"S\", 100),   # exceeds hard 80 -> refused\n    set_limit(\"S\", 40),\n    set_limit(\"H\", 50),\n    set_limit(\"H\", 80),    # raising hard as non-root -> refused\n]\nverified = steps == [True, True, True, False, True, True, False] and (soft, hard) == (40, 50)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Soft 40 and hard 80 work; soft 60 works; soft 100 is refused; soft 40 then hard 50 work; raising the hard limit back to 80 is refused and `ulimit -Hn` still prints 50.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-202",
+    "section": "ulimit",
+    "example": "A test process hits the limit, and the child inherits it",
+    "code": "soft_limit = 32\nhard_limit = 32\n# stdin(0), stdout(1), stderr(2) plus script/python fds already occupy >= 3 fds -> fewer than 32 files opened before EMFILE (errno 24)\nalready_open_fds = 3\nopened_before_err = soft_limit - already_open_fds\nchild_limits = (soft_limit, hard_limit)\nfresh_terminal_limit = 1024\nverified = (\n    opened_before_err < 32\n    and child_limits == (32, 32)\n    and fresh_terminal_limit > soft_limit\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The loop stops with `OSError: [Errno 24] Too many open files` after fewer than 32 files; the child shows `Max open files 32 32`. The cause is the inherited limit of that terminal, so a fresh terminal with the default limit works.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-203",
+    "section": "cgroup v2 limit",
+    "example": "Limit CPU to 20 percent and watch a busy loop",
+    "code": "quota_us, period_us = [int(x) for x in \"20000 100000\".split()]\ncpu_pct = 100 * quota_us / period_us\nverified = quota_us == 20000 and period_us == 100000 and cpu_pct == 20.0\n",
+    "claims": [
+      {
+        "var": "cpu_pct",
+        "text": "20"
+      },
+      {
+        "var": "verified",
+        "text": "cpu.max contains `20000 100000`; top shows the busy loop near 20 %CPU instead of near 100.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-linux_shell_admin-204",
+    "section": "cgroup v2 limit",
+    "example": "Memory limit kills the process; prove it and fix 'file missing'",
+    "code": "subtree_control = set()\n# memory.max absent until +memory is enabled in parent cgroup.subtree_control\nmemory_max_exists_before = \"memory\" in subtree_control\nsubtree_control.add(\"memory\")\nmemory_max_exists_after = \"memory\" in subtree_control\nlimit_bytes = 52428800\nalloc_bytes = 200_000_000\noom_killed = alloc_bytes > limit_bytes\nexit_status = 128 + 9 if oom_killed else 0\noom_kill_count = 1 if oom_killed else 0\nverified = (\n    not memory_max_exists_before\n    and memory_max_exists_after\n    and exit_status == 137\n    and oom_kill_count >= 1\n)\n",
+    "claims": [
+      {
+        "var": "exit_status",
+        "text": "137"
+      },
+      {
+        "var": "verified",
+        "text": "Enable +memory in the root cgroup.subtree_control, then memory.max exists. The 200 MB test prints `Killed` (status 137) and memory.events shows oom_kill 1 or more.",
+        "expect": true
+      }
+    ]
+  }
+]

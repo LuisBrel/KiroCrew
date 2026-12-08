@@ -1,0 +1,1581 @@
+[
+  {
+    "id": "det-v2-d0fd58886d7ead",
+    "section": "Explain StackSets",
+    "example": "Compute the fan-out and the effect of an update",
+    "code": "from fractions import Fraction\ncalc_1 = (4 * 3)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "12"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-001",
+    "section": "Write a resource as a wanted end state",
+    "example": "Turn three steps into three resources",
+    "code": "steps = ['Create a bucket called van-photos', 'Create a role called photo-reader',\n         'Create a function called photo-resize with 256 MB']\nresources = []\nfor step in steps:\n    kind, _, details = step.removeprefix('Create a ').partition(' called ')\n    name, _, memory = details.partition(' with ')\n    props = {'memory_mb': int(memory.split()[0])} if memory else {}\n    resources.append(('Fake::' + kind.title(), name, props))\ninventory = ', '.join(f'{kind} {name}' + (f\" (memory_mb {props['memory_mb']})\" if props else '')\n                      for kind, name, props in resources)\none_per_step = len(resources) == len(steps) == len({name for _, name, _ in resources})\n",
+    "claims": [
+      {
+        "var": "inventory",
+        "text": "Fake::Bucket van-photos, Fake::Role photo-reader, Fake::Function photo-resize (memory_mb 256)"
+      },
+      {
+        "var": "one_per_step",
+        "text": "Three resources",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-002",
+    "section": "Write a resource as a wanted end state",
+    "example": "Same idea as a real CloudFormation resource, linted",
+    "code": "def lint_bucket(resource):\n    allowed = {'BucketName', 'VersioningConfiguration'}\n    properties = resource['Properties']\n    errors = ['E3002' for name in sorted(properties.keys() - allowed)]\n    if resource['Type'] != 'AWS::S3::Bucket':\n        errors.append('type')\n    if 'VersioningConfiguration' in properties:\n        status = properties['VersioningConfiguration'].get('Status')\n        if status not in {'Enabled', 'Suspended'}:\n            errors.append('status')\n    return errors\n\ntemplate = {'Resources': {'TelemetryBucket': {'Type': 'AWS::S3::Bucket',\n                                               'Properties': {'Versioning': False}}}}\nbucket = template['Resources']['TelemetryBucket']\nfinding, = lint_bucket(bucket)\nold_value = bucket['Properties'].pop('Versioning')\nbucket['Properties']['VersioningConfiguration'] = {'Status': 'Enabled' if old_value else 'Suspended'}\nconfig = bucket['Properties']['VersioningConfiguration']\nrendered = 'VersioningConfiguration Status ' + config['Status']\nexit_code = 2 * bool(lint_bucket(bucket))\n",
+    "claims": [
+      {
+        "var": "finding",
+        "text": "E3002"
+      },
+      {
+        "var": "rendered",
+        "text": "VersioningConfiguration Status Suspended"
+      },
+      {
+        "var": "exit_code",
+        "text": "0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-003",
+    "section": "Compare desired state with recorded state",
+    "example": "First run on empty state",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\ndesired = {'telemetry-bucket': ('Fake::Bucket', False),\n           'reader-role': ('Fake::Role', 'read'),\n           'ingest-function': ('Fake::Function', 128)}\n\nstate = {}\nactions = plan(desired, state)\nrendered = ', '.join(' '.join(action) for action in actions)\nchange_count = len(actions)\n",
+    "claims": [
+      {
+        "var": "rendered",
+        "text": "CREATE ingest-function, CREATE reader-role, CREATE telemetry-bucket"
+      },
+      {
+        "var": "change_count",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-004",
+    "section": "Compare desired state with recorded state",
+    "example": "Create, update and delete in one plan",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\ndesired = {'telemetry-bucket': ('Fake::Bucket', False),\n           'reader-role': ('Fake::Role', 'read'),\n           'ingest-function': ('Fake::Function', 128)}\n\nstate = {'telemetry-bucket': ('Fake::Bucket', True),\n         'ingest-function': ('Fake::Function', 128), 'old-queue': ('Fake::Queue',)}\nactions = plan(desired, state)\ncreate, = [name for verb, name in actions if verb == 'CREATE']\nupdate, = [name for verb, name in actions if verb == 'UPDATE']\ndelete, = [name for verb, name in actions if verb == 'DELETE']\nchange_count = len(actions)\n",
+    "claims": [
+      {
+        "var": "create",
+        "text": "reader-role"
+      },
+      {
+        "var": "update",
+        "text": "telemetry-bucket"
+      },
+      {
+        "var": "delete",
+        "text": "old-queue"
+      },
+      {
+        "var": "change_count",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-005",
+    "section": "Spot drift",
+    "example": "A hand edit shows as an update",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\nstate = {'reader-role': ('Fake::Role', 'admin')}\nwanted = {'reader-role': ('Fake::Role', 'read')}\nactions = plan(wanted, state)\nfirst = ' '.join(actions[0])\napply(state, wanted, actions)\nsecond = f'{len(plan(wanted, state))} changes'\n",
+    "claims": [
+      {
+        "var": "first",
+        "text": "UPDATE reader-role"
+      },
+      {
+        "var": "second",
+        "text": "0 changes"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-006",
+    "section": "Spot drift",
+    "example": "A night-time hot fix that must stay",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\nstate = {'ingest-function': ('Fake::Function', 512)}\nwanted = {'ingest-function': ('Fake::Function', 128)}\nactions = plan(wanted, state)\nbefore = ' '.join(actions[0])\nfor verb, name in actions:\n    if verb == 'UPDATE':\n        wanted[name] = state[name]\n_, memory = wanted['ingest-function']\nafter = f'{len(plan(wanted, state))} changes'\n",
+    "claims": [
+      {
+        "var": "before",
+        "text": "UPDATE ingest-function"
+      },
+      {
+        "var": "memory",
+        "text": "512"
+      },
+      {
+        "var": "after",
+        "text": "0 changes"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-007",
+    "section": "Show idempotency by running twice",
+    "example": "Run twice and compare",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\ndesired = {'telemetry-bucket': ('Fake::Bucket', False),\n           'reader-role': ('Fake::Role', 'read'),\n           'ingest-function': ('Fake::Function', 128)}\n\nstate = {}\nfirst = plan(desired, state)\napply(state, desired, first)\nfirst_summary = f'{len(first)} change(s)'\nsecond_summary = f'{len(plan(desired, state))} changes'\n",
+    "claims": [
+      {
+        "var": "first_summary",
+        "text": "3 change(s)"
+      },
+      {
+        "var": "second_summary",
+        "text": "0 changes"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-008",
+    "section": "Show idempotency by running twice",
+    "example": "Why a create-only script is not idempotent",
+    "code": "desired_names = ['telemetry-bucket', 'reader-role', 'ingest-function']\nstate = []\nfor _ in range(2):\n    state.extend(desired_names)\nentries = len(state)\nseen = set()\nfor name in state:\n    if name in seen:\n        message = f'state.json: duplicate resource name {name!r}'\n        break\n    seen.add(name)\n",
+    "claims": [
+      {
+        "var": "entries",
+        "text": "6"
+      },
+      {
+        "var": "message",
+        "text": "state.json: duplicate resource name 'telemetry-bucket'"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-009",
+    "section": "Show idempotency by running twice",
+    "example": "Finish a half-done run",
+    "code": "def plan(desired, state):\n    changes = []\n    for name in sorted(desired.keys() | state.keys()):\n        if name not in state:\n            changes.append(('CREATE', name))\n        elif name not in desired:\n            changes.append(('DELETE', name))\n        elif state[name] != desired[name]:\n            changes.append(('UPDATE', name))\n    return changes\n\ndef apply(state, desired, changes):\n    for action, name in changes:\n        if action == 'DELETE':\n            del state[name]\n        else:\n            state[name] = desired[name]\n\ndesired = {'telemetry-bucket': ('Fake::Bucket', False),\n           'reader-role': ('Fake::Role', 'read'),\n           'ingest-function': ('Fake::Function', 128)}\n\nstate = {'ingest-function': ('Fake::Function', 128)}\nfirst = plan(desired, state)\nonly_creates = all(verb == 'CREATE' for verb, _ in first)\ncreated = ' and '.join(name for _, name in first)\ncount = len(first)\napply(state, desired, first)\nsecond = plan(desired, state)\napply(state, desired, second)\nsettled = f'{len(plan(desired, state))} changes' if not second else 'not settled'\n",
+    "claims": [
+      {
+        "var": "only_creates",
+        "text": "are created",
+        "expect": true
+      },
+      {
+        "var": "created",
+        "text": "reader-role and telemetry-bucket"
+      },
+      {
+        "var": "count",
+        "text": "2"
+      },
+      {
+        "var": "settled",
+        "text": "0 changes"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-010",
+    "section": "Place the four tools on one map",
+    "example": "CDK code becomes a CloudFormation template",
+    "code": "assembly = {'cdk.out/FleetDemo.template.json': {'Resources': {\n    'TelemetryBucket710FF2C8': {'Type': 'AWS::S3::Bucket',\n                               'UpdateReplacePolicy': 'Retain', 'DeletionPolicy': 'Retain'}\n}}}\npath, = assembly\nlogical_id, = assembly[path]['Resources']\nresource = assembly[path]['Resources'][logical_id]\ndescription = f\"Resources > {logical_id} > Type {resource['Type']}\"\nlocal = not path.startswith(('http:', 'https:', 's3:')) and path.split('/')[0] == 'cdk.out'\n",
+    "claims": [
+      {
+        "var": "description",
+        "text": "Resources > TelemetryBucket710FF2C8 > Type AWS::S3::Bucket"
+      },
+      {
+        "var": "local",
+        "text": "file is local",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-011",
+    "section": "Place the four tools on one map",
+    "example": "A SAM template is still CloudFormation",
+    "code": "def lint_sam(template):\n    errors = []\n    enabled = template.get('Transform') == 'AWS::Serverless-2016-10-31'\n    if 'Globals' in template and not enabled:\n        errors.append('E3724')\n    for resource in template['Resources'].values():\n        if resource['Type'] != 'AWS::Serverless::Function':\n            continue\n        if not enabled:\n            errors.append('E3038')\n        props = resource['Properties']\n        if not {'Runtime', 'Handler'} <= props.keys() or len({'InlineCode', 'CodeUri'} & props.keys()) != 1:\n            errors.append('function properties')\n    return errors\n\ntemplate = {'AWSTemplateFormatVersion': '2010-09-09', 'Transform': 'AWS::Serverless-2016-10-31',\n            'Resources': {'Reporter': {'Type': 'AWS::Serverless::Function', 'Properties': {\n                'Runtime': 'python3.13', 'Handler': 'index.handler', 'InlineCode': 'def handler(e, c): pass'}}}}\nfindings = lint_sam(template)\nsource_type = template['Resources']['Reporter']['Type']\nif template.get('Transform') == 'AWS::Serverless-2016-10-31':\n    transform_types = {'AWS::Serverless::Function': ('AWS::Lambda::Function', 'AWS::IAM::Role')}\n    translated = transform_types[source_type]\nexpansion = bool(translated) and all(not resource.startswith('AWS::Serverless::') for resource in translated)\nresult = f'exits {2 * bool(findings)}' if not findings else ', '.join(findings)\n",
+    "claims": [
+      {
+        "var": "source_type",
+        "text": "AWS::Serverless::Function"
+      },
+      {
+        "var": "expansion",
+        "text": "ordinary CloudFormation resources",
+        "expect": true
+      },
+      {
+        "var": "result",
+        "text": "exits 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-012",
+    "section": "Lint a template offline with cfn-lint",
+    "example": "A clean lint",
+    "code": "def lint_bucket(resource):\n    allowed = {'BucketName', 'VersioningConfiguration'}\n    properties = resource['Properties']\n    errors = ['E3002' for name in sorted(properties.keys() - allowed)]\n    if resource['Type'] != 'AWS::S3::Bucket':\n        errors.append('type')\n    if 'VersioningConfiguration' in properties:\n        status = properties['VersioningConfiguration'].get('Status')\n        if status not in {'Enabled', 'Suspended'}:\n            errors.append('status')\n    return errors\n\nbucket = {'Type': 'AWS::S3::Bucket', 'Properties': {'VersioningConfiguration': {'Status': 'Enabled'}}}\nfindings = lint_bucket(bucket)\nclean = not '\\n'.join(findings)\nstatus = 2 * bool(findings)\nsummary = f'exit code {status}'\n",
+    "claims": [
+      {
+        "var": "clean",
+        "text": "no lint output",
+        "expect": true
+      },
+      {
+        "var": "summary",
+        "text": "exit code 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-013",
+    "section": "Lint a template offline with cfn-lint",
+    "example": "Provoke and read a finding",
+    "code": "template = '''AWSTemplateFormatVersion: \"2010-09-09\"\nDescription: Fleet team demo - one private bucket for telemetry exports\nResources:\n  TelemetryBucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      VersioningConfiguration:\n        Status: Enabled'''\nexpected = 'VersioningConfiguration'\nlines = template.replace('Versioning', 'Versionning').splitlines()\nfor number, line in enumerate(lines, 1):\n    field = line.strip().partition(':')[0]\n    if field.startswith('Version') and field != expected:\n        rule = 'E3002'\n        location = f'line {number} column {len(line) - len(line.lstrip()) + 1}'\n        allowed = {'VersioningConfiguration', 'BucketName'}\n        suggestion, = {field[:i] + field[i + 1:] for i in range(len(field))} & allowed\n",
+    "claims": [
+      {
+        "var": "rule",
+        "text": "E3002"
+      },
+      {
+        "var": "location",
+        "text": "line 7 column 7"
+      },
+      {
+        "var": "suggestion",
+        "text": "VersioningConfiguration"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-014",
+    "section": "Add typed parameters with constraints",
+    "example": "Number and pattern constraints",
+    "code": "number = {'Default': 30, 'MinValue': 1, 'MaxValue': 365}\nenv = {'Default': 'dev', 'MinLength': 3, 'MaxLength': 8, 'AllowedPattern': '[a-z]+'}\ndef valid_days(value):\n    return number['MinValue'] <= value <= number['MaxValue']\ndef valid_env(value):\n    pattern = env['AllowedPattern']\n    low, high = pattern[1], pattern[3]\n    return env['MinLength'] <= len(value) <= env['MaxLength'] and all(low <= char <= high for char in value)\ndefaults_ok = valid_days(number['Default']) and valid_env(env['Default'])\nreject_days = defaults_ok and not valid_days(0)\nreject_name = defaults_ok and not valid_env('Prod1')\n",
+    "claims": [
+      {
+        "var": "reject_days",
+        "text": "Days=0",
+        "expect": true
+      },
+      {
+        "var": "reject_name",
+        "text": "EnvName=Prod1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-015",
+    "section": "Add typed parameters with constraints",
+    "example": "Default outside the list, and the Yes/No trap",
+    "code": "def yaml_scalar(token):\n    if token.startswith(('\"', \"'\")):\n        return token[1:-1]\n    return {'Yes': True, 'No': False}.get(token, token)\nvalues = ['dev', 'prod']\nrejected_default = yaml_scalar('test') not in values\nunquoted = [yaml_scalar(token) for token in ['Yes', 'No']]\nquoted = [yaml_scalar(token) for token in [\"'Yes'\", \"'No'\"]]\nno = yaml_scalar('\"No\"')\nscalar_trap = all(isinstance(value, bool) for value in unquoted) and no not in unquoted and no in quoted\nresources = ['TelemetryBucket'] if yaml_scalar('staging') in values else []\nrejected_create = not resources\n",
+    "claims": [
+      {
+        "var": "rejected_default",
+        "text": "the default is not in the list",
+        "expect": true
+      },
+      {
+        "var": "scalar_trap",
+        "text": "unquoted Yes/No became booleans",
+        "expect": true
+      },
+      {
+        "var": "rejected_create",
+        "text": "refused before any resource is built",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-016",
+    "section": "Use a mapping and a condition",
+    "example": "List the resources for dev and prod",
+    "code": "template = {'Resources': {'TelemetryBucket': {}, 'AuditBucket': {'Condition': 'IsProd'}},\n            'Mappings': {'EnvSettings': {'dev': {'RetentionDays': 7}, 'prod': {'RetentionDays': 90}}}}\ndef resolve(env):\n    conditions = {'IsProd': env == 'prod'}\n    resources = [name for name, cfg in template['Resources'].items() if conditions.get(cfg.get('Condition'), True)]\n    return resources, template['Mappings']['EnvSettings'][env]['RetentionDays']\ndev, dev_days = resolve('dev')\nprod, prod_days = resolve('prod')\ndev_inventory = ', '.join(dev)\nprod_inventory = f'{prod[0]} ({prod_days} days) and {prod[1]}'\n",
+    "claims": [
+      {
+        "var": "dev_inventory",
+        "text": "TelemetryBucket"
+      },
+      {
+        "var": "dev_days",
+        "text": "7"
+      },
+      {
+        "var": "prod_inventory",
+        "text": "TelemetryBucket (90 days) and AuditBucket"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-017",
+    "section": "Publish values with Outputs",
+    "example": "Add two outputs and name their readers",
+    "code": "resource = 'TelemetryBucket'\nsources = [('Name', f'!Ref {resource}', 'Name of the telemetry bucket'),\n           ('Arn', f'!GetAtt {resource}.Arn', 'ARN of the telemetry bucket')]\noutputs = {resource + suffix: {'Description': desc, 'Value': value} for suffix, value, desc in sources}\nname, arn = outputs\nname_form = f\"{name} ({outputs[name]['Value'].split()[0][1:]})\"\narn_intrinsic, arn_path = outputs[arn]['Value'].split()\narn_form = f\"{arn} ({arn_intrinsic[1:]} {arn_path.split('.')[1]})\"\ndescribed = all(isinstance(out.get('Description'), str) and out['Description'] for out in outputs.values())\n",
+    "claims": [
+      {
+        "var": "name_form",
+        "text": "TelemetryBucketName (Ref)"
+      },
+      {
+        "var": "arn_form",
+        "text": "TelemetryBucketArn (GetAtt Arn)"
+      },
+      {
+        "var": "described",
+        "text": "each with a literal Description",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-018",
+    "section": "Publish values with Outputs",
+    "example": "Gate a prod-only output and list outputs per environment",
+    "code": "resources = {'TelemetryBucket': {}, 'AuditBucket': {'Condition': 'IsProd'}}\noutputs = {'TelemetryBucketName': {'Ref': 'TelemetryBucket'},\n           'TelemetryBucketArn': {'Ref': 'TelemetryBucket'},\n           'AuditBucketName': {'Ref': 'AuditBucket'}}\ndef resolve(env):\n    conditions = {'IsProd': env == 'prod', None: True}\n    active = {name for name, out in outputs.items() if conditions[out.get('Condition')]}\n    available = {name for name, cfg in resources.items() if conditions[cfg.get('Condition')]}\n    dangling = {name for name in active if outputs[name]['Ref'] not in available}\n    return active, dangling\n_, dangling = resolve('dev')\nfor name in dangling:\n    outputs[name]['Condition'] = resources[outputs[name]['Ref']]['Condition']\ndev, dev_issues = resolve('dev')\nprod, prod_issues = resolve('prod')\ndev_summary = f'dev: {len(dev)} outputs'\nprod_summary = f'prod: {len(prod)} outputs'\nfixed = dangling == {'AuditBucketName'} and not (dev_issues or prod_issues) and prod - dev == dangling\n",
+    "claims": [
+      {
+        "var": "dev_summary",
+        "text": "dev: 2 outputs"
+      },
+      {
+        "var": "prod_summary",
+        "text": "prod: 3 outputs"
+      },
+      {
+        "var": "fixed",
+        "text": "Add Condition: IsProd to AuditBucketName",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-019",
+    "section": "Lint a larger template and tune rules",
+    "example": "Lint two templates and read the exit code",
+    "code": "def exit_bits(findings):\n    status = 0\n    for severity in {finding[0] for finding in findings}:\n        status |= {'E': 2, 'W': 4, 'I': 8}[severity]\n    return status\n\ndef lint_pair(parameter, storage, runtime, role, worker_roles, ignored=()):\n    findings = []\n    if not any(marker in storage for marker in ('!Ref ' + parameter, '${' + parameter + '}')):\n        findings.append('W2001')\n    if runtime in {'python3.6'}:\n        findings.append('E2533')\n    if role.partition('.')[0] not in worker_roles:\n        findings.append('E1010')\n    return [finding for finding in findings if finding not in ignored]\n\nstorage = '!Sub \"fleet-telemetry-${Env}\"\\nExpirationInDays: 30'\nfindings = lint_pair('RetentionDays', storage, 'python3.6', 'WorkerRoleX.Arn', {'WorkerRole'})\nlisted = ', '.join(findings)\nstatus = f'exit code {exit_bits(findings)}'\n",
+    "claims": [
+      {
+        "var": "listed",
+        "text": "W2001, E2533, E1010"
+      },
+      {
+        "var": "status",
+        "text": "exit code 6"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-020",
+    "section": "Lint a larger template and tune rules",
+    "example": "Fix the bugs and suppress one warning with a reason",
+    "code": "def exit_bits(findings):\n    status = 0\n    for severity in {finding[0] for finding in findings}:\n        status |= {'E': 2, 'W': 4, 'I': 8}[severity]\n    return status\n\ndef lint_pair(parameter, storage, runtime, role, worker_roles, ignored=()):\n    findings = []\n    if not any(marker in storage for marker in ('!Ref ' + parameter, '${' + parameter + '}')):\n        findings.append('W2001')\n    if runtime in {'python3.6'}:\n        findings.append('E2533')\n    if role.partition('.')[0] not in worker_roles:\n        findings.append('E1010')\n    return [finding for finding in findings if finding not in ignored]\n\nstorage = '!Sub \"fleet-telemetry-${Env}\"\\nExpirationInDays: 30'\ninputs = ('RetentionDays', storage, 'python3.13', 'WorkerRole.Arn', {'WorkerRole'})\nbefore = lint_pair(*inputs)\nafter = lint_pair(*inputs, ignored={'W2001'})\nbefore_summary = f'exit code was {exit_bits(before)} (only {before[0]})'\nafter_summary = f'printed nothing and returned {exit_bits(after)}' if not after else str(after)\n",
+    "claims": [
+      {
+        "var": "before_summary",
+        "text": "exit code was 4 (only W2001)"
+      },
+      {
+        "var": "after_summary",
+        "text": "printed nothing and returned 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-021",
+    "section": "Lint a larger template and tune rules",
+    "example": "Suppress one legacy resource without hiding a typo elsewhere",
+    "code": "def exit_bits(findings):\n    status = 0\n    for severity in {finding[0] for finding in findings}:\n        status |= {'E': 2, 'W': 4, 'I': 8}[severity]\n    return status\n\ndef lint_pair(parameter, storage, runtime, role, worker_roles, ignored=()):\n    findings = []\n    if not any(marker in storage for marker in ('!Ref ' + parameter, '${' + parameter + '}')):\n        findings.append('W2001')\n    if runtime in {'python3.6'}:\n        findings.append('E2533')\n    if role.partition('.')[0] not in worker_roles:\n        findings.append('E1010')\n    return [finding for finding in findings if finding not in ignored]\n\nfunctions = {'OldFn': {'Runtime': 'python3.6', 'Role': 'arn:aws:iam::111122223333:role/demo',\n                       'ignore_checks': ['E2533']},\n             'NewFn': {'Runtime': 'python3.13', 'Role': '!GetAtt NoSuchRole.Arn'}}\ndef lint_functions(resources):\n    findings = []\n    for name, fn in resources.items():\n        detected = []\n        if fn['Runtime'] == 'python3.6':\n            detected.append('E2533')\n        if fn['Role'].startswith('!GetAtt ') and fn['Role'].split()[1].partition('.')[0] not in resources:\n            detected.append('E1010')\n        findings.extend((rule, name) for rule in detected if rule not in fn.get('ignore_checks', []))\n    return findings\n(rule, resource), = lint_functions(functions)\nreport = f'{rule} typo in {resource} (exit {exit_bits([rule])})'\nfunctions['NewFn']['Role'] = functions['OldFn']['Role']\nrepaired = f'exit {exit_bits([rule for rule, _ in lint_functions(functions)])}'\n",
+    "claims": [
+      {
+        "var": "report",
+        "text": "E1010 typo in NewFn (exit 2)"
+      },
+      {
+        "var": "repaired",
+        "text": "exit 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-022",
+    "section": "Split a template with a nested stack",
+    "example": "Write and lint a parent and child",
+    "code": "def exit_bits(findings):\n    status = 0\n    for severity in {finding[0] for finding in findings}:\n        status |= {'E': 2, 'W': 4, 'I': 8}[severity]\n    return status\n\ndef lint_pair(parameter, storage, runtime, role, worker_roles, ignored=()):\n    findings = []\n    if not any(marker in storage for marker in ('!Ref ' + parameter, '${' + parameter + '}')):\n        findings.append('W2001')\n    if runtime in {'python3.6'}:\n        findings.append('E2533')\n    if role.partition('.')[0] not in worker_roles:\n        findings.append('E1010')\n    return [finding for finding in findings if finding not in ignored]\n\nchild = {'Parameters': {'Env'}, 'Outputs': {'BucketArn'}}\ndef lint_nested(params, output_path, template_url):\n    findings = []\n    findings.extend('E3043' for _ in child['Parameters'] - params.keys())\n    findings.extend('E3043' for _ in params.keys() - child['Parameters'])\n    if output_path not in {'Outputs.' + key for key in child['Outputs']}:\n        findings.append('E6101')\n    if template_url.startswith('./'):\n        findings.append('W3002')\n    return findings\n\nparams = {'Env': '!Ref Env'}\noutput_path = 'Outputs.BucketArn'\nfindings = lint_nested(params, output_path, './child.yaml')\nonly_warning, = findings\nstatus = f'exit code is {exit_bits(findings)} (warning)'\n",
+    "claims": [
+      {
+        "var": "only_warning",
+        "text": "W3002"
+      },
+      {
+        "var": "status",
+        "text": "exit code is 4 (warning)"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-023",
+    "section": "Split a template with a nested stack",
+    "example": "Catch a misspelled parameter and a wrong output name",
+    "code": "def exit_bits(findings):\n    status = 0\n    for severity in {finding[0] for finding in findings}:\n        status |= {'E': 2, 'W': 4, 'I': 8}[severity]\n    return status\n\ndef lint_pair(parameter, storage, runtime, role, worker_roles, ignored=()):\n    findings = []\n    if not any(marker in storage for marker in ('!Ref ' + parameter, '${' + parameter + '}')):\n        findings.append('W2001')\n    if runtime in {'python3.6'}:\n        findings.append('E2533')\n    if role.partition('.')[0] not in worker_roles:\n        findings.append('E1010')\n    return [finding for finding in findings if finding not in ignored]\n\nchild = {'Parameters': {'Env'}, 'Outputs': {'BucketArn'}}\ndef lint_nested(params, output_path, template_url):\n    findings = []\n    findings.extend('E3043' for _ in child['Parameters'] - params.keys())\n    findings.extend('E3043' for _ in params.keys() - child['Parameters'])\n    if output_path not in {'Outputs.' + key for key in child['Outputs']}:\n        findings.append('E6101')\n    if template_url.startswith('./'):\n        findings.append('W3002')\n    return findings\n\nwrong_param = lint_nested({'Envv': '!Ref Env'}, 'Outputs.BucketArn', './child.yaml')\nwrong_output = lint_nested({'Env': '!Ref Env'}, 'Outputs.BucketArnn', './child.yaml')\nparam_errors = wrong_param.count('E3043') == len([x for x in wrong_param if x.startswith('E')]) == 2\noutput_errors = wrong_output.count('E6101') == len([x for x in wrong_output if x.startswith('E')]) == 1\ncode_a, code_b = map(exit_bits, (wrong_param, wrong_output))\nboth = f'exit code {code_a}' if code_a == code_b else 'different'\n",
+    "claims": [
+      {
+        "var": "param_errors",
+        "text": "two E3043 errors",
+        "expect": true
+      },
+      {
+        "var": "output_errors",
+        "text": "one E6101 error",
+        "expect": true
+      },
+      {
+        "var": "both",
+        "text": "exit code 6"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-024",
+    "section": "Split a template with a nested stack",
+    "example": "Prepare the pair for a real deploy and keep lint green",
+    "code": "package = 'aws cloudformation package --s3-bucket <your-bucket> --template-file parent.yaml --output-template-file packaged.yaml'.split()\ndeploy = 'aws cloudformation deploy --template-file packaged.yaml --stack-name fleet-parent --capabilities CAPABILITY_NAMED_IAM'.split()\ndef option(command, name):\n    return command[command.index(name) + 1]\nsources = {'parent.yaml': {'TemplateURL': './child.yaml'}}\ninput_parent = sources[option(package, '--template-file')]\npackaged = {option(package, '--output-template-file'): {\n    'TemplateURL': 's3://' + option(package, '--s3-bucket') + '/' + input_parent['TemplateURL'].removeprefix('./')}}\ndestination = packaged[option(deploy, '--template-file')]['TemplateURL']\nrewrites = destination.startswith('s3://') and destination != input_parent['TemplateURL']\ncapability = ' '.join(deploy[deploy.index('--capabilities'):])\nci = 'cfn-lint child.yaml parent.yaml -i W3002'.split()\nvisible = [rule for rule in ['W3002', 'E3043'] if rule not in ci[ci.index('-i') + 1:]]\nnarrow = visible == ['E3043'] and input_parent['TemplateURL'] == './child.yaml'\n",
+    "claims": [
+      {
+        "var": "rewrites",
+        "text": "rewrites TemplateURL",
+        "expect": true
+      },
+      {
+        "var": "capability",
+        "text": "--capabilities CAPABILITY_NAMED_IAM"
+      },
+      {
+        "var": "narrow",
+        "text": "only W3002 ignored",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-025",
+    "section": "Share values between stacks",
+    "example": "Export a bucket name and import it",
+    "code": "export_pattern = '${AWS::StackName}-BucketName'\nimport_pattern = '${ExporterStackName}-BucketName'\nproducer_env = {'AWS::StackName': 'fleet-shared'}\nconsumer_params = {'ExporterStackName': 'fleet-shared'}\ndef sub(pattern, values):\n    prefix, _, rest = pattern.partition('${')\n    key, _, suffix = rest.partition('}')\n    return prefix + values[key] + suffix\nexports = {sub(export_pattern, producer_env): {'Ref': 'TelemetryBucket'}}\nimported_name = sub(import_pattern, consumer_params)\nresolved = imported_name in exports and exports[imported_name].get('Ref') == 'TelemetryBucket'\n",
+    "claims": [
+      {
+        "var": "resolved",
+        "text": "the parameter default fleet-shared plus -BucketName equals the export name",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-026",
+    "section": "Share values between stacks",
+    "example": "Lint a bad ImportValue and plan a safe exporter delete",
+    "code": "owner = 'ReaderRole'\nimport_arg = {'Fn::GetAtt': ['ReaderRole', 'Arn']}\nparameter = 'ExporterStackName'\nfindings = []\ntarget = import_arg.get('Fn::GetAtt', [None])[0]\nif target == owner:\n    findings.append('E3004')\nif not isinstance(import_arg, str):\n    findings.append('E1019')\nif parameter not in str(import_arg):\n    findings.append('W2001')\ninvalid_import = ', '.join(findings[:2]) + f' (and {findings[2]})'\nconsumers = {'report-reader': 'fleet-shared-BucketName', 'audit-reader': 'fleet-shared-BucketName'}\nexport_name = 'fleet-shared-BucketName'\ndef can_delete():\n    return export_name not in consumers.values()\nblocked = not can_delete()\nfor stack in tuple(consumers):\n    consumers[stack] = None\nretirement = blocked and can_delete()\n",
+    "claims": [
+      {
+        "var": "invalid_import",
+        "text": "E3004, E1019 (and W2001)"
+      },
+      {
+        "var": "retirement",
+        "text": "remove every importer's dependency first, then delete the exporter",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-027",
+    "section": "Explain StackSets",
+    "example": "Name the parts of one StackSet",
+    "code": "from itertools import product\nstackset = {'administrator': 'ops-admin', 'accounts': ['111122223333', '444455556666'],\n            'regions': ['us-east-1']}\ninstances = {(account, region) for account, region in product(stackset['accounts'], stackset['regions'])}\nsummary = f\"{len(instances)} stack instances\"\ntargets = ' and '.join(sorted({account for account, _ in instances}))\nregions = ', '.join(sorted({region for _, region in instances}))\nadministrator = f\"Administrator {stackset['administrator']}\" if instances else ''\n",
+    "claims": [
+      {
+        "var": "summary",
+        "text": "2 stack instances"
+      },
+      {
+        "var": "targets",
+        "text": "111122223333 and 444455556666"
+      },
+      {
+        "var": "regions",
+        "text": "us-east-1"
+      },
+      {
+        "var": "administrator",
+        "text": "Administrator ops-admin"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-028",
+    "section": "Write a SAM function with a schedule",
+    "example": "Write the SAM template and lint it",
+    "code": "def lint_sam(template):\n    errors = []\n    enabled = template.get('Transform') == 'AWS::Serverless-2016-10-31'\n    if 'Globals' in template and not enabled:\n        errors.append('E3724')\n    for resource in template['Resources'].values():\n        if resource['Type'] != 'AWS::Serverless::Function':\n            continue\n        if not enabled:\n            errors.append('E3038')\n        props = resource['Properties']\n        if not {'Runtime', 'Handler'} <= props.keys() or len({'InlineCode', 'CodeUri'} & props.keys()) != 1:\n            errors.append('function properties')\n    return errors\n\ntemplate = {'Transform': 'AWS::Serverless-2016-10-31', 'Globals': {'Function': {'Timeout': 30}},\n            'Resources': {'HourlyReport': {'Type': 'AWS::Serverless::Function', 'Properties': {\n                'CodeUri': 'src/', 'Handler': 'app.handler', 'Runtime': 'python3.13', 'MemorySize': 128,\n                'Events': {'Hourly': {'Type': 'Schedule', 'Properties': {'Schedule': 'rate(1 hour)'}}}}}},\n            'Outputs': {'HourlyReportName': {'Ref': 'HourlyReport'},\n                        'HourlyReportArn': {'Fn::GetAtt': ['HourlyReport', 'Arn']}}}\nfindings = lint_sam(template)\nname, = template['Resources']\nprops = template['Globals']['Function'] | template['Resources'][name]['Properties']\nevent, = props['Events'].values()\noutput_name, output_arn = template['Outputs'].values()\nvalid = (props['Timeout'] > 0 and props['MemorySize'] >= 128 and\n         (event['Type'], event['Properties']['Schedule']) == ('Schedule', 'rate(1 hour)') and\n         output_name['Ref'] == name and output_arn['Fn::GetAtt'] == [name, 'Arn'])\nif not valid:\n    findings.append('invalid function settings or outputs')\nreport = f'no output and exit code {2 * bool(findings)}' if not findings else ', '.join(findings)\n",
+    "claims": [
+      {
+        "var": "report",
+        "text": "no output and exit code 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-029",
+    "section": "Write a SAM function with a schedule",
+    "example": "Break the file and read the lint errors",
+    "code": "def lint_sam(template):\n    errors = []\n    enabled = template.get('Transform') == 'AWS::Serverless-2016-10-31'\n    if 'Globals' in template and not enabled:\n        errors.append('E3724')\n    for resource in template['Resources'].values():\n        if resource['Type'] != 'AWS::Serverless::Function':\n            continue\n        if not enabled:\n            errors.append('E3038')\n        props = resource['Properties']\n        if not {'Runtime', 'Handler'} <= props.keys() or len({'InlineCode', 'CodeUri'} & props.keys()) != 1:\n            errors.append('function properties')\n    return errors\n\ntemplate = {'Transform': 'AWS::Serverless-2016-10-31', 'Globals': {'Function': {'Timeout': 30}},\n            'Resources': {'HourlyReport': {'Type': 'AWS::Serverless::Function', 'Properties': {\n                'CodeUri': 'src/', 'Runtime': 'python3.13', 'Handler': 'app.handler'}}}}\ntransform = template.pop('Transform')\nmissing = lint_sam(template)\ndiagnostic = ' and '.join(missing)\ntemplate['Transform'] = transform\nfixed = lint_sam(template)\nexit_pair = f'with the line missing the code is {2 * bool(missing)}; restored it is {2 * bool(fixed)}'\n",
+    "claims": [
+      {
+        "var": "diagnostic",
+        "text": "E3724 and E3038"
+      },
+      {
+        "var": "exit_pair",
+        "text": "with the line missing the code is 2; restored it is 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-030",
+    "section": "Write a SAM function with a schedule",
+    "example": "A schedule typo that lint does not catch",
+    "code": "def valid_rate(expression):\n    number, unit = expression.removeprefix('rate(').removesuffix(')').split()\n    count = int(number)\n    singular = {'minute', 'hour', 'day'}\n    units = singular if count == 1 else {name + 's' for name in singular}\n    return expression.startswith('rate(') and expression.endswith(')') and count >= 1 and unit in units\nincorrect = 'rate(1 hours)'\ncorrected = incorrect.removesuffix('s)') + ')'\ninvalid = not valid_rate(incorrect)\nrepaired = valid_rate(corrected) and valid_rate('rate(2 hours)') and not valid_rate('rate(2 hour)')\n",
+    "claims": [
+      {
+        "var": "invalid",
+        "text": "rate(1 hours) is invalid",
+        "expect": true
+      },
+      {
+        "var": "repaired",
+        "text": "Fix to rate(1 hour)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-031",
+    "section": "Install and verify Node, TypeScript and aws-cdk-lib",
+    "example": "Create the project and print three versions",
+    "code": "observed = {'node': 'v24.19.0', 'npm': '11.17.0', 'tsc': 'Version 7.0.2'}\nversion_parts = {tool: tuple(map(int, output.removeprefix('Version ').removeprefix('v').split('.')))\n                 for tool, output in observed.items()}\ndef node_is_supported(version):\n    return version[0] >= 22\n\nnode_supported = node_is_supported(version_parts['node']) and not node_is_supported((21, 7, 3))\ntool_versions = all(len(version) == 3 and all(part >= 0 for part in version)\n                    for version in version_parts.values())\n",
+    "claims": [
+      {
+        "var": "node_supported",
+        "text": "Node must be 22 or later",
+        "expect": true
+      },
+      {
+        "var": "tool_versions",
+        "text": "node prints v24.19.0, npm prints 11.17.0 and tsc prints Version 7.0.2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-032",
+    "section": "Install and verify Node, TypeScript and aws-cdk-lib",
+    "example": "Diagnose a module that cannot be found",
+    "code": "install_directory = 'hello-stack'\nmodule = 'aws-cdk-lib/package.json'\nnode_modules = {'hello-stack/node_modules/aws-cdk-lib/package.json': {'version': '2.278.0'}}\ndef resolve(cwd):\n    return node_modules.get(f'{cwd}/node_modules/{module}')\nwrong_dir = resolve('parent') is None and resolve(install_directory) is not None\nversion = resolve(install_directory)['version']\nnode_ok = str(int('24.19.0'.split('.')[0]) >= 22).lower()\nenv = {'PATH': '/usr/bin', 'AWS_PROFILE': '', 'TERM': 'xterm'}\nkey_count = sum(key.startswith(('AWS_ACCESS', 'AWS_SECRET', 'AWS_SESSION')) for key in env)\n",
+    "claims": [
+      {
+        "var": "wrong_dir",
+        "text": "The terminal was in the wrong folder",
+        "expect": true
+      },
+      {
+        "var": "version",
+        "text": "2.278.0"
+      },
+      {
+        "var": "node_ok",
+        "text": "true"
+      },
+      {
+        "var": "key_count",
+        "text": "0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-033",
+    "section": "Read the TypeScript that CDK uses",
+    "example": "Name every import",
+    "code": "imports = '''import { Stack, StackProps, Tags } from 'aws-cdk-lib';\nimport { aws_s3 as s3 } from 'aws-cdk-lib';\nimport { Construct } from 'constructs';'''\nmodules = {}\nfor line in imports.splitlines():\n    imported, _, source = line.partition(' from ')\n    package = source.rstrip(';').strip(\"'\")\n    names = [name.strip() for name in imported.split('{')[1].split('}')[0].split(',')]\n    modules.setdefault(package, []).extend(names)\ncdk = ', '.join(modules['aws-cdk-lib'][:3])\nsource, alias = modules['aws-cdk-lib'][3].split(' as ')\nalias_use = f'the {source.removeprefix(\"aws_\").upper()} module as {alias}'\nconstructs = 'constructs: ' + ', '.join(modules['constructs'])\n",
+    "claims": [
+      {
+        "var": "cdk",
+        "text": "Stack, StackProps, Tags"
+      },
+      {
+        "var": "alias_use",
+        "text": "the S3 module as s3"
+      },
+      {
+        "var": "constructs",
+        "text": "constructs: Construct"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-034",
+    "section": "Read the TypeScript that CDK uses",
+    "example": "Label the constructor arguments and property bags",
+    "code": "constructor = 'constructor(scope: Construct, id: string, props: HelloStackProps = {})'\nuse = \"new s3.Bucket(this, 'LogBucket', { versioned: props.versioned ?? true })\"\nparameters = [part.strip().partition(': ') for part in constructor.partition('(')[2][:-1].split(',')]\ntypes = {name: declaration.split(' = ')[0] for name, _, declaration in parameters}\nscope, bucket_id, bag = [part.strip() for part in use.partition('(')[2][:-1].split(',', 2)]\nstack_props = f\"props = {types['props']}\"\nbucket_args = f'scope = {scope}, id = {bucket_id}'\nkey, _, value = bag.strip('{} ').partition(': ')\nclass_name = use.partition('(')[0].split('.')[-1]\nproperty_bag = f'{class_name}Props bag with the key {key}' if value.startswith('props.') else ''\n",
+    "claims": [
+      {
+        "var": "stack_props",
+        "text": "props = HelloStackProps"
+      },
+      {
+        "var": "bucket_args",
+        "text": "scope = this, id = 'LogBucket'"
+      },
+      {
+        "var": "property_bag",
+        "text": "BucketProps bag with the key versioned"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-035",
+    "section": "Read the TypeScript that CDK uses",
+    "example": "Read a compiler error and fix it",
+    "code": "def diagnose(versioned, body):\n    findings = []\n    if not (isinstance(versioned, bool) or versioned is None):\n        findings.append('TS2322')\n    if not any(line.startswith('super(') for line in body):\n        findings.append('TS2377')\n        if any('this,' in line for line in body):\n            findings.append('TS17009')\n    return findings\noriginal = ['super(scope, id, props);', \"new s3.Bucket(this, 'LogBucket', options)\"]\ntype_error, = diagnose('yes', original)\nconstructor_errors = ' and '.join(diagnose(True, original[1:]))\nrestored = not diagnose(True, original) and not diagnose(False, original) and original[0].startswith('super(')\n",
+    "claims": [
+      {
+        "var": "type_error",
+        "text": "TS2322"
+      },
+      {
+        "var": "constructor_errors",
+        "text": "TS2377 and TS17009"
+      },
+      {
+        "var": "restored",
+        "text": "restore super(scope, id, props) as the first statement",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-036",
+    "section": "Create an app and a stack",
+    "example": "Explain the logical ID and what a move does",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\noriginal = '/'.join(['HelloStack', 'LogBucket'])\nmoved = '/'.join(['HelloStack', 'Inner', 'LogBucket'])\nother = '/'.join(['OtherStack', 'LogBucket'])\nbefore = cdk_child_id(original + '/Resource')\nafter = cdk_child_id(moved + '/Resource')\nseparate_stack = cdk_child_id(other + '/Resource') == before and other != original\nreplaced = bool({before} - {after} and {after} - {before})\n",
+    "claims": [
+      {
+        "var": "original",
+        "text": "HelloStack/LogBucket"
+      },
+      {
+        "var": "before",
+        "text": "LogBucketCC3B17E8"
+      },
+      {
+        "var": "after",
+        "text": "InnerLogBucket9F27E4FF"
+      },
+      {
+        "var": "separate_stack",
+        "text": "in a separate template",
+        "expect": true
+      },
+      {
+        "var": "replaced",
+        "text": "new logical ID = a different resource",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-037",
+    "section": "Synthesise a template with node",
+    "example": "Synthesise and list the assembly",
+    "code": "listing = ['HelloStack.assets.json', 'HelloStack.metadata.json', 'HelloStack.template.json',\n           'cdk.out', 'manifest.json', 'tree.json', 'validation-report.json']\nfiles = {path.rsplit('.', 1)[0]: path for path in listing if path.endswith('.template.json')}\nstack = 'HelloStack'\nmanifest = {'artifacts': {stack: {'type': 'aws:cloudformation:stack',\n                                  'properties': {'templateFile': stack + '.template.json'}}}}\ntemplate_file = manifest['artifacts'][stack]['properties']['templateFile']\ntemplate_is_listed = files.get(stack + '.template') == template_file\nindex_file, = [name for name in listing if name.split('.')[0] == 'manifest']\n",
+    "claims": [
+      {
+        "var": "template_is_listed",
+        "text": "HelloStack.template.json",
+        "expect": true
+      },
+      {
+        "var": "index_file",
+        "text": "manifest.json"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-038",
+    "section": "Synthesise a template with node",
+    "example": "Find the bucket and the bootstrap rule in the template",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\nlogical_id = cdk_child_id('HelloStack/LogBucket/Resource')\noptions = {'versioned': True}\ntemplate = {'Resources': {logical_id: {'Type': 'AWS::S3::Bucket', 'Properties': {\n                'VersioningConfiguration': {'Status': 'Enabled' if options['versioned'] else 'Suspended'}}}},\n            'Parameters': {'BootstrapVersion': {'Default': '/cdk-bootstrap/hnb659fds/version'}},\n            'Rules': {'CheckBootstrapVersion': {'Ref': 'BootstrapVersion'}}}\nbuckets = {name: item for name, item in template['Resources'].items() if item['Type'] == 'AWS::S3::Bucket'}\nname, = buckets\nstatus = buckets[name]['Properties']['VersioningConfiguration']['Status']\nresource = f\"{name} of type {buckets[name]['Type']}\"\ncheck = template['Rules']['CheckBootstrapVersion']\nbootstrap_reference = template['Parameters'][check['Ref']]['Default'].startswith('/cdk-bootstrap/')\n",
+    "claims": [
+      {
+        "var": "resource",
+        "text": "LogBucketCC3B17E8 of type AWS::S3::Bucket"
+      },
+      {
+        "var": "status",
+        "text": "Enabled"
+      },
+      {
+        "var": "bootstrap_reference",
+        "text": "check the account was bootstrapped before deploy",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-039",
+    "section": "Read cdk.json and context",
+    "example": "Why does the tag say unset?",
+    "code": "cdk_json = {'context': {'envName': 'dev'}}\ndef make_tag(app_options):\n    return app_options.get('context', {}).get('envName', 'unset')\nplain = make_tag({'outdir': 'cdk.out'})\nfrom_file = make_tag({'outdir': 'cdk.out', 'context': cdk_json['context']})\ncli = 'cdk synth -c envName=qa'.split()\nkey, _, value = cli[cli.index('-c') + 1].partition('=')\nexplicit = make_tag({'context': cdk_json['context'] | {key: value}})\nfix = plain != from_file and from_file == cdk_json['context']['envName']\n",
+    "claims": [
+      {
+        "var": "plain",
+        "text": "unset"
+      },
+      {
+        "var": "fix",
+        "text": "Pass the context into new App",
+        "expect": true
+      },
+      {
+        "var": "explicit",
+        "text": "qa"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-040",
+    "section": "Explain environments",
+    "example": "Tell the two forms apart from a log and a template",
+    "code": "settings = {'HelloAgnostic': {}, 'HelloExplicit': {'account': '111122223333', 'region': 'eu-west-1'}}\noutputs = {stack: {'BucketRegion': {'Value': env.get('region', {'Ref': 'AWS::Region'})}}\n           for stack, env in settings.items()}\nagnostic, = [stack for stack, env in settings.items() if not env]\nregion_ref = outputs[agnostic]['BucketRegion']['Value']\nref_summary = '{' + ', '.join(f'\"{key}\": \"{value}\"' for key, value in region_ref.items()) + '}'\nexplicit = outputs['HelloExplicit']['BucketRegion']['Value']\n",
+    "claims": [
+      {
+        "var": "agnostic",
+        "text": "HelloAgnostic"
+      },
+      {
+        "var": "ref_summary",
+        "text": "{\"Ref\": \"AWS::Region\"}"
+      },
+      {
+        "var": "explicit",
+        "text": "eu-west-1"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-041",
+    "section": "Explain environments",
+    "example": "Why Vpc.fromLookup fails in one form and not the other",
+    "code": "def lookup(env, context):\n    if not env.get('account') or not env.get('region'):\n        raise ValueError('account/region are not specified')\n    key = (f\"vpc-provider:account={env['account']}:filter.isDefault=true:region={env['region']}\"\n           ':returnAsymmetricSubnets=true')\n    if key in context:\n        return context[key], []\n    return 'vpc-12345', [{'key': key, 'provider': 'vpc-provider'}]\nhas_error = False\ntry:\n    lookup({}, {})\nexcept ValueError as error:\n    has_error = 'account/region' in str(error)\nenv = {'account': '111122223333', 'region': 'eu-west-1'}\nvpc_id, missing = lookup(env, {})\nkey, = [request['key'] for request in missing]\n_, missing_with_context = lookup(env, {key: 'vpc-example'})\npending = bool(missing) and not missing_with_context\n",
+    "claims": [
+      {
+        "var": "has_error",
+        "text": "account/region are not specified",
+        "expect": true
+      },
+      {
+        "var": "vpc_id",
+        "text": "vpc-12345"
+      },
+      {
+        "var": "key",
+        "text": "vpc-provider:account=111122223333:filter.isDefault=true:region=eu-west-1:returnAsymmetricSubnets=true"
+      },
+      {
+        "var": "pending",
+        "text": "pending lookup in manifest.json",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-042",
+    "section": "Explain bootstrapping",
+    "example": "Find the bootstrap check inside a synthesised template",
+    "code": "parameters = {'BootstrapVersion': {'Type': 'AWS::SSM::Parameter::Value<String>',\n                                    'Default': '/cdk-bootstrap/hnb659fds/version'}}\nrule = {'Fn::Not': [{'Fn::Contains': [['1', '2', '3', '4', '5'], {'Ref': 'BootstrapVersion'}]}]}\nrejected, reference = rule['Fn::Not'][0]['Fn::Contains']\npath = parameters[reference['Ref']]['Default']\nminimum = next(version for version in range(1, len(rejected) + 2) if str(version) not in rejected)\ndescription = f'version {minimum} or newer'\n",
+    "claims": [
+      {
+        "var": "path",
+        "text": "/cdk-bootstrap/hnb659fds/version"
+      },
+      {
+        "var": "description",
+        "text": "version 6 or newer"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-043",
+    "section": "Explain bootstrapping",
+    "example": "Name the bucket and role an asset will use, and read the failure",
+    "code": "env = {'account': '111122223333', 'region': 'eu-west-1'}\nqualifier = 'hnb659fds'\nsuffix = f\"{env['account']}-{env['region']}\"\nbucket = '-'.join(('cdk', qualifier, 'assets', suffix))\nrole = '-'.join(('cdk', qualifier, 'file-publishing-role', suffix))\nbootstrap_name = '/'.join(('', 'cdk-bootstrap', qualifier, 'version'))\nssm = {}\nneeds_bootstrap = bootstrap_name not in ssm\nbootstrap_target = f\"aws://{env['account']}/{env['region']}\" if needs_bootstrap else ''\n",
+    "claims": [
+      {
+        "var": "bucket",
+        "text": "cdk-hnb659fds-assets-111122223333-eu-west-1"
+      },
+      {
+        "var": "role",
+        "text": "cdk-hnb659fds-file-publishing-role-111122223333-eu-west-1"
+      },
+      {
+        "var": "needs_bootstrap",
+        "text": "The environment is not bootstrapped",
+        "expect": true
+      },
+      {
+        "var": "bootstrap_target",
+        "text": "aws://111122223333/eu-west-1"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-044",
+    "section": "Explain bootstrapping",
+    "example": "Which environments need a bootstrap before the next release?",
+    "code": "account = '111122223333'\nregion_by_stack = {'HelloAgnostic': None, 'HelloExplicit': 'eu-west-1',\n                   'HelloUsEast': 'us-east-1', 'HelloFromEnv': None}\nenvironments = {stack: f'aws://{account}/{region}' if region else 'aws://unknown-account/unknown-region'\n                for stack, region in region_by_stack.items()}\nbootstrapped = {f'aws://{account}/eu-west-1'}\nunknown = {stack for stack, environment in environments.items() if 'unknown-' in environment}\nneed, = {environment for stack, environment in environments.items() if stack not in unknown} - bootstrapped\nmanual_resolution = len(unknown) == 2 and all(region_by_stack[stack] is None for stack in unknown)\n",
+    "claims": [
+      {
+        "var": "need",
+        "text": "aws://111122223333/us-east-1"
+      },
+      {
+        "var": "manual_resolution",
+        "text": "two agnostic stacks depend on the profile",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-045",
+    "section": "Write the same stack in Python",
+    "example": "Translate one line: the versioned bucket",
+    "code": "typescript = \"new s3.Bucket(this, 'LogBucket', { versioned: true });\"\ncall, _, args = typescript.removeprefix('new ').partition('(')\nscope, name, options = [part.strip() for part in args.removesuffix(');').split(',', 2)]\nkey, _, value = options.strip('{} ').partition(': ')\npython_scope = {'this': 'self'}[scope]\npython_value = {'true': True, 'false': False}[value]\npython_call = f'{call}({python_scope}, \"{name.strip(chr(39))}\", {key}={python_value})'\n",
+    "claims": [
+      {
+        "var": "python_call",
+        "text": "s3.Bucket(self, \"LogBucket\", versioned=True)"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-046",
+    "section": "Write the same stack in Python",
+    "example": "Translate the whole stack file and app",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\napp_calls = {'HelloAgnostic': {}, 'HelloExplicit': {'account': '111122223333', 'region': 'eu-west-1'}}\nbucket_call = {'id': 'LogBucket', 'versioned': True}\ntemplates = {stack: {'Resources': {cdk_child_id(stack + '/' + bucket_call['id'] + '/Resource'): {\n                 'Type': 'AWS::S3::Bucket', 'Properties': {\n                     'VersioningConfiguration': {'Status': 'Enabled' if bucket_call['versioned'] else 'Suspended'}}}}}\n             for stack in app_calls}\nagnostic, = [stack for stack, env in app_calls.items() if not env]\nlogical_id, = templates[agnostic]['Resources']\nitem = templates[agnostic]['Resources'][logical_id]\nbucket = f\"{item['Type']} {logical_id}\"\nversioning = f\"VersioningConfiguration Status {item['Properties']['VersioningConfiguration']['Status']}\"\n",
+    "claims": [
+      {
+        "var": "bucket",
+        "text": "AWS::S3::Bucket LogBucketCC3B17E8"
+      },
+      {
+        "var": "versioning",
+        "text": "VersioningConfiguration Status Enabled"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-047",
+    "section": "Tell L1, L2 and L3 apart",
+    "example": "Classify three names from the table",
+    "code": "imports = {'CfnBucket': 'aws-cdk-lib/aws-s3', 'Bucket': 'aws-cdk-lib/aws-s3',\n           'ApplicationLoadBalancedFargateService': 'aws-cdk-lib/aws-ecs-patterns'}\ndef level(name, module):\n    if module.endswith('-patterns'):\n        return 'L3'\n    return 'L1' if name.startswith('Cfn') else 'L2'\nclassified = [f'{name} = {level(name, module)}' for name, module in imports.items()]\nraw, wrapper, pattern = classified\n",
+    "claims": [
+      {
+        "var": "raw",
+        "text": "CfnBucket = L1"
+      },
+      {
+        "var": "wrapper",
+        "text": "Bucket = L2"
+      },
+      {
+        "var": "pattern",
+        "text": "ApplicationLoadBalancedFargateService = L3"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-048",
+    "section": "Tell L1, L2 and L3 apart",
+    "example": "Confirm the levels with a script",
+    "code": "# Treat the recorded diagnostic lines as a fixture for classification.\nrows = '''CfnBucket isCfnResource=true defaultChild=none\nBucket isCfnResource=false defaultChild=CfnBucket\nApplicationLoadBalancedFargateService isCfnResource=false defaultChild=none'''\nresource_counts = 'RawBucket 1 | ReportBucket 1 | Web 13'\ncounts = {name: int(count) for name, count in (part.split() for part in resource_counts.split('|'))}\nraw, wrapper, pattern = [dict(token.split('=') for token in line.split()[1:]) for line in rows.splitlines()]\nis_l1 = raw['isCfnResource'] == 'true' and counts['RawBucket'] == 1\nis_l2 = (wrapper['isCfnResource'] == 'false' and wrapper['defaultChild'] == 'CfnBucket'\n         and counts['ReportBucket'] == 1 and is_l1)\nis_l3 = pattern['isCfnResource'] == 'false' and pattern['defaultChild'] == 'none' and counts['Web'] > 1\n",
+    "claims": [
+      {
+        "var": "is_l1",
+        "text": "CfnBucket is L1",
+        "expect": true
+      },
+      {
+        "var": "is_l2",
+        "text": "Bucket is L2 (its default child is a CfnBucket)",
+        "expect": true
+      },
+      {
+        "var": "is_l3",
+        "text": "the pattern is L3 (13 CfnResource objects)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-049",
+    "section": "Tell L1, L2 and L3 apart",
+    "example": "A name that lies: an aliased import",
+    "code": "statement = \"import { CfnBucket as Bucket } from 'aws-cdk-lib/aws-s3';\"\nimported, alias = statement.split('{')[1].split('}')[0].strip().split(' as ')\nconstructors = {alias: imported}\nknown_props = {'CfnBucket': {'versioningConfiguration'}, 'Bucket': {'versioned'}}\nrequested = {'versioned': True}\nrejects = bool(requested.keys() - known_props[constructors[alias]])\naliased_l1 = constructors[alias].startswith('Cfn') and alias != constructors[alias]\nl1_options = {'versioningConfiguration': {'status': 'Enabled' if requested['versioned'] else 'Suspended'}}\nl1_fixed = not (l1_options.keys() - known_props[constructors[alias]])\nl2_fixed = not (requested.keys() - known_props[alias])\n",
+    "claims": [
+      {
+        "var": "aliased_l1",
+        "text": "L1 CfnBucket under the alias Bucket",
+        "expect": true
+      },
+      {
+        "var": "rejects",
+        "text": "the L1 props type rejects it",
+        "expect": true
+      },
+      {
+        "var": "l1_fixed",
+        "text": "versioningConfiguration: { status: 'Enabled' }",
+        "expect": true
+      },
+      {
+        "var": "l2_fixed",
+        "text": "import the real Bucket (L2) and keep versioned: true",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-050",
+    "section": "Compare L1 and L2 output for a bucket",
+    "example": "Synthesise the bare pair and list the two differences",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\nraw_id = 'ReportBucket'\nwrapped_id = cdk_child_id('BucketL2/' + raw_id + '/Resource')\nraw_bucket = {'Type': 'AWS::S3::Bucket'}\ndefaults = dict.fromkeys(('DeletionPolicy', 'UpdateReplacePolicy'), 'Retain')\nwrapped_bucket = raw_bucket | defaults\nlogical_ids = f'{wrapped_id} (L2) vs {raw_id} (L1)'\nretained = {key: wrapped_bucket[key] for key in wrapped_bucket.keys() - raw_bucket.keys()} == defaults\nno_props = all('Properties' not in bucket for bucket in [wrapped_bucket, raw_bucket])\n",
+    "claims": [
+      {
+        "var": "logical_ids",
+        "text": "ReportBucket577F0FCD (L2) vs ReportBucket (L1)"
+      },
+      {
+        "var": "retained",
+        "text": "DeletionPolicy Retain and UpdateReplacePolicy Retain on the L2",
+        "expect": true
+      },
+      {
+        "var": "no_props",
+        "text": "Neither has Properties",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-051",
+    "section": "Compare L1 and L2 output for a bucket",
+    "example": "List what L2 set and what L1 needs by hand",
+    "code": "def l2_bucket(options):\n    properties = {}\n    if 'versioned' in options:\n        properties['VersioningConfiguration'] = {'Status': 'Enabled' if options['versioned'] else 'Suspended'}\n    if options.get('blockPublicAccess') == 'BLOCK_ALL':\n        properties['PublicAccessBlockConfiguration'] = dict.fromkeys(\n            ('BlockPublicAcls', 'BlockPublicPolicy', 'IgnorePublicAcls', 'RestrictPublicBuckets'), True)\n    if options.get('encryption') == 'S3_MANAGED':\n        properties['BucketEncryption'] = {'ServerSideEncryptionConfiguration': [\n            {'ServerSideEncryptionByDefault': {'SSEAlgorithm': 'AES256'}}]}\n    return {'Type': 'AWS::S3::Bucket', 'Properties': properties,\n            'DeletionPolicy': 'Retain', 'UpdateReplacePolicy': 'Retain'}\n\ndef ssl_policy(bucket_id):\n    arn = {'Fn::GetAtt': [bucket_id, 'Arn']}\n    return {'Type': 'AWS::S3::BucketPolicy', 'Properties': {'Bucket': {'Ref': bucket_id},\n            'PolicyDocument': {'Version': '2012-10-17', 'Statement': [{\n                'Effect': 'Deny', 'Action': 's3:*', 'Principal': '*',\n                'Resource': [arn, {'Fn::Join': ['', [arn, '/*']]}],\n                'Condition': {'Bool': {'aws:SecureTransport': 'false'}}}]}}}\n\noptions = {'versioned': True, 'blockPublicAccess': 'BLOCK_ALL', 'encryption': 'S3_MANAGED', 'enforceSSL': True}\n\nresource = l2_bucket(options)\npolicy = ssl_policy('ReportBucket') if options.get('enforceSSL') else {}\nproperties = resource['Properties']\nstatement, = policy['Properties']['PolicyDocument']['Statement']\nproperty_blocks = len(properties) == 3 and all(properties.values())\nretention = sum(resource.get(key) == 'Retain' for key in ('DeletionPolicy', 'UpdateReplacePolicy'))\nretain_pair = retention == 2\nssl = (policy['Type'] == 'AWS::S3::BucketPolicy' and statement['Effect'] == 'Deny'\n       and statement['Condition']['Bool']['aws:SecureTransport'] == 'false')\n",
+    "claims": [
+      {
+        "var": "property_blocks",
+        "text": "three property blocks",
+        "expect": true
+      },
+      {
+        "var": "retain_pair",
+        "text": "two Retain policies",
+        "expect": true
+      },
+      {
+        "var": "ssl",
+        "text": "BucketPolicy resource with its policy document",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-052",
+    "section": "Compare L1 and L2 output for a bucket",
+    "example": "Prove the two templates are the same despite the hash",
+    "code": "def l2_bucket(options):\n    properties = {}\n    if 'versioned' in options:\n        properties['VersioningConfiguration'] = {'Status': 'Enabled' if options['versioned'] else 'Suspended'}\n    if options.get('blockPublicAccess') == 'BLOCK_ALL':\n        properties['PublicAccessBlockConfiguration'] = dict.fromkeys(\n            ('BlockPublicAcls', 'BlockPublicPolicy', 'IgnorePublicAcls', 'RestrictPublicBuckets'), True)\n    if options.get('encryption') == 'S3_MANAGED':\n        properties['BucketEncryption'] = {'ServerSideEncryptionConfiguration': [\n            {'ServerSideEncryptionByDefault': {'SSEAlgorithm': 'AES256'}}]}\n    return {'Type': 'AWS::S3::Bucket', 'Properties': properties,\n            'DeletionPolicy': 'Retain', 'UpdateReplacePolicy': 'Retain'}\n\ndef ssl_policy(bucket_id):\n    arn = {'Fn::GetAtt': [bucket_id, 'Arn']}\n    return {'Type': 'AWS::S3::BucketPolicy', 'Properties': {'Bucket': {'Ref': bucket_id},\n            'PolicyDocument': {'Version': '2012-10-17', 'Statement': [{\n                'Effect': 'Deny', 'Action': 's3:*', 'Principal': '*',\n                'Resource': [arn, {'Fn::Join': ['', [arn, '/*']]}],\n                'Condition': {'Bool': {'aws:SecureTransport': 'false'}}}]}}}\n\noptions = {'versioned': True, 'blockPublicAccess': 'BLOCK_ALL', 'encryption': 'S3_MANAGED', 'enforceSSL': True}\n\nlogical_id = 'ReportBucket'\nhashed = 'ReportBucket577F0FCD'\nl1 = {logical_id: {'Type': 'AWS::S3::Bucket', 'DeletionPolicy': 'Retain', 'UpdateReplacePolicy': 'Retain',\n       'Properties': {'VersioningConfiguration': {'Status': 'Enabled'},\n                      'PublicAccessBlockConfiguration': {'BlockPublicAcls': True, 'BlockPublicPolicy': True,\n                                                         'IgnorePublicAcls': True, 'RestrictPublicBuckets': True},\n                      'BucketEncryption': {'ServerSideEncryptionConfiguration': [\n                          {'ServerSideEncryptionByDefault': {'SSEAlgorithm': 'AES256'}}]}}},\n      'ReportBucketPolicy': {\n          'Type': 'AWS::S3::BucketPolicy',\n          'Properties': {\n              'Bucket': {'Ref': logical_id},\n              'PolicyDocument': {'Version': '2012-10-17', 'Statement': [{\n                  'Effect': 'Deny', 'Principal': '*', 'Action': 's3:*',\n                  'Resource': [{'Fn::GetAtt': [logical_id, 'Arn']},\n                               {'Fn::Join': ['', [{'Fn::GetAtt': [logical_id, 'Arn']}, '/*']]}],\n                  'Condition': {'Bool': {'aws:SecureTransport': 'false'}}}]}}}}\nl2 = {hashed: l2_bucket(options), 'ReportBucketPolicyA15D85AD': ssl_policy(hashed)}\ndef normalize(value):\n    if isinstance(value, dict):\n        return {normalize(key): normalize(item) for key, item in value.items()}\n    if isinstance(value, list):\n        return [normalize(item) for item in value]\n    if isinstance(value, str) and value.startswith('ReportBucket'):\n        tail = value[-8:]\n        if len(tail) == 8 and all(char in '0123456789ABCDEF' for char in tail):\n            return value[:-8]\n    return value\nonly_ids_differ = l1 != l2 and normalize(l1) == normalize(l2)\nsame = f'same after removing hash suffixes: {only_ids_differ}'\nl2[hashed]['Properties']['VersioningConfiguration']['Status'] = 'Suspended'\ndetects_real_difference = normalize(l1) != normalize(l2)\nrejects_non_id_changes = only_ids_differ and detects_real_difference\n",
+    "claims": [
+      {
+        "var": "same",
+        "text": "same after removing hash suffixes: True"
+      },
+      {
+        "var": "rejects_non_id_changes",
+        "text": "Only logical IDs differ",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-053",
+    "section": "Define a Lambda function from a local folder",
+    "example": "Synthesise a function and find the asset folder",
+    "code": "stack = 'FleetReportStack'\noutdir = 'cdk.out.fn'\ncode = {'source': 'handler', 'handler': 'app.handler'}\nsource_dir = {'handler': {'app.py': 'def handler(event, context): return {\"status\": \"ok\", \"source\": \"fleet-report\"}'}}\nstaged_hash = 'd956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb'\nmanifest = {'files': {staged_hash: {'source': {'path': f'asset.{staged_hash}', 'packaging': 'zip'}}}}\nasset_folder = manifest['files'][staged_hash]['source']['path']\nassembly = {f'{stack}{suffix}': {} for suffix in ('.template.json', '.assets.json')}\nassembly.update({'manifest.json': {}, 'tree.json': {}, asset_folder: source_dir[code['source']].copy()})\nmodule, _, symbol = code['handler'].partition('.')\nhandler_file, = [name for name, body in assembly[asset_folder].items()\n                 if name == module + '.py' and f'def {symbol}(' in body]\nstaged = outdir == 'cdk.out.fn' and assembly[asset_folder][handler_file] == source_dir[code['source']][handler_file]\nstack_files = ', '.join(name for name in assembly if name != asset_folder)\n",
+    "claims": [
+      {
+        "var": "asset_folder",
+        "text": "asset.d956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb"
+      },
+      {
+        "var": "handler_file",
+        "text": "app.py"
+      },
+      {
+        "var": "staged",
+        "text": "which holds app.py",
+        "expect": true
+      },
+      {
+        "var": "stack_files",
+        "text": "FleetReportStack.template.json, FleetReportStack.assets.json, manifest.json, tree.json"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-054",
+    "section": "Define a Lambda function from a local folder",
+    "example": "Match the S3Key in the template to the asset folder",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\nfolder = 'asset.d956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb'\ntenant_pattern = 'cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}'\ntemplate = {'Resources': {cdk_child_id('FleetReportStack/ReportFn/Resource'): {\n    'Type': 'AWS::Lambda::Function', 'Properties': {'Code': {\n        'S3Key': 'd956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb.zip',\n        'S3Bucket': {'Fn::Sub': tenant_pattern}}}}}}\nlogical_id, = [name for name, cfg in template['Resources'].items() if cfg['Type'] == 'AWS::Lambda::Function']\ncode = template['Resources'][logical_id]['Properties']['Code']\nkey = code['S3Key']\nsame_hash = key.endswith('.zip') and key.removesuffix('.zip') == folder.removeprefix('asset.')\npattern = code['S3Bucket']['Fn::Sub']\naccount_independent = ('${AWS::AccountId}' in pattern and '${AWS::Region}' in pattern and\n                       not any(pattern[i:i+12].isdigit() for i in range(len(pattern) - 11)))\n",
+    "claims": [
+      {
+        "var": "logical_id",
+        "text": "ReportFnA6F5CCA6"
+      },
+      {
+        "var": "key",
+        "text": "d956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb.zip"
+      },
+      {
+        "var": "same_hash",
+        "text": "identical to the asset folder hash",
+        "expect": true
+      },
+      {
+        "var": "account_independent",
+        "text": "the template has no account id",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-055",
+    "section": "Define a Lambda function from a local folder",
+    "example": "Fix a wrong asset path and prove the hash follows the content",
+    "code": "# Compare the recorded synth listings and derive the CloudFormation code change.\npath_parts = ('dist', '..', 'handlr')\nsource_folders = {'handler': {'app.py': {'status': 'ok', 'source': 'fleet-report'}}}\ndef resolve_relative(parts):\n    resolved = []\n    for part in parts:\n        if part == '..':\n            resolved.pop()\n        else:\n            resolved.append(part)\n    return '/'.join(resolved)\n\nbad_directory = resolve_relative(path_parts)\nmatches = [name for name in source_folders\n           if any(name[:i] + name[i + 1:] == bad_directory for i in range(len(name)))]\nfixed, = matches\nrepaired_path = resolve_relative(path_parts[:-1] + (fixed,))\nrepaired = bad_directory not in source_folders and repaired_path in source_folders\noriginal = source_folders[fixed]['app.py']\nmodified = original | {'v': 2}\nfolders = ['asset.d956f08815e7ebb3aac268c1e732e74e131913c8471f62d09bc367c77c7e8ffb',\n           'asset.4cb0d1ffe50e02a28fb47d8610d8fffb07b5063c48451fc3b1677700b9a0ec5e']\nold_code, new_code = [{'S3Key': folder.removeprefix('asset.') + '.zip'} for folder in folders]\nchanges_code = original != modified and old_code != new_code\nafter = new_code['S3Key'].removesuffix('.zip')\n",
+    "claims": [
+      {
+        "var": "repaired",
+        "text": "handlr to handler",
+        "expect": true
+      },
+      {
+        "var": "after",
+        "text": "4cb0d1ffe50e02a28fb47d8610d8fffb07b5063c48451fc3b1677700b9a0ec5e"
+      },
+      {
+        "var": "changes_code",
+        "text": "S3Key changes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-056",
+    "section": "Add a bucket and pass its name to the function",
+    "example": "Pass the bucket name and read the Ref",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\nbucket = {'logical_id': cdk_child_id('FleetReportStack/ReportBucket/Resource')}\nfunction_environment = {'BUCKET_NAME': 'this.bucket.bucketName'}\ndef render(token):\n    if token == 'this.bucket.bucketName':\n        return {'Ref': bucket['logical_id']}\n    return token\nfunction = {'Environment': {'Variables': {name: render(value) for name, value in function_environment.items()}}}\nkey, = function['Environment']['Variables']['BUCKET_NAME']\nlogical_id = function['Environment']['Variables']['BUCKET_NAME'][key]\nvalue = f'{{ \"{key}\": \"{logical_id}\" }}'\n",
+    "claims": [
+      {
+        "var": "value",
+        "text": "{ \"Ref\": \"ReportBucket577F0FCD\" }"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-057",
+    "section": "Add a bucket and pass its name to the function",
+    "example": "Find why the variable holds text and not a Ref",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\nlogical_id = cdk_child_id('FleetReportStack/ReportBucket/Resource')\ntokens = {'bucketName': {'Ref': logical_id}, 'bucketArn': {'Fn::GetAtt': [logical_id, 'Arn']}}\nwrites = [('BUCKET_NAME', 'fleet-report-bucket'), ('BUCKET_ARN', 'bucketArn'),\n          ('BUCKET_NAME', 'bucketName')]\ndef resolve(assignments):\n    variables = {}\n    for name, value in assignments:\n        variables[name] = tokens.get(value, value)\n    return variables\nactual = resolve(writes)\nname = actual['BUCKET_NAME']['Ref']\narn = actual['BUCKET_ARN']['Fn::GetAtt']\nrendered = '{\"Ref\":\"' + name + '\"},\"BUCKET_ARN\":{\"Fn::GetAtt\":[\"' + '\",\"'.join(arn) + '\"]}'\nliteral = resolve(writes[:-1])['BUCKET_NAME']\n",
+    "claims": [
+      {
+        "var": "rendered",
+        "text": "{\"Ref\":\"ReportBucket577F0FCD\"},\"BUCKET_ARN\":{\"Fn::GetAtt\":[\"ReportBucket577F0FCD\",\"Arn\"]}"
+      },
+      {
+        "var": "literal",
+        "text": "fleet-report-bucket"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-058",
+    "section": "Grant the least access needed",
+    "example": "Read the policy that grantRead generates",
+    "code": "from math import sin\n\ndef cdk_child_id(path):\n    # The CDK hashes the stack-relative path, including the L1 child named Resource.\n    relative = path.split('/')[1:]\n    message = '/'.join(relative).encode('utf-8')\n    size = len(message)\n    padded = message + bytes([128]) + bytes((55 - size) % 64) + (size * 8).to_bytes(8, 'little')\n    mask = (1 << 32) - 1\n    state = (0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476)\n    shifts = ((7, 12, 17, 22), (5, 9, 14, 20), (4, 11, 16, 23), (6, 10, 15, 21))\n    constants = [int(abs(sin(i)) * (1 << 32)) for i in range(1, 65)]\n    for offset in range(0, len(padded), 64):\n        block = padded[offset:offset + 64]\n        words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n        a, b, c, d = state\n        for index in range(64):\n            group = index // 16\n            if group == 0:\n                f, word = (b & c) | (~b & d), index\n            elif group == 1:\n                f, word = (d & b) | (~d & c), (5 * index + 1) % 16\n            elif group == 2:\n                f, word = b ^ c ^ d, (3 * index + 5) % 16\n            else:\n                f, word = c ^ (b | ~d), (7 * index) % 16\n            value = (a + f + constants[index] + words[word]) & mask\n            shift = shifts[group][index % 4]\n            rotated = (value << shift) | (value >> (32 - shift))\n            a, b, c, d = d, (b + rotated) & mask, b, c\n        state = tuple((start + end) & mask for start, end in zip(state, (a, b, c, d)))\n    human = ''.join(part for part in relative if part != 'Resource')\n    return human + state[0].to_bytes(4, 'little').hex().upper()\n\n# Model the permission categories selected by the worked grantRead call.\ngrant = {'service': 's3', 'prefixes': ('GetObject', 'GetBucket', 'List'), 'effect': 'Allow'}\nbucket_id = cdk_child_id('FleetReportStack/ReportBucket/Resource')\nbucket_arn = {'Fn::GetAtt': [bucket_id, 'Arn']}\nstatement = {'Effect': grant['effect'],\n             'Action': [f\"{grant['service']}:{prefix}*\" for prefix in grant['prefixes']],\n             'Resource': [bucket_arn, {'Fn::Join': ['', [bucket_arn, '/*']]}]}\nactions = ', '.join(statement['Action'])\nbase, objects = statement['Resource']\ndelimiter, pieces = objects['Fn::Join']\nscope = base['Fn::GetAtt'] == [bucket_id, 'Arn'] and not delimiter and pieces == [base, '/*']\n",
+    "claims": [
+      {
+        "var": "actions",
+        "text": "s3:GetObject*, s3:GetBucket*, s3:List*"
+      },
+      {
+        "var": "scope",
+        "text": "the bucket ARN via Fn::GetAtt ReportBucket...Arn, plus the same ARN joined with /*",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-059",
+    "section": "Explain how assets are published",
+    "example": "Find the asset hash in cdk.out",
+    "code": "staging_folder = 'asset.20f17cb5766f718ec8665426833aef973d16fd45c1f07a7f660947fba860ad9e'\nassets = {'files': {'20f17cb5766f718ec8665426833aef973d16fd45c1f07a7f660947fba860ad9e': {\n    'source': {'path': staging_folder, 'packaging': 'zip'}}}}\nstaged = staging_folder.partition('.')[2]\nasset_key, = [key for key, file in assets['files'].items() if file['source']['path'] == staging_folder]\nmatched = staged == asset_key and len(asset_key) == 64 and all(char in '0123456789abcdef' for char in asset_key)\nprefix = f'{asset_key[:8]}...'\n",
+    "claims": [
+      {
+        "var": "matched",
+        "text": "the folder suffix and the key",
+        "expect": true
+      },
+      {
+        "var": "prefix",
+        "text": "20f17cb5..."
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-060",
+    "section": "Explain how assets are published",
+    "example": "Show that a code edit changes the hash",
+    "code": "# The two observed folder names supply the CDK fingerprints for the model.\ndef code_location(staged_path):\n    prefix, _, fingerprint = staged_path.partition('.')\n    if prefix == 'asset' and len(fingerprint) == 64:\n        return fingerprint + '.zip'\nstaged = ('asset.20f17cb5766f718ec8665426833aef973d16fd45c1f07a7f660947fba860ad9e',\n          'asset.202b0d78590e2c29de4461038911b6adfef23d52f1e090a80f36a40c6a617d3b')\nbefore, after = map(code_location, staged)\nprior_uploads = {before}\nuploads = {after} - prior_uploads\nnew_upload = len(uploads) == 1 and before not in uploads and before != after\nupdate = new_upload and before != after\nreport = f'{before[:8]}... to {after[:8]}...'\n",
+    "claims": [
+      {
+        "var": "report",
+        "text": "20f17cb5... to 202b0d78..."
+      },
+      {
+        "var": "update",
+        "text": "a new zip is uploaded and the function updates",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-061",
+    "section": "Explain how assets are published",
+    "example": "Explain a failing deploy: 'not bootstrapped'",
+    "code": "def release(asset_bucket_exists):\n    steps = ['declare', 'synthesise', 'publish', 'deploy']\n    done = []\n    resources = []\n    for number, name in enumerate(steps, 1):\n        if name == 'publish' and not asset_bucket_exists:\n            return f'step {number}, {name}', done, resources\n        if name == 'deploy':\n            resources.append('ReportFn')\n        done.append(name)\n    return None, done, resources\nfailed_step, completed, created = release(False)\nretry_step, retry_completed, retry_created = release(True)\nno_partial_resources = completed == ['declare', 'synthesise'] and not created\nredeploy = retry_step is None and retry_completed[-1] == 'deploy' and bool(retry_created)\n",
+    "claims": [
+      {
+        "var": "failed_step",
+        "text": "step 3, publish"
+      },
+      {
+        "var": "no_partial_resources",
+        "text": "no resources were created",
+        "expect": true
+      },
+      {
+        "var": "redeploy",
+        "text": "Bootstrap the environment once, then redeploy",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-062",
+    "section": "Choose props, context or a parameter, and build dev and prod",
+    "example": "Build dev and prod from one class and compare",
+    "code": "memory_by_env = {'dev': 128, 'prod': 512}\ncontext = {'team': 'fleet-ops'}\ndef synthesise(env_name, context):\n    return {'MemorySize': memory_by_env[env_name],\n            'Tags': {'team': context.get('team', 'unassigned'), 'env': env_name}}\ndef description(stack, function):\n    return f\"{stack} has MemorySize {function['MemorySize']} and tag env={function['Tags']['env']}\"\ntemplates = {stack: synthesise(env, context) for stack, env in\n             [('FleetConfigDev', 'dev'), ('FleetConfigProd', 'prod')]}\ndev, prod = [description(stack, fn) for stack, fn in templates.items()]\nteam, = {fn['Tags']['team'] for fn in templates.values()}\nshared = f'both have team={team}'\n",
+    "claims": [
+      {
+        "var": "dev",
+        "text": "FleetConfigDev has MemorySize 128 and tag env=dev"
+      },
+      {
+        "var": "prod",
+        "text": "FleetConfigProd has MemorySize 512 and tag env=prod"
+      },
+      {
+        "var": "shared",
+        "text": "both have team=fleet-ops"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-063",
+    "section": "Read an SSM parameter",
+    "example": "Write the same reference in YAML and as a dynamic reference",
+    "code": "parameter = {'Type': 'AWS::SSM::Parameter::Value<String>', 'Default': '/fleet/dev/feature-flag'}\nreference = '{{resolve:ssm:/fleet/dev/display-name:3}}'\ndef valid_ssm(value, in_parameters):\n    if not value.startswith('{{resolve:ssm:') or not value.endswith('}}'):\n        return False\n    path, sep, version = value[14:-2].partition(':')\n    return path.startswith('/') and ((version.isdigit() and int(version) > 0) if sep else not in_parameters)\nunversioned = reference.rsplit(':', 1)[0] + '}}'\nproperty_form = valid_ssm(reference, False) and valid_ssm(unversioned, False)\nparameter_form = (parameter['Type'].startswith('AWS::SSM::Parameter::Value<')\n                  and parameter['Default'].startswith('/') and ':' not in parameter['Default'])\npinned_in_parameters = valid_ssm(reference, True) and not valid_ssm(unversioned, True)\n",
+    "claims": [
+      {
+        "var": "property_form",
+        "text": "optional (latest) in resource properties",
+        "expect": true
+      },
+      {
+        "var": "parameter_form",
+        "text": "the parameter type needs none",
+        "expect": true
+      },
+      {
+        "var": "pinned_in_parameters",
+        "text": "required for a resolve:ssm reference inside the Parameters section",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-064",
+    "section": "Run a first assertion test",
+    "example": "A passing test for public-access settings",
+    "code": "flags = ('BlockPublicAcls', 'BlockPublicPolicy', 'IgnorePublicAcls', 'RestrictPublicBuckets')\nbucket_type = 'AWS::S3::Bucket'\nstack = {'ReportBucket': {'Type': bucket_type, 'Properties': {'PublicAccessBlockConfiguration': dict.fromkeys(flags, True)}},\n         'Reporter': {'Type': 'AWS::Lambda::Function', 'Properties': {}}}\n\ndef public_access_matches(expected):\n    configs = [resource['Properties']['PublicAccessBlockConfiguration'] for resource in stack.values()\n               if resource['Type'] == bucket_type]\n    return [cfg for cfg in configs if all(cfg.get(key) is value for key, value in expected.items())]\n\ntests = {'bucket blocks public access': bool(public_access_matches(dict.fromkeys(flags, True)))}\npassed = sum(tests.values())\nfailed = len(tests) - passed\nlabel, = (name for name in tests if tests[name])\nsummary = f'pass {passed}, fail {failed}'\n",
+    "claims": [
+      {
+        "var": "label",
+        "text": "bucket blocks public access"
+      },
+      {
+        "var": "summary",
+        "text": "pass 1, fail 0"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-065",
+    "section": "Run a first assertion test",
+    "example": "Break the expectation and read the diff",
+    "code": "flags = ('BlockPublicAcls', 'BlockPublicPolicy', 'IgnorePublicAcls', 'RestrictPublicBuckets')\nbucket_type = 'AWS::S3::Bucket'\nstack = {'ReportBucket': {'Type': bucket_type, 'Properties': {'PublicAccessBlockConfiguration': dict.fromkeys(flags, True)}},\n         'Reporter': {'Type': 'AWS::Lambda::Function', 'Properties': {}}}\n\ndef public_access_matches(expected):\n    configs = [resource['Properties']['PublicAccessBlockConfiguration'] for resource in stack.values()\n               if resource['Type'] == bucket_type]\n    return [cfg for cfg in configs if all(cfg.get(key) is value for key, value in expected.items())]\n\nnormal = dict.fromkeys(flags, True)\nchanged = normal | {'BlockPublicAcls': False}\nfound = [resource for resource in stack.values() if resource['Type'] == bucket_type]\nif not public_access_matches(changed):\n    report = f'Template has {len(found)} resources with type {bucket_type}, but none match as expected'\n    config, = [bucket['Properties']['PublicAccessBlockConfiguration'] for bucket in found]\n    wrong, = [name for name in changed if config.get(name) is not changed[name]]\n    message = f'Expected {str(changed[wrong]).lower()} but received {str(config[wrong]).lower()}'\nrestored = f'pass {int(bool(public_access_matches(normal)))}'\n",
+    "claims": [
+      {
+        "var": "report",
+        "text": "Template has 1 resources with type AWS::S3::Bucket, but none match as expected"
+      },
+      {
+        "var": "message",
+        "text": "Expected false but received true"
+      },
+      {
+        "var": "wrong",
+        "text": "BlockPublicAcls"
+      },
+      {
+        "var": "restored",
+        "text": "pass 1"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-066",
+    "section": "Assert resource counts and matchers",
+    "example": "Count the functions",
+    "code": "function_type = 'AWS::Lambda::Function'\ntemplate = {'Reporter': {'Type': function_type}, 'ReportBucket': {'Type': 'AWS::S3::Bucket'},\n            'ReporterRole': {'Type': 'AWS::IAM::Role'}}\nactual = sum(resource['Type'] == function_type for resource in template.values())\ninitial_ok = actual == 1\nchanged_expectation = 2\nif actual != changed_expectation:\n    message = f'Expected {changed_expectation} resources of type {function_type} but found {actual}'\n",
+    "claims": [
+      {
+        "var": "initial_ok",
+        "text": "With 1 the test passes",
+        "expect": true
+      },
+      {
+        "var": "message",
+        "text": "Expected 2 resources of type AWS::Lambda::Function but found 1"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-067",
+    "section": "Assert resource counts and matchers",
+    "example": "Prove the function points at this bucket, and read an array failure",
+    "code": "resources = {'ReportBucket577F0FCD': {'Type': 'AWS::S3::Bucket'},\n             'Reporter': {'Type': 'AWS::Lambda::Function', 'Properties': {\n                 'Environment': {'Variables': {'REPORT_BUCKET': {'Ref': 'ReportBucket577F0FCD'}}}}},\n             'ReporterPolicy': {'Type': 'AWS::IAM::Policy', 'Properties': {'PolicyDocument': {\n                 'Statement': [{'Effect': 'Allow', 'Action': ['s3:PutObject'], 'Resource': 'arn:example'}]}}}}\nbucket, = [name for name, resource in resources.items() if resource['Type'] == 'AWS::S3::Bucket']\nvalue = resources['Reporter']['Properties']['Environment']['Variables']['REPORT_BUCKET']\nref_passes = value == {'Ref': bucket}\ntypes = {str: 'string', dict: 'object'}\nliteral = 'fleet-reports'\nif type(literal) is not type(value):\n    type_error = f'Expected type {types[type(literal)]} but received {types[type(value)]}'\nexpected = []\nactual = resources['ReporterPolicy']['Properties']['PolicyDocument']['Statement']\nif len(actual) > len(expected):\n    array_error = f'Too many elements in array (expecting {len(expected)}, got {len(actual)})'\nsubset_passes = any('Action' in item and {'s3:PutObject'} <= set(item['Action']) for item in actual)\n",
+    "claims": [
+      {
+        "var": "ref_passes",
+        "text": "The Ref-based test passes",
+        "expect": true
+      },
+      {
+        "var": "type_error",
+        "text": "Expected type string but received object"
+      },
+      {
+        "var": "array_error",
+        "text": "Too many elements in array (expecting 0, got 1)"
+      },
+      {
+        "var": "subset_passes",
+        "text": "objectLike + arrayWith version passes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-068",
+    "section": "Add a snapshot test",
+    "example": "Create the first snapshot",
+    "code": "path = 'test/snapshots/fleet-report.snapshot'\nfolder = 'test/snapshots'\ntemplate = {'Resources': {'ReportBucket': {'Type': 'AWS::S3::Bucket'},\n                          'Reporter': {'Type': 'AWS::Lambda::Function'}}}\nfiles = {}\ndef run(command):\n    args = command.split()\n    if '--test-update-snapshots' in args and path.startswith(folder + '/'):\n        files[path] = template\n    if path not in files:\n        return 'missing-snapshot error'\n    return f'pass {int(files[path] == template)}'\nregular = 'node --test dist/test/snap.test.js'\nmissing = run(regular)\ncreated = run('node --test-update-snapshots dist/test/snap.test.js')\npassing = run(regular)\nsaved = path in files and created == passing and 'Resources' in files[path]\n",
+    "claims": [
+      {
+        "var": "missing",
+        "text": "missing-snapshot error"
+      },
+      {
+        "var": "saved",
+        "text": "the file exists",
+        "expect": true
+      },
+      {
+        "var": "passing",
+        "text": "pass 1"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-069",
+    "section": "Add a snapshot test",
+    "example": "Updating that hides a bug",
+    "code": "flags = ('BlockPublicAcls', 'BlockPublicPolicy', 'IgnorePublicAcls', 'RestrictPublicBuckets')\nsnapshot = {'Timeout': 30} | dict.fromkeys(flags, True)\nintended = snapshot | {'Timeout': 60}\nmistaken = {'Timeout': 60}\ndef diff(before, after):\n    return {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}\nchanged = diff(snapshot, intended)\ncorrect = ', '.join(f'{key} {snapshot[key]} -> {intended[key]}' for key in sorted(changed))\nremoved = (diff(snapshot, mistaken) - changed) & snapshot.keys()\nfour = len(removed) == 4 and removed == set(flags)\nupdated_snapshot = mistaken.copy()\nsnapshot_passes = not diff(updated_snapshot, mistaken)\nfine_grained_passes = all(mistaken.get(flag) is True for flag in flags)\nhidden = snapshot_passes and not fine_grained_passes\n",
+    "claims": [
+      {
+        "var": "correct",
+        "text": "Timeout 30 -> 60"
+      },
+      {
+        "var": "four",
+        "text": "four extra removed lines",
+        "expect": true
+      },
+      {
+        "var": "hidden",
+        "text": "regenerating while the diff also removed the public-access block",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-070",
+    "section": "Enforce a policy with an aspect and annotation",
+    "example": "Assert the error with Annotations.fromStack",
+    "code": "def annotations(stack_id, actions):\n    path = '/' + '/'.join((stack_id, 'Worker', 'DefaultPolicy', 'Resource'))\n    return [(path, f'Action \"{action}\"') for action in actions if action == '*']\nbad = annotations('Bad', ['*'])\nclean = annotations('Clean', ['s3:GetObject'])\npath, = [path for path, message in bad if message == 'Action \"*\"']\ntests_pass = len(bad) == 1 and not clean\nif not clean:\n    message = f'Stack has {len(clean)} messages at path *. No matches found'\nat_expected_path = tests_pass and path == '/Bad/Worker/DefaultPolicy/Resource'\n",
+    "claims": [
+      {
+        "var": "path",
+        "text": "/Bad/Worker/DefaultPolicy/Resource"
+      },
+      {
+        "var": "at_expected_path",
+        "text": "Both tests pass",
+        "expect": true
+      },
+      {
+        "var": "message",
+        "text": "Stack has 0 messages at path *. No matches found"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-071",
+    "section": "Enforce a policy with an aspect and annotation",
+    "example": "A rule that is too narrow",
+    "code": "def errors(actions, service_wide=False):\n    return [action for action in actions if isinstance(action, str)\n            and (action == '*' or (service_wide and action.endswith(':*')))]\nsingle = ['s3:*']\nmixed = ['s3:GetObject', '*']\nprefix = ['s3:Get*']\ncurrent_unflagged = not errors(single)\ncurrent_flagged = errors(mixed) == ['*']\nfixed = errors(single, service_wide=True) == single\nprefix_passes = not errors(prefix, service_wide=True)\n",
+    "claims": [
+      {
+        "var": "current_unflagged",
+        "text": "'s3:*' passes unflagged",
+        "expect": true
+      },
+      {
+        "var": "current_flagged",
+        "text": "['s3:GetObject','*'] is flagged",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "s3:* test to expect an error",
+        "expect": true
+      },
+      {
+        "var": "prefix_passes",
+        "text": "Prefix wildcards such as s3:Get* would still pass",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-072",
+    "section": "Write a CI workflow that tests and synthesises",
+    "example": "Parse ci.yml and read its parts",
+    "code": "workflow = 'name: ci\\n\\non:\\n  pull_request:\\n    branches: [main]\\n\\npermissions:\\n  contents: read\\n\\njobs:\\n  test-and-synth:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - name: Check out the code\\n        uses: actions/checkout@v6\\n      - name: Set up Node.js\\n        uses: actions/setup-node@v7\\n        with:\\n          node-version: 24\\n          package-manager-cache: false\\n      - name: Install exact dependencies\\n        run: npm ci\\n      - name: Run the tests\\n        run: npm test\\n      - name: Synthesise the templates\\n        run: npx cdk synth --quiet'\n\n# Parse the scalar fields and step sequence of this small workflow fixture.\nparents = []\nmappings = {}\nsteps = []\nfor row in workflow.splitlines():\n    content = row.lstrip()\n    if not content:\n        continue\n    column = len(row) - len(content)\n    while parents and parents[-1][0] >= column:\n        parents.pop()\n    if content.startswith('- '):\n        steps.append((tuple(key for _, key in parents), content[2:]))\n        continue\n    key, _, value = content.partition(':')\n    mappings[tuple(name for _, name in parents) + (key,)] = value.strip()\n    parents.append((column, key))\ntrigger, = [path[1] for path in mappings if path[0] == 'on' and len(path) == 2]\nbranch = mappings['on', trigger, 'branches']\ntrigger_report = f'{trigger} on branches {branch}'\njob, = [path[1] for path in mappings if path[0] == 'jobs' and len(path) == 2]\nrunner = mappings['jobs', job, 'runs-on']\ncount = sum(path == ('jobs', job, 'steps') for path, _ in steps)\njob_report = f'one job {job} on {runner} with {count} steps'\npermission = 'contents: ' + mappings['permissions', 'contents']\n",
+    "claims": [
+      {
+        "var": "trigger_report",
+        "text": "pull_request on branches [main]"
+      },
+      {
+        "var": "job_report",
+        "text": "one job test-and-synth on ubuntu-latest with 5 steps"
+      },
+      {
+        "var": "permission",
+        "text": "contents: read"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-073",
+    "section": "Write a CI workflow that tests and synthesises",
+    "example": "A YAML slip and a request to deploy previews",
+    "code": "broken = 'steps:\\n  - run: echo hi\\n   - run: npm test'\ndef parse_steps(source):\n    header, *rows = source.splitlines()\n    assert header == 'steps:'\n    positions = [len(line) - len(line.lstrip()) for line in rows if line.lstrip().startswith('- ')]\n    if len(positions) != len(rows) or not positions or len(set(positions)) != 1 or min(positions) < 1:\n        raise ValueError('YAML structure error')\n    return [row.strip().partition('run: ')[2] for row in rows]\nmalformed = False\ntry:\n    parse_steps(broken)\nexcept ValueError as error:\n    malformed = str(error) == 'YAML structure error'\nrepaired = '\\n'.join('  ' + row.strip() if row.lstrip().startswith('- ') else row for row in broken.splitlines())\naligned = len(parse_steps(repaired)) == 2\nworkflows = {'ci.yml': {'pull_request': {'main'}}, 'deploy.yml': {'push': {'main'}}}\nselected = [name for name, event in workflows.items() if 'main' in event.get('push', set())]\ndeploy_only = selected == ['deploy.yml'] and 'main' in workflows['ci.yml']['pull_request']\n",
+    "claims": [
+      {
+        "var": "malformed",
+        "text": "YAML structure error",
+        "expect": true
+      },
+      {
+        "var": "aligned",
+        "text": "fix the indentation",
+        "expect": true
+      },
+      {
+        "var": "deploy_only",
+        "text": "deploy belongs in deploy.yml",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-074",
+    "section": "Gate deploys with review and diff",
+    "example": "Name the five gates and where each lives",
+    "code": "ci_jobs = {'test-and-synth': ['npm test', 'npx cdk synth --quiet']}\nbranch_rules = {'main': {'requires_pr': True, 'status_checks': ['test-and-synth']}}\ndiff_workflow = {'run': 'npx cdk diff --all --no-color', 'review_channel': 'PR comment'}\ndeploy_job = {'environment': 'production', 'permissions': {'id-token': 'write'}}\nenvironments = {'production': {'approval_required': True}}\nrole = {'trusted_subject': 'repo:example-org/fleet-cdk:environment:production', 'least_privilege': True}\ndef gates(branch, status, diff_reviewed, via_pr, approved, subject):\n    rules = branch_rules[branch]\n    return {\n        'test-and-synth': all(ci_jobs.get(check) and status.get(check) == 'success' for check in rules['status_checks']),\n        'diff reviewed': diff_workflow['review_channel'] == 'PR comment' and diff_reviewed,\n        'protected main': rules['requires_pr'] and via_pr,\n        'environment approval': environments[deploy_job['environment']]['approval_required'] and approved,\n        'narrow role': role['least_privilege'] and subject == role['trusted_subject'],\n    }\nvalid = ['main', {'test-and-synth': 'success'}, True, True, True, role['trusted_subject']]\nbad_inputs = [(1, {}), (2, False), (3, False), (4, False), (5, 'repo:other-org/fleet-cdk:environment:production')]\nbase = gates(*valid)\ntested = {}\nfor (index, bad), gate in zip(bad_inputs, base):\n    attempt = valid.copy()\n    attempt[index] = bad\n    tested[gate] = base[gate] and {name for name, enabled in gates(*attempt).items() if not enabled} == {gate}\nrequired = tested['test-and-synth']\nreview = tested['diff reviewed']\nprotection = tested['protected main']\napproval = tested['environment approval']\ntrust = tested['narrow role']\n",
+    "claims": [
+      {
+        "var": "required",
+        "text": "required status check test-and-synth",
+        "expect": true
+      },
+      {
+        "var": "review",
+        "text": "diff reviewed",
+        "expect": true
+      },
+      {
+        "var": "protection",
+        "text": "protected main",
+        "expect": true
+      },
+      {
+        "var": "approval",
+        "text": "environment approval",
+        "expect": true
+      },
+      {
+        "var": "trust",
+        "text": "narrow role",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-075",
+    "section": "Set removal policies",
+    "example": "Write and synthesise the two-bucket stack",
+    "code": "inputs = {'DataBucket': {'removalPolicy': 'RETAIN'},\n          'ScratchBucket': {'removalPolicy': 'DESTROY', 'autoDeleteObjects': True}}\npolicies = {'RETAIN': 'Retain', 'DESTROY': 'Delete'}\ndef render(options):\n    resources = {}\n    for name, props in options.items():\n        resources[name] = {'Type': 'AWS::S3::Bucket', 'DeletionPolicy': policies[props['removalPolicy']]}\n        if props.get('autoDeleteObjects'):\n            resources[name + 'AutoDeleteObjects'] = {'Type': 'Custom::S3AutoDeleteObjects', 'Bucket': {'Ref': name}}\n    return resources\nresources = render(inputs)\ndata = f\"DataBucket with {resources['DataBucket']['DeletionPolicy']}\"\nscratch = f\"ScratchBucket with {resources['ScratchBucket']['DeletionPolicy']}\"\ncleanup, = [item['Type'] for item in resources.values() if item.get('Bucket') == {'Ref': 'ScratchBucket'}]\n",
+    "claims": [
+      {
+        "var": "data",
+        "text": "DataBucket with Retain"
+      },
+      {
+        "var": "scratch",
+        "text": "ScratchBucket with Delete"
+      },
+      {
+        "var": "cleanup",
+        "text": "Custom::S3AutoDeleteObjects"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-076",
+    "section": "Write a teardown hand-over note",
+    "example": "Write and check the full note",
+    "code": "note = '# Fleet demo stack: rebuild and remove (hand-over note)\\n\\nStack name: TeardownDemo. Region: eu-west-1 (example). Account: 111122223333 (placeholder).\\nCost: the stack itself is small, but S3 storage, Lambda log storage and any leftover resources are billed to your account until removed.\\n\\n## Prerequisites\\n1. Node.js 24 LTS. Check: `node --version`\\n2. The CDK command line: `npm install -g aws-cdk`. Check: `cdk --version`\\n3. AWS access to your own account, set up with `aws configure sso` (or `aws configure`). Check: `aws sts get-caller-identity` prints your account id.\\n4. The account and region are bootstrapped once: `cdk bootstrap aws://111122223333/eu-west-1`\\n5. A monthly budget of USD 10 with an 80 percent e-mail alert (AWS Budgets).\\n6. The project folder has a `cdk.json` containing {\"app\": \"node dist/app.js\"}. Create it if missing.\\n\\n## Deploy\\n1. `npm ci`\\n2. `npx tsc -p .`\\n3. `cdk deploy TeardownDemo` (answer y if asked)\\n4. Expected: the stack ends in CREATE_COMPLETE.\\n\\n## Remove\\n1. `cdk destroy TeardownDemo` (answer y if asked)\\n2. Expected: DELETE_COMPLETE (hidden from the default list; filter Deleted).\\n3. The data bucket is kept on purpose (RemovalPolicy.RETAIN). Decided by: the project owner. To remove it, first read its name in the Resources tab, then run `aws s3 rm s3://<bucket-name> --recursive` and `aws s3 rb s3://<bucket-name>`. This deletes data for good.\\n\\n## Verify\\n1. Stack status: CloudFormation console, filter Deleted, TeardownDemo = DELETE_COMPLETE.\\n2. Retained resources: Resources tab shows DELETE_SKIPPED for the data bucket only. After step 3 above, `aws s3 ls` no longer lists it.\\n3. Log groups: `aws logs describe-log-groups --log-group-name-prefix /aws/lambda/` shows none for the stack\\'s functions (delete leftovers in the console).\\n4. ECR repositories and, if the stack ever had a VPC, NAT gateways and Elastic IP addresses: none left.\\n5. Bootstrap stack CDKToolkit: keep it if you use CDK again; asset files stay in its bucket.\\n6. Bill page: look again after one day; no S3 or Lambda charges beyond cents.'\n\nlines = note.splitlines()\nline_count = f'{len(lines)}-line note'\nheadings = [line.removeprefix('## ') for line in lines if line.startswith('## ')]\nsections_ok = headings == ['Prerequisites', 'Deploy', 'Remove', 'Verify']\ndigits = ''\nnumbers = []\nfor char in note + ' ':\n    if char.isdigit():\n        digits += char\n    elif digits:\n        numbers.append(digits)\n        digits = ''\nno_identifiers = not ({token for token in numbers if len(token) == 12} - {'111122223333'})\nquoted_spans = note.split(chr(96))[1::2]\ncommands = f'{sum(bool(text) for text in quoted_spans)} commands'\nremove = note.split('## Remove')[1].split('## Verify')[0]\nkept = ('data bucket is kept on purpose' in remove and 'Decided by: the project owner' in remove\n        and 'aws s3 rm ' in remove)\n",
+    "claims": [
+      {
+        "var": "line_count",
+        "text": "31-line note"
+      },
+      {
+        "var": "sections_ok",
+        "text": "sections present",
+        "expect": true
+      },
+      {
+        "var": "no_identifiers",
+        "text": "no stray 12-digit numbers",
+        "expect": true
+      },
+      {
+        "var": "commands",
+        "text": "16 commands"
+      },
+      {
+        "var": "kept",
+        "text": "the data bucket is kept on purpose",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-077",
+    "section": "Express the same resources in Terraform and CDK",
+    "example": "Match the function lines",
+    "code": "cdk = {'runtime': 'lambda.Runtime.PYTHON_3_13', 'handler': 'handler.handler', 'timeout': 'Duration.seconds(10)'}\nhcl = '''runtime = \"python3.13\"\nhandler = \"handler.handler\"\ntimeout = 10'''\nenum = cdk['runtime'].split('.')[-1].split('_')\nsynth = {'Runtime': enum[0].lower() + '.'.join(enum[1:]),\n         'Handler': cdk['handler'],\n         'Timeout': int(cdk['timeout'].partition('(')[2].removesuffix(')'))}\nterraform = {}\nfor line in hcl.splitlines():\n    field, _, value = line.partition(' = ')\n    terraform[field.title()] = value.strip('\"') if value.startswith('\"') else int(value)\nequivalence = synth == terraform\nreport = ', '.join(f'{field} {value}' for field, value in synth.items())\n",
+    "claims": [
+      {
+        "var": "equivalence",
+        "text": "Runtime: python3.13, Handler: handler.handler, Timeout: 10",
+        "expect": true
+      },
+      {
+        "var": "report",
+        "text": "Runtime python3.13, Handler handler.handler, Timeout 10"
+      }
+    ]
+  },
+  {
+    "id": "sol-aws_cdk_cfn-078",
+    "section": "Import an existing resource",
+    "example": "Write the template with Retain and lint it",
+    "code": "observed = {'BucketName': 'fleet-reports-111122223333-eu-west-1', 'Versioning': True,\n            'PublicAccessBlock': dict.fromkeys(('BlockPublicAcls', 'BlockPublicPolicy',\n                                                'IgnorePublicAcls', 'RestrictPublicBuckets'), True)}\nresource = {'Type': 'AWS::S3::Bucket', 'Properties': {\n    'BucketName': observed['BucketName'],\n    'VersioningConfiguration': {'Status': 'Enabled' if observed['Versioning'] else 'Suspended'},\n    'PublicAccessBlockConfiguration': observed['PublicAccessBlock'].copy()}}\nfor field in ('DeletionPolicy', 'UpdateReplacePolicy'):\n    resource[field] = 'Retain'\nprops = resource['Properties']\nfindings = []\nif any(resource.get(field) != 'Retain' for field in ('DeletionPolicy', 'UpdateReplacePolicy')):\n    findings.append('import must retain the existing bucket')\nif set(props) != {'BucketName', 'VersioningConfiguration', 'PublicAccessBlockConfiguration'}:\n    findings.append('unexpected or missing bucket property')\nif props.get('VersioningConfiguration', {}).get('Status') not in {'Enabled', 'Suspended'}:\n    findings.append('invalid versioning status')\nif len(props['PublicAccessBlockConfiguration']) != 4 or any(\n        not isinstance(value, bool) for value in props['PublicAccessBlockConfiguration'].values()):\n    findings.append('invalid public access blocks')\ncopied = (props['BucketName'] == observed['BucketName'] and\n          props['VersioningConfiguration']['Status'] == ('Enabled' if observed['Versioning'] else 'Suspended') and\n          props['PublicAccessBlockConfiguration'] == observed['PublicAccessBlock'])\ncorrect = not findings and copied\nresult = f'exit code {2 * bool(findings)} with no findings' if not findings else ', '.join(findings)\n",
+    "claims": [
+      {
+        "var": "correct",
+        "text": "Copy the real properties into Properties",
+        "expect": true
+      },
+      {
+        "var": "result",
+        "text": "exit code 0 with no findings"
+      }
+    ]
+  }
+]

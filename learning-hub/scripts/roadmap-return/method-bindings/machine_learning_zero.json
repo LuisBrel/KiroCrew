@@ -1,0 +1,28 @@
+{
+  "MLZ-101-K10": [
+    {
+      "section": "Log loss",
+      "example": "Same accuracy, different log loss, and one confident mistake",
+      "variables": [
+        "log_loss"
+      ]
+    }
+  ],
+  "MLZ-101-K13": [
+    {
+      "section": "Loss functions",
+      "example": "Binary cross-entropy for three predictions",
+      "variables": [
+        "bce"
+      ]
+    },
+    {
+      "section": "Loss functions",
+      "example": "MSE for three predictions",
+      "variables": [
+        "mse"
+      ]
+    }
+  ],
+  "MLZ-101-K16": []
+}

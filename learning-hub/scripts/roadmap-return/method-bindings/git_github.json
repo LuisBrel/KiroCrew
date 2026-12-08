@@ -1,0 +1,21 @@
+{
+  "GIT101-K4": [
+    {
+      "section": "Read the + and - lines of a diff",
+      "example": "Read a one-line edit",
+      "variables": [
+        "gained"
+      ]
+    }
+  ],
+  "GIT101-K5": [],
+  "GIT101-K6": [
+    {
+      "section": "List commits with git log",
+      "example": "Read the compact history",
+      "variables": [
+        "insertions"
+      ]
+    }
+  ]
+}

@@ -221,7 +221,7 @@ _bundled_learner_view_module = learner_view_module
 
 
 def package_path(course, root):
-    """``<root>/<catalog source_folder>/study_package.json`` for *course*, or None."""
+    """Find a source contract, including those installed as persistent app data."""
     if root is None:
         return None
     catalog = read_json(Path(root) / "knowledge" / "learning-hub" / "catalog.json", 16 * 1024 * 1024)
@@ -242,6 +242,11 @@ def package_path(course, root):
         path = (base / cand / "study_package.json").resolve()
         if base in path.parents and path.is_file():
             return path
+    if row and course in COURSES:
+        contracts = (study_timer._app_data() / "course-contracts").resolve()
+        stored = (contracts / course / "study_package.json").resolve()
+        if contracts in stored.parents and stored.is_file():
+            return stored
     return None
 
 

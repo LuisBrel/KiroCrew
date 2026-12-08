@@ -1,0 +1,114 @@
+{
+  "AWS-101-K1": [
+    {
+      "section": "What cloud computing is",
+      "example": "Find the break-even point between owning and renting",
+      "variables": [
+        "break_even_hours",
+        "share",
+        "own_month",
+        "rent_176"
+      ]
+    },
+    {
+      "section": "What cloud computing is",
+      "example": "A spiky shop and a forgotten fleet",
+      "variables": [
+        "rent_year",
+        "forgotten"
+      ]
+    }
+  ],
+  "AWS-101-K3": [
+    {
+      "section": "Purchasing options",
+      "example": "Cost table for one steady and one interruptible workload",
+      "variables": [
+        "on_a",
+        "plan_a",
+        "on_b",
+        "spot_b"
+      ]
+    },
+    {
+      "section": "Purchasing options",
+      "example": "The commitment that costs more than on-demand",
+      "variables": [
+        "weekday"
+      ]
+    }
+  ],
+  "AWS-101-K4": [
+    {
+      "section": "Burstable instances and CPU credits",
+      "example": "Baseline and hourly earnings of a t3.micro",
+      "variables": [
+        "hours_left"
+      ]
+    },
+    {
+      "section": "Burstable instances and CPU credits",
+      "example": "Predict the next balance",
+      "variables": [
+        "balance"
+      ]
+    }
+  ],
+  "AWS-101-K5": [
+    {
+      "section": "Capacity settings and limits",
+      "example": "Steady traffic: provisioned or on-demand?",
+      "variables": [
+        "transactional"
+      ]
+    }
+  ],
+  "AWS-101-K6": [
+    {
+      "section": "Fargate versus EC2 capacity",
+      "example": "Price a two-task Fargate service",
+      "variables": [
+        "two_tasks"
+      ]
+    }
+  ],
+  "AWS-101-K7": [
+    {
+      "section": "Sender reputation and dedicated IPs",
+      "example": "Calculate the rates",
+      "variables": [
+        "bounce_a",
+        "complaint_a"
+      ]
+    },
+    {
+      "section": "Sender reputation and dedicated IPs",
+      "example": "Same counts, small list",
+      "variables": [
+        "bounce_b",
+        "complaint_b"
+      ]
+    }
+  ],
+  "AWS-101-K8": [
+    {
+      "section": "Storage classes",
+      "example": "When does Standard-IA stop saving money?",
+      "variables": [
+        "f",
+        "standard_500"
+      ]
+    }
+  ],
+  "AWS-101-K9": [
+    {
+      "section": "Lambda limits",
+      "example": "Free-tier compute budget",
+      "variables": [
+        "calls_512",
+        "calls_128"
+      ]
+    }
+  ],
+  "AWS-101-K10": []
+}

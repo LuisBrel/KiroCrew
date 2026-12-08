@@ -179,6 +179,18 @@ def test_detected_set_braces_are_kept_as_braces():
     assert "{1,2,3}" in shown, shown
 
 
+def test_plain_tex_preserves_a_trailing_literal_backslash():
+    assert md.plain_tex("x = 2 \\") == "x = 2 \\"
+
+
+@pytest.mark.parametrize("path", [r"C:\Users\sam\iac-lab", r".venv\Scripts\Activate.ps1",
+                                  r"\\server\share\folder", r"..\inputs\data"])
+def test_windows_paths_are_literal_prose_beside_mathematical_expressions(path):
+    spans = auto_spans(f"Save to {path}; the expression is P(A)=0.5.")
+    assert all(path not in span for span in spans)
+    assert any("P(A)=0.5" in span for span in spans)
+
+
 # ---------- where the HTML applies it ----------
 
 @pytest.mark.parametrize("atom,on", [

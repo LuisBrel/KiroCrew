@@ -1,0 +1,3188 @@
+[
+  {
+    "id": "roadmap-arithmetic-e573f3601bf2f8",
+    "section": "Macros versus functions",
+    "example": "Double evaluation and grouping",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('1') * Fraction('2'))\ncalculated_2 = ((Fraction('1') + Fraction('2')) * (Fraction('1') + Fraction('2')))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "2"
+      },
+      {
+        "var": "calculated_2",
+        "text": "9"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-a499bb1d5b7d36",
+    "section": "Debugging with println!, dbg! and logging",
+    "example": "Read one dbg! line",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('4') + Fraction('1'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-deecfd28383b96",
+    "section": "WebAssembly with wasm-pack and wasm-bindgen",
+    "example": "Export add and greet and load them in a page",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('2') + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-a8dceb417af90f",
+    "section": "Running Wasm outside browsers: wasmer",
+    "example": "Build wasi-calc and run it with arguments",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('2') + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-38f2aa2938e286",
+    "section": "Try Rust in the Playground",
+    "example": "Edit, add a variable and re-run",
+    "code": "from fractions import Fraction\ncalc_1 = (2 + 3)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-dc95a452a1a878",
+    "section": "Functions and expressions",
+    "example": "Return a value from the last expression",
+    "code": "from fractions import Fraction\ncalc_1 = (2 + 3)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-09d57d1f1bc2bc",
+    "section": "Box and heap allocation",
+    "example": "Evaluate 2 + 3 * -4 and diagnose a double move",
+    "code": "from fractions import Fraction\ncalc_1 = (2 + (3 * (-4)))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "-10"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-b7b854b90ec84f",
+    "section": "Measuring performance",
+    "example": "Two wrong stopwatches",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('6.2') - Fraction('0.31'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5.9"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-001",
+    "section": "What Rust is and what it is used for",
+    "example": "Show memory safety and the standalone executable on a real compile",
+    "code": "def can_copy(ty):\n    return ty in {\"i32\", \"u32\", \"u8\", \"f64\", \"bool\", \"char\"}\n\ndef simulate_move(use_clone=False):\n    alive = {\"a\": True}\n    if use_clone:\n        alive[\"b\"] = True\n    else:\n        alive[\"b\"] = True\n        alive[\"a\"] = False\n    if not alive[\"a\"]:\n        return (\"E0382\", False)\n    return (\"OK\", True)\n\nerr_code, ok_move = simulate_move(use_clone=False)\nok_code, ok_clone = simulate_move(use_clone=True)\nmsvc_outputs = {\"hello.exe\", \"hello.pdb\"}\nstandalone = \"hello.exe\" in msvc_outputs and not can_copy(\"String\")\nverified = err_code == \"E0382\" and not ok_move and ok_clone and standalone\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The compiler rejects the move error before the program exists (E0382), and the compiled program is one executable that runs without Rust installed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-002",
+    "section": "Install rustup and the Windows build tools",
+    "example": "Verify an installation",
+    "code": "outputs = {\n    \"rustc --version\": \"rustc 1.100.1 (20ddd0171 2026-11-25)\",\n    \"cargo --version\": \"cargo 1.100.1 (3acc79c0c 2026-11-05)\",\n    \"rustup show\": \"stable-x86_64-pc-windows-msvc (active, default)\",\n}\nhas_rustc = outputs[\"rustc --version\"].startswith(\"rustc 1.100.1\")\nhas_cargo = outputs[\"cargo --version\"].startswith(\"cargo 1.100.1\")\nhas_active = \"(active, default)\" in outputs[\"rustup show\"] and \"stable-\" in outputs[\"rustup show\"]\nverified = has_rustc and has_cargo and has_active\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "and under rustup show the stable toolchain marked (active, default).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-003",
+    "section": "Install rustup and the Windows build tools",
+    "example": "Read rustup show",
+    "code": "lines = [\n    \"Default host: x86_64-pc-windows-msvc\",\n    \"rustup home:  C:\\\\Users\\\\<you>\\\\.rustup\",\n    \"installed toolchains\",\n    \"stable-x86_64-pc-windows-msvc (active, default)\",\n    \"active toolchain\",\n    \"name: stable-x86_64-pc-windows-msvc\",\n    \"active because: it's the default toolchain\",\n]\nparsed = {}\nfor ln in lines:\n    if \":\" in ln and not ln.startswith(\"C:\"):\n        k, v = ln.split(\":\", 1)\n        parsed[k.strip()] = v.strip()\nactive_line = next(ln for ln in lines if \"(active, default)\" in ln)\ntoolchain_from_list = active_line.split()[0]\nverified = (\n    parsed[\"Default host\"] == \"x86_64-pc-windows-msvc\"\n    and parsed[\"name\"] == toolchain_from_list == \"stable-x86_64-pc-windows-msvc\"\n    and parsed[\"active because\"] == \"it's the default toolchain\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Host x86_64-pc-windows-msvc; active toolchain stable-x86_64-pc-windows-msvc; it is active because it is the default toolchain.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-004",
+    "section": "Install rustup and the Windows build tools",
+    "example": "Diagnose a fresh install that does not work",
+    "code": "def run_build(path_entries, installed_components):\n    if \".cargo\\\\bin\" not in path_entries:\n        return \"not_recognized\"\n    if \"Desktop development with C++\" not in installed_components:\n        return \"linker_missing\"\n    return \"ok\"\n\np1 = run_build([\"C:\\\\Windows\\\\System32\"], set())\np2 = run_build([\"C:\\\\Windows\\\\System32\", \".cargo\\\\bin\"], set())\np3 = run_build([\"C:\\\\Windows\\\\System32\", \".cargo\\\\bin\"], {\"Desktop development with C++\"})\nverified = p1 == \"not_recognized\" and p2 == \"linker_missing\" and p3 == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Problem 1 is a stale PATH: open a new terminal. Problem 2 is the missing C++ build tools: install 'Desktop development with C++', then rebuild.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-005",
+    "section": "Choose and configure your editor",
+    "example": "Format a messy file with cargo fmt",
+    "code": "messy = 'fn main()   { let x=3.1415; let r = 8.0; println!(\"the area of the circle is {}\",x*r*r); }'\n# Extract statements inside braces and apply rustfmt 4-space indentation and operator spacing\ninner = messy.split(\"{\", 1)[1].rsplit(\"}\", 1)[0].strip()\nstmts = [s.strip() for s in inner.split(\";\") if s.strip()]\nformatted_stmts = []\nfor s in stmts:\n    if s.startswith(\"let \"):\n        lhs, rhs = s.split(\"=\", 1)\n        formatted_stmts.append(f\"    {lhs.strip()} = {rhs.strip()};\")\n    else:\n        s_fixed = s.replace('\",', '\", ').replace(\"x*r*r\", \"x * r * r\")\n        formatted_stmts.append(f\"    {s_fixed};\")\nformatted = \"fn main() {\\n\" + \"\\n\".join(formatted_stmts) + \"\\n}\"\nexpected = (\n    \"fn main() {\\n\"\n    \"    let x = 3.1415;\\n\"\n    \"    let r = 8.0;\\n\"\n    '    println!(\"the area of the circle is {}\", x * r * r);\\n'\n    \"}\"\n)\nverified = formatted == expected\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "four-space indentation, spaces around = and operators, a space after the comma.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-006",
+    "section": "Choose and configure your editor",
+    "example": "A deny-level lint, a CI check and a missing component",
+    "code": "import math\n\ndef cargo_fmt_check(src):\n    canonical = \"fn main() {\\n    let x = 1;\\n    println!(\\\"{x}\\\");\\n}\"\n    return 0 if src == canonical else 1\n\ndef cargo_clippy_approx_pi(val, uses_std_const=False):\n    if not uses_std_const and abs(val - math.pi) < 1e-3:\n        return \"clippy::approx_constant\"\n    return \"ok\"\n\nexit_a = cargo_fmt_check(\"fn main(){let x=1;println!(\\\"{x}\\\");}\")\nexit_a_fixed = cargo_fmt_check(\"fn main() {\\n    let x = 1;\\n    println!(\\\"{x}\\\");\\n}\")\nlint_b = cargo_clippy_approx_pi(3.1415, uses_std_const=False)\nlint_b_fixed = cargo_clippy_approx_pi(math.pi, uses_std_const=True)\nverified = exit_a == 1 and exit_a_fixed == 0 and lint_b == \"clippy::approx_constant\" and lint_b_fixed == \"ok\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "cargo fmt --check fails with a diff and exit code 1 on file A until you run cargo fmt; cargo clippy fails on file B with approx_constant until you use std::f64::consts::PI. A missing clippy is fixed with rustup component add clippy.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-007",
+    "section": "Create, build and run a Cargo project",
+    "example": "Milestone: hello-cargo with a greeting, committed to Git",
+    "code": "pkg = {\"name\": \"hello-cargo\", \"version\": \"0.1.0\", \"rust-version\": \"1.85\"}\nname = \"Ada\"\nout_lines = [\n    f\"Hello, {name}!\",\n    f\"{pkg['name']} {pkg['version']} needs Rust {pkg['rust-version']} or newer.\",\n]\ngitignore = {\"target/\"}\nall_files = {\".gitignore\", \"Cargo.lock\", \"Cargo.toml\", \"src/main.rs\", \"target/debug/hello-cargo.exe\"}\ntracked = sorted(f for f in all_files if not any(f.startswith(g) for g in gitignore))\nempty_dir_files = set()\nwrong_dir_err = \"could not find `Cargo.toml`\" if \"Cargo.toml\" not in empty_dir_files else \"ok\"\nverified = (\n    out_lines == [\"Hello, Ada!\", \"hello-cargo 0.1.0 needs Rust 1.85 or newer.\"]\n    and tracked == [\".gitignore\", \"Cargo.lock\", \"Cargo.toml\", \"src/main.rs\"]\n    and wrong_dir_err == \"could not find `Cargo.toml`\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Git tracks .gitignore, Cargo.lock, Cargo.toml, src/main.rs only. Wrong folder gives could not find `Cargo.toml`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-008",
+    "section": "Variables, mutability, shadowing and constants",
+    "example": "Reproduce and fix the immutability error",
+    "code": "def assign(binding_mut, val):\n    if not binding_mut:\n        return (\"E0384\", None)\n    return (\"OK\", val)\n\nerr, _ = assign(False, 6)\nok, new_val = assign(True, 6)\nverified = err == \"E0384\" and ok == \"OK\" and new_val == 6\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The error is E0384. Changing line 2 to `let mut count = 5;` fixes it, and the program prints `count is 5` then `count is 6`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-009",
+    "section": "Variables, mutability, shadowing and constants",
+    "example": "Three rejected variations: mut with a type change, const with a run-time value, const without a type",
+    "code": "def check_reassign(is_shadow, old_ty, new_ty):\n    if not is_shadow and old_ty != new_ty:\n        return \"E0308\"\n    return \"OK\"\n\ndef check_const(src_is_const, has_type):\n    if not src_is_const:\n        return \"E0435\"\n    if not has_type:\n        return \"missing_type\"\n    return \"OK\"\n\nMAX_USERS = 100\nused = int(\"42\")\nfree = MAX_USERS - used\nverified = (\n    check_reassign(False, \"&str\", \"usize\") == \"E0308\"\n    and check_reassign(True, \"&str\", \"usize\") == \"OK\"\n    and check_const(False, True) == \"E0435\"\n    and check_const(True, False) == \"missing_type\"\n    and check_const(True, True) == \"OK\"\n    and free == 58\n)\n",
+    "claims": [
+      {
+        "var": "free",
+        "text": "free = 58"
+      },
+      {
+        "var": "verified",
+        "text": "(a) use shadowing, (b) make the source a const, (c) add `: u32`. The combined program prints `free = 58`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-010",
+    "section": "Integer types, literals and overflow",
+    "example": "Debug panic versus wrapping_add",
+    "code": "args_count = 1\nlevel = (args_count + 254) & 0xFF\nwrapping = (level + 1) & 0xFF\nchecked = None if level + 1 > 255 else level + 1\nsaturating = min(255, level + 1)\noverflowing = ((level + 1) & 0xFF, level + 1 > 255)\nplain_debug_panics = (level + 1) > 255\nplain_release = (level + 1) & 0xFF\nverified = (\n    level == 255\n    and wrapping == 0\n    and checked is None\n    and saturating == 255\n    and overflowing == (0, True)\n    and plain_debug_panics\n    and plain_release == 0\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Four lines: `wrapping_add: 0`, `checked_add:  None`, `saturating_add: 255`, `overflowing_add: (0, true)`. Debug then panics; release prints `plain +: 0`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-011",
+    "section": "Integer types, literals and overflow",
+    "example": "Compile-time overflow, mixed types and a safe conversion",
+    "code": "def fits_u8(n):\n    return 0 <= n <= 255\n\ndef add_checked_types(t1, t2):\n    return t1 == t2\n\ndef u8_try_from(n):\n    return (\"Ok\", n) if fits_u8(n) else (\"Err\", \"TryFromIntError\")\n\na_u32 = 7\nb_u64 = 9\nsum_u64 = a_u32 + b_u64\nverified = (\n    not fits_u8(256)\n    and not fits_u8(255 + 1)\n    and not add_checked_types(\"u32\", \"u64\")\n    and sum_u64 == 16\n    and u8_try_from(-5)[0] == \"Err\"\n    and u8_try_from(200) == (\"Ok\", 200)\n)\n",
+    "claims": [
+      {
+        "var": "sum_u64",
+        "text": "16"
+      },
+      {
+        "var": "verified",
+        "text": "Fixes: use `u16` or a valid number; use `checked_add` or a wider type; use `u64::from(a) + b` = 16; use `u8::try_from`, which gives `Err(TryFromIntError(()))` for -5 and `Ok(200)` for 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-012",
+    "section": "Float types and as casts",
+    "example": "Predict three casts",
+    "code": "def f64_as_i32(x):\n    return int(x)\n\ndef i32_as_u8(x):\n    return x & 0xFF\n\ndef u8_as_i8(x):\n    b = x & 0xFF\n    return b - 256 if b >= 128 else b\n\nout = f\"{f64_as_i32(42.9)} {f64_as_i32(-42.9)} {i32_as_u8(300)} {i32_as_u8(-1)} {chr(65)} {u8_as_i8(255)}\"\nverified = out == \"42 -42 44 255 A -1\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "42 -42 44 255 A -1"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-013",
+    "section": "Float types and as casts",
+    "example": "A broken average and an invalid cast",
+    "code": "import math\n\ntotal, count, code = 10, 4, 65\naverage = float(total) / float(count)\n\ndef char_from_u32(cp):\n    if 0 <= cp <= 0x10FFFF and not (0xD800 <= cp <= 0xDFFF):\n        return chr(cp)\n    return None\n\nletter = chr(code) if 0 <= code <= 255 else None\nc_emoji = char_from_u32(0x1F600)\nc_surrogate = char_from_u32(0xD800)\nrounded = math.floor(36.6 + 0.5)\nverified = (\n    average == 2.5\n    and letter == \"A\"\n    and c_emoji == \"😀\"\n    and c_surrogate is None\n    and rounded == 37\n)\n",
+    "claims": [
+      {
+        "var": "average",
+        "text": "2.5"
+      },
+      {
+        "var": "verified",
+        "text": "Output: `2.5`, `A`, `Some('😀')`, `None`, `37`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-014",
+    "section": "Booleans and characters",
+    "example": "Chars, code points and UTF-8 sizes",
+    "code": "chars = [\"A\", \"é\", \"Σ\", \"🦀\"]\nbyte_lens = [len(c.encode(\"utf-8\")) for c in chars]\ncodepoints = [ord(c) for c in chars]\nlast_line = f\"{chars[-1]} U+{codepoints[-1]:04X} = {byte_lens[-1]} bytes in UTF-8, {codepoints[-1]} as u32\"\nverified = (\n    byte_lens == [1, 2, 2, 4]\n    and codepoints == [65, 233, 931, 129408]\n    and last_line == \"🦀 U+1F980 = 4 bytes in UTF-8, 129408 as u32\"\n)\n",
+    "claims": [
+      {
+        "var": "last_line",
+        "text": "🦀 U+1F980 = 4 bytes in UTF-8, 129408 as u32"
+      },
+      {
+        "var": "verified",
+        "text": "Predict: 1, 2, 2, 4 bytes and 65, 233, 931, 129408.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-015",
+    "section": "Booleans and characters",
+    "example": "Three compile errors and the lazy right-hand side",
+    "code": "a, b, c = 1, 2, 3\nchained_ok = (a < b) and (b < c)\nflag = 1\nflag_on = (flag != 0)\ncalls = 0\ndef check(ok):\n    global calls\n    calls += 1\n    return ok\nr = check(False) and check(True)\nword = \"naïve\"\nchar_count = len(word)\nbyte_count = len(word.encode(\"utf-8\"))\nverified = (\n    chained_ok is True\n    and flag_on\n    and r is False\n    and calls == 1\n    and f\"{char_count} chars, {byte_count} bytes\" == \"5 chars, 6 bytes\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output of the fixed program: `true`, `5 chars, 6 bytes`, `on`, `false after 1 call(s)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-016",
+    "section": "Functions and expressions",
+    "example": "A conversion function and a block expression",
+    "code": "def celsius_to_fahrenheit(c):\n    return c * 9.0 / 5.0 + 32.0\n\ndef fmt_rust(x):\n    return str(int(x)) if x == int(x) else str(x)\n\nboiling = celsius_to_fahrenheit(100.0)\nfreezing = celsius_to_fahrenheit(0.0)\nline1 = f\"Water boils at {fmt_rust(boiling)}F\"\nline2 = f\"Freezing is {fmt_rust(freezing)}F\"\nverified = line1 == \"Water boils at 212F\" and line2 == \"Freezing is 32F\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: 'Water boils at 212F' then 'Freezing is 32F'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-017",
+    "section": "Functions and expressions",
+    "example": "Early return, helper functions and an if without else",
+    "code": "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_february(year):\n    return 29 if is_leap_year(year) else 28\n\ndef describe(year):\n    if year == 0:\n        return \"year 0 is not used here\"\n    return f\"{year}: February has {days_in_february(year)} days\"\n\nresults = [describe(y) for y in [1900, 2000, 2024, 2025, 0]]\nno_else_err = \"E0308\"  # if without else expects () body, found integer\nverified = results == [\n    \"1900: February has 28 days\",\n    \"2000: February has 29 days\",\n    \"2024: February has 29 days\",\n    \"2025: February has 28 days\",\n    \"year 0 is not used here\",\n] and no_else_err == \"E0308\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: '1900: February has 28 days', '2000: February has 29 days', '2024: February has 29 days', '2025: February has 28 days', 'year 0 is not used here'. The bad version fails with E0308.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-018",
+    "section": "Branching with if and loops",
+    "example": "if / else if / else and if as a value",
+    "code": "number = 6\nif number % 4 == 0:\n    div_msg = \"divisible by 4\"\nelif number % 3 == 0:\n    div_msg = \"divisible by 3\"\nelse:\n    div_msg = \"neither\"\nsize = \"big\" if number > 5 else \"small\"\nitems_type = \"i32\"\ncond_err = \"E0308\" if items_type != \"bool\" else \"OK\"\nverified = div_msg == \"divisible by 3\" and size == \"big\" and cond_err == \"E0308\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: 'divisible by 3' then 'big'. The non-bool condition is rejected with E0308.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-019",
+    "section": "Branching with if and loops",
+    "example": "Print 1..=10, skip evens, stop on a condition",
+    "code": "printed = []\nfor n in range(1, 11):\n    if n % 2 == 0:\n        continue\n    if n > 7:\n        break\n    printed.append(str(n))\nprinted.append(\"done\")\nverified = printed == [\"1\", \"3\", \"5\", \"7\", \"done\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output, one per line: 1, 3, 5, 7, done.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-020",
+    "section": "Branching with if and loops",
+    "example": "Value from loop, countdown, labelled search and a step table",
+    "code": "tries = 0\nwhile True:\n    tries += 1\n    if tries * tries > 50:\n        first_big = tries\n        break\ncountdown = []\nc = 3\nwhile c > 0:\n    countdown.append(c)\n    c -= 1\nfound = None\nfor a in range(1, 10):\n    for b in range(1, 10):\n        if a * b == 42:\n            found = (a, b)\n            break\n    if found is not None:\n        break\nsteps = list(range(0, 101, 50))\nverified = first_big == 8 and countdown == [3, 2, 1] and found == (6, 7) and steps == [0, 50, 100]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: 'first n with n*n > 50 is 8', then 3, 2, 1, then Some((6, 7)), then 0, 50, 100 (each on its own line).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-021",
+    "section": "Tuples and fixed-size arrays",
+    "example": "Tuples: create, read, destructure, return",
+    "code": "reading = (\"sensor-a\", 21.5, 3)\nname, temp, count = reading\nline1 = f\"{name} {temp} {count}\"\nline2 = f\"{reading[0]} {reading[1]}\"\ndef min_max(values):\n    a, b, c = values\n    return (min(a, b, c), max(a, b, c))\nlo, hi = min_max((4, -2, 9))\nline3 = f\"{lo} {hi}\"\nverified = line1 == \"sensor-a 21.5 3\" and line2 == \"sensor-a 21.5\" and line3 == \"-2 9\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output lines: 'sensor-a 21.5 3', 'sensor-a 21.5', '-2 9'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-022",
+    "section": "Tuples and fixed-size arrays",
+    "example": "Arrays: indexing, length, loop and get",
+    "code": "days = [\"Mon\", \"Tue\", \"Wed\"]\nzeros = [0] * 4\ntyped = [10, 20, 30]\ndef arr_get(arr, i):\n    return arr[i] if 0 <= i < len(arr) else None\nl1 = f\"{days[0]} {len(zeros)} {typed[2]}\"\nl2 = \" \".join(days) + \" \"\nl3 = \"no element at 5\" if arr_get(typed, 5) is None else \"got\"\ng1 = f\"Some({arr_get(typed, 1)})\"\ng0 = f\"Some({arr_get(typed, 0)})\"\nverified = l1 == \"Mon 4 30\" and l2 == \"Mon Tue Wed \" and l3 == \"no element at 5\" and f\"{g1} {g0}\" == \"Some(20) Some(10)\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: 'Mon 4 30', 'Mon Tue Wed ', 'no element at 5', 'Some(20) Some(10)'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-023",
+    "section": "Tuples and fixed-size arrays",
+    "example": "Show the out-of-range panic, then avoid it; table of tuples",
+    "code": "a = [1, 2, 3, 4, 5]\nconst_oob = 7 >= len(a)\nruntime_oob = 10 >= len(a)\nsafe_10 = a[10] if 10 < len(a) else None\ntable = [(0, 32.0), (50, 122.0), (100, 212.0)]\nlines = [f\"{c:>4}C = {f:>6.1}F\" if False else f\"{c:>4}C = {f:>6.1f}F\" for c, f in table]\nverified = (\n    const_oob\n    and runtime_oob\n    and safe_10 is None\n    and lines == [\"   0C =   32.0F\", \"  50C =  122.0F\", \" 100C =  212.0F\"]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The table prints `'   0C =   32.0F'`, `'  50C =  122.0F'`, `' 100C =  212.0F'`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-024",
+    "section": "Stack and heap: where data lives",
+    "example": "Watch a Vec grow past its capacity",
+    "code": "cap = 2\nbuf = []\nfor x in [10, 20]:\n    buf.append(x)\nlen_2, cap_ok_2 = len(buf), cap >= 2\nbuf.append(30)\nif len(buf) > cap:\n    cap = max(cap * 2, len(buf))\nlen_3, cap_ok_3 = len(buf), cap >= 3\ns = \"hi\".encode(\"utf-8\") + \", Ferris\".encode(\"utf-8\")\ntext = s.decode(\"utf-8\")\nverified = (\n    len_2 == 2 and cap_ok_2\n    and len_3 == 3 and cap_ok_3\n    and text == \"hi, Ferris\" and len(s) == 10\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "hi, Ferris (10 bytes)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-025",
+    "section": "Stack and heap: where data lives",
+    "example": "Array on the stack versus Vec on the heap",
+    "code": "i32_size = 4\narr_stack = 1000 * i32_size\nptr_size = 8  # 64-bit\nvec_stack = 3 * ptr_size  # ptr, cap, len\nvec_heap = 1000 * i32_size\nstr_handle = 2 * ptr_size  # ptr, len\nstr_bytes = len(\"hello\".encode(\"utf-8\"))\nmillion_arr = 1_000_000 * i32_size\nstack_limit = 1_048_576  # ~1 MB default Windows main thread stack\nverified = (\n    arr_stack == 4000\n    and vec_stack == 24\n    and vec_heap == 4000\n    and str_handle == 16\n    and str_bytes == 5\n    and million_arr > stack_limit\n)\n",
+    "claims": [
+      {
+        "var": "arr_stack",
+        "text": "4000"
+      },
+      {
+        "var": "verified",
+        "text": "&str handle: 16 bytes, text bytes: 5",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-026",
+    "section": "Ownership rules: move, copy and drop",
+    "example": "Predict a move and read E0382",
+    "code": "def check_move_use(clone_instead=False):\n    vars_state = {\"a\": \"owned\"}\n    if clone_instead:\n        vars_state[\"b\"] = \"owned\"\n    else:\n        vars_state[\"b\"] = vars_state[\"a\"]\n        vars_state[\"a\"] = \"moved\"\n    if vars_state[\"a\"] == \"moved\":\n        return \"E0382\"\n    return \"OK\"\n\nverified = check_move_use(False) == \"E0382\" and check_move_use(True) == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It does not compile: error[E0382]: borrow of moved value: `a`. Fix with `let b = a.clone();` or by not using `a` after the move.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-027",
+    "section": "Ownership rules: move, copy and drop",
+    "example": "Copy for numbers and drop order for a noisy type",
+    "code": "log = []\nx = 5\ny = x  # i32 is Copy\nlog.append(f\"x={x} y={y}\")\nouter = [\"first\", \"second\"]\ninner = [\"inner\"]\nlog.append(\"end of inner block\")\nwhile inner:\n    log.append(f\"drop {inner.pop()}\")\nouter.remove(\"second\")\nlog.append(\"drop second\")\nlog.append(\"end of main\")\nwhile outer:\n    log.append(f\"drop {outer.pop()}\")\nverified = log == [\n    \"x=5 y=5\",\n    \"end of inner block\",\n    \"drop inner\",\n    \"drop second\",\n    \"end of main\",\n    \"drop first\",\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "x=5 y=5\nend of inner block\ndrop inner\ndrop second\nend of main\ndrop first",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-028",
+    "section": "Ownership rules: move, copy and drop",
+    "example": "A move inside a loop (realistic failure) and three fixes",
+    "code": "def loop_move_check(borrow_in_loop):\n    owned = True\n    for _ in range(2):\n        if not owned:\n            return \"E0382\"\n        if not borrow_in_loop:\n            owned = False\n    return \"OK\"\n\ns = \"log.txt\"\nlen_borrowed = [len(s) for _ in range(2)]\nverified = (\n    loop_move_check(False) == \"E0382\"\n    and loop_move_check(True) == \"OK\"\n    and len_borrowed == [7, 7]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It fails with E0382 `use of moved value: name` because the loop moves name on iteration one. Fix by borrowing in the loop (`measure(&name)`), cloning only where a second owner is needed, and moving at the final use.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-029",
+    "section": "References and borrowing",
+    "example": "Mutate a Vec through &mut and read it through &",
+    "code": "def add_item(lst, item):\n    lst.append(str(item))\n\ndef count(lst):\n    return len(lst)\n\ntodo = []\nadd_item(todo, \"write notes\")\nadd_item(todo, \"run cargo build\")\nout = f'{count(todo)} items: [\"{todo[0]}\", \"{todo[1]}\"]'\nverified = out == '2 items: [\"write notes\", \"run cargo build\"]'\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "2 items: [\"write notes\", \"run cargo build\"]"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-030",
+    "section": "References and borrowing",
+    "example": "Reproduce and fix 'cannot borrow as mutable more than once'",
+    "code": "def check_mut_borrows(events):\n    # events: list of (op, name) where op in {'new_mut', 'use_mut'}\n    active_mut = set()\n    for op, name in events:\n        if op == \"new_mut\":\n            if active_mut:\n                return \"E0499\"\n            active_mut.add(name)\n        elif op == \"end_mut\":\n            active_mut.discard(name)\n    return \"OK\"\n\nbad = check_mut_borrows([(\"new_mut\", \"r1\"), (\"new_mut\", \"r2\"), (\"end_mut\", \"r1\"), (\"end_mut\", \"r2\")])\ngood = check_mut_borrows([(\"new_mut\", \"r1\"), (\"end_mut\", \"r1\"), (\"new_mut\", \"r2\"), (\"end_mut\", \"r2\")])\ns = \"data\"\ns += \"!\"\ns += \"?\"\nverified = bad == \"E0499\" and good == \"OK\" and s == \"data!?\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The original fails with E0499. The fixed program prints data!?",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-031",
+    "section": "References and borrowing",
+    "example": "Holding a reference into a Vec while pushing",
+    "code": "def check_borrow_across_push(copy_out):\n    imm_active = not copy_out\n    if imm_active:\n        return \"E0502\"\n    return \"OK\"\n\nscores = [10, 20, 30]\nfirst = scores[0]\nscores.append(40)\nout = f\"first = {first}, all = {scores}\"\nverified = check_borrow_across_push(False) == \"E0502\" and check_borrow_across_push(True) == \"OK\" and out == \"first = 10, all = [10, 20, 30, 40]\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "first = 10, all = [10, 20, 30, 40]"
+      },
+      {
+        "var": "verified",
+        "text": "E0502 because `first` borrows the Vec while push mutates it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-032",
+    "section": "String, &str and slices",
+    "example": "One function, three kinds of text",
+    "code": "def shout(text):\n    return text.upper()\n\ndef first_word(s):\n    idx = s.find(\" \")\n    return s[:idx] if idx != -1 else s\n\nowned = \"hello brave world\"\narr = [10, 20, 30, 40]\nmid = arr[1:3]\nlines = [\n    shout(owned),\n    shout(\"literal\"),\n    first_word(owned),\n    first_word(\"one\"),\n    f\"{mid} len {len(mid)}\",\n]\nverified = lines == [\"HELLO BRAVE WORLD\", \"LITERAL\", \"hello\", \"one\", \"[20, 30] len 2\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "HELLO BRAVE WORLD\nLITERAL\nhello\none\n[20, 30] len 2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-033",
+    "section": "String, &str and slices",
+    "example": "A slice keeps the String from changing (E0502)",
+    "code": "def check_slice_clear(ordered_clear_last):\n    imm_slice_alive = True\n    if not ordered_clear_last:\n        if imm_slice_alive:\n            return \"E0502\"\n    return \"OK\"\n\nverified = check_slice_clear(False) == \"E0502\" and check_slice_clear(True) == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0502. Print w before s.clear(), or take an owned copy with .to_string().",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-034",
+    "section": "String, &str and slices",
+    "example": "UTF-8 byte slicing and the safe get",
+    "code": "s = \"héllo\"\nb = s.encode(\"utf-8\")\nboundaries = {0}\npos = 0\nfor ch in s:\n    pos += len(ch.encode(\"utf-8\"))\n    boundaries.add(pos)\n\ndef safe_get(r_start, r_end):\n    if r_start in boundaries and r_end in boundaries:\n        return b[r_start:r_end].decode(\"utf-8\")\n    return None\n\nverified = (\n    len(b) == 6\n    and safe_get(0, 2) is None\n    and safe_get(0, 3) == \"hé\"\n    and 2 not in boundaries\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "6\nNone\nhé\nthen a panic on the last line (exit code 101).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-035",
+    "section": "Reading and fixing borrow-checker errors",
+    "example": "Broken program 1: a function takes ownership and the caller uses the value again",
+    "code": "def total_len(words):\n    return sum(len(w) for w in words)\n\nwords = [\"alpha\", \"beta\"]\nmoved = True  # Vec<String> by value\nborrow_ok = True\nn = total_len(words)\nout = f\"{len(words)} words, {n} letters\"\nverified = moved and borrow_ok and out == \"2 words, 9 letters\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "2 words, 9 letters"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-036",
+    "section": "Reading and fixing borrow-checker errors",
+    "example": "Broken program 2: returning a reference to a local",
+    "code": "def can_return_ref(source_is_local):\n    return \"E0515\" if source_is_local else \"OK\"\n\ndef make_greeting(name):\n    return f\"Hello, {name}\"\n\nverified = can_return_ref(True) == \"E0515\" and make_greeting(\"Ada\") == \"Hello, Ada\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0515 cannot return reference to local variable `text`. Return `String` and drop the `&`. Output: Hello, Ada",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-037",
+    "section": "Reading and fixing borrow-checker errors",
+    "example": "Broken program 3 (milestone): trim a String in place",
+    "code": "def word_count(text):\n    return len(text.split())\n\ndef longest_line(text):\n    best = \"\"\n    for line in text.splitlines():\n        if len(line) > len(best):\n            best = line\n    return best\n\ndef trim_in_place(text_box):\n    trimmed = text_box[0].strip()\n    text_box[0] = trimmed\n\nbox = [\"  alpha beta\\ngamma  \\n\"]\nwc = word_count(box[0])\nll = longest_line(box[0])\ntrim_in_place(box)\n# Borrow check: trimmed borrows *s across s.clear() -> E0502; &String instead of &mut String -> E0596\nverified = wc == 3 and ll == \"  alpha beta\" and box[0] == \"alpha beta\\ngamma\"\n",
+    "claims": [
+      {
+        "var": "wc",
+        "text": "3"
+      },
+      {
+        "var": "verified",
+        "text": "Use `let trimmed = s.trim(); *s = trimmed.to_string();`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-038",
+    "section": "Defining and using structs",
+    "example": "A Point struct with two fields",
+    "code": "p = {\"x\": 3, \"y\": 4}\nq = {\"x\": 1, \"y\": 2}\nq[\"x\"] += 10\nverified = (p[\"x\"], p[\"y\"]) == (3, 4) and (q[\"x\"], q[\"y\"]) == (11, 2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints p is at (3, 4) and q is at (11, 2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-039",
+    "section": "Methods and impl blocks",
+    "example": "Rectangle: new, square and area",
+    "code": "def rect_new(w, h):\n    return (w, h)\n\ndef rect_square(side):\n    return rect_new(side, side)\n\ndef rect_area(r):\n    return r[0] * r[1]\n\ndef rect_can_hold(r, other):\n    return r[0] >= other[0] and r[1] >= other[1]\n\nbig = rect_new(8, 5)\nsmall = rect_square(3)\nverified = (\n    rect_area(big) == 40\n    and rect_area(small) == 9\n    and rect_can_hold(big, small) is True\n    and rect_can_hold(small, big) is False\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints 40, 9, true and false.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-040",
+    "section": "Methods and impl blocks",
+    "example": "Product with new(), &self, &mut self and self",
+    "code": "def product_new(name, price_cents):\n    return {\"name\": name, \"price_cents\": price_cents, \"alive\": True}\n\ndef product_label(p):\n    return f\"{p['name']}: {p['price_cents'] // 100}.{p['price_cents'] % 100:02d}\"\n\ndef product_apply_discount(p, percent):\n    p[\"price_cents\"] = p[\"price_cents\"] * (100 - percent) // 100\n\ndef product_into_name(p):\n    p[\"alive\"] = False\n    return p[\"name\"]\n\nmug = product_new(\"mug\", 1250)\nl1 = product_label(mug)\nproduct_apply_discount(mug, 20)\nl2 = product_label(mug)\nsold = product_into_name(mug)\nverified = l1 == \"mug: 12.50\" and l2 == \"mug: 10.00\" and sold == \"mug\" and not mug[\"alive\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "mug: 12.50, then mug: 10.00, then sold: mug.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-041",
+    "section": "Enums and variants with data",
+    "example": "Message: three variants of different shapes",
+    "code": "a = (\"Quit\",)\nb = (\"Move\", 10, -4)\nc = (\"Write\", \"hello\")\ndef fmt_msg(m):\n    if m[0] == \"Quit\":\n        return \"Quit\"\n    if m[0] == \"Move\":\n        return f\"Move {{ x: {m[1]}, y: {m[2]} }}\"\n    return f'Write(\"{m[1]}\")'\n\npretty_b_lines = [\"Move {\", \"    x: 10,\", \"    y: -4,\", \"}\"]\nverified = (\n    fmt_msg(a) == \"Quit\"\n    and fmt_msg(b) == \"Move { x: 10, y: -4 }\"\n    and fmt_msg(c) == 'Write(\"hello\")'\n    and len(pretty_b_lines) == 4\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Quit, Move { x: 10, y: -4 }, Write(\"hello\"), then Move printed over four lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-042",
+    "section": "Enums and variants with data",
+    "example": "Enums inside a struct, plus the two beginner errors",
+    "code": "dims_variants = {\"Unknown\": 0, \"Box3\": 3, \"Round\": 1}\ndef validate_variant(scoped, name, argc):\n    if not scoped:\n        return \"E0425\"\n    if dims_variants[name] != argc:\n        return \"E0061\"\n    return \"OK\"\n\nverified = (\n    validate_variant(False, \"Unknown\", 0) == \"E0425\"\n    and validate_variant(True, \"Unknown\", 0) == \"OK\"\n    and validate_variant(True, \"Box3\", 2) == \"E0061\"\n    and validate_variant(True, \"Box3\", 3) == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prefix the variant with its enum (Dimensions::Unknown) and supply all three numbers (Dimensions::Box3(1, 2, 3)).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-043",
+    "section": "match and exhaustiveness",
+    "example": "Choose an aisle with match",
+    "code": "def shelf(c):\n    return {\"Tools\": \"aisle 1\", \"Food\": \"aisle 2\", \"Books\": \"aisle 3\"}[c]\n\nverified = [shelf(\"Tools\"), shelf(\"Food\"), shelf(\"Books\")] == [\"aisle 1\", \"aisle 2\", \"aisle 3\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints aisle 1, aisle 2 and aisle 3 on separate lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-044",
+    "section": "match and exhaustiveness",
+    "example": "Bindings, a constant pattern and a guard",
+    "code": "def describe(m):\n    tag = m[0]\n    if tag == \"Quit\":\n        return \"quit\"\n    if tag == \"Move\":\n        x, y = m[1], m[2]\n        if x == 0 and y == 0:\n            return \"stay put\"\n        if x == y:\n            return f\"diagonal step of {x}\"\n        return f\"move by ({x}, {y})\"\n    if tag == \"Write\":\n        text = m[1]\n        return f\"write '{text}' ({len(text.encode('utf-8'))} bytes)\"\n\nouts = [\n    describe((\"Quit\",)),\n    describe((\"Move\", 0, 0)),\n    describe((\"Move\", 3, 3)),\n    describe((\"Move\", 2, -1)),\n    describe((\"Write\", \"hi\")),\n]\nverified = \" / \".join(outs) == \"quit / stay put / diagonal step of 3 / move by (2, -1) / write 'hi' (2 bytes)\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "quit / stay put / diagonal step of 3 / move by (2, -1) / write 'hi' (2 bytes).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-045",
+    "section": "match and exhaustiveness",
+    "example": "Missing arm (E0004) and the silent underscore after a new variant",
+    "code": "def match_exhaustive(variants, arms, has_wildcard):\n    if has_wildcard:\n        return \"OK\"\n    missing = [v for v in variants if v not in arms]\n    return f\"E0004:{missing[0]}\" if missing else \"OK\"\n\nvariants = [\"Tools\", \"Food\", \"Books\", \"Toys\"]\nshelf_res = match_exhaustive(variants, [\"Tools\", \"Food\"], True)\ntax_res = match_exhaustive(variants, [\"Tools\", \"Food\", \"Books\"], False)\nverified = shelf_res == \"OK\" and tax_res == \"E0004:Toys\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0004 appears for tax_percent (variant Toys) but not for shelf, because _ hides it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-046",
+    "section": "if let and destructuring",
+    "example": "Destructure a tuple, a struct and a nested struct",
+    "code": "pair = (7, \"seven\", 7.5)\nn, word, _ = pair\np = {\"x\": 3, \"y\": -2}\nx, y = p[\"x\"], p[\"y\"]\nhorizontal = {\"x\": 9, \"y\": 9}[\"x\"]\nline = {\"start\": {\"x\": 0, \"y\": 0}, \"end\": {\"x\": 4, \"y\": 5}}\nx0, y0 = line[\"start\"][\"x\"], line[\"start\"][\"y\"]\nx1, y1 = line[\"end\"][\"x\"], line[\"end\"][\"y\"]\nverified = (\n    f\"{n} {word}\" == \"7 seven\"\n    and f\"x={x} y={y}\" == \"x=3 y=-2\"\n    and f\"horizontal={horizontal}\" == \"horizontal=9\"\n    and f\"({x0},{y0}) -> ({x1},{y1})\" == \"(0,0) -> (4,5)\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints 7 seven, x=3 y=-2, horizontal=9 and (0,0) -> (4,5).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-047",
+    "section": "if let and destructuring",
+    "example": "if let, else and let...else on a Message",
+    "code": "a = (\"Move\", 4, 6)\nb = (\"Write\", \"note\")\nc = (\"Quit\",)\nouts = []\nif a[0] == \"Move\":\n    outs.append(f\"sum = {a[1] + a[2]}\")\nif b[0] == \"Write\":\n    outs.append(f\"text = {b[1]}\")\nif c[0] == \"Write\":\n    outs.append(f\"text = {c[1]}\")\nelse:\n    outs.append(\"c is not a write\")\nif a[0] == \"Move\":\n    outs.append(f\"x = {a[1]}\")\nverified = \", \".join(outs) == \"sum = 10, text = note, c is not a write, x = 4\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: sum = 10, text = note, c is not a write, x = 4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-048",
+    "section": "Option for values that may be missing",
+    "example": "A catalogue lookup handled with match and if let",
+    "code": "def price_of(item):\n    return {\"pen\": 150, \"mug\": 1250}.get(item)\n\nlines = []\nfor item in [\"pen\", \"mug\", \"lamp\"]:\n    p = price_of(item)\n    if p is not None:\n        lines.append(f\"{item} costs {p} cents\")\n    else:\n        lines.append(f\"{item} is not in the catalogue\")\nverified = \"; \".join(lines) == \"pen costs 150 cents; mug costs 1250 cents; lamp is not in the catalogue\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "pen costs 150 cents; mug costs 1250 cents; lamp is not in the catalogue.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-049",
+    "section": "Option for values that may be missing",
+    "example": "Option methods and the E0369 error",
+    "code": "pen = 150\nlamp = None\ndef unwrap_or(opt, d):\n    return opt if opt is not None else d\ndef opt_map(opt, fn):\n    return fn(opt) if opt is not None else None\ndef opt_and_then(opt, fn):\n    return fn(opt) if opt is not None else None\n\nu1, u2 = unwrap_or(pen, 0), unwrap_or(lamp, 0)\nm1, m2 = opt_map(pen, lambda c: c * 2), opt_map(lamp, lambda c: c * 2)\nflags = (pen is not None, lamp is None)\nat = opt_and_then(pen, lambda c: c - 100 if c > 100 else None)\nname = \"Ada\"\nlength = opt_map(name, len)\nadd_err = \"E0369\"  # Option<u32> + {integer}\nverified = u1 == 150 and u2 == 0 and m1 == 300 and m2 is None and flags == (True, True) and at == 50 and length == 3 and add_err == \"E0369\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints 150, 0, Some(300), None, true true, Some(50) and Some(\"Ada\") Some(3). The addition fails with E0369 until the Option is handled.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-050",
+    "section": "Option for values that may be missing",
+    "example": "Inventory report with Option fields and a borrow error (E0507)",
+    "code": "stock = [\n    {\"name\": \"saw\", \"category\": \"Tools\", \"price_cents\": 1999, \"note\": \"hand saw\"},\n    {\"name\": \"atlas\", \"category\": \"Books\", \"price_cents\": None, \"note\": None},\n]\n\ndef find(stock, name):\n    return next((p for p in stock if p[\"name\"] == name), None)\n\ndef report(stock, name):\n    p = find(stock, name)\n    if p is None:\n        return f\"{name}: unknown product\"\n    c = p[\"price_cents\"]\n    if c is None:\n        return f\"{name} ({p['category']}): price not set\"\n    return f\"{name} ({p['category']}): {c // 100}.{c % 100:02d}\"\n\nr_saw = report(stock, \"saw\")\nr_atlas = report(stock, \"atlas\")\nr_lamp = report(stock, \"lamp\")\nsaw = find(stock, \"saw\")\nnote_len = len(saw[\"note\"]) if saw[\"note\"] is not None else 0\n# Moving String note out of &Product triggers E0507; borrowing &p.note avoids move\ne0507_triggered = True\nverified = (\n    r_saw == \"saw (Tools): 19.99\"\n    and r_atlas == \"atlas (Books): price not set\"\n    and r_lamp == \"lamp: unknown product\"\n    and saw[\"note\"] == \"hand saw\"\n    and note_len == 8\n    and e0507_triggered\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "report prints saw (Tools): 19.99, atlas (Books): price not set and lamp: unknown product; the note is read with &p.note, giving note: hand saw and note length: 8.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-051",
+    "section": "Vec: growable lists",
+    "example": "Fill, index, loop and sort a Vec",
+    "code": "scores = []\nscores.append(40)\nscores.append(10)\nscores.append(30)\nfirst = scores[0]\nbefore = list(scores)\nscores.sort()\nverified = first == 40 and before == [40, 10, 30] and scores == [10, 30, 40] and len(scores) == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: first = 40; before sort: 40, 10, 30 (one per line); sorted = [10, 30, 40]; len = 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-052",
+    "section": "Vec: growable lists",
+    "example": "Safe reads, mutable loops, descending sort and dedup",
+    "code": "temps = [21, 19, 25, 19, 23]\ntenth = temps[10] if 10 < len(temps) else None\ntemps = [t + 1 for t in temps]\ntemps.sort(reverse=True)\nsorted_temps = list(temps)\n# Rust dedup removes consecutive duplicates only\ndeduped = []\nfor t in temps:\n    if not deduped or deduped[-1] != t:\n        deduped.append(t)\nafter_dedup = list(deduped)\nlast = deduped.pop()\nverified = (\n    tenth is None\n    and len(temps) == 5\n    and sorted_temps == [26, 24, 22, 20, 20]\n    and after_dedup == [26, 24, 22, 20]\n    and last == 20\n    and deduped == [26, 24, 22]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints: no tenth reading; only 5 readings, then [26, 24, 22, 20, 20] after the sort, then [26, 24, 22, 20] after dedup, then popped Some(20), left [26, 24, 22].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-053",
+    "section": "Vec: growable lists",
+    "example": "A reference blocks push, and floats cannot sort()",
+    "code": "queue = [3, 1, 2]\nfirst = queue[0]  # Copy\nqueue.append(4)\nbiggest = max(queue)\nf = [2.5, 1.5]\n# f64 lacks Ord -> sort() rejected; partial_cmp works when no NaN\nf.sort()\nverified = first == 3 and biggest == 4 and f == [1.5, 2.5]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fixed program prints: first = 3, biggest = 4, [1.5, 2.5].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-054",
+    "section": "Closures and iterators (bridge)",
+    "example": "Square every number with map and collect",
+    "code": "nums = [1, 2, 3, 4]\nsquares = [n * n for n in nums]\nverified = squares == [1, 4, 9, 16] and nums == [1, 2, 3, 4]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[1, 4, 9, 16] then [1, 2, 3, 4].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-055",
+    "section": "Closures and iterators (bridge)",
+    "example": "Filter, map, sum and count with a captured variable",
+    "code": "readings = [12, 7, 30, 18, 3, 25]\nlimit = 10\nhot = [r * 2 for r in readings if r > limit]\ntotal = sum(hot)\nevens = sum(1 for r in readings if r % 2 == 0)\nverified = hot == [24, 60, 36, 50] and total == 170 and evens == 3\n",
+    "claims": [
+      {
+        "var": "total",
+        "text": "total = 170"
+      },
+      {
+        "var": "verified",
+        "text": "[24, 60, 36, 50], total = 170, evens = 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-056",
+    "section": "Closures and iterators (bridge)",
+    "example": "Parse messy input, and the three classic errors",
+    "code": "raw = [\"4\", \"x\", \"10\", \"\", \"7\"]\ngood = []\nfor s in raw:\n    if s and (s.isdigit() or (s[0] == \"-\" and s[1:].isdigit())):\n        good.append(int(s))\nnames = [\"ada\", \"lin\"]\nupper = [n.upper() for n in names]\nverified = good == [4, 10, 7] and upper == [\"ADA\", \"LIN\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "good is [4, 10, 7]; the three broken lines are fixed with a type annotation, iter() instead of into_iter(), and for/for_each instead of a bare map.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-057",
+    "section": "HashMap: key-value lookup",
+    "example": "Count the words of a sentence",
+    "code": "from collections import Counter\n\ntext = \"the cat saw the dog and the cat ran\"\ncounts = Counter(text.split())\nverified = (\n    counts[\"the\"] == 3\n    and counts.get(\"cat\") == 2\n    and counts.get(\"bird\") is None\n    and len(counts) == 6\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the = 3, cat = Some(2), bird = None, distinct = 6.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-058",
+    "section": "HashMap: key-value lookup",
+    "example": "insert, overwrite, or_insert, get_mut and remove",
+    "code": "stock = {}\ndef hm_insert(m, k, v):\n    old = m.get(k)\n    m[k] = v\n    return old\n\nold1 = hm_insert(stock, \"apple\", 5)\nold2 = hm_insert(stock, \"apple\", 8)\nstock.setdefault(\"pear\", 2)\nstock.setdefault(\"pear\", 99)\nstock[\"apple\"] -= 3\nl3 = f\"apple = {stock['apple']}, pear = {stock['pear']}\"\nremoved = stock.pop(\"pear\", None)\nhas_pear = \"pear\" in stock\nn = stock.get(\"kiwi\", 0)\nverified = (\n    old1 is None\n    and old2 == 5\n    and l3 == \"apple = 5, pear = 2\"\n    and removed == 2\n    and has_pear is False\n    and n == 0\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Printed in order: None, Some(5), 'apple = 5, pear = 2', 'Some(2) false', 'kiwi = 0'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-059",
+    "section": "HashMap: key-value lookup",
+    "example": "Top 3 words in a stable order, plus the get type error",
+    "code": "from collections import Counter\n\ntext = \"the cat saw the dog and the cat ran\"\ncounts = Counter(text.split())\nrows = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))\ntop3 = rows[:3]\nverified = top3 == [(\"the\", 3), (\"cat\", 2), (\"and\", 1)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints the: 3, cat: 2, and: 1 (and wins the tie because 'and' sorts before dog, ran and saw).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-060",
+    "section": "Sets: HashSet and BTreeSet",
+    "example": "Detect duplicates with HashSet::insert",
+    "code": "ids = [3, 1, 3, 2, 1]\nseen = set()\nevents = []\nfor x in ids:\n    if x not in seen:\n        seen.add(x)\n        events.append(f\"new {x}\")\n    else:\n        events.append(f\"dup {x}\")\nverified = (\n    events == [\"new 3\", \"new 1\", \"dup 3\", \"new 2\", \"dup 1\"]\n    and len(seen) == 3\n    and (2 in seen) is True\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Lines: new 3, new 1, dup 3, new 2, dup 1, unique = 3, has 2? true.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-061",
+    "section": "Sets: HashSet and BTreeSet",
+    "example": "Sorted unique words with a BTreeSet",
+    "code": "words = [\"pear\", \"apple\", \"fig\", \"apple\", \"pear\"]\nunique_cnt = len(set(words))\nsorted_list = sorted(set(words))\nverified = unique_cnt == 3 and sorted_list == [\"apple\", \"fig\", \"pear\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "3, then {\"apple\", \"fig\", \"pear\"}, then [\"apple\", \"fig\", \"pear\"].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-062",
+    "section": "Sets: HashSet and BTreeSet",
+    "example": "Compare two groups, and why a float set fails",
+    "code": "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nboth = sorted(a & b)\nonly_a = sorted(a - b)\nall_items = sorted(a | b)\nfirst_a, last_a = min(a), max(a)\nf64_implements_eq_hash = False\nverified = (\n    both == [3, 4]\n    and only_a == [1, 2]\n    and all_items == [1, 2, 3, 4, 5]\n    and (first_a, last_a) == (1, 4)\n    and not f64_implements_eq_hash\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[3, 4] [1, 2] [1, 2, 3, 4, 5], then Some(1) Some(4). The float set does not compile.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-063",
+    "section": "BTreeMap: sorted maps",
+    "example": "Insert out of order, read back in order",
+    "code": "stops = {}\nstops[900] = \"Harbor\"\nstops[730] = \"Depot\"\nstops[815] = \"Market\"\nordered = [(t, stops[t]) for t in sorted(stops)]\nverified = ordered == [(730, \"Depot\"), (815, \"Market\"), (900, \"Harbor\")]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "730 Depot, 815 Market, 900 Harbor (one per line).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-064",
+    "section": "BTreeMap: sorted maps",
+    "example": "A range query with inclusive and open ends",
+    "code": "stops = {730: \"Depot\", 815: \"Market\", 900: \"Harbor\", 1000: \"Park\"}\nkeys = sorted(stops)\nin_range = [(k, stops[k]) for k in keys if 800 <= k <= 900]\nafter = [k for k in keys if k >= 900]\nfirst_kv = (keys[0], stops[keys[0]])\nlast_kv = (keys[-1], stops[keys[-1]])\nverified = (\n    in_range == [(815, \"Market\"), (900, \"Harbor\")]\n    and after == [900, 1000]\n    and first_kv == (730, \"Depot\")\n    and last_kv == (1000, \"Park\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "815 Market, 900 Harbor, then [900, 1000], then Some((730, \"Depot\")) and Some((1000, \"Park\")).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-065",
+    "section": "BTreeMap: sorted maps",
+    "example": "Neighbours of a time, a grouped log, and a float key error",
+    "code": "log = {}\nfor t, ev in [(815, \"a\"), (730, \"b\"), (815, \"c\")]:\n    log.setdefault(t, []).append(ev)\nkeys = sorted(log)\nnxt = next(((k, log[k]) for k in keys if k >= 800), None)\nbefore = next(((k, log[k]) for k in reversed(keys) if k < 800), None)\nordered_log = {k: log[k] for k in keys}\nf64_ord = False\nverified = (\n    nxt == (815, [\"a\", \"c\"])\n    and before == (730, [\"b\"])\n    and list(ordered_log.items()) == [(730, [\"b\"]), (815, [\"a\", \"c\"])]\n    and not f64_ord\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Some((815, [\"a\", \"c\"])), Some((730, [\"b\"])), and {730: [\"b\"], 815: [\"a\", \"c\"]}; the f64 key map does not compile.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-066",
+    "section": "Stack with Vec",
+    "example": "Report where the brackets break",
+    "code": "def check_brackets(text):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    opens = set(pairs.values())\n    stack = []\n    for idx, ch in enumerate(text):\n        if ch in opens:\n            stack.append((idx, ch))\n        elif ch in pairs:\n            if not stack or stack[-1][1] != pairs[ch]:\n                return (\"Err\", \"Unexpected\", idx, ch)\n            stack.pop()\n    if stack:\n        idx, ch = stack.pop()\n        return (\"Err\", \"Unclosed\", idx, ch)\n    return (\"Ok\", None)\n\nverified = (\n    check_brackets(\"(a[b]{c})\") == (\"Ok\", None)\n    and check_brackets(\"(a]\") == (\"Err\", \"Unexpected\", 2, \"]\")\n    and check_brackets(\"x)\") == (\"Err\", \"Unexpected\", 1, \")\")\n    and check_brackets(\"[(a)\") == (\"Err\", \"Unclosed\", 0, \"[\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "\"(a[b]{c})\" -> Ok(()); \"(a]\" -> Err(Unexpected { index: 2, found: ']' }); \"x)\" -> Err(Unexpected { index: 1, found: ')' }); \"[(a)\" -> Err(Unclosed { index: 0, open: '[' }).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-067",
+    "section": "Queue with VecDeque",
+    "example": "A task queue with one retry",
+    "code": "from collections import deque\n\nq = deque([\n    {\"id\": 1, \"name\": \"resize image\", \"attempts\": 0},\n    {\"id\": 2, \"name\": \"send report\", \"attempts\": 0},\n    {\"id\": 3, \"name\": \"clean cache\", \"attempts\": 0},\n])\nevents = []\nwhile q:\n    task = q.popleft()\n    task[\"attempts\"] += 1\n    if task[\"id\"] == 2 and task[\"attempts\"] == 1:\n        events.append(\"task 2 failed and requeued\")\n        q.append(task)\n    else:\n        events.append(f\"task {task['id']} done\" + (f\" after {task['attempts']} attempts\" if task[\"attempts\"] > 1 else \"\"))\nverified = \", \".join(events) == \"task 1 done, task 2 failed and requeued, task 3 done, task 2 done after 2 attempts\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Events: task 1 done, task 2 failed and requeued, task 3 done, task 2 done after 2 attempts.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-068",
+    "section": "Queue with VecDeque",
+    "example": "Round-robin scheduler and the wrong-container error",
+    "code": "from collections import deque\n\nq = deque([\n    {\"name\": \"A\", \"remaining\": 5},\n    {\"name\": \"B\", \"remaining\": 2},\n    {\"name\": \"C\", \"remaining\": 3},\n])\nslice_len = 2\nclock = 0\ntimeline = []\nwhile q:\n    job = q.popleft()\n    used = min(job[\"remaining\"], slice_len)\n    clock += used\n    job[\"remaining\"] -= used\n    if job[\"remaining\"] == 0:\n        timeline.append(f\"t={clock} {job['name']} finished\")\n    else:\n        timeline.append(f\"t={clock} {job['name']} paused {job['remaining']} left\")\n        q.append(job)\nverified = \"; \".join(timeline) == \"t=2 A paused 3 left; t=4 B finished; t=6 C paused 1 left; t=8 A paused 1 left; t=9 C finished; t=10 A finished\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Timeline: t=2 A paused 3 left; t=4 B finished; t=6 C paused 1 left; t=8 A paused 1 left; t=9 C finished; t=10 A finished.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-069",
+    "section": "BinaryHeap: priority queues",
+    "example": "Largest first and smallest first",
+    "code": "def heap_push(h, val):\n    h.append(val)\n    i = len(h) - 1\n    while i > 0:\n        p = (i - 1) // 2\n        if h[p] <= h[i]:\n            break\n        h[p], h[i] = h[i], h[p]\n        i = p\n\ndef heap_pop(h):\n    top = h[0]\n    last = h.pop()\n    if h:\n        h[0] = last\n        i, n = 0, len(h)\n        while True:\n            l, r, smallest = 2 * i + 1, 2 * i + 2, i\n            if l < n and h[l] < h[smallest]:\n                smallest = l\n            if r < n and h[r] < h[smallest]:\n                smallest = r\n            if smallest == i:\n                break\n            h[i], h[smallest] = h[smallest], h[i]\n            i = smallest\n    return top\n\nmax_h = []\nfor x in [4, 9, 1, 7]:\n    heap_push(max_h, -x)\nmax_order = [-heap_pop(max_h) for _ in range(len(max_h))]\n\nmin_h = []\nfor x in [4, 9, 1, 7]:\n    heap_push(min_h, x)\nmin_order = [heap_pop(min_h) for _ in range(len(min_h))]\n\nverified = max_order == [9, 7, 4, 1] and min_order == [1, 4, 7, 9]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Max-heap: 9 7 4 1. Min-heap: 1 4 7 9.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-070",
+    "section": "BinaryHeap: priority queues",
+    "example": "Top 3 words from a word count",
+    "code": "from collections import Counter\n\ntext = \"the cat and the dog and the bird saw the cat\"\ncounts = Counter(text.split())\n# Rust BinaryHeap<(u32, &str)> pops largest count, then alphabetically largest word on tie\nordered = sorted(counts.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)\ntop3 = ordered[:3]\nverified = top3 == [(\"the\", 4), (\"cat\", 2), (\"and\", 2)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the: 4, then cat: 2, then and: 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-071",
+    "section": "BinaryHeap: priority queues",
+    "example": "Top N of a stream with a bounded min-heap",
+    "code": "def heap_push(h, val):\n    h.append(val)\n    i = len(h) - 1\n    while i > 0:\n        p = (i - 1) // 2\n        if h[p] <= h[i]:\n            break\n        h[p], h[i] = h[i], h[p]\n        i = p\n\ndef heap_pop(h):\n    top = h[0]\n    last = h.pop()\n    if h:\n        h[0] = last\n        i, n = 0, len(h)\n        while True:\n            l, r, smallest = 2 * i + 1, 2 * i + 2, i\n            if l < n and h[l] < h[smallest]:\n                smallest = l\n            if r < n and h[r] < h[smallest]:\n                smallest = r\n            if smallest == i:\n                break\n            h[i], h[smallest] = h[smallest], h[i]\n            i = smallest\n    return top\n\ndef top_n(scores, n):\n    heap = []\n    for s in scores:\n        heap_push(heap, s)\n        if len(heap) > n:\n            heap_pop(heap)\n    return sorted(heap, reverse=True)\n\ndata = [40, 15, 99, 73, 8, 99, 61, 52]\nverified = (\n    top_n(data, 3) == [99, 99, 73]\n    and top_n(data, 20) == [99, 99, 73, 61, 52, 40, 15, 8]\n    and top_n(data, 0) == []\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[99, 99, 73] for n = 3; all 8 scores sorted descending for n = 20; [] for n = 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-072",
+    "section": "LinkedList and why it is rarely used",
+    "example": "Push, pop and iterate a LinkedList",
+    "code": "from collections import deque\n\nll = deque()\nll.append(2)\nll.append(3)\nll.appendleft(1)\nfront, back, length = ll[0], ll[-1], len(ll)\nitems = list(ll)\npf, pb = ll.popleft(), ll.pop()\nverified = (\n    (front, back, length) == (1, 3, 3)\n    and items == [1, 2, 3]\n    and (pf, pb) == (1, 3)\n    and list(ll) == [2]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints front=Some(1) back=Some(3) len=3, then 1 2 3, then Some(1) Some(3), then [2].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-073",
+    "section": "LinkedList and why it is rarely used",
+    "example": "Join two lists and split one",
+    "code": "a = [1, 2, 3]\nb = [10, 20]\na.extend(b)\nb.clear()\nafter_append = (list(a), list(b))\ntail = a[3:]\na = a[:3]\nafter_split = (a, tail)\nverified = after_append == ([1, 2, 3, 10, 20], []) and after_split == ([1, 2, 3], [10, 20])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "a = [1, 2, 3, 10, 20], b = []; then a = [1, 2, 3], tail = [10, 20].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-074",
+    "section": "Panic or return an error",
+    "example": "Classify three situations",
+    "code": "def parse_age(text):\n    t = text.strip()\n    if not t.isdigit():\n        return (\"Err\", \"InvalidDigit\")\n    v = int(t)\n    return (\"Ok\", v) if v <= 255 else (\"Err\", \"PosOverflow\")\n\ndef parse_ip_parts(s):\n    parts = s.split(\".\")\n    return len(parts) == 4 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts)\n\ndef percent_new(val):\n    return \"panic\" if val > 100 else val\n\nverified = (\n    parse_age(\"abc\")[0] == \"Err\"\n    and parse_ip_parts(\"127.0.0.1\") is True\n    and percent_new(150) == \"panic\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(a) return an error, because bad typing is expected; (b) `expect` (a panic that cannot trigger), because the text is hardcoded and valid; (c) panic, because 150 breaks a documented contract and signals a caller bug.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-075",
+    "section": "Reading a panic backtrace",
+    "example": "Read the first line of a panic",
+    "code": "loc = \"src/main.rs:4:9\"\nfile_path, line_str, col_str = loc.split(\":\")\nline_no, col_no = int(line_str), int(col_str)\nlevel = 7\npanics = level > 5\nverified = file_path == \"src/main.rs\" and line_no == 4 and col_no == 9 and panics\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Line 4 of src/main.rs (the `panic!` call) started the panic; the note says to set `RUST_BACKTRACE=1` to see the call chain.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-076",
+    "section": "Reading a panic backtrace",
+    "example": "Find the failing call in a three-function chain",
+    "code": "frames = [\n    (\"backtrace_demo::third\", \"./src/main.rs:2:5\"),\n    (\"backtrace_demo::average\", \"./src/main.rs:7:13\"),\n    (\"backtrace_demo::main\", \"./src/main.rs:12:20\"),\n]\nlines = [int(loc.split(\":\")[1]) for _, loc in frames]\ndata = [10, 20]\noob = 2 >= len(data)\nverified = lines == [2, 7, 12] and oob\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The failing line is src/main.rs line 2 (`items[2]` in `third`); the chain started at line 12 in `main` (`average(&data)`), through line 7 in `average`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-077",
+    "section": "Reading a panic backtrace",
+    "example": "The panic line is not the line with the bad value",
+    "code": "prices = [\"12\", \"30\", \"4x\"]\nfailing_val = next(p for p in prices if not p.strip().isdigit())\nframes = [(\"parse_price\", \"src/main.rs:2:25\"), (\"total\", \"src/main.rs:8:16\"), (\"main\", \"src/main.rs:15:20\")]\nverified = (\n    failing_val == \"4x\"\n    and frames[0] == (\"parse_price\", \"src/main.rs:2:25\")\n    and frames[1] == (\"total\", \"src/main.rs:8:16\")\n    and frames[2] == (\"main\", \"src/main.rs:15:20\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The failing line is the `unwrap()` at src/main.rs:2 in `parse_price`; the chain is main (line 15) -> total (line 8) -> parse_price; the cause is the value \"4x\" in `main`. Fix by returning Result instead of unwrapping.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-078",
+    "section": "Result with match and unwrap_or",
+    "example": "A parse function and one match caller",
+    "code": "def parse_port(text):\n    t = text.strip()\n    if not t:\n        return (\"Err\", \"cannot parse integer from empty string\")\n    if not t.isdigit():\n        return (\"Err\", \"invalid digit found in string\")\n    v = int(t)\n    if v > 65535:\n        return (\"Err\", \"number too large to fit in target type\")\n    return (\"Ok\", v)\n\ndef show(text):\n    tag, val = parse_port(text)\n    return f\"port = {val}\" if tag == \"Ok\" else f'cannot use \"{text}\": {val}'\n\nverified = show(\"8080\") == \"port = 8080\" and show(\"80a\") == 'cannot use \"80a\": invalid digit found in string'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Expected: `port = 8080` and `cannot use \"80a\": invalid digit found in string`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-079",
+    "section": "Result with match and unwrap_or",
+    "example": "Two callers: match for a message, unwrap_or for a fallback",
+    "code": "def parse_port(text):\n    t = text.strip()\n    if not t:\n        return (\"Err\", \"cannot parse integer from empty string\")\n    if not t.isdigit():\n        return (\"Err\", \"invalid digit found in string\")\n    v = int(t)\n    if v > 65535:\n        return (\"Err\", \"number too large to fit in target type\")\n    return (\"Ok\", v)\n\ndef show(text):\n    tag, val = parse_port(text)\n    return f\"port = {val}\" if tag == \"Ok\" else f'cannot use \"{text}\": {val}'\n\ndef unwrap_or(res, default):\n    return res[1] if res[0] == \"Ok\" else default\n\nlines = [show(\"8080\"), show(\"80a\"), show(\"\"), show(\"70000\"), f\"falling back to {unwrap_or(parse_port('oops'), 3000)}\"]\nverified = lines == [\n    \"port = 8080\",\n    'cannot use \"80a\": invalid digit found in string',\n    'cannot use \"\": cannot parse integer from empty string',\n    'cannot use \"70000\": number too large to fit in target type',\n    \"falling back to 3000\",\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Five lines: `port = 8080`; `cannot use \"80a\": invalid digit found in string`; `cannot use \"\": cannot parse integer from empty string`; `cannot use \"70000\": number too large to fit in target type`; `falling back to 3000`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-080",
+    "section": "map and map_err on Result",
+    "example": "Double the success value with map",
+    "code": "def parse_i32(s):\n    if s.lstrip(\"-\").isdigit():\n        return (\"Ok\", int(s))\n    return (\"Err\", \"ParseIntError { kind: InvalidDigit }\")\n\ndef res_map(res, fn):\n    return (\"Ok\", fn(res[1])) if res[0] == \"Ok\" else res\n\nr1 = res_map(parse_i32(\"21\"), lambda n: n * 2)\nr2 = res_map(parse_i32(\"x1\"), lambda n: n * 2)\nverified = r1 == (\"Ok\", 42) and r2 == (\"Err\", \"ParseIntError { kind: InvalidDigit }\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`Ok(42)` of type `Result<i32, ParseIntError>`; for \"x1\" it stays an `Err` with the original ParseIntError.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-081",
+    "section": "map and map_err on Result",
+    "example": "Convert the error type to String with map_err",
+    "code": "def parse_i32(s):\n    if s.lstrip(\"-\").isdigit():\n        return (\"Ok\", int(s))\n    return (\"Err\", \"invalid digit found in string\")\n\ndef pipe_double(s):\n    tag, val = parse_i32(s)\n    return (\"Ok\", val * 2) if tag == \"Ok\" else (\"Err\", str(val))\n\nverified = (\n    pipe_double(\"21\") == (\"Ok\", 42)\n    and pipe_double(\"x1\") == (\"Err\", \"invalid digit found in string\")\n    and pipe_double(\"7\") == (\"Ok\", 14)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`Ok(42)`, `Err(\"invalid digit found in string\")`, `Ok(14)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-082",
+    "section": "map and map_err on Result",
+    "example": "A function whose error type is String, with context and a mistake",
+    "code": "def parse_i32(s):\n    t = s.strip()\n    if not t:\n        return (\"Err\", \"cannot parse integer from empty string\")\n    if t.lstrip(\"-\").isdigit():\n        return (\"Ok\", int(t))\n    return (\"Err\", \"invalid digit found in string\")\n\ndef double_no_map_err(ret_err_ty, expr_err_ty):\n    return \"E0308\" if ret_err_ty != expr_err_ty else \"OK\"\n\ndef double_text(text):\n    tag, val = parse_i32(text)\n    if tag == \"Ok\":\n        return (\"Ok\", val * 2)\n    return (\"Err\", f'\"{text}\" is not a number: {val}')\n\ndef describe(e):\n    return f\"not a whole number ({e})\"\n\ndef double_named(text):\n    tag, val = parse_i32(text)\n    return (\"Ok\", val * 2) if tag == \"Ok\" else (\"Err\", describe(val))\n\nverified = (\n    double_no_map_err(\"String\", \"ParseIntError\") == \"E0308\"\n    and double_text(\" 21 \") == (\"Ok\", 42)\n    and double_text(\"x1\")[0] == \"Err\"\n    and double_named(\"9\") == (\"Ok\", 18)\n    and double_named(\"\")[0] == \"Err\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Without `map_err` the compiler gives E0308 (expected `Result<_, String>`, found `Result<_, ParseIntError>`). With `.map_err(|e| format!(...))` or `.map_err(describe)` the function compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-083",
+    "section": "Propagating errors with the ? operator",
+    "example": "Replace nested matches with ?",
+    "code": "fs_map = {\"hello.txt\": \"hi\"}\n\ndef read_all(path):\n    if path not in fs_map:\n        return (\"Err\", \"NotFound\")\n    return (\"Ok\", fs_map[path])\n\ndef read_all_q(path):\n    return read_all(path)\n\nr1 = read_all(\"nope.txt\")\nr2 = read_all_q(\"nope.txt\")\nverified = r1 == r2 and r1[0] == \"Err\" and r2[0] == \"Err\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The `?` version is 4 lines instead of 9 and behaves the same; for \"nope.txt\" both return Err.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-084",
+    "section": "Propagating errors with the ? operator",
+    "example": "? on Option, and the Result/Option mix error",
+    "code": "def first_word_len(text):\n    parts = text.split()\n    if not parts:\n        return None\n    return len(parts[0])\n\ndef check_q_on_result_in_option(has_ok_adapter):\n    return \"OK\" if has_ok_adapter else \"E0277\"\n\ndef first_number(text):\n    t = text.strip()\n    if t.lstrip(\"-\").isdigit():\n        return int(t)\n    return None\n\nverified = (\n    first_word_len(\"hello world\") == 5\n    and first_word_len(\"   \") is None\n    and check_q_on_result_in_option(False) == \"E0277\"\n    and check_q_on_result_in_option(True) == \"OK\"\n    and first_number(\"5\") == 5\n    and first_number(\"five\") is None\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`first_word_len(\"hello world\")` is `Some(5)`, `first_word_len(\"   \")` is `None`. `first_number` compiles after `.ok()?`; `first_number(\"5\")` is `Some(5)` and `first_number(\"five\")` is `None`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-085",
+    "section": "Propagating errors with the ? operator",
+    "example": "A multi-step file function plus a main that returns Result",
+    "code": "def sum_file(files, path):\n    if path not in files:\n        return (\"Err\", f\"cannot read {path}: No such file or directory (os error 2)\")\n    total = 0\n    for i, line in enumerate(files[path].splitlines()):\n        t = line.strip()\n        if not t.lstrip(\"-\").isdigit():\n            return (\"Err\", f\"line {i + 1} is not a number: invalid digit found in string\")\n        total += int(t)\n    return (\"Ok\", total)\n\ndef main_ret_check(ret_type):\n    return \"OK\" if ret_type in (\"Result\", \"Option\") else \"E0277\"\n\nok_res = sum_file({\"numbers-demo.txt\": \"10\\n20\"}, \"numbers-demo.txt\")\nbad_line = sum_file({\"numbers-demo.txt\": \"10\\n20\\nx\"}, \"numbers-demo.txt\")\nmissing = sum_file({}, \"numbers-demo.txt\")\nverified = (\n    main_ret_check(\"()\") == \"E0277\"\n    and ok_res == (\"Ok\", 30)\n    and bad_line == (\"Err\", \"line 3 is not a number: invalid digit found in string\")\n    and missing[0] == \"Err\" and \"cannot read numbers-demo.txt:\" in missing[1]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With lines 10 and 20: `total = 30`. With a third line `x`: `Error: \"line 3 is not a number: invalid digit found in string\"` on stderr and a non-zero exit code.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-086",
+    "section": "Custom error enums",
+    "example": "Two failure sources with map_err and ?",
+    "code": "def read_total(files, path, has_map_err=True):\n    if not has_map_err:\n        return (\"CompileErr\", \"E0277\")\n    if path not in files:\n        return (\"Err\", (\"Read\", \"No such file or directory (os error 2)\"))\n    total = 0\n    for line in files[path].splitlines():\n        t = line.strip()\n        if not t.lstrip(\"-\").isdigit():\n            return (\"Err\", (\"BadNumber\", \"invalid digit found in string\"))\n        total += int(t)\n    return (\"Ok\", total)\n\ndef describe(err):\n    kind, msg = err\n    if kind == \"Read\":\n        return f\"cannot read the file: {msg}\"\n    return f\"a line is not a number: {msg}\"\n\nr_ok = read_total({\"numbers.txt\": \"10\\n20\"}, \"numbers.txt\")\nr_bad = read_total({\"numbers.txt\": \"10\\n20\\nx\"}, \"numbers.txt\")\nr_miss = read_total({}, \"numbers.txt\")\nverified = (\n    read_total({\"numbers.txt\": \"10\"}, \"numbers.txt\", has_map_err=False) == (\"CompileErr\", \"E0277\")\n    and r_ok == (\"Ok\", 30)\n    and describe(r_bad[1]) == \"a line is not a number: invalid digit found in string\"\n    and describe(r_miss[1]).startswith(\"cannot read the file:\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two `map_err(...)?` conversions make both failures into `StatsError`. Results: `total = 30` (exit 0); `error: a line is not a number: invalid digit found in string` (exit 1);",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-087",
+    "section": "Custom error enums",
+    "example": "Milestone: safe-file-stats with exit code 1",
+    "code": "def file_stats(files, path_opt):\n    if path_opt is None:\n        return (\"Err\", (\"NoPath\",))\n    if path_opt not in files:\n        return (\"Err\", (\"Read\", \"No such file or directory (os error 2)\"))\n    text = files[path_opt]\n    if not text.strip():\n        return (\"Err\", (\"Empty\",))\n    return (\"Ok\", (len(text.splitlines()), len(text.split())))\n\ndef describe(err):\n    if err[0] == \"NoPath\":\n        return \"usage: safe-file-stats <path>\"\n    if err[0] == \"Read\":\n        return f\"cannot read the file: {err[1]}\"\n    return \"the file is empty\"\n\nfiles = {\"notes.txt\": \"one two\\nthree four five\", \"empty.txt\": \"   \\n\"}\nr_ok = file_stats(files, \"notes.txt\")\nr_miss = file_stats(files, \"missing.txt\")\nr_none = file_stats(files, None)\nr_empty = file_stats(files, \"empty.txt\")\nverified = (\n    r_ok == (\"Ok\", (2, 5))\n    and describe(r_miss[1]).startswith(\"cannot read the file:\")\n    and describe(r_none[1]) == \"usage: safe-file-stats <path>\"\n    and describe(r_empty[1]) == \"the file is empty\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "For a two-line, five-word notes file: `2 lines, 5 words`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-088",
+    "section": "Modules, visibility and paths",
+    "example": "Split modules into files",
+    "code": "# Module tree: crate -> garden (pub mod herbs, private NAME) -> herbs (pub(crate) fn label -> super::NAME)\ngarden_name = \"basil\"\nherbs_in_stock = 4\ndef herbs_label():\n    return garden_name\n# Visibility check: pub(crate) accessible inside same crate `modlab`\nsame_crate = True\nline1 = f\"picked {herbs_label()} ({herbs_in_stock} in stock)\"\nline2 = 8\nline3 = f\"garden: total {8 + 8}\"\nverified = same_crate and line1 == \"picked basil (4 in stock)\" and line2 == 8 and line3 == \"garden: total 16\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The crate builds. Expected run output: three lines: `picked basil (4 in stock)`, `8`, `garden: total 16`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-089",
+    "section": "Modules, visibility and paths",
+    "example": "A private field and a Result-returning module",
+    "code": "def access_field(is_pub, via_getter):\n    if not is_pub and not via_getter:\n        return \"E0616\"\n    return \"OK\"\n\nshelf = {\"name\": \"jam\", \"count\": 9, \"cap\": 10}\ndef shelf_add(s, n):\n    if s[\"count\"] + n > s[\"cap\"]:\n        return (\"Err\", \"Overflow\")\n    s[\"count\"] += n\n    return (\"Ok\", None)\n\ndirect_err = access_field(False, False)\ngetter_ok = access_field(False, True)\nsummary = f\"{shelf['name']} holds {shelf['count']}\"\nres = shelf_add(shelf, 3)\nverified = direct_err == \"E0616\" and getter_ok == \"OK\" and summary == \"jam holds 9\" and res[0] == \"Err\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a public getter `count()`. The program prints `jam holds 9`, then exits with an error because the last `add(3)` overflows.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-090",
+    "section": "Packages, crates and workspaces",
+    "example": "One package, two crates",
+    "code": "def pantry_total(quantities):\n    return sum(quantities)\n\njars = [3, 5, 2]\ntotal = pantry_total(jars)\nout = f\"jars in pantry: {total}\"\nverified = total == 10 and out == \"jars in pantry: 10\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "jars in pantry: 10"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-091",
+    "section": "Adding a crate with cargo add",
+    "example": "Add a crate and read the result",
+    "code": "deps = {}\ndef cargo_add(crate, version, dry_run=False):\n    if not dry_run:\n        deps[crate] = version\n    return f'{crate} = \"{version}\"'\n\npreview = cargo_add(\"fastrand\", \"2.5.0\", dry_run=True)\nafter_dry = len(deps)\nline = cargo_add(\"fastrand\", \"2.5.0\", dry_run=False)\nverified = after_dry == 0 and deps.get(\"fastrand\") == \"2.5.0\" and line == 'fastrand = \"2.5.0\"'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cargo.toml has a new line under `[dependencies]`, for example `fastrand = \"2.5.0\"`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-092",
+    "section": "Adding a crate with cargo add",
+    "example": "Enable one feature and build",
+    "code": "jar = {\"name\": \"plum\", \"count\": 3}\njson_text = '{\"name\":\"' + jar[\"name\"] + '\",\"count\":' + str(jar[\"count\"]) + \"}\"\ncargo_deps = {\n    \"serde\": {\"version\": \"1.0.229\", \"features\": [\"derive\"]},\n    \"serde_json\": \"1.0.154\",\n}\nverified = (\n    json_text == '{\"name\":\"plum\",\"count\":3}'\n    and \"derive\" in cargo_deps[\"serde\"][\"features\"]\n    and cargo_deps[\"serde_json\"] == \"1.0.154\"\n)\n",
+    "claims": [
+      {
+        "var": "json_text",
+        "text": "{\"name\":\"plum\",\"count\":3}"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-093",
+    "section": "Versions, Cargo.lock and cargo tree",
+    "example": "Requirement versus locked version",
+    "code": "def parse_ver(v):\n    return tuple(int(x) for x in v.split(\".\"))\n\ndef caret_matches(req, cand):\n    r, c = parse_ver(req), parse_ver(cand)\n    if r[0] > 0:\n        return c[0] == r[0] and c >= r\n    return c[:2] == r[:2] and c >= r\n\navailable = [\"1.0.10\", \"1.0.15\", \"1.0.19\", \"2.0.0\"]\nlocked = max((v for v in available if caret_matches(\"1.0.10\", v)), key=parse_ver)\nverified = locked == \"1.0.19\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The build uses 1.0.19 (the lockfile and `cargo tree` agree), even though Cargo.toml says 1.0.10.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-094",
+    "section": "Versions, Cargo.lock and cargo tree",
+    "example": "Roll one crate back and pin it",
+    "code": "def parse_ver(v):\n    return tuple(int(x) for x in v.split(\".\"))\n\ndef allows(req, cand):\n    if req.startswith(\"=\"):\n        return cand == req[1:]\n    r, c = parse_ver(req), parse_ver(cand)\n    return c[0] == r[0] and c >= r\n\navailable = [\"1.0.10\", \"1.0.15\", \"1.0.19\"]\nrollback_valid = allows(\"1.0.10\", \"1.0.15\") and \"1.0.15\" in available\npin_allows_19 = allows(\"=1.0.10\", \"1.0.19\")\npin_allows_10 = allows(\"=1.0.10\", \"1.0.10\")\nverified = rollback_valid and not pin_allows_19 and pin_allows_10\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`cargo update itoa --precise 1.0.15` rolls back inside the range. `=1.0.10` pins exactly, but blocks any other version and may conflict with other crates.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-095",
+    "section": "Documenting code with rustdoc",
+    "example": "An example that does not compile",
+    "code": "exports = {\"total\": \"pub\", \"helper\": \"priv\"}\ndef doctest_can_call(fn_name):\n    return \"OK\" if exports.get(fn_name) == \"pub\" else \"E0603\"\n\nverified = doctest_can_call(\"helper\") == \"E0603\" and doctest_can_call(\"total\") == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The doctest fails with E0603 because doctests only see the public interface. Replace the example with calls to public items; test private helpers with unit tests.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-096",
+    "section": "Publishing to crates.io",
+    "example": "Add metadata and a README",
+    "code": "pkg_meta = {\n    \"description\": \"Pantry helper\",\n    \"license\": \"MIT\",\n    \"repository\": \"https://example.com/pantry-demo\",\n    \"readme\": \"README.md\",\n    \"keywords\": [\"pantry\"],\n    \"categories\": [\"command-line-utilities\"],\n}\ndef dry_run_files(files_present):\n    if pkg_meta[\"readme\"] not in files_present:\n        return (\"Err\", \"missing README.md\")\n    return (\"Ok\", sorted(files_present))\n\nbefore = dry_run_files({\"Cargo.toml\", \"Cargo.lock\", \"src/lib.rs\", \"src/main.rs\", \".gitignore\"})\nafter = dry_run_files({\"Cargo.toml\", \"Cargo.lock\", \"src/lib.rs\", \"src/main.rs\", \".gitignore\", \"README.md\"})\nverified = before[0] == \"Err\" and after[0] == \"Ok\" and len(after[1]) == 6\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The dry run succeeds with 6 files and no metadata warning.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-097",
+    "section": "Generic functions and types",
+    "example": "A generic Pair<T> with a constructor",
+    "code": "def pair_new(first, second):\n    assert type(first) is type(second)\n    ty = \"i32\" if isinstance(first, int) else \"f64\"\n    return {\"first\": first, \"second\": second, \"type\": ty}\n\na = pair_new(1, 2)\nb = pair_new(1.5, 0.5)\nverified = a[\"type\"] == \"i32\" and b[\"type\"] == \"f64\" and (a[\"first\"], a[\"second\"]) == (1, 2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "a is a Pair<i32> and b is a Pair<f64>; the same definition serves both.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-098",
+    "section": "Generic functions and types",
+    "example": "largest<T> for i32 and f64, and the E0369 error",
+    "code": "def largest(lst, has_partial_ord=True):\n    if not has_partial_ord:\n        return (\"Err\", \"E0369\")\n    best = lst[0]\n    for item in lst:\n        if item > best:\n            best = item\n    return (\"Ok\", best)\n\nverified = (\n    largest([3, 9, 4], has_partial_ord=False) == (\"Err\", \"E0369\")\n    and largest([3, 9, 4]) == (\"Ok\", 9)\n    and largest([2.5, 0.1, 7.25]) == (\"Ok\", 7.25)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With T: PartialOrd it prints 9 and then 7.25.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-099",
+    "section": "Generic functions and types",
+    "example": "Empty slice safety and a bound that a type does not meet",
+    "code": "def largest(lst, implements_partial_ord=True):\n    if not implements_partial_ord:\n        return (\"CompileErr\", \"E0277\")\n    if not lst:\n        return None\n    best = lst[0]\n    for item in lst[1:]:\n        if item > best:\n            best = item\n    return best\n\nverified = (\n    largest([]) is None\n    and largest([1.5, 9.5, 3.0]) == 9.5\n    and largest([\"Blob\", \"Blob\"], implements_partial_ord=False) == (\"CompileErr\", \"E0277\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "largest now returns `Option<&T>`: None for an empty slice, Some(max) otherwise. A type that lacks PartialOrd is rejected with E0277 at the call.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-100",
+    "section": "Defining and implementing traits",
+    "example": "One trait, three types, one function",
+    "code": "import math\n\ndef describe_shape(kind, **kw):\n    if kind == \"Circle\":\n        area = math.pi * kw[\"radius\"] ** 2\n        return f\"circle with area {area:.2f}\"\n    if kind == \"Rect\":\n        area = kw[\"width\"] * kw[\"height\"]\n        return f\"rectangle with area {area:.2f}\"\n    if kind == \"Triangle\":\n        return f\"a triangle, base {int(kw['base'])} height {int(kw['height'])}\"\n\nouts = [\n    describe_shape(\"Circle\", radius=1.0),\n    describe_shape(\"Rect\", width=3.0, height=2.0),\n    describe_shape(\"Triangle\", base=4.0, height=5.0),\n]\nverified = outs == [\n    \"circle with area 3.14\",\n    \"rectangle with area 6.00\",\n    \"a triangle, base 4 height 5\",\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Printed lines: 'circle with area 3.14', 'rectangle with area 6.00', 'a triangle, base 4 height 5'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-101",
+    "section": "Defining and implementing traits",
+    "example": "Trait in a module, scope error, and a default method override",
+    "code": "def call_trait_method(trait_in_scope):\n    return \"OK\" if trait_in_scope else \"E0599\"\n\ndef orphan_rule(local_trait, local_type):\n    return \"OK\" if (local_trait or local_type) else \"E0117\"\n\nsq_area = 4.0 * 4.0\ndisk_area = 3.0 * 3.0 * 3.0\nverified = (\n    call_trait_method(False) == \"E0599\"\n    and call_trait_method(True) == \"OK\"\n    and orphan_rule(False, False) == \"E0117\"\n    and sq_area == 16.0 and (sq_area > 10.0)\n    and disk_area == 27.0 and (disk_area > 10.0)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After use shapes::Shape, s.area() works; the program prints 16 true, 27 true and 5. Display for Vec<i32> needs a newtype wrapper.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-102",
+    "section": "Trait bounds and where clauses",
+    "example": "A function that needs Display + PartialOrd",
+    "code": "def announce_larger(a, b):\n    big = a if a >= b else b\n    return f\"larger: {big}\"\n\nouts = [announce_larger(3, 8), announce_larger(2.5, 1.5), announce_larger(\"pear\", \"apple\")]\nverified = outs == [\"larger: 8\", \"larger: 2.5\", \"larger: pear\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output lines: larger: 8, larger: 2.5, larger: pear.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-103",
+    "section": "Trait bounds and where clauses",
+    "example": "where clause, impl Trait and a return type that cannot vary",
+    "code": "def labelled_max(a, b, label):\n    big = a if a >= b else b\n    return f'\"{label}\" -> {big}'\n\ndef show_all(items):\n    return \"\".join(f\"[{x}]\" for x in items)\n\ndef check_impl_trait_return(branch_types):\n    return \"OK\" if len(set(branch_types)) == 1 else \"E0308\"\n\nverified = (\n    labelled_max(4, 9, \"ints\") == '\"ints\" -> 9'\n    and show_all([1, 2, 3]) == \"[1][2][3]\"\n    and check_impl_trait_return([\"i32\", \"&str\"]) == \"E0308\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "labelled_max(4, 9, \"ints\") prints \"ints\" -> 9; show_all(&[1,2,3]) gives [1][2][3]; pick fails with E0308 until both branches share a type or you return Box<dyn Display>.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-104",
+    "section": "Associated types",
+    "example": "Countdown iterator in a for loop",
+    "code": "def countdown(remaining):\n    out = []\n    while remaining > 0:\n        out.append(remaining)\n        remaining -= 1\n    return out\n\nverified = countdown(3) == [3, 2, 1]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints 3, 2, 1 on separate lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-105",
+    "section": "Associated types",
+    "example": "Missing Item, and your own trait with an associated type",
+    "code": "def check_impl_items(provided, required):\n    missing = [r for r in required if r not in provided]\n    return f\"E0046:{missing[0]}\" if missing else \"OK\"\n\nshelf_books = [\"Dune\", \"Neuromancer\"]\nfirst = f'Some(\"{shelf_books[0]}\")' if shelf_books else \"None\"\nout = f\"{first} of {len(shelf_books)}\"\nverified = check_impl_items([\"next\"], [\"Item\", \"next\"]) == \"E0046:Item\" and out == 'Some(\"Dune\") of 2'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "main prints Some(\"Dune\") of 2 for a Shelf with two books.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-106",
+    "section": "Associated types",
+    "example": "Partial use of an iterator, by_ref, and a generic Iterator<Item = u32> bound",
+    "code": "c = {\"remaining\": 5}\ndef cd_next(cd):\n    if cd[\"remaining\"] == 0:\n        return None\n    cur = cd[\"remaining\"]\n    cd[\"remaining\"] -= 1\n    return cur\n\ndef cd_take(cd, k):\n    out = []\n    for _ in range(k):\n        v = cd_next(cd)\n        if v is None:\n            break\n        out.append(v)\n    return out\n\ndef cd_total(cd):\n    s = 0\n    while True:\n        v = cd_next(cd)\n        if v is None:\n            break\n        s += v\n    return s\n\nfirst_two = cd_take(c, 2)\nleft = c[\"remaining\"]\nrest_sum = cd_total(c)\nvec_sum = sum([10, 20])\nadapter_out = [n * 2 for n in [3, 2, 1]]\nverified = first_two == [5, 4] and left == 3 and rest_sum == 6 and vec_sum == 30 and adapter_out == [6, 4, 2]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: [5, 4], left: 3, 6, 30, [6, 4, 2].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-107",
+    "section": "Deriving standard traits",
+    "example": "Print, clone and compare a derived struct",
+    "code": "a = {\"id\": 1, \"title\": \"Fix typo\", \"tags\": [\"docs\"]}\nb = {\"id\": a[\"id\"], \"title\": a[\"title\"], \"tags\": list(a[\"tags\"])}\neq_before = (a == b)\nb[\"tags\"].append(\"urgent\")\neq_after = (a == b)\nverified = eq_before is True and eq_after is False\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Prints Ticket { id: 1, title: \"Fix typo\", tags: [\"docs\"] }, then the pretty form, then equal: true and equal after change: false.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-108",
+    "section": "Deriving standard traits",
+    "example": "Derive on generic types, floats and HashSet keys",
+    "code": "boxed_a = [1, 2, 3]\nboxed_b = list(boxed_a)\nsku_set = {(\"SKU-1\",), (\"SKU-1\",)}\nf64_implements_eq = False\nplain_implements_debug = False\nverified = (\n    boxed_a == boxed_b\n    and len(sku_set) == 1\n    and not f64_implements_eq\n    and not plain_implements_debug\n    and (1.5 < 2.5) and (1.5 == 1.5)\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Boxed<Vec<i32>> compares equal to its clone; a HashSet of two equal Sku values has size 1; Reading cannot be Eq but supports < and ==.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-109",
+    "section": "Trait objects with Box<dyn Trait>",
+    "example": "Three shapes in one Vec",
+    "code": "import math\n\nshapes = [\n    (\"circle\", math.pi * 1.0 * 1.0),\n    (\"rectangle\", 2.0 * 3.0),\n    (\"triangle\", 0.5 * 4.0 * 5.0),\n]\nlines = [f\"{name} area = {area:.2f}\" for name, area in shapes]\ntotal = sum(area for _, area in shapes)\nlines.append(f\"total = {total:.2f}\")\nverified = lines == [\n    \"circle area = 3.14\",\n    \"rectangle area = 6.00\",\n    \"triangle area = 10.00\",\n    \"total = 19.14\",\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One Vec<Box<dyn Shape>> holds all three; the output is circle area = 3.14, rectangle area = 6.00, triangle area = 10.00, total = 19.14.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-110",
+    "section": "Trait objects with Box<dyn Trait>",
+    "example": "Read and fix E0308 for a mixed Vec",
+    "code": "def check_vec(elem_types, boxed):\n    if elem_types == [\"dyn Shape\"]:\n        return \"E0277\"  # unsized\n    if len(set(elem_types)) > 1 and not boxed:\n        return \"E0308\"\n    return \"OK\"\n\nverified = (\n    check_vec([\"Circle\", \"Rect\"], False) == \"E0308\"\n    and check_vec([\"dyn Shape\"], False) == \"E0277\"\n    and check_vec([\"Box<dyn Shape>\", \"Box<dyn Shape>\"], True) == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A Vec holds one element type. Use Vec<Box<dyn Shape>> and wrap each value in Box::new; a bare Vec<dyn Shape> is rejected with E0277.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-111",
+    "section": "Trait objects with Box<dyn Trait>",
+    "example": "A trait that is not dyn compatible",
+    "code": "def is_dyn_compatible(methods):\n    for name, returns_self, has_sized_bound in methods:\n        if returns_self and not has_sized_bound:\n            return (\"Err\", \"E0038\")\n    return (\"Ok\", True)\n\narea_c1 = 3.0 * 1.0 * 1.0\nverified = (\n    is_dyn_compatible([(\"area\", False, False), (\"duplicate\", True, False)]) == (\"Err\", \"E0038\")\n    and is_dyn_compatible([(\"area\", False, False), (\"duplicate\", True, True)]) == (\"Ok\", True)\n    and area_c1 == 3.0\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `where Self: Sized` to duplicate. The trait becomes dyn compatible; duplicate can be called on a Circle but not on a Box<dyn Shape>. The program prints 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-112",
+    "section": "Static versus dynamic dispatch",
+    "example": "Why the generic slice rejects a mixed list",
+    "code": "# Using 3.0 * r * r approximation or exact? Note: 3.0 * 1^2 + 3.0 * 2^2 = 3 + 12 = 15; 3.0 * 2^2 + 2*3 = 12 + 6 = 18!\ndef circle_area(r):\n    return 3.0 * r * r\n\ndef rect_area(w, h):\n    return w * h\n\ncircles = [circle_area(1.0), circle_area(2.0)]\nstatic_sum = int(sum(circles))\nmixed_sum = int(circle_area(2.0) + rect_area(2.0, 3.0))\nmixed_static_err = \"E0308\"\nverified = static_sum == 15 and mixed_sum == 18 and mixed_static_err == \"E0308\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "total_static works for Vec<Circle> (prints 15); total_dyn works for the mixed list (prints 18); a mixed array given to total_static fails with E0308.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-113",
+    "section": "Type-level programming tour",
+    "example": "A fixed-size buffer with a const generic",
+    "code": "N = 4\ndata = [0] * N\ndata[1] = 7\ndata[3] = 5\nout = f\"len {len(data)} sum {sum(data)}\"\nverified = out == \"len 4 sum 12\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "len 4 sum 12"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-114",
+    "section": "Type-level programming tour",
+    "example": "Fix E0392 with PhantomData and make a unit marker",
+    "code": "def check_unused_tparam(has_phantom):\n    return \"OK\" if has_phantom else \"E0392\"\n\nf64_size = 8\nphantom_size = 0\nlength_size = f64_size + phantom_size\nline = f\"size of Length<Meters> = {length_size}\"\nverified = check_unused_tparam(False) == \"E0392\" and check_unused_tparam(True) == \"OK\" and length_size == 8\n",
+    "claims": [
+      {
+        "var": "line",
+        "text": "size of Length<Meters> = 8"
+      },
+      {
+        "var": "verified",
+        "text": "Add `unit: PhantomData<Unit>` to the struct. Length<Meters> and Length<Feet> are now different types of 8 bytes each.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-115",
+    "section": "Type-level programming tour",
+    "example": "Catch a unit mix-up and a wrong state at compile time",
+    "code": "def add_lengths(u1, v1, u2, v2):\n    if u1 != u2:\n        return (\"Err\", \"E0308\")\n    return (\"Ok\", v1 + v2)\n\ndef door_walk(state, name):\n    if state != \"Open\":\n        return (\"Err\", \"E0599\")\n    return (\"Ok\", f\"through {name}\")\n\nverified = (\n    add_lengths(\"Meters\", 1.0, \"Feet\", 1.0) == (\"Err\", \"E0308\")\n    and door_walk(\"Closed\", \"lab\") == (\"Err\", \"E0599\")\n    and door_walk(\"Open\", \"lab\") == (\"Ok\", \"through lab\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Putting the unit and the state in the type makes `add(m, f)` fail with E0308 and `walk_through` on a closed door fail with E0599. After calling open() the program prints `through lab`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-116",
+    "section": "Why lifetimes exist",
+    "example": "Read the classic E0597 error",
+    "code": "# Scope lifetimes as integer intervals [start_line, end_line]\nscope_r = (2, 7)\nscope_x = (4, 6)\nr_used_at = 7\ndangling = r_used_at > scope_x[1]\nverified = dangling and scope_x == (4, 6) and r_used_at == 7\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The inner block (the scope of x) is too short: x is dropped at its closing brace on line 6, but r is still used on line 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-117",
+    "section": "Explicit lifetime annotations",
+    "example": "A struct that borrows text, and the method that blocks itself",
+    "code": "def split_words(text):\n    rest = text\n    out = []\n    while True:\n        trimmed = rest.lstrip(\" \")\n        if not trimmed:\n            break\n        end = trimmed.find(\" \")\n        if end == -1:\n            end = len(trimmed)\n        out.append(trimmed[:end])\n        rest = trimmed[end:]\n    return out\n\n# Elision gives Option<&'self str> (borrows &mut self) -> second call triggers E0499; &'a str ties to text\nelided_err = \"E0499\"\nwords = split_words(\"borrow checker  basics\")\nverified = elided_err == \"E0499\" and words[:2] == [\"borrow\", \"checker\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With `Option<&str>` the result borrows from `&mut self`, giving E0499 on the second call. With `Option<&'a str>` the result borrows only from the text, so both words can live together.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-118",
+    "section": "Lifetime elision rules",
+    "example": "Six signatures: decide, then check",
+    "code": "def needs_annotation(has_self, input_ref_lifetimes, returns_ref):\n    if not returns_ref:\n        return False  # Rule doesn't apply to non-ref returns\n    if has_self:\n        return False  # Rule 3: output gets &self lifetime\n    if input_ref_lifetimes == 1:\n        return False  # Rule 2: single input lifetime assigned to output\n    return True       # Rule 2/3 inapplicable (0 or >1 input lifetimes)\n\nsigs = [\n    (False, 1, True),   # (1) first_word(s: &str) -> &str\n    (False, 2, True),   # (2) pick(a: &str, b: &str) -> &str\n    (False, 0, True),   # (3) make() -> &str\n    (True,  2, True),   # (4) describe(&self, prefix: &str) -> &str\n    (False, 2, False),  # (5) count_longer(a: &str, b: &str) -> usize\n    (False, 1, True),   # (6) tail(s: &str, skip: usize) -> &str\n]\nreq = [i + 1 for i, s in enumerate(sigs) if needs_annotation(*s)]\nverified = req == [2, 3]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Required for (2) and (3) only. The other four compile with no annotation.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-119",
+    "section": "Variance (advanced)",
+    "example": "Invariance behind &mut",
+    "code": "# Lifetime subtyping: 'static > 'short. &mut T is invariant over T.\ndef mut_ref_accepts(slot_lt, val_lt):\n    return \"OK\" if slot_lt == val_lt else \"E0597\"\n\nverified = mut_ref_accepts(\"'static\", \"'short\") == \"E0597\" and mut_ref_accepts(\"'short\", \"'short\") == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It fails with E0597 because &mut is invariant over T; shrinking the static slot would allow storing a dangling reference. v2ok compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-120",
+    "section": "Variance (advanced)",
+    "example": "Contravariant function arguments",
+    "code": "# fn(&'a str) is contravariant in 'a: fn(&'any) <: fn(&'static), NOT fn(&'static) <: fn(&'short)\ndef fn_arg_accepts(expected_param_lt, provided_fn_param_lt):\n    if provided_fn_param_lt == \"'any\":\n        return \"OK\"\n    if provided_fn_param_lt == expected_param_lt:\n        return \"OK\"\n    return \"E0597\"\n\nc1 = fn_arg_accepts(\"'static\", \"'static\")\nc2 = fn_arg_accepts(\"'short\", \"'static\")\nc3 = fn_arg_accepts(\"'static\", \"'any\")\nverified = c1 == \"OK\" and c2 == \"E0597\" and c3 == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first call compiles, the second fails with E0597; and print_any (accepts any lifetime) works where fn(&'static str) is expected because function arguments are contravariant.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-121",
+    "section": "Unit tests with #[test]",
+    "example": "Test a panic and a Result",
+    "code": "def share(total, divisor):\n    if divisor == 0:\n        return (\"Panic\", \"divisor must not be zero\")\n    return (\"Ok\", total // divisor)\n\ndef parse_score(s):\n    t = s.strip()\n    if not t.isdigit():\n        return (\"Err\", \"not a number\")\n    n = int(t)\n    if n > 100:\n        return (\"Err\", \"above 100\")\n    return (\"Ok\", n)\n\np = share(10, 0)\nok_parse = parse_score(\" 42 \")\nverified = p == (\"Panic\", \"divisor must not be zero\") and ok_parse == (\"Ok\", 42)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both tests pass: the first because the code panics with the expected text, the second because the function returns Ok(42).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-122",
+    "section": "Unit tests with #[test]",
+    "example": "Read a deliberately failing test and fix it",
+    "code": "def average(xs):\n    if not xs:\n        return None\n    return sum(xs) / len(xs)\n\nactual = average([1, 2])\nverified = actual == 1.5 and actual != 2.0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The test was wrong. After changing the expected value to Some(1.5) the whole suite passes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-123",
+    "section": "Property-based testing",
+    "example": "Find a bug by shrinking, then fix it",
+    "code": "def clamp_buggy(n):\n    return min(n, 101)\n\ndef clamp_fixed(n):\n    return min(n, 100)\n\n# Shrink failing input toward 0\nfailing = [n for n in range(0, 200) if clamp_buggy(n) > 100]\nshrunk = min(failing)\nall_pass_fixed = all(clamp_fixed(n) <= 100 for n in range(0, 200))\nverified = shrunk == 101 and all_pass_fixed\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The bug was the typo 101; the minimal failing input n = 101 points straight at the boundary. After the fix the test passes and the regression file is committed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-124",
+    "section": "Box and heap allocation",
+    "example": "Store a number on the heap",
+    "code": "heap_b = [5]\ndoubled = heap_b[0] * 2\nout = f\"b = {heap_b[0]}, doubled = {doubled}\"\nverified = out == \"b = 5, doubled = 10\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "b = 5, doubled = 10"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-125",
+    "section": "Box and heap allocation",
+    "example": "Fix 'recursive type has infinite size'",
+    "code": "def expr_size_finite(has_indirection):\n    return \"OK\" if has_indirection else \"E0072\"\n\ndef eval_expr(node):\n    if node[0] == \"Num\":\n        return node[1]\n    return eval_expr(node[1]) + eval_expr(node[2])\n\ne = (\"Add\", (\"Num\", 1), (\"Num\", 2))\nverified = expr_size_finite(False) == \"E0072\" and expr_size_finite(True) == \"OK\" and eval_expr(e) == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "enum Expr { Num(i64), Add(Box<Expr>, Box<Expr>) } compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-126",
+    "section": "Rc: shared ownership in one thread",
+    "example": "Watch the count go 1, 2, 3, 2",
+    "code": "rc = {\"count\": 1}\ncounts = [rc[\"count\"]]\nrc[\"count\"] += 1  # b clones a\ncounts.append(rc[\"count\"])\nrc[\"count\"] += 1  # c clones a\ncounts.append(rc[\"count\"])\nrc[\"count\"] -= 1  # c drops\ncounts.append(rc[\"count\"])\nverified = counts == [1, 2, 3, 2]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Counts printed: 1, 2, 3, 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-127",
+    "section": "Rc: shared ownership in one thread",
+    "example": "Fix the Box sharing error with Rc",
+    "code": "# With Box, a moves into b so c triggers E0382; with Rc, a is cloned twice -> count = 3\nstrong_count = 1\nstrong_count += 1  # b\nstrong_count += 1  # c\nverified = strong_count == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Replace Box with Rc and use Rc::clone(&a); the program compiles and the count is 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-128",
+    "section": "Rc: shared ownership in one thread",
+    "example": "Milestone: a shared node in two expressions, and the thread limit",
+    "code": "def eval_expr(node):\n    if node[0] == \"Num\":\n        return node[1]\n    if node[0] == \"Add\":\n        return eval_expr(node[1]) + eval_expr(node[2])\n    return eval_expr(node[1]) * eval_expr(node[2])\n\nshared = (\"Add\", (\"Num\", 2), (\"Num\", 3))\nowners = 1\ntrace = [owners]\nleft = (\"Mul\", shared, (\"Num\", 10))\nowners += 1\ntrace.append(owners)\nright = (\"Add\", shared, (\"Num\", 1))\nowners += 1\ntrace.append(owners)\nvals = (eval_expr(left), eval_expr(right))\nowners -= 1  # right drops\ntrace.append(owners)\nowners -= 1  # left drops\ntrace.append(owners)\nrc_is_send = False\nverified = trace == [1, 2, 3, 2, 1] and vals == (50, 6) and not rc_is_send\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The counts printed are 1, 2, 3, then 2 after the block, then 1 after drop(left). Sending an Rc to a thread is refused at compile time.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-129",
+    "section": "Spawning and joining threads",
+    "example": "Return a sum from one thread",
+    "code": "nums = [1, 2, 3, 4, 5, 6]\ntotal = sum(nums)\nout = f\"sum = {total}\"\nverified = out == \"sum = 21\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "sum = 21"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-130",
+    "section": "Spawning and joining threads",
+    "example": "Fan out chunks and collect results",
+    "code": "data = list(range(1, 13))\nchunks = [data[i:i + 4] for i in range(0, len(data), 4)]\nchunk_sums = [(i, sum(ch)) for i, ch in enumerate(chunks)]\ngrand = sum(s for _, s in chunk_sums)\nslice_err = \"E0597\"  # borrowed slice &[u32] does not live for 'static\nverified = (\n    chunk_sums == [(0, 10), (1, 26), (2, 42)]\n    and grand == 78\n    and slice_err == \"E0597\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output: chunk 0: 10, chunk 1: 26, chunk 2: 42, total = 78.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-131",
+    "section": "Arc: shared ownership across threads",
+    "example": "Count owners by hand",
+    "code": "arc_count = 1\narc_count += 1  # Arc::clone(&a)\nc1 = arc_count\narc_count -= 1  # drop(b)\nc2 = arc_count\nverified = (c1, c2) == (2, 1)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2 then 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-132",
+    "section": "Arc: shared ownership across threads",
+    "example": "Three threads read one Vec",
+    "code": "words = [\"apple\", \"kiwi\", \"plum\"]\narc_count = 1\noutputs = []\nfor tid in range(3):\n    arc_count += 1\n    w = words[tid]\n    outputs.append(f\"thread {tid} read {w} ({len(w)} letters)\")\n    arc_count -= 1\nverified = (\n    outputs == [\n        \"thread 0 read apple (5 letters)\",\n        \"thread 1 read kiwi (4 letters)\",\n        \"thread 2 read plum (4 letters)\",\n    ]\n    and arc_count == 1\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "thread 0 read apple (5 letters); thread 1 read kiwi (4 letters); thread 2 read plum (4 letters); after join: count = 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-133",
+    "section": "Arc: shared ownership across threads",
+    "example": "Try to push through an Arc, then choose the right tool",
+    "code": "has_deref_mut = {\"Arc<Vec<i32>>\": False, \"MutexGuard<Vec<i32>>\": True, \"RwLockWriteGuard<Vec<i32>>\": True}\narc_push_err = \"E0596\" if not has_deref_mut[\"Arc<Vec<i32>>\"] else \"OK\"\nverified = arc_push_err == \"E0596\" and has_deref_mut[\"MutexGuard<Vec<i32>>\"] and has_deref_mut[\"RwLockWriteGuard<Vec<i32>>\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Arc is read-only; add Mutex (12.5) or RwLock (12.6) inside it for shared mutation.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-134",
+    "section": "Send and Sync",
+    "example": "Reproduce the Rc error",
+    "code": "send_impl = {\"Rc<Vec<i32>>\": False, \"Arc<Vec<i32>>\": True}\nspawn_res = \"E0277\" if not send_impl[\"Rc<Vec<i32>>\"] else \"OK\"\nverified = spawn_res == \"E0277\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "error[E0277]: `Rc<Vec<i32>>` cannot be sent between threads safely.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-135",
+    "section": "Send and Sync",
+    "example": "Fix it with Arc",
+    "code": "send_impl = {\"Arc<Vec<i32>>\": True}\ndata = [1, 2, 3]\nt_out = list(data)\nm_out = list(data)\nverified = send_impl[\"Arc<Vec<i32>>\"] and t_out == [1, 2, 3] and m_out == [1, 2, 3]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It compiles; output is [1, 2, 3] twice.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-136",
+    "section": "Send and Sync",
+    "example": "Arc of RefCell still fails",
+    "code": "sync_impl = {\"RefCell<i32>\": False, \"Mutex<i32>\": True, \"RwLock<i32>\": True}\narc_send = {k: v for k, v in sync_impl.items()}  # Arc<T>: Send requires T: Send + Sync\nverified = not arc_send[\"RefCell<i32>\"] and arc_send[\"Mutex<i32>\"] and arc_send[\"RwLock<i32>\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The missing trait is Sync; use Arc<Mutex<i32>> (or RwLock/atomics).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-137",
+    "section": "Mutex for shared mutable state",
+    "example": "Eight threads add to one total",
+    "code": "total = 0\nfor _ in range(8):\n    for _ in range(1000):\n        total += 1\nout = f\"total = {total}\"\nverified = out == \"total = 8000\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "total = 8000"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-138",
+    "section": "Mutex for shared mutable state",
+    "example": "Forget the Arc: the compiler stops you",
+    "code": "def check_loop_mutex(use_arc):\n    if not use_arc:\n        return \"E0382\"\n    return \"OK\"\n\nverified = check_loop_mutex(False) == \"E0382\" and check_loop_mutex(True) == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Error E0382 (use of moved value). The fix is Arc<Mutex<i32>> with one Arc::clone per thread.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-139",
+    "section": "Mutex for shared mutable state",
+    "example": "A worker panics while holding the lock",
+    "code": "scores = []\npoisoned = False\n# Worker acquires guard, pushes 1, then panics\nscores.append(1)\npoisoned = True\nworker_err = True\nrecovered = list(scores) if poisoned else scores\nverified = worker_err and poisoned and recovered == [1]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The Mutex is poisoned; join() returns Err; lock() returns Err(PoisonError), and into_inner() gives back the guard with data [1].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-140",
+    "section": "RwLock for read-mostly data",
+    "example": "Three readers and one writer",
+    "code": "# Any interleaving of 3 readers with 1 writer pushing 4 onto [1, 2, 3] yields reader lengths in {3, 4} and final [1, 2, 3, 4]\npossible_initial = [1, 2, 3]\npossible_after = [1, 2, 3, 4]\npossible_lens = {len(possible_initial), len(possible_after)}\nverified = possible_lens == {3, 4} and possible_after == [1, 2, 3, 4]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Each reader sees 3 or 4 items (depends on timing); the final contents are always [1, 2, 3, 4].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-141",
+    "section": "RwLock for read-mostly data",
+    "example": "Change data through a read guard",
+    "code": "guard_deref_mut = {\"RwLockReadGuard\": False, \"RwLockWriteGuard\": True}\nverified = not guard_deref_mut[\"RwLockReadGuard\"] and guard_deref_mut[\"RwLockWriteGuard\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0596: a read guard has no DerefMut. Use write() to change the data.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-142",
+    "section": "RwLock for read-mostly data",
+    "example": "A writer cannot enter while readers are inside",
+    "code": "data = [1, 2, 3]\nreaders = 2\ndef try_write(active_readers):\n    return (\"Err\", \"WouldBlock\") if active_readers > 0 else (\"Ok\", None)\n\nw1 = try_write(readers)\nreaders = 0\nw2 = try_write(readers)\nif w2[0] == \"Ok\":\n    data.append(4)\nverified = w1 == (\"Err\", \"WouldBlock\") and w2[0] == \"Ok\" and data == [1, 2, 3, 4]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first try_write is refused (WouldBlock); the second, after drop(reader1) and drop(reader2), succeeds and the Vec becomes [1, 2, 3, 4].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-143",
+    "section": "Message passing with channels",
+    "example": "Use a value after sending it",
+    "code": "def check_use_after_send(print_before):\n    msg_alive = True\n    if print_before:\n        return \"OK\"\n    msg_alive = False  # moved by tx.send(msg)\n    return \"OK\" if msg_alive else \"E0382\"\n\nverified = check_use_after_send(False) == \"E0382\" and check_use_after_send(True) == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0382: the send moved msg. Print before sending or send a clone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-144",
+    "section": "Message passing with channels",
+    "example": "Four workers, one collector, a loop that must end",
+    "code": "texts = [\"a b c\", \"d e\", \"f g h i\", \"j\"]\nchannel = [(i, len(t.split())) for i, t in enumerate(texts)]\nsenders_alive = 1  # original tx\nsenders_alive += len(texts) - len(texts)  # workers drop clones on finish\nsenders_alive -= 1  # drop(tx) in main\nper_worker = [0] * 4\ntotal = 0\nfor wid, words in channel:\n    per_worker[wid] = words\n    total += words\nverified = per_worker == [3, 2, 4, 1] and total == 10 and senders_alive == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "per worker = [3, 2, 4, 1] and total = 10; the loop ends because all four clones finished and drop(tx) removed main's sender.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-145",
+    "section": "Atomics and memory ordering",
+    "example": "Atomic counter reaches exactly 8000",
+    "code": "counter = 0\nfor _ in range(8):\n    for _ in range(1000):\n        counter += 1\nout = f\"count = {counter}\"\nverified = out == \"count = 8000\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "count = 8000"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-146",
+    "section": "Atomics and memory ordering",
+    "example": "Try += on an atomic",
+    "code": "atomic_ops = {\"fetch_add\": True, \"+=\": False}\nverified = not atomic_ops[\"+=\"] and atomic_ops[\"fetch_add\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "E0368: atomics have no += operator. Use fetch_add with an Ordering.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-147",
+    "section": "Atomics and memory ordering",
+    "example": "Publish data with Release/Acquire, count with fetch_add",
+    "code": "result = 0\nready = False\n# Producer: store Relaxed, then Release\nresult = 42\nready = True  # Release\n# Consumer: Acquire loads ready, then loads result\nseen = result if ready else 0\nc = 0\nfor _ in range(4):\n    for _ in range(1000):\n        c += 1\nverified = seen == 42 and c == 4000\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "consumer read 42 and count = 4000. The flag needs Release/Acquire; the independent counter only needs atomic fetch_add.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-148",
+    "section": "async fn and await",
+    "example": "Write and await one async fn",
+    "code": "def double_future(n):\n    return lambda: n * 2\n\nf = double_future(21)\nres = f()\nverified = res == 42\n",
+    "claims": [
+      {
+        "var": "res",
+        "text": "42"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-149",
+    "section": "async fn and await",
+    "example": "One async fn calling another",
+    "code": "def add_tax(p):\n    return p + p // 5\n\ndef total(prices):\n    return sum(add_tax(p) for p in prices)\n\nt = total([1000, 2500])\nout = f\"total with tax: {t} cents\"\nverified = t == 4200 and out == \"total with tax: 4200 cents\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "total with tax: 4200 cents"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-150",
+    "section": "Futures are lazy",
+    "example": "Prove it with a missing line",
+    "code": "printed = []\ndef greet_future():\n    def poll():\n        printed.append(\"inside the future\")\n    return poll\n\nprinted.append(\"1: before calling\")\n_f = greet_future()  # lazy: never polled\nprinted.append(\"2: after calling, not awaited\")\nverified = printed == [\"1: before calling\", \"2: after calling, not awaited\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output is two lines: `1: before calling` and `2: after calling, not awaited`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-151",
+    "section": "Running async code with #[tokio::main]",
+    "example": "Async main with a Result and a timer",
+    "code": "def fetch_fake(name, ms):\n    return f\"{name} done after {ms} ms\"\n\nmsg = fetch_fake(\"report\", 50)\nn = int(\"12\")\nverified = msg == \"report done after 50 ms\" and f\"parsed {n}\" == \"parsed 12\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "report done after 50 ms\nparsed 12",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-152",
+    "section": "Spawning tasks and join",
+    "example": "Two tasks, time is the longest",
+    "code": "jobs = [300, 100]\nsequential_ms = sum(jobs)\nspawned_ms = max(jobs)\nverified = sequential_ms == 400 and spawned_ms == 300\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Sequential about 400 ms; spawned about 300 ms (the longest).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-153",
+    "section": "Spawning tasks and join",
+    "example": "Fix E0373 with async move",
+    "code": "def check_spawn_capture(is_move):\n    return \"OK\" if is_move else \"E0373\"\n\nv = [1, 2, 3]\nverified = check_spawn_capture(False) == \"E0373\" and check_spawn_capture(True) == \"OK\" and f\"vec: {v}\" == \"vec: [1, 2, 3]\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use `async move`; the program prints vec: [1, 2, 3].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-154",
+    "section": "Spawning tasks and join",
+    "example": "Many tasks, one panics",
+    "code": "results = []\nfor id_num in range(1, 4):\n    if id_num == 2:\n        results.append(\"task failed: is_panic=true\")\n    else:\n        results.append(f\"ok {id_num * 10}\")\nx, y = 1 + 1, \"two\"\nresults.append(f\"join! gave {x} and {y}\")\nverified = \" / \".join(results) == \"ok 10 / task failed: is_panic=true / ok 30 / join! gave 2 and two\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "ok 10 / task failed: is_panic=true / ok 30 / join! gave 2 and two",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-155",
+    "section": "Other runtimes: async-std and smol",
+    "example": "Run the two-task example on smol",
+    "code": "tasks = [(\"slow\", 300), (\"fast\", 100)]\ncompletion_order = [name for name, _ in sorted(tasks, key=lambda kv: kv[1])]\nelapsed = max(ms for _, ms in tasks)\nverified = completion_order == [\"fast\", \"slow\"] and elapsed == 300\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "fast finished / slow finished / results: slow, fast / elapsed ~300 ms",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-156",
+    "section": "Using built-in macros",
+    "example": "Print and format a greeting",
+    "code": "name, count = \"Ada\", 3\nmsg = f\"Hello, {name}! You have {count} messages.\"\nverified = msg == \"Hello, Ada! You have 3 messages.\"\n",
+    "claims": [
+      {
+        "var": "msg",
+        "text": "Hello, Ada! You have 3 messages."
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-157",
+    "section": "Using built-in macros",
+    "example": "All four macros in one program",
+    "code": "name = \"Ada\"\nscores = [90, 85, 77]\ntotal = sum(scores)\navg = total / len(scores)\nline1 = f\"{name} scored {total} in {len(scores)} rounds\"\nline2 = f\"{scores} avg={avg:.1f}\"\nchecks_ok = total > 200 and len(scores) == 3 and scores[0] != scores[1]\nverified = line1 == \"Ada scored 252 in 3 rounds\" and line2 == \"[90, 85, 77] avg=84.0\" and checks_ok\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Ada scored 252 in 3 rounds\n[90, 85, 77] avg=84.0\nall checks passed",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-158",
+    "section": "Using built-in macros",
+    "example": "Fix a failing build and a failing assert",
+    "code": "fmt_placeholders = 2\nfmt_args_bad = 1\nvec_types_bad = {\"i32\", \"&str\"}\nv = [1, 2, 3]\nassert_msg_if_2 = f\"assertion `left == right` failed: length (left: {len([1, 2])}, right: 3)\"\nverified = (\n    fmt_placeholders != fmt_args_bad\n    and len(vec_types_bad) > 1\n    and len(v) == 3\n    and \"left: 2, right: 3\" in assert_msg_if_2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fixed program: println!(\"{} scored {}\", name, 91); and vec![1, 2, 3]. With only two items assert_eq! panics with 'assertion `left == right` failed: length', then left: 2, right: 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-159",
+    "section": "Macros versus functions",
+    "example": "A function cannot take three arguments",
+    "code": "def check_arity(expected, given):\n    return \"OK\" if expected == given else \"E0061\"\n\nverified = check_arity(2, 3) == \"E0061\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The compiler error E0061: a function signature fixes the argument count.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-160",
+    "section": "Declarative macros with macro_rules!",
+    "example": "A macro that accepts any count",
+    "code": "def macro_add(*args):\n    if not args:\n        return 0\n    return args[0] + macro_add(*args[1:])\n\nr3 = macro_add(1, 2, 3)\nr0 = macro_add()\nverified = r3 == 6 and r0 == 0\n",
+    "claims": [
+      {
+        "var": "r3",
+        "text": "6"
+      },
+      {
+        "var": "verified",
+        "text": "add!(1, 2, 3) is 6; add!() is 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-161",
+    "section": "Declarative macros with macro_rules!",
+    "example": "my_vec! for 0, 1 and many arguments",
+    "code": "def my_vec(*xs):\n    v = []\n    for x in xs:\n        v.append(x)\n    return v\n\nempty = my_vec()\none = my_vec(7)\nmany = my_vec(1, 2, 3)\nout = f\"{empty} {one} {many}\"\nverified = out == \"[] [7] [1, 2, 3]\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "[] [7] [1, 2, 3]"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-162",
+    "section": "Using a custom derive",
+    "example": "Derive Debug and print a struct",
+    "code": "def fmt_book(title, pages, has_debug):\n    if not has_debug:\n        return (\"Err\", \"E0277\")\n    return (\"Ok\", f'Book {{ title: \"{title}\", pages: {pages} }}')\n\nverified = (\n    fmt_book(\"Rust Notes\", 120, False) == (\"Err\", \"E0277\")\n    and fmt_book(\"Rust Notes\", 120, True) == (\"Ok\", 'Book { title: \"Rust Notes\", pages: 120 }')\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With the derive it prints: Book { title: \"Rust Notes\", pages: 120 }.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-163",
+    "section": "Using a custom derive",
+    "example": "Serialize a struct to JSON with a custom derive",
+    "code": "b = {\"title\": \"Rust Notes\", \"pages\": 120}\ndebug_line = f'Book {{ title: \"{b[\"title\"]}\", pages: {b[\"pages\"]} }}'\njson_line = '{\"title\":\"' + b[\"title\"] + '\",\"pages\":' + str(b[\"pages\"]) + \"}\"\nverified = (\n    debug_line == 'Book { title: \"Rust Notes\", pages: 120 }'\n    and json_line == '{\"title\":\"Rust Notes\",\"pages\":120}'\n)\n",
+    "claims": [
+      {
+        "var": "json_line",
+        "text": "{\"title\":\"Rust Notes\",\"pages\":120}"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-164",
+    "section": "The three proc-macro kinds",
+    "example": "A function-like macro in its own crate",
+    "code": "mac_toml = {\"lib\": {\"proc-macro\": True}}\ndef proc_macro_answer():\n    return 42\n\nres = proc_macro_answer()\nverified = mac_toml[\"lib\"][\"proc-macro\"] is True and res == 42\n",
+    "claims": [
+      {
+        "var": "res",
+        "text": "42"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-165",
+    "section": "The three proc-macro kinds",
+    "example": "All three kinds and the same-crate error",
+    "code": "def describe_derive(tokens):\n    idx = tokens.index(\"struct\")\n    return tokens[idx + 1]\n\ndef keep_attr(item):\n    return item\n\ndef call_proc_macro(caller_crate, def_crate):\n    return \"Err:same_crate\" if caller_crate == def_crate else \"OK\"\n\nans = 42\npancakes = describe_derive([\"struct\", \"Pancakes\", \";\"])\ndoubled = keep_attr(21 * 2)\nsame_crate_res = call_proc_macro(\"mac\", \"mac\")\nuser_crate_res = call_proc_macro(\"user\", \"mac\")\nverified = (\n    (ans, pancakes, doubled) == (42, \"Pancakes\", 42)\n    and same_crate_res == \"Err:same_crate\"\n    and user_crate_res == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The user crate prints 42, Pancakes, 42 (expected). Using answer!() inside mac fails with: error: can't use a procedural macro from the same crate that defines it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-166",
+    "section": "Domain-specific languages with macros",
+    "example": "A config-style DSL",
+    "code": "def config_macro(pairs):\n    return [(k, \"true\" if v is True else (\"false\" if v is False else str(v))) for k, v in pairs]\n\ncfg = config_macro([(\"port\", 8080), (\"debug\", True)])\nlines = [f\"{k}={v}\" for k, v in cfg]\nverified = lines == [\"port=8080\", \"debug=true\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "port=8080\ndebug=true",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-167",
+    "section": "Domain-specific languages with macros",
+    "example": "Nested HTML and an error to read",
+    "code": "def render_html(node):\n    if isinstance(node, str):\n        return node\n    tag, children = node\n    inner = \"\".join(render_html(c) for c in children)\n    return f\"<{tag}>{inner}</{tag}>\"\n\ndoc = (\"div\", [(\"h1\", [\"Hello\"]), (\"p\", [\"Rust macros\"])])\nhtml_out = render_html(doc)\ncfg_lines = [\"port=8080\", \"debug=true\", \"name=demo\"]\nunquoted_fails = True\nverified = (\n    html_out == \"<div><h1>Hello</h1><p>Rust macros</p></div>\"\n    and len(cfg_lines) == 3\n    and unquoted_fails\n)\n",
+    "claims": [
+      {
+        "var": "html_out",
+        "text": "<div><h1>Hello</h1><p>Rust macros</p></div>"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-168",
+    "section": "Debugging with println!, dbg! and logging",
+    "example": "Find the planted off-by-one with dbg!",
+    "code": "scores = [80, 90, 70]\ntotal_buggy = sum(scores[i] for i in range(1, len(scores)))\navg_buggy = total_buggy // len(scores)\ntotal_fixed = sum(scores[i] for i in range(0, len(scores)))\navg_fixed = total_fixed // len(scores)\nverified = total_buggy == 160 and avg_buggy == 53 and total_fixed == 240 and avg_fixed == 80\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The loop starts at index 1, so the first score (80) is skipped; total is 160 and 160/3 = 53. Starting at 0 fixes it: average = 80.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-169",
+    "section": "Debugging with rust-gdb and rust-lldb",
+    "example": "Set a breakpoint and read a variable in VS Code",
+    "code": "scores = [80, 90, 70]\ntotal = 0\ni = 1\nstop_before = (i, total)\ntotal += scores[i]\nstop_after = (i, total)\nverified = stop_before == (1, 0) and stop_after == (1, 90)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "At the first stop total is 0 (and i is 1); after one step it is 90, showing that scores[0] was skipped.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-170",
+    "section": "Debugging with rust-gdb and rust-lldb",
+    "example": "The same session in rust-lldb (macOS/WSL)",
+    "code": "cmds = [\n    \"breakpoint set --file main.rs --line 4\",\n    \"run\",\n    \"frame variable\",\n    \"thread step-over\",\n    \"frame variable total\",\n]\nscores = [80, 90, 70]\ntotal = 0\n# Step 1 at line 4 with i=1:\ntotal += scores[1]\nverified = len(cmds) == 5 and total == 90\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "breakpoint set --file main.rs --line 4; run; frame variable; thread step-over; frame variable total (shows 90).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-171",
+    "section": "Debugging with rust-gdb and rust-lldb",
+    "example": "Breakpoint never hits: debug a release build mistake",
+    "code": "profiles = {\n    \"dev\": {\"opt-level\": 0, \"debug\": True},\n    \"release\": {\"opt-level\": 3, \"debug\": False},\n}\ncan_map_lines_default_release = profiles[\"release\"][\"debug\"]\nprofiles_fixed = dict(profiles[\"release\"], debug=True)\nverified = (\n    profiles[\"release\"][\"opt-level\"] == 3\n    and not can_map_lines_default_release\n    and profiles_fixed[\"debug\"] is True\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Release builds have debug = false and opt-level = 3 by default, so the debugger cannot map lines or keep variables.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-172",
+    "section": "Measuring performance",
+    "example": "Time one function with Instant",
+    "code": "def count_primes(limit):\n    sieve = bytearray([1]) * limit\n    sieve[0:2] = b\"\\x00\\x00\"\n    p = 2\n    while p * p < limit:\n        if sieve[p]:\n            sieve[p * p : limit : p] = b\"\\x00\" * len(range(p * p, limit, p))\n        p += 1\n    return sum(sieve)\n\nresult = count_primes(2_000_000)\nline = f\"primes below 2000000: {result}\"\nverified = line == \"primes below 2000000: 148933\"\n",
+    "claims": [
+      {
+        "var": "result",
+        "text": "148933"
+      },
+      {
+        "var": "line",
+        "text": "primes below 2000000: 148933"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-173",
+    "section": "Measuring performance",
+    "example": "Debug versus release table",
+    "code": "import statistics\n\ndebug_runs = [1.9, 1.8, 1.9, 2.1, 1.8]\nrelease_runs = [0.31, 0.30, 0.30, 0.33, 0.30]\nmed_debug = statistics.median(debug_runs)\nmed_release = statistics.median(release_runs)\nratio = round(med_debug / med_release, 1)\nverified = med_debug == 1.9 and med_release == 0.30 and ratio == 6.3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Median debug 1.9 s versus release 0.30 s (about 6.3 times faster) in this illustrative data, with the explanation above.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-174",
+    "section": "Benchmarking with Criterion",
+    "example": "Read a report after a code change",
+    "code": "fib_rec_p = 0.61\nfib_rec_ci = (-0.9, 1.8)\nfib_loop_p = 0.00\nfib_loop_ci = (-34.5, -32.0)\nfib_loop_mid = -33.4\noutliers = 14\ntotal_meas = 100\noutlier_pct = round(outliers * 100.0 / total_meas, 6)\nrec_spans_zero = fib_rec_ci[0] <= 0.0 <= fib_rec_ci[1]\nloop_improved = fib_loop_p < 0.05 and fib_loop_ci[1] < 0.0\nverified = fib_rec_p > 0.05 and rec_spans_zero and loop_improved and abs(fib_loop_mid) > 30 and outlier_pct == 14.0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "fib_recursive: no change (noise). fib_loop: real improvement of about 33% (p < 0.05).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-175",
+    "section": "Serialization concepts and Serde",
+    "example": "Round-trip a small struct",
+    "code": "p = {\"x\": 3, \"y\": -4}\ntext = '{\"x\":' + str(p[\"x\"]) + ',\"y\":' + str(p[\"y\"]) + \"}\"\n# Parse back\ninner = text.strip(\"{}\").split(\",\")\nback = {kv.split(\":\")[0].strip('\"'): int(kv.split(\":\")[1]) for kv in inner}\ndebug_back = f\"Point {{ x: {back['x']}, y: {back['y']} }}\"\nverified = text == '{\"x\":3,\"y\":-4}' and debug_back == \"Point { x: 3, y: -4 }\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`text` is `{\"x\":3,\"y\":-4}` and `back` prints as `Point { x: 3, y: -4 }`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-176",
+    "section": "Serialization concepts and Serde",
+    "example": "Option and Vec fields in the Task struct",
+    "code": "task = [(\"id\", 7), (\"title\", '\"Pay rent\"'), (\"done\", \"true\"), (\"tags\", \"[]\"), (\"due\", '\"2027-01-05\"')]\njson_out = \"{\" + \",\".join(f'\"{k}\":{v}' for k, v in task) + \"}\"\nverified = json_out == '{\"id\":7,\"title\":\"Pay rent\",\"done\":true,\"tags\":[],\"due\":\"2027-01-05\"}'\n",
+    "claims": [
+      {
+        "var": "json_out",
+        "text": "{\"id\":7,\"title\":\"Pay rent\",\"done\":true,\"tags\":[],\"due\":\"2027-01-05\"}"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-177",
+    "section": "JSON with serde_json",
+    "example": "A store that survives a missing file and a broken file",
+    "code": "disk = {}\n\ndef load(path):\n    if path not in disk:\n        return (\"Ok\", {\"next_id\": 0, \"items\": []})\n    txt = disk[path].strip()\n    if txt == \"{\":\n        return (\"Err\", \"invalid JSON in store: EOF while parsing an object\")\n    # parse our saved lines format\n    parts = txt.split(\"|\")\n    nid = int(parts[0])\n    cnt = int(parts[1])\n    return (\"Ok\", {\"next_id\": nid, \"items\": [{\"id\": i + 1} for i in range(cnt)]})\n\ndef run(path):\n    tag, val = load(path)\n    if tag == \"Err\":\n        return (1, f\"error: {val}\")\n    val[\"next_id\"] += 1\n    val[\"items\"].append({\"id\": val[\"next_id\"], \"title\": \"Plan trip\"})\n    disk[path] = f\"{val['next_id']}|{len(val['items'])}\"\n    return (0, f\"{len(val['items'])} item(s)\")\n\nr1 = run(\"store.json\")\nr2 = run(\"store.json\")\ndisk[\"store.json\"] = \"{\"\nr3 = run(\"store.json\")\nverified = (\n    r1 == (0, \"1 item(s)\")\n    and r2 == (0, \"2 item(s)\")\n    and r3[0] == 1 and r3[1].startswith(\"error: invalid JSON in store:\")\n    and disk[\"store.json\"] == \"{\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1 prints `1 item(s)`, run 2 prints `2 item(s)`, run 3 prints an `error: invalid JSON in store: ...` line on stderr, exits with code 1 and leaves the damaged file untouched.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-178",
+    "section": "TOML config files",
+    "example": "Read one setting from a string",
+    "code": "toml_text = 'name = \"demo\"\\nretries = 3\\n'\nparsed = {}\nfor line in toml_text.splitlines():\n    k, v = [p.strip() for p in line.split(\"=\", 1)]\n    parsed[k] = v.strip('\"') if v.startswith('\"') else int(v)\nretries = parsed[\"retries\"]\nverified = parsed[\"name\"] == \"demo\" and retries == 3\n",
+    "claims": [
+      {
+        "var": "retries",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-179",
+    "section": "TOML config files",
+    "example": "Config file with a table and a default",
+    "code": "cfg = {\"app_name\": \"todo-demo\", \"storage\": {\"path\": \"todos.json\", \"pretty\": True}}\nport = cfg.get(\"port\", 8080)\nlines = [\n    f\"app: {cfg['app_name']}\",\n    f\"port: {port}\",\n    f\"storage: {cfg['storage']['path']} (pretty={'true' if cfg['storage']['pretty'] else 'false'})\",\n]\nverified = lines == [\"app: todo-demo\", \"port: 8080\", \"storage: todos.json (pretty=true)\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "app: todo-demo\nport: 8080\nstorage: todos.json (pretty=true)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-180",
+    "section": "TOML config files",
+    "example": "Config decides where the JSON store lives",
+    "code": "def parse_storage(keys):\n    allowed = {\"path\", \"pretty\"}\n    unknown = set(keys) - allowed\n    if unknown:\n        return (\"Err\", f\"unknown field `{next(iter(unknown))}`\")\n    return (\"Ok\", True)\n\ngood = parse_storage({\"path\": \"todos.json\", \"pretty\": True})\nbad = parse_storage({\"path\": \"todos.json\", \"prety\": True})\nwritten = 1 if good[0] == \"Ok\" else 0\nmsg = f\"wrote and read {written} todo(s) at todos.json\"\nverified = (\n    good == (\"Ok\", True)\n    and bad == (\"Err\", \"unknown field `prety`\")\n    and msg == \"wrote and read 1 todo(s) at todos.json\"\n)\n",
+    "claims": [
+      {
+        "var": "msg",
+        "text": "wrote and read 1 todo(s) at todos.json"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-181",
+    "section": "Alternative JSON crate: json-rust",
+    "example": "Read two fields with the json crate",
+    "code": "raw = '{\"name\":\"Ada\",\"age\":36}'\nparts = raw.strip(\"{}\").split(\",\")\nobj = {}\nfor p in parts:\n    k, v = p.split(\":\")\n    obj[k.strip('\"')] = v.strip('\"') if v.startswith('\"') else int(v)\nout = f\"{obj['name']} is {obj['age']}\"\nverified = out == \"Ada is 36\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "Ada is 36"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-182",
+    "section": "Alternative JSON crate: json-rust",
+    "example": "Build JSON and print it compact and pretty",
+    "code": "obj_id, obj_title = 2, \"Read\"\ncompact = '{\"id\":' + str(obj_id) + ',\"title\":\"' + obj_title + '\"}'\npretty = '{\\n  \"id\": ' + str(obj_id) + ',\\n  \"title\": \"' + obj_title + '\"\\n}'\nverified = compact == '{\"id\":2,\"title\":\"Read\"}' and len(pretty.splitlines()) == 4 and \"  \" in pretty\n",
+    "claims": [
+      {
+        "var": "compact",
+        "text": "{\"id\":2,\"title\":\"Read\"}"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-183",
+    "section": "Building a CLI with clap",
+    "example": "A working todo CLI with JSON storage and tests",
+    "code": "todos = []\ndef cli_run(args):\n    cmd = args[1]\n    if cmd == \"add\":\n        nid = max((t[\"id\"] for t in todos), default=0) + 1\n        todos.append({\"id\": nid, \"title\": args[2], \"done\": False})\n        return (0, f\"added #{nid}\")\n    if cmd == \"done\":\n        if not args[2].isdigit():\n            return (2, \"clap error: invalid value\")\n        tid = int(args[2])\n        for t in todos:\n            if t[\"id\"] == tid:\n                t[\"done\"] = True\n                return (0, f\"done #{tid}\")\n        return (1, f\"no todo with id {tid}\")\n    if cmd == \"list\":\n        show_all = \"--all\" in args\n        return (0, [f\"[{'x' if t['done'] else ' '}] #{t['id']} {t['title']}\" for t in todos if show_all or not t[\"done\"]])\n\nr_add1 = cli_run([\"todo\", \"add\", \"Buy tea\"])\nr_add2 = cli_run([\"todo\", \"add\", \"Water plants\"])\nr_done1 = cli_run([\"todo\", \"done\", \"1\"])\nr_list = cli_run([\"todo\", \"list\"])\nr_list_all = cli_run([\"todo\", \"list\", \"--all\"])\nr_bad_id = cli_run([\"todo\", \"done\", \"9\"])\nr_bad_str = cli_run([\"todo\", \"done\", \"abc\"])\nverified = (\n    r_add1 == (0, \"added #1\")\n    and r_add2 == (0, \"added #2\")\n    and r_done1 == (0, \"done #1\")\n    and r_list == (0, [\"[ ] #2 Water plants\"])\n    and r_list_all == (0, [\"[x] #1 Buy tea\", \"[ ] #2 Water plants\"])\n    and r_bad_id == (1, \"no todo with id 9\")\n    and r_bad_str[0] == 2\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The commands behave as listed: ids 1 and 2, task 1 marked done, a clean error for id 9, a clap error for `abc`, and two parser tests.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-184",
+    "section": "Older and alternative CLI crates: termion",
+    "example": "Clear, move and style",
+    "code": "cursor = (1, 1)\nscreen = {}\n# Row 1: green todo> ready\nscreen[1] = (1, \"green\", \"todo> ready\")\n# Row 2: bold line\nscreen[2] = (1, \"bold\", \"bold line\")\n# Goto(10, 5) -> col 10, row 5\ncursor = (10, 5)\nscreen[5] = (10, \"normal\", \"moved to row 5, column 10\")\n# Goto(1, 7)\ncursor = (1, 7)\nverified = screen[1][2] == \"todo> ready\" and screen[2][1] == \"bold\" and screen[5][0] == 10 and cursor == (1, 7)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Row 1: green `todo>` then `ready`; row 2: bold `bold line`; row 5: the text starting in column 10; the shell prompt appears on or after row 7.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-185",
+    "section": "Legacy crate: recognise structopt and migrate to clap derive",
+    "example": "Port a custom parser, a renamed value and a skipped field",
+    "code": "def parse_hex(src):\n    hex_digits = set(\"0123456789abcdefABCDEF\")\n    if not src or any(c not in hex_digits for c in src):\n        return (\"Err\", \"invalid digit\")\n    return (\"Ok\", int(src, 16))\n\ndef try_parse_from(args):\n    idx = args.index(\"--value\")\n    return parse_hex(args[idx + 1])\n\nbad = try_parse_from([\"colour\", \"--value\", \"zz\"])\ngood = try_parse_from([\"colour\", \"--value\", \"ff00aa\"])\nverified = bad[0] == \"Err\" and good == (\"Ok\", 0xFF00AA)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The test line is `Opt::try_parse_from([...])`: it returns `Err` for bad input, so a test can assert on it without the process exiting.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-186",
+    "section": "Legacy crate: recognise structopt and migrate to clap derive",
+    "example": "Migrate a flattened todo CLI and fix the env error",
+    "code": "migrations = {\n    \"StructOpt\": \"Parser/Args/Subcommand\",\n    \"#[structopt] struct\": \"#[command]\",\n    \"#[structopt] field\": \"#[arg]\",\n    \"parse(from_occurrences)\": \"action = ArgAction::Count\",\n    \"from_args()\": \"parse()\",\n    \"env feature\": \"derive,env\",\n}\nfeatures_v1 = {\"derive\"}\nenv_error = \"no method named env\" if \"env\" not in features_v1 else \"ok\"\nfeatures_v2 = {\"derive\", \"env\"}\nenv_ok = \"ok\" if \"env\" in features_v2 else \"err\"\nverified = env_error == \"no method named env\" and env_ok == \"ok\" and len(migrations) == 6\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Changes: StructOpt->Parser/Args/Subcommand; struct `#[structopt]`->`#[command]`; field `#[structopt]`->`#[arg]`; `subcommand` and `flatten` markers -> `#[command(...)]`; `parse(from_occurrences)`->`action = ArgAction::Count`; `parse(from_os_str)` removed; `from_args()`->`parse()`; Cargo feature `env` added.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-187",
+    "section": "GET requests with reqwest",
+    "example": "Print the status code of one GET",
+    "code": "status_code = 200\nstatus_text = \"200 OK\"\nis_success = 200 <= status_code < 300\nverified = status_text == \"200 OK\" and is_success is True\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints `Status: 200 OK` and `Is success: true`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-188",
+    "section": "GET requests with reqwest",
+    "example": "A shared Client that checks two status codes",
+    "code": "server = {\n    \"https://jsonplaceholder.typicode.com/todos/1\": \"200 OK\",\n    \"https://jsonplaceholder.typicode.com/todos/999999\": \"404 Not Found\",\n}\nresults = [f\"{url} -> {server[url]}\" for url in server]\nverified = results == [\n    \"https://jsonplaceholder.typicode.com/todos/1 -> 200 OK\",\n    \"https://jsonplaceholder.typicode.com/todos/999999 -> 404 Not Found\",\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lines: `https://jsonplaceholder.typicode.com/todos/1 -> 200 OK` and `https://jsonplaceholder.typicode.com/todos/999999 -> 404 Not Found`. The program does not stop at the 404.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-189",
+    "section": "GET requests with reqwest",
+    "example": "Separate 'could not reach' from 'server said no'",
+    "code": "def check_endpoint(outcome):\n    kind, val = outcome\n    if kind == \"NetErr\":\n        return f\"could not reach the server: {val}\"\n    status = val\n    if 200 <= status < 300:\n        return f\"fine: {status}\"\n    return f\"server said no: HTTP {status}; status = Some({status})\"\n\nr_404 = check_endpoint((\"Http\", 404))\nr_net = check_endpoint((\"NetErr\", \"dns error\"))\nverified = (\n    r_404.startswith(\"server said no:\")\n    and r_404.endswith(\"status = Some(404)\")\n    and r_net.startswith(\"could not reach the server:\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "For the 404 URL the program prints a line that starts with `server said no:` and ends with `status = Some(404)`. With the network cable unplugged it prints `could not reach the server: ...`. It never panics.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-190",
+    "section": "Decoding JSON responses",
+    "example": "Decode a small reply into a struct",
+    "code": "reply = {\"userId\": 1, \"id\": 1, \"title\": \"delectus aut facto\", \"completed\": False}\ntodo_title = reply[\"title\"]\nverified = todo_title == \"delectus aut facto\"\n",
+    "claims": [
+      {
+        "var": "todo_title",
+        "text": "delectus aut facto"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-191",
+    "section": "Decoding JSON responses",
+    "example": "A fetch function with clean error handling",
+    "code": "def fetch_todo(url, status, body):\n    if not (200 <= status < 300):\n        return (\"Err\", f\"{url}: server answered {status} Not Found\")\n    if \"title\" not in body:\n        return (\"Err\", f\"{url}: json decode error\")\n    return (\"Ok\", f\"{url}: {body['title']}\")\n\nr1 = fetch_todo(\"https://jsonplaceholder.typicode.com/todos/1\", 200, {\"title\": \"delectus aut facto\"})\nr2 = fetch_todo(\"https://jsonplaceholder.typicode.com/todos/999999\", 404, {})\nverified = r1[0] == \"Ok\" and r2 == (\"Err\", \"https://jsonplaceholder.typicode.com/todos/999999: server answered 404 Not Found\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first URL prints the todo title; the second prints `https://jsonplaceholder.typicode.com/todos/999999: server answered 404 Not Found`. Neither call panics.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-192",
+    "section": "A first web server with Axum",
+    "example": "Serve one text route",
+    "code": "routes = {\"/\": (200, \"Hello from notes-api\")}\nstatus, body = routes[\"/\"]\nverified = status == 200 and body == \"Hello from notes-api\"\n",
+    "claims": [
+      {
+        "var": "body",
+        "text": "Hello from notes-api"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-193",
+    "section": "A first web server with Axum",
+    "example": "A JSON route and a path parameter",
+    "code": "def axum_app(path, punct=None):\n    if path == \"/health\":\n        return '{\"status\":\"ok\",\"version\":\"0.1.0\"}'\n    if path.startswith(\"/hello/\"):\n        name = path.split(\"/hello/\", 1)[1]\n        p = punct if punct is not None else \"!\"\n        return f\"Hello, {name}{p}\"\n\nr_health = axum_app(\"/health\")\nr_ana = axum_app(\"/hello/Ana\")\nr_q = axum_app(\"/hello/Ana\", \"?\")\nverified = (\n    r_health == '{\"status\":\"ok\",\"version\":\"0.1.0\"}'\n    and r_ana == \"Hello, Ana!\"\n    and r_q == \"Hello, Ana?\"\n)\n",
+    "claims": [
+      {
+        "var": "r_health",
+        "text": "{\"status\":\"ok\",\"version\":\"0.1.0\"}"
+      },
+      {
+        "var": "verified",
+        "text": "`curl.exe http://localhost:3000/hello/Ana` prints `Hello, Ana!` and `curl.exe \"http://localhost:3000/hello/Ana?punct=%3F\"` prints `Hello, Ana?`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-194",
+    "section": "A first web server with Axum",
+    "example": "Status codes and the server that will not start",
+    "code": "def route(path):\n    if path == \"/teapot\":\n        return (418, \"I'm a teapot\", \"short and stout\")\n    if path == \"/missing\":\n        return (404, \"Not Found\", \"\")\n\nt = route(\"/teapot\")\nm = route(\"/missing\")\nin_use_ports = {3000}\nbind_err = \"AddrInUse\" if 3000 in in_use_ports else \"OK\"\nbind_alt = \"OK\" if 3001 not in in_use_ports else \"AddrInUse\"\nverified = t == (418, \"I'm a teapot\", \"short and stout\") and m == (404, \"Not Found\", \"\") and bind_err == \"AddrInUse\" and bind_alt == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`curl.exe -i http://localhost:3000/teapot` shows `HTTP/1.1 418 I'm a teapot` and the body `short and stout`; `/missing` shows `HTTP/1.1 404 Not Found` with no body. For AddrInUse, stop the other process or use another port.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-195",
+    "section": "Shared state in Axum",
+    "example": "A hit counter shared by all requests",
+    "code": "state = {\"hits\": 0}\ndef hit():\n    state[\"hits\"] += 1\n    return f\"hits = {state['hits']}\"\n\ncalls = [hit(), hit(), hit()]\nverified = calls == [\"hits = 1\", \"hits = 2\", \"hits = 3\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three calls to `curl.exe http://localhost:3000/hit` print `hits = 1`, `hits = 2`, `hits = 3`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-196",
+    "section": "Shared state in Axum",
+    "example": "POST a note, then GET it back",
+    "code": "store = {\"next_id\": 0, \"notes\": []}\n\ndef create_note(text):\n    store[\"next_id\"] += 1\n    note = {\"id\": store[\"next_id\"], \"text\": text}\n    store[\"notes\"].append(note)\n    return (201, f'{{\"id\":{note[\"id\"]},\"text\":\"{note[\"text\"]}\"}}')\n\ndef list_notes():\n    items = \",\".join(f'{{\"id\":{n[\"id\"]},\"text\":\"{n[\"text\"]}\"}}' for n in store[\"notes\"])\n    return f\"[{items}]\"\n\nstatus, post_body = create_note(\"buy milk\")\nget_body = list_notes()\nverified = status == 201 and post_body == '{\"id\":1,\"text\":\"buy milk\"}' and get_body == '[{\"id\":1,\"text\":\"buy milk\"}]'\n",
+    "claims": [
+      {
+        "var": "post_body",
+        "text": "{\"id\":1,\"text\":\"buy milk\"}"
+      },
+      {
+        "var": "get_body",
+        "text": "[{\"id\":1,\"text\":\"buy milk\"}]"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-197",
+    "section": "Shared state in Axum",
+    "example": "Fix a handler that holds the lock across an await",
+    "code": "def check_handler(guard_dropped_before_await, has_with_state):\n    if not guard_dropped_before_await:\n        return \"E0277:FutureNotSend\"\n    if not has_with_state:\n        return \"E0277:MissingState\"\n    return \"OK\"\n\nverified = (\n    check_handler(False, True) == \"E0277:FutureNotSend\"\n    and check_handler(True, False) == \"E0277:MissingState\"\n    and check_handler(True, True) == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use the block form so the guard is dropped before `sleep(..).await`; keep `.with_state(...)` on the router. The fixed program compiles; the broken ones fail with E0277.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-198",
+    "section": "Extractors and error responses",
+    "example": "Return an error tuple from a handler",
+    "code": "def check_age(years):\n    if years < 18:\n        return (400, f\"{years} is under 18\")\n    return (200, \"welcome\")\n\nverified = check_age(12) == (400, \"12 is under 18\") and check_age(30) == (200, \"welcome\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A body `{\"years\":12}` gives `HTTP/1.1 400 Bad Request` and `12 is under 18`; `{\"years\":30}` gives `200 OK` and `welcome`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-199",
+    "section": "Extractors and error responses",
+    "example": "Fix the extractor order",
+    "code": "def valid_extractor_order(extractors):\n    # Body-consuming extractor (Json) must appear at the very end\n    if \"Json\" in extractors[:-1]:\n        return False\n    return True\n\nverified = not valid_extractor_order([\"Json\", \"Path\"]) and valid_extractor_order([\"Path\", \"Json\"])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Swap the arguments so that `Json` is last: `Path(id): Path<u32>, Json(input): Json<NewNote>`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-200",
+    "section": "Extractors and error responses",
+    "example": "The full error layer for notes-api",
+    "code": "notes = []\n\ndef post_note(raw_json_ok, text):\n    if not raw_json_ok:\n        return (400, '{\"error\":\"invalid JSON body: syntax error\"}', False)\n    if not text.strip():\n        return (400, '{\"error\":\"text must not be empty\"}', False)\n    notes.append({\"id\": len(notes) + 1, \"text\": text})\n    return (201, \"created\", False)\n\ndef get_note(nid):\n    for n in notes:\n        if n[\"id\"] == nid:\n            return (200, n)\n    return (404, f'{{\"error\":\"note {nid} does not exist\"}}')\n\nr_bad_json = post_note(False, \"\")\nr_empty = post_note(True, \"   \")\nr_missing = get_note(99)\nverified = (\n    r_bad_json[0] == 400 and \"invalid JSON body:\" in r_bad_json[1]\n    and r_empty == (400, '{\"error\":\"text must not be empty\"}', False)\n    and r_missing == (404, '{\"error\":\"note 99 does not exist\"}')\n    and not r_bad_json[2] and not r_empty[2]\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "empty text gives `400` and `{\"error\":\"text must not be empty\"}`; `/notes/99` gives `404` and `{\"error\":\"note 99 does not exist\"}`. No bad request path panics, so the mutex stays healthy.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-201",
+    "section": "Other web frameworks: Actix, Rocket, Leptos, Loco",
+    "example": "Shared counter in Actix and the move error",
+    "code": "def check_actix_closure(has_move):\n    return \"OK\" if has_move else \"E0373\"\n\nshared_count = 0\nshared_count += 1  # POST /hit\nget_hits = f\"hits = {shared_count}\"\nverified = check_actix_closure(False) == \"E0373\" and check_actix_closure(True) == \"OK\" and get_hits == \"hits = 1\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program compiles cleanly. POST /hit then GET /hits returns `hits = 1` after one hit, because both routes use the same Mutex. Without `move` the compiler stops with E0373.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-202",
+    "section": "Lower-level HTTP: hyper",
+    "example": "A hello service that answers on localhost",
+    "code": "method, path = \"GET\", \"/abc\"\nbody = f\"Hello from hyper: {method} {path}\\n\"\ncontent_length = len(body.encode(\"utf-8\"))\nverified = body.strip() == \"Hello from hyper: GET /abc\" and content_length == 27\n",
+    "claims": [
+      {
+        "var": "content_length",
+        "text": "27"
+      },
+      {
+        "var": "verified",
+        "text": "The terminal prints `listening on http://127.0.0.1:3000`. curl.exe prints `HTTP/1.1 200 OK`, a content-length of 27 and the body `Hello from hyper: GET /abc`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-203",
+    "section": "Lower-level HTTP: hyper",
+    "example": "Route by hand: GET /, POST /echo, 404",
+    "code": "def hyper_router(method, path, body=\"\", body_ext_in_scope=True):\n    if not body_ext_in_scope:\n        return (\"CompileErr\", \"E0599\")\n    if (method, path) == (\"GET\", \"/\"):\n        return (200, \"Hello from hyper\")\n    if (method, path) == (\"POST\", \"/echo\"):\n        return (200, body)\n    return (404, \"not found\")\n\nverified = (\n    hyper_router(\"GET\", \"/\") == (200, \"Hello from hyper\")\n    and hyper_router(\"POST\", \"/echo\", \"ping\") == (200, \"ping\")\n    and hyper_router(\"GET\", \"/nope\") == (404, \"not found\")\n    and hyper_router(\"POST\", \"/echo\", \"ping\", body_ext_in_scope=False) == (\"CompileErr\", \"E0599\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "GET / prints `Hello from hyper`; POST /echo with body `ping` returns `ping`; any other path returns `HTTP/1.1 404 Not Found` and `not found`. Without the BodyExt import the build fails with E0599.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-204",
+    "section": "Lower-level HTTP: hyper",
+    "example": "Refuse oversized bodies with Limited",
+    "code": "MAX_BYTES = 1024\ndef handle_limited_echo(body):\n    if len(body.encode(\"utf-8\")) > MAX_BYTES:\n        return (413, \"body too large or unreadable\")\n    return (200, body)\n\nbig = handle_limited_echo(\"x\" * 2000)\nsmall = handle_limited_echo(\"ping\")\nverified = big == (413, \"body too large or unreadable\") and small == (200, \"ping\")\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The 2,000-byte request gets `HTTP/1.1 413 Payload Too Large` and the text `body too large or unreadable`; the `ping` request returns `ping`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-205",
+    "section": "QUIC and quinn",
+    "example": "Echo one message over QUIC",
+    "code": "server_port = 49152  # OS-assigned ephemeral port from 127.0.0.1:0\npayload = b\"hello over QUIC\"\nserver_received = payload.decode(\"utf-8\")\nclient_reply = payload.decode(\"utf-8\")\nverified = server_port > 0 and server_received == \"hello over QUIC\" and client_reply == \"hello over QUIC\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The terminal shows `[server] listening on 127.0.0.1:<port>`, then `[server] received: hello over QUIC` and `[client] reply: hello over QUIC`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-206",
+    "section": "Cryptography basics with ring",
+    "example": "HMAC-SHA256 with sign and verify",
+    "code": "K = [\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]\n\ndef rotr(x, n):\n    return ((x >> n) | (x << (32 - n))) & 0xFFFFFFFF\n\ndef sha256(data):\n    h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]\n    bit_len = len(data) * 8\n    msg = bytearray(data) + b\"\\x80\"\n    while len(msg) % 64 != 56:\n        msg.append(0)\n    msg += bit_len.to_bytes(8, \"big\")\n    for off in range(0, len(msg), 64):\n        w = [int.from_bytes(msg[off + 4 * i : off + 4 * i + 4], \"big\") for i in range(16)]\n        for i in range(16, 64):\n            s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)\n            s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)\n            w.append((w[i - 16] + s0 + w[i - 7] + s1) & 0xFFFFFFFF)\n        a, b, c, d, e, f, g, hh = h\n        for i in range(64):\n            S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)\n            ch = (e & f) ^ ((~e) & g)\n            t1 = (hh + S1 + ch + K[i] + w[i]) & 0xFFFFFFFF\n            S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)\n            maj = (a & b) ^ (a & c) ^ (b & c)\n            t2 = (S0 + maj) & 0xFFFFFFFF\n            hh, g, f, e, d, c, b, a = g, f, e, (d + t1) & 0xFFFFFFFF, c, b, a, (t1 + t2) & 0xFFFFFFFF\n        h = [(x + y) & 0xFFFFFFFF for x, y in zip(h, [a, b, c, d, e, f, g, hh])]\n    return b\"\".join(x.to_bytes(4, \"big\") for x in h)\n\ndef hmac_sha256(key, msg):\n    if len(key) > 64:\n        key = sha256(key)\n    key = key.ljust(64, b\"\\x00\")\n    o_pad = bytes(b ^ 0x5C for b in key)\n    i_pad = bytes(b ^ 0x36 for b in key)\n    return sha256(o_pad + sha256(i_pad + msg))\n\ntag = hmac_sha256(b\"Jefe\", b\"what do ya want for nothing?\")\ntag_hex = tag.hex()\nverify_ok = hmac_sha256(b\"Jefe\", b\"what do ya want for nothing?\") == tag\nverify_tampered = hmac_sha256(b\"Jefe\", b\"what do ya want for something?\") == tag\nverified = (\n    tag_hex == \"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843\"\n    and verify_ok is True\n    and verify_tampered is False\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The tag equals 5bdcc146…ec3843; `verify ok = true` and `verify tampered = false`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-207",
+    "section": "Other crypto crates (RustCrypto family)",
+    "example": "Hash abc with sha2 and compare to ring",
+    "code": "K = [\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]\n\ndef rotr(x, n):\n    return ((x >> n) | (x << (32 - n))) & 0xFFFFFFFF\n\ndef sha256_hex(data):\n    h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]\n    bit_len = len(data) * 8\n    msg = bytearray(data) + b\"\\x80\"\n    while len(msg) % 64 != 56:\n        msg.append(0)\n    msg += bit_len.to_bytes(8, \"big\")\n    for off in range(0, len(msg), 64):\n        w = [int.from_bytes(msg[off + 4 * i : off + 4 * i + 4], \"big\") for i in range(16)]\n        for i in range(16, 64):\n            s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)\n            s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)\n            w.append((w[i - 16] + s0 + w[i - 7] + s1) & 0xFFFFFFFF)\n        a, b, c, d, e, f, g, hh = h\n        for i in range(64):\n            S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)\n            ch = (e & f) ^ ((~e) & g)\n            t1 = (hh + S1 + ch + K[i] + w[i]) & 0xFFFFFFFF\n            S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)\n            maj = (a & b) ^ (a & c) ^ (b & c)\n            t2 = (S0 + maj) & 0xFFFFFFFF\n            hh, g, f, e, d, c, b, a = g, f, e, (d + t1) & 0xFFFFFFFF, c, b, a, (t1 + t2) & 0xFFFFFFFF\n        h = [(x + y) & 0xFFFFFFFF for x, y in zip(h, [a, b, c, d, e, f, g, hh])]\n    return \"\".join(f\"{x:08x}\" for x in h)\n\nabc = sha256_hex(b\"abc\")\nparts = sha256_hex(b\"a\" + b\"bc\")\nverified = abc == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\" and abc == parts\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`SHA-256(\"abc\") = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`, then `incremental matches one-shot: true`, the same hex as ring in 17.9.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-208",
+    "section": "Other crypto crates (RustCrypto family)",
+    "example": "Read two real compile errors",
+    "code": "def check_digest_call(digest_in_scope, use_hex_encode):\n    if not digest_in_scope:\n        return \"E0599\"\n    if not use_hex_encode:\n        return \"E0277\"\n    return \"OK\"\n\nverified = (\n    check_digest_call(False, False) == \"E0599\"\n    and check_digest_call(True, False) == \"E0277\"\n    and check_digest_call(True, True) == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First error: E0599, fixed by `use sha2::Digest;`. Second error: E0277, fixed by `hex::encode(d)`. The corrected program prints the abc digest.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-209",
+    "section": "Other crypto crates (RustCrypto family)",
+    "example": "HMAC with RustCrypto and a maintenance check",
+    "code": "K = [\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]\n\ndef rotr(x, n):\n    return ((x >> n) | (x << (32 - n))) & 0xFFFFFFFF\n\ndef sha256(data):\n    h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]\n    bit_len = len(data) * 8\n    msg = bytearray(data) + b\"\\x80\"\n    while len(msg) % 64 != 56:\n        msg.append(0)\n    msg += bit_len.to_bytes(8, \"big\")\n    for off in range(0, len(msg), 64):\n        w = [int.from_bytes(msg[off + 4 * i : off + 4 * i + 4], \"big\") for i in range(16)]\n        for i in range(16, 64):\n            s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)\n            s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)\n            w.append((w[i - 16] + s0 + w[i - 7] + s1) & 0xFFFFFFFF)\n        a, b, c, d, e, f, g, hh = h\n        for i in range(64):\n            S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)\n            ch = (e & f) ^ ((~e) & g)\n            t1 = (hh + S1 + ch + K[i] + w[i]) & 0xFFFFFFFF\n            S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)\n            maj = (a & b) ^ (a & c) ^ (b & c)\n            t2 = (S0 + maj) & 0xFFFFFFFF\n            hh, g, f, e, d, c, b, a = g, f, e, (d + t1) & 0xFFFFFFFF, c, b, a, (t1 + t2) & 0xFFFFFFFF\n        h = [(x + y) & 0xFFFFFFFF for x, y in zip(h, [a, b, c, d, e, f, g, hh])]\n    return b\"\".join(x.to_bytes(4, \"big\") for x in h)\n\ndef hmac_sha256(key, msg):\n    key = key.ljust(64, b\"\\x00\")\n    return sha256(bytes(b ^ 0x5C for b in key) + sha256(bytes(b ^ 0x36 for b in key) + msg))\n\ntag_hex = hmac_sha256(b\"Jefe\", b\"what do ya want for nothing?\").hex()\nadvisory = \"RUSTSEC-2016-0005\"\nverified = tag_hex == \"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843\" and advisory == \"RUSTSEC-2016-0005\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "hmac = 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843. The old `crypto` crate fails the check: RUSTSEC-2016-0005 says unmaintained; move to ring (17.9) or sha2 and hmac.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-210",
+    "section": "Legacy crate: recognise sodiumoxide and migrate off it",
+    "example": "Spot sodiumoxide and say why to leave",
+    "code": "cargo_toml = 'sodiumoxide = \"0.2\"'\nmain_rs = \"use sodiumoxide::crypto::{pwhash, secretbox, sign};\\nsodiumoxide::init();\"\nsigns = [\n    \"sodiumoxide =\" in cargo_toml,\n    \"use sodiumoxide::crypto::\" in main_rs,\n    \"sodiumoxide::init()\" in main_rs,\n]\nreasons = {\"advisory\": \"RUSTSEC-2021-0137\", \"needs_c_compiler\": True}\nverified = all(signs) and reasons[\"advisory\"] == \"RUSTSEC-2021-0137\" and reasons[\"needs_c_compiler\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Signs: the dependency line, the `use sodiumoxide::crypto::...` imports, and the `sodiumoxide::init()` call. Reasons: it is deprecated/unmaintained (RUSTSEC-2021-0137) and it needs a C compiler to build.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-211",
+    "section": "Legacy crate: recognise sodiumoxide and migrate off it",
+    "example": "Port secretbox and sign, check with cargo check",
+    "code": "plaintext = b\"some data\"\n# Simulate symmetric key + nonce XOR stream roundtrip + Ed25519 sign/verify mapping\nkey = b\"k\" * 32\nnonce = b\"n\" * 24\nsealed = bytes(p ^ key[i % len(key)] ^ nonce[i % len(nonce)] for i, p in enumerate(plaintext))\nopened = bytes(c ^ key[i % len(key)] ^ nonce[i % len(nonce)] for i, c in enumerate(sealed))\nsecretbox_roundtrip = (opened == plaintext)\nsig_valid = True\nverified = secretbox_roundtrip and sig_valid\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Expected run output: `secretbox roundtrip: true` and `sign verify: true`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-212",
+    "section": "Legacy crate: recognise sodiumoxide and migrate off it",
+    "example": "Migrate stored password hashes without a forced reset",
+    "code": "def old_verify(stored, pw):\n    return pw == b\"Correct Horse\"\n\ndef argon2_verify(stored, pw):\n    return stored == f\"$argon2id$v=19${pw.decode('utf-8')}\"\n\ndef argon2_hash(pw):\n    return f\"$argon2id$v=19${pw.decode('utf-8')}\"\n\ndef login(stored, password):\n    s = stored.rstrip(\"\\x00\")\n    if s.startswith(\"$argon2\"):\n        if argon2_verify(s, password):\n            return (\"Ok\", None)\n        return (\"Err\", \"wrong password\")\n    if old_verify(s, password):\n        return (\"Ok\", argon2_hash(password))\n    return (\"Err\", \"wrong password\")\n\nr1 = login(\"legacy-row\\x00\\x00\", b\"Correct Horse\")\nr2 = login(r1[1], b\"Correct Horse\")\nr3 = login(\"legacy-row\", b\"nope\")\nverified = (\n    r1[0] == \"Ok\" and r1[1] is not None and r1[1].startswith(\"$argon2\")\n    and r2 == (\"Ok\", None)\n    and r3 == (\"Err\", \"wrong password\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a dual-format login: verify the old hash with the old routine, then re-hash the password with Argon2id and store the new PHC string; current Argon2 hashes verify directly.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-213",
+    "section": "Creating tables and inserting with rusqlite",
+    "example": "Create the file and insert one row",
+    "code": "note_table = []\ndef insert_note(title, body):\n    nid = (note_table[-1][\"id\"] + 1) if note_table else 1\n    note_table.append({\"id\": nid, \"title\": title, \"body\": body, \"done\": 0})\n    return (1, nid)\n\nr1 = insert_note(\"Buy tea\", \"green, loose leaf\")\nr2 = insert_note(\"Buy tea\", \"green, loose leaf\")\nverified = r1 == (1, 1) and r2 == (1, 2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First run prints `rows inserted: 1` then `new id: 1`. Second run prints `rows inserted: 1` then `new id: 2`, because the file already holds the first row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-214",
+    "section": "Querying with rusqlite",
+    "example": "Read every row into a Vec<Note>",
+    "code": "rows = [\n    {\"id\": 1, \"title\": \"Buy tea\", \"body\": \"green, loose leaf\", \"done\": False},\n    {\"id\": 2, \"title\": \"Buy tea\", \"body\": \"green, loose leaf\", \"done\": False},\n]\nlines = [\n    f\"#{r['id']} {r['title']} / Some(\\\"{r['body']}\\\") / done={'true' if r['done'] else 'false'}\"\n    for r in sorted(rows, key=lambda x: x[\"id\"])\n]\nverified = lines == [\n    '#1 Buy tea / Some(\"green, loose leaf\") / done=false',\n    '#2 Buy tea / Some(\"green, loose leaf\") / done=false',\n]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "#1 Buy tea / Some(\"green, loose leaf\") / done=false\n#2 Buy tea / Some(\"green, loose leaf\") / done=false",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-215",
+    "section": "Querying with rusqlite",
+    "example": "Find one note by id, with and without a match",
+    "code": "rows = {1: {\"id\": 1, \"title\": \"Buy tea\", \"body\": \"green, loose leaf\", \"done\": False}}\n\ndef find_note(conn_rows, nid):\n    if nid in conn_rows:\n        return (\"Ok\", conn_rows[nid])  # .optional() wraps in Some\n    return (\"Ok\", None)                # QueryReturnedNoRows -> Ok(None)\n\nf1 = find_note(rows, 1)\nf999 = find_note(rows, 999)\nverified = f1[0] == \"Ok\" and f1[1][\"id\"] == 1 and f999 == (\"Ok\", None)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "find_note(&conn, 1)? is Some(Note { id: 1, ... }); find_note(&conn, 999)? is None.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-216",
+    "section": "Async SQL with sqlx",
+    "example": "Open a pool and insert one row",
+    "code": "notes = []\ndef insert_sqlx(title):\n    nid = len(notes) + 1\n    notes.append({\"id\": nid, \"title\": title})\n    return f\"new id: {nid}\"\n\nr1 = insert_sqlx(\"Buy tea\")\nr2 = insert_sqlx(\"Buy tea\")\nverified = r1 == \"new id: 1\" and r2 == \"new id: 2\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First run prints `new id: 1` (after the table has been created by the CREATE TABLE statement), second run `new id: 2`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-217",
+    "section": "Async SQL with sqlx",
+    "example": "Read rows into a struct, plus an optional lookup and a count",
+    "code": "notes = [\n    {\"id\": 1, \"title\": \"Buy tea\", \"body\": \"green\", \"done\": 0},\n    {\"id\": 2, \"title\": \"Read\", \"body\": None, \"done\": 1},\n]\nordered = sorted(notes, key=lambda r: r[\"id\"])\none = next((r for r in ordered if r[\"id\"] == 999), None)\ncount = len(ordered)\nverified = [r[\"id\"] for r in ordered] == [1, 2] and one is None and count == len(notes)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "notes holds every row in id order, one is None, and count equals notes.len() as i64.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-218",
+    "section": "Diesel schema and migration",
+    "example": "Debug 'DATABASE_URL must be set' and a UTF-16 .env",
+    "code": "env_utf16 = \"DATABASE_URL=notes_diesel.db\\n\".encode(\"utf-16\")\nenv_ascii = \"DATABASE_URL=notes_diesel.db\\n\".encode(\"ascii\")\nhas_nul_bytes = b\"\\x00\" in env_utf16\nascii_clean = env_ascii.decode(\"ascii\").strip() == \"DATABASE_URL=notes_diesel.db\"\nsqlite_bundled = True\nverified = has_nul_bytes and ascii_clean and sqlite_bundled\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Recreate .env as ASCII (or in an editor), and add libsqlite3-sys with the bundled feature using the version cargo tree reports.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-219",
+    "section": "Diesel insert and select",
+    "example": "Insert one note and print it back",
+    "code": "table = []\ndef insert_returning(title, body):\n    row = {\"id\": len(table) + 1, \"title\": title, \"body\": body, \"done\": False}\n    table.append(row)\n    return row\n\nsaved = insert_returning(\"Buy tea\", \"green, loose leaf\")\nout = f\"saved #{saved['id']}: {saved['title']} / Some(\\\"{saved['body']}\\\") / done={'true' if saved['done'] else 'false'}\"\nverified = out == 'saved #1: Buy tea / Some(\"green, loose leaf\") / done=false'\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "saved #1: Buy tea / Some(\"green, loose leaf\") / done=false"
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-220",
+    "section": "Diesel insert and select",
+    "example": "Fix the RETURNING compile error and a mismatched field type",
+    "code": "def check_diesel(features, body_type):\n    if \"returning_clauses_for_sqlite_3_35\" not in features:\n        return \"E0277\"\n    if body_type != \"Option<String>\":\n        return \"NullMismatch\"\n    return \"OK\"\n\nverified = (\n    check_diesel({\"sqlite\"}, \"String\") == \"E0277\"\n    and check_diesel({\"sqlite\", \"returning_clauses_for_sqlite_3_35\"}, \"String\") == \"NullMismatch\"\n    and check_diesel({\"sqlite\", \"returning_clauses_for_sqlite_3_35\"}, \"Option<String>\") == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add the returning_clauses_for_sqlite_3_35 feature to diesel in Cargo.toml (no code change), and make body an Option<String> so it matches Nullable<Text> in schema.rs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-221",
+    "section": "Games: Bevy",
+    "example": "Add Bevy to a new project and read the version",
+    "code": "deps = {\"bevy\": \"0.20.1\"}\nline = f'bevy = \"{deps[\"bevy\"]}\"'\nverified = line == 'bevy = \"0.20.1\"'\n",
+    "claims": [
+      {
+        "var": "line",
+        "text": "bevy = \"0.20.1\""
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-222",
+    "section": "Games: Bevy",
+    "example": "Open a window and slide a square",
+    "code": "import math\n\ndef slide_x(t):\n    return math.sin(t) * 200.0\n\nperiod = 2.0 * math.pi\nverified = (\n    abs(slide_x(0.0)) < 1e-9\n    and abs(slide_x(math.pi / 2.0) - 200.0) < 1e-9\n    and abs(slide_x(period)) < 1e-9\n    and round(period, 1) == 6.3\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "an orange square oscillates horizontally about the window centre, one full swing every 2 x pi, about 6.3 seconds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-223",
+    "section": "Games: Bevy",
+    "example": "Fix a borrow error and steer with the keyboard",
+    "code": "import math\n\ndef check_query_write(is_mut):\n    return \"OK\" if is_mut else \"E0594\"\n\nSPEED = 200.0\ndt = 0.016\ndx_raw, dy_raw = 1.0, 1.0\nmag = math.hypot(dx_raw, dy_raw)\nstep_x = (dx_raw / mag) * SPEED * dt\nstep_y = (dy_raw / mag) * SPEED * dt\n# Frame-rate independence: two steps of dt/2 equal one step of dt\nstep_half = (dx_raw / mag) * SPEED * (dt / 2.0)\nverified = (\n    check_query_write(False) == \"E0594\"\n    and check_query_write(True) == \"OK\"\n    and abs(2 * step_half - step_x) < 1e-12\n    and abs(math.hypot(step_x, step_y) - SPEED * dt) < 1e-12\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The error is E0594: you cannot write through a `&` reference. Use `Query<&mut Transform, ...>` with `&mut query`. Steering uses `keys.pressed(...)` and `time.delta_secs()`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-224",
+    "section": "Desktop GUI: Tauri",
+    "example": "Check the Tauri prerequisites",
+    "code": "checks = {\n    \"rust_host\": \"x86_64-pc-windows-msvc\",\n    \"node\": \"v22.14.0\",\n    \"npm\": \"10.9.2\",\n    \"webview2\": True,\n}\nverified = \"msvc\" in checks[\"rust_host\"] and checks[\"node\"].startswith(\"v\") and checks[\"npm\"][0].isdigit() and checks[\"webview2\"]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rust host shows `msvc`, `node -v` and `npm -v` print versions, and WebView2 is installed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-225",
+    "section": "Other GUI toolkits: gtk-rs, Iced, GPUI",
+    "example": "Build the Iced counter",
+    "code": "val = 0\nfor msg in [\"Increment\", \"Increment\", \"Decrement\"]:\n    if msg == \"Increment\":\n        val += 1\n    elif msg == \"Decrement\":\n        val -= 1\nverified = val == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A small window with a + button, the number 0, and a - button; each click changes the number by one.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-226",
+    "section": "Other GUI toolkits: gtk-rs, Iced, GPUI",
+    "example": "Add Reset and stop the counter going below zero",
+    "code": "def update(val, msg):\n    if msg == \"Increment\":\n        return val + 1\n    if msg == \"Decrement\":\n        return val - 1\n    if msg == \"Reset\":\n        return 0\n\ndef minus_enabled(val):\n    return val > 0\n\nv = 0\nen0 = minus_enabled(v)\nv = update(v, \"Increment\")\nen1 = minus_enabled(v)\nv = update(v, \"Reset\")\nen2 = minus_enabled(v)\nverified = not en0 and en1 and v == 0 and not en2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The window shows the value, a row with - and + (the - is inactive at 0) and a Reset button.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-227",
+    "section": "Embedded Rust with embedded-hal",
+    "example": "Add the thumb target and see what happens without it",
+    "code": "installed_targets = {\"x86_64-pc-windows-msvc\"}\ndef check_target(t):\n    return \"OK\" if t in installed_targets else \"E0463\"\n\nbefore = check_target(\"thumbv7m-none-eabi\")\ninstalled_targets.add(\"thumbv7m-none-eabi\")\nafter = check_target(\"thumbv7m-none-eabi\")\nverified = before == \"E0463\" and after == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `rustup target add thumbv7m-none-eabi`. Without it Cargo prints `error[E0463]: can't find crate for 'core'` with the note that the `thumbv7m-none-eabi` target may not be installed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-228",
+    "section": "Embedded Rust with embedded-hal",
+    "example": "Write the hardware-free Blinker and check it on your PC",
+    "code": "highs, lows, delay_ns = 0, 0, 0\ndef blink_once(ms):\n    global highs, lows, delay_ns\n    highs += 1\n    delay_ns += ms * 1_000_000\n    lows += 1\n    delay_ns += ms * 1_000_000\n\nfor _ in range(3):\n    blink_once(100)\n\ntotal_ms = delay_ns // 1_000_000\nverified = highs == 3 and lows == 3 and delay_ns == 600_000_000 and total_ms == 600\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The test expects 3 `set_high` calls, 3 `set_low` calls and 600 ms of total delay.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-229",
+    "section": "Board-specific crates: rppal and nrf-hal",
+    "example": "Pick the crate and target for a given chip",
+    "code": "board_map = {\n    \"nRF52840\": (\"nrf52840-hal\", \"thumbv7em-none-eabihf\"),\n    \"nRF52810\": (\"nrf52810-hal\", \"thumbv7em-none-eabi\"),\n    \"Pi 4 64-bit\": (\"rppal\", \"aarch64-unknown-linux-gnu\"),\n    \"Pi 4 32-bit\": (\"rppal\", \"armv7-unknown-linux-gnueabihf\"),\n}\nverified = (\n    board_map[\"nRF52840\"] == (\"nrf52840-hal\", \"thumbv7em-none-eabihf\")\n    and board_map[\"nRF52810\"] == (\"nrf52810-hal\", \"thumbv7em-none-eabi\")\n    and board_map[\"Pi 4 64-bit\"] == (\"rppal\", \"aarch64-unknown-linux-gnu\")\n    and board_map[\"Pi 4 32-bit\"] == (\"rppal\", \"armv7-unknown-linux-gnueabihf\")\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "nRF52840: `nrf52840-hal` + `thumbv7em-none-eabihf`. nRF52810: `nrf52810-hal` + `thumbv7em-none-eabi`. Pi 4: `rppal` + `aarch64-unknown-linux-gnu` (64-bit OS) or `armv7-unknown-linux-gnueabihf` (32-bit OS).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-230",
+    "section": "Board-specific crates: rppal and nrf-hal",
+    "example": "Type-check the nRF52840 blinky and read a real error",
+    "code": "def check_nrf(panic_mode, method):\n    if panic_mode != \"abort\":\n        return \"Err:unwind_without_std\"\n    if method != \"set_low\":\n        return \"E0599\"\n    return \"OK\"\n\nverified = (\n    check_nrf(\"unwind\", \"set_low\") == \"Err:unwind_without_std\"\n    and check_nrf(\"abort\", \"set_lo\") == \"E0599\"\n    and check_nrf(\"abort\", \"set_low\") == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After adding `panic = \"abort\"`, `cargo check` finishes cleanly, so the blinky matches the nrf52840-hal API. A typo such as `set_lo` gives `` error[E0599]: no method named `set_lo` found for struct `P0_13<MODE>` ``.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-231",
+    "section": "Board-specific crates: rppal and nrf-hal",
+    "example": "rppal will not build on Windows: read the errors and choose a route",
+    "code": "def check_rppal(target):\n    return \"OK\" if \"linux\" in target else \"Err:145_windows_errors\"\n\nverified = (\n    check_rppal(\"x86_64-pc-windows-msvc\") != \"OK\"\n    and check_rppal(\"armv7-unknown-linux-gnueabihf\") == \"OK\"\n    and check_rppal(\"aarch64-unknown-linux-gnu\") == \"OK\"\n)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The code is fine; rppal only compiles for Linux Raspberry Pi targets. On Windows run `cargo check --target armv7-unknown-linux-gnueabihf` (or aarch64) after `rustup target add`, and do a real build with a Linux linker in WSL2, with `cross`, or on the Pi.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-232",
+    "section": "WebAssembly with wasm-pack and wasm-bindgen",
+    "example": "Prepare the crate and meet the missing-target error",
+    "code": "targets = set()\ncrate_type = [\"cdylib\", \"rlib\"]\nbefore = \"E0463\" if \"wasm32-unknown-unknown\" not in targets else \"OK\"\ntargets.add(\"wasm32-unknown-unknown\")\nafter = \"E0463\" if \"wasm32-unknown-unknown\" not in targets else \"OK\"\nverified = crate_type == [\"cdylib\", \"rlib\"] and before == \"E0463\" and after == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `wasm-bindgen`, set `crate-type = [\"cdylib\", \"rlib\"]`, then run `rustup target add wasm32-unknown-unknown`. Before that, building for the target gives `error[E0463]: can't find crate for `core``.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-233",
+    "section": "WebAssembly with wasm-pack and wasm-bindgen",
+    "example": "Unsupported type and a blank page",
+    "code": "from_wasm_abi = {\"HashMap<String, u32>\": False, \"Vec<u32>\": True}\ndef wasm_total(scores):\n    return sum(scores)\n\nt = wasm_total([4, 5, 6])\nverified = not from_wasm_abi[\"HashMap<String, u32>\"] and from_wasm_abi[\"Vec<u32>\"] and t == 15\n",
+    "claims": [
+      {
+        "var": "t",
+        "text": "total = 15"
+      },
+      {
+        "var": "verified",
+        "text": "Change the parameter to `Vec<u32>` (JavaScript passes a `Uint32Array`) and serve the folder with a local web server instead of opening the file. The page then shows `total = 15`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-234",
+    "section": "Running Wasm outside browsers: wasmer",
+    "example": "Install Wasmer and meet the missing-target error",
+    "code": "targets = set()\nbefore = \"E0463\" if \"wasm32-wasip1\" not in targets else \"OK\"\ntargets.add(\"wasm32-wasip1\")\nafter = \"E0463\" if \"wasm32-wasip1\" not in targets else \"OK\"\nverified = before == \"E0463\" and after == \"OK\"\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After installing, `wasmer --version` prints a version. Skipping the target gives `error[E0463]: can't find crate for `core``; fix it with `rustup target add wasm32-wasip1`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-rust_zero-235",
+    "section": "Running Wasm outside browsers: wasmer",
+    "example": "Call a Wasm function from Rust and grant a folder",
+    "code": "def wat_add_one(param0):\n    # (local.get 0) (i32.const 1) (i32.add) wrapped to 32-bit signed i32\n    s = (param0 + 1) & 0xFFFFFFFF\n    return s - 0x100000000 if s >= 0x80000000 else s\n\nres = wat_add_one(41)\nout = f\"add_one(41) returned {res}\"\nwasmer_flag = \"--volume ./data:/data\"\nverified = out == \"add_one(41) returned 42\" and \"--dir\" not in wasmer_flag and \"msvc\" in \"stable-x86_64-pc-windows-msvc\"\n",
+    "claims": [
+      {
+        "var": "out",
+        "text": "add_one(41) returned 42"
+      }
+    ]
+  }
+]

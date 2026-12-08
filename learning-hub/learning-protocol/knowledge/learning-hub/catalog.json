@@ -2038,6 +2038,944 @@
           "id": "py.p14.live-requirement-change-seeded-defect-repair-and-delayed-maintenance-defense",
           "title": "live requirement change, seeded-defect repair, and delayed maintenance defense",
           "kind": "topic"
+        },
+        {
+          "id": "unit-1",
+          "title": "Learning to Program With and Without AI",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Computational ownership and specifications",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Progressive AI permissions and verification",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Tools, Execution, Git, and Reproducible Workspaces",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Terminal, interpreter, scripts, and virtual environments",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Git snapshots and Jupyter reproducibility",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Values, Types, Expressions, and Control Flow",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Values, names, types, operators, and floating point",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Branches, loops, input validation, and tracebacks",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Collections, Mutability, Iteration, and Complexity",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Lists, tuples, dictionaries, sets, and copying",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Iteration, comprehensions, sorting, and qualitative complexity",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Functions, Scope, and Decomposition",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Function contracts, parameters, return values, and scope",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Pure core, input/output shell, closures, and maintainable boundaries",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "unit-6",
+          "title": "Files, Structured Data, Exceptions, Logging, and Debugging",
+          "kind": "unit"
+        },
+        {
+          "id": "section-6.1",
+          "title": "Paths, text, bytes, CSV, JSON, and data boundaries",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.2",
+          "title": "Exceptions, tracebacks, logging, and evidence-driven debugging",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "unit-7",
+          "title": "Modules, Packages, Command-Line Interfaces, and Git Workflow",
+          "kind": "unit"
+        },
+        {
+          "id": "section-7.1",
+          "title": "Modules, import execution, package structure, and dependencies",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.2",
+          "title": "CLI contracts, streams, exit status, branches, diffs, and merges",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "unit-8",
+          "title": "Object-Oriented, Functional, and Lazy Python",
+          "kind": "unit"
+        },
+        {
+          "id": "section-8.1",
+          "title": "Classes, data classes, composition, inheritance, and invariants",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.2",
+          "title": "Iterables, iterators, generators, higher-order functions, and lazy pipelines",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "unit-9",
+          "title": "Testing, Static Typing, and Packaging",
+          "kind": "unit"
+        },
+        {
+          "id": "section-9.1",
+          "title": "pytest, fixtures, parametrization, isolation, and mutation thinking",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.2",
+          "title": "Type hints, protocols, generic interfaces, and runtime validation",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.3",
+          "title": "pyproject, builds, wheels, source distributions, and clean installation",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "unit-10",
+          "title": "Performance, Secure Coding, and Dependency Discipline",
+          "kind": "unit"
+        },
+        {
+          "id": "section-10.1",
+          "title": "Complexity, benchmarking, profiling, and memory evidence",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.2",
+          "title": "Input safety, secrets, dependencies, provenance, and least privilege",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "unit-11",
+          "title": "Scientific Python: NumPy, Notebooks, and Visualization",
+          "kind": "unit"
+        },
+        {
+          "id": "section-11.1",
+          "title": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.2",
+          "title": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "unit-12",
+          "title": "Data Systems: pandas, SQL, Quality, and Reproducibility",
+          "kind": "unit"
+        },
+        {
+          "id": "section-12.1",
+          "title": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.2",
+          "title": "SQL boundaries, data contracts, provenance, and reproducible pipelines",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "unit-13",
+          "title": "Statistics, Probability, Simulation, and SciPy",
+          "kind": "unit"
+        },
+        {
+          "id": "section-13.1",
+          "title": "Distributions, sampling, uncertainty, estimation, and simulation",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.2",
+          "title": "Hypothesis tests, effect sizes, multiple comparisons, and practical significance",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "unit-14",
+          "title": "Machine Learning Foundations and Leakage-Resistant Evaluation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-14.1",
+          "title": "Problem framing, baselines, splits, features, and data leakage",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.2",
+          "title": "Metrics, cross-validation, uncertainty, thresholding, and error analysis",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "unit-15",
+          "title": "scikit-learn Pipelines, Models, Tuning, and Interpretation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-15.1",
+          "title": "Pipelines, model families, regularization, and reproducibility",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.2",
+          "title": "Hyperparameter search, calibration, inspection, fairness slices, and model cards",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "unit-16",
+          "title": "PyTorch: Tensors, Autograd, Training, and Reliable Experiments",
+          "kind": "unit"
+        },
+        {
+          "id": "section-16.1",
+          "title": "Tensor shapes, modules, autograd, datasets, loaders, and devices",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.2",
+          "title": "Training loops, optimization, checkpoints, reproducibility, and diagnosis",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "unit-17",
+          "title": "Serving, Monitoring, Responsible AI, and Production Boundaries",
+          "kind": "unit"
+        },
+        {
+          "id": "section-17.1",
+          "title": "Prediction interfaces, APIs, containers, observability, and operational testing",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.2",
+          "title": "Risk, privacy, security, drift, human oversight, and incident response",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "unit-18",
+          "title": "Portfolio Capstones, AI-Coding Discipline, and Independent Readiness",
+          "kind": "unit"
+        },
+        {
+          "id": "section-18.1",
+          "title": "The five-project ladder and evidence-based portfolio defense",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.2",
+          "title": "AI-assisted coding contract, progressive permissions, and long-term practice",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "unit-19",
+          "title": "Algorithms, Systems and Reliable Boundaries",
+          "kind": "unit"
+        },
+        {
+          "id": "section-19.1",
+          "title": "Algorithms as invariants and resource tradeoffs",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "section-19.2",
+          "title": "Retries, idempotency and bounded concurrency",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "unit-20",
+          "title": "Neural Networks from First Principles",
+          "kind": "unit"
+        },
+        {
+          "id": "section-20.1",
+          "title": "Forward computation, shapes and loss",
+          "parent_id": "unit-20",
+          "kind": "section"
+        },
+        {
+          "id": "section-20.2",
+          "title": "Backpropagation, accumulation and gradient checks",
+          "parent_id": "unit-20",
+          "kind": "section"
+        },
+        {
+          "id": "unit-21",
+          "title": "Convolutional Vision Systems",
+          "kind": "unit"
+        },
+        {
+          "id": "section-21.1",
+          "title": "Convolutional geometry and receptive fields",
+          "parent_id": "unit-21",
+          "kind": "section"
+        },
+        {
+          "id": "section-21.2",
+          "title": "Transfer learning and evaluation under change",
+          "parent_id": "unit-21",
+          "kind": "section"
+        },
+        {
+          "id": "unit-22",
+          "title": "Sequence Models and Temporal Evidence",
+          "kind": "unit"
+        },
+        {
+          "id": "section-22.1",
+          "title": "Recurrent state, gates and sequence boundaries",
+          "parent_id": "unit-22",
+          "kind": "section"
+        },
+        {
+          "id": "section-22.2",
+          "title": "Padding, masks and temporal splits",
+          "parent_id": "unit-22",
+          "kind": "section"
+        },
+        {
+          "id": "unit-23",
+          "title": "Attention and Transformers",
+          "kind": "unit"
+        },
+        {
+          "id": "section-23.1",
+          "title": "Queries, keys, values and attention weights",
+          "parent_id": "unit-23",
+          "kind": "section"
+        },
+        {
+          "id": "section-23.2",
+          "title": "Causal masks, shifted targets and honest evaluation",
+          "parent_id": "unit-23",
+          "kind": "section"
+        },
+        {
+          "id": "unit-24",
+          "title": "Embeddings and Evaluated Retrieval",
+          "kind": "unit"
+        },
+        {
+          "id": "section-24.1",
+          "title": "Similarity geometry and exact-search oracles",
+          "parent_id": "unit-24",
+          "kind": "section"
+        },
+        {
+          "id": "section-24.2",
+          "title": "Filtering, ranking and retrieval evaluation",
+          "parent_id": "unit-24",
+          "kind": "section"
+        },
+        {
+          "id": "unit-25",
+          "title": "Grounded Generation and RAG Evaluation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-25.1",
+          "title": "From source documents to attributable answers",
+          "parent_id": "unit-25",
+          "kind": "section"
+        },
+        {
+          "id": "section-25.2",
+          "title": "A small but discriminating RAG evaluation set",
+          "parent_id": "unit-25",
+          "kind": "section"
+        },
+        {
+          "id": "unit-26",
+          "title": "Bounded Tool-Using Agents",
+          "kind": "unit"
+        },
+        {
+          "id": "section-26.1",
+          "title": "A tool schema is not an authorization decision",
+          "parent_id": "unit-26",
+          "kind": "section"
+        },
+        {
+          "id": "section-26.2",
+          "title": "Budgets, durable state and recovery",
+          "parent_id": "unit-26",
+          "kind": "section"
+        },
+        {
+          "id": "unit-27",
+          "title": "Production AI: Release, Observe and Recover",
+          "kind": "unit"
+        },
+        {
+          "id": "section-27.1",
+          "title": "Version the complete inference contract",
+          "parent_id": "unit-27",
+          "kind": "section"
+        },
+        {
+          "id": "section-27.2",
+          "title": "Observe quality and rehearse rollback",
+          "parent_id": "unit-27",
+          "kind": "section"
+        },
+        {
+          "id": "unit-28",
+          "title": "Install Python, check it, run a first program",
+          "kind": "unit"
+        },
+        {
+          "id": "section-28.1",
+          "title": "Install Python 3 on Windows",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "section-28.2",
+          "title": "Open a folder in VS Code and select the interpreter",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "section-28.3",
+          "title": "Run a file from VS Code",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "section-28.4",
+          "title": "Comments and a module docstring",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "unit-29",
+          "title": "Values, operators, text and decisions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-29.1",
+          "title": "Index and slice strings",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "section-29.2",
+          "title": "Search and clean strings",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "section-29.3",
+          "title": "Split and join strings",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "section-29.4",
+          "title": "Format strings with f-strings",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "unit-30",
+          "title": "Collections",
+          "kind": "unit"
+        },
+        {
+          "id": "section-30.1",
+          "title": "Set operations",
+          "parent_id": "unit-30",
+          "kind": "section"
+        },
+        {
+          "id": "unit-31",
+          "title": "Functions and scope",
+          "kind": "unit"
+        },
+        {
+          "id": "section-31.1",
+          "title": "Document a function with a docstring",
+          "parent_id": "unit-31",
+          "kind": "section"
+        },
+        {
+          "id": "unit-32",
+          "title": "Errors, exceptions and files",
+          "kind": "unit"
+        },
+        {
+          "id": "section-32.1",
+          "title": "else and finally",
+          "parent_id": "unit-32",
+          "kind": "section"
+        },
+        {
+          "id": "section-32.2",
+          "title": "Write and append text files",
+          "parent_id": "unit-32",
+          "kind": "section"
+        },
+        {
+          "id": "section-32.3",
+          "title": "Find files by pattern with glob",
+          "parent_id": "unit-32",
+          "kind": "section"
+        },
+        {
+          "id": "unit-33",
+          "title": "Modules, packages and Python environments",
+          "kind": "unit"
+        },
+        {
+          "id": "section-33.1",
+          "title": "Import forms and the math and random modules",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.2",
+          "title": "Use the datetime module",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.3",
+          "title": "Use os and sys",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.4",
+          "title": "Upgrade and inspect a package",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.5",
+          "title": "Freeze to requirements.txt and rebuild",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.6",
+          "title": "Choose common third-party packages",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.7",
+          "title": "Choose an environment tool",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.8",
+          "title": "Add a tool section to pyproject.toml",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.9",
+          "title": "Alternative: uv",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.10",
+          "title": "Alternative: Poetry",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.11",
+          "title": "Alternative: pdm",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.12",
+          "title": "Legacy alternative: Pipenv",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.13",
+          "title": "Alternative: Conda environments",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "section-33.14",
+          "title": "Optional: manage several Python versions",
+          "parent_id": "unit-33",
+          "kind": "section"
+        },
+        {
+          "id": "unit-34",
+          "title": "Object-oriented Python and programming paradigms",
+          "kind": "unit"
+        },
+        {
+          "id": "section-34.1",
+          "title": "__str__ and __repr__",
+          "parent_id": "unit-34",
+          "kind": "section"
+        },
+        {
+          "id": "section-34.2",
+          "title": "__eq__",
+          "parent_id": "unit-34",
+          "kind": "section"
+        },
+        {
+          "id": "section-34.3",
+          "title": "Paradigms: procedural, object-oriented, functional",
+          "parent_id": "unit-34",
+          "kind": "section"
+        },
+        {
+          "id": "unit-35",
+          "title": "Idiomatic Python: iterators, generators, decorators, regex",
+          "kind": "unit"
+        },
+        {
+          "id": "section-35.1",
+          "title": "Write an iterator class",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "section-35.2",
+          "title": "Decorators",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "section-35.3",
+          "title": "Context manager with a class",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "section-35.4",
+          "title": "Context manager with contextlib",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "section-35.5",
+          "title": "Match and search with re",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "section-35.6",
+          "title": "Groups and substitution",
+          "parent_id": "unit-35",
+          "kind": "section"
+        },
+        {
+          "id": "unit-36",
+          "title": "Data structures and algorithms in Python",
+          "kind": "unit"
+        },
+        {
+          "id": "section-36.1",
+          "title": "Arrays and linked lists",
+          "parent_id": "unit-36",
+          "kind": "section"
+        },
+        {
+          "id": "section-36.2",
+          "title": "Stacks and queues",
+          "parent_id": "unit-36",
+          "kind": "section"
+        },
+        {
+          "id": "section-36.3",
+          "title": "Heaps and priority queues",
+          "parent_id": "unit-36",
+          "kind": "section"
+        },
+        {
+          "id": "section-36.4",
+          "title": "Recursion",
+          "parent_id": "unit-36",
+          "kind": "section"
+        },
+        {
+          "id": "section-36.5",
+          "title": "Binary search trees",
+          "parent_id": "unit-36",
+          "kind": "section"
+        },
+        {
+          "id": "unit-37",
+          "title": "Static typing and validation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-37.1",
+          "title": "Install and run mypy",
+          "parent_id": "unit-37",
+          "kind": "section"
+        },
+        {
+          "id": "section-37.2",
+          "title": "Fix mypy errors",
+          "parent_id": "unit-37",
+          "kind": "section"
+        },
+        {
+          "id": "section-37.3",
+          "title": "Alternatives: pyright and pyre",
+          "parent_id": "unit-37",
+          "kind": "section"
+        },
+        {
+          "id": "unit-38",
+          "title": "Code quality: formatting, documentation and testing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-38.1",
+          "title": "Code formatting and style",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.2",
+          "title": "Format with black",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.3",
+          "title": "Configure black in pyproject.toml",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.4",
+          "title": "Lint with ruff",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.5",
+          "title": "Format with ruff",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.6",
+          "title": "Alternative: yapf",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.7",
+          "title": "Docstrings and Sphinx",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.8",
+          "title": "Testing basics with unittest",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.9",
+          "title": "doctest",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "section-38.10",
+          "title": "Test across environments with tox",
+          "parent_id": "unit-38",
+          "kind": "section"
+        },
+        {
+          "id": "unit-39",
+          "title": "Concurrency",
+          "kind": "unit"
+        },
+        {
+          "id": "section-39.1",
+          "title": "Concurrency vs parallelism",
+          "parent_id": "unit-39",
+          "kind": "section"
+        },
+        {
+          "id": "section-39.2",
+          "title": "The GIL",
+          "parent_id": "unit-39",
+          "kind": "section"
+        },
+        {
+          "id": "section-39.3",
+          "title": "Run work in threads",
+          "parent_id": "unit-39",
+          "kind": "section"
+        },
+        {
+          "id": "section-39.4",
+          "title": "Protect shared state with a Lock",
+          "parent_id": "unit-39",
+          "kind": "section"
+        },
+        {
+          "id": "section-39.5",
+          "title": "Multiprocessing",
+          "parent_id": "unit-39",
+          "kind": "section"
+        },
+        {
+          "id": "unit-40",
+          "title": "Frameworks",
+          "kind": "unit"
+        },
+        {
+          "id": "section-40.1",
+          "title": "Choosing a framework",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.2",
+          "title": "FastAPI: typed endpoints and docs page",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.3",
+          "title": "FastAPI: test the API",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.4",
+          "title": "Flask: routes and JSON",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.5",
+          "title": "Flask: test the app",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.6",
+          "title": "Django: project and app",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.7",
+          "title": "Django: model and admin",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.8",
+          "title": "Plotly Dash",
+          "parent_id": "unit-40",
+          "kind": "section"
+        },
+        {
+          "id": "section-40.9",
+          "title": "Survey: aiohttp, Sanic, Tornado, Pyramid, gevent",
+          "parent_id": "unit-40",
+          "kind": "section"
         }
       ],
       "source_status": "canonical-program",
@@ -2423,6 +3361,875 @@
           "id": "section-6.2",
           "title": "B-Tree Indexes, Composite Key Order, and EXPLAIN QUERY PLAN",
           "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "unit-7",
+          "title": "Why PostgreSQL, and the relational vocabulary",
+          "kind": "unit"
+        },
+        {
+          "id": "section-7.1",
+          "title": "What an RDBMS is, with benefits and limits",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.2",
+          "title": "PostgreSQL versus a NoSQL store",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.3",
+          "title": "PostgreSQL versus other relational engines",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.4",
+          "title": "What PostgreSQL is and its basic concepts",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.5",
+          "title": "Read PostgreSQL version numbers",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.6",
+          "title": "The PostgreSQL object hierarchy",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.7",
+          "title": "Pick a data type for a column",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "unit-8",
+          "title": "Install, start and connect",
+          "kind": "unit"
+        },
+        {
+          "id": "section-8.1",
+          "title": "Choose an install route",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.2",
+          "title": "Run PostgreSQL in a container",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.3",
+          "title": "Install from packages in WSL Ubuntu",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.4",
+          "title": "Connect with psql",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.5",
+          "title": "Start, stop and reload with pg_ctl",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.6",
+          "title": "Manage Debian and Ubuntu clusters",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.7",
+          "title": "Transfer: control PostgreSQL as a systemd service",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.8",
+          "title": "Find and change configuration",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.9",
+          "title": "Turn on logging",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.10",
+          "title": "Read a statistics view",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.11",
+          "title": "Read pg_stat_activity",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.12",
+          "title": "Add an extension",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.13",
+          "title": "Size memory and connections",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.14",
+          "title": "Managed cloud responsibilities",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.15",
+          "title": "Create and delete a managed instance (optional, AWS cost)",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "unit-9",
+          "title": "SQL you will use as a DBA",
+          "kind": "unit"
+        },
+        {
+          "id": "section-9.1",
+          "title": "Create a schema",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.2",
+          "title": "Drop a schema",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.3",
+          "title": "Create tables",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.4",
+          "title": "Alter and drop tables",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.5",
+          "title": "Pick types",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.6",
+          "title": "Cast types",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.7",
+          "title": "Insert rows",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.8",
+          "title": "Update and delete rows",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.9",
+          "title": "Use RETURNING",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.10",
+          "title": "Recursive CTEs",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.11",
+          "title": "Lateral joins",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.12",
+          "title": "Import and export with COPY",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.13",
+          "title": "Savepoints",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "unit-10",
+          "title": "How PostgreSQL keeps data safe and consistent",
+          "kind": "unit"
+        },
+        {
+          "id": "section-10.1",
+          "title": "MVCC",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.2",
+          "title": "Write-ahead log",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.3",
+          "title": "Query processing stages",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "unit-11",
+          "title": "Roles, privileges, authentication and encryption",
+          "kind": "unit"
+        },
+        {
+          "id": "section-11.1",
+          "title": "Create roles",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.2",
+          "title": "Grant privileges",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.3",
+          "title": "Revoke privileges",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.4",
+          "title": "Object privileges",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.5",
+          "title": "Default privileges",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.6",
+          "title": "Authentication models",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.7",
+          "title": "Write pg_hba.conf rules",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.8",
+          "title": "TLS settings",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.9",
+          "title": "Row-level security",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.10",
+          "title": "Further security topics",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.11",
+          "title": "SELinux with PostgreSQL",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.12",
+          "title": "Anonymise sensitive data",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "unit-12",
+          "title": "Programming inside the database",
+          "kind": "unit"
+        },
+        {
+          "id": "section-12.1",
+          "title": "SQL functions",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.2",
+          "title": "Procedures",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.3",
+          "title": "PL/pgSQL basics",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.4",
+          "title": "PL/pgSQL error handling",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.5",
+          "title": "Triggers",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "unit-13",
+          "title": "Indexes and reading query plans",
+          "kind": "unit"
+        },
+        {
+          "id": "section-13.1",
+          "title": "Run EXPLAIN",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.2",
+          "title": "Read plan nodes",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.3",
+          "title": "Plan visualisers",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.4",
+          "title": "Hash indexes",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.5",
+          "title": "GIN for jsonb and arrays",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.6",
+          "title": "GIN for full text search",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.7",
+          "title": "GiST and SP-GiST indexes",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.8",
+          "title": "BRIN indexes",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.9",
+          "title": "Run ANALYZE",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.10",
+          "title": "Test planner settings",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.11",
+          "title": "Recognise TQL: tensor queries are not PostgreSQL",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "unit-14",
+          "title": "Schema design and workload patterns",
+          "kind": "unit"
+        },
+        {
+          "id": "section-14.1",
+          "title": "Schema design patterns and anti-patterns",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.2",
+          "title": "Query patterns and anti-patterns",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.3",
+          "title": "Table partitioning",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.4",
+          "title": "Sharding patterns",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.5",
+          "title": "Bulk loading",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.6",
+          "title": "Versioned reversible migrations",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.7",
+          "title": "Migrate without long locks",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.8",
+          "title": "Migration tools",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.9",
+          "title": "Queue patterns",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.10",
+          "title": "PgQ",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.11",
+          "title": "OLTP, OLAP and HTAP",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.12",
+          "title": "Per-user and per-database settings",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.13",
+          "title": "Storage parameters",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "unit-15",
+          "title": "Internals you need as an operator",
+          "kind": "unit"
+        },
+        {
+          "id": "section-15.1",
+          "title": "Processes and memory",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.2",
+          "title": "Buffer management",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.3",
+          "title": "Physical storage and file layout",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.4",
+          "title": "System catalog",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.5",
+          "title": "Lock management",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.6",
+          "title": "Vacuum processing",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.7",
+          "title": "Autovacuum configuration",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.8",
+          "title": "Checkpoints and the background writer",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.9",
+          "title": "Set wal_level and WAL settings",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.10",
+          "title": "Check WAL volume",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "unit-16",
+          "title": "Backup, restore and upgrade",
+          "kind": "unit"
+        },
+        {
+          "id": "section-16.1",
+          "title": "Logical backup with pg_dump",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.2",
+          "title": "Cluster-wide dump with pg_dumpall",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.3",
+          "title": "Restore with pg_restore and psql",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.4",
+          "title": "Physical backup with pg_basebackup",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.5",
+          "title": "Backup validation procedures",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.6",
+          "title": "pgBackRest: configure and full backup",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.7",
+          "title": "pgBackRest: differential backup",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.8",
+          "title": "pgBackRest: restore",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.9",
+          "title": "Other backup tools",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.10",
+          "title": "Major version upgrade",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "unit-17",
+          "title": "Replication, high availability, pooling and automation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-17.1",
+          "title": "Set up a streaming standby",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.2",
+          "title": "Check replication lag",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.3",
+          "title": "Logical replication",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.4",
+          "title": "Use logical replication",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.5",
+          "title": "Connection pooling with PgBouncer",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.6",
+          "title": "Pooler alternatives",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.7",
+          "title": "Run etcd",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.8",
+          "title": "Patroni three-node lab",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.9",
+          "title": "Read the Patroni leader key",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.10",
+          "title": "Run Consul as the Patroni store",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.11",
+          "title": "Routing traffic",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.12",
+          "title": "Patroni alternatives",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.13",
+          "title": "Stateful PostgreSQL on Kubernetes",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.14",
+          "title": "Helm and operators",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.15",
+          "title": "Configuration management with Ansible",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.16",
+          "title": "Other configuration tools",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.17",
+          "title": "Transfer: shell automation for PostgreSQL",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.18",
+          "title": "Automate with a general-purpose language",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "unit-18",
+          "title": "Monitoring, diagnosis and capacity",
+          "kind": "unit"
+        },
+        {
+          "id": "section-18.1",
+          "title": "Live activity",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.2",
+          "title": "Slow-query statistics",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.3",
+          "title": "Method checklists",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.4",
+          "title": "Transfer: process view with top",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.5",
+          "title": "sysstat tools",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.6",
+          "title": "iotop",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.7",
+          "title": "Find slow or failing statements in a log with grep",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.8",
+          "title": "Count log events with awk and sed",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.9",
+          "title": "Log reports with pgBadger and pgCluu",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.10",
+          "title": "Terminal monitor with pgcenter",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.11",
+          "title": "Monitoring stacks",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.12",
+          "title": "Nagios-style checks",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.13",
+          "title": "Capacity planning",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.14",
+          "title": "Deep profiling tools",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "unit-19",
+          "title": "Community and contribution",
+          "kind": "unit"
+        },
+        {
+          "id": "section-19.1",
+          "title": "Follow the project",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "section-19.2",
+          "title": "Review a patch",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "section-19.3",
+          "title": "Write a patch",
+          "parent_id": "unit-19",
           "kind": "section"
         }
       ],

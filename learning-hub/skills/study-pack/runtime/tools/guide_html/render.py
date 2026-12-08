@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 if __name__ == "__main__" and not __package__:          # run as a script: import as tools.guide_html
@@ -40,10 +41,9 @@ HERE = Path(__file__).resolve().parent
 CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
 _ENGINE_NAMES = ("markdown", "mathml", "codefmt", "svg")
 _BLOCK_TAG = re.compile(r"<(?:p|div|ul|ol|li|table|pre|h[1-6]|blockquote|dl|figure|section|hr)\b", re.I)
-_UNSAFE = re.compile(r"<\s*(?:script|style|link|iframe|object|embed|img|base|meta|form|input|foreignObject)\b"
-                     r"|\son[a-z]+\s*=|javascript:|\ssrc\s*=|xlink:href|@import|url\(", re.I)
+_UNSAFE_TAG = re.compile(r"<\s*(?:script|style|link|iframe|object|embed|img|base|meta|form|input|foreignObject)\b", re.I)
+_UNSAFE_VALUE = re.compile(r"javascript:|@import|url\(", re.I)
 _EXT_LINK = re.compile(r"<a\b[^>]*\bhref\s*=\s*(['\"])(.*?)\1[^>]*>(.*?)</a>", re.I | re.S)
-_ANY_HREF = re.compile(r"\shref\s*=\s*(['\"])(?!#)", re.I)
 _SKIP_TAGS = {"code", "pre", "math", "a", "mark", "svg", "script", "style", "summary", "h1", "h2",
               "h3", "h4", "h5", "dt"}
 
@@ -81,15 +81,32 @@ def _neutralize_links(fragment: str) -> str:
     return _EXT_LINK.sub(repl, fragment)
 
 
+class _EngineAttributes(HTMLParser):
+    """Inspect parsed attributes so source code text stays distinct from markup."""
+
+    unsafe = False
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if (name.startswith("on") or name in {"src", "srcset", "xlink:href", "action", "poster"}
+                    or (name == "href" and not (value or "").startswith("#"))
+                    or (value and _UNSAFE_VALUE.search(value))):
+                self.unsafe = True
+                return
+
+
 def _safe(fragment, allow_links: bool = False) -> str | None:
     """Engine output, or None when it could load anything. Markdown links become visible text."""
     if not isinstance(fragment, str):
         return None
     if allow_links:
         fragment = _neutralize_links(fragment)
-    if _UNSAFE.search(fragment) or _ANY_HREF.search(fragment):
+    if _UNSAFE_TAG.search(fragment):
         return None
-    return fragment
+    inspector = _EngineAttributes()
+    inspector.feed(fragment)
+    inspector.close()
+    return None if inspector.unsafe else fragment
 
 
 def _slug(text: str) -> str:
@@ -300,6 +317,9 @@ class Renderer:
         return f'<pre class="code"><code>{esc(src)}</code></pre>'
 
     def prose(self, text: str, inline: bool = True, auto: bool = False) -> str:
+        fenced = re.fullmatch(r"[ \t]*```([A-Za-z0-9_+-]*)[ \t]*\n([\s\S]*?)\n```[ \t]*", text)
+        if fenced:
+            return self.code(fenced[2], fenced[1])
         out = None
         eng = self.eng.get("markdown")
         if eng and MARKDOWN_HINT.search(text):   # plain sentences ("0.1*0+0.3*1") never go through Markdown
@@ -330,7 +350,7 @@ class Renderer:
 
         class _Pass(HTMLParser):
             def __init__(self):
-                super().__init__(convert_charrefs=False)
+                super().__init__(convert_charrefs=True)
 
             def handle_starttag(self, tag, attrs):
                 raw = self.get_starttag_text()
@@ -347,12 +367,6 @@ class Renderer:
                     t, _ = stack.pop()
                     if t == tag:
                         break
-
-            def handle_entityref(self, name):
-                pieces.append(f"&{name};")
-
-            def handle_charref(self, name):
-                pieces.append(f"&#{name};")
 
             def handle_data(self, data):
                 if stack and stack[-1][1]:

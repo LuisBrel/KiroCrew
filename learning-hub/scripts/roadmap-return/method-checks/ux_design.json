@@ -1,0 +1,2070 @@
+[
+  {
+    "id": "roadmap-arithmetic-e101df7f6ce8d5",
+    "section": "Crowd out an old habit",
+    "example": "Bedtime book",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('10') + Fraction('15')) + Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "30"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-4aab76db48c406",
+    "section": "Crowd out an old habit",
+    "example": "Commute scrolling to paper reading",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('15') + Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "25"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-8bf200bdb110e7",
+    "section": "Simplicity and ease of completion",
+    "example": "Count steps and compute the reduction",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('11') - Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "8"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-6a604e0962ff72",
+    "section": "Prototyping overview",
+    "example": "Choose fidelity for a task-completion test",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('6') * Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "18"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-cca87ea325ec58",
+    "section": "Meaningful progress rewards",
+    "example": "Write a reward spec and check the numbers",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('8') - Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-28e1584d747f1c",
+    "section": "Goal trackers",
+    "example": "Compute the tracker numbers",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('150') - Fraction('95'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "55"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-9ec6d77698c1bb",
+    "section": "Scarce rewards",
+    "example": "Sort three banners into honest and false",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('20') - Fraction('17'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-e92c3dc2c350d7",
+    "section": "Avoid direct payments",
+    "example": "Payment test that looks good in the first month",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('6.2') - Fraction('3.0'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "3.2"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-378eea153f5d00",
+    "section": "Planners",
+    "example": "A planner that makes people quit",
+    "code": "from fractions import Fraction\ncalculated_1 = (((Fraction('14') - Fraction('6')) - Fraction('4')) + Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "6"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-6b3bd8c96cae51",
+    "section": "Measuring impact",
+    "example": "Reject a vanity metric and fix the denominator",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('4800') - Fraction('600'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "4200"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-a1e31ad9b75b6f",
+    "section": "Behavioral science lens",
+    "example": "Say vs do conflict",
+    "code": "from fractions import Fraction\ncalc_1 = ((34 / 40)) * 100\ncalc_2 = ((22 / 40)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "85"
+      },
+      {
+        "var": "calc_2",
+        "text": "55"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-1c993c42f37447",
+    "section": "CREATE action funnel",
+    "example": "Easy: find the weakest stage from counts",
+    "code": "from fractions import Fraction\ncalc_1 = ((400 / 500)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "80.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-00b66fd1b41185",
+    "section": "Target outcome",
+    "example": "Write the outcome for LeafLog",
+    "code": "from fractions import Fraction\ncalc_1 = ((8 - 6) / 8)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.25"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-99bee41fc73cf3",
+    "section": "Target action",
+    "example": "Rate from counts",
+    "code": "from fractions import Fraction\ncalc_1 = ((410 / 1000)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "41"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-fb9b81e66aff3e",
+    "section": "Defaulting",
+    "example": "Run a default test and read it fairly",
+    "code": "from fractions import Fraction\ncalc_1 = ((1100 / 2000)) * 100\ncalc_2 = ((1880 / 2000)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "55"
+      },
+      {
+        "var": "calc_2",
+        "text": "94"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-3a23d562adad9d",
+    "section": "Support conscious action",
+    "example": "Set the threshold with real numbers",
+    "code": "from fractions import Fraction\ncalc_1 = (2 * 500)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1000"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-a4a7e2973ac9bd",
+    "section": "Mindfulness against acting on the cue",
+    "example": "Read rate",
+    "code": "from fractions import Fraction\ncalc_1 = (26 / 40)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.65"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-54873ca5fcfdfe",
+    "section": "Customer experience map",
+    "example": "Turn a raw interview note into one map cell",
+    "code": "from fractions import Fraction\ncalc_1 = (3 * 1)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "3"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-8fec3a2c82446f",
+    "section": "Call to action",
+    "example": "Score a 5-second test",
+    "code": "from fractions import Fraction\ncalc_1 = ((4 / 5)) * 100\ncalc_2 = ((2 / 5)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "80"
+      },
+      {
+        "var": "calc_2",
+        "text": "40"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-ab9af4bce4a4d0",
+    "section": "UX best practices overview",
+    "example": "Use funnel numbers to pick the stage",
+    "code": "from fractions import Fraction\ncalc_1 = ((700 / 1000)) * 100\ncalc_2 = ((90 / 700)) * 100\ncalc_3 = ((80 / 90)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "70"
+      },
+      {
+        "var": "calc_2",
+        "text": "12.9"
+      },
+      {
+        "var": "calc_3",
+        "text": "88.9"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-40c41b8f84bbba",
+    "section": "Planning prompts",
+    "example": "Combine a plan with a reminder and judge a test result",
+    "code": "from fractions import Fraction\ncalc_1 = ((30 / 40)) * 100\ncalc_2 = ((18 / 60)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "75"
+      },
+      {
+        "var": "calc_2",
+        "text": "30"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f68275e0bbdd44",
+    "section": "Goal trackers",
+    "example": "Design the missed-goal state",
+    "code": "from fractions import Fraction\ncalc_1 = ((110 / 150)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "73.3"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-70540e210147c4",
+    "section": "Goal trackers",
+    "example": "A tracker that misleads",
+    "code": "from fractions import Fraction\ncalc_1 = ((12 / 30)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "40"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-6938b40cd13d5d",
+    "section": "Temporal framing",
+    "example": "Saving 1% more",
+    "code": "from fractions import Fraction\ncalc_1 = (30 * 12)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "360"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-2aaf4af07eadc9",
+    "section": "Social proof",
+    "example": "Small numbers: pick another true form",
+    "code": "from fractions import Fraction\ncalc_1 = ((((((3 + 5) + 2) + 4) + 6) + 1) + 4)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "25"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-54021f166f29b7",
+    "section": "Peer comparison",
+    "example": "Avoid the boomerang for a low user",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('9.8') - Fraction('12.39'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "-2.59"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f7011155e74450",
+    "section": "Peer comparison",
+    "example": "Small group and an easy-action comparison (combine with 7.11)",
+    "code": "from fractions import Fraction\ncalc_1 = (((22 + 30) + 41) / 3)\ncalc_2 = ((22 + 30) / 2)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "31"
+      },
+      {
+        "var": "calc_2",
+        "text": "26"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-ed6a23a1e86079",
+    "section": "Scarce rewards",
+    "example": "Reject a scarce invite and compare two test results",
+    "code": "from fractions import Fraction\ncalc_1 = ((40 / 400)) * 100\ncalc_2 = ((56 / 400)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "10"
+      },
+      {
+        "var": "calc_2",
+        "text": "14"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-37c646ef73b766",
+    "section": "Avoid direct payments",
+    "example": "Decide between payment and a summary",
+    "code": "from fractions import Fraction\ncalc_1 = (((5000 * 1) * 30) * Fraction('0.2'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "30,000"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-5a67c3f0e9b6bd",
+    "section": "Tutorials",
+    "example": "A tutorial that got skipped",
+    "code": "from fractions import Fraction\ncalc_1 = ((150 / 200)) * 100\ncalc_2 = ((30 / 200)) * 100\ncalc_3 = ((12 / 30)) * 100\ncalc_4 = ((45 / 150)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "75"
+      },
+      {
+        "var": "calc_2",
+        "text": "15"
+      },
+      {
+        "var": "calc_3",
+        "text": "40"
+      },
+      {
+        "var": "calc_4",
+        "text": "30"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-ae0a4762091ec1",
+    "section": "Measuring impact",
+    "example": "Pick a metric and baseline for a renew button",
+    "code": "from fractions import Fraction\ncalc_1 = (720 / 4800)\ncalc_2 = (Fraction('0.15') + Fraction('0.03'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.15"
+      },
+      {
+        "var": "calc_2",
+        "text": "0.18"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-80fb8bbd0e2b9d",
+    "section": "Read A/B test results",
+    "example": "Check the split before reading",
+    "code": "from fractions import Fraction\ncalc_1 = ((2 * (200 ** int(2))) / 3800)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "21.05"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-17c4eb22157e0e",
+    "section": "Gather lessons and prioritise",
+    "example": "Score and rank three changes",
+    "code": "from fractions import Fraction\ncalc_1 = ((5 * 4) / 1)\ncalc_2 = ((4 * 3) / 2)\ncalc_3 = ((5 * 2) / 5)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "20.0"
+      },
+      {
+        "var": "calc_2",
+        "text": "6.0"
+      },
+      {
+        "var": "calc_3",
+        "text": "2.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-ea6ce2d47620f8",
+    "section": "Gather lessons and prioritise",
+    "example": "Build the five-item backlog",
+    "code": "from fractions import Fraction\ncalc_1 = ((4 * 4) / 3)\ncalc_2 = ((2 * 2) / 1)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5.33"
+      },
+      {
+        "var": "calc_2",
+        "text": "4.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-806710d817ede4",
+    "section": "Gather lessons and prioritise",
+    "example": "Re-rank after an inconclusive test",
+    "code": "from fractions import Fraction\ncalc_1 = ((4 * 2) / 2)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "4.0"
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-001",
+    "section": "Behavioral science lens",
+    "example": "From question to influences",
+    "code": "influences = {\n    'person': ('belief about cost', 'hypothesis'),\n    'moment': ('one-handed use', 'hypothesis'),\n    'context': ('small gray button', 'hypothesis'),\n}\nbudget = 3\nplan = [{'task': 'find a book', 'observe': 'notices Hold', 'consent': True}\n        for volunteer in range(budget)]\nverified = (set(influences) == {'person', 'moment', 'context'}\n            and all(status == 'hypothesis' for detail, status in influences.values())\n            and len({detail for detail, status in influences.values()}) == 3\n            and len(plan) == 3 and all(trial['consent'] for trial in plan))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three hypotheses (belief about cost, one-handed use, small gray button) and a plan to observe 3 volunteers.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-002",
+    "section": "Behavioral economics lens",
+    "example": "List the costs",
+    "code": "fields = ('email', 'password')\nactions = [('read prompt', 5), (fields[0], 10), (fields[1], 10), ('submit', 5)]\ncosts = {'money': 0, 'time': sum(seconds for action, seconds in actions),\n         'effort': [action for action, seconds in actions if action in fields],\n         'thinking': 'is an account worth it?', 'worry': ('spam', 'data use')}\nverified = (len(costs) == 5 and costs['money'] == 0 and costs['time'] == 30\n            and len(costs['effort']) == 2 and costs['thinking'].endswith('?')\n            and set(costs['worry']) == {'spam', 'data use'})",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Costs: no money; about 30 s and typing; a decision; worry about spam or data.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-003",
+    "section": "Behavioral economics lens",
+    "example": "Annual vs monthly price",
+    "code": "monthly_price, annual_price = 9, 90\nmonthly_total = 12 * monthly_price\nsaving = monthly_total - annual_price\nverified = (saving, round(100 * saving / monthly_total, 1)) == (18, 16.7)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The annual plan saves 18 (16.7%).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-004",
+    "section": "Behavioral economics lens",
+    "example": "Too many plans",
+    "code": "plans = list(range(24))\nprotocol = [{'consent': True, 'choices': plans, 'record': ('pauses', 'exits')}\n            for volunteer in range(3)]\nverified = (len(protocol) == 3 and all(\n    trial['consent'] and len(set(trial['choices'])) == 24\n    and set(trial['record']) == {'pauses', 'exits'} for trial in protocol))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "watch 3 consenting volunteers choose a plan from 24 cards and note pauses and exits",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-005",
+    "section": "Nudge theory and the thinking-intervention spectrum",
+    "example": "Place one intervention",
+    "code": "def shipping_address(choice, saved_address):\n    return saved_address if choice is None else choice\n\nignored = shipping_address(None, 'saved')\noverridden = shipping_address('another', 'saved')\nverified = ignored == 'saved' and overridden != ignored",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Position 1 (automatic nudge): works even if ignored; low stakes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-006",
+    "section": "Nudge theory and the thinking-intervention spectrum",
+    "example": "Ten interventions on a line",
+    "code": "requirements = [\n    ('saved address', 'none'), ('dish first', 'none'),\n    ('recommended badge', 'see'), ('progress bar', 'see'),\n    ('team sign-in fact', 'read'), ('pickup reminder', 'read'),\n    ('transfer review', 'check'), ('delete consequences', 'check'),\n    ('plan calculator', 'weigh'), ('saving goal', 'weigh'),\n]\nlevels = ('none', 'see', 'read', 'check', 'weigh')\npositions = [levels.index(requirement) + 1 for name, requirement in requirements]\nverified = positions == [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1,2 -> 1; 3,4 -> 2; 5,6 -> 3; 7,8 -> 4; 9,10 -> 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-007",
+    "section": "Nudge theory and the thinking-intervention spectrum",
+    "example": "A silent nudge on a costly choice",
+    "code": "from decimal import Decimal\nkept, unaware = 31, 24\nnotice = round(100 * unaware / kept, 1) == 77.4\nannual = Decimal('6.99') * 12 == Decimal('83.88')",
+    "claims": [
+      {
+        "var": "notice",
+        "text": "24 of 31 did not know = 77.4%.",
+        "expect": true
+      },
+      {
+        "var": "annual",
+        "text": "price per year (83.88)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-008",
+    "section": "Fogg Behavior Model",
+    "example": "Reminder sent, still no action",
+    "code": "opened, logged, forms, proposed_taps = 9, 3, 14, 1\nverified = round(100 * logged / opened, 1) == 33.3 and proposed_taps < forms",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "3 of 9 = 33.3%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-009",
+    "section": "Behavior grid",
+    "example": "Two behaviors in one request (with a failed reminder)",
+    "code": "colors = {'new': 'Green', 'familiar': 'Blue'}\nspans = {'once': 'Dot', 'every sign-in': 'Path'}\nbehaviors = [('new', 'once'), ('familiar', 'every sign-in')]\ncells = [' '.join((colors[familiarity], spans[frequency])) for familiarity, frequency in behaviors]\nverified = cells == ['Green Dot', 'Blue Path']\nenabled, shown = 4, 100\nadoption = 100 * enabled / shown == 4 and cells[0] == 'Green Dot'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Green Dot (set up once) and Blue Path (use at each sign-in).",
+        "expect": true
+      },
+      {
+        "var": "adoption",
+        "text": "The weak 4% points first to ability for the Green Dot",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-010",
+    "section": "Behavior change strategies",
+    "example": "Medium: late-night video (Gray Path)",
+    "code": "def autoplay_state(late_episodes, hour, weekday, chose_continue=False):\n    pause = weekday and hour >= 23 and late_episodes >= 2\n    if pause and not chose_continue:\n        return 'Continue?'\n    return 'play'\n\nverified = (autoplay_state(1, 23, True), autoplay_state(2, 23, True),\n            autoplay_state(2, 23, True, True), autoplay_state(2, 22, True)\n            ) == ('play', 'Continue?', 'play', 'play')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "after 2 episodes past 11 pm, pause autoplay and ask 'Continue?'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-011",
+    "section": "Behavior design process",
+    "example": "Easy: from 'be tidy' to one tiny action",
+    "code": "def return_items(cue, clutter):\n    count = min(3, len(clutter)) if cue == 'close laptop' else 0\n    return clutter[:count], clutter[count:]\n\ndesk = ['pen', 'book', 'cup', 'headphones']\nreturned, remaining = return_items('close laptop', desk)\nverified = (len(returned) == 3 and returned + remaining == desk\n            and not return_items('open laptop', desk)[0])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After I close my laptop, I put three things back.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-012",
+    "section": "Behavior design process",
+    "example": "Medium: a one-page cycle with a rehearsal plan",
+    "code": "def transfer(event, bank_balance, jar_balance):\n    amount = 5 if event == 'salary seen' and bank_balance >= 5 else 0\n    return bank_balance - amount, jar_balance + amount\n\nbefore = (30, 2)\nafter = transfer('salary seen', *before)\nverified = (after[1] - before[1] == 5 and sum(after) == sum(before)\n            and transfer('opened app', *before) == before)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Tiny: 5 units. Prompt: after seeing salary arrive.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-013",
+    "section": "Behavior design process",
+    "example": "Hard: a failed rehearsal and a better prompt",
+    "code": "def can_practice(minutes, signal, cached):\n    hands_busy = 7 * 60 + 28 <= minutes < 7 * 60 + 45\n    return not hands_busy and (signal or cached)\n\ndef acts(motivated, prompted, able):\n    return all((motivated, prompted, able))\n\ntrain = can_practice(7 * 60 + 30, False, False)\ncoffee = can_practice(7 * 60 + 15, False, True)\nverified = not acts(True, True, train) and acts(True, True, coffee)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The missing element is ability at the prompt's moment.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-014",
+    "section": "Persuasive technology and its limits",
+    "example": "Medium: 'Only 2 rooms left'",
+    "code": "def audit(stock_bound, timer_resets):\n    return {1: stock_bound and not timer_resets,\n            4: not timer_resets and stock_bound,\n            7: stock_bound and not timer_resets}\n\ndraft = audit(False, True)\nrepaired = audit(True, False)\nfailures = [item for item, passes in draft.items() if not passes]\nverdict = 'DROP' if failures else 'KEEP'\nverified = verdict == 'DROP' and failures == [1, 4, 7] and all(repaired.values())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "DROP (items 1, 4, 7 fail).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-015",
+    "section": "Product understanding overview",
+    "example": "Fill a checklist for a second product",
+    "code": "sources = {\n    1: ('stated job', 'product brief'), 2: ('actor', None), 3: ('action', None),\n    4: ('outcome', None), 7: ('2-hour maximum', 'city page'), 9: ('metric', None),\n}\nby_tag = {tag: [row for row, (content, source) in sources.items()\n                if ('E' if source else 'A') == tag] for tag in ('E', 'A')}\nverified = by_tag == {'E': [1, 7], 'A': [2, 3, 4, 9]}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rows 1 and 7 are E; rows 2, 3, 4 and 9 are A.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-016",
+    "section": "Product understanding overview",
+    "example": "A stakeholder brief with conflicts",
+    "code": "rows = {2: ('actor', 'everyone'), 7: ('sentiment', 'users love it'),\n        8: ('deadline', 'Friday'), 9: ('metric', 'more downloads')}\ntags = {row: ('E' if kind == 'deadline' and statement else 'A')\n        for row, (kind, statement) in rows.items()}\nverified = tags == {2: 'A', 7: 'A', 8: 'E', 9: 'A'}\nsignups, first_day_loggers = 1000, 240\nrate = 100 * first_day_loggers / signups == 24",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rows 2, 7 and 9 are assumptions; row 8 is evidence of a limit.",
+        "expect": true
+      },
+      {
+        "var": "rate",
+        "text": "24% day-one logging.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-017",
+    "section": "Target actor",
+    "example": "Two actors, one product",
+    "code": "def booking_actor(bookings):\n    counts = {role: bookings.count(role) for role in set(bookings)}\n    return next((role for role, count in counts.items() if 2 * count > len(bookings)), None)\n\nchild, patient = 'adult child', 'patient'\ntotal_interviews = 6\ncases = [(count, booking_actor([child] * count + [patient] * (total_interviews - count)))\n         for count in range(total_interviews + 1)]\nverified = [count for count, actor in cases if actor == child] == [4, 5, 6]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "if most bookings in the interviews come from adult children, they are the actor for the booking action.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-018",
+    "section": "Target action",
+    "example": "Make a vague action measurable",
+    "code": "def counts(action, expiring, reminder_hour, action_hour):\n    return (action == 'item_marked_used' and expiring\n            and 0 <= action_hour - reminder_hour <= 24)\n\nevents = [('item_marked_used', True, 18, 42), ('item_marked_used', True, 18, 43),\n          ('opened_reminder', True, 18, 19), ('item_marked_used', False, 18, 19),\n          ('item_marked_used', True, 18, 17)]\nverified = [counts(*event) for event in events] == [True, False, False, False, False]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "within 24 hours of the reminder, counted by event item_marked_used.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-019",
+    "section": "Business Model Canvas",
+    "example": "Fill a full canvas for a small product",
+    "code": "blocks = {\n    'Customer Segments': ('Oak Street shoppers', None),\n    'Value Proposition': ('avoid fines', None),\n    'Channels': ('store and sign', None),\n    'Customer Relationships': ('self-service', None),\n    'Revenue Streams': ('possible city contract', None),\n    'Key Resources': ('city rules data', 'city page'),\n    'Key Activities': ('update rules and send timers', None),\n    'Key Partners': ('city parking office', None),\n    'Cost Structure': ('developer time and hosting', None),\n}\nevidence = sum(source is not None for description, source in blocks.values())\nverified = (len(blocks) - evidence, evidence) == (8, 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "8 [A] and 1 [E]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-020",
+    "section": "Lean Canvas",
+    "example": "Score four assumptions and choose the riskiest",
+    "code": "assumptions = [\n    ('Households will log items for 3 weeks', 5, 5),\n    ('Shoppers will pay 2.50 per month', 4, 5),\n    ('Barcode scan works for 80 percent of items', 3, 2),\n    ('Grocery blogs will send traffic', 2, 4),\n]\nranked = sorted(((impact * uncertainty, name) for name, impact, uncertainty in assumptions),\n                reverse=True)\nverified = ranked[0] == (25, 'Households will log items for 3 weeks') and ranked[0][0] > ranked[1][0]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Test 'Households will log items for 3 weeks' first (score 25).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-021",
+    "section": "Competitor analysis",
+    "example": "Score and total three competitors",
+    "code": "weights = [3, 2, 3, 1, 1, 2]\nscores = {'A': [4, 5, 2, 5, 1, 3], 'B': [3, 3, 5, 2, 5, 4], 'C': [5, 4, 1, 1, 3, 2]}\ntotals = {name: sum(w * s for w, s in zip(weights, values))\n          for name, values in scores.items()}\nverified = totals == {'A': 40, 'B': 45, 'C': 34}\nmaximum = 5 * sum(weights) == 60 and max(totals.values()) <= 60",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A = 40, B = 45, C = 34",
+        "expect": true
+      },
+      {
+        "var": "maximum",
+        "text": "out of 60",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-022",
+    "section": "Five Forces model",
+    "example": "Rate a market with reasons",
+    "code": "forces = {'rivalry': 'many alternatives', 'entrants': 'easy to build',\n          'substitutes': 'many alternatives', 'buyers': 'easy to switch',\n          'suppliers': 'store terms'}\nrating_by_reason = {'many alternatives': 'H', 'easy to build': 'H',\n                    'easy to switch': 'H', 'store terms': 'M'}\nratings = [rating_by_reason[reason] for reason in forces.values()]\nscale = {'H': 5, 'M': 3, 'L': 1}\nverified = (ratings.count('H'), ratings.count('M'),\n            sum(scale[rating] for rating in ratings) / len(ratings)) == (4, 1, 4.6)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Four high forces and one medium; mean 4.6",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-023",
+    "section": "Cue, routine, reward loop",
+    "example": "Split a morning coffee habit",
+    "code": "timeline = [('08:05 bus ride', 'context'), ('sleepy', 'state'),\n            ('open app', 'action'), ('reorder', 'action'), ('pay', 'action'),\n            ('drink waiting', 'outcome'), ('waking up', 'outcome')]\nroles = {'context': 'cue', 'state': 'cue', 'action': 'routine', 'outcome': 'reward'}\nloop = {stage: [event for event, kind in timeline if roles[kind] == stage]\n        for stage in ('cue', 'routine', 'reward')}\nverified = loop == {'cue': ['08:05 bus ride', 'sleepy'], 'routine': ['open app', 'reorder', 'pay'],\n                    'reward': ['drink waiting', 'waking up']}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cue: 08:05 bus ride and sleepy. Routine: reorder and pay in the app. Reward: waking up with a drink waiting.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-024",
+    "section": "Cue, routine, reward loop",
+    "example": "Same reward, wrong guess",
+    "code": "observations = [\n    (('22:00', 'sofa', 'kids asleep'), 'video', 'time for myself'),\n    (('22:00', 'sofa', 'kids asleep'), 'guitar', 'time for myself'),\n]\ncues, routines, rewards = (set(values) for values in zip(*observations))\nverified = len(cues) == len(rewards) == 1 and len(routines) == 2 and 'entertainment' not in rewards",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "another routine gives the same reward on the same cue.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-025",
+    "section": "Making it incidental",
+    "example": "Round-up savings",
+    "code": "from decimal import Decimal\nfrom math import ceil\npayments = [Decimal(price) for price in ('3.40', '7.85', '12.10', '0.99')]\nchange = [ceil(price) - price for price in payments]\nverified = sum(change) == Decimal('1.66') and len(payments) == 4\ndifferences = ', '.join(format(amount, '.2f') for amount in change) == '0.60, 0.15, 0.90, 0.01'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1.66 euro saved over four purchases",
+        "expect": true
+      },
+      {
+        "var": "differences",
+        "text": "0.60, 0.15, 0.90, 0.01",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-026",
+    "section": "Automating repetition",
+    "example": "Nightly backup with an opt-out",
+    "code": "def nightly_copy(enabled, notes, cloud, connection):\n    return notes.copy() if enabled and connection else cloud\n\nday_one = nightly_copy(True, {'note': 'new'}, {'note': 'old'}, False)\nday_two = nightly_copy(True, {'note': 'new'}, day_one, True)\noff_path = 'Settings > Backup > toggle off'.split(' > ')\nverified = (day_one != day_two and day_two['note'] == 'new' and len(off_path) == 3\n            and nightly_copy(False, {'note': 'later'}, day_two, True) == day_two)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Settings > Backup > toggle off (3 taps)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-027",
+    "section": "Automating repetition",
+    "example": "Auto-renewal that can be left easily",
+    "code": "def renew(enabled, plan_end, day):\n    return enabled and day == plan_end\n\nentry = ['choose plan', 'approve']\nnotice = ['Turn off renewal']\ncancelled = notice[-1] == 'Turn off renewal'\nverified = (len(entry) == 2 and len(notice) == 1\n            and renew(True, 365, 365) and not renew(not cancelled, 365, 365))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "opt-in 2 taps, opt-out 1 tap from the notice.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-028",
+    "section": "Automating repetition",
+    "example": "Default, incidental or automation for paying a bill",
+    "code": "amounts = (40, 160)\ndef balance_after(balance, amount, confirmed):\n    return balance - amount if confirmed else balance\n\nbalance = 150\ncan_repeat_same_charge = len(set(amounts)) == 1\nauto_balances = [balance_after(balance, amount, True) for amount in amounts]\nprefill_balances = [balance_after(balance, amount, False) for amount in amounts]\nverified = (not can_repeat_same_charge and (min(amounts), max(amounts)) == (40, 160)\n            and max(auto_balances) < balance and set(prefill_balances) == {balance})",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Test automation: same every time? No, 40 to 160 EUR. Reversible? No, money leaves early.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-029",
+    "section": "Changing existing habits",
+    "example": "Quiet hours for a sale alert",
+    "code": "def quiet(hour, start, end):\n    return (hour - start) % 24 < (end - start) % 24\n\ndef promo_hour(requested, opted_in):\n    return 18 if opted_in and quiet(requested, 22, 8) else requested\n\nverified = (promo_hour(23, True) == 18 and promo_hour(23, False) == 23\n            and quiet(0, 22, 8) and not quiet(8, 22, 8) and not quiet(18, 22, 8))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "quiet hours from 22:00 to 08:00 chosen by Dana, promo alerts at 18:00.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-030",
+    "section": "Support conscious action",
+    "example": "Delete an album: undo instead of a dialog",
+    "code": "def delete(album, permanent, confirmed):\n    if not permanent:\n        return 'recently deleted', album\n    return ('removed', None) if confirmed else ('unchanged', album)\n\ndef restore(album, age_days):\n    return album if age_days < 30 else None\n\nstate, copy = delete('Summer trip', False, False)\nverified = (state == 'recently deleted' and restore(copy, 29) == 'Summer trip'\n            and restore(copy, 30) is None\n            and delete(copy, True, False)[0] == 'unchanged'\n            and delete(copy, True, True)[0] == 'removed')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use undo with a 30-day recently deleted area; reserve the confirmation for permanent deletion.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-031",
+    "section": "Support conscious action",
+    "example": "Specific confirmation for a payment",
+    "code": "def show_confirmation(amount, usual):\n    return amount >= 2 * max(usual)\n\nusual = (95, 500)\nverified = (show_confirmation(1100, usual) and show_confirmation(1000, usual)\n            and not show_confirmation(999, usual))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "show only when amount is at least twice the user's highest usual payment.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-032",
+    "section": "Use consciousness to interfere",
+    "example": "A screen-time prompt on app open",
+    "code": "def show_prompt(opens, opted_in):\n    now = opens[-1]\n    return opted_in and sum(0 <= now - opened < 60 for opened in opens) == 6\n\nburst = [0, 7, 17, 26, 43, 59]\nverified = (show_prompt(burst, True) and not show_prompt(burst[:-1], True)\n            and not show_prompt(burst, False) and not show_prompt(burst[:-1] + [60], True))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "on the 6th open inside 60 minutes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-033",
+    "section": "Help the user think about the action",
+    "example": "Rewrite biased questions",
+    "code": "routes = {\n    'Pause for 1 month': ['choose pause'],\n    'Switch to a cheaper plan': ['choose cheaper plan'],\n    'Cancel membership': ['choose cancel'],\n}\ntap_counts = {label: len(steps) for label, steps in routes.items()}\nverified = set(tap_counts.values()) == {1} and 'Cancel membership' in tap_counts",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Make cancel as easy to reach as the others; no extra screens.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-034",
+    "section": "Help the user think about the action",
+    "example": "Reflective question that respects a decline",
+    "code": "def show_question(balance, amount, today, declines):\n    paused_until = None\n    recent = []\n    for day in sorted(declines):\n        if day > today:\n            break\n        if paused_until is not None and day < paused_until:\n            continue\n        recent = [previous for previous in recent if day - previous < 30] + [day]\n        if len(recent) >= 2:\n            paused_until = day + 30\n            recent = []\n    return balance - amount < 50 and (paused_until is None or today >= paused_until)\n\nverified = (show_question(40, 40, 30, [25])\n            and not show_question(40, 40, 30, [5, 15, 25])\n            and not show_question(90, 40, 30, [])\n            and not show_question(40, 40, 44, [5, 15])\n            and show_question(40, 40, 45, [5, 15]))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "shown only below 50 EUR, and not after two declines in 30 days.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-035",
+    "section": "Replace the routine",
+    "example": "Biscuit at 15:00",
+    "code": "candidates = [\n    ('eat a biscuit', 'desk', 60, False),\n    ('drink water', 'window', 60, True),\n    ('read a site', 'desk', 60, False),\n]\nscreen_breaks = [(routine, place, seconds) for routine, place, seconds, away in candidates\n                 if away and place != 'desk' and seconds <= 60]\nverified = screen_breaks == [('drink water', 'window', 60)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "replacement = water at the window for one minute.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-036",
+    "section": "Replace the routine",
+    "example": "Late scrolling in bed",
+    "code": "response = 'I do not read much, I just stop thinking about work.'\nsignals = {'H1': ('stop thinking', 'work'), 'H2': ('feel connected', 'people'),\n           'H3': ('silence', 'too quiet')}\nsupported = {hypothesis for hypothesis, phrases in signals.items()\n             if all(phrase in response.lower() for phrase in phrases)}\nverified = supported == {'H1'}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'stop thinking about work' fits H1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-037",
+    "section": "Crowd out an old habit",
+    "example": "The slot that is too big",
+    "code": "task_ends = 12\nstretch_seconds = 60\nminutes = task_ends * stretch_seconds / 60 == 12\ndef meets_goal(counts):\n    return len(counts) == 5 and all(8 <= count <= task_ends for count in counts)\n\ntarget = meets_goal([8, 10, 9, 8, 12]) and not meets_goal([8, 10, 7, 8, 12])",
+    "claims": [
+      {
+        "var": "minutes",
+        "text": "12 checks x 1 minute = 12 minutes of stretching a day",
+        "expect": true
+      },
+      {
+        "var": "target",
+        "text": "8 of 12 task ends followed by a stretch for 5 days",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-038",
+    "section": "Educate and encourage",
+    "example": "Fix a shaming decline",
+    "code": "before = 'No thanks, I like wasting money'\nafter = 'Not now'\ndef copy_flags(label):\n    words = set(label.lower().replace(',', '').split())\n    return {item for item, markers in {'C1': {'wasting', 'money'}, 'C3': {'wasting'}}.items()\n            if markers <= words}\n\nverified = copy_flags(before) == {'C1', 'C3'} and not copy_flags(after)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "items C1 and C3 were failing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-039",
+    "section": "Mindfulness against acting on the cue",
+    "example": "Pause fatigue",
+    "code": "reads, shows = [30, 18, 8], 40\nrates = [100 * events / shows for events in reads]\nverified = rates == [75, 45, 20] and all(a > b for a, b in zip(rates, rates[1:]))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Reads fell 75, 45, 20 percent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-040",
+    "section": "Conceptual design overview",
+    "example": "Repair a team that sketched first",
+    "code": "def review(screens, accepted_stories):\n    return {screen: ('keep' if set(stories) & accepted_stories else 'no story')\n            for screen, stories in screens.items()}\n\nstory_links = {number: [] for number in range(1, 13)}\nstory_links.update({1: ['weekly pantry overview'], 2: ['log food'], 3: ['generic add food']})\ndecision = review(story_links, {'weekly pantry overview', 'log food'})\nverified = (len(decision) == 12 and {screen for screen in decision if decision[screen] == 'keep'} == {1, 2}\n            and decision[3] == 'no story')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "keep it if it serves one, mark it 'no story' if not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-041",
+    "section": "User personas",
+    "example": "Compute how strong an observed fact is",
+    "code": "counts = {'Saturday shopping': 4, 'forget food': 3, 'paper list': 2}\nsample_size = 6\nleader = max(counts, key=counts.get)\npercent = round(100 * counts[leader] / sample_size)\nverified = (leader, counts[leader], sample_size, percent) == ('Saturday shopping', 4, 6, 67)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Saturday shopping (4 of 6, 67%)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-042",
+    "section": "User personas",
+    "example": "Fix a persona full of guesses",
+    "code": "facts = [\n    ('Saturday shopping', (4, 6)), ('forgets food', (3, 6)), ('quote', 'I3'),\n    ('wants gamification', None), ('hates ads', None),\n]\ntags = ['O' if source is not None else 'A' for detail, source in facts]\nverified = (tags.count('O'), tags.count('A')) == (3, 2)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "3 [O], 2 [A].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-043",
+    "section": "User stories",
+    "example": "Make criteria testable",
+    "code": "def passes(spoil_day, notifications, settings_taps):\n    return (settings_taps <= 2 and len(notifications) == 1\n            and all(day == spoil_day - 1 and hour == 18 for day, hour in notifications))\n\nverified = (passes(10, [(9, 18)], 2) and not passes(10, [(9, 18)] * 2, 2)\n            and not passes(10, [(10, 18)], 2) and not passes(10, [(9, 18)], 3))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "notification at 18:00 the day before spoil date; reminders can be turned off in 2 taps or fewer; at most 1 reminder per item.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-044",
+    "section": "User stories",
+    "example": "Repair a backlog with an epic and a solution",
+    "code": "existing = {1: 'choose food type', 3: 'mark used', 4: 'see what spoils soon', 5: 'reminders'}\nepic_parts = ['add items', 'see what spoils soon', 'mark used']\nnew_parts = [story for story in epic_parts if story not in existing.values()]\nverified = (new_parts == ['add items'] and len(set(existing.values()) | set(new_parts)) == 5\n            and [line for line, story in existing.items() if story in epic_parts] == [3, 4])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last two already exist as lines 4 and 3, so drop those duplicates; only 'add items' is new.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-045",
+    "section": "Simplicity and ease of completion",
+    "example": "Cut steps without breaking the reminder",
+    "code": "def reminder_day(today, food, override=None):\n    use_by = today + {'milk': 7}[food] if override is None else override\n    return use_by - 1\n\noriginal = ['Add', 'name', 'quantity', 'expiry', 'Save']\ndefaulted = {'quantity', 'expiry'}\npath = [step for step in original if step not in defaulted]\nverified = (path == ['Add', 'name', 'Save'] and len(path) == 3\n            and reminder_day(1, 'milk') == 7 and reminder_day(1, 'milk', 5) == 4)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add, name, Save = 3 steps",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-046",
+    "section": "Visible progress",
+    "example": "Add a step counter to LeafLog setup",
+    "code": "screens = [('Welcome', False), ('Household', True), ('First item', True),\n           ('Reminder', True), ('Done', False)]\ntask_screens = [index for index, (screen, task) in enumerate(screens, 1) if task]\ntotal = len(task_screens)\ncues = {index: (f'Step {step} of {total}', round(100 * step / total))\n        for step, index in enumerate(task_screens, 1)}\nverified = cues == {2: ('Step 1 of 3', 33), 3: ('Step 2 of 3', 67), 4: ('Step 3 of 3', 100)}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Screens 2, 3 and 4 show 'Step 1 of 3' to 'Step 3 of 3' with a bar at 33%, 67%, 100%. Welcome and Done show no cue.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-047",
+    "section": "Visible progress",
+    "example": "Choose a task list for a profile checklist",
+    "code": "tasks = {'Add 3 items': ('Done', True), 'Pick reminder time': ('Done', True),\n         'Invite a household member': ('Not started', False)}\ndone = sum(status == 'Done' for status, required in tasks.values())\nprogress = f'{done} of {len(tasks)} done'\nverified = progress == '2 of 3 done' and all(status == 'Done' for status, required in tasks.values() if required)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'2 of 3 done' computed from statuses.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-048",
+    "section": "Visible progress",
+    "example": "Fix a flow whose length changes",
+    "code": "base = ['leftover?', 'item', 'reason']\nraw_followups = ['storage details', 'meal details']\nmerged_followups = [' and '.join(raw_followups)]\ndef step_labels(path):\n    counted = path[1:]\n    return {index: f'Step {index - 1} of {len(counted)}'\n            for index, name in enumerate(counted, 2)}\n\nnormal = step_labels(base)\nleftover = step_labels(base + merged_followups)\nverified = (normal == {2: 'Step 1 of 2', 3: 'Step 2 of 2'}\n            and leftover == {2: 'Step 1 of 3', 3: 'Step 2 of 3', 4: 'Step 3 of 3'})",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'Step 1 of 2' (base path) or 'Step 1 of 3' (leftover path) from screen 2 on.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-049",
+    "section": "Paper and digital sketching",
+    "example": "Sketch one screen with title, blocks and notes",
+    "code": "items = ['Spinach', 'Milk', 'Eggs']\nrows = [{'label': item, 'kind': 'box', 'date_alignment': 'right'} for item in items]\ncontrols = {'Add item': {'kind': 'button', 'destination': '2/6'}}\nscreens = {'1/6': 'My groceries', '2/6': 'Item name'}\nverified = (len(rows) == 3 and all(row['kind'] == 'box' for row in rows)\n            and len(controls) == 1 and all(control['destination'] in screens for control in controls.values())\n            and controls['Add item']['destination'].split('/')[0] == '2')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "three list boxes, a labeled Add button and an arrow to screen 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-050",
+    "section": "Paper and digital sketching",
+    "example": "Fix a sketch set that cannot be walked through",
+    "code": "original = ['List', 'Item name', 'Use-by and reminder', 'Confirm', 'Added message', 'List']\ndef use_by(known_day, today):\n    return today + 5 if known_day is None else known_day\n\nmerged = original[:4] + [original[-1] + ' with banner']\nrepaired = merged + ['Empty list']\nverified = (len(original) == len(repaired) == 6 and len(merged) == 5\n            and repaired == ['List', 'Item name', 'Use-by and reminder', 'Confirm',\n                             'List with banner', 'Empty list']\n            and use_by(None, 1) == 6 and use_by(8, 1) == 8)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "List, Item name, Use-by and reminder, Confirm, List with banner, Empty list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-051",
+    "section": "First Figma file",
+    "example": "Create your first frame with one shape and text",
+    "code": "layers = [\n    ('1 My groceries', 'frame', None), ('Button', 'rectangle', '1 My groceries'),\n    ('Add item', 'text', '1 My groceries'),\n]\nroots = [(name, kind) for name, kind, parent in layers if parent is None]\nchildren = {(name, kind) for name, kind, parent in layers if parent == roots[0][0]}\nverified = roots == [('1 My groceries', 'frame')] and children == {('Button', 'rectangle'), ('Add item', 'text')}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One top-level frame '1 My groceries' containing a rectangle and the text 'Add item'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-052",
+    "section": "First Figma file",
+    "example": "Build three frames from three sketches",
+    "code": "def duplicate(frame, title, labels):\n    return {'title': title, 'size': frame['size'], 'parent': frame['parent'],\n            'children': [child for label in labels for child in [('shape', label), ('text', label)]]}\n\nfirst = duplicate({'size': (390, 844), 'parent': None}, '1 My groceries', ['Add item'])\nsecond = duplicate(first, '2 Item name', ['Item name', 'Next'])\nthird = duplicate(second, '3 Use-by', ['Use by: Fri', 'Remind me: Day before', 'Save item'])\nframes = [first, second, third]\nverified = ([frame['title'] for frame in frames if frame['parent'] is None]\n            == ['1 My groceries', '2 Item name', '3 Use-by']\n            and len({frame['size'] for frame in frames}) == 1\n            and all({kind for kind, label in frame['children']} == {'shape', 'text'} for frame in frames))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three top-level frames, 1 My groceries, 2 Item name, 3 Use-by, each with shapes and text.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-053",
+    "section": "Share a Figma view link",
+    "example": "Link to one frame and ask a targeted question",
+    "code": "frames = {'1:1': 'My groceries', '1:2': 'Item name', '1:3': 'Use-by'}\nselected = next(node for node, name in frames.items() if name == 'Use-by')\nlink = f'https://example.invalid/design/leaflog?node-id={selected}'\nparams = dict(pair.split('=', 1) for pair in link.split('?', 1)[1].split('&'))\nmessage = 'Open the link and look at the Use-by screen. Is the reminder row clear? Reply in one line.'\nverified = list(frames).index(params['node-id']) + 1 == 3 and message.count('?') == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A link opening at frame 3 plus a one-question message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-054",
+    "section": "Wireframing tool alternative",
+    "example": "List the elements of one wireframe screen",
+    "code": "screen = {\n    'title': 'My groceries',\n    'rows': [('Spinach', 1), ('Milk', 2), ('Eggs', 6)],\n    'primary': ['Add item'],\n    'bottom nav': 'Today | History | Goals'.split(' | '),\n}\nverified = (len(screen), len(screen['rows']), len(screen['primary']), len(screen['bottom nav'])) == (4, 3, 1, 3)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Four elements: title, 3-row list, one Add item button, 3-tab bottom nav",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-055",
+    "section": "Wireframing tool alternative",
+    "example": "Decide trial or fallback",
+    "code": "elements = [('My groceries', '#000000', 'heading'), ('Milk', '#777777', 'row'),\n            ('Add item', '#FFFFFF', 'primary')]\ndef grayscale(color):\n    channels = [int(color[index:index + 2], 16) for index in (1, 3, 5)]\n    return len(set(channels)) == 1\n\nverified = (all(label.strip() and 'lorem' not in label.lower() for label, color, role in elements)\n            and sum(role == 'primary' for label, color, role in elements) == 1\n            and all(grayscale(color) for label, color, role in elements) and not grayscale('#9FD3A8'))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "real labels, one main action, no color.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-056",
+    "section": "Layout rules",
+    "example": "Align one stray element",
+    "code": "labels = [24, 24, 24]\nbutton = (40, 300)\ncolumn = min(labels)\noffset = column - button[0]\naligned = (button[0] + offset, button[1])\nverified = (offset == -16 and aligned[0] == 24 and aligned[1] == button[1]\n            and all(edge == aligned[0] for edge in labels))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Align: button moved from x=40 to x=24.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-057",
+    "section": "Layout rules",
+    "example": "Fix grouping and spacing with a scale",
+    "code": "gaps = [13, 19, 26, 7, 30, 11, 18]\nscale = (8, 16, 24, 32)\ninside = {7, 11, 13}\nrounded = [min(scale, key=lambda mark: abs(mark - gap)) if gap not in inside\n           else min(scale) for gap in gaps]\nwithin = {new for gap, new in zip(gaps, rounded) if gap in inside}\nbetween = {new for gap, new in zip(gaps, rounded) if gap not in inside}\nverified = within == {8} and between == {16, 24, 32} and max(within) < min(between)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Final gaps: inside groups 8; between groups 16, 24 or 32.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-058",
+    "section": "Layout rules",
+    "example": "Redraw a cluttered screen and list the rules",
+    "code": "fields = {\n    'Item': ['name', 'category', 'quantity', 'unit'],\n    'Storage': ['location', 'shelf', 'container', 'temperature'],\n    'Use-by': ['date', 'date source', 'reminder time', 'reminder enabled'],\n}\nrows = [[{'name': name, 'x': 24, 'gap': 8 if index else 24}\n         for index, name in enumerate(group)] for group in fields.values()]\ncontrols = [('Save item', 'primary'), ('Cancel', 'link')]\nverified = (list(map(len, rows)) == [4, 4, 4]\n            and all([row['gap'] for row in group] == [24, 8, 8, 8] for group in rows)\n            and {row['x'] for group in rows for row in group} == {24}\n            and [label for label, role in controls if role == 'primary'] == ['Save item']\n            and [label for label, role in controls if role == 'link'] == ['Cancel'])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "three 4-field groups (8/24 gaps), primary button 'Save item', text link 'Cancel'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-059",
+    "section": "Professional polish",
+    "example": "Count distinct text sizes",
+    "code": "before = [48, 40, 36, 20, 14]\ndef style(size):\n    if size >= 36:\n        return 'Title'\n    return 'Subtitle' if size == 20 else 'Body'\n\nafter = {style(size) for size in before}\nverified = len(set(before)) == 5 and after == {'Title', 'Subtitle', 'Body'} and len(after) <= 4",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "5 distinct sizes; reduce to 3 styles: Title, Subtitle, Body.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-060",
+    "section": "Professional polish",
+    "example": "Audit spacing and write the inconsistency list",
+    "code": "gaps = [13, 16, 22, 9, 24, 31, 16]\nsnapped = [8 * round(gap / 8) for gap in gaps]\nverified = len(set(gaps)) == 6 and sorted(set(snapped)) == [8, 16, 24, 32]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "6 distinct values before, 4 after: 8, 16, 24, 32.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-061",
+    "section": "Professional polish",
+    "example": "Polish praised but task failed",
+    "code": "trials = [{'found_add': False, 'praised_look': True},\n          {'found_add': False, 'praised_look': True}, {'found_add': True, 'praised_look': False}]\nsuccessful = sum(trial['found_add'] for trial in trials)\nverified = (successful, len(trials), round(100 * successful / len(trials))) == (1, 3, 33)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "success is 1 of 3 (33 percent).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-062",
+    "section": "Clickable Figma prototype",
+    "example": "Link the first two frames",
+    "code": "frames = {'01 Home': {'Add item'}, '02 Add item': {'Save'}}\nflow_start = {'Flow 1': '01 Home'}\nedges = {(flow_start['Flow 1'], 'Add item', 'On click'): '02 Add item'}\norigin = flow_start['Flow 1']\nclickable = next(iter(frames[origin]))\nverified = (len(edges) == 1 and origin == '01 Home' and clickable == 'Add item'\n            and edges.get((origin, clickable, 'On click')) == '02 Add item'\n            and edges[(origin, clickable, 'On click')] in frames)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One connection from the Add item button to 02 Add item, with Flow 1 starting at 01 Home.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-063",
+    "section": "Clickable Figma prototype",
+    "example": "Complete and play a 6-frame flow",
+    "code": "frames = [f'{index:02}' for index in range(1, 7)]\nlinks = dict(zip(frames, frames[1:]))\nposition, clicks = frames[0], 0\nwhile position in links:\n    position = links[position]\n    clicks += 1\nbindings = {'R': frames[0]}\nverified = (len(links), clicks, position, bindings['R']) == (5, 5, '06', '01')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "5 connections, 5 clicks; R restarts.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-064",
+    "section": "Clickable Figma prototype",
+    "example": "Debug: the flow stops and frame 06 never appears",
+    "code": "def replay(links, parents):\n    path = ['01']\n    while path[-1] in links:\n        destination = links[path[-1]]\n        if parents[destination] is not None or destination in path:\n            break\n        path.append(destination)\n    return path\n\nframes = [f'{number:02}' for number in range(1, 7)]\nparent = dict.fromkeys(frames)\nparent['06'] = 'Archive'\nlinks = dict(zip(frames, frames[1:]))\noriginal = {start: end for start, end in links.items() if start != '04'}\nverified = (replay(original, parent)[-1] == '04'\n            and replay(links, parent)[-1] == '05'\n            and replay(links, dict.fromkeys(frames)) == frames)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Missing connection on 04 and a non-top-level destination 06; fix both and replay.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-065",
+    "section": "Simple flowcharts",
+    "example": "Find the shape types in a given task",
+    "code": "happy_path = [\n    ('start', 'Reader sees due soon'), ('action', 'Open app'), ('action', 'Open My loans'),\n    ('action', 'Tap Renew'), ('decision', 'Hold?'), ('action', 'See new due date'),\n    ('end', 'Book renewed'),\n]\nshape = {'start': 'oval', 'action': 'rectangle', 'decision': 'diamond', 'end': 'oval'}\ndrawn = [(shape[kind], label) for kind, label in happy_path]\nverified = ([kind for kind, label in drawn].count('rectangle') == 4\n            and [kind for kind, label in drawn].count('diamond') == 1\n            and drawn[0][0] == drawn[-1][0] == 'oval'\n            and drawn[5] == ('rectangle', 'See new due date'))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1 oval start, 4 rectangles (including 'See new due date'), 1 diamond, 1 oval end",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-066",
+    "section": "BPMN diagrams",
+    "example": "Fix an unreadable BPMN draft",
+    "code": "def route(amount, manager_approved):\n    path = ['Refund requested', 'Check refund amount', 'Amount above 100?']\n    if amount > 100:\n        path.extend(['Ask manager to approve', 'Approved?'])\n        if not manager_approved:\n            return path + ['Refund denied']\n    return path + ['merge', 'Pay refund', 'Refund paid']\n\nautomatic = route(100, False)\napproved = route(101, True)\ndenied = route(101, False)\nverified = (automatic[3:] == ['merge', 'Pay refund', 'Refund paid']\n            and approved[5:] == automatic[3:] and denied[-1] == 'Refund denied'\n            and 'Pay refund' not in denied)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the merge gateway before 'Pay refund'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-067",
+    "section": "Call to action",
+    "example": "Fix a screen with two competing CTAs and a misleading label",
+    "code": "controls = [\n    {'label': 'See prices', 'kind': 'primary button', 'destination': 'prices'},\n    {'label': 'Create account', 'kind': 'secondary link', 'destination': 'sign-up'},\n]\nintent = {'prices': 'See prices', 'sign-up': 'Create account'}\nverified = (sum(control['kind'] == 'primary button' for control in controls) == 1\n            and all(control['label'] == intent[control['destination']] for control in controls)\n            and next(control for control in controls if control['destination'] == 'sign-up')['kind'] == 'secondary link')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One primary button 'See prices', secondary link 'Create account'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-068",
+    "section": "Status reports",
+    "example": "Fix a status message that says nothing",
+    "code": "groceries = ['Spinach', 'Eggs', 'Rice', 'Beans', 'Pears', 'Oats']\nitem, collection = 'Milk', 'My groceries'\ngroceries.append(item)\nstatus = f'{groceries[-1]} added to {collection}. {len(groceries)} items. Add another'\nverified = status == 'Milk added to My groceries. 7 items. Add another'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Milk added to My groceries. 7 items. Add another",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-069",
+    "section": "Status reports",
+    "example": "Build a Saving then Saved state in Figma",
+    "code": "transitions = {('add-item', 'Save'): 'add-item-saving',\n               ('add-item-saving', 'After delay'): 'add-item-saved'}\ndelay_ms = 2000\ndef frame_at(elapsed_ms, clicked):\n    frame = transitions.get(('add-item', 'Save')) if clicked else 'add-item'\n    return transitions.get((frame, 'After delay'), frame) if elapsed_ms >= delay_ms else frame\n\nverified = (frame_at(2000, False) == 'add-item'\n            and frame_at(0, True) == frame_at(1999, True) == 'add-item-saving'\n            and frame_at(2000, True) == 'add-item-saved')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "On click on Save goes to 'add-item-saving'; After delay 2000 ms goes to 'add-item-saved'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-070",
+    "section": "Status reports",
+    "example": "A 25-second receipt import that causes duplicates",
+    "code": "total_receipts, increment, frame_delay = 12, 3, 6000\ncounts = list(range(increment, total_receipts + 1, increment))\nframes = [(f'import-{index}', count, frame_delay) for index, count in enumerate(counts, 1)]\nverified = ([count for name, count, delay in frames] == [3, 6, 9, 12]\n            and {delay for name, count, delay in frames} == {6000}\n            and abs(sum(delay for name, count, delay in frames) / 1000 - 25) <= 1)\nfirst = frames[0][1]\nprogress = (f'Reading receipt {first} of {total_receipts}', 100 * first / total_receipts\n            ) == ('Reading receipt 3 of 12', 25)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "frames import-1 ... import-4 (3, 6, 9, 12 of 12) with After delay 6000 ms each",
+        "expect": true
+      },
+      {
+        "var": "progress",
+        "text": "step indicator: 'Reading receipt 3 of 12' and a bar at 25%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-071",
+    "section": "Visible completion",
+    "example": "Build and score a clarity check",
+    "code": "answers = [(True, True, True)] * 4 + [(True, True, False)]\nall_correct = sum(all(questions) for questions in answers)\nthreshold = 4\nverified = (all_correct, len(answers), 100 * all_correct / len(answers)) == (4, 5, 80) and all_correct >= threshold",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pass: 4 of 5 = 80%, meets the 4/5 threshold",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-072",
+    "section": "Visible completion",
+    "example": "Duplicate bookings after an ambiguous ending",
+    "code": "def book(session_events):\n    state, bookings = 'ready', 0\n    for event in session_events:\n        if state == 'ready' and event == 'tap':\n            state, bookings = 'booking', bookings + 1\n        elif state == 'booking' and event == 'complete':\n            state = 'booked'\n    return bookings\n\nsessions = [['tap', 'tap', 'complete', 'tap']] * 3 + [['tap', 'complete']] * 2\nbookings = [book(events) for events in sessions]\nverified = len(bookings) == 5 and all(bookings) and sum(max(0, count - 1) for count in bookings) == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "target 0 duplicates in 5 sessions.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-073",
+    "section": "UX best practices overview",
+    "example": "Find the stage behind a symptom",
+    "code": "noticed_add, understood_destination = True, False\nstages = [('Notice', noticed_add), ('Understand', understood_destination)]\nfirst_failure = next((name for name, passed in stages if not passed), None)\npatterns = {'Notice': ['6.3'], 'Understand': ['6.2', '6.4']}\nverified = first_failure == 'Understand' and patterns[first_failure][0] == '6.2'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Understand is failing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-074",
+    "section": "Name the action, then request it plainly",
+    "example": "Write the ask for a paid step",
+    "code": "from decimal import Decimal\nmonthly_price = Decimal('3.00')\nbuttons = {'primary': f'Pay {monthly_price:.2f} EUR', 'link': 'Not now'}\nask = f'Get warnings 3 days before food spoils for {monthly_price:.2f} EUR a month. Cancel any time.'\nverified = (buttons['primary'] == 'Pay 3.00 EUR' and buttons['link'] == 'Not now'\n            and buttons['primary'].split(' ', 1)[1] in ask)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "button 'Pay 3.00 EUR'; link 'Not now'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-075",
+    "section": "Make clear where to act",
+    "example": "Check button text contrast",
+    "code": "def luminance(color):\n    channels = [int(color[start:start + 2], 16) / 255 for start in (1, 3, 5)]\n    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]\n    return sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722)))\n\ndef contrast(a, b):\n    low, high = sorted([luminance(a), luminance(b)])\n    return (high + 0.05) / (low + 0.05)\n\noriginal, replacement = [contrast('#FFFFFF', fill) for fill in ('#9FD3A8', '#00703C')]\nverified = (round(original, 2), round(replacement, 2)) == (1.70, 6.21) and original < 4.5 <= replacement",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "#9FD3A8 gives 1.70:1 and fails; #00703C gives 6.21:1 and passes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-076",
+    "section": "Make clear where to act",
+    "example": "Score a 5-second test",
+    "code": "choices = ['Add', 'Add', 'Banner', 'Add', 'Add']\ncorrect, threshold = choices.count('Add'), 4\nverified = correct >= threshold and (correct, len(choices), 100 * correct / len(choices)) == (4, 5, 80)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pass at 4/5 (80%)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-077",
+    "section": "Clear the page of distractions",
+    "example": "Inventory a small screen",
+    "code": "inventory = [\n    ('menu', 'navigation'), ('banner', 'promotion'), ('heading', 'orient'),\n    ('food field', 'input'), ('date field', 'input'), ('add button', 'submit'),\n    ('cancel', 'exit'), ('share', 'promotion'),\n]\nactions = {'navigation': 'Back link', 'promotion': None, 'orient': 'Keep',\n           'input': 'Keep', 'submit': 'Keep', 'exit': 'text link'}\noutcome = {element: actions[purpose] for element, purpose in inventory}\nverified = (list(outcome.values()).count('Keep') == 4 and outcome['cancel'] == 'text link'\n            and {element for element, action in outcome.items() if action is None} == {'banner', 'share'}\n            and outcome['menu'] == 'Back link')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Keep 4 core elements and the cancel link; remove banner and share; reduce the menu to a back link.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-078",
+    "section": "Reminders",
+    "example": "Write one reminder message and its timing",
+    "code": "item = {'name': 'Yogurt', 'expires_on': 12}\nnotification_day = 10\npreferences = {'evening_hour': 18, 'expiry_reminders': True}\nremaining = item['expires_on'] - notification_day\npayload = (f\"{preferences['evening_hour']:02}:00\",\n           f\"{item['name']} expires in {remaining} days. Open your list.\")\nverified = (remaining == 2 and preferences['expiry_reminders']\n            and payload == ('18:00', 'Yogurt expires in 2 days. Open your list.'))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "At 18:00 local: 'Yogurt expires in 2 days. Open your list.'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-079",
+    "section": "Reminders",
+    "example": "Handle a burst of expiries",
+    "code": "due = ['Wednesday'] * 7\ncounts = {day: due.count(day) for day in set(due)}\ncombine_above, max_daily = 5, 1\noutbox = []\nfor day, count in counts.items():\n    if count > combine_above and len(outbox) < max_daily:\n        outbox.append(f'{count} foods expire on {day}. Open your list.')\nverified = outbox == ['7 foods expire on Wednesday. Open your list.']",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Send one combined message: '7 foods expire on Wednesday. Open your list.'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-080",
+    "section": "Reminders",
+    "example": "Design the stop when people ignore reminders",
+    "code": "def consecutive_ignored(history):\n    ignored = 0\n    for opened in reversed(history):\n        if opened:\n            break\n        ignored += 1\n    return ignored\n\ndef delivery(history, system_enabled):\n    return consecutive_ignored(history) < 3 and system_enabled\n\nhistory = [False] * 5\nverified = (delivery(history[:2], True) and not delivery(history[:3], True)\n            and not delivery(history, True) and not delivery([], False)\n            and delivery([False, False, True, False], True))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pause after 3 ignored",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-081",
+    "section": "Planning prompts",
+    "example": "Remove the guilt from a skip button",
+    "code": "def can_prompt(day, history, enabled):\n    last_days = [previous for previous, skipped in history]\n    skips = 0\n    for previous, skipped in reversed(history):\n        if not skipped:\n            break\n        skips += 1\n    return enabled and skips < 3 and (not last_days or day - max(last_days) >= 7)\n\nfirst = [(0, True)]\nverified = not can_prompt(6, first, True) and can_prompt(7, first, True)\nstop = (not can_prompt(28, first + [(7, True), (14, True)], True)\n        and can_prompt(28, first + [(7, False), (14, True)], True))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cap the prompt at once a week.",
+        "expect": true
+      },
+      {
+        "var": "stop",
+        "text": "Stop after 3 skips in a row",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-082",
+    "section": "Decision-making support",
+    "example": "Fix an uneven table",
+    "code": "plans = [('Lite', 5, 'Email', 24), ('Plus', 50, 'Chat', 4), ('Pro', 200, 'Phone', 1)]\nstorage = ' | '.join(f'{size} GB' for name, size, kind, hours in plans)\nsupport = ' | '.join(f'{kind}, {hours} h reply' for name, size, kind, hours in plans)\nverified = storage == '5 GB | 50 GB | 200 GB' and support == 'Email, 24 h reply | Chat, 4 h reply | Phone, 1 h reply'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Storage: 5 GB | 50 GB | 200 GB. Support: Email, 24 h reply | Chat, 4 h reply | Phone, 1 h reply.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-083",
+    "section": "Gamification",
+    "example": "Pick an element and write its brief",
+    "code": "def badges(completions, enabled):\n    completed = sum(completions)\n    return list(range(5, completed + 1, 5)) if enabled else []\n\nattempts = [True] * 4 + [False] + [True] * 6\nverified = (badges(attempts[:5], True) == [] and badges(attempts[:6], True) == [5]\n            and badges(attempts, True) == [5, 10] and badges(attempts, False) == [])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "milestone badge after every 5 finished lessons.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-084",
+    "section": "Avoid choice overload",
+    "example": "Cut a plan picker from 12 to 3",
+    "code": "from itertools import product\nplans = set(product(('Small', 'Medium', 'Large'), ('whole bean', 'filter', 'espresso', 'press')))\npopular = {('Medium', 'whole bean'), ('Medium', 'filter'), ('Small', 'whole bean')}\nhidden = plans - popular\nlink = f'See all {len(plans)} plans'\nverified = (popular <= plans and (len(plans), len(popular), len(hidden)) == (12, 3, 9)\n            and link == 'See all 12 plans')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: 12 visible. After: 3 visible plus a 'See all 12 plans' link; 9 reachable in one click.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-085",
+    "section": "Avoid choice overload",
+    "example": "Group 24 filters into 5 groups",
+    "code": "group_sizes = {'Size': 3, 'Price': 2, 'Terrain': 8, 'Weather': 4, 'Extras': 7}\nexpanded = {'Size', 'Price'}\nshown_options = sum(size for name, size in group_sizes.items() if name in expanded)\ncollapsed = set(group_sizes) - expanded\none_click = sum(group_sizes[name] for name in collapsed)\nverified = (sum(group_sizes.values()), shown_options + len(collapsed), one_click) == (24, 8, 19)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before 24 visible. After 8 visible (5 options + 3 group headers), 19 more one click away.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-086",
+    "section": "Avoid choice overload",
+    "example": "Cut options without hurting a small group that needs them",
+    "code": "from itertools import accumulate\nshares = [31, 24, 15, 9, 7, 5, 4, 3, 1.5, 0.5]\ncoverage = list(accumulate(sorted(shares, reverse=True)))\nminimum_options = next(index for index, total in enumerate(coverage, 1) if total >= 85)\nverified = (coverage[2], coverage[4], coverage[-1], minimum_options) == (70, 86, 100, 5)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The top 3 cover 70% only. The first 5 options reach 86%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-087",
+    "section": "Avoid cognitive overhead",
+    "example": "Shorten a booking confirmation",
+    "code": "before = ('Thank you for choosing ClassNook. Before you confirm, please read the following carefully. '\n          'Your booking is for one place in the class you picked. If you cannot attend you may cancel, '\n          'and we ask that you do so as early as you can, because other members may want the place. '\n          'Cancellations made at least 24 hours before the start are free. Later cancellations lose one credit. '\n          'Please arrive ten minutes early and bring a towel and a bottle of water.')\nafter = 'Yoga Flow, Tue 18:00. Uses 1 credit. Free cancel until Mon 18:00.'\nverified = (len(before.split()), len(after.split())) == (80, 12)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before 80 words; after 12 words.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-088",
+    "section": "Avoid cognitive overhead",
+    "example": "Audit a checkout screen for reading, remembering and deciding",
+    "code": "before = {'banner': 'reading', 'policy': 'reading', 'code': 'memory',\n          'delivery': 'decision', 'newsletter': 'decision'}\nafter = {'returns': 'link', 'code': 'visible', 'delivery': 'default', 'Change': 'optional change'}\ndef burden(elements):\n    return tuple(list(elements.values()).count(kind) for kind in ('decision', 'memory', 'optional change'))\n\nverified = burden(before) == (2, 1, 0) and burden(after) == (0, 0, 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Decisions 2 -> 0 required (1 change link); memory items 1 -> 0",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-089",
+    "section": "Avoid cognitive overhead",
+    "example": "Remove overhead without removing a required warning",
+    "code": "paragraphs = [('welcome', None), ('features list', None), ('safety notice', 'sentence'),\n              ('privacy summary', 'link')]\nrequired = [formatting for paragraph, formatting in paragraphs if formatting is not None]\nverified = len(paragraphs) == 4 and required.count('sentence') == required.count('link') == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: 4 paragraphs. After: 1 sentence + 1 link.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-090",
+    "section": "Lessen the burden of action",
+    "example": "Cut a newsletter form to one field",
+    "code": "fields = ['first name', 'last name', 'email', 'phone', 'city', 'birthday']\nused_for_sending = {'email'}\nkept = [field for field in fields if field in used_for_sending]\ndef costs(inputs):\n    return len(inputs), len(inputs) + 1\n\nverified = costs(fields) == (6, 7) and costs(kept) == (1, 2)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before 6 inputs, 7 taps. After 1 input, 2 taps.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-091",
+    "section": "Lessen the burden of action",
+    "example": "Shorten a sign-up form from 11 inputs to 3",
+    "code": "fields = ['full name', 'email', 'password', 'confirm password', 'phone', 'street', 'city',\n          'postcode', 'country', 'birthday', 'how did you hear']\nneeded = {'full name', 'email', 'password'}\nretained = [field for field in fields if field in needed]\ndef counts(form):\n    return len(form), len(form) + 1, 1\n\nverified = counts(fields) == (11, 12, 1) and counts(retained) == (3, 4, 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: 11 inputs, 12 taps, 1 page. After: 3 inputs, 4 taps, 1 page.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-092",
+    "section": "Lessen the burden of action",
+    "example": "Remove duplicate address entry but keep the security re-entry",
+    "code": "shipping = ['name', 'street', 'city', 'postcode', 'country', 'phone', 'email']\ncard = ['card number', 'expiry', 'security code']\nbefore = shipping + shipping + card\nafter = [field for field in shipping if field != 'phone'] + ['billing same checkbox'] + card\nverified = ((len(before), len(before) + 1, len(after), len(after) + 1) == (17, 18, 10, 11)\n            and 'security code' in after and 'phone' not in after and after.count('billing same checkbox') == 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: 17 inputs, 18 taps. After: 10 inputs, 11 taps; security code kept; phone omitted; billing is one checkbox.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-093",
+    "section": "Implementation intentions",
+    "example": "Design the plan field on a goal form",
+    "code": "original = [('goal number', 'input'), ('reminder time', 'input'), ('name', 'input')]\nrevised = original + [('cue', 'input'), ('drink a glass of water', 'prefilled text')]\ndef burden(fields):\n    inputs = sum(kind == 'input' for label, kind in fields)\n    return inputs, inputs + 1\n\nverified = burden(original) == (3, 4) and burden(revised) == (4, 5)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "inputs 3 -> 4, taps 4 -> 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-094",
+    "section": "Implementation intentions",
+    "example": "Rewrite a vague plan, handle shift workers, and read a small test honestly",
+    "code": "trials = {'A': (62, 200), 'B': (80, 200)}\nrates = {variant: 100 * count / total for variant, (count, total) in trials.items()}\nverified = (rates['B'], rates['A'], rates['B'] - rates['A']) == (40, 31, 9) and {n for k, n in trials.values()} == {200}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the gap is 9 points (40% vs 31%) with 200 people per group.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-095",
+    "section": "Prior commitment reminders",
+    "example": "A goal reminder for a walking app",
+    "code": "goal = {'author': 'user', 'month_day': (11, 26), 'plan': 'walk 20 minutes on Tue and Thu'}\ntoday = (12, 5)\nage_days = (30 - goal['month_day'][1]) + today[1]\nplan_words = goal['plan'].split()\nverified = (goal['author'] == 'user' and age_days == 9\n            and int(plan_words[1]) == 20 and {'Tue', 'Thu'} <= set(plan_words))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "typed by the user (chosen), specific (days and minutes), 9 days old (recent)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-096",
+    "section": "Prior commitment reminders",
+    "example": "Rewrite a guilt reminder",
+    "code": "chosen = 'Practice 3 days a week'\nproposed = \"You PROMISED to practice daily. Don't give up now, quitter!\"\ngoal_count = int(chosen.split()[1])\nproposed_count = 7 if 'daily' in proposed.lower().replace('.', ' ').split() else None\ncompleted_days = ['Monday']\nmessage = f'Your goal: {goal_count} days a week. You have done {len(completed_days)} this week.'\nverified = goal_count == 3 and proposed_count == 7 and goal_count != proposed_count\nrewrite = message == 'Your goal: 3 days a week. You have done 1 this week.'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'daily' misquotes the goal (3 days, not 7)",
+        "expect": true
+      },
+      {
+        "var": "rewrite",
+        "text": "'Your goal: 3 days a week. You have done 1 this week.'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-097",
+    "section": "Prior commitment reminders",
+    "example": "The commitment was a pre-ticked box",
+    "code": "def copy_for(initial_toggle, history, suggested_percent):\n    chosen_amount = next((value for event, value in reversed(history) if event == 'set amount'), None)\n    if initial_toggle and chosen_amount is not None:\n        return f'Your payday goal: {chosen_amount}%.'\n    return 'Want to set a payday saving amount? You decide how much.'\n\ndefault_only = copy_for(True, [('open', None), ('open', None)], 10)\nuser_chose = copy_for(True, [('set amount', 4)], 10)\nverified = default_only.endswith('You decide how much.') and '10%' not in default_only and user_chose.endswith('4%.')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "quote a commitment only after the user sets it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-098",
+    "section": "Commitment to friends",
+    "example": "Privacy check on a running app",
+    "code": "weekly_events = ['ran', 'rest', 'ran', 'rest', 'rest', 'rest', 'rest']\ntarget = 3\ndraft_fields = {'distance', 'pace', 'route map', 'weight'}\nnecessary_fields = {'run count'}\ndef shared_data(events, target, note=None):\n    share = {field: f'runs this week: {events.count(\"ran\")} of {target}' for field in necessary_fields}\n    if note:\n        share['typed note'] = note\n    return share\n\nno_note = shared_data(weekly_events, target)\nwith_note = shared_data(weekly_events, target, 'Morning runs')\nverified = (no_note == {'run count': 'runs this week: 2 of 3'}\n            and not draft_fields.intersection(with_note) and set(with_note) - set(no_note) == {'typed note'})",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Share only 'runs this week: 2 of 3' (plus an optional typed note). Removed: distance, pace, route map, weight.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-099",
+    "section": "Loss aversion",
+    "example": "Streak message",
+    "code": "def next_streak(days, logged):\n    return days + 1 if logged else 0\n\ndays = 12\ngain = f'Log today to reach {next_streak(days, True)} days.'\nloss = f'Log today or your {days}-day streak resets to {next_streak(days, False)}.'\nverified = (gain, loss) == ('Log today to reach 13 days.', 'Log today or your 12-day streak resets to 0.')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A (gain frame): Log today to reach 13 days. B (loss frame): Log today or your 12-day streak resets to 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-100",
+    "section": "Loss aversion",
+    "example": "Trial ending without false claims",
+    "code": "today, days_left, retained_days = 5, 3, 30\ntemplate_ids = list(range(8))\nend = today + days_left\ndef permissions(day):\n    if day < end:\n        return 'edit', True\n    if day < end + retained_days:\n        return 'read-only', True\n    return 'removed', False\n\nverified = ((len(template_ids), end) == (8, 8)\n            and permissions(end - 1) == ('edit', True)\n            and permissions(end) == permissions(end + 29) == ('read-only', True)\n            and permissions(end + 30)[0] == 'removed')\nretention = sum(permissions(day)[0] == 'read-only' for day in range(end + retained_days + 1)) == 30",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Your 8 templates become read-only on 8 Dec",
+        "expect": true
+      },
+      {
+        "var": "retention",
+        "text": "they stay 30 days read-only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-101",
+    "section": "Temporal framing",
+    "example": "Backup message with the user's own days",
+    "code": "last_day, today = 25, 5\nmonth_lengths = {'Oct': 31, 'Nov': 30}\nelapsed = month_lengths['Oct'] - last_day + month_lengths['Nov'] + today\nmessage = f'Your last backup was {elapsed} days ago.'\nverified = message == 'Your last backup was 41 days ago.'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Your last backup was 41 days ago.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-102",
+    "section": "Temporal framing",
+    "example": "Per-day price hiding an auto-renewal",
+    "code": "from decimal import Decimal\nannual = Decimal('120')\nrenewal_date = '5 Dec 2027'\ncancel_path = ['Settings', 'Plan']\nmonthly = annual / 12\nmessage = (f'{monthly:g} per month, billed {annual:g} once a year. '\n           f'Renews on {renewal_date} unless you cancel in {\" > \".join(cancel_path)}.')\nverified = message == '10 per month, billed 120 once a year. Renews on 5 Dec 2027 unless you cancel in Settings > Plan.'\ndaily = f'about {annual / 365:.2f} a day' == 'about 0.33 a day'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "10 per month, billed 120 once a year. Renews on 5 Dec 2027 unless you cancel in Settings > Plan.",
+        "expect": true
+      },
+      {
+        "var": "daily",
+        "text": "about 0.33 a day",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-103",
+    "section": "Priming relevant associations",
+    "example": "A booking screen for a quiet study room",
+    "code": "cues = [('Reserve now!!!', 'headline', {'urgency'}),\n        ('party photo', 'photo', {'social'}),\n        ('café coupon', 'banner', {'shopping'}),\n        ('Book a quiet study room', 'headline', {'booking', 'focus'}),\n        ('real photo of Room 3B', 'photo', {'focus', 'room'})]\ngoal = {'booking', 'focus', 'room'}\nchosen = {kind: copy for copy, kind, associations in cues if associations & goal}\nverified = chosen == {'headline': 'Book a quiet study room', 'photo': 'real photo of Room 3B'}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Headline 'Book a quiet study room', real photo of Room 3B, no coupon banner",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-104",
+    "section": "Priming relevant associations",
+    "example": "A school site and a test script that prime wrongly",
+    "code": "def prompt_cues(copy):\n    words = {word.lower().strip('.,!?') for word in copy.split()}\n    return words & {'admissions', 'button', 'click', 'tap'}\n\nnavigation = ['Join us']\nold = 'Find the Admissions button'\nrewrite = 'Imagine your child is 9 and you want to apply. Show me what you would do.'\nverified = ('Admissions' not in navigation and prompt_cues(old) == {'admissions', 'button'}\n            and not prompt_cues(rewrite) and 'apply' in rewrite.replace('.', '').split())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "'Find the Admissions button' uses a label that is not on the page and the word 'button' hints it is clickable.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-105",
+    "section": "Social proof",
+    "example": "Make a member count honest and checkable",
+    "code": "from collections import Counter\nrows = ([('active', True)] * 1000 + [('active', False)] * 284\n        + [('test', False)] * 60 + [('deleted', False)] * 156)\ncounts = Counter(rows)\nverified_accounts = sum(count for (status, email_ok), count in counts.items() if status == 'active' and email_ok)\nunverified_accounts = counts['active', False]\nexcluded_records = sum(count for (status, email_ok), count in counts.items() if status in {'test', 'deleted'})\nverified = (len(rows), excluded_records, unverified_accounts, verified_accounts) == (1500, 216, 284, 1000)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The 1,500 figure includes 216 test or deleted rows and 284 unverified accounts; the rule-matching count is 1,000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-106",
+    "section": "Peer comparison",
+    "example": "Place a user against a group",
+    "code": "from decimal import Decimal, ROUND_HALF_UP\nfrom statistics import median, mean\nhomes = [Decimal(value) for value in ('9.8', '10.4', '11.0', '11.5', '12.1', '12.6', '13.0', '13.4', '14.2', '15.9')]\nown = homes[4]\nmiddle = median(homes)\nverified = (mean(homes), middle) == (Decimal('12.39'), Decimal('12.35'))\ncomparison = middle.quantize(Decimal('0.1'), rounding=ROUND_HALF_UP) == Decimal('12.4')\npeers = (sum(home > own for home in homes), len(homes)) == (5, 10)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Mean 12.39, median 12.35.",
+        "expect": true
+      },
+      {
+        "var": "comparison",
+        "text": "Similar homes (median): 12.4.",
+        "expect": true
+      },
+      {
+        "var": "peers",
+        "text": "5 of 10.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-107",
+    "section": "Competition",
+    "example": "Rank eight players with a tie",
+    "code": "scores = {'Ana': 9400, 'Ben': 12100, 'Caro': 12100, 'Dev': 5200,\n          'Eli': 7800, 'Fay': 15300, 'Gus': 3100, 'Hana': 8800}\nplayers = sorted(scores, key=lambda player: (-scores[player], player))\nranks = [(player, 1 + sum(score > scores[player] for score in scores.values())) for player in players]\nverified = ranks == [('Fay', 1), ('Ben', 2), ('Caro', 2), ('Ana', 4),\n                     ('Hana', 5), ('Eli', 6), ('Dev', 7), ('Gus', 8)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fay 1, Ben 2 (tie), Caro 2 (tie), Ana 4, Hana 5, Eli 6, Dev 7, Gus 8.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-108",
+    "section": "Competition",
+    "example": "Make the board fairer for the bottom players",
+    "code": "weeks = {'Ana': (8000, 9400), 'Ben': (12500, 12100), 'Caro': (9000, 12100), 'Dev': (5000, 5200),\n         'Eli': (7000, 7800), 'Fay': (15000, 15300), 'Gus': (2000, 3100), 'Hana': (8800, 8800)}\nchanges = {player: 100 * (current - previous) / previous\n           for player, (previous, current) in weeks.items()}\nimprovement = sorted(changes, key=changes.get, reverse=True)\ncurrent_rank = sorted(weeks, key=lambda player: weeks[player][1], reverse=True)\nverified = (improvement[0], round(changes[improvement[0]], 1), current_rank[-1]) == ('Gus', 55.0, 'Gus')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Gus leads the improvement board with +55.0%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-109",
+    "section": "Competition",
+    "example": "Opt-out, privacy and fake scarcity (combine with 7.12 and ethics)",
+    "code": "scores = {'Ana': 9400, 'Ben': 12100, 'Caro': 12100, 'Dev': 5200,\n          'Eli': 7800, 'Fay': 15300, 'Gus': 3100, 'Hana': 8800}\nactive = {name: score for name, score in scores.items() if name != 'Fay'}\nranks = [(name, 1 + sum(other_score > active[name] for other_score in active.values()))\n         for name in sorted(active, key=lambda player: (-active[player], player))]\nverified = ranks == [('Ben', 1), ('Caro', 1), ('Ana', 3), ('Hana', 4),\n                     ('Eli', 5), ('Dev', 6), ('Gus', 7)]\nleague_minimum = 8\nminimum = len(active) == 7 and len(active) < league_minimum",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "New ranks: Ben 1, Caro 1, Ana 3, Hana 4, Eli 5, Dev 6, Gus 7.",
+        "expect": true
+      },
+      {
+        "var": "minimum",
+        "text": "the board of 7 is below the minimum of 8",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-110",
+    "section": "Authentic voice",
+    "example": "Rewrite a corporate error into an honest voice",
+    "code": "def payment_message(succeeded, charged, options):\n    parts = ['Your payment went through.' if succeeded else 'Sorry, your payment did not go through.']\n    if not charged:\n        parts.append('Your card was not charged.')\n    if not succeeded and options == ('retry', 'another card'):\n        parts.append('Try again, or use a different card.')\n    return ' '.join(parts)\n\nmessage = payment_message(False, False, ('retry', 'another card'))\nverified = ('payment did not go through' in message and 'card was not charged' in message\n            and {'Try again', 'use a different card.'} <= set(message.split('. ')[-1].split(', or '))\n            and 'not charged' not in payment_message(True, True, ()))",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "payment did not go through; card not charged.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-111",
+    "section": "Authentic voice",
+    "example": "A founder e-mail that is signed by a person who never reads replies",
+    "code": "channels = {'no-reply': {'receives': False, 'reader': None},\n            'support': {'receives': True, 'reader': 'team'}}\ndef reply_works(address, claimed_reader):\n    channel = channels[address]\n    return channel['receives'] and channel['reader'] == claimed_reader\n\nverified = not reply_works('no-reply', 'Sam') and reply_works('support', 'team')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "question 4 fails (reply does not work)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-112",
+    "section": "Scarce rewards",
+    "example": "Write a reward plan for a Founding cook badge",
+    "code": "cap, end_day = 100, 31\nissued = set(range(38))\ndef award(issued, household, groceries_in_week, january_day):\n    if len(issued) < cap and groceries_in_week >= 5 and january_day <= end_day:\n        return issued | {household}\n    return issued.copy()\n\navailability = f'{cap - len(issued)} of {cap} Founding cook badges left. Ends {end_day} January.'\nverified = (availability == '62 of 100 Founding cook badges left. Ends 31 January.'\n            and len(award(issued, 38, 5, 31)) == len(issued) + 1\n            and award(issued, 38, 4, 31) == award(issued, 38, 5, 32) == issued\n            and len(award(set(range(cap)), cap, 5, 31)) == cap)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "62 of 100 Founding cook badges left. Ends 31 January.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-113",
+    "section": "Planners",
+    "example": "Build a planner list from 12 raw actions",
+    "code": "actions = [\n    ('invite housemate', 'household'), ('accept invite', 'household'), ('name the household', 'household'),\n    ('add fridge shelf names', 'storage'), ('add freezer shelf names', 'storage'), ('add pantry shelf names', 'storage'),\n    ('add 10 fridge items', 'food'), ('add 10 pantry items', 'food'), ('add freezer items', 'food'),\n    ('set reminder time', 'prefill'), ('choose who gets reminders', 'reminders'), ('upload a photo', 'optional'),\n]\ntasks = {group for action, group in actions if group not in {'prefill', 'optional'}}\nverified = (len(tasks), len(actions)) == (4, 12)\nreduction = round(100 * (len(actions) - len(tasks)) / len(actions), 1) == 66.7",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "4 tasks instead of 12 actions",
+        "expect": true
+      },
+      {
+        "var": "reduction",
+        "text": "66.7% cut from 12 to 4",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-114",
+    "section": "Measuring impact",
+    "example": "Use the weekly spread to judge the threshold",
+    "code": "renewals, notices_per_week = [168, 192, 180, 180], 1200\nrates = [100 * count / notices_per_week for count in renewals]\nlow, high = min(rates), max(rates)\nverified = (low, high) == (14, 16) and low < 15.5 < high < 18.0\ntotals = (sum(renewals), notices_per_week * len(renewals))\npooled = totals == (720, 4800) and 100 * totals[0] / totals[1] == 15",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Threshold 15.5% sits inside the 14% to 16% range",
+        "expect": true
+      },
+      {
+        "var": "pooled",
+        "text": "720/4800 = 15.0%",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-115",
+    "section": "Design an A/B test",
+    "example": "Write a testable hypothesis",
+    "code": "variants = {\n    'A': {'position': 'below fold', 'label': 'Save', 'endpoint': 'submit', 'population': 'form openers'},\n    'B': {'position': 'in view', 'label': 'Save', 'endpoint': 'submit', 'population': 'form openers'},\n}\ncontrol, treatment = variants['A'], variants['B']\nchanged = {field for field in control if control[field] != treatment[field]}\nvisible_before_scroll = [False] * 3\nbaseline, target = 0.10, 0.12\nverified = (changed == {'position'} and not any(visible_before_scroll)\n            and control['position'] == 'below fold' and treatment['position'] == 'in view'\n            and round(100 * (target - baseline)) == 2)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Variant A = current page, Variant B = same page, only the button position moved",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-ux_design-116",
+    "section": "Read A/B test results",
+    "example": "An inconclusive result",
+    "code": "from math import erfc, sqrt\nfrom statistics import NormalDist\na_conversions, b_conversions, a_size, b_size = 300, 330, 3000, 3000\na, b = a_conversions / a_size, b_conversions / b_size\npooled_rate = (a_conversions + b_conversions) / (a_size + b_size)\npooled_se = sqrt(pooled_rate * (1 - pooled_rate) * (1 / a_size + 1 / b_size))\ndifference = b - a\np_value = erfc(abs(difference / pooled_se) / sqrt(2))\ndifference_se = sqrt(a * (1 - a) / a_size + b * (1 - b) / b_size)\nalpha = 0.05\nmargin = NormalDist().inv_cdf(1 - alpha / 2) * difference_se\nlow, high = difference - margin, difference + margin\nverified = (round(p_value, 3) == 0.206 and (round(100 * low, 1), round(100 * high, 1)) == (-0.6, 2.6)\n            and low < 0 < high and p_value >= alpha and max(a_size, b_size) < 3841)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Inconclusive: p = 0.206, interval from -0.6 to +2.6 points, under-sampled.",
+        "expect": true
+      }
+    ]
+  }
+]

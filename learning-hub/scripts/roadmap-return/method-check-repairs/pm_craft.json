@@ -1,0 +1,20 @@
+{
+  "PMC-101-K1": {
+    "code": "build_cost = 6 * 1000\nsaving_month = 10 * 0.75 * 30\npayback_months = round(build_cost / saving_month)\nprint(build_cost, saving_month, payback_months)\n"
+  },
+  "PMC-101-K3-worked-1": {
+    "code": "minutes = 1 + 2 + 4 + 2 + 3 + 6 + 3 + 2\nhours_nothing = round(23 * 35 / 60, 1)\ncost_nothing = round(hours_nothing * 30)\nsheet_saved = 6 * 35 / 60\nsheet_payback = round(6 / sheet_saved, 1)\nform_saved = 9 * 35 / 60\nform_payback = round(60 / form_saved, 1)\npain_share = int((4 + 6) / 23 * 100)\n"
+  },
+  "PMC-101-K3-worked-2": {
+    "code": "minutes = 1 + 2 + 4 + 2 + 3 + 6 + 3 + 2\nhours_nothing = round(23 * 35 / 60, 1)\ncost_nothing = round(hours_nothing * 30)\nsheet_saved = 6 * 35 / 60\nsheet_payback = round(6 / sheet_saved, 1)\nform_saved = 9 * 35 / 60\nform_payback = round(60 / form_saved, 1)\npain_share = int((4 + 6) / 23 * 100)\n"
+  },
+  "PMC-101-K7-worked-1": {
+    "code": "rate = 60\nhours_saved = round(80 * 5 * 4 / 60, 2)\nbuild = (200 + 60) * rate\nsaving = hours_saved * rate\nrun = 30 + 1.5 * rate\nnet = round(saving - run)\npayback_base = round(build / (saving - run))\nlow_build = (280 + 80) * rate\nlow_net = 4.00 * rate - (30 + 2 * rate)\npayback_low = low_build / low_net\n"
+  },
+  "PMC-101-K7-worked-2": {
+    "code": "rate = 60\nhours_saved = round(80 * 5 * 4 / 60, 2)\nbuild = (200 + 60) * rate\nsaving = hours_saved * rate\nrun = 30 + 1.5 * rate\nnet = round(saving - run)\npayback_base = round(build / (saving - run))\nlow_build = (280 + 80) * rate\nlow_net = 4.00 * rate - (30 + 2 * rate)\npayback_low = low_build / low_net\n"
+  },
+  "PMC-101-K10": {
+    "code": "week = round(14 / 4.33 * 450)\nthree_weeks = week * 3\nexpected_loss = 0.15 * 20000\nper_week_exposure = 3000 / 6 * 1\n"
+  }
+}

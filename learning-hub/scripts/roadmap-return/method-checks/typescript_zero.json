@@ -1,0 +1,1968 @@
+[
+  {
+    "id": "sol-typescript_zero-001",
+    "section": "Predict what types would catch",
+    "example": "Spot the kind error in a three-line function",
+    "code": "def add(a, b):\n    if isinstance(a, str) or isinstance(b, str):\n        return str(a) + str(b)\n    return a + b\nargs = (120, \"30\")\nprinted = add(*args) == \"12030\" and isinstance(add(*args), str)\nflagged = not all(isinstance(arg, (int, float)) for arg in args)",
+    "claims": [
+      {
+        "var": "printed",
+        "text": "12030 (a string)",
+        "expect": true
+      },
+      {
+        "var": "flagged",
+        "text": "\"30\" is text where a number is expected",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-002",
+    "section": "Predict what types would catch",
+    "example": "Misspelled property: undefined, then NaN",
+    "code": "import math\ncar = {\"id\": \"EV-7\", \"kms\": 500}\nreads = [\"km\", \"km\"]\nmissing = object()\nfirst, second = [car.get(field, missing) for field in reads]\nfirst_line = first is missing\nsecond_line = math.isnan((float(\"nan\") if second is missing else second) + 10)\nboth_flagged = all(field not in car for field in reads)",
+    "claims": [
+      {
+        "var": "first_line",
+        "text": "Line 1 prints undefined",
+        "expect": true
+      },
+      {
+        "var": "second_line",
+        "text": "line 2 prints NaN",
+        "expect": true
+      },
+      {
+        "var": "both_flagged",
+        "text": "A checker flags both reads of car.km",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-003",
+    "section": "Predict what types would catch",
+    "example": "Two bugs types catch, one they do not, and erasure",
+    "code": "car = {\"id\": \"EV-7\", \"kms\": 500}\nrejected = [value for value in (\"80\", -50) if not isinstance(value, (int, float))]\nreported = rejected == [\"80\"] and \"km\" not in car\nsignature = \"function discount(price: number): number\"\nhead, parameter = signature.split(\"(\", 1)\nparameter = parameter.split(\")\", 1)[0].split(\":\")[0]\nemitted = head + \"(\" + parameter + \") { return price * 0.9; }\"\nerased = emitted == \"function discount(price) { return price * 0.9; }\"",
+    "claims": [
+      {
+        "var": "reported",
+        "text": "The checker reports the string argument and the missing property km",
+        "expect": true
+      },
+      {
+        "var": "erased",
+        "text": "function discount(price) { return price * 0.9; }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-004",
+    "section": "Check the Node install",
+    "example": "Read and record the two version lines",
+    "code": "versions = {\"node -v\": \"v24.19.0\", \"npm -v\": \"11.17.0\"}\ndef parts(line):\n    return [int(part) for part in line.removeprefix(\"v\").split(\".\")]\nnode = parts(versions[\"node -v\"])\nnpm = parts(versions[\"npm -v\"])\ninstalled = node[0] == 24 and len(node) == len(npm) == 3 and all(part >= 0 for part in node + npm)",
+    "claims": [
+      {
+        "var": "installed",
+        "text": "the Node major must be 24",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-005",
+    "section": "Check the Node install",
+    "example": "Recover from 'not recognized'",
+    "code": "programs = {\"node\": \"v24.19.0\", \"npm\": \"11.17.0\"}\ncommands = [\"nodex -v\", \"node -v\"]\nlookups = [programs.get(command.split()[0]) for command in commands]\ntypo = lookups[0] is None and lookups[1].startswith(\"v24.\")",
+    "claims": [
+      {
+        "var": "typo",
+        "text": "The message means the terminal found no program with that name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-006",
+    "section": "Check the Node install",
+    "example": "Which node is really running? (wrong version on the PATH)",
+    "code": "old = r\"C:\\legacy-node\"\nnew = r\"C:\\Program Files\\nodejs\"\ninstalls = {old: \"v22.x\", new: \"v24.19.0\"}\ndef resolve(path):\n    winner = next(folder for folder in path if folder in installs)\n    return winner + r\"\\node.exe\", installs[winner]\nbefore = resolve([old, new])\nafter = resolve([new, old])\nwinner_matches = before[0].startswith(old) and before[1].startswith(\"v22.\") and after[0].startswith(new) and after[1].startswith(\"v24.\")",
+    "claims": [
+      {
+        "var": "winner_matches",
+        "text": "The path printed by process.execPath names the install that wins.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-007",
+    "section": "Create the lab project and add TypeScript locally",
+    "example": "Create the project and its package.json",
+    "code": "folder = \"C:/labs/ts-demo\"\ncommand = \"npm init -y\".split()\nfiles = {}\nif command[1:] == [\"init\", \"-y\"]:\n    files[folder + \"/package.json\"] = {\n        \"name\": folder.rsplit(\"/\", 1)[-1],\n        \"version\": \"1.0.0\",\n        \"scripts\": {\"test\": \"echo Error: no test specified\"},\n    }\nmanifest = files[folder + \"/package.json\"]\ninitialized = manifest[\"name\"] == \"ts-demo\" and manifest[\"version\"] == \"1.0.0\" and \"no test specified\" in manifest[\"scripts\"][\"test\"]\nno_deps = \"devDependencies\" not in manifest",
+    "claims": [
+      {
+        "var": "initialized",
+        "text": "A package.json with name ts-demo, version 1.0.0 and a placeholder test script is created in the folder.",
+        "expect": true
+      },
+      {
+        "var": "no_deps",
+        "text": "no devDependencies yet",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-008",
+    "section": "Create the lab project and add TypeScript locally",
+    "example": "Install TypeScript locally and prove it",
+    "code": "command = \"npm install --save-dev typescript\".split()\nregistry = {\"typescript\": {\"version\": \"7.0.2\", \"dependencies\": [\"compiler-platform\"]}, \"compiler-platform\": {\"version\": \"7.0.2\", \"dependencies\": []}}\nmanifest = {\"name\": \"ts-demo\"}\ninstalled = {}\npending = [command[-1]]\nwhile pending:\n    package = pending.pop()\n    if package not in installed:\n        installed[package] = registry[package][\"version\"]\n        pending.extend(registry[package][\"dependencies\"])\nif \"--save-dev\" in command:\n    manifest[\"devDependencies\"] = {command[-1]: installed[command[-1]]}\npaths = {\"/\".join((\"node_modules\", package)) for package in installed}\nrecorded = \"node_modules/typescript\" in paths and manifest[\"devDependencies\"].get(\"typescript\") == \"7.0.2\" and len(installed) == 2",
+    "claims": [
+      {
+        "var": "recorded",
+        "text": "npm reports added 2 packages; npx tsc --version prints Version 7.0.2; node_modules/typescript exists and package.json lists typescript under devDependencies.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-009",
+    "section": "Compile and run a typed Vehicle script",
+    "example": "Three things that go wrong and how each shows up",
+    "code": "source = \"src/vehicles.ts\"\ndef emitted_path(out_dir):\n    base = source if out_dir is None else out_dir + \"/\" + source.split(\"/\")[-1]\n    return base.rsplit(\".\", 1)[0] + \".js\"\nadjacent = emitted_path(None) == \"src/vehicles.js\"\nmissing = \"dist/vehicle.js\" not in {emitted_path(\"dist\")}\nfaults = [True, False, True, False, True]\nedited = [\"yes\" if flag else flag for flag in faults]\nerrors = [\"TS2322\" for flag in edited if not isinstance(flag, bool)]\nrejected = len(errors) == 3 and (2 if errors else 0) == 2",
+    "claims": [
+      {
+        "var": "adjacent",
+        "text": "src/vehicles.js appears next to the source",
+        "expect": true
+      },
+      {
+        "var": "missing",
+        "text": "MODULE_NOT_FOUND names the wrong path",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "three TS2322 errors, exit 2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-010",
+    "section": "Break the types on purpose and read the error",
+    "example": "Read and fix a string where a number is expected",
+    "code": "diagnostic = \"src/vehicles.ts(21,19): error TS2322: Type 'string' is not assignable to type 'number'.\"\nlocation, message = diagnostic.split(\": error \", 1)\npath, coordinates = location[:-1].split(\"(\")\nline, col = [int(value) for value in coordinates.split(\",\")]\nlocated = path == \"src/vehicles.ts\" and (line, col) == (21, 19) and message.startswith(\"TS2322:\")\ndef check(km):\n    return ([], 0) if isinstance(km, (int, float)) else ([\"TS2322\"], 1)\nbad = \"91870\"\nfixed = check(bad)[0] == [message.split(\":\")[0]] and check(int(bad)) == ([], 0)",
+    "claims": [
+      {
+        "var": "located",
+        "text": "TS2322 at src/vehicles.ts line 21, column 19",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "Removing the quotes around 91870 makes npx tsc src/vehicles.ts --noEmit print nothing and exit 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-011",
+    "section": "Break the types on purpose and read the error",
+    "example": "Follow a 'Did you mean' suggestion and spot a wrong-argument error",
+    "code": "fields = {\"id\", \"model\", \"km\", \"hasFault\"}\ntypo = \"hasFlt\"\ndef is_subsequence(shorter, longer):\n    letters = iter(longer.lower())\n    return all(any(letter == candidate for candidate in letters) for letter in shorter.lower())\nmatches = [field for field in fields if is_subsequence(typo, field)]\nsuggestion = typo not in fields and matches == [\"hasFault\"]\nfleet = [{\"hasFault\": True}]\nargs = [fleet, 3]\narity = len(args) != 1 and len(args[:-1]) == 1",
+    "claims": [
+      {
+        "var": "suggestion",
+        "text": "rename hasFlt to hasFault",
+        "expect": true
+      },
+      {
+        "var": "arity",
+        "text": "Expected 1 arguments, but got 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-012",
+    "section": "Break the types on purpose and read the error",
+    "example": "Why the build 'failed' but dist/ still ran the wrong data",
+    "code": "def build(km, args, block_emit):\n    errors = []\n    if not isinstance(km, (int, float)):\n        errors.append(\"TS2322\")\n    if len(args) != 1:\n        errors.append(\"TS2554\")\n    files = {} if errors and block_emit else {\"dist/vehicles.js\": km}\n    return (2 if files else 1) if errors else 0, files\nfleet = [True, True, True, False, False]\npermissive = build(\"91870\", [fleet, 3], False)\nblocked = build(\"91870\", [fleet, 3], True)\nfixed = build(91870, [fleet], True)\nemits = permissive == (2, {\"dist/vehicles.js\": \"91870\"})\ngated = blocked == (1, {}) and fixed == (0, {\"dist/vehicles.js\": 91870})",
+    "claims": [
+      {
+        "var": "emits",
+        "text": "Without noEmitOnError tsc exits 2 and still writes dist/vehicles.js",
+        "expect": true
+      },
+      {
+        "var": "gated",
+        "text": "With noEmitOnError the failed run exits 1 and writes nothing; fix both errors and the build succeeds.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-013",
+    "section": "Create and read tsconfig.json",
+    "example": "Create the tsconfig and build into dist/",
+    "code": "config = {\"rootDir\": \"src\", \"outDir\": \"dist\", \"strict\": True}\nsource = \"src/vehicles.ts\"\nfleet = [{\"hasFault\": flag} for flag in (True, False, True, True, False)]\ndef build(no_emit):\n    errors = [v for v in fleet if not isinstance(v[\"hasFault\"], bool)]\n    if errors or no_emit:\n        return {}, int(bool(errors))\n    relative = source.removeprefix(config[\"rootDir\"] + \"/\")\n    output = config[\"outDir\"] + \"/\" + relative.rsplit(\".\", 1)[0] + \".js\"\n    return {output: fleet}, 0\nfiles, status = build(False)\noutput = \"Faults: \" + str(sum(v[\"hasFault\"] for v in files[\"dist/vehicles.js\"]))\nworks = build(True) == ({}, 0) and status == 0 and output == \"Faults: 3\"",
+    "claims": [
+      {
+        "var": "works",
+        "text": "tsc --noEmit exits 0 silently, tsc writes dist/vehicles.js, and node dist/vehicles.js prints 'Faults: 3'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-014",
+    "section": "Create and read tsconfig.json",
+    "example": "rootDir and the output layout",
+    "code": "inputs = [\"src/a.ts\", \"lib/extra.ts\"]\ndef layout(root):\n    outputs = []\n    outside = []\n    for path in inputs:\n        if root and not path.startswith(root + \"/\"):\n            outside.append(path)\n        else:\n            relative = path.removeprefix(root + \"/\") if root else path\n            outputs.append(\"dist/\" + relative.rsplit(\".\", 1)[0] + \".js\")\n    return sorted(outputs), outside\npaths = layout(\"\") == ([\"dist/lib/extra.js\", \"dist/src/a.js\"], [])\noutside_root = layout(\"src\")[1] == [\"lib/extra.ts\"]",
+    "claims": [
+      {
+        "var": "paths",
+        "text": "dist/lib/extra.js and dist/src/a.js",
+        "expect": true
+      },
+      {
+        "var": "outside_root",
+        "text": "with rootDir src the build fails with TS6059",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-015",
+    "section": "Create and read tsconfig.json",
+    "example": "No errors at all, yet the code is wrong: strict and the ignored tsconfig",
+    "code": "def check(strict, config_exists, files_on_command_line):\n    if config_exists and files_on_command_line:\n        return [\"TS5112\"]\n    parameter_type = None\n    name_value = None\n    findings = []\n    if strict and parameter_type is None:\n        findings.append(\"TS7006\")\n    if strict and not isinstance(name_value, str):\n        findings.append(\"TS2322\")\n    return findings\nstrict_errors = not check(False, True, []) and check(True, True, []) == [\"TS7006\", \"TS2322\"]\nfile_error = check(True, True, [\"src/a.ts\"]) == [\"TS5112\"]",
+    "claims": [
+      {
+        "var": "strict_errors",
+        "text": "With strict true tsc shows TS7006 and TS2322.",
+        "expect": true
+      },
+      {
+        "var": "file_error",
+        "text": "Naming a file on the command line is rejected with TS5112",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-016",
+    "section": "Run a .ts file directly with Node",
+    "example": "Run vehicles.ts without a build",
+    "code": "signature = \"function countFaults(vehicles: Vehicle[]): number\"\nfor annotation in (\": Vehicle[]\", \": number\"):\n    signature = signature.replace(annotation, \" \" * len(annotation))\nfiles = {\"src/vehicles.ts\": [True, True, False, True, False]}\nbefore = set(files)\nruntime_signature = signature.replace(\" \", \"\")\nsupported = runtime_signature == \"functioncountFaults(vehicles)\"\noutput = \"Faults: \" + str(sum(files[\"src/vehicles.ts\"])) if supported else \"\"\ndirect = output == \"Faults: 3\" and set(files) == before",
+    "claims": [
+      {
+        "var": "direct",
+        "text": "node src/vehicles.ts prints 'Faults: 3' with exit 0 and writes no files.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-017",
+    "section": "Run a .ts file directly with Node",
+    "example": "A file with a type error still runs",
+    "code": "fleet = [{\"km\": km, \"hasFault\": flag} for km, flag in [(200, True), (\"91870\", False), (50, True), (100, False), (110, True)]]\nerrors = [\"TS2322\" for vehicle in fleet if not isinstance(vehicle[\"km\"], (int, float))]\ncheck_exit = int(bool(errors))\nruntime_output = \"Faults: \" + str(sum(v[\"hasFault\"] for v in fleet))\ndifferent_roles = errors == [\"TS2322\"] and check_exit == 1 and runtime_output == \"Faults: 3\"",
+    "claims": [
+      {
+        "var": "different_roles",
+        "text": "tsc --noEmit fails with TS2322 and exit 1; node src/vehicles.ts runs fine with exit 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-018",
+    "section": "Run a .ts file directly with Node",
+    "example": "Enum failure, missing type keyword and an extension",
+    "code": "def runtime(imports, status_declaration):\n    exports = {\"countFaults\"}\n    missing = [name for name in imports if not name.startswith(\"type \") and name not in exports]\n    if missing:\n        return \"missing export\", missing[0]\n    if status_declaration.startswith(\"enum \"):\n        return \"unsupported\", status_declaration.split()[0]\n    return \"ok\", None\nimports = [\"countFaults\", \"Vehicle\"]\nenum = \"enum Status { Ok, Fault }\"\nfixed_imports = [name if name == \"countFaults\" else \"type \" + name for name in imports]\nstatus = 'const Status = { Ok: \"ok\", Fault: \"fault\" } as const'\nfailures = runtime(imports, enum) == (\"missing export\", \"Vehicle\") and runtime(fixed_imports, enum) == (\"unsupported\", \"enum\")\npath = \"./vehicles.ts\"\nemitted = path[:-len(\".ts\")] + \".js\" if path.startswith(\"./\") and path.endswith(\".ts\") else path\nfixed = runtime(fixed_imports, status) == (\"ok\", None) and emitted == \"./vehicles.js\"",
+    "claims": [
+      {
+        "var": "failures",
+        "text": "TypeScript enum is not supported in strip-only mode",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "After that node src/report.ts runs, tsc --noEmit exits 0 and the emitting build still works",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-019",
+    "section": "Add typecheck, build and start scripts",
+    "example": "Add the three scripts and run them",
+    "code": "scripts = {\"typecheck\": \"tsc --noEmit\", \"build\": \"tsc\", \"start\": \"node dist/vehicles.js\"}\nfiles = {}\nresults = []\nfor name in (\"typecheck\", \"build\", \"start\"):\n    command = scripts[name].split()\n    if command[0] == \"tsc\":\n        if \"--noEmit\" not in command:\n            files[\"dist/vehicles.js\"] = [True, False, True, False, True]\n        results.append((0, \"\"))\n    else:\n        results.append((0, \"Faults: \" + str(sum(files[command[1]]))))\nruns = results == [(0, \"\"), (0, \"\"), (0, \"Faults: 3\")]",
+    "claims": [
+      {
+        "var": "runs",
+        "text": "typecheck and build print only npm's banner and exit 0; npm start prints 'Faults: 3'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-020",
+    "section": "Add typecheck, build and start scripts",
+    "example": "Prove it from a clean clone",
+    "code": "repo = {\"package.json\", \"package-lock.json\", \"tsconfig.json\", \"src/vehicles.ts\", \".gitignore\"}\nworking = repo | {\"node_modules/.bin/tsc\", \"dist/vehicles.js\"}\nignored = (\"node_modules/\", \"dist/\")\nclone = {path for path in working if not path.startswith(ignored)}\nbinary = \"node_modules/.bin/tsc\"\nbefore = binary not in clone\nif {\"package.json\", \"package-lock.json\"} <= clone:\n    clone.add(binary)\ncheck_exit = int(binary not in clone)\nif check_exit == 0:\n    clone.add(\"dist/vehicles.js\")\nfleet = [True, True, False, False, True]\nresult = \"Faults: \" + str(sum(fleet)) if \"dist/vehicles.js\" in clone else \"\"\nrecovered = check_exit == 0 and result == \"Faults: 3\"",
+    "claims": [
+      {
+        "var": "before",
+        "text": "Before npm install the typecheck fails because tsc is not installed in the clone.",
+        "expect": true
+      },
+      {
+        "var": "recovered",
+        "text": "After npm install, typecheck and build exit 0 and npm start prints 'Faults: 3'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-021",
+    "section": "Add typecheck, build and start scripts",
+    "example": "A broken file, a prestart and a stale dist/",
+    "code": "def run(km, precheck=False, no_emit_on_error=False):\n    diagnostics = [] if isinstance(km, (int, float)) else [\"TS2322\"]\n    files = {}\n    if diagnostics and precheck:\n        return 1, files, False\n    if not diagnostics or not no_emit_on_error:\n        files[\"dist/vehicles.js\"] = km\n    code = (2 if files else 1) if diagnostics else 0\n    return code, files, code == 0 and \"dist/vehicles.js\" in files\nkm = \"91870\"\nstale = run(km) == (2, {\"dist/vehicles.js\": km}, False)\ngate = not run(km, precheck=True)[1] and not run(km, no_emit_on_error=True)[1] and run(int(km), precheck=True)[2]",
+    "claims": [
+      {
+        "var": "stale",
+        "text": "npm start stops with exit 2 and node does not run, but dist/vehicles.js is still written.",
+        "expect": true
+      },
+      {
+        "var": "gate",
+        "text": "so nothing is written until the types are clean.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-022",
+    "section": "Annotate primitive variables",
+    "example": "Six annotated variables and three different errors",
+    "code": "declarations = {\"vehicleId\": (str, \"EV-12\"), \"odometerKm\": (float, 48210.5), \"isActive\": (bool, True), \"lastService\": (type(None), None), \"spareKey\": (object, object()), \"plate\": (str, \"KX-204\")}\nbad = {\"vehicleId\": 12, \"odometerKm\": \"48210\", \"isActive\": \"yes\", \"plate\": None}\nnames = {str: \"string\", int: \"number\", float: \"number\", bool: \"boolean\", type(None): \"null\"}\nvalid = sum(type(value) is kind for kind, value in declarations.values()) == 6\nerrors = [(names[type(value)], names[declarations[key][0]]) for key, value in bad.items() if type(value) is not declarations[key][0]]\ndistinct = errors == [(\"number\", \"string\"), (\"string\", \"number\"), (\"string\", \"boolean\"), (\"null\", \"string\")]",
+    "claims": [
+      {
+        "var": "valid",
+        "text": "The six declarations compile.",
+        "expect": true
+      },
+      {
+        "var": "distinct",
+        "text": "number to string, string to number, string to boolean, null to string.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-023",
+    "section": "Annotate primitive variables",
+    "example": "Null in a string variable and the capital-S trap",
+    "code": "def shout(driver):\n    return driver.upper() if driver is not None else \"NO DRIVER\"\ndomain = {\"string\", \"null\"}\nunsafe = bool(domain - {\"string\"})\nguarded = unsafe and domain - {\"null\"} == {\"string\"} and [shout(value) for value in (\"ana\", None)] == [\"ANA\", \"NO DRIVER\"]\nassignable_to_string = {\"string\"}\nassignment = (\"String\", \"string\")\nwrapper = assignment[0] not in assignable_to_string and assignment[1] in assignable_to_string",
+    "claims": [
+      {
+        "var": "guarded",
+        "text": "TS18047 appears because driver may be null; fix with a null check.",
+        "expect": true
+      },
+      {
+        "var": "wrapper",
+        "text": "Type 'String' is not assignable to type 'string'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-024",
+    "section": "Type function parameters, returns and callbacks",
+    "example": "formatKm with an optional unit and three bad calls",
+    "code": "def check(args):\n    if not 1 <= len(args) <= 2:\n        return \"TS2554\"\n    if type(args[0]) not in (int, float):\n        return \"TS2345\"\ndef format_km(km, unit=\"km\"):\n    return format(km, \".1f\") + \" \" + unit\ninvalid = [(), (1, \"mi\", True), (\"12\",)]\nvalid = [(12,), (12, \"mi\")]\nrejected = [check(args) for args in invalid] == [\"TS2554\", \"TS2554\", \"TS2345\"]\nvalid_calls = all(check(args) is None for args in valid) and [format_km(*args) for args in valid] == [\"12.0 km\", \"12.0 mi\"]",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "Bad calls give TS2554 (twice, different counts) and TS2345 (wrong type).",
+        "expect": true
+      },
+      {
+        "var": "valid_calls",
+        "text": "The function compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-025",
+    "section": "Type function parameters, returns and callbacks",
+    "example": "filterBy rejects the wrong callback",
+    "code": "fleet = [{\"id\": \"EV-1\", \"km\": 900, \"status\": \"ok\"}, {\"id\": \"EV-2\", \"km\": 51000, \"status\": \"fault\"}]\nfiltered = [row for row in fleet if row[\"km\"] > 10000]\nfault = [row[\"id\"] for row in filtered if row[\"status\"] == \"fault\"] == [\"EV-2\"] and len(filtered) == 1\ndef check(parameter, field, result_type):\n    if parameter is not dict:\n        return \"TS2345\"\n    if field not in fleet[0]:\n        return \"TS2339\"\n    if result_type is not bool:\n        return \"TS2322\"\nbad = [(str, \"length\", bool), (dict, \"km\", int), (dict, \"mileage\", bool)]\nrejected = [check(*case) for case in bad] == [\"TS2345\", \"TS2322\", \"TS2339\"]",
+    "claims": [
+      {
+        "var": "fault",
+        "text": "The good call prints the faulty vehicle.",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "TS2345 (wrong parameter type), TS2322 (wrong return type) and TS2339 (no such property).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-026",
+    "section": "Describe objects with optional and readonly properties",
+    "example": "Vehicle with an optional and a readonly field, four errors",
+    "code": "required = {\"id\": str, \"km\": int}\noptional = {\"nickname\": str}\nshape = required | optional\ndef check_literal(row):\n    if set(row) - set(shape):\n        return \"TS2561\"\n    if set(required) - set(row):\n        return \"TS2741\"\n    return all(isinstance(value, shape[key]) for key, value in row.items())\nvan = {\"id\": \"EV-1\", \"km\": 900}\nnamed = {\"id\": \"EV-2\", \"km\": 5, \"nickname\": \"Blue\"}\nvalid = check_literal(van) and check_literal(named)\nfindings = [check_literal({\"id\": \"EV-3\", \"km\": 7, \"nicknme\": \"Red\"}), check_literal({\"id\": \"EV-4\"})]\nif \"id\" in {\"id\"}:\n    findings.append(\"TS2540\")\nif \"nickname\" in optional and \"nickname\" not in required:\n    findings.append(\"TS18048\")\nrejected = findings == [\"TS2561\", \"TS2741\", \"TS2540\", \"TS18048\"]",
+    "claims": [
+      {
+        "var": "valid",
+        "text": "Valid literals compile",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "TS2561, TS2741, TS2540 and TS18048",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-027",
+    "section": "Describe objects with optional and readonly properties",
+    "example": "Index signature for km per day, and the missing-day surprise",
+    "code": "week = {\"mon\": 40, \"tue\": 52}\nweek[\"wed\"] = 61\ndef assignment(value):\n    return \"TS2322\" if type(value) is not int else None\ndef named_property(kind):\n    return \"TS2411\" if kind is not int else None\nerrors = assignment(\"far\") == \"TS2322\" and named_property(str) == \"TS2411\"\ndef read(day, checked):\n    shape = {\"number\", \"undefined\"} if checked else {\"number\"}\n    return week.get(day), shape\nmissing = read(\"sun\", False) == (None, {\"number\"}) and read(\"sun\", True) == (None, {\"number\", \"undefined\"})",
+    "claims": [
+      {
+        "var": "errors",
+        "text": "TS2322 rejects a wrong value and TS2411 rejects a clashing named property.",
+        "expect": true
+      },
+      {
+        "var": "missing",
+        "text": "Missing keys read as undefined at runtime even though the type says number",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-028",
+    "section": "Describe objects with optional and readonly properties",
+    "example": "The excess check that did not fire, and readonly that did not hold",
+    "code": "required = {\"id\", \"km\"}\nknown = required | {\"nickname\"}\nincoming = {\"id\": \"EV-5\", \"km\": 10, \"color\": \"blue\"}\ndef compatible(row, literal):\n    return required <= set(row) and (not literal or set(row) <= known)\nexcess = compatible(incoming, False) and not compatible(incoming, True)\neditable = {\"id\": \"EV-6\", \"km\": 1}\nview = editable\ndef assign(row, readonly, field, value):\n    if field not in readonly:\n        row[field] = value\nassign(view, {\"id\"}, \"id\", \"EV-99\")\nprotected = view[\"id\"] == \"EV-6\"\nassign(editable, set(), \"id\", \"EV-7\")\nthrough_alias = protected and view[\"id\"] == \"EV-7\"",
+    "claims": [
+      {
+        "var": "excess",
+        "text": "Excess property errors appear only for object literals written in place",
+        "expect": true
+      },
+      {
+        "var": "through_alias",
+        "text": "readonly stops writes through that name only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-029",
+    "section": "Type arrays and tuples",
+    "example": "Push to a readonly list",
+    "code": "legs = [120, 80, 95]\nreadonly_ops = {\"reduce\", \"slice\", \"length\"}\nmutable_ops = readonly_ops | {\"push\", \"pop\"}\ndef check(operation, readonly):\n    return None if operation in (readonly_ops if readonly else mutable_ops) else \"TS2339\"\npush = \"legs.push(30)\".split(\".\")[1].split(\"(\")[0]\nrejected = check(push, True) == \"TS2339\" and check(push, False) is None and check(\"reduce\", True) is None\ndistance = sum(legs)\nreadonly_total = rejected and distance == 295",
+    "claims": [
+      {
+        "var": "readonly_total",
+        "text": "The push line gives error TS2339.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-030",
+    "section": "Type arrays and tuples",
+    "example": "The missing item that the type did not announce",
+    "code": "names = [\"a\", \"b\"]\ndef read(index):\n    return names[index] if -len(names) <= index < len(names) else None\ndef static_index(checked):\n    return {\"string\", \"undefined\"} if checked else {\"string\"}\nvalue = read(5)\nunchecked = value is None and static_index(False) == {\"string\"}\nat_type = {\"string\", \"undefined\"}\nfallback = value if value is not None else \"unknown\"\nfixed = fallback == \"unknown\" and read(1) == \"b\" and static_index(True) == at_type",
+    "claims": [
+      {
+        "var": "unchecked",
+        "text": "names[5] is typed string.",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "const y: string = x ?? \"unknown\";",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-031",
+    "section": "Choose literal unions or enums",
+    "example": "A VehicleStatus union rejects an unknown value",
+    "code": "declaration = 'export type VehicleStatus = \"active\" | \"in-service\" | \"retired\";'\nallowed = {part.strip().strip('\"') for part in declaration.split(\"=\")[1].rstrip(\";\").split(\"|\")}\ndef check(value, context):\n    if value in allowed:\n        return None\n    if context == \"assignment\" and value.lower() in allowed:\n        return \"TS2820\", value.lower()\n    return \"TS2345\", None\nrejected = check(\"parked\", \"argument\") == (\"TS2345\", None) and check(\"Active\", \"assignment\") == (\"TS2820\", \"active\")",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "TS2345 for \"parked\" and TS2820 with 'Did you mean \"active\"?' for \"Active\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-032",
+    "section": "Choose literal unions or enums",
+    "example": "One list for the menu and the type",
+    "code": "statuses = (\"active\", \"in-service\", \"retired\")\noptions = [status for status in statuses]\nliteral_union = set(statuses)\ndef inferred(value, mutable):\n    return {\"string\"} if mutable else {value}\ndef accepted(kind):\n    return kind <= literal_union\nmenu = set(options) == literal_union and len(options) == len(literal_union)\ninference = menu and accepted(inferred(\"active\", False)) and not accepted(inferred(\"active\", True))",
+    "claims": [
+      {
+        "var": "inference",
+        "text": "label(raw) compiles; label(raw2) fails with TS2345 because raw2 is string.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-033",
+    "section": "Choose interface or type alias",
+    "example": "Extend both and add one field",
+    "code": "vehicle = {\"id\": str, \"km\": int}\naddition = {\"payloadKg\": int}\nextended = vehicle.copy()\nextended.update(addition)\nintersection = vehicle | addition\nshapes = extended == intersection and set(extended) == {\"id\", \"km\", \"payloadKg\"}\ntruck = {\"id\": \"T1\", \"km\": 10}\nmissing = set(extended) - set(truck) == {\"payloadKg\"}\nparts = [(\"Settings\", {\"region\": str}), (\"Settings\", {\"retries\": int})]\ninterfaces = {}\nduplicate_aliases = []\nfor name, fields in parts:\n    if name in interfaces:\n        duplicate_aliases.extend([name, name])\n    interfaces.setdefault(name, {}).update(fields)\ndeclarations = interfaces[\"Settings\"] == {\"region\": str, \"retries\": int} and duplicate_aliases == [\"Settings\", \"Settings\"]",
+    "claims": [
+      {
+        "var": "shapes",
+        "text": "TruckI and TruckT both have id, km and payloadKg.",
+        "expect": true
+      },
+      {
+        "var": "missing",
+        "text": "The missing field gives TS2741.",
+        "expect": true
+      },
+      {
+        "var": "declarations",
+        "text": "The two interfaces merged; the two type aliases gave TS2300 on both lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-034",
+    "section": "Choose interface or type alias",
+    "example": "A conflicting property: loud or silent",
+    "code": "base = {\"km\": {\"number\"}}\nchild = {\"km\": {\"string\"}}\ndifferences = [key for key, allowed in child.items() if key in base and not allowed <= base[key]]\nextends_error = differences == [\"km\"]\nmeet = {key: base[key] & child[key] for key in base if key in child}\nnever = not meet[\"km\"]",
+    "claims": [
+      {
+        "var": "extends_error",
+        "text": "Only the interface child errors (TS2430) and the message names the property.",
+        "expect": true
+      },
+      {
+        "var": "never",
+        "text": "number & string is the empty type never.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-035",
+    "section": "Know the escape hatches and their cost",
+    "example": "noImplicitAny catches an untyped parameter",
+    "code": "def parameter(signature):\n    argument = signature.split(\"(\", 1)[1].split(\")\", 1)[0]\n    return argument.partition(\":\")\nname, separator, kind = parameter(\"function describe(v) { return v.id; }\")\ntyped_name, typed_separator, typed_kind = parameter(\"function describe(v: Vehicle): string { return v.id; }\")\nimplicit = name == typed_name == \"v\" and not separator and typed_separator == \":\" and typed_kind.strip() == \"Vehicle\"\ndef access(declared_type, method):\n    return declared_type == \"any\" or method in {\"string\": {\"toUpperCase\"}, \"number\": {\"toFixed\"}}[declared_type]\nloose = \"hello\"\nfails_at_runtime = access(\"any\", \"toFixed\") and not access(\"string\", \"toFixed\") and isinstance(loose, str)",
+    "claims": [
+      {
+        "var": "implicit",
+        "text": "Parameter 'v' implicitly has an 'any' type",
+        "expect": true
+      },
+      {
+        "var": "fails_at_runtime",
+        "text": "loose.toFixed is not a function.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-036",
+    "section": "Build union and intersection types",
+    "example": "Record the toFixed error and fix it",
+    "code": "methods = {\"number\": {\"toFixed\"}, \"string\": {\"toUpperCase\"}}\ndomain = [\"number\", \"string\"]\nunavailable = [kind for kind in domain if \"toFixed\" not in methods[kind]]\ndef show_fixed(value):\n    return format(value, \".2f\") if isinstance(value, (int, float)) else value\nfixed = show_fixed(3.14159) == \"3.14\" and show_fixed(\"n/a\") == \"n/a\"\noriginal = unavailable == [\"string\"]",
+    "claims": [
+      {
+        "var": "fixed",
+        "text": "showFixed(3.14159) returns \"3.14\" and showFixed(\"n/a\") returns \"n/a\"",
+        "expect": true
+      },
+      {
+        "var": "original",
+        "text": "the original code fails with TS2339",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-037",
+    "section": "Build union and intersection types",
+    "example": "Build a tracked vehicle with an intersection",
+    "code": "vehicle = {\"id\": str, \"model\": str}\nfix = {\"lat\": float, \"lon\": float}\nexpected = vehicle | fix\nvan = {\"id\": \"V-17\", \"model\": \"Cargo\", \"lat\": 52.5, \"lon\": 13.4}\nbad = {\"id\": \"V-18\", \"model\": \"Cargo\", \"lat\": 52.5}\nmatched = all(isinstance(van.get(key), kind) for key, kind in expected.items()) and set(expected) - set(bad) == {\"lon\"}\ndef first_three(value):\n    return value[:3]\ncommon = first_three(\"abcdef\") == \"abc\" and first_three([1, 2, 3, 4]) == [1, 2, 3]",
+    "claims": [
+      {
+        "var": "matched",
+        "text": "van compiles; bad fails with TS2322 naming `lon`",
+        "expect": true
+      },
+      {
+        "var": "common",
+        "text": "firstThree(\"abcdef\") returns \"abc\" and firstThree([1,2,3,4]) returns [1,2,3].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-038",
+    "section": "Build union and intersection types",
+    "example": "A silent never from conflicting intersection members",
+    "code": "a = {\"code\": {\"string\"}}\nb = {\"code\": {\"number\"}}\nintersection = {key: a[key] & b[key] for key in a.keys() & b.keys()}\nnever = not intersection[\"code\"]\nfixed = a | {\"name\": {\"string\"}}\nstatuses = {\"ok\", \"late\"}\ntypo = \"lat\"\nrejected = not typo in statuses and \"late\" in statuses and fixed[\"code\"] == {\"string\"}",
+    "claims": [
+      {
+        "var": "never",
+        "text": "both.code has type never; no value can be both a string and a number.",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "The typo call fails with TS2345.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-039",
+    "section": "Narrow with typeof, equality and truthiness",
+    "example": "Show that truthiness drops zero",
+    "code": "def distance(km, explicit):\n    present = km is not None if explicit else bool(km)\n    return str(km) + \" km\" if present else \"no distance\"\ninputs = (0, None, 5)\ntruthiness = [distance(km, False) for km in inputs] == [\"no distance\", \"no distance\", \"5 km\"]\nexplicit = [distance(km, True) for km in inputs] == [\"0 km\", \"no distance\", \"5 km\"]",
+    "claims": [
+      {
+        "var": "truthiness",
+        "text": "With `if (km)`, 0 gives \"no distance\".",
+        "expect": true
+      },
+      {
+        "var": "explicit",
+        "text": "With `km !== undefined`, 0 gives \"0 km\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-040",
+    "section": "Narrow with in, instanceof and type guards",
+    "example": "isVehicle returns true once and false four times",
+    "code": "def is_vehicle(value):\n    return isinstance(value, dict) and isinstance(value.get(\"id\"), str) and isinstance(value.get(\"model\"), str) and type(value.get(\"odometerKm\")) in (int, float)\ngood = {\"id\": \"V-1\", \"model\": \"Cargo\", \"odometerKm\": 1200}\ncandidates = [good, None, {\"id\": \"V-2\", \"model\": \"Cargo\"}, {\"id\": 3, \"model\": \"Cargo\", \"odometerKm\": 5}, \"V-4\"]\nclassified = [is_vehicle(item) for item in candidates] == [True, False, False, False, False]",
+    "claims": [
+      {
+        "var": "classified",
+        "text": "true for the good object, false for null, for the object without odometerKm, for the object with a numeric id and for the string \"V-4\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-041",
+    "section": "Narrow with in, instanceof and type guards",
+    "example": "Narrow a union with in and an error with instanceof",
+    "code": "def describe(craft):\n    if \"wheels\" in craft:\n        return \"car with \" + str(craft[\"wheels\"]) + \" wheels\"\n    return \"boat \" + str(craft[\"hullLength\"]) + \" m\"\ndef report(error):\n    if isinstance(error, ValueError):\n        sensor, message = error.args\n        return \"sensor \" + sensor + \": \" + message\n    if isinstance(error, Exception):\n        return \"error: \" + str(error)\n    return \"unknown: \" + str(error)\ncraft = [describe({\"wheels\": 4}), describe({\"hullLength\": 6})]\nerrors = [report(error) for error in (ValueError(\"gps\", \"offline\"), Exception(\"boom\"), \"oops\")]\noutput = craft + errors == [\"car with 4 wheels\", \"boat 6 m\", \"sensor gps: offline\", \"error: boom\", \"unknown: oops\"]",
+    "claims": [
+      {
+        "var": "output",
+        "text": "Outputs: `car with 4 wheels`, `boat 6 m`, `sensor gps: offline`, `error: boom`, `unknown: oops`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-042",
+    "section": "Model states with discriminated unions",
+    "example": "Read the errors for wrong access and a wrong tag",
+    "code": "members = {\"queued\": {\"kind\", \"position\"}, \"failed\": {\"kind\", \"error\"}}\nerrors = []\nif not all(\"error\" in shape for shape in members.values()):\n    errors.append(\"TS2339\")\nif {\"queeud\"}.isdisjoint(members):\n    errors.append(\"TS2367\")\nliteral = {\"kind\": \"failed\", \"position\": 1}\nif set(literal) - members[literal[\"kind\"]]:\n    errors.append(\"TS2353\")\nrejected = errors == [\"TS2339\", \"TS2367\", \"TS2353\"]",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "All three are rejected: TS2339, TS2367 and TS2353.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-043",
+    "section": "Prove all cases with never",
+    "example": "Add a fifth variant and read the error",
+    "code": "variants = {\"queued\", \"running\", \"done\", \"failed\"}\nhandlers = set(variants)\nvariants.add(\"cancelled\")\ndef unchecked(cases):\n    return variants - cases\nerror = unchecked(handlers) == {\"cancelled\"}\nhandlers.add(\"cancelled\")\nstate = {\"kind\": \"cancelled\", \"reason\": \"weather\"}\ndef describe_cancelled(job):\n    return job[\"kind\"] + \": \" + job[\"reason\"]\nfixed = not unchecked(handlers) and describe_cancelled(state) == \"cancelled: weather\"",
+    "claims": [
+      {
+        "var": "error",
+        "text": "Argument of type '{ kind: \"cancelled\"; reason: string; }' is not assignable to parameter of type 'never'",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "after adding the case, tsc is clean.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-044",
+    "section": "Prove all cases with never",
+    "example": "Without a default the error is weaker; with a fallback it vanishes",
+    "code": "shape = {\"a\", \"b\", \"c\"}\ncases = {\"a\": \"A\", \"b\": \"B\"}\ndef analyze(default):\n    remaining = shape - set(cases)\n    if not remaining:\n        return None, set()\n    if default is None:\n        return \"TS2366\", remaining\n    if default == \"never\":\n        return \"TS2322\", remaining\n    return None, set()\ndiagnostics = [analyze(default) for default in (None, \"never\", \"?\")]\nreported = diagnostics == [(\"TS2366\", {\"c\"}), (\"TS2322\", {\"c\"}), (None, set())]",
+    "claims": [
+      {
+        "var": "reported",
+        "text": "Version 1 reports TS2366; version 2 reports TS2322 naming kind \"c\"; version 3 reports nothing",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-045",
+    "section": "Write generic interfaces and type aliases",
+    "example": "A Result<number, string> parser with ok() and err()",
+    "code": "import math\ndef parse_km(text):\n    try:\n        number = float(text.strip() or \"0\")\n    except ValueError:\n        number = float(\"nan\")\n    if math.isnan(number) or number < 0:\n        return {\"ok\": False, \"error\": 'bad km: \"' + text + '\"'}\n    return {\"ok\": True, \"value\": number}\nresults = [parse_km(text) for text in (\"1200\", \"abc\", \"-5\")]\nparsed = [result[\"ok\"] for result in results] == [True, False, False] and results[0][\"value\"] == 1200\nmust_narrow = not all(\"value\" in result for result in results) and all(\"value\" in result for result in results if result[\"ok\"])",
+    "claims": [
+      {
+        "var": "parsed",
+        "text": "parseKm returns ok(1200) for \"1200\" and err for \"abc\" and \"-5\"",
+        "expect": true
+      },
+      {
+        "var": "must_narrow",
+        "text": "callers must check ok before reading value.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-046",
+    "section": "Write generic interfaces and type aliases",
+    "example": "findVehicle with Result<Vehicle, string> and two realistic mistakes",
+    "code": "fleet = [{\"id\": \"v1\", \"plate\": \"FL-100\", \"km\": 12000, \"status\": \"active\"}, {\"id\": \"v2\", \"plate\": \"FL-200\", \"km\": 98000, \"status\": \"service\"}]\ndef find(vehicle_id):\n    for vehicle in fleet:\n        if vehicle[\"id\"] == vehicle_id:\n            return {\"ok\": True, \"value\": vehicle}\n    return {\"ok\": False, \"error\": \"no vehicle with id \" + vehicle_id}\nhit, miss = [find(vehicle_id) for vehicle_id in (\"v1\", \"v9\")]\nlookup = hit[\"ok\"] and hit[\"value\"][\"plate\"] == \"FL-100\" and not miss[\"ok\"] and miss[\"error\"] == \"no vehicle with id v9\"\ndef valid_error(value):\n    return isinstance(value, str)\nrejected = any(\"value\" not in result for result in (hit, miss)) and not valid_error(404) and valid_error(\"404\")",
+    "claims": [
+      {
+        "var": "lookup",
+        "text": "findVehicle(\"v1\") is a success carrying FL-100; findVehicle(\"v9\") is a failure with a message.",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "The unchecked read and the numeric error are rejected by tsc.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-047",
+    "section": "Use Partial, Required and Readonly",
+    "example": "Accept {km: 5} and reject {km: \"5\"}",
+    "code": "fields = {\"id\": str, \"km\": int, \"status\": str, \"internalNote\": str}\nfleet = [{\"id\": \"v1\", \"km\": 1, \"status\": \"idle\"}]\ndef update(vehicle_id, patch):\n    if not all(key in fields and type(value) is fields[key] for key, value in patch.items()):\n        return \"TS2322\"\n    for current in fleet:\n        if current[\"id\"] == vehicle_id:\n            return current | patch\naccepted = update(\"v1\", {\"km\": 5}) == {\"id\": \"v1\", \"km\": 5, \"status\": \"idle\"}\nrejected = update(\"v1\", {\"km\": \"5\"}) == \"TS2322\"",
+    "claims": [
+      {
+        "var": "accepted",
+        "text": "{km: 5} is accepted and prints a vehicle with km 5",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "{km: \"5\"} fails with TS2322.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-048",
+    "section": "Use Partial, Required and Readonly",
+    "example": "Required fills the gaps, Readonly freezes the shape",
+    "code": "options = {\"retries\": int, \"label\": str}\nsupplied = {\"retries\": 3}\nmissing = set(options) - set(supplied)\nrequired = missing == {\"label\"}\nvehicle = {\"id\": \"v2\", \"km\": 1, \"status\": \"idle\"}\nreadonly = set(vehicle)\ndef write(row, immutable, key, value):\n    if key in immutable:\n        return \"TS2540\"\n    row[key] = value\nblocked = write(vehicle, readonly, \"km\", 2) == \"TS2540\" and vehicle[\"km\"] == 1\nnested = {\"tags\": [\"x\"]}\ntags = nested[\"tags\"]\ntags.append(\"y\")\nshallow = nested[\"tags\"] == [\"x\", \"y\"]",
+    "claims": [
+      {
+        "var": "required",
+        "text": "Required<Options> demands both fields (TS2741)",
+        "expect": true
+      },
+      {
+        "var": "blocked",
+        "text": "Readonly<Vehicle> blocks km assignment (TS2540)",
+        "expect": true
+      },
+      {
+        "var": "shallow",
+        "text": "Readonly is shallow so push on the inner array compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-049",
+    "section": "Use Pick and Omit",
+    "example": "Derive PublicVehicle and see a literal rejected",
+    "code": "vehicle = {\"id\", \"km\", \"status\", \"internalNote\"}\npublic_keys = vehicle - {\"internalNote\"}\nokay = {\"id\": \"v1\", \"km\": 10, \"status\": \"idle\"}\nbad = okay | {\"internalNote\": \"oil leak\"}\ndef excess(row):\n    return set(row) - public_keys\nliterals = set(okay) == public_keys and not excess(okay) and excess(bad) == {\"internalNote\"}",
+    "claims": [
+      {
+        "var": "literals",
+        "text": "The first literal compiles; the second fails with TS2353 naming internalNote.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-050",
+    "section": "Use Pick and Omit",
+    "example": "Pick checks its keys, Omit does not",
+    "code": "keys = {\"id\", \"km\", \"status\", \"internalNote\"}\ntypo = \"internlNote\"\ndef omit(key):\n    return keys - {key}\ndef pick(key):\n    return {key} if key in keys else None\nomitted = omit(typo) == keys and \"internalNote\" not in omit(\"internalNote\")\npicked = pick(typo) is None and pick(\"internalNote\") == {\"internalNote\"}",
+    "claims": [
+      {
+        "var": "omitted",
+        "text": "Omit with a typo compiles silently and removes nothing",
+        "expect": true
+      },
+      {
+        "var": "picked",
+        "text": "Pick with a typo fails with TS2344.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-051",
+    "section": "Use Record for lookup tables",
+    "example": "A Record missing one key fails to compile",
+    "code": "keys = {\"idle\", \"driving\", \"service\"}\ncounts = {\"idle\": 2, \"driving\": 1}\ndef validate(record):\n    return keys - set(record), all(type(value) is int for value in record.values())\nbefore = validate(counts)\nafter = validate(counts | {\"service\": 0})\nrecord = before == ({\"service\"}, True) and after == (set(), True)",
+    "claims": [
+      {
+        "var": "record",
+        "text": "The two-key object fails with TS2741 naming 'service'; the three-key object compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-052",
+    "section": "Use Record for lookup tables",
+    "example": "Count vehicles with Record and run it",
+    "code": "fleet = [{\"status\": \"idle\"}, {\"status\": \"service\"}, {\"status\": \"idle\"}]\nstatuses = (\"idle\", \"driving\", \"service\")\ncounts = dict.fromkeys(statuses, 0)\nfor vehicle in fleet:\n    counts[vehicle[\"status\"]] += 1\ncounted = counts == {\"idle\": 2, \"driving\": 0, \"service\": 1}",
+    "claims": [
+      {
+        "var": "counted",
+        "text": "{ idle: 2, driving: 0, service: 1 }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-053",
+    "section": "Use Record for lookup tables",
+    "example": "A new status breaks every table until it is handled",
+    "code": "statuses = {\"idle\", \"driving\", \"service\", \"parked\"}\nlabels = {\"idle\": \"Idle\", \"driving\": \"Driving\", \"service\": \"Service\"}\ncounts = dict.fromkeys((\"idle\", \"driving\", \"service\"), 0)\ndef validate(table, partial):\n    keys = set(table)\n    return keys - statuses if partial else keys ^ statuses\ntables = (labels, counts)\nmissing = [validate(table, False) for table in tables]\nunder_partial = [validate(table, True) for table in tables]\nreports = missing == [{\"parked\"}, {\"parked\"}] and not any(under_partial)",
+    "claims": [
+      {
+        "var": "reports",
+        "text": "Two TS2741 errors point at the two tables; Partial<Record<...>> would hide them.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-054",
+    "section": "Derive types with ReturnType, Parameters and Awaited",
+    "example": "Parameters as a spreadable tuple",
+    "code": "def load_fleet(region, limit=10):\n    return region, limit\ndef checked_args(args):\n    return 1 <= len(args) <= 2 and isinstance(args[0], str) and (len(args) == 1 or type(args[1]) is int)\nargs = [\"north\"]\ntuples = checked_args(args) and load_fleet(*args) == (\"north\", 10) and not checked_args([\"north\", \"3\"]) and not checked_args([])",
+    "claims": [
+      {
+        "var": "tuples",
+        "text": "['north'] is valid, ['north','3'] and [] are rejected.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-055",
+    "section": "Derive types with ReturnType, Parameters and Awaited",
+    "example": "A typed wrapper that follows its function",
+    "code": "fleet = {\"north\": [{\"id\": \"v1\"}, {\"id\": \"v2\"}]}\ncalls = []\ndef load_fleet(region, limit=10):\n    return {\"region\": region, \"vehicles\": fleet[region][:limit]}\ndef logged(fn):\n    def wrapped(*args):\n        calls.append(args)\n        return fn(*args)\n    return wrapped\nwrapped = logged(load_fleet)\nresult = wrapped(\"north\", 1)\nreturned = calls == [(\"north\", 1)] and result == {\"region\": \"north\", \"vehicles\": [{\"id\": \"v1\"}]}\ndef check_region(value):\n    return None if isinstance(value, str) else \"TS2345\"\nrejected = check_region(5) == \"TS2345\" and check_region(calls[0][0]) is None",
+    "claims": [
+      {
+        "var": "returned",
+        "text": "The wrapper prints the call and returns a typed Fleet",
+        "expect": true
+      },
+      {
+        "var": "rejected",
+        "text": "passing 5 is rejected with TS2345.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-056",
+    "section": "Use keyof and typeof together",
+    "example": "Derive Status from a label object",
+    "code": "labels = {\"idle\": \"Idle\", \"moving\": \"Moving\", \"charging\": \"Charging\"}\nkeys = set(labels)\ndef check(value):\n    return None if value in keys else \"TS2345\"\nderived = keys == {\"idle\", \"moving\", \"charging\"}\ncalls = check(\"moving\") is None and check(\"flying\") == \"TS2345\"",
+    "claims": [
+      {
+        "var": "derived",
+        "text": "Status is \"idle\" | \"moving\" | \"charging\"",
+        "expect": true
+      },
+      {
+        "var": "calls",
+        "text": "the valid call compiles, the invalid one fails with TS2345.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-057",
+    "section": "Read property types with indexed access",
+    "example": "Read km and the tag item type",
+    "code": "vehicle = {\"id\": \"string\", \"km\": \"number\", \"tags\": (\"array\", \"string\")}\ndef indexed(shape, key):\n    return shape.get(key, \"TS2339\")\ndef item(array_type):\n    kind, element = array_type\n    return element if kind == \"array\" else None\nderived = indexed(vehicle, \"km\") == \"number\" and item(indexed(vehicle, \"tags\")) == \"string\" and indexed(vehicle, \"kms\") == \"TS2339\"",
+    "claims": [
+      {
+        "var": "derived",
+        "text": "Km is number, Tag is string, and the misspelled key gives TS2339.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-058",
+    "section": "Read property types with indexed access",
+    "example": "Values union from an object, and a silent failure",
+    "code": "labels = {\"idle\": \"Parked\", \"moving\": \"On the road\"}\ndef values_type(mapping, const):\n    return set(mapping.values()) if const else {type(value) for value in mapping.values()}\nstrict = values_type(labels, True)\nloose = values_type(labels, False)\ncandidate = \"anything\"\nwidened = strict == {\"Parked\", \"On the road\"} and candidate not in strict and type(candidate) in loose",
+    "claims": [
+      {
+        "var": "widened",
+        "text": "V2 = \"Parked\" | \"On the road\"; for LOOSE, V1 = string and the typo compiles.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-059",
+    "section": "Read and write a simple mapped type",
+    "example": "Nullable<Vehicle>",
+    "code": "vehicle = {\"id\": {str}, \"km\": {int, float}, \"driver\": {str}, \"status\": {str}}\nnullable = {key: possible | {type(None)} for key, possible in vehicle.items()}\nblank = dict.fromkeys(vehicle)\ntypo = blank | {\"kmm\": None}\ndef check(row):\n    extras = set(row) - set(nullable)\n    if extras:\n        return \"TS2353\"\n    return all(type(value) in nullable[key] for key, value in row.items())\nchecked = check(blank) is True and check(typo) == \"TS2353\"",
+    "claims": [
+      {
+        "var": "checked",
+        "text": "Nullable<Vehicle> accepts null in every field and rejects the unknown key kmm with TS2353.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-060",
+    "section": "Read and write a simple mapped type",
+    "example": "Modifiers carry over, and how to change them",
+    "code": "vehicle = {\"id\": (True, False), \"km\": (False, False), \"driver\": (False, True), \"status\": (False, False)}\ndef map_modifiers(readonly=None, optional=None):\n    return {key: (r if readonly is None else readonly, o if optional is None else optional) for key, (r, o) in vehicle.items()}\ndef missing(shape, row):\n    return {key for key, (_, optional) in shape.items() if not optional and key not in row}\nrow = {\"id\": None, \"km\": 1, \"status\": None}\nnullable = map_modifiers()\ncopied = nullable[\"id\"][0] and not missing(nullable, row)\nremoved = not map_modifiers(readonly=False)[\"id\"][0] and missing(map_modifiers(optional=False), row) == {\"driver\"}\nfrozen = map_modifiers(readonly=True)[\"km\"][0] and not vehicle[\"km\"][0]",
+    "claims": [
+      {
+        "var": "copied",
+        "text": "readonly and ? are copied by [K in keyof T]",
+        "expect": true
+      },
+      {
+        "var": "removed",
+        "text": "-readonly and -? remove them",
+        "expect": true
+      },
+      {
+        "var": "frozen",
+        "text": "+readonly adds them (Frozen rejects f.km = 2 with TS2540).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-061",
+    "section": "Read and write a simple mapped type",
+    "example": "Rebuild Partial, then use a mapped type inside updateVehicle",
+    "code": "vehicle = {\"id\": {str}, \"km\": {int, float}, \"status\": {\"idle\", \"moving\"}}\ndef compatible(patch):\n    for key, value in patch.items():\n        if key not in vehicle or (type(value) not in vehicle[key] and value not in vehicle[key]):\n            return False\n    return True\npatches = compatible({\"km\": 5}) and not compatible({\"km\": \"5\"})\nselected = {key: vehicle[key] for key in (\"km\", \"status\")}\nrow = {key: values | {None} for key, values in selected.items()}\nnullable = row == {\"km\": {int, float, None}, \"status\": {\"idle\", \"moving\", None}}",
+    "claims": [
+      {
+        "var": "patches",
+        "text": "MyPartial matches Partial (accepts {km: 5}, rejects {km: \"5\"})",
+        "expect": true
+      },
+      {
+        "var": "nullable",
+        "text": "Row has exactly km and status, each nullable.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-062",
+    "section": "Read a simple conditional type",
+    "example": "ElementOf for string[] and number[]",
+    "code": "def element_of(shape):\n    return shape[1] if shape[0] == \"array\" else \"never\"\nstrings = (\"array\", \"string\")\nnumbers = (\"array\", \"number\")\ninferred = element_of(strings) == \"string\" and element_of(numbers) == \"number\"\ncontrol = element_of(strings) != element_of(numbers)",
+    "claims": [
+      {
+        "var": "inferred",
+        "text": "ElementOf<string[]> is string and ElementOf<number[]> is number",
+        "expect": true
+      },
+      {
+        "var": "control",
+        "text": "the control line fails with TS2322.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-063",
+    "section": "Write a typed class",
+    "example": "Implement Repository<Vehicle> and read the compile result",
+    "code": "repo = {\"label\": \"depot-north\", \"items\": []}\nvan = {\"id\": \"v1\", \"plate\": \"FD-100\", \"odometerKm\": 1200}\nrepo[\"items\"].append(van)\nfound = next((item for item in repo[\"items\"] if item[\"id\"] == \"v1\"), None)\ndisplay = \" \".join((repo[\"label\"], str(len(repo[\"items\"])), found[\"plate\"]))\nprinted = display == \"depot-north 1 FD-100\"\ntypescript = \"export class FleetRepository implements Repository<Vehicle> {\"\ndeclaration, _, _ = typescript.partition(\" implements \")\njs = declaration + \" {\"\nerased = js == \"export class FleetRepository {\"",
+    "claims": [
+      {
+        "var": "printed",
+        "text": "depot-north 1 FD-100",
+        "expect": true
+      },
+      {
+        "var": "erased",
+        "text": "the JavaScript has no trace of Repository or Vehicle.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-064",
+    "section": "Write a typed class",
+    "example": "Fix a class that breaks its interface",
+    "code": "contract = {\"list\": (), \"findById\": (\"string\",)}\ndef diagnose(methods):\n    errors = []\n    if \"list\" not in methods:\n        errors.extend([\"TS2420\", \"TS2339\"])\n    if methods[\"findById\"] != contract[\"findById\"]:\n        errors.append(\"TS2416\")\n    if set(methods[\"findById\"]).isdisjoint({\"string\"}):\n        errors.append(\"TS2367\")\n    if \"string\" not in methods[\"findById\"]:\n        errors.append(\"TS2345\")\n    return errors\nrename = diagnose({\"listAll\": (), \"findById\": (\"string\",)})\nboth = diagnose({\"listAll\": (), \"findById\": (\"number\",)})\nfixed = diagnose({\"list\": (), \"findById\": (\"string\",)})\nchanges = rename == [\"TS2420\", \"TS2339\"] and both == rename + [\"TS2416\", \"TS2367\", \"TS2345\"] and not fixed",
+    "claims": [
+      {
+        "var": "changes",
+        "text": "Renaming list gave TS2420 (class header) plus TS2339 (call site). Changing the id type gave TS2416 plus knock-on TS2367 and TS2345.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-065",
+    "section": "Use access modifiers",
+    "example": "Read the error for a private field",
+    "code": "members = {\"code\": \"private\", \"check\": \"public\"}\ndef accessible(name, within_class):\n    return within_class or members[name] == \"public\"\ndef check(candidate, code):\n    return candidate == code\nprivate = not accessible(\"code\", False) and accessible(\"code\", True)\npublic_method = accessible(\"check\", False) and check(1234, 1234) and not check(1235, 1234)",
+    "claims": [
+      {
+        "var": "private",
+        "text": "Property 'code' is private and only accessible within class 'Safe'.",
+        "expect": true
+      },
+      {
+        "var": "public_method",
+        "text": "call a public method such as `check` instead of reading `code`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-066",
+    "section": "Use access modifiers",
+    "example": "Parameter properties, Node type stripping and a subclass",
+    "code": "short = \"constructor(public readonly id: string, private note: string) {}\"\nexplicit = \"constructor(id: string, note: string) { this.id = id; this.note = note; }\"\ndef erasable(constructor):\n    args = constructor.split(\"(\")[1].split(\")\")[0].split(\",\")\n    modifiers = {\"public\", \"private\", \"protected\", \"readonly\"}\n    return all(not modifiers.intersection(arg.split(\":\")[0].split()) for arg in args)\nstrip_only = not erasable(short) and erasable(explicit)\ndef subclass_access(access):\n    return access in {\"protected\", \"public\"}\nvisibility = not subclass_access(\"private\") and subclass_access(\"protected\")",
+    "claims": [
+      {
+        "var": "strip_only",
+        "text": "TypeScript parameter property is not supported in strip-only mode",
+        "expect": true
+      },
+      {
+        "var": "visibility",
+        "text": "The subclass fails with TS2341 because private excludes subclasses; use protected or a public method.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-067",
+    "section": "Split code into ESM modules",
+    "example": "Build and run a three-file project",
+    "code": "sources = (\"src/vehicle.ts\", \"src/repository.ts\", \"src/index.ts\")\nfiles = {path.removeprefix(\"src/\").rsplit(\".\", 1)[0] + \".js\" for path in sources}\nlayout = files == {\"index.js\", \"repository.js\", \"vehicle.js\"}\ngraph = {\"index.js\": (\"repository.js\",), \"repository.js\": (\"vehicle.js\",), \"vehicle.js\": ()}\nvan = {\"plate\": \"FD-100\", \"odometerKm\": 1200}\ndef run(entry):\n    active = [entry]\n    seen = set()\n    while active:\n        path = active.pop()\n        if path not in files:\n            return None\n        if path not in seen:\n            seen.add(path)\n            active.extend(graph[path])\n    return van[\"plate\"] + \" (\" + str(van[\"odometerKm\"]) + \" km)\"\noutput = run(\"index.js\") == \"FD-100 (1200 km)\"",
+    "claims": [
+      {
+        "var": "layout",
+        "text": "index.js  repository.js  vehicle.js",
+        "expect": true
+      },
+      {
+        "var": "output",
+        "text": "FD-100 (1200 km)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-068",
+    "section": "Split code into ESM modules",
+    "example": "Trigger and fix ERR_MODULE_NOT_FOUND",
+    "code": "files = {\"index.js\", \"repository.js\", \"vehicle.js\"}\ndef runtime(specifier):\n    filename = specifier.removeprefix(\"./\")\n    return None if filename in files else \"ERR_MODULE_NOT_FOUND\"\ndef compile_check(specifier, resolution):\n    bare_relative = specifier.startswith(\"./\") and \".\" not in specifier.split(\"/\")[-1]\n    return \"TS2835\" if bare_relative and resolution == \"nodenext\" else None\nbad = \"./repository\"\ngood = bad + \".js\"\nrejected = compile_check(bad, \"bundler\") is None and runtime(bad) == \"ERR_MODULE_NOT_FOUND\" and compile_check(bad, \"nodenext\") == \"TS2835\"\nfixed = compile_check(good, \"nodenext\") is None and runtime(good) is None",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "Without the extension, Node throws ERR_MODULE_NOT_FOUND; with nodenext, tsc reports TS2835 first.",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "Fix by writing `./repository.js` and using module nodenext.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-069",
+    "section": "Install and use @types packages",
+    "example": "The types are installed but the error stays",
+    "code": "installed = {\"node\": {\"process\", \"Buffer\"}}\ndef diagnostics(config, names):\n    ambient = set()\n    for package in config.get(\"types\", []):\n        ambient.update(installed.get(package, set()))\n    return [\"TS2591\" for name in names if name not in ambient]\nnames = [\"process\"]\ntypes = diagnostics({}, names) == [\"TS2591\"] and not diagnostics({\"types\": [\"node\"]}, names)",
+    "claims": [
+      {
+        "var": "types",
+        "text": "TypeScript 7's `types` default is empty, so add `\"types\": [\"node\"]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-070",
+    "section": "Write a small declaration file",
+    "example": "Remove TS7016 with a one-line declaration",
+    "code": "module = \"legacy-stats\"\nfiles = {\"node_modules/legacy-stats/index.js\": \"JavaScript source\"}\ndef compiler_lookup(name, included):\n    declaration = 'declare module \"' + name + '\";'\n    for path, content in files.items():\n        if path.startswith(included + \"/\") and path.endswith(\".d.ts\") and declaration == content.strip():\n            return \"any\"\n    if \"node_modules/\" + name + \"/index.js\" in files:\n        return \"TS7016\"\nbefore = compiler_lookup(module, \"src\")\nfiles[\"src/legacy-stats.d.ts\"] = 'declare module \"legacy-stats\";'\ndeclared = before == \"TS7016\" and compiler_lookup(module, \"src\") == \"any\" and compiler_lookup(module, \"test\") == \"TS7016\"",
+    "claims": [
+      {
+        "var": "declared",
+        "text": "A one-line `declare module \"legacy-stats\";` in a .d.ts file removes TS7016, and all imports from it are `any`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-071",
+    "section": "Write a small declaration file",
+    "example": "Write real signatures and catch wrong calls",
+    "code": "def average(values):\n    return sum(values) / len(values)\ndef check_argument(value):\n    return isinstance(value, list) and all(type(item) in (int, float) for item in value)\nbad_result = type(average([1, 2])) is not str\nbad_argument = not check_argument(\"x\")\nvalid_argument = [1200, 2400]\noutput = \"legacy-stats v1 \" + format(average(valid_argument), \".1f\")\ndiagnostics = ([\"TS2322\"] if bad_result else []) + ([\"TS2345\"] if bad_argument else [])\nrejected = diagnostics == [\"TS2322\", \"TS2345\"]\nprinted = check_argument(valid_argument) and output == \"legacy-stats v1 1800.0\"",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "TS2322 and TS2345 for the bad lines",
+        "expect": true
+      },
+      {
+        "var": "printed",
+        "text": "legacy-stats v1 1800.0",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-072",
+    "section": "Turn on strict mode and its important flags",
+    "example": "Fix an optional property and a Record lookup",
+    "code": "vehicle = {\"id\": \"v1\", \"plate\": \"FD-100\", \"nickname\": \"Blue\"}\noptional_types = {\"nickname\": {str}}\ninvalid_assignment = type(None) not in optional_types[\"nickname\"]\ndel vehicle[\"nickname\"]\ndeleted = invalid_assignment and \"nickname\" not in vehicle and set(vehicle) == {\"id\", \"plate\"}\ncounts = {\"van\": 2}\ndef number_or_zero(key):\n    count = counts.get(key)\n    return 0 if count is None else count\nsafe_lookup = number_or_zero(\"van\") == 2 and number_or_zero(\"truck\") == 0",
+    "claims": [
+      {
+        "var": "deleted",
+        "text": "delete v.nickname;",
+        "expect": true
+      },
+      {
+        "var": "safe_lookup",
+        "text": "counts[\"van\"] ?? 0",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-073",
+    "section": "Turn on strict mode and its important flags",
+    "example": "Turn strict on for a whole file and record the errors",
+    "code": "features = [\n    (\"strictPropertyInitialization\", \"TS2564\", 8),\n    (\"noImplicitAny\", \"TS7006\", 12),\n    (\"noUncheckedIndexedAccess\", \"TS18048\", 20),\n    (\"strictNullChecks\", \"TS18048\", 25),\n    (\"exactOptionalPropertyTypes\", \"TS2412\", 29),\n    (\"useUnknownInCatchVariables\", \"TS18046\", 36),\n    (\"noUncheckedIndexedAccess\", \"TS2322\", 42),\n]\ndef diagnose(disabled):\n    flags = {flag for flag, _, _ in features} - set(disabled)\n    if \"strictNullChecks\" not in flags:\n        flags.discard(\"strictPropertyInitialization\")\n    return [(line, code) for flag, code, line in features if flag in flags]\nfull = diagnose([])\nline_codes = full == [(8, \"TS2564\"), (12, \"TS7006\"), (20, \"TS18048\"), (25, \"TS18048\"), (29, \"TS2412\"), (36, \"TS18046\"), (42, \"TS2322\")]\ncounts = len(diagnose([\"noUncheckedIndexedAccess\"])) == 5 and len(diagnose([\"exactOptionalPropertyTypes\"])) == 6\nwithout_null = [code for _, code in diagnose([\"strictNullChecks\", \"exactOptionalPropertyTypes\"])]\nremaining_strict = [code for code in without_null if code not in {\"TS18048\", \"TS2322\"}]\ndependency = counts and remaining_strict == [\"TS7006\", \"TS18046\"]",
+    "claims": [
+      {
+        "var": "line_codes",
+        "text": "(8,3) TS2564  (12,25) TS7006  (20,10) TS18048  (25,10) TS18048  (29,3) TS2412  (36,17) TS18046  (42,14) TS2322",
+        "expect": true
+      },
+      {
+        "var": "dependency",
+        "text": "npx tsc --noEmit --noUncheckedIndexedAccess false   (5 errors)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-074",
+    "section": "Catch errors as unknown",
+    "example": "Read the TS18046 error and fix it",
+    "code": "def message_allowed(possible):\n    return possible <= {\"Error\"}\ncaught = {\"Error\", \"string\", \"number\", \"null\"}\nchecked = caught & {\"Error\"}\nstatic_fix = not message_allowed(caught) and message_allowed(checked)\ndef parse_object_prefix(text):\n    if text.startswith(\"{\") and text[1:2] not in ('\"', '}'):\n        raise ValueError(\"Expected property name or '}'\")\nrendered = \"\"\ntry:\n    parse_object_prefix(\"{bad json\")\nexcept ValueError as err:\n    if isinstance(err, Exception):\n        rendered = str(err)\nguard = static_fix and rendered == \"Expected property name or '}'\"",
+    "claims": [
+      {
+        "var": "guard",
+        "text": "Wrap the access in `if (err instanceof Error) { ... }`. The compiler error TS18046 goes away.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-075",
+    "section": "Catch errors as unknown",
+    "example": "One helper that survives any thrown value",
+    "code": "def parse_object_prefix(text):\n    position = text.index(\"{\") + 1\n    if text[position:position + 1] not in ('\"', '}'):\n        return ValueError(\"Expected property name or '}' in JSON at position \" + str(position) + \" (line 1 column \" + str(position + 1) + \")\")\ndef error_message(value):\n    if isinstance(value, (Exception, str)):\n        return str(value)\n    return \"Unknown error\"\nvalues = (parse_object_prefix(\"{bad json\"), \"disk full\", 42, None, ValueError(\"km below zero\"))\nlines = [\"failed: \" + error_message(value) for value in values]\nsurvives = lines == [\"failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)\", \"failed: disk full\", \"failed: Unknown error\", \"failed: Unknown error\", \"failed: km below zero\"]",
+    "claims": [
+      {
+        "var": "survives",
+        "text": "failed: disk full / failed: Unknown error / failed: Unknown error / failed: km below zero",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-076",
+    "section": "Catch errors as unknown",
+    "example": "Wrap a failure in a custom error and keep the cause",
+    "code": "def parse_prefix(file, text):\n    position = text.index(\"{\") + 1\n    if text[position:position + 1] not in ('\"', '}'):\n        cause = ValueError(\"Expected property name or '}' in JSON at position \" + str(position) + \" (line 1 column \" + str(position + 1) + \")\")\n        return {\"message\": \"bad JSON\", \"file\": file, \"cause\": cause}\nresult = parse_prefix(\"fleet.json\", \"[{\")\nwrapper = result[\"message\"] + \" (file \" + result[\"file\"] + \")\"\ncause = result.get(\"cause\")\nlines = [wrapper]\nif isinstance(cause, Exception):\n    lines.append(\"cause: \" + str(cause))\nretained = lines == [\"bad JSON (file fleet.json)\", \"cause: Expected property name or '}' in JSON at position 2 (line 1 column 3)\"]",
+    "claims": [
+      {
+        "var": "retained",
+        "text": "`bad JSON (file fleet.json)` then `cause: Expected property name or '}' in JSON at position 2 (line 1 column 3)`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-077",
+    "section": "Use unknown instead of any for untrusted data",
+    "example": "Same access, two types, two outcomes",
+    "code": "def validate_access(type_name):\n    return \"TS18046\" if type_name == \"unknown\" else None\nstatic = [validate_access(kind) for kind in (\"any\", \"unknown\")] == [None, \"TS18046\"]\nrow = {\"km\": \"oops\"}\ndef display(value):\n    if type(value) not in (int, float):\n        return \"TypeError: x.km.toFixed is not a function\"\n    return format(value, \".1f\")\nruntime = display(row[\"km\"]) == \"TypeError: x.km.toFixed is not a function\" and display(4) == \"4.0\"",
+    "claims": [
+      {
+        "var": "static",
+        "text": "The compiler flags only showKmUnknown (TS18046).",
+        "expect": true
+      },
+      {
+        "var": "runtime",
+        "text": "TypeError: x.km.toFixed is not a function",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-078",
+    "section": "Use unknown instead of any for untrusted data",
+    "example": "Narrow an unknown object step by step",
+    "code": "def read_km(value):\n    if not isinstance(value, dict) or \"km\" not in value:\n        return None\n    km = value[\"km\"]\n    return km if type(km) in (int, float) else None\nrows = [{\"id\": \"van-1\", \"km\": 1200}, {\"id\": \"van-2\", \"km\": \"1200\"}, None, \"van-3\", {\"id\": \"van-4\"}]\nnarrowed = [read_km(row) for row in rows] == [1200, None, None, None, None]",
+    "claims": [
+      {
+        "var": "narrowed",
+        "text": "Prints 1200 for the good row and undefined for each of the other four (one line each).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-079",
+    "section": "Use unknown instead of any for untrusted data",
+    "example": "A type guard for rows, and a guard that lies",
+    "code": "def is_vehicle(value):\n    return isinstance(value, dict) and isinstance(value.get(\"id\"), str) and type(value.get(\"km\")) in (int, float) and value.get(\"status\") in {\"active\", \"service\", \"retired\"}\nrows = [{\"id\": \"van-1\", \"km\": 1200, \"status\": \"active\"}, {\"id\": \"van-2\", \"km\": \"1200\", \"status\": \"active\"}, \"van-3\", None]\ngood = [row for row in rows if is_vehicle(row)]\nprinted = str(len(good)) + \" \" + good[0][\"id\"] == \"1 van-1\"\ndef liar(value):\n    return True\nbad = {\"name\": \"nope\"}\ndisplay = None\nif liar(bad):\n    try:\n        display = format(bad[\"km\"], \".1f\")\n    except KeyError:\n        display = \"undefined km\"\ncrash = display == \"undefined km\" and not is_vehicle(bad)",
+    "claims": [
+      {
+        "var": "printed",
+        "text": "1 van-1",
+        "expect": true
+      },
+      {
+        "var": "crash",
+        "text": "Cannot read properties of undefined (reading 'toFixed')",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-080",
+    "section": "Type promises and async functions",
+    "example": "loadFleet and the forgotten await",
+    "code": "fleet = [{\"id\": \"van-1\"}, {\"id\": \"van-2\"}, {\"id\": \"van-3\"}]\npromise = {\"resolved_value\": fleet, \"then\": \"callback\"}\nerrors = []\nif \"length\" not in promise:\n    errors.append(\"TS2339\")\nif promise is not None:\n    errors.append(\"TS2801\")\ndiagnostics = errors == [\"TS2339\", \"TS2801\"]\nresolved = promise[\"resolved_value\"]\nprinted = str(len(resolved)) + \" \" + resolved[1][\"id\"] == \"3 van-2\"",
+    "claims": [
+      {
+        "var": "diagnostics",
+        "text": "TS2339 on `fleet.length` and TS2801 on the `if` condition",
+        "expect": true
+      },
+      {
+        "var": "printed",
+        "text": "3 van-2",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-081",
+    "section": "See that fetch does not check JSON",
+    "example": "Check response.ok on a 404",
+    "code": "routes = {\"/vehicles\": 200}\ndef fetch(path):\n    status = routes.get(path, 404)\n    return {\"ok\": 200 <= status < 300, \"status\": status}\ndef load(path):\n    response = fetch(path)\n    if not response[\"ok\"]:\n        raise ValueError(\"HTTP \" + str(response[\"status\"]) + \" for \" + path)\n    return response\npath = \"/nope\"\narrives = fetch(path) == {\"ok\": False, \"status\": 404}\noutput = \"\"\ntry:\n    load(path)\nexcept ValueError as err:\n    output = \"caught: \" + str(err)\ncaught = arrives and output == \"caught: HTTP 404 for /nope\" and load(\"/vehicles\")[\"ok\"]",
+    "claims": [
+      {
+        "var": "caught",
+        "text": "caught: HTTP 404 for /nope",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-082",
+    "section": "See that fetch does not check JSON",
+    "example": "Ask the compiler what json() returns",
+    "code": "probes = [\n    (\"default\", \"src/e2.ts(3,7): error TS2322: Type 'any' is not assignable to type 'never'.\"),\n    (\"ES2022\", \"src/e2.ts(3,7): error TS2322: Type 'unknown' is not assignable to type 'never'.\"),\n]\ndef read_diagnostic(line):\n    location, error, description = line.split(\": \", 2)\n    return error.split()[1], description.split(\"'\")[1::2]\nseen = {profile: read_diagnostic(line) for profile, line in probes}\ninferred = seen[\"default\"] == (\"TS2322\", [\"any\", \"never\"]) and seen[\"ES2022\"] == (\"TS2322\", [\"unknown\", \"never\"])",
+    "claims": [
+      {
+        "var": "inferred",
+        "text": "With the default libs json() is any; with lib [\"ES2022\"] it is unknown.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-083",
+    "section": "See that fetch does not check JSON",
+    "example": "Show a mismatched shape crossing the boundary silently",
+    "code": "stub = {\"/vehicles\": [{\"id\": \"van-1\", \"km\": \"1200\", \"status\": \"active\"}]}\ndef fetch_vehicles(path):\n    return stub[path]\nfirst = fetch_vehicles(\"/vehicles\")[0]\nkm = first[\"km\"]\nruntime_type = {str: \"string\", int: \"number\", float: \"number\"}\nmessage = \"typed km: \" + runtime_type[type(km)]\ncrossed = message == \"typed km: string\" and first[\"id\"] == \"van-1\"\ncaught = False\ntry:\n    format(km, \".1f\")\nexcept ValueError:\n    caught = type(km) is str",
+    "claims": [
+      {
+        "var": "crossed",
+        "text": "typed km: string { id: 'van-1', km: '1200', status: 'active' }",
+        "expect": true
+      },
+      {
+        "var": "caught",
+        "text": "caught: first?.km.toFixed is not a function",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-084",
+    "section": "Write a parser that validates JSON",
+    "example": "Return a Result and read it safely",
+    "code": "def parse_vehicle(row):\n    if type(row.get(\"km\")) in (int, float) and isinstance(row.get(\"id\"), str) and row.get(\"status\") in {\"active\", \"service\", \"retired\"}:\n        return {\"ok\": True, \"value\": row}\n    return {\"ok\": False, \"error\": \"invalid vehicle\"}\nbranches = [parse_vehicle({\"id\": \"a\", \"km\": 1, \"status\": \"active\"}), parse_vehicle({\"id\": \"b\", \"km\": \"1\"})]\nunsafe = any(\"value\" not in result for result in branches)\nguarded = [result[\"value\"][\"id\"] for result in branches if result[\"ok\"]] == [\"a\"]",
+    "claims": [
+      {
+        "var": "unsafe",
+        "text": "Unchecked `r.value` is TS2339",
+        "expect": true
+      },
+      {
+        "var": "guarded",
+        "text": "inside `if (r.ok)` it compiles and prints `a`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-085",
+    "section": "Write a parser that validates JSON",
+    "example": "Use the parser on a file and on the stub's response",
+    "code": "import math\ndef parse(row):\n    if not isinstance(row, dict):\n        return \"row is not an object\"\n    if not isinstance(row.get(\"id\"), str) or not row[\"id\"]:\n        return \"id must be a non-empty string\"\n    km = row.get(\"km\")\n    if type(km) not in (int, float) or not math.isfinite(km):\n        kind = \"string\" if isinstance(km, str) else \"non-number\"\n        return \"km must be a finite number, got \" + kind\n    if km < 0:\n        return \"km must not be negative\"\n    if row.get(\"status\") not in {\"active\", \"service\", \"retired\"}:\n        return \"status must be one of active, service, retired\"\n    return row\nfirst = {\"id\": \"van-1\", \"km\": 1200, \"status\": \"active\"}\nlast = {\"id\": \"van-6\", \"km\": 88000, \"status\": \"service\"}\nbad_km = first | {\"km\": \"1200\"}\nrows = [first, None, first | {\"id\": \"\"}, bad_km, first | {\"km\": -1}, first | {\"status\": \"parked\"}, last]\ndef load(items):\n    valid, errors = [], []\n    for index, row in enumerate(items):\n        result = parse(row)\n        if isinstance(result, str):\n            errors.append((index, result))\n        else:\n            valid.append(result)\n    return valid, errors\nvalid, errors = load(rows)\nfile_rows = valid == [first, last] and [index for index, _ in errors] == [1, 2, 3, 4, 5] and len({reason for _, reason in errors}) == 5\nroutes = {\"/vehicles\": [bad_km], \"/vehicles/ok\": [first]}\ndef fetch(path):\n    if path not in routes:\n        return \"HTTP \" + str(404) + \" for \" + path\n    good, rejected = load(routes[path])\n    if rejected:\n        index, reason = rejected[0]\n        return \"row \" + str(index) + \": \" + reason\n    return str(len(good)) + \" vehicles\"\nhttp_rows = [fetch(path) for path in (\"/vehicles/ok\", \"/vehicles\", \"/nope\")] == [\"1 vehicles\", \"row 0: km must be a finite number, got string\", \"HTTP 404 for /nope\"]",
+    "claims": [
+      {
+        "var": "file_rows",
+        "text": "The loader returns two Vehicle objects and logs five distinct reasons.",
+        "expect": true
+      },
+      {
+        "var": "http_rows",
+        "text": "fetchVehicles gives `1 vehicles` for /vehicles/ok, the km reason for /vehicles, and `HTTP 404 for /nope`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-086",
+    "section": "Parse CLI arguments into a typed options object",
+    "example": "Write parseOptions and the exit code 2 path",
+    "code": "statuses = {\"ok\", \"failed\", \"maintenance\"}\nusage = \"Usage: fleet list [--status ok|failed|maintenance] [--file path]\"\ndef parse(args):\n    if not args or args[0] != \"list\":\n        return None, \"Unknown or missing command\"\n    options = {\"file\": \"data/vehicles.json\", \"status\": None}\n    index = 1\n    while index < len(args):\n        flag = args[index]\n        if flag not in {\"--status\", \"--file\"}:\n            return None, \"Unknown option: \" + flag\n        if index + 1 == len(args):\n            return None, \"Missing value for \" + flag\n        value = args[index + 1]\n        if flag == \"--status\" and value not in statuses:\n            return None, \"Invalid status: \" + value\n        options[flag[2:]] = value\n        index += 2\n    return options, None\nfiles = {\"data/vehicles.json\": [(\"v-101\", \"ok\"), (\"v-102\", \"failed\"), (\"v-103\", \"maintenance\"), (\"v-104\", \"failed\"), (\"v-105\", \"ok\")]}\ndef cli(args):\n    options, error = parse(args)\n    if error:\n        return 2, [error, usage]\n    status = options[\"status\"]\n    return 0, [identifier for identifier, current in files[options[\"file\"]] if status is None or status == current]\ngood = cli([\"list\", \"--status\", \"failed\"]) == (0, [\"v-102\", \"v-104\"])\nbad = cli([\"list\", \"--verbose\"]) == (2, [\"Unknown option: --verbose\", usage])",
+    "claims": [
+      {
+        "var": "good",
+        "text": "The first run prints a table with v-102 and v-104 and exits 0.",
+        "expect": true
+      },
+      {
+        "var": "bad",
+        "text": "The second prints 'Unknown option: --verbose' and the usage line and exits 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-087",
+    "section": "Parse CLI arguments into a typed options object",
+    "example": "A typo that silently prints an empty table",
+    "code": "statuses = {\"ok\", \"failed\", \"maintenance\"}\nvehicles = [(\"v-101\", \"ok\"), (\"v-102\", \"failed\"), (\"v-103\", \"maintenance\")]\ndef run(args, validate):\n    status = args[args.index(\"--status\") + 1]\n    if validate and status not in statuses:\n        return 2, \"Invalid status: \" + status\n    return 0, [name for name, value in vehicles if value == status]\nargs = [\"list\", \"--status\", \"faild\"]\nsilent = run(args, False) == (0, [])\nguarded = run(args, True) == (2, \"Invalid status: faild\") and run([\"list\", \"--status\", \"failed\"], True) == (0, [\"v-102\"])",
+    "claims": [
+      {
+        "var": "silent",
+        "text": "the filter compared every vehicle's status with 'faild' and matched none.",
+        "expect": true
+      },
+      {
+        "var": "guarded",
+        "text": "the script exits 2 with 'Invalid status: faild'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-088",
+    "section": "Report CLI input errors cleanly",
+    "example": "Read the unfriendly crash first",
+    "code": "trace = r\"\"\"Error: ENOENT: no such file or directory, open 'C:\\tmp\\...\\missing.json'\n    at readFileSync (node:fs:484:20)\n    at file:///C:/tmp/.../src/bad2.ts:2:13\n  errno: -4058,\n  code: 'ENOENT',\"\"\"\nlines = trace.splitlines()\nheadline = lines[0].split(\": \", 2)\nframes = [line for line in lines if line.lstrip().startswith(\"at \")]\nfooter = lines[-1].split(\"'\")[1]\nparsed = footer == headline[1] == \"ENOENT\" and len(frames) == 2 and \"missing.json\" in headline[-1]",
+    "claims": [
+      {
+        "var": "parsed",
+        "text": "Node prints a long crash with source lines and stack frames, ending with code: 'ENOENT'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-089",
+    "section": "Report CLI input errors cleanly",
+    "example": "Missing file becomes one clean line with exit code 1",
+    "code": "files = {\"data/broken.json\": \"[\", \"data/badshape.json\": [{\"status\": \"flying\"}]}\nstatuses = {\"ok\", \"failed\", \"maintenance\"}\ndef load(path):\n    if path not in files:\n        return \"File not found: \" + path\n    uploaded = files[path]\n    if isinstance(uploaded, str) and uploaded.count(\"[\") > uploaded.count(\"]\"):\n        return path + \" is not valid JSON: Unexpected end of JSON input\"\n    for index, row in enumerate(uploaded):\n        if row.get(\"status\") not in statuses:\n            return path + \" has the wrong shape: item \" + str(index) + \": status must be ok, failed or maintenance\"\n    return uploaded\ndef cli(path):\n    result = load(path)\n    return (1, \"fleet: \" + result) if isinstance(result, str) else (0, result)\npaths = [\"data/nope.json\", \"data/broken.json\", \"data/badshape.json\"]\nerrors = [cli(path) for path in paths]\nmissing = errors[0] == (1, \"fleet: File not found: data/nope.json\")\ninvalid = errors[1:] == [(1, \"fleet: data/broken.json is not valid JSON: Unexpected end of JSON input\"), (1, \"fleet: data/badshape.json has the wrong shape: item 0: status must be ok, failed or maintenance\")]",
+    "claims": [
+      {
+        "var": "missing",
+        "text": "fleet: File not found: data/nope.json (exit 1)",
+        "expect": true
+      },
+      {
+        "var": "invalid",
+        "text": "fleet: data/broken.json is not valid JSON: Unexpected end of JSON input (exit 1); fleet: data/badshape.json has the wrong shape: item 0: status must be ok, failed or maintenance (exit 1).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-090",
+    "section": "Report CLI input errors cleanly",
+    "example": "Keep real bugs loud while friendly errors stay quiet",
+    "code": "files = {\"data/vehicles.json\": [None]}\ndef cli(path):\n    try:\n        if path not in files:\n            raise ValueError(\"File not found: \" + path)\n        return 0, [row[\"status\"] for row in files[path]]\n    except ValueError as error:\n        return 1, \"fleet: \" + str(error)\nfriendly = cli(\"data/nope.json\") == (1, \"fleet: File not found: data/nope.json\")\npropagates = False\ntry:\n    cli(\"data/vehicles.json\")\nexcept TypeError:\n    propagates = True",
+    "claims": [
+      {
+        "var": "friendly",
+        "text": "fleet: File not found: data/nope.json",
+        "expect": true
+      },
+      {
+        "var": "propagates",
+        "text": "a bug such as reading a property of null crashes with its stack trace.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-091",
+    "section": "Serve typed JSON with node:http",
+    "example": "Type the replies and meet the compiler's guard",
+    "code": "def vehicle(body):\n    return isinstance(body, dict) and isinstance(body.get(\"id\"), str) and type(body.get(\"odometerKm\")) in (int, float)\ndef api_body(body):\n    if isinstance(body, list):\n        return all(vehicle(row) for row in body)\n    return vehicle(body) or (isinstance(body, dict) and isinstance(body.get(\"error\"), str))\nsample = {\"id\": \"v-101\", \"odometerKm\": 10}\nreply = {\"status\": 200, \"body\": 5}\naccepts_variants = all(api_body(body) for body in ([sample], sample, {\"error\": \"missing\"}))\nrejects_number = not api_body(reply[\"body\"]) and accepts_variants",
+    "claims": [
+      {
+        "var": "rejects_number",
+        "text": "Type 'number' is not assignable to type 'ApiBody'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-092",
+    "section": "Serve typed JSON with node:http",
+    "example": "Run the server and check it with a fetch script",
+    "code": "fleet = [{\"id\": \"v-\" + str(number)} for number in range(101, 106)]\nfleet[1].update({\"name\": \"Box van 2\", \"status\": \"failed\", \"odometerKm\": 91330})\ndef get(path):\n    if path == \"/vehicles\":\n        return 200, fleet\n    identifier = path.rsplit(\"/\", 1)[-1]\n    for vehicle in fleet:\n        if vehicle[\"id\"] == identifier:\n            return 200, vehicle\n    return 404, {\"error\": \"No vehicle with id \" + identifier}\nstatus, rows = get(\"/vehicles\")\nlisted = status == 200 and len(rows) == 5\nmatched = get(\"/vehicles/v-102\") == (200, {\"id\": \"v-102\", \"name\": \"Box van 2\", \"status\": \"failed\", \"odometerKm\": 91330})\nmissing = get(\"/vehicles/v-999\") == (404, {\"error\": \"No vehicle with id v-999\"})",
+    "claims": [
+      {
+        "var": "listed",
+        "text": "200 with 5 vehicles",
+        "expect": true
+      },
+      {
+        "var": "matched",
+        "text": "200 with the v-102 object",
+        "expect": true
+      },
+      {
+        "var": "missing",
+        "text": "404 with { error: 'No vehicle with id v-999' }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-093",
+    "section": "Serve typed JSON with node:http",
+    "example": "Second server, same port: read EADDRINUSE and recover",
+    "code": "listeners = set()\ndef listen(host, port):\n    address = (host, port)\n    if address in listeners:\n        return \"EADDRINUSE\"\n    listeners.add(address)\n    return None\ndef report(host, port):\n    error = listen(host, port)\n    if error == \"EADDRINUSE\":\n        return 1, [\"fleet: port \" + str(port) + \" is already in use. Stop the other server or set PORT.\"]\n    return 0, []\nhost = \"127.0.0.1\"\nfirst = report(host, 3057)\nsecond = report(host, 3057)\nalternative = report(host, 3058)\nconflict = first == (0, []) and alternative == (0, []) and second[0] == 1 and len(second[1]) == 1 and \"3057\" in second[1][0]",
+    "claims": [
+      {
+        "var": "conflict",
+        "text": "EADDRINUSE means another process already listens on 127.0.0.1:3057.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-094",
+    "section": "Validate request input in the API",
+    "example": "Let the compiler block an unchecked body",
+    "code": "shape = {\"object\", \"string\", \"null\", \"array\", \"number\", \"boolean\"}\nhave_fields = {\"object\"}\nunchecked = \"TS18046\" if not shape <= have_fields else None\ndef show(body):\n    if isinstance(body, dict) and isinstance(body.get(\"name\"), str):\n        return body[\"name\"]\nrows = [{\"name\": \"Bike\"}, {\"name\": 4}, [{\"name\": \"Van\"}], \"name\", None, {}]\nguarded = unchecked == \"TS18046\" and [show(row) for row in rows] == [\"Bike\", None, None, None, None, None]",
+    "claims": [
+      {
+        "var": "guarded",
+        "text": "error TS18046: 'body' is of type 'unknown'. Fix it by narrowing with a guard (isRecord) and a typeof check on the field",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-095",
+    "section": "Validate request input in the API",
+    "example": "The string-number bug and the oversized body",
+    "code": "import math\nclient = {\"name\": \"Bike\", \"status\": \"ok\", \"odometerKm\": \"12\"}\ndef js_add(a, b):\n    return str(a) + str(b) if isinstance(a, str) or isinstance(b, str) else a + b\nrunning_total = js_add(12345, client[\"odometerKm\"])\ntext_total = running_total == \"1234512\"\ndef parse(row):\n    km = row.get(\"odometerKm\")\n    if type(km) not in (int, float) or not math.isfinite(km) or km < 0:\n        return 400, {\"error\": \"odometerKm must be a number of 0 or more\"}\n    return 201, row\nchecks = [parse(client | {\"odometerKm\": value})[0] for value in (\"12\", -1, float(\"inf\"), 12)] == [400, 400, 400, 201]\ndef receive(chunk_sizes, limit):\n    total = 0\n    for size in chunk_sizes:\n        total += size\n        if total > limit:\n            return 413, {\"error\": \"Body too large\"}\n    return 200, total\ncap = 64 * 1024\nsize = 10 * 1024 * 1024\nchunk_size = 16 * 1024\nlimited = receive([chunk_size] * (size // chunk_size), cap) == (413, {\"error\": \"Body too large\"}) and receive([cap], cap) == (200, cap)",
+    "claims": [
+      {
+        "var": "text_total",
+        "text": "The cast let a string into a number field.",
+        "expect": true
+      },
+      {
+        "var": "checks",
+        "text": "A runtime check (typeof === 'number', finite, >= 0) returns 400 with the reason.",
+        "expect": true
+      },
+      {
+        "var": "limited",
+        "text": "big -> 413 { error: 'Body too large' }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-096",
+    "section": "Write typed tests with node:test",
+    "example": "A first passing and failing test",
+    "code": "def parse(args):\n    if len(args) == 3 and args[:2] == [\"list\", \"--status\"] and args[2] in {\"failed\", \"ok\", \"maintenance\"}:\n        return {\"ok\": True, \"options\": {\"status\": args[2]}}\n    return {\"ok\": False}\nresult = parse([\"list\", \"--status\", \"failed\"])\nactual = result[\"options\"][\"status\"]\ndef run_test(expected):\n    try:\n        assert result[\"ok\"] and actual == expected, (actual, expected)\n    except AssertionError as error:\n        return 0, 1, error.args[0]\n    return 1, 0, None\npassing = run_test(\"failed\") == (1, 0, None)\nfailing = run_test(\"ok\") == (0, 1, (\"failed\", \"ok\"))",
+    "claims": [
+      {
+        "var": "passing",
+        "text": "With the correct expectation the runner reports 1 test passed.",
+        "expect": true
+      },
+      {
+        "var": "failing",
+        "text": "With 'ok' it reports 1 failed and prints an AssertionError that shows actual 'failed' and expected 'ok'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-097",
+    "section": "Write typed tests with node:test",
+    "example": "Test route() with independent tests",
+    "code": "def initial():\n    return [{\"id\": \"v-101\", \"name\": \"Box van 1\", \"status\": \"ok\", \"odometerKm\": 10},\n            {\"id\": \"v-102\", \"name\": \"Box van 2\", \"status\": \"failed\", \"odometerKm\": 20}]\ndef route(vehicles, method, path, body=None):\n    if method == \"GET\":\n        if path == \"/vehicles\":\n            return 200, vehicles\n        identifier = path.rsplit(\"/\", 1)[-1]\n        for vehicle in vehicles:\n            if vehicle[\"id\"] == identifier:\n                return 200, vehicle\n        return 404, {\"error\": \"No vehicle with id \" + identifier}\n    if method != \"POST\" or path != \"/vehicles\":\n        return 405, {\"error\": \"Method not allowed\"}\n    if body.get(\"status\") not in {\"ok\", \"failed\", \"maintenance\"}:\n        return 400, {\"error\": \"status must be ok, failed or maintenance\"}\n    row = body | {\"id\": \"v-\" + str(101 + len(vehicles))}\n    vehicles.append(row)\n    return 201, row\ngood = {\"name\": \"Bike\", \"status\": \"ok\", \"odometerKm\": 1}\ntests = [\n    (\"GET\", \"/vehicles\", None, 200, 2),\n    (\"GET\", \"/vehicles/v-102\", None, 200, 2),\n    (\"GET\", \"/vehicles/v-999\", None, 404, 2),\n    (\"DELETE\", \"/vehicles\", None, 405, 2),\n    (\"POST\", \"/vehicles\", good, 201, 3),\n    (\"POST\", \"/vehicles\", good | {\"status\": \"flying\"}, 400, 2),\n]\npassed = 0\nfor method, path, body, expected_status, expected_count in tests:\n    vehicles = initial()\n    status, payload = route(vehicles, method, path, body)\n    correct = status == expected_status and len(vehicles) == expected_count\n    if status == 201:\n        correct = correct and vehicles[-1] == payload and payload[\"name\"] == \"Bike\"\n    if path == \"/vehicles/v-102\":\n        correct = correct and payload[\"id\"] == \"v-102\"\n    passed += int(correct)\nisolated = passed == len(tests) == 6 and len(initial()) == 2",
+    "claims": [
+      {
+        "var": "isolated",
+        "text": "Six tests pass under describe('route'), each starting from a new two-vehicle list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-098",
+    "section": "Write typed tests with node:test",
+    "example": "Real server test, then break the parser on purpose",
+    "code": "def parse(args, mutated):\n    known = {\"--status\", \"--file\"}\n    if mutated:\n        known.add(\"--verbose\")\n    if not args or args[0] != \"list\":\n        return \"Unknown or missing command\"\n    options = {\"file\": \"data/vehicles.json\", \"status\": None}\n    index = 1\n    while index < len(args):\n        flag = args[index]\n        if flag not in known:\n            return \"Unknown option: \" + flag\n        if index + 1 == len(args):\n            return \"Missing value for \" + flag\n        value = args[index + 1]\n        if flag == \"--status\" and value not in {\"ok\", \"failed\", \"maintenance\"}:\n            return \"Invalid status: \" + value\n        options[flag[2:]] = value\n        index += 2\n    return options\ndefault = {\"file\": \"data/vehicles.json\", \"status\": None}\ncases = [\n    ([\"list\"], default),\n    ([\"list\", \"--status\", \"failed\"], default | {\"status\": \"failed\"}),\n    ([\"list\", \"--file\", \"fleet.json\"], default | {\"file\": \"fleet.json\"}),\n    ([], \"Unknown or missing command\"),\n    ([\"list\", \"--status\"], \"Missing value for --status\"),\n    ([\"list\", \"--status\", \"faild\"], \"Invalid status: faild\"),\n    ([\"list\", \"--verbose\"], \"Unknown option: --verbose\"),\n]\ndef failures(mutated):\n    result = []\n    for args, expected in cases:\n        actual = parse(args, mutated)\n        if actual != expected:\n            result.append((actual, expected))\n    return result\nmutation = len(cases) == 7 and not failures(False) and failures(True) == [(\"Missing value for --verbose\", \"Unknown option: --verbose\")]",
+    "claims": [
+      {
+        "var": "mutation",
+        "text": "With the bug, 1 of 7 options tests failed ('rejects an unknown flag') with the diff Missing value for --verbose versus Unknown option: --verbose",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-099",
+    "section": "Understand linting and formatting",
+    "example": "Show that tsc stays quiet about risky code",
+    "code": "source = \"\"\"export function  check(x:any,y:number){\n    const unused = 1\n    if (x == y) { return   \"same\" }\n    fetch(\"http://127.0.0.1:1/never\")\n    return 'different'\n}\"\"\"\ntokens = source.split()\ndeclared_local = tokens[tokens.index(\"const\") + 1]\ndef diagnostics(no_unused_locals):\n    return [\"TS6133\"] if no_unused_locals and tokens.count(declared_local) == 1 else []\nstrict = {\"strict\": True, \"noEmit\": True}\nquiet = strict[\"strict\"] and not diagnostics(strict.get(\"noUnusedLocals\", False))\nunused_only = diagnostics(True) == [\"TS6133\"] and declared_local == \"unused\"",
+    "claims": [
+      {
+        "var": "quiet",
+        "text": "tsc exits 0 on the messy file.",
+        "expect": true
+      },
+      {
+        "var": "unused_only",
+        "text": "With --noUnusedLocals it reports only the unused variable (TS6133).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-100",
+    "section": "Set up React types and type-check a .tsx file",
+    "example": "A one-element component passes",
+    "code": "source = \"export const Hello = () => <h1>Hello fleet</h1>;\"\nrendered = source.split(\"=>\", 1)[1].strip().rstrip(\";\")\nopening = rendered[1:].split(\">\", 1)[0]\nclosing = rendered.rsplit(\"</\", 1)[1].rstrip(\">\")\nconfig = {\"jsx\": \"react-jsx\", \"lib\": {\"DOM\"}, \"strict\": True, \"noEmit\": True}\nreact_intrinsics = {\"h1\", \"div\", \"span\"}\ndiagnostics = []\nif not config.get(\"jsx\"):\n    diagnostics.append(\"TS17004\")\nif opening != closing or opening not in react_intrinsics:\n    diagnostics.append(\"TS7026\")\nsuccess = not diagnostics and \"DOM\" in config[\"lib\"] and config[\"noEmit\"]",
+    "claims": [
+      {
+        "var": "success",
+        "text": "tsc prints nothing and the exit code is 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-101",
+    "section": "Set up React types and type-check a .tsx file",
+    "example": "Record the error for a missing jsx setting",
+    "code": "source = \"export const Hello = () => <h1>Hello fleet</h1>;\"\ndef check(config):\n    if config.get(\"jsx\") == \"react-jsx\":\n        return []\n    tokens = source.count(\"<\")\n    errors = [\"TS7026\"] * tokens\n    if tokens:\n        errors.insert(1, \"TS17004\")\n    return errors\nbefore = check({})\nafter = check({\"jsx\": \"react-jsx\"})\nroot_cause = before == [\"TS7026\", \"TS17004\", \"TS7026\"] and not after",
+    "claims": [
+      {
+        "var": "root_cause",
+        "text": "TS17004 is the root cause; setting jsx to react-jsx fixes all three lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-102",
+    "section": "Set up React types and type-check a .tsx file",
+    "example": "React installed in the wrong place",
+    "code": "def resolve(folder, package, paths):\n    parts = folder.split(\"/\")\n    while parts:\n        candidate = \"/\".join(parts) + \"/node_modules/\" + package\n        if candidate in paths:\n            return candidate\n        parts.pop()\nproject = \"labs/new\"\npaths = {\"labs/old/node_modules/react/jsx-runtime\", \"labs/old/node_modules/@types/react\"}\ndef diagnostics():\n    jsx_runtime = resolve(project, \"react/jsx-runtime\", paths)\n    react_types = resolve(project, \"@types/react\", paths)\n    errors = [] if jsx_runtime else [\"TS2875\"]\n    if not react_types:\n        errors.extend([\"TS7026\", \"TS7026\"])\n    return errors\nbefore = diagnostics()\npaths.update({project + \"/node_modules/react/jsx-runtime\", project + \"/node_modules/@types/react\"})\nfixed = \"TS2875\" in before and not diagnostics()",
+    "claims": [
+      {
+        "var": "fixed",
+        "text": "The React type package is missing; the code is TS2875 and the cure is npm install react plus npm install -D @types/react.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-103",
+    "section": "Type component props",
+    "example": "Pass the required prop",
+    "code": "required = {\"vehicle\": dict}\noptional = {\"highlight\": bool, \"onSelect\": object}\nvehicle = {\"id\": \"v-101\", \"km\": 12400}\ndef select(value):\n    return value[\"id\"]\ndef check(props):\n    shape = required | optional\n    return set(required) <= set(props) <= set(shape) and all(isinstance(value, shape[key]) for key, value in props.items())\nok1 = {\"vehicle\": vehicle}\nok2 = ok1 | {\"highlight\": True, \"onSelect\": select}\naccepted = check(ok1) and check(ok2) and not check({\"highlight\": True})",
+    "claims": [
+      {
+        "var": "accepted",
+        "text": "No error is reported for ok1 (and none for ok2 that adds highlight and onSelect).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-104",
+    "section": "Type component props",
+    "example": "Read three prop errors",
+    "code": "allowed = {\"vehicle\", \"highlight\", \"onSelect\"}\nvehicle = {\"id\": \"v-101\", \"km\": 12400}\ndef check(props):\n    if \"vehicle\" not in props:\n        return \"TS2741\", \"vehicle\"\n    if type(props[\"vehicle\"].get(\"km\")) not in (float, int):\n        return \"TS2322\", \"km\"\n    extras = set(props) - allowed\n    if extras:\n        typo = next(iter(extras))\n        known = [key for key in allowed if set(key) == set(typo) and abs(len(key) - len(typo)) <= 1]\n        return \"TS2322\", known[0] if known else typo\ncases = [{}, {\"vehicle\": vehicle | {\"km\": \"12400\"}}, {\"vehicle\": vehicle, \"hightlight\": True}]\ndiagnostics = [check(props) for props in cases]\nrejected = diagnostics == [(\"TS2741\", \"vehicle\"), (\"TS2322\", \"km\"), (\"TS2322\", \"highlight\")] and check({\"vehicle\": vehicle, \"highlight\": True}) is None",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "Missing required prop (TS2741), wrong value type for km (TS2322), misspelt attribute (TS2322 with a suggestion).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-105",
+    "section": "Type state with useState",
+    "example": "Inferred state and a wrong setter",
+    "code": "initial = 0\ninferred = type(initial)\ndef set_state(action):\n    if callable(action):\n        action = action(initial)\n    return action if type(action) is inferred else \"TS2345\"\nrejected = inferred is int and set_state(\"5\") == \"TS2345\" and set_state(5) == 5 and set_state(lambda n: n + 1) == 1",
+    "claims": [
+      {
+        "var": "rejected",
+        "text": "count is a number and setCount(\"5\") fails with TS2345.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-106",
+    "section": "Model view state with a union",
+    "example": "Describe a view state",
+    "code": "def describe(state):\n    kind = state[\"kind\"]\n    if kind == \"loading\":\n        return \"Loading...\"\n    if kind == \"empty\":\n        return \"No vehicles\"\n    if kind == \"ready\":\n        return str(len(state[\"vehicles\"])) + \" vehicles\"\n    raise ValueError(kind)\ndef test_descriptions():\n    states = [{\"kind\": \"loading\"}, {\"kind\": \"empty\"}, {\"kind\": \"ready\", \"vehicles\": [{\"id\": \"v-1\"}, {\"id\": \"v-2\"}]}]\n    return [describe(state) for state in states] == [\"Loading...\", \"No vehicles\", \"2 vehicles\"]\nresults = [test_descriptions()]\npassed = sum(results) == 1 and results.count(False) == 0",
+    "claims": [
+      {
+        "var": "passed",
+        "text": "the test run reports pass 1, fail 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-107",
+    "section": "Model view state with a union",
+    "example": "Add an action and let the compiler find the gap",
+    "code": "actions = {\"fetch\", \"loaded\", \"clear\"}\ndef diagnose(handled):\n    remaining = actions - set(handled)\n    return [(\"TS2345\", action) for action in sorted(remaining)]\nhandlers = {\"fetch\": lambda action: {\"kind\": \"loading\"}, \"loaded\": lambda action: {\"kind\": \"ready\", \"vehicles\": action[\"vehicles\"]}}\nmissing = diagnose(handlers)\nhandlers[\"clear\"] = lambda action: {\"kind\": \"empty\"}\nreducer = missing == [(\"TS2345\", \"clear\")] and not diagnose(handlers) and handlers[\"clear\"]({\"type\": \"clear\"}) == {\"kind\": \"empty\"}",
+    "claims": [
+      {
+        "var": "reducer",
+        "text": "TS2345 at the assertNever call names the unhandled member; adding case \"clear\" fixes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-108",
+    "section": "Check a JavaScript file without renaming it",
+    "example": "Turn on checking and read the first error line",
+    "code": "functions = {\"kmToMiles\": [\"km\"], \"formatTrip\": [\"trip\"], \"totalKm\": [\"trips\"], \"findTrip\": [\"trips\", \"id\"], \"labelFor\": [\"trips\", \"id\"]}\nuntyped = [(name, parameter, \"TS7006\") for name, params in functions.items() for parameter in params]\nambient = {\"console\"}\nenvironment = [(\"src/main.js\", name, \"TS2591\") for name in {\"process\"} - ambient]\nerrors = untyped + environment\nfirst = untyped[0] == (\"kmToMiles\", \"km\", \"TS7006\")\nsummary = len(errors) == 8 and len(untyped) == 7 and len(environment) == 1 and int(bool(errors)) == 1",
+    "claims": [
+      {
+        "var": "first",
+        "text": "Parameter 'km' implicitly has an 'any' type.",
+        "expect": true
+      },
+      {
+        "var": "summary",
+        "text": "tsc prints 8 errors (7 x TS7006 in trips.js, 1 x TS2591 in main.js) and exits with code 1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-109",
+    "section": "Check a JavaScript file without renaming it",
+    "example": "Sort the errors into three groups",
+    "code": "functions = {\"kmToMiles\": [\"km\"], \"formatTrip\": [\"trip\"], \"totalKm\": [\"trips\"], \"findTrip\": [\"trips\", \"id\"], \"labelFor\": [\"trips\", \"id\"]}\ndef categorize(config):\n    diagnostics = {\"missing types\": [\"TS7006\" for params in functions.values() for parameter in params], \"environment\": [], \"real bug\": []}\n    ambient = {\"process\"} if \"node\" in config.get(\"types\", []) else set()\n    for name in {\"process\"} - ambient:\n        diagnostics[\"environment\"].append(\"TS2591\")\n    return {group: len(codes) for group, codes in diagnostics.items()}\nbefore = categorize({})\nafter = categorize({\"types\": [\"node\"]})\nclassified = before == {\"missing types\": 7, \"environment\": 1, \"real bug\": 0}\nfixed = after == before | {\"environment\": 0}",
+    "claims": [
+      {
+        "var": "classified",
+        "text": "7 missing-type errors, 1 environment error, 0 real bugs so far.",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "After adding \"types\": [\"node\"] only the 7 TS7006 errors remain.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-110",
+    "section": "Check a JavaScript file without renaming it",
+    "example": "Find the bugs that implicit any was hiding",
+    "code": "annotations = \"/** @param {number} km */\"\nkm_type = annotations.split(\"{\")[1].split(\"}\")[0]\ntypes = {\"number\": (int, float), \"string\": (str,)}\ndef call_error(value, expected):\n    return \"TS2345\" if type(value) not in types[expected] else None\ntrip = {\"id\": 1, \"vehicleId\": \"v-1\", \"km\": 12}\ndef find_trip(rows, wanted):\n    return next((row for row in rows if row[\"id\"] == wanted), None)\nfound = find_trip([trip], 1)\nmissing = find_trip([trip], 2)\nerrors = [call_error(\"12\", km_type)]\nif missing is None:\n    errors.append(\"TS18048\")\ndiscovered = errors == [\"TS2345\", \"TS18048\"] and call_error(12, km_type) is None and found[\"vehicleId\"] == \"v-1\"",
+    "claims": [
+      {
+        "var": "discovered",
+        "text": "Two real findings: TS2345 in main.js (string passed for a number) and TS18048 in trips.js (find result may be undefined).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-111",
+    "section": "Rename to .ts and fix errors in order",
+    "example": "Rename and see what changes",
+    "code": "docs = {\n    \"kmToMiles\": [(\"km\", \"number\")],\n    \"formatTrip\": [(\"trip\", \"Trip\")],\n    \"totalKm\": [(\"trips\", \"Trip[]\")],\n    \"findTrip\": [(\"trips\", \"Trip[]\"), (\"id\", \"number\")],\n    \"labelFor\": [(\"trips\", \"Trip[]\"), (\"id\", \"number\")],\n}\ndef check(path, written):\n    findings = []\n    for fn, annotations in docs.items():\n        for param, doc_type in annotations:\n            kind = written.get((fn, param), doc_type if path.endswith(\".js\") else None)\n            if kind is None:\n                findings.append((\"TS7006\", fn, param))\n    return findings\nrenamed = check(\"src/trips.ts\", {})\nwritten = {(fn, param): kind for fn, annotations in docs.items() for param, kind in annotations}\nmigration = not check(\"src/trips.js\", {}) and len(renamed) == 7 and all(code == \"TS7006\" for code, _, _ in renamed) and not check(\"src/trips.ts\", written)",
+    "claims": [
+      {
+        "var": "migration",
+        "text": "Seven TS7006 errors in trips.ts: the JSDoc types no longer count, so each parameter needs a written type.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-112",
+    "section": "Plan a migration of a whole folder",
+    "example": "Preview the flag stages and count errors",
+    "code": "sources = {\"src/config.js\": [\"env\"], \"src/format.js\": [\"value\"], \"src/route.js\": [\"request\"], \"src/load.js\": [\"path\"], \"src/main.js\": [\"args\"]}\ndef stage(check_js, no_implicit_any):\n    return [(\"TS7006\", path, param) for path, params in sources.items() for param in params if path.endswith(\".js\") and check_js and no_implicit_any]\nresults = [stage(False, False), stage(True, False), stage(True, True)]\ncounts = [len(result) for result in results] == [0, 0, 5] and {code for code, _, _ in results[2]} == {\"TS7006\"}",
+    "claims": [
+      {
+        "var": "counts",
+        "text": "Stage 0: 0 errors. Stage 1: 0 errors. Stage 2: 5 errors, all TS7006 (missing parameter types).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-113",
+    "section": "Type a Lambda handler",
+    "example": "Break the fake event, then guard the run-time input",
+    "code": "import math\ndef static_check(event):\n    if \"km\" not in event:\n        return \"TS2741\"\n    if type(event[\"km\"]) not in (int, float):\n        return \"TS2322\"\ndef handler(event):\n    km = event.get(\"km\")\n    if type(km) not in (int, float) or math.isnan(km):\n        raise ValueError(\"km must be a number\")\n    return round(km * 0.621371, 1)\nbad_literals = [{\"vehicleId\": \"ev-1\", \"km\": \"100\"}, {\"vehicleId\": \"ev-1\"}]\nstatic_errors = [static_check(event) for event in bad_literals] == [\"TS2322\", \"TS2741\"]\nwire_event = {\"vehicleId\": \"ev-1\", \"km\": \"abc\"}\nguarded = False\ntry:\n    handler(wire_event)\nexcept ValueError as error:\n    guarded = str(error) == \"km must be a number\" and handler({\"vehicleId\": \"ev-1\", \"km\": 100}) == 62.1",
+    "claims": [
+      {
+        "var": "static_errors",
+        "text": "The two wrong literals are rejected by tsc (TS2322, TS2741).",
+        "expect": true
+      },
+      {
+        "var": "guarded",
+        "text": "The parsed bad event is caught only by the run-time guard",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-114",
+    "section": "Type event shapes and validate them",
+    "example": "Install the types and use them in a signature",
+    "code": "command = \"npm install -D @types/aws-lambda\".split()\nmanifest = {}\nregistry = {\"@types/aws-lambda\": \"8.10.164\"}\npackage = command[-1]\ngroup = \"devDependencies\" if \"-D\" in command else \"dependencies\"\nmanifest.setdefault(group, {})[package] = \"^\" + registry[package]\ndeclaration_package = \"@types/\" + \"aws-lambda\"\nresult = {\"statusCode\": 200, \"body\": \"{}\"}\ndef check(reply):\n    shape = {\"statusCode\": int, \"body\": str}\n    return declaration_package in manifest[\"devDependencies\"] and all(type(value) is shape.get(key) for key, value in reply.items())\ntyped = check(result) and not check({\"statusCode\": \"200\", \"body\": \"{}\"}) and manifest[\"devDependencies\"][declaration_package] == \"^8.10.164\"",
+    "claims": [
+      {
+        "var": "typed",
+        "text": "package.json shows \"@types/aws-lambda\": \"^8.10.164\" under devDependencies and tsc compiles with no errors.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-115",
+    "section": "Type event shapes and validate them",
+    "example": "Validate a body and return 400",
+    "code": "import math\ndef parse_fixture(text):\n    # JSON values used by the fixtures: objects, strings, numbers, booleans and null.\n    def quoted(index):\n        if text[index:index + 1] != '\"':\n            raise ValueError(\"expected string\")\n        index += 1\n        chars = []\n        while index < len(text):\n            char = text[index]\n            index += 1\n            if char == '\"':\n                return \"\".join(chars), index\n            if char == \"\\\\\":\n                escaped = text[index:index + 1]\n                escapes = {'\"': '\"', \"\\\\\": \"\\\\\", \"/\": \"/\", \"n\": \"\\n\", \"r\": \"\\r\", \"t\": \"\\t\", \"b\": \"\\b\", \"f\": \"\\f\"}\n                if escaped not in escapes:\n                    raise ValueError(\"unsupported escape in fixture\")\n                char = escapes[escaped]\n                index += 1\n            elif ord(char) < 32:\n                raise ValueError(\"control character in string\")\n            chars.append(char)\n        raise ValueError(\"unterminated string\")\n    def skip(index):\n        while index < len(text) and text[index] in \" \\r\\n\\t\":\n            index += 1\n        return index\n    def value(index):\n        index = skip(index)\n        start = text[index:index + 1]\n        if start == '\"':\n            return quoted(index)\n        if start == \"{\":\n            row = {}\n            index = skip(index + 1)\n            if text[index:index + 1] == \"}\":\n                return row, index + 1\n            while index < len(text):\n                key, index = quoted(index)\n                index = skip(index)\n                if text[index:index + 1] != \":\":\n                    raise ValueError(\"expected colon\")\n                row[key], index = value(index + 1)\n                index = skip(index)\n                end = text[index:index + 1]\n                if end == \"}\":\n                    return row, index + 1\n                if end != \",\":\n                    break\n                index = skip(index + 1)\n            raise ValueError(\"unterminated object\")\n        for token, output in ((\"true\", True), (\"false\", False), (\"null\", None)):\n            if text.startswith(token, index):\n                return output, index + len(token)\n        end = index\n        while end < len(text) and text[end] in \"0123456789.eE+-\":\n            end += 1\n        number = text[index:end]\n        if not number or number[0] == \"+\":\n            raise ValueError(\"expected value\")\n        return float(number), end\n    parsed, end = value(0)\n    if skip(end) != len(text):\n        raise ValueError(\"trailing content\")\n    return parsed\ndef handle(raw):\n    if raw is None:\n        return 400, \"missing body\"\n    try:\n        row = parse_fixture(raw)\n    except ValueError:\n        return 400, \"body is not valid JSON\"\n    if not isinstance(row, dict) or not isinstance(row.get(\"vehicleId\"), str) or not row[\"vehicleId\"]:\n        return 400, \"vehicleId must be a non-empty string\"\n    km = row.get(\"km\")\n    if type(km) not in (int, float) or not math.isfinite(km) or km < 0:\n        return 400, \"km must be a finite non-negative number\"\n    return 200, round(km * 0.621371, 1)\ninputs = ['{\"vehicleId\":\"ev-1\",\"km\":100}', '{not json', '{\"vehicleId\":\"ev-1\",\"km\":\"far\"}', None]\nresponses = [handle(body) for body in inputs]\npassed = responses == [(200, 62.1), (400, \"body is not valid JSON\"), (400, \"km must be a finite non-negative number\"), (400, \"missing body\")]",
+    "claims": [
+      {
+        "var": "passed",
+        "text": "Four tests pass: valid body 200 with miles 62.1; '{not json' 400 'body is not valid JSON'; km 'far' 400; missing body 400.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-116",
+    "section": "Type event shapes and validate them",
+    "example": "Parse a sample event JSON file end to end",
+    "code": "def parse_fixture(text):\n    # JSON values used by the fixtures: objects, strings, numbers, booleans and null.\n    def quoted(index):\n        if text[index:index + 1] != '\"':\n            raise ValueError(\"expected string\")\n        index += 1\n        chars = []\n        while index < len(text):\n            char = text[index]\n            index += 1\n            if char == '\"':\n                return \"\".join(chars), index\n            if char == \"\\\\\":\n                escaped = text[index:index + 1]\n                escapes = {'\"': '\"', \"\\\\\": \"\\\\\", \"/\": \"/\", \"n\": \"\\n\", \"r\": \"\\r\", \"t\": \"\\t\", \"b\": \"\\b\", \"f\": \"\\f\"}\n                if escaped not in escapes:\n                    raise ValueError(\"unsupported escape in fixture\")\n                char = escapes[escaped]\n                index += 1\n            elif ord(char) < 32:\n                raise ValueError(\"control character in string\")\n            chars.append(char)\n        raise ValueError(\"unterminated string\")\n    def skip(index):\n        while index < len(text) and text[index] in \" \\r\\n\\t\":\n            index += 1\n        return index\n    def value(index):\n        index = skip(index)\n        start = text[index:index + 1]\n        if start == '\"':\n            return quoted(index)\n        if start == \"{\":\n            row = {}\n            index = skip(index + 1)\n            if text[index:index + 1] == \"}\":\n                return row, index + 1\n            while index < len(text):\n                key, index = quoted(index)\n                index = skip(index)\n                if text[index:index + 1] != \":\":\n                    raise ValueError(\"expected colon\")\n                row[key], index = value(index + 1)\n                index = skip(index)\n                end = text[index:index + 1]\n                if end == \"}\":\n                    return row, index + 1\n                if end != \",\":\n                    break\n                index = skip(index + 1)\n            raise ValueError(\"unterminated object\")\n        for token, output in ((\"true\", True), (\"false\", False), (\"null\", None)):\n            if text.startswith(token, index):\n                return output, index + len(token)\n        end = index\n        while end < len(text) and text[end] in \"0123456789.eE+-\":\n            end += 1\n        number = text[index:end]\n        if not number or number[0] == \"+\":\n            raise ValueError(\"expected value\")\n        return float(number), end\n    parsed, end = value(0)\n    if skip(end) != len(text):\n        raise ValueError(\"trailing content\")\n    return parsed\nraw = r'{\"version\":\"2.0\",\"routeKey\":\"POST /trip\",\"rawPath\":\"/trip\",\"headers\":{},\"isBase64Encoded\":false,\"body\":\"{\\\"vehicleId\\\":\\\"ev-1\\\",\\\"km\\\":100}\"}'\nevent = parse_fixture(raw)\ntrip = parse_fixture(event[\"body\"])\ndef handler(parsed):\n    return 200, {\"vehicleId\": parsed[\"vehicleId\"], \"miles\": round(parsed[\"km\"] * 0.621371, 1)}\nresult = handler(trip)\nsuccess = not event[\"isBase64Encoded\"] and result == (200, {\"vehicleId\": \"ev-1\", \"miles\": 62.1})\nsignature = (\"event\", \"context\", \"callback\")\ndef check_arity(args):\n    return None if len(args) == len(signature) else \"TS2554\"\narity = check_arity([{\"body\": event[\"body\"]}]) == \"TS2554\" and check_arity([event, {}, None]) is None",
+    "claims": [
+      {
+        "var": "success",
+        "text": "The sample event gives a 200 result with miles 62.1 (tests pass)",
+        "expect": true
+      },
+      {
+        "var": "arity",
+        "text": "Expected 3 arguments, but got 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-117",
+    "section": "Point to infrastructure in the CDK course",
+    "example": "Write the one-page deployment note",
+    "code": "sources = {\"src/handler.ts\": [], \"src/trip-api.ts\": [\"handler\"]}\nout = {\"build/\" + path.removeprefix(\"src/\").rsplit(\".\", 1)[0] + \".js\": exports for path, exports in sources.items()}\npackage = {path.removeprefix(\"build/\"): exports for path, exports in out.items()}\nreferences = [filename.rsplit(\".\", 1)[0] + \".\" + symbol for filename, exports in package.items() for symbol in exports]\nlab_version = \"v24.19.0\"\nruntime = \"nodejs\" + lab_version.removeprefix(\"v\").split(\".\", 1)[0] + \".x\"\navailable = {\"nodejs26.x\", \"nodejs24.x\", \"nodejs22.x\"}\nbundle = set(out) == {\"build/handler.js\", \"build/trip-api.js\"}\nsettings = references == [\"trip-api.handler\"] and runtime == \"nodejs24.x\" and runtime in available",
+    "claims": [
+      {
+        "var": "bundle",
+        "text": "build/handler.js and build/trip-api.js",
+        "expect": true
+      },
+      {
+        "var": "settings",
+        "text": "Handler: trip-api.handler    Runtime: nodejs24.x",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-118",
+    "section": "Point to infrastructure in the CDK course",
+    "example": "Find the mistakes in a draft note",
+    "code": "inputs = [\"src/handler.ts\", \"src/trip-api.ts\"]\ncompiled = [path.replace(\"src/\", \"build/\", 1).rsplit(\".\", 1)[0] + \".js\" for path in inputs]\nmanifest = {\"dependencies\": {}, \"devDependencies\": {\"typescript\": \"7.0.2\", \"@types/aws-lambda\": \"8.10.164\"}}\nbundle = set(compiled) | set(manifest[\"dependencies\"])\nentry = [path for path in compiled if path.endswith(\"/trip-api.js\")][0]\nreference = entry.rsplit(\"/\", 1)[-1].removesuffix(\".js\") + \".handler\"\naccount = None\ndeployment_records = []\nstatus = \"deployed OK\" if account and deployment_records else \"Not run\"\ncorrected = reference == \"trip-api.handler\" and not bundle.intersection(manifest[\"devDependencies\"]) and not any(path.endswith(\".ts\") for path in bundle) and status == \"Not run\"",
+    "claims": [
+      {
+        "var": "corrected",
+        "text": "Handler trip-api.handler; bundle = compiled .js + production dependencies, no .ts and no type packages",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-119",
+    "section": "Assemble the toolkit around a shared types module",
+    "example": "Put Vehicle in one file and import it into the CLI",
+    "code": "import math\ndef parse_fixture(text):\n    # JSON values used by the fixtures: objects, strings, numbers, booleans and null.\n    def quoted(index):\n        if text[index:index + 1] != '\"':\n            raise ValueError(\"expected string\")\n        index += 1\n        chars = []\n        while index < len(text):\n            char = text[index]\n            index += 1\n            if char == '\"':\n                return \"\".join(chars), index\n            if char == \"\\\\\":\n                escaped = text[index:index + 1]\n                escapes = {'\"': '\"', \"\\\\\": \"\\\\\", \"/\": \"/\", \"n\": \"\\n\", \"r\": \"\\r\", \"t\": \"\\t\", \"b\": \"\\b\", \"f\": \"\\f\"}\n                if escaped not in escapes:\n                    raise ValueError(\"unsupported escape in fixture\")\n                char = escapes[escaped]\n                index += 1\n            elif ord(char) < 32:\n                raise ValueError(\"control character in string\")\n            chars.append(char)\n        raise ValueError(\"unterminated string\")\n    def skip(index):\n        while index < len(text) and text[index] in \" \\r\\n\\t\":\n            index += 1\n        return index\n    def value(index):\n        index = skip(index)\n        start = text[index:index + 1]\n        if start == '\"':\n            return quoted(index)\n        if start == \"{\":\n            row = {}\n            index = skip(index + 1)\n            if text[index:index + 1] == \"}\":\n                return row, index + 1\n            while index < len(text):\n                key, index = quoted(index)\n                index = skip(index)\n                if text[index:index + 1] != \":\":\n                    raise ValueError(\"expected colon\")\n                row[key], index = value(index + 1)\n                index = skip(index)\n                end = text[index:index + 1]\n                if end == \"}\":\n                    return row, index + 1\n                if end != \",\":\n                    break\n                index = skip(index + 1)\n            raise ValueError(\"unterminated object\")\n        for token, output in ((\"true\", True), (\"false\", False), (\"null\", None)):\n            if text.startswith(token, index):\n                return output, index + len(token)\n        end = index\n        while end < len(text) and text[end] in \"0123456789.eE+-\":\n            end += 1\n        number = text[index:end]\n        if not number or number[0] == \"+\":\n            raise ValueError(\"expected value\")\n        return float(number), end\n    parsed, end = value(0)\n    if skip(end) != len(text):\n        raise ValueError(\"trailing content\")\n    return parsed\nstatuses = {\"active\", \"in_service\", \"retired\"}\ndef cli(args):\n    if not args:\n        return \"usage: fleet <vehicle-json>\"\n    row = parse_fixture(args[0])\n    km = row.get(\"odometerKm\")\n    if not all(isinstance(row.get(key), str) for key in (\"id\", \"name\", \"status\")) or row[\"status\"] not in statuses or type(km) not in (int, float) or not math.isfinite(km) or km < 0:\n        raise ValueError(\"Invalid vehicle JSON\")\n    return row[\"name\"] + \" (\" + row[\"id\"] + \"): \" + row[\"status\"] + \", \" + format(km, \"g\") + \" km\"\nargs = ['{\"id\":\"v-1\",\"name\":\"Van Alpha\",\"status\":\"active\",\"odometerKm\":1200}']\nprinted = cli(args) == \"Van Alpha (v-1): active, 1200 km\"",
+    "claims": [
+      {
+        "var": "printed",
+        "text": "Van Alpha (v-1): active, 1200 km",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-120",
+    "section": "Assemble the toolkit around a shared types module",
+    "example": "Find and remove a drifted copy of Vehicle",
+    "code": "shared = {\"id\": {\"string\"}, \"name\": {\"string\"}, \"status\": {\"active\", \"in_service\", \"retired\"}, \"odometerKm\": {\"number\"}}\ndrifted = {\"id\": {\"string\"}, \"name\": {\"string\"}, \"status\": {\"string\"}, \"km\": {\"number\"}}\ndef required_missing(argument, parameter):\n    return set(parameter) - set(argument)\nbefore = required_missing(shared, drifted)\nafter = required_missing(shared, shared)\nmismatch = before == {\"km\"}\nfixed = not after and all(shared[key] <= allowed for key, allowed in shared.items())",
+    "claims": [
+      {
+        "var": "mismatch",
+        "text": "TS2741 pointed at the call save(s)",
+        "expect": true
+      },
+      {
+        "var": "fixed",
+        "text": "deleting the local interface and importing the shared type fixes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-121",
+    "section": "Review the toolkit with a checklist",
+    "example": "Turn on strictness and read what it reports",
+    "code": "def diagnose(strict, index_checked):\n    result = []\n    parameter_type = None\n    find_return = {\"Vehicle\", \"undefined\"}\n    array_index = {\"Vehicle\", \"undefined\"} if index_checked else {\"Vehicle\"}\n    if strict and parameter_type is None:\n        result.append(\"TS7006\")\n    if strict and \"undefined\" in find_return:\n        result.append(\"TS2532\")\n    if strict and \"undefined\" in array_index:\n        result.append(\"TS18048\")\n    return result\nstrictness = not diagnose(False, False) and diagnose(True, False) == [\"TS7006\", \"TS2532\"] and diagnose(True, True) == [\"TS7006\", \"TS2532\", \"TS18048\"]\ndef checked_distance(fleet, identifier):\n    found = next((row for row in fleet if row[\"id\"] == identifier), None)\n    return 0 if found is None else found[\"odometerKm\"]\nguarded = checked_distance([], \"v-1\") == 0 and checked_distance([{\"id\": \"v-1\", \"odometerKm\": 1200}], \"v-1\") == 1200",
+    "claims": [
+      {
+        "var": "strictness",
+        "text": "strict reports TS7006 and TS2532; noUncheckedIndexedAccess adds TS18048.",
+        "expect": true
+      },
+      {
+        "var": "guarded",
+        "text": "const km = found?.odometerKm ?? 0;",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-typescript_zero-122",
+    "section": "Review the toolkit with a checklist",
+    "example": "Full review: a boundary bug that only a test finds",
+    "code": "import math\ndef parse_fixture(text):\n    # JSON values used by the fixtures: objects, strings, numbers, booleans and null.\n    def quoted(index):\n        if text[index:index + 1] != '\"':\n            raise ValueError(\"expected string\")\n        index += 1\n        chars = []\n        while index < len(text):\n            char = text[index]\n            index += 1\n            if char == '\"':\n                return \"\".join(chars), index\n            if char == \"\\\\\":\n                escaped = text[index:index + 1]\n                escapes = {'\"': '\"', \"\\\\\": \"\\\\\", \"/\": \"/\", \"n\": \"\\n\", \"r\": \"\\r\", \"t\": \"\\t\", \"b\": \"\\b\", \"f\": \"\\f\"}\n                if escaped not in escapes:\n                    raise ValueError(\"unsupported escape in fixture\")\n                char = escapes[escaped]\n                index += 1\n            elif ord(char) < 32:\n                raise ValueError(\"control character in string\")\n            chars.append(char)\n        raise ValueError(\"unterminated string\")\n    def skip(index):\n        while index < len(text) and text[index] in \" \\r\\n\\t\":\n            index += 1\n        return index\n    def value(index):\n        index = skip(index)\n        start = text[index:index + 1]\n        if start == '\"':\n            return quoted(index)\n        if start == \"{\":\n            row = {}\n            index = skip(index + 1)\n            if text[index:index + 1] == \"}\":\n                return row, index + 1\n            while index < len(text):\n                key, index = quoted(index)\n                index = skip(index)\n                if text[index:index + 1] != \":\":\n                    raise ValueError(\"expected colon\")\n                row[key], index = value(index + 1)\n                index = skip(index)\n                end = text[index:index + 1]\n                if end == \"}\":\n                    return row, index + 1\n                if end != \",\":\n                    break\n                index = skip(index + 1)\n            raise ValueError(\"unterminated object\")\n        for token, output in ((\"true\", True), (\"false\", False), (\"null\", None)):\n            if text.startswith(token, index):\n                return output, index + len(token)\n        end = index\n        while end < len(text) and text[end] in \"0123456789.eE+-\":\n            end += 1\n        number = text[index:end]\n        if not number or number[0] == \"+\":\n            raise ValueError(\"expected value\")\n        return float(number), end\n    parsed, end = value(0)\n    if skip(end) != len(text):\n        raise ValueError(\"trailing content\")\n    return parsed\ngood_text = '{\"id\":\"v-1\",\"name\":\"Van Alpha\",\"status\":\"active\",\"odometerKm\":1200}'\ngood = parse_fixture(good_text)\nbroken = \"{bad\"\ndef is_vehicle(row, allow_negative):\n    if not isinstance(row, dict) or not all(isinstance(row.get(key), str) for key in (\"id\", \"name\", \"status\")):\n        return False\n    km = row.get(\"odometerKm\")\n    return row[\"status\"] in {\"active\", \"in_service\", \"retired\"} and type(km) in (int, float) and math.isfinite(km) and (allow_negative or km >= 0)\ndef handler(text, caught, allow_negative):\n    try:\n        row = parse_fixture(text)\n    except ValueError:\n        if not caught:\n            raise\n        return 400\n    return 200 if is_vehicle(row, allow_negative) else 422\ndef cli(args, allow_negative):\n    if not args:\n        return \"usage\"\n    row = parse_fixture(args[0])\n    if not is_vehicle(row, allow_negative):\n        return \"invalid\"\n    return row[\"id\"]\ndef test_results(caught, allow_negative, include_cli):\n    negative = good | {\"odometerKm\": -1}\n    try:\n        broken_status = handler(broken, caught, allow_negative)\n    except ValueError:\n        broken_status = None\n    shared = [\n        is_vehicle(good, allow_negative),\n        not is_vehicle(negative, allow_negative),\n        not is_vehicle(good | {\"status\": \"flying\"}, allow_negative),\n        not is_vehicle(good | {\"odometerKm\": \"12\"}, allow_negative),\n        not is_vehicle(good | {\"name\": None}, allow_negative),\n        not is_vehicle(None, allow_negative),\n        not is_vehicle(good | {\"odometerKm\": float(\"inf\")}, allow_negative),\n        is_vehicle(good | {\"odometerKm\": 0}, allow_negative),\n    ]\n    reply_checks = [\n        handler(good_text, caught, allow_negative) == 200,\n        handler('{\"id\":\"v-1\"}', caught, allow_negative) == 422,\n        handler(\"null\", caught, allow_negative) == 422,\n        broken_status == 400,\n    ]\n    cli_checks = [cli([], allow_negative) == \"usage\", cli([good_text], allow_negative) == \"v-1\", cli(['{}'], allow_negative) == \"invalid\"]\n    return shared + reply_checks + (cli_checks if include_cli else [])\nbefore = test_results(False, False, False)\nafter = test_results(True, False, True)\nmutated = test_results(True, True, True)\nguarded = (sum(before), len(before)) == (11, 12) and (sum(after), len(after)) == (15, 15)\nmutation = sum(mutated) == 14 and len(mutated) == 15 and [i for i, outcome in enumerate(mutated) if not outcome] == [1]",
+    "claims": [
+      {
+        "var": "guarded",
+        "text": "npm test shows 15 pass, 0 fail.",
+        "expect": true
+      },
+      {
+        "var": "mutation",
+        "text": "isVehicle rejects a negative odometer",
+        "expect": true
+      }
+    ]
+  }
+]

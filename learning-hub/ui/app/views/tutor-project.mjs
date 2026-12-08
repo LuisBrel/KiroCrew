@@ -16,6 +16,7 @@ const STAGES = Object.freeze([
   {id: 'implement', label: '4. Build & Test'},
   {id: 'review', label: '5. Review'},
 ]);
+const RUNNER_LABELS = {'sql-suite': 'SQLite suite', 'python-tests': 'Python / unittest', markdown: 'Project brief'};
 
 // Persistent across Projects <-> Tutor tab switches so unsaved edits survive navigation.
 const DRAFT_BUFFERS = new Map();
@@ -101,7 +102,7 @@ export function createProjectQuickCard({api, getCourseId, onOpenProjectsTab, onC
         return h('li', {class: 'lh-project-quick-row'},
           h('div', null,
             h('strong', {text: p.title || p.project_id}),
-            h('div', {class: 'lh-small', text: `${stageLabel} · ${p.runner === 'sql-suite' ? 'SQLite suite' : 'Python / unittest'}`})),
+            h('div', {class: 'lh-small', text: `${stageLabel} · ${RUNNER_LABELS[p.runner] || RUNNER_LABELS['python-tests']}`})),
           openBtn);
       }));
       statusEl.textContent = '';

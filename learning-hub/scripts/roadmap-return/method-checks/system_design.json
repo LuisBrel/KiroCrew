@@ -1,0 +1,2189 @@
+[
+  {
+    "id": "roadmap-arithmetic-235a3d84d67a37",
+    "section": "Read a TLS handshake and a certificate failure",
+    "example": "Price the handshake and explain a name-only outage",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('40') + Fraction('25')) + Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "75"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-9871054655144f",
+    "section": "Time each hop of a request",
+    "example": "Read a baseline table",
+    "code": "from fractions import Fraction\ncalculated_1 = (((Fraction('1.09') + Fraction('1.28')) + Fraction('3.33')) + Fraction('29.61'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "35.31"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-1e9fe1edcbcd79",
+    "section": "Relate throughput, concurrency and latency",
+    "example": "A slow dependency doubles the service time",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('10') / Fraction('0.1'))\ncalculated_2 = (Fraction('190') / Fraction('100'))\ncalculated_3 = (Fraction('190') - Fraction('100'))\ncalculated_4 = (Fraction('5400') / Fraction('100'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "100"
+      },
+      {
+        "var": "calculated_2",
+        "text": "1.9"
+      },
+      {
+        "var": "calculated_3",
+        "text": "90"
+      },
+      {
+        "var": "calculated_4",
+        "text": "54"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-db81c3cfd6fcb1",
+    "section": "Estimate load and storage for a fleet",
+    "example": "Messages per second and bytes per day",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('10000') / Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1,000"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-49dc54f22cb47d",
+    "section": "Estimate load and storage for a fleet",
+    "example": "The fleet that reconnects all at once",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('11000') / Fraction('1000'))\ncalculated_2 = (Fraction('1000') + Fraction('1000'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "11"
+      },
+      {
+        "var": "calculated_2",
+        "text": "2,000"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-5a62a278ee3e38",
+    "section": "Compare scaling up and scaling out",
+    "example": "Size a small fleet for 1,000 rps",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('100') / Fraction('5'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "20"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-e46f77d8d909a2",
+    "section": "Compare scaling up and scaling out",
+    "example": "Scaling out does not help when the database is the limit",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('3000') / Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1,500"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-b4cc8c95b72c1a",
+    "section": "Compute hit ratio and effective latency",
+    "example": "A good mean, a bad tail, and a cold cache",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('0.9') * Fraction('2')) + (Fraction('0.1') * Fraction('52')))\ncalculated_2 = (Fraction('1000') * (Fraction('1') - Fraction('0.9')))\ncalculated_3 = (Fraction('1') - (Fraction('150') / Fraction('1000')))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "7.0"
+      },
+      {
+        "var": "calculated_2",
+        "text": "100"
+      },
+      {
+        "var": "calculated_3",
+        "text": "0.85"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-4d6cd357bb0e41",
+    "section": "Implement cache-aside with TTL and LRU",
+    "example": "Size the bound from a sweep on a skewed workload",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('0.827') * Fraction('2')) + (Fraction('0.173') * Fraction('52')))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "10.65"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-dbc912f0e02b0c",
+    "section": "Invalidate and version cache entries",
+    "example": "Data that changes every minute, and the late-fill race",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('10') * Fraction('15'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "150"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-27792dec15d023",
+    "section": "Prevent a cache stampede",
+    "example": "1,000 different keys expire together: jitter, not coalescing",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('1000') / Fraction('150'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "6.7"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-cbbbec8e484376",
+    "section": "Choose consistency for fleet data items",
+    "example": "Position versus map tiles",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('5') + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "8"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-574cc0674b70b3",
+    "section": "Explain what a queue changes",
+    "example": "Size the backlog after a burst",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('4000') / Fraction('200'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "20"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-dd4ddb225c563e",
+    "section": "Explain what a queue changes",
+    "example": "Queue or direct call for three features",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('600') * Fraction('0.25'))\ncalculated_2 = (Fraction('200') / Fraction('4'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "150"
+      },
+      {
+        "var": "calculated_2",
+        "text": "50"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-6b0ea95311caf7",
+    "section": "Apply backpressure and drain a backlog",
+    "example": "Bound the queue and see the producer slow down",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('100') / Fraction('50'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "2"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-4449b2f0ee1542",
+    "section": "Add a circuit breaker",
+    "example": "Trace the breaker states by hand",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('1.5') - Fraction('1.0'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "0.5"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7b4488b0a01cee",
+    "section": "Rate limit with a token bucket",
+    "example": "Predict and measure the allowed count over 10 seconds",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('5') * Fraction('10')) + Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "60"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-af244a63ffe955",
+    "section": "Isolate pools with bulkheads",
+    "example": "Size two pools with Little's law",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('20') * Fraction('0.1'))\ncalculated_2 = (Fraction('30') * Fraction('0.05'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "2.0"
+      },
+      {
+        "var": "calculated_2",
+        "text": "1.5"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-6657bfd84c4d8a",
+    "section": "Isolate pools with bulkheads",
+    "example": "How fast a hanging dependency drains a shared pool, and the full defence",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('20') * Fraction('2'))\ncalculated_2 = (Fraction('8') / Fraction('20'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "40"
+      },
+      {
+        "var": "calculated_2",
+        "text": "0.4"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-6f4b01a688007f",
+    "section": "Define an SLI, SLO and alarm",
+    "example": "Error budget in minutes",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('43200') * Fraction('0.001'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "43.2"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-1d7523e4815043",
+    "section": "Define an SLI, SLO and alarm",
+    "example": "A slow brownout that the threshold misses",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('360') * Fraction('0.015'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "5.4"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-3323758540a881",
+    "section": "Write the opening sections of a design document",
+    "example": "Write the estimate section",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('10000') / Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "1,000"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-a831ed1502a5fb",
+    "section": "Compare three options with trade-offs",
+    "example": "Score three options",
+    "code": "from fractions import Fraction\ncalculated_1 = ((((Fraction('12') + Fraction('10')) + Fraction('3')) + Fraction('8')) + Fraction('5'))\ncalculated_2 = ((((Fraction('12') + Fraction('8')) + Fraction('6')) + Fraction('8')) + Fraction('4'))\ncalculated_3 = ((((Fraction('9') + Fraction('6')) + Fraction('15')) + Fraction('8')) + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "38"
+      },
+      {
+        "var": "calculated_2",
+        "text": "38"
+      },
+      {
+        "var": "calculated_3",
+        "text": "41"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-ca3f4e488227a2",
+    "section": "Compare three options with trade-offs",
+    "example": "Test the sensitivity and write the decision record",
+    "code": "from fractions import Fraction\ncalculated_1 = ((((Fraction('12') + Fraction('10')) + Fraction('1')) + Fraction('8')) + Fraction('5'))\ncalculated_2 = ((((Fraction('12') + Fraction('8')) + Fraction('2')) + Fraction('8')) + Fraction('4'))\ncalculated_3 = ((((Fraction('9') + Fraction('6')) + Fraction('5')) + Fraction('8')) + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "36"
+      },
+      {
+        "var": "calculated_2",
+        "text": "34"
+      },
+      {
+        "var": "calculated_3",
+        "text": "31"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-63de534ae399bd",
+    "section": "Compare three options with trade-offs",
+    "example": "A cost cue changes the table",
+    "code": "from fractions import Fraction\ncalculated_1 = ((((Fraction('6') + Fraction('6')) + Fraction('15')) + Fraction('8')) + Fraction('2'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "37"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-4aadf42003b480",
+    "section": "Review a design against the six pillars",
+    "example": "Reliability against cost",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('3000') / Fraction('500'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "6"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7ac5fd88f9dbe1",
+    "section": "Use a repeatable design framework",
+    "example": "Build a card that sums to 45",
+    "code": "from fractions import Fraction\ncalculated_1 = (((((((Fraction('6') + Fraction('4')) + Fraction('4')) + Fraction('5')) + Fraction('8')) + Fraction('9')) + Fraction('6')) + Fraction('3'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "45"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-14fc395defc45a",
+    "section": "Use a repeatable design framework",
+    "example": "Recover when step 2 overruns",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('14') - Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "4"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-40804208d52ba3",
+    "section": "Resolve a name and read a DNS answer",
+    "example": "Encode a name into question bytes",
+    "code": "from fractions import Fraction\ncalc_1 = ((((1 + 3) + (1 + 10)) + (1 + 7)) + 1)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "24"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-c0c5c0d6255f69",
+    "section": "Resolve a name and read a DNS answer",
+    "example": "Read the record type, TTL and address from a response",
+    "code": "from fractions import Fraction\ncalc_1 = Fraction(0x12c)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "300"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-3c66adc0af9fe9",
+    "section": "Build a round-robin balancer with health checks",
+    "example": "Stop a backend and read the gap",
+    "code": "from fractions import Fraction\ncalc_1 = (2 * (Fraction('0.5') + Fraction('0.4')))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1.8"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-086f6bcdaf34aa",
+    "section": "Time each hop of a request",
+    "example": "Find an injected 80 ms delay",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('84.64') - Fraction('3.33'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "81.31"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-718a062efcdd2c",
+    "section": "Know latency orders of magnitude",
+    "example": "Is a thousand memory reads cheaper than one database call?",
+    "code": "from fractions import Fraction\ncalc_1 = (2 / Fraction('0.1'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "20"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-0f02c38836bc07",
+    "section": "Know latency orders of magnitude",
+    "example": "A dashboard endpoint that runs 30 queries across Regions",
+    "code": "from fractions import Fraction\ncalc_1 = (30 * 80)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "2,400"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-6e6c03a64d68b0",
+    "section": "Compute percentiles from raw timings",
+    "example": "Percentiles of ten lines by hand, then by script",
+    "code": "import math\nfrom fractions import Fraction\ncalc_1 = math.ceil((Fraction('0.5') * 10))\ncalc_2 = math.ceil(Fraction('9.5'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "5"
+      },
+      {
+        "var": "calc_2",
+        "text": "10"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-621735f53d31fd",
+    "section": "Relate throughput, concurrency and latency",
+    "example": "How many requests are in flight?",
+    "code": "from fractions import Fraction\ncalc_1 = (500 * Fraction('0.2'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "100"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-e0c2cde520ed68",
+    "section": "Relate throughput, concurrency and latency",
+    "example": "Check the done_when example with the simulation",
+    "code": "from fractions import Fraction\ncalc_1 = (200 * Fraction('0.05'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "10.0"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-5f04693504c0e9",
+    "section": "Convert availability to downtime",
+    "example": "Downtime allowed by 99.9% in a month",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('0.001') * 43200)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "43.2"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-1df2ecf44c06a9",
+    "section": "Combine availabilities in series and parallel",
+    "example": "Three parts in a row",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('0.002997') * 43200)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "129.5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-2e902261fbb26e",
+    "section": "Show the utilisation knee",
+    "example": "Predict the mean with the formula",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('0.1') / (1 - Fraction('0.5')))\ncalc_2 = (Fraction('0.1') / (1 - Fraction('0.8')))\ncalc_3 = (Fraction('0.1') / (1 - Fraction('0.9')))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.200"
+      },
+      {
+        "var": "calc_2",
+        "text": "0.500"
+      },
+      {
+        "var": "calc_3",
+        "text": "1.000"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-a7f5efa924e811",
+    "section": "Explain autoscaling signals and limits",
+    "example": "Autoscaling hits the database: where the maximum must stop",
+    "code": "from fractions import Fraction\ncalc_1 = (600 * Fraction('0.25'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "150"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-68cf6ef188c8f1",
+    "section": "Compare write-through, write-behind and read-through",
+    "example": "Choose a policy for a fleet position cache",
+    "code": "from fractions import Fraction\ncalc_1 = (10000 / 5)\ncalc_2 = (2000 / 500)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "2000"
+      },
+      {
+        "var": "calc_2",
+        "text": "4"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-3d48d808ca7c53",
+    "section": "Set timeouts and deadlines",
+    "example": "Derive the timeout and the deadline from p99.9",
+    "code": "from fractions import Fraction\ncalc_1 = ((3 * Fraction('0.125')) + (Fraction('0.05') + Fraction('0.1')))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "0.525"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-8c9b0e039a17c8",
+    "section": "Shed load to protect goodput",
+    "example": "Predict the collapse without shedding",
+    "code": "from fractions import Fraction\ncalc_1 = (200 - 100)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "100"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-f15e261438d622",
+    "section": "Define an SLI, SLO and alarm",
+    "example": "Alarm that fires on the bad hour and stays quiet on the good hour",
+    "code": "from fractions import Fraction\ncalc_1 = ((1252 / 59722)) * 100\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "2.1"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-0519d2abdcbe12",
+    "section": "Write the opening sections of a design document",
+    "example": "The outage that changes the peak",
+    "code": "from fractions import Fraction\ncalc_1 = (10000 * 60)\ncalc_2 = (600000 / 300)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "600,000"
+      },
+      {
+        "var": "calc_2",
+        "text": "2,000"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-c9d7d471cf50d9",
+    "section": "Write a failure-mode table",
+    "example": "Compute backlog and drain time",
+    "code": "from fractions import Fraction\ncalc_1 = (1000 * 1800)\ncalc_2 = (2000 - 1000)\ncalc_3 = (1800000 / 1000)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1,800,000"
+      },
+      {
+        "var": "calc_2",
+        "text": "1,000"
+      },
+      {
+        "var": "calc_3",
+        "text": "1,800"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-e03f0733d8c20f",
+    "section": "Use a repeatable design framework",
+    "example": "Fill the URL shortener skeleton with numbers",
+    "code": "from fractions import Fraction\ncalc_1 = ((100000000 * 12) * 5)\ncalc_2 = (62 ** int(7))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "6,000,000,000"
+      },
+      {
+        "var": "calc_2",
+        "text": "3,521,614,606,208"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-88eb59df24b043",
+    "section": "Score an answer with a rubric",
+    "example": "Catch score inflation on a strong answer",
+    "code": "from fractions import Fraction\ncalc_1 = (2000 * 200)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "400,000"
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-001",
+    "section": "Draw the path and mark failure points",
+    "example": "Match four symptoms to hops",
+    "code": "path = 'name route port TLS balancer app database'.split()\ndiagnostics = [('getaddrinfo failed', 'lookup'), ('ConnectionRefusedError', 'tcp reset'),\n               ('timed out waiting for first byte after the connection opened', 'response read'),\n               ('Hostname mismatch', 'certificate verification')]\nstages = {'lookup': ('name',), 'tcp reset': ('port',), 'response read': ('app', 'database'),\n          'certificate verification': ('TLS',)}\nhops = [tuple(path.index(stage) + 1 for stage in stages[operation]) for _, operation in diagnostics]\nverified = hops == [(1,), (3,), (6, 7), (4,)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(a) hop 1, (b) hop 3, (c) hop 6 (possibly 7), (d) hop 4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-002",
+    "section": "Draw the path and mark failure points",
+    "example": "Locate the failing hop in a sample trace",
+    "code": "trace = '''\n10:02:11.004 resolve shop.fleet-demo.example -> 192.0.2.17 (6 ms)\n10:02:11.052 tcp connect 192.0.2.17:443 ok (46 ms)\n10:02:11.098 tls TLSv1.3 ok, subject shop.fleet-demo.example (45 ms)\n10:02:11.131 GET /trucks/7 -> 500 Internal Server Error (33 ms)\n10:02:11.131 app log: sqlite3.OperationalError: no such table: truck\n'''.strip().splitlines()\nby_stage = {line.split()[1]: line for line in trace}\nstatus = int(by_stage['GET'].split(' -> ')[1].split()[0])\nexception, detail = by_stage['app'].split('log: ')[1].split(': ', 1)\npath = 'name route port tls balancer app database'.split()\nowners = {'sqlite3': 'database'}\nhop = path.index(owners[exception.split('.')[0]]) + 1\nverified = hop == 7 and detail.startswith('no such table: ') and status == 500 and all(\n    ' ok' in by_stage[stage] for stage in ('tcp', 'tls'))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Hop 7 (database) failed: the table is missing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-003",
+    "section": "Draw the path and mark failure points",
+    "example": "A payment POST times out: what do you know?",
+    "code": "# Model two executions that produce the same observed timeout.\ndef run(first_commits, keys):\n    records, seen, replies = 0, set(), []\n    for commits, key, reply_delivered in zip((first_commits, True), keys, (False, True)):\n        if commits and (key is None or key not in seen):\n            records += 1\n            if key is not None:\n                seen.add(key)\n        replies.append('201' if reply_delivered else 'timeout')\n    return replies[0], records\nplain = [run(commits, [None, None]) for commits in (False, True)]\nkeyed = [run(commits, ['charge-1', 'charge-1']) for commits in (False, True)]\nverified = len({result for result, _ in plain}) == 1 and {n for _, n in plain} == {1, 2} and all(\n    n == 1 for _, n in keyed)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the result is UNKNOWN. A plain retry is not safe",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-004",
+    "section": "Resolve a name and read a DNS answer",
+    "example": "Plan a server move with a TTL",
+    "code": "move = 14 * 3600\nlower_at = 13 * 3600 + 30 * 60\nold_ttl, new_ttl, clients = 300, 30, 1000\nlast_old_ttl_expiry = lower_at - 1 + old_ttl\nlast_old_address_expiry = move - 1 + new_ttl\nrates = [round(clients / ttl, 1) for ttl in (old_ttl, new_ttl)]\nverified = rates == [3.3, 33.3] and last_old_ttl_expiry < move and 0 < last_old_address_expiry - move < new_ttl\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Query rate rises from 3.3/s to 33.3/s while the TTL is low.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-005",
+    "section": "Read a TLS handshake and a certificate failure",
+    "example": "Read the negotiated version, cipher and subject",
+    "code": "from collections import Counter\nnegotiated_line = '[good] TLSv1.3, cipher TLS_AES_256_GCM_SHA384, subject CN=localhost.'\nsan_line = \"(('DNS', 'localhost'), ('IP Address', '127.0.0.1'))\"\nversion, cipher, subject = negotiated_line.removeprefix('[good] ').rstrip('.').split(', ')\nentries = [tuple(entry.split(\"', '\")) for entry in san_line[3:-3].split(\"'), ('\")]\nname_types = Counter(kind for kind, _ in entries)\nverified = (version, cipher.removeprefix('cipher '), subject.removeprefix('subject ')) == (\n    'TLSv1.3', 'TLS_AES_256_GCM_SHA384', 'CN=localhost') and name_types == {'DNS': 1, 'IP Address': 1} and {\n    name for _, name in entries} == {'localhost', '127.0.0.1'}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "TLSv1.3, cipher TLS_AES_256_GCM_SHA384, subject CN=localhost, allowed names localhost and 127.0.0.1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-006",
+    "section": "Read a TLS handshake and a certificate failure",
+    "example": "Cause and explain a hostname mismatch and an untrusted issuer",
+    "code": "def verify_certificate(name, issuer, trusted, sans):\n    if issuer not in trusted:\n        return 18\n    if name not in sans:\n        return 62\n    return 0\nsans = {'localhost', '127.0.0.1'}\ntarget, issuer = 'api.fleet-demo.example', 'fixture'\ntrusted = {issuer}\nmismatch = verify_certificate(target, issuer, trusted, sans)\nuntrusted = verify_certificate('localhost', issuer, set(), sans)\nafter_reissue = verify_certificate(target, issuer, trusted, sans | {target})\nafter_trust = verify_certificate('localhost', issuer, trusted, sans)\nverified = (mismatch, untrusted, after_reissue, after_trust) == (62, 18, 0, 0)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Mismatch (code 62): wrong name for the certificate",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-007",
+    "section": "Choose layer 4 or layer 7 balancing",
+    "example": "Fill the two-row table",
+    "code": "flows = [('TCP', 'client', port, 'balancer', 443) for port in (51100, 51101)]\nrequests = ['/api/vehicles', '/web/home']\nconnection_routes = [sum(flow[2:5:2]) % 2 for flow in flows]\nsame_flow = [sum(flows[0][2:5:2]) % 2 for _ in requests]\nhttp_routes = ['api' if path.startswith('/api/') else 'web' for path in requests]\ndef transfer(payload, listener):\n    return payload if listener == 'TCP' else payload.removeprefix('TLS:')\nverified = len(set(connection_routes)) == 2 and len(set(same_flow)) == 1 and http_routes == ['api', 'web'] and (\n    transfer('TLS:GET /api/vehicles', 'TCP'), transfer('TLS:GET /api/vehicles', 'HTTPS')) == (\n    'TLS:GET /api/vehicles', 'GET /api/vehicles')\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "L4: connection fields; pass-through TLS on TCP; use raw TCP or static IP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-008",
+    "section": "Choose layer 4 or layer 7 balancing",
+    "example": "Pick a balancer for three requirements",
+    "code": "capabilities = {'L4': {'static IP', 'raw TCP', 'encrypted pass-through'},\n                'L7': {'HTTP path', 'HTTPS termination'}}\nrequirements = [{'HTTP path'}, {'static IP', 'raw TCP'}, {'encrypted pass-through'}]\nchoices = [[layer for layer, support in capabilities.items() if need <= support] for need in requirements]\nlistener = ('TCP', 443) if 'encrypted pass-through' in capabilities[choices[-1][0]] else ('HTTPS', 443)\nverified = choices == [['L7'], ['L4'], ['L4']] and listener == ('TCP', 443)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(a) L7, (b) L4, (c) L4 with a TCP pass-through listener on 443.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-009",
+    "section": "Choose layer 4 or layer 7 balancing",
+    "example": "A busy connection on layer 4 and a certificate move",
+    "code": "from collections import Counter\n# Example source ports whose parity gives the stated hash placement.\nflows = [(51000, 900), (51002, 100), (51004, 100), (51005, 100)]\nl4 = Counter()\nfor port, volume in flows:\n    l4[port % 2] += volume\nl7 = Counter(request % 2 for request in range(sum(volume for _, volume in flows)))\ncertificate = {'app': {'api.fleet-demo.example'}, 'balancer': set()}\nname = 'api.fleet-demo.example'\nverified = [l4[0], l4[1], l7[0], l7[1]] == [1100, 100, 600, 600] and (\n    name in certificate['app'] and name not in certificate['balancer'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "L4 gives 1100/100 in the model, L7 gives 600/600",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-010",
+    "section": "Build a round-robin balancer with health checks",
+    "example": "Healthy rotation over two backends",
+    "code": "from collections import Counter\nfrom itertools import cycle, islice\nbackends = [('A', 9001, True), ('B', 9002, True)]\nhealthy = [name for name, _, passes_probe in backends if passes_probe]\ncounts = Counter(islice(cycle(healthy), 20))\nverified = counts == {'A': 10, 'B': 10}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "10 for A and 10 for B",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-011",
+    "section": "Build a round-robin balancer with health checks",
+    "example": "The backend that accepts but never answers",
+    "code": "from itertools import cycle, islice\ndef route(probe_results):\n    timeout = 0.4\n    healthy = [name for name, reply_at in probe_results.items() if reply_at is not None and reply_at <= timeout]\n    return list(islice(cycle(healthy or list(probe_results)), 4))\nverified = route({'A': 0.01, 'B': None}) == ['A'] * 4 and route({'A': None, 'B': None}) == ['A', 'B'] * 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "if all are unhealthy the balancer fails open and tries everyone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-012",
+    "section": "Diagnose four injected faults with a fixed checklist",
+    "example": "A wrong name",
+    "code": "reading = '1 name    FAIL gaierror 11001: getaddrinfo failed'\nstep, stage, outcome, error, detail = reading.split(maxsplit=4)\nreason, operation = detail.split(': ', 1)\nverified = int(step) == 1 and stage == 'name' and outcome == 'FAIL' and error == 'gaierror' and (\n    int(reason), operation) == (11001, 'getaddrinfo failed')\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Proof: gaierror 11001 getaddrinfo failed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-013",
+    "section": "Diagnose four injected faults with a fixed checklist",
+    "example": "Closed port or stopped service?",
+    "code": "def diagnose(port, listeners):\n    if port not in listeners:\n        return 4, 'ConnectionRefusedError'\n    status = 200 if listeners[port]['healthy_backends'] else 502\n    return (5, status) if status >= 500 else None\nlisteners = {9000: {'healthy_backends': []}}\nverified = diagnose(9999, listeners) == (4, 'ConnectionRefusedError') and diagnose(9000, listeners) == (5, 502)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A fails at step 4 (port, refused). B fails at step 5 (service, HTTP 502 from the balancer).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-014",
+    "section": "Diagnose four injected faults with a fixed checklist",
+    "example": "The one-second timeout that lies",
+    "code": "def connect(timeout, response_at, listening):\n    if response_at is None or response_at > timeout:\n        return 3, 'timeout'\n    if not listening:\n        return 4, 'ConnectionRefusedError'\n    return 5, 'connected'\nverified = [connect(limit, 2.04, False) for limit in (1, 5)] == [\n    (3, 'timeout'), (4, 'ConnectionRefusedError')] and connect(5, None, False) == (3, 'timeout')\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "with 5 s the failure is ConnectionRefusedError at step 4 (closed port)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-015",
+    "section": "Know latency orders of magnitude",
+    "example": "Compare my five measurements with the reference",
+    "code": "measured_us = [90 / 1000, 1.6, 558.7, 196.8, 2.6]\nreference_us = [100 / 1000, 2, 500, 500]\nratios = [value / ref for value, ref in zip(measured_us, reference_us)]\nverified = all(0.8 <= ratio <= 1.2 for ratio in ratios[:3]) and all(\n    1 / 3 <= ratio <= 3 for ratio in ratios) and round(ratios[-1], 2) == 0.39 and 2 < measured_us[-1] < 100\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Dict, SHA-256 and fsync are within 20% of the reference",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-016",
+    "section": "Compute percentiles from raw timings",
+    "example": "Why a page that calls 5 backends is slower than any backend's p95",
+    "code": "import random\nrng = random.Random(7)\ncalls_per_page = 5\n# Independent calls with the example's 1% exceedance probability.\nprobability = 1 - (1 - 0.01) ** calls_per_page\npages = 20000\nobserved = sum(max(rng.random() for _ in range(calls_per_page)) > 0.99 for _ in range(pages)) / pages\n# Page p95 is governed by the backend quantile obtained by inverting F_page = F_backend^5.\nbackend_quantile = 0.95 ** (1 / calls_per_page)\nverified = round(probability * 100, 1) == 4.9 and abs(observed - probability) < 0.005 and (\n    0.95 < backend_quantile < 0.99)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About 4.9% of pages are slow",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-017",
+    "section": "Show the utilisation knee",
+    "example": "Simulate the single-queue server and fill the table",
+    "code": "import random\ndef run(utilization):\n    rng = random.Random(7)\n    arrival, free_at = 0.0, 0.0\n    kept = []\n    for i in range(400000):\n        arrival += rng.expovariate(utilization / 0.100)\n        free_at = max(arrival, free_at) + rng.expovariate(1 / 0.100)\n        if i >= 40000:\n            kept.append(free_at - arrival)\n    kept.sort()\n    return round(1000 * sum(kept) / len(kept)), round(1000 * kept[int(0.99 * len(kept))])\nverified = [run(rho) for rho in (0.50, 0.70, 0.85, 0.95, 0.99)] == [\n    (199, 924), (330, 1551), (639, 2882), (1791, 7366), (6754, 21211)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "50% -> 199/924; 70% -> 330/1551; 85% -> 639/2882; 95% -> 1791/7366; 99% -> 6754/21211",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-018",
+    "section": "Show the utilisation knee",
+    "example": "The 99% row looks too good: short run versus long run",
+    "code": "import math\nimport random\nrng = random.Random(7)\narrival, free_at, samples, total, above_short_p99 = 0.0, 0.0, 0, 0.0, 0\nhistogram = [0] * 1001\n# Bin in 100 ms increments; 100+ s is the last bin.\nfor i in range(4000000):\n    arrival += rng.expovariate(0.99 / 0.1)\n    free_at = max(arrival, free_at) + rng.expovariate(10)\n    if i >= 400000:\n        delay = free_at - arrival\n        total += delay\n        samples += 1\n        histogram[min(int(delay * 10), 1000)] += 1\n        above_short_p99 += delay > 21.211\nseen, p99 = 0, None\nfor index, count in enumerate(histogram):\n    seen += count\n    if seen > 0.99 * samples:\n        p99 = index / 10\n        break\ntheory = 0.1 / (1 - 0.99)\nverified = abs(total / samples - theory) < 0.5 and abs(p99 - theory * math.log(100)) < 1 and (\n    above_short_p99 > 0.05 * samples)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the longer run confirms about 10 s mean and 46 s p99",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-019",
+    "section": "Explain autoscaling signals and limits",
+    "example": "Write the policy and test options in the simulation",
+    "code": "import math\ndef simulate(cooldown, maximum, count_pending):\n    serving, pending, last_scale, peak, overloaded = 3, [], -1000, 3, 0\n    for second in range(1201):\n        serving += sum(ready <= second for ready in pending)\n        pending = [ready for ready in pending if ready > second]\n        offered = 100 if second < 300 else min(600, 100 + (second - 300) * 500 / 300)\n        if second % 60 == 0 and second - last_scale >= cooldown:\n            desired = math.ceil(serving * (offered / (serving * 50)) / 0.60)\n            add = min(desired - serving - (len(pending) if count_pending else 0),\n                      maximum - serving - len(pending))\n            if add > 0:\n                pending.extend([second + 90] * add)\n                last_scale = second\n        peak = max(peak, serving + len(pending))\n        overloaded += offered > serving * 50\n    return peak, overloaded\nverified = [simulate(*case) for case in [(0, 24, False), (120, 24, False), (60, 24, True), (0, 6, True)]] == [\n    (24, 118), (20, 208), (20, 177), (6, 840)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "count pending + cooldown 60: peak 20, 177 s",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "max 6: 840 s",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-020",
+    "section": "Find the bottleneck with a method",
+    "example": "Run the overloaded service, name the limit, move it",
+    "code": "# Reference counters, with a capacity cross-check from the service demands.\nfrom fractions import Fraction\nclients, cpu_ms, db_ms = 24, 2, 20\npool4, pool8 = 4, 8\ncpu_ceiling = 1000 / cpu_ms\ndb_ceilings = [n * 1000 / db_ms for n in (pool4, pool8)]\nrow4 = dict(rps=153.9, db_util=89.6, waiting=20.0, errors=135, cpu_util=38.3)\nrow8 = dict(rps=303.9, errors=112)\nrelative_gain = Fraction(str(row8['rps'])) / Fraction(str(row4['rps']))\nverified = db_ceilings[0] < db_ceilings[1] < cpu_ceiling and row4['waiting'] / clients > 0.8 and (\n    row4['db_util'] > 2 * row4['cpu_util'] and 1.9 < relative_gain < 2 and row8['errors'] < row4['errors'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "pool 4 -> 8 raises throughput from 153.9 to 303.9 requests per second.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-021",
+    "section": "Find the bottleneck with a method",
+    "example": "The limit moves: pool 16 barely helps",
+    "code": "pool_sizes, rates, busy_cpu = [8, 16], [303.9, 335.7], [0.682, 0.860]\ngained = rates[1] / rates[0] - 1\nestimated_cpu_ceilings = [rate / busy for rate, busy in zip(rates, busy_cpu)]\ndb_ceilings = [pool / 0.02 for pool in pool_sizes]\nverified = round(gained * 100) == 10 and db_ceilings[1] > estimated_cpu_ceilings[1] and (\n    busy_cpu[1] > busy_cpu[0] and gained < 0.15)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "throughput +10% over pool 8",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-022",
+    "section": "Implement cache-aside with TTL and LRU",
+    "example": "Write the cache and watch a miss fill it",
+    "code": "from collections import OrderedDict\ncache, calls, counts = OrderedDict(), [], [0, 0]\ndef read(key, now):\n    if key in cache and cache[key][1] > now:\n        counts[0] += 1\n        cache.move_to_end(key)\n        return cache[key][0]\n    counts[1] += 1\n    calls.append(key)\n    value = 'row-' + key\n    cache[key] = (value, now + 10)\n    cache.move_to_end(key)\n    if len(cache) > 2:\n        cache.popitem(last=False)\n    return value\nbefore = 'a' in cache\nvalue = read('a', 0)\nafter_first = ('a' in cache, counts[:], calls[:])\nread('b', 1)\nread('c', 2)\nevicted = 'a' not in cache\nread('b', 11)\nverified = not before and value == 'row-a' and after_first == (True, [0, 1], ['a']) and evicted and calls.count('b') == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "True 0 1: the miss called the source and filled the cache.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-023",
+    "section": "Compare write-through, write-behind and read-through",
+    "example": "Run the three policies and read the numbers",
+    "code": "updates = [(f'v{i}', i) for i in range(1, 13)]\nwrite_through, write_behind, dirty = {}, {}, {}\nfor key, value in updates:\n    write_through[key] = value\n    dirty[key] = value\n    if len(dirty) >= 5:\n        write_behind.update(dirty)\n        dirty.clear()\ndirty.clear()\nlost = list(key for key in write_through if key not in write_behind)\ncache, source_reads = {}, 0\nfor key, _ in updates * 3:\n    if key not in cache:\n        cache[key] = write_through[key]\n        source_reads += 1\nreads_before_crash = source_reads\ncache.clear()\nif updates[0][0] not in cache:\n    cache[updates[0][0]] = write_through[updates[0][0]]\n    source_reads += 1\nverified = len(write_through) == 12 and len(write_behind) == 10 and lost == ['v11', 'v12'] and (\n    reads_before_crash, source_reads) == (12, 13)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Write-through: 12 store writes, nothing lost. Write-behind: 10 store writes, v11 and v12 lost. Read-through: 12 store reads for 36 requests",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-024",
+    "section": "Compare write-through, write-behind and read-through",
+    "example": "Count the write savings of write-behind",
+    "code": "pings = [(f'v{i % 3}', i) for i in range(30)]\nwrites_through, writes_behind, dirty = [], [], {}\nfor key, value in pings:\n    writes_through.append((key, value))\n    dirty[key] = value\n    if len(dirty) >= 4:\n        writes_behind.extend(dirty.items())\n        dirty.clear()\nbefore_flush = len(writes_behind)\nwrites_behind.extend(dirty.items())\nverified = (len(writes_through), len(writes_behind), before_flush) == (30, 3, 0) and (\n    dict(writes_behind) == {'v0': 27, 'v1': 28, 'v2': 29} and len(writes_through) / len(writes_behind) == 10)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Write-through makes 30 store writes. Write-behind makes 3, a 10x saving",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-025",
+    "section": "Invalidate and version cache entries",
+    "example": "Reproduce a stale read and fix it with invalidation",
+    "code": "def rename_and_read(invalidate):\n    source, cache = {'van1': 'Van 1'}, {}\n    def read(key, t):\n        if key not in cache or cache[key][1] <= t:\n            cache[key] = (source[key], t + 60)\n        return cache[key][0]\n    read('van1', 0)\n    source['van1'] = 'Van 1 (spare)'\n    if invalidate:\n        cache.pop('van1', None)\n    return read('van1', 1), source['van1']\nold, expected = rename_and_read(False)\nfresh, _ = rename_and_read(True)\nverified = old == 'Van 1' and expected == 'Van 1 (spare)' and old != expected and fresh == expected\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Without invalidation the test fails with 'Van 1' != 'Van 1 (spare)'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-026",
+    "section": "Invalidate and version cache entries",
+    "example": "Compare three fixes and their costs",
+    "code": "ttl = 60\ndef read(cache, key, source, t):\n    if key not in cache or t >= cache[key][1]:\n        cache[key] = (source, t + ttl)\n    return cache[key][0]\ncache = {}\nread(cache, 'van1', 'Van 1', 0)\nrenamed = 'Van 1 (spare)'\nat_edge = (read(cache, 'van1', renamed, 59.9), read(cache, 'van1', renamed, 60))\ncache.clear()\nread(cache, 'van1', 'Van 1', 0)\ncache.pop('van1')\ninvalidated = read(cache, 'van1', renamed, 1)\nversion_cache, source, version = {}, 'Van 1', 1\nfor i in range(5):\n    read(version_cache, ('van1', version), source, i)\n    source = f'name{i}'\n    version += 1\nold_versions = sum(v < version for _, v in version_cache)\ncurrent = read(version_cache, ('van1', version), source, 5)\nverified = at_edge == ('Van 1', renamed) and invalidated == renamed and old_versions == 5 and current == 'name4'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "leaves old entries (5 left after 5 renames)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-027",
+    "section": "Prevent a cache stampede",
+    "example": "50 concurrent misses: 50 calls versus 1 call",
+    "code": "def burst(coalesce):\n    pending, cache, backend_calls, replies = {}, {}, 0, {}\n    key = 'k'\n    for caller in range(50):\n        if coalesce and key in pending:\n            pending[key].append(caller)\n        else:\n            backend_calls += 1\n            pending[key if coalesce else caller] = [caller]\n    for waiters in pending.values():\n        cache[key] = 'row-' + key\n        for caller in waiters:\n            replies[caller] = cache[key]\n    return backend_calls, len(replies), set(replies.values())\nverified = burst(False) == (50, 50, {'row-k'}) and burst(True) == (1, 50, {'row-k'})\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Without protection: 50 backend calls. With coalescing: 1 backend call, and all 50 callers still get the answer.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-028",
+    "section": "Prevent a cache stampede",
+    "example": "What happens when the leader fails",
+    "code": "waiters, replies, cache, calls = list(range(5)), {}, {}, 0\nkey = 'k'\nwhile waiters:\n    leader, followers = waiters[0], waiters[1:]\n    calls += 1\n    wake = False\n    try:\n        if calls == 1:\n            raise RuntimeError('backend timeout')\n        cache[key] = 'row-' + key\n        replies[leader] = cache[key]\n    except RuntimeError as err:\n        replies[leader] = 'error: ' + str(err)\n    finally:\n        wake = True\n    waiters = followers if wake else []\n    if key in cache:\n        for follower in waiters:\n            replies[follower] = cache[key]\n        waiters = []\nverified = calls == 2 and list(replies.values()) == ['error: backend timeout'] + ['row-k'] * 4\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2 backend calls. One caller gets the error and four get 'row-k'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-029",
+    "section": "Replicate leader to followers and read stale data",
+    "example": "Write, read from a lagging follower, watch it catch up",
+    "code": "writes = [(0, 'status', 'loaded')] + [(0, 'odometer', 1000 + i) for i in range(3)]\ndef snapshot(at_ms, delay_ms):\n    state = {'status': 'idle'}\n    applied = 0\n    for sent, key, value in writes:\n        if sent + delay_ms <= at_ms:\n            state[key] = value\n            applied += 1\n    return state['status'], len(writes) - applied\nverified = [[snapshot(t, delay) for delay in (200, 500)] for t in (8, 322, 732)] == [\n    [('idle', 4), ('idle', 4)], [('loaded', 0), ('idle', 4)], [('loaded', 0), ('loaded', 0)]]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "At +322 ms f1 returns `loaded` and f2 still `idle` (f2 is 4 writes behind).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-030",
+    "section": "Replicate leader to followers and read stale data",
+    "example": "Make the write wait: synchronous replication costs write time",
+    "code": "def replicate(wait_for, delays):\n    ordered = sorted(delays)\n    returned = ordered[wait_for - 1] if wait_for else 0\n    return returned, tuple('loaded' if delay <= returned else None for delay in delays)\nverified = [replicate(n, (200, 500)) for n in range(3)] == [\n    (0, (None, None)), (200, ('loaded', None)), (500, ('loaded', 'loaded'))]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Async: 0 ms, followers empty.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "f1 has it and f2 does not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-031",
+    "section": "Replicate leader to followers and read stale data",
+    "example": "Fail over to a lagging follower and count the lost writes",
+    "code": "acks = {order: (order - 1) * 100 for order in range(1, 6)}\ncrash_ms = 500\nlost = [{order for order, sent in acks.items() if sent + lag > crash_ms} for lag in (50, 250)]\nverified = lost == [set(), {4, 5}] and len(lost[1]) == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Orders 4 and 5 are lost, because f2 was 2 writes behind.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-032",
+    "section": "Decide when stale reads are acceptable",
+    "example": "Measure lag and fill the decision table",
+    "code": "import random\nrng = random.Random(42)\ndelays = []\nfor _ in range(1000):\n    lag = 40 + rng.expovariate(1 / 60)\n    if rng.random() < 0.02:\n        lag += rng.uniform(500, 2500)\n    delays.append(lag)\ndelays.sort()\npercentiles = [round(delays[int(len(delays) * p)]) for p in (0.50, 0.95, 0.99)]\nstale = [round(100 * sum(lag > gap for lag in delays) / len(delays), 1) for gap in (30000, 300, 0)]\nverified = percentiles == [84, 245, 1802] and stale == [0.0, 3.6, 100.0]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Lag p50 84 ms, p95 245 ms, p99 1,802 ms.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "0.0% stale",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "3.6% stale",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "100.0% stale",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-033",
+    "section": "Decide when stale reads are acceptable",
+    "example": "Route the reader's own writes to the leader",
+    "code": "import random\nrng = random.Random(42)\nevents = []\nfor _ in range(2000):\n    lag = 40 + rng.expovariate(1 / 60)\n    if rng.random() < 0.02:\n        lag += rng.uniform(500, 2500)\n    events.append((lag, rng.expovariate(1 / 2000)))\ndef report(pin_ms):\n    stale = sum(pin_ms <= gap < lag for lag, gap in events)\n    leader = sum(gap < pin_ms for _, gap in events)\n    return round(100 * stale / len(events), 1), round(100 * leader / len(events), 1)\nverified = [report(window) for window in (0, 1000, 3000, float('inf'))] == [\n    (5.2, 0.0), (0.3, 37.6), (0.0, 77.3), (0.0, 100.0)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Follower only: 5.2% stale.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "Pinned 1 s: 0.3% stale, 37.6% on the leader.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "Leader only: 0% stale, 100% on the leader.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "A 3 s window gives 0.0% stale and 77.3% on the leader.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-034",
+    "section": "Decide when stale reads are acceptable",
+    "example": "A dashboard with a cache and a lagging follower",
+    "code": "budget, ttl, lags = 60000, 30000, (1802, 90000)\nbounds = [ttl + lag for lag in lags]\nguard = budget - ttl\nroutes = ['leader' if lag > guard else 'follower' for lag in lags]\nverified = round(bounds[0] / 1000, 1) == 31.8 and bounds[0] <= budget and (\n    bounds[1] / 1000, (bounds[1] - budget) / 1000, guard / 1000) == (120, 60, 30) and routes == ['follower', 'leader']\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Normal case: 31.8 s, within 60 s. Bulk import: 120 s, 60 s over budget.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-035",
+    "section": "Partition data by key",
+    "example": "Key counts per node: hash versus range on skewed keys",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nimport random\nfrom collections import Counter\nrng = random.Random(7)\nregions = ['eu'] * 55 + ['us'] * 25 + ['ap'] * 15 + ['sa'] * 5\nkeys = [f'{rng.choice(regions)}-{i:05d}' for i in range(10000)]\nbounds = ['g', 'n', 't']\ndef range_node(key):\n    return sum(key >= boundary for boundary in bounds)\nhashed = Counter(h(key) % 4 for key in keys)\nranged = Counter(range_node(key) for key in keys)\nwanted = [key for key in keys if key.startswith('eu-') and key < 'eu-02000']\nverified = [hashed[i] for i in range(4)] == [2489, 2521, 2483, 2507] and (\n    [ranged[i] for i in range(4)] == [7133, 0, 483, 2384] and round(max(ranged.values()) / (len(keys) / 4), 2) == 2.85\n    and len({range_node(key) for key in wanted}) == 1 and len({h(key) % 4 for key in wanted}) == 4)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Hash counts [2489, 2521, 2483, 2507]; range counts [7133, 0, 483, 2384] (2.85x the average).",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "touches 1 node under range and 4 under hash.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-036",
+    "section": "Partition data by key",
+    "example": "Choose range split points from the data",
+    "code": "import random\nfrom collections import Counter\nrng = random.Random(7)\nregions = ['eu'] * 55 + ['us'] * 25 + ['ap'] * 15 + ['sa'] * 5\nkeys = [f'{rng.choice(regions)}-{i:05d}' for i in range(10000)]\nkeys.sort()\nbounds = [keys[len(keys) * i // 4] for i in range(1, 4)]\ndef range_node(key):\n    return sum(key >= boundary for boundary in bounds)\ncounts = Counter(range_node(key) for key in keys)\nnext_month = [f'us-{i:05d}' if i % 10 else f'jp-{i:05d}' for i in range(len(keys))]\nverified = bounds == ['eu-01674', 'eu-06188', 'sa-07481'] and [counts[i] for i in range(4)] == [2500] * 4 and (\n    sum(range_node(key) == 3 for key in next_month) / len(next_month) == 0.9)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Bounds `eu-01674`, `eu-06188`, `sa-07481` give [2500, 2500, 2500, 2500].",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-037",
+    "section": "Partition data by key",
+    "example": "Date as a range key sends today's writes to one node",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nfrom collections import Counter\ndays = [f'2026-12-0{i}' for i in range(1, 8)]\nrows = [(days[-1], h(f'trip-{i}')) for i in range(10000)]\ndaily = Counter(days.index(day) for day, _ in rows)\nhashed = Counter(marker % 7 for _, marker in rows)\ncombined = Counter((day, marker % 4) for day, marker in rows)\nverified = [daily[i] for i in range(7)] == [0] * 6 + [10000] and (\n    [hashed[i] for i in range(7)] == [1356, 1376, 1482, 1447, 1410, 1456, 1473]) and len(combined) == 4\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Range by date: 10,000 writes on 1 node and 0 on six.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "same writes, hash(trip id) over 7 nodes: [1356, 1376, 1482, 1447, 1410, 1456, 1473]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-038",
+    "section": "Use consistent hashing with virtual nodes",
+    "example": "Add a fifth node: ring versus modulo",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nfrom collections import Counter\nfrom statistics import pstdev\nkeys = [h(f'trip-{i}') for i in range(10000)]\n\ndef build_ring(node_count, virtual_nodes):\n    return sorted((h(f'n{node}#{i}'), node)\n                  for node in range(1, node_count + 1) for i in range(virtual_nodes))\n\ndef owner(ring, marker):\n    low, high = 0, len(ring)\n    while low < high:\n        middle = (low + high) // 2\n        if ring[middle][0] <= marker:\n            low = middle + 1\n        else:\n            high = middle\n    return ring[low % len(ring)][1]\n\ndef join(virtual_nodes):\n    old_ring, new_ring = build_ring(4, virtual_nodes), build_ring(5, virtual_nodes)\n    before = [owner(old_ring, marker) for marker in keys]\n    after = [owner(new_ring, marker) for marker in keys]\n    moves = [new for old, new in zip(before, after) if old != new]\n    counts = Counter(before)\n    volumes = [counts[node] for node in range(1, 5)]\n    average = len(keys) / len(volumes)\n    return (round(max(volumes) / average, 2), round(pstdev(volumes) / average, 2),\n            round(100 * len(moves) / len(keys), 1), set(moves))\n_, _, ring_moves, destinations = join(100)\nmodulo_moves = 100 * sum(marker % 4 != marker % 5 for marker in keys) / len(keys)\nverified = ring_moves == 22.1 and destinations == {5} and round(modulo_moves, 1) == 80.4 and ring_moves < 30\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Ring (100 virtual nodes): 22.1% of keys move (under the 30% target, close to the ideal 20%). Modulo: 80.4%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-039",
+    "section": "Use consistent hashing with virtual nodes",
+    "example": "How many virtual nodes? Balance and movement together",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nfrom collections import Counter\nfrom statistics import pstdev\nkeys = [h(f'trip-{i}') for i in range(10000)]\n\ndef build_ring(node_count, virtual_nodes):\n    return sorted((h(f'n{node}#{i}'), node)\n                  for node in range(1, node_count + 1) for i in range(virtual_nodes))\n\ndef owner(ring, marker):\n    low, high = 0, len(ring)\n    while low < high:\n        middle = (low + high) // 2\n        if ring[middle][0] <= marker:\n            low = middle + 1\n        else:\n            high = middle\n    return ring[low % len(ring)][1]\n\ndef join(virtual_nodes):\n    old_ring, new_ring = build_ring(4, virtual_nodes), build_ring(5, virtual_nodes)\n    before = [owner(old_ring, marker) for marker in keys]\n    after = [owner(new_ring, marker) for marker in keys]\n    moves = [new for old, new in zip(before, after) if old != new]\n    counts = Counter(before)\n    volumes = [counts[node] for node in range(1, 5)]\n    average = len(keys) / len(volumes)\n    return (round(max(volumes) / average, 2), round(pstdev(volumes) / average, 2),\n            round(100 * len(moves) / len(keys), 1), set(moves))\nverified = [join(size) for size in (1, 10, 100, 500)] == [\n    (1.67, 0.52, 25.9, {5}), (1.53, 0.39, 17.4, {5}), (1.09, 0.07, 22.1, {5}), (1.02, 0.03, 19.8, {5})]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Busiest/average falls from 1.67 to 1.53 to 1.09 to 1.02",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "moved share is 25.9%, 17.4%, 22.1%, 19.8%",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "Every moved key went to n5 in all four runs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-040",
+    "section": "Use consistent hashing with virtual nodes",
+    "example": "What a cold cache costs after a re-shard",
+    "code": "requests, hit = 10000, 0.95\nmoved = (0, 0.804, 0.221)\nrates = [requests * ((1 - hit) + hit * share) for share in moved]\nverified = [round(rate) for rate in rates] == [500, 8138, 2600] and [round(rate / rates[0]) for rate in rates[1:]] == [16, 5]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About 8,138 database reads/s with modulo (16x) and about 2,600 with the ring (5x), compared with 500 in steady state.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-041",
+    "section": "Find and relieve a hot partition",
+    "example": "Find the hot partition from counts",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nimport random\nfrom collections import Counter\nrng = random.Random(11)\nhot_key = 'fleet-summary'\nrequests = [hot_key if rng.random() < 0.60 else f'device-{rng.randrange(2000)}' for _ in range(100000)]\naverage = len(requests) / 8\n\ndef node_load(counts):\n    loads = Counter()\n    for key, count in counts.items():\n        loads[h(key) % 8] += count\n    return loads\ncounts = Counter(requests)\nloads = node_load(counts)\nbusiest, volume = loads.most_common(1)[0]\nverified = (busiest, volume, average, round(volume / average, 2)) == (2, 64507, 12500, 5.16) and (\n    counts.most_common(1) == [(hot_key, 59895)] and h(hot_key) % 8 == busiest)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Node 2 has 64,507 requests against an average of 12,500: 5.16x.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-042",
+    "section": "Find and relieve a hot partition",
+    "example": "Spread the hot key with a suffix and hit the 1.5x target",
+    "code": "import math\nfrom functools import lru_cache\n\n# Implement the lab's stable 32-bit-word MD5 transform without importing hashlib.\nMASK = (1 << 32) - 1\nSHIFTS = (7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21)\nK = [int(abs(math.sin(i + 1)) * (1 << 32)) for i in range(64)]\n\n@lru_cache(maxsize=16384)\ndef h(key):\n    raw = key.encode('ascii')\n    # All lab keys fit in one padded block.\n    if len(raw) >= 56:\n        raise ValueError('key too long for the single-block fixture')\n    block = raw + bytes([128]) + bytes(55 - len(raw)) + (8 * len(raw)).to_bytes(8, 'little')\n    words = [int.from_bytes(block[i:i + 4], 'little') for i in range(0, 64, 4)]\n    initial = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476)\n    a, b, c, d = initial\n    for i, constant in enumerate(K):\n        quarter = i // 16\n        if quarter == 0:\n            nonlinear, index = (b & c) | (~b & d), i\n        elif quarter == 1:\n            nonlinear, index = (d & b) | (~d & c), (5 * i + 1) % 16\n        elif quarter == 2:\n            nonlinear, index = b ^ c ^ d, (3 * i + 5) % 16\n        else:\n            nonlinear, index = c ^ (b | ~d), (7 * i) % 16\n        word = (a + nonlinear + constant + words[index]) & MASK\n        shift = SHIFTS[4 * quarter + i % 4]\n        a, b, c, d = d, (b + ((word << shift) | (word >> (32 - shift)))) & MASK, b, c\n    digest = b''.join(((start + end) & MASK).to_bytes(4, 'little')\n                      for start, end in zip(initial, (a, b, c, d)))\n    return int.from_bytes(digest, 'big')\n\nimport random\nfrom collections import Counter\nrng = random.Random(11)\nhot_key = 'fleet-summary'\nrequests = [hot_key if rng.random() < 0.60 else f'device-{rng.randrange(2000)}' for _ in range(100000)]\naverage = len(requests) / 8\n\ndef node_load(counts):\n    loads = Counter()\n    for key, count in counts.items():\n        loads[h(key) % 8] += count\n    return loads\nratios, shard_keys = {}, {}\nfor shards in (8, 32, 128):\n    suffix_rng = random.Random(5)\n    counts = Counter(f'{key}#{suffix_rng.randrange(shards)}' if key == hot_key else key for key in requests)\n    ratios[shards] = max(node_load(counts).values()) / average\n    shard_keys[shards] = sum(key.startswith(hot_key + '#') for key in counts)\nselected = min(shards for shards in ratios if ratios[shards] <= 1.5)\nverified = selected == shard_keys[selected] == 32 and [round(ratios[n], 2) for n in (8, 32, 128)] == [1.63, 1.46, 1.23]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "32 shards (1.46x) is the smallest tested value that meets the target; 8 gives 1.63x.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-043",
+    "section": "Find and relieve a hot partition",
+    "example": "DynamoDB table: limits, suffix and cache together",
+    "code": "from math import ceil\nwrites, hot_share, limit, suffixes = 3000, 0.60, 1000, 32\nhot = writes * hot_share\nper_suffix = hot / suffixes\nstrong_read_units = ceil(20 / 4)\nverified = hot == 1800 > limit and ceil(hot / limit) == 2 and round(per_suffix) == 56 and 3000 // strong_read_units == 600\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1,800 writes/s on one key is over the 1,000 per-partition write limit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-044",
+    "section": "Distinguish consistency models",
+    "example": "Choose the weakest model that works, with a failure",
+    "code": "leader = 2\nreplicas = [(0.5, 2), (1.0, 3), (3.0, 5)]\ndef version_at(at, ready):\n    return leader if at >= ready else 1\ndef read(ready, at, minimum):\n    version = version_at(at, ready)\n    return leader if version < minimum else version\ndriver = read(replicas[0][0], 0, leader)\nfirst = read(replicas[0][0], 0.6, 0)\nmanager_next = read(replicas[-1][0], 0.7, first)\nverified = driver == first == manager_next == 2 and read(3, 0.7, 0) == 1 and all(\n    read(ready, 3, 0) == 2 for ready, _ in replicas)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Read-your-writes for the driver, monotonic reads for managers",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-045",
+    "section": "Simulate quorum reads and writes",
+    "example": "Apply the overlap rule",
+    "code": "from itertools import combinations\nnodes = range(3)\ncases = [(1, 1), (2, 2), (1, 3), (2, 1)]\noverlap = [(r, w) for r, w in cases if all(set(reader).intersection(writer)\n           for reader in combinations(nodes, r) for writer in combinations(nodes, w))]\nverified = overlap == [(2, 2), (1, 3)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(R=2,W=2) and (R=1,W=3).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-046",
+    "section": "Simulate quorum reads and writes",
+    "example": "Run 1,000 randomised trials",
+    "code": "import random\nfrom itertools import combinations\ndef trial(r, w):\n    rng = random.Random(7)\n    stale = 0\n    for _ in range(1000):\n        wrote = set(rng.sample(range(3), w))\n        read = set(rng.sample(range(3), r))\n        stale += not wrote.intersection(read)\n    return stale\npairs = [(set(a), set(b)) for a in combinations(range(3), 1) for b in combinations(range(3), 1)]\nexpected = sum(not a.intersection(b) for a, b in pairs) / len(pairs)\nverified = trial(2, 2) == 0 and trial(1, 1) == 685 and round(1000 * expected) == 667\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "R=2, W=2 gave 0/1000; R=1, W=1 gave 685/1000 versus about 667 expected.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-047",
+    "section": "Simulate quorum reads and writes",
+    "example": "Quorum with replicas down",
+    "code": "replicas = dict.fromkeys('ABC', 1)\nlive = set('ABC') - {'B', 'C'}\ndef write(quorum):\n    if len(live) < quorum:\n        return False\n    for node in live:\n        replicas[node] = 2\n    return True\nrefused = not write(2) and len(live) < 2\naccepted = write(1)\nversions_after_a_fails = [replicas[node] for node in 'BC']\nverified = refused and accepted and max(versions_after_a_fails) < replicas['A']\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Writes and reads are refused with W=2/R=2; W=1 accepts writes at risk of loss and stale reads.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-048",
+    "section": "Walk a Raft leader election",
+    "example": "Normal election",
+    "code": "timers = {'A': 170, 'B': 220, 'C': 280}\nterms = dict.fromkeys(timers, 0)\ncandidate = min(timers, key=timers.get)\nterm = terms[candidate] + 1\nmessage_delay = 1\nvotes = sorted(node for node in terms if terms[node] < term and (\n    node == candidate or timers[candidate] + message_delay < timers[node]))\nmajority = len(terms) // 2 + 1\nverified = len(votes) >= majority and (candidate, term, votes) == ('A', 1, ['A', 'B', 'C'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A is leader in term 1 with votes A, B, C.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-049",
+    "section": "Walk a Raft leader election",
+    "example": "Split vote then next term",
+    "code": "from collections import Counter\ndef round_votes(timers):\n    first_at = min(timers.values())\n    candidates = [node for node in timers if timers[node] == first_at]\n    votes = Counter(node if node in candidates else candidates[0] for node in timers)\n    node, count = votes.most_common(1)[0]\n    return node if count > len(timers) // 2 else None\nrounds = [dict.fromkeys('ABC', 200), {'A': 170, 'B': 240, 'C': 290}]\nleaders = {term: round_votes(timers) for term, timers in enumerate(rounds, 1)}\nverified = leaders == {1: None, 2: 'A'}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A becomes leader in term 2; term 1 had none.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-050",
+    "section": "Walk a Raft leader election",
+    "example": "Leader loss in a three-node store",
+    "code": "roles, terms = {'A': 'leader', 'B': 'follower', 'C': 'follower'}, dict.fromkeys('ABC', 5)\nreachable = {'A': {'A'}, 'B': {'B', 'C'}, 'C': {'B', 'C'}}\ntimers = {'B': 190, 'C': 260}\ncandidate = min(timers, key=timers.get)\nelection_term = terms[candidate] + 1\nvotes = {node for node in reachable[candidate] if terms[node] < election_term}\nmajority = len(terms) // 2 + 1\nif len(votes) >= majority:\n    roles[candidate] = 'leader'\n    terms.update(dict.fromkeys(votes, election_term))\nold_can_commit = len(reachable['A']) >= majority\nif terms[candidate] > terms['A']:\n    terms['A'], roles['A'] = terms[candidate], 'follower'\nverified = not old_can_commit and votes == {'B', 'C'} and terms['B'] == 6 and (\n    roles == {'A': 'follower', 'B': 'leader', 'C': 'follower'})\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "B becomes leader in term 6 with votes B and C; A steps down on healing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-051",
+    "section": "Trace Raft log replication and commit",
+    "example": "One entry committed on a majority",
+    "code": "logs = {node: [(1, 'x=1')] for node in 'ABC'}\nentry = (2, 'x=2')\nmajority = len(logs) // 2 + 1\ncommitted_on = None\nfor node in 'ABC':\n    logs[node].append(entry)\n    copies = sum(entry in log for log in logs.values())\n    if copies >= majority and committed_on is None:\n        committed_on = (node, copies)\nverified = committed_on == ('B', 2) and all(log[-1] == entry for log in logs.values())\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Committed at the moment B acknowledges (2 of 3).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-052",
+    "section": "Trace Raft log replication and commit",
+    "example": "Leader dies before replication",
+    "code": "logs = {node: [(1, 'x=1')] for node in 'ABC'}\nlogs['A'].append((2, 'y=9'))\nlogs['B'].append((3, 'z=5'))\nlogs['C'].append(logs['B'][-1])\nmajority = len(logs) // 2 + 1\ncopies = sum(log[-1] == logs['B'][-1] for log in logs.values())\nif copies >= majority:\n    common = 0\n    for a, leader in zip(logs['A'], logs['B']):\n        if a != leader:\n            break\n        common += 1\n    logs['A'][common:] = logs['B'][common:]\nverified = common == 1 and all(log == [(1, 'x=1'), (3, 'z=5')] for log in logs.values())\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "All logs end as x=1, z=5. y=9 is discarded.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-053",
+    "section": "Trace Raft log replication and commit",
+    "example": "Leader dies after committing on a majority",
+    "code": "last_index = {'A': 5, 'B': 5, 'C': 5, 'D': 4, 'E': 4}\nlive = set(last_index) - {'A'}\nmajority = len(last_index) // 2 + 1\nvotes = {candidate: sum(last_index[candidate] >= last_index[voter] for voter in live) for candidate in live}\neligible = {candidate for candidate, n in votes.items() if n >= majority}\nverified = eligible == {'B', 'C'} and all(last_index[node] == 5 for node in eligible) and votes['D'] == votes['E'] == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "D and E cannot gather 3 votes, so entry 5 survives on the new leader.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-054",
+    "section": "Choose consistency for fleet data items",
+    "example": "Driver assignment",
+    "code": "def assign(state, van, driver, request_id, reachable):\n    if not reachable:\n        return 'retry'\n    owners, replies = state\n    if request_id not in replies:\n        if van in owners:\n            replies[request_id] = 'conflict'\n        else:\n            owners[van] = driver\n            replies[request_id] = 'assigned'\n    return replies[request_id]\nstate = ({}, {})\nrequests = [('van-1', 'Dan', 'r1', True), ('van-1', 'Eve', 'r2', False),\n            ('van-1', 'Dan', 'r1', True), ('van-1', 'Eve', 'r2', True)]\nreplies = [assign(state, *request) for request in requests]\nverified = replies == ['assigned', 'retry', 'assigned', 'conflict'] and state[0] == {'van-1': 'Dan'}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "one agreed owner per van.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-055",
+    "section": "Explain what a queue changes",
+    "example": "Trace a redelivery",
+    "code": "def play(receive_times, timeout, work_times):\n    visible_at, token, active = 0, 0, True\n    receives, finishes, deletes = {}, [], {}\n    events = [(time, 'receive', who) for who, time in receive_times.items()]\n    while events:\n        time, action, who = min(events)\n        events.remove((time, action, who))\n        if action == 'receive':\n            if active and time >= visible_at:\n                token += 1\n                receives[who] = token\n                visible_at = time + timeout\n                if who in work_times:\n                    events.append((time + work_times[who], 'finish', who))\n            else:\n                receives[who] = None\n        else:\n            finishes.append((who, time))\n            deletes[who] = active and receives[who] == token\n            if deletes[who]:\n                active = False\n    return receives, finishes, deletes, int(active)\nreceives, finishes, deletes, depth = play({'A': 1, 'B-early': 2, 'B': 6.5}, 5, {'B': 0.5})\nverified = receives == {'A': 1, 'B-early': None, 'B': 2} and deletes == {'B': True} and depth == 0\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Poll at t=2 returns nothing; poll at t=6.5 returns the same message with receive count 2; delete empties the queue.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-056",
+    "section": "Observe at-least-once delivery and duplicates",
+    "example": "Find the duplicate in a log",
+    "code": "def play(receive_times, timeout, work_times):\n    visible_at, token, active = 0, 0, True\n    receives, finishes, deletes = {}, [], {}\n    events = [(time, 'receive', who) for who, time in receive_times.items()]\n    while events:\n        time, action, who = min(events)\n        events.remove((time, action, who))\n        if action == 'receive':\n            if active and time >= visible_at:\n                token += 1\n                receives[who] = token\n                visible_at = time + timeout\n                if who in work_times:\n                    events.append((time + work_times[who], 'finish', who))\n            else:\n                receives[who] = None\n        else:\n            finishes.append((who, time))\n            deletes[who] = active and receives[who] == token\n            if deletes[who]:\n                active = False\n    return receives, finishes, deletes, int(active)\nreceives, finishes, deletes, depth = play({'A': 0, 'B': 6}, 5, {'A': 8, 'B': 8})\nverified = receives == {'A': 1, 'B': 2} and finishes == [('A', 8), ('B', 14)] and (\n    deletes == {'A': False, 'B': True} and depth == 0)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the work ran twice, at t=8 (A) and t=14 (B).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-057",
+    "section": "Observe at-least-once delivery and duplicates",
+    "example": "Choose a visibility timeout",
+    "code": "def redelivered(work_time, timeout, heartbeat):\n    visible_at = timeout\n    for elapsed in range(heartbeat, work_time, heartbeat):\n        if elapsed >= visible_at:\n            break\n        visible_at = elapsed + timeout\n    return visible_at < work_time\np99, previous_timeout = 8, 5\nverified = previous_timeout < p99 and redelivered(p99, previous_timeout, 60) and (\n    not redelivered(p99, 30, 10) and not redelivered(40, 30, 10) and redelivered(40, 30, 60))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add a heartbeat: extend by 30 s every 10 s while working",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-058",
+    "section": "Make a consumer idempotent with keys",
+    "example": "Crash between marker and effect",
+    "code": "def deliver(policy):\n    total, marked = 0, set()\n    event, km = 'e1', 10\n    for crashes in (True, False):\n        if event in marked:\n            continue\n        if policy == 'transaction':\n            if not crashes:\n                total += km\n                marked.add(event)\n            continue\n        operations = ('mark', 'apply') if policy == 'mark_first' else ('apply', 'mark')\n        for action in operations[:1] if crashes else operations:\n            if action == 'mark':\n                marked.add(event)\n            else:\n                total += km\n    return total\nverified = [deliver(policy) for policy in ('mark_first', 'apply_first', 'transaction')] == [0, 20, 10]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Mark-then-apply gives 0; apply-then-mark gives 20; one transaction gives 10.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-059",
+    "section": "Make a consumer idempotent with keys",
+    "example": "A client retry of a create under a timeout",
+    "code": "records, key_index = [], {}\ndef request(key, body):\n    if key is None:\n        return 400, None, False\n    if key in key_index:\n        before, ident = key_index[key]\n        return (201, ident, True) if body == before else (422, None, False)\n    ident = f'wo-{len(records) + 1}'\n    records.append((ident, body))\n    key_index[key] = body, ident\n    return 201, ident, False\nresponses = [request('k-1', body) for body in ('brakes', 'brakes', 'oil')]\nverified = responses == [(201, 'wo-1', False), (201, 'wo-1', True), (422, None, False)] and len(records) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "201 wo-1, then 201 wo-1 (replayed), then 422; exactly one record.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-060",
+    "section": "Handle ordering and out-of-order events",
+    "example": "Latest wins with sequence numbers",
+    "code": "import random\narrivals = [(vehicle, seq) for vehicle in range(4) for seq in range(1, 26)]\nrandom.Random(11).shuffle(arrivals)\nnaive, guarded, ignored = {}, {}, 0\nfor vehicle, seq in arrivals:\n    naive[vehicle] = seq\n    if seq > guarded.get(vehicle, 0):\n        guarded[vehicle] = seq\n    else:\n        ignored += 1\nverified = sum(seq == 25 for seq in guarded.values()) == 4 and ignored == 84 and (\n    sum(seq == 25 for seq in naive.values()) == 2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The guard consumer is right for 4 of 4 vehicles and ignored 84 stale events",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "naive was right for only 2 of 4",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-061",
+    "section": "Handle ordering and out-of-order events",
+    "example": "Apply every event in order with a gap",
+    "code": "import random\narrivals = [(vehicle, seq) for vehicle in range(4) for seq in range(1, 26)]\nrandom.Random(11).shuffle(arrivals)\ndef consume(missing):\n    held = {vehicle: set() for vehicle in range(4)}\n    applied = {vehicle: [] for vehicle in range(4)}\n    for vehicle, seq in arrivals:\n        if (vehicle, seq) == missing:\n            continue\n        target = len(applied[vehicle]) + 1\n        if seq >= target:\n            held[vehicle].add(seq)\n        while target in held[vehicle]:\n            held[vehicle].remove(target)\n            applied[vehicle].append(target)\n            target += 1\n    return applied, held\ncomplete, _ = consume(None)\nblocked, held = consume((2, 9))\nverified = all(done == list(range(1, 26)) for done in complete.values()) and (\n    blocked[2] == list(range(1, 9)) and len(held[2]) == 16)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "with seq 9 missing, veh-02 stops at 8 with 16 events held.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-062",
+    "section": "Park poison messages in a dead-letter queue",
+    "example": "How long until a poison message is parked?",
+    "code": "def process(speed, max_receives, transient_failures=0):\n    now = 0\n    for attempt in range(max_receives):\n        if speed >= 0 and attempt >= transient_failures:\n            return 'done', now\n        now += 30\n    return 'DLQ', now\nverified = [process(-7, count) for count in (3, 1)] == [('DLQ', 90), ('DLQ', 30)] and (\n    process(10, 3, 1) == ('done', 30) and process(10, 1, 1) == ('DLQ', 30))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About 90 seconds with limit 3; about 30 seconds with limit 1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-063",
+    "section": "Park poison messages in a dead-letter queue",
+    "example": "Run the DLQ simulation and read the DLQ record",
+    "code": "from collections import deque\nqueue = deque([(f'v{i}', speed, 0, 0) for i, speed in enumerate((24, -7, 37), 1)])\nparked, processed = [], []\ndef drain(accept_negative):\n    while queue:\n        key, speed, attempts, now = queue.popleft()\n        attempts += 1\n        if speed >= 0 or accept_negative:\n            processed.append(key)\n        elif attempts < 3:\n            queue.append((key, speed, attempts, now + 30))\n        else:\n            parked.append((key, speed, attempts, 'speed_kmh is negative'))\ndrain(False)\nrecord, = parked\nparked.clear()\nqueue.append((record[0], record[1], 0, 0))\ndrain(True)\nverified = record == ('v2', -7, 3, 'speed_kmh is negative') and processed.count('v2') == 1 and not queue and not parked\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Message v2 (speed_kmh -7), received 3 times, reason 'speed_kmh is negative'",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-064",
+    "section": "Park poison messages in a dead-letter queue",
+    "example": "Parked messages expire before the fix ships",
+    "code": "original_enqueued, moved, fixed, retention = 0, 1, 3.5, 4\nexpiry = original_enqueued + retention\nreplay_possible = moved <= fixed < expiry\nprocessed, latest = {('v1', 1)}, {'v1': 2}\nrows_before = len(processed)\nfor key in [('v1', 1), ('v1', 3), ('v1', 3)]:\n    if key not in processed:\n        processed.add(key)\n        latest[key[0]] = max(latest.get(key[0], 0), key[1])\nverified = replay_possible and expiry - fixed == 0.5 and len(processed) - rows_before == 1 and latest['v1'] == 3\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(0.5 day left) at day 3.5",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-065",
+    "section": "Apply backpressure and drain a backlog",
+    "example": "After a one-hour outage, how long to catch up?",
+    "code": "arrival, outage = 40, 3600\nbacklog = arrival * outage\ndef drain_seconds(service, database):\n    effective = min(service, database)\n    return backlog / (effective - arrival) if effective > arrival else float('inf')\nverified = [drain_seconds(service, 100) / 60 for service in (50, 80, 100)] == [240, 60, 40] and (\n    drain_seconds(100, 80) == drain_seconds(80, 100))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About 4 hours at 50/s, 1 hour at 80/s, 40 minutes at 100/s",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-066",
+    "section": "Compare fan-out, queues and event buses",
+    "example": "Choose for the alert fan-out and test filtering",
+    "code": "filters = {'pager': {'critical'}, 'email': {'warning', 'critical'}, 'audit': None}\nevents = [('info', 'normal'), ('warning', 'battery 18%'), ('critical', 'brake fault')]\nqueues = {subscriber: [event for severity, event in events if allowed is None or severity in allowed]\n          for subscriber, allowed in filters.items()}\nverified = {subscriber: len(queue) for subscriber, queue in queues.items()} == {'pager': 1, 'email': 2, 'audit': 3} and (\n    queues['pager'] == ['brake fault'] and queues['email'] == ['battery 18%', 'brake fault'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "pager gets 1 alert, email 2, audit 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-067",
+    "section": "Compare a replayable log with a queue",
+    "example": "Read the offsets of two consumer groups",
+    "code": "partitions = [list(range(n)) for n in (6, 12, 6)]\npositions = {'alerts': [0, 0, 0], 'analytics': [2, 0, 0]}\nfor p, records in enumerate(partitions):\n    positions['alerts'][p] += len(records[positions['alerts'][p]:])\nremaining = {group: sum(len(records[offset:]) for records, offset in zip(partitions, offsets))\n             for group, offsets in positions.items()}\nverified = remaining == {'alerts': 0, 'analytics': 22} and sum(map(len, partitions)) == 24\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Alerts has 0 left; analytics has 22 left; no records are deleted by reading.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-068",
+    "section": "Compare a replayable log with a queue",
+    "example": "Choose a stream for fleet telemetry and size it",
+    "code": "from math import ceil\ndef capacity(fleet_size, retention_hours):\n    rate = fleet_size * 1\n    bytes_per_second = rate * 500\n    shards = max(ceil(rate / 1000), ceil(bytes_per_second / 1000000))\n    return shards, bytes_per_second * 3600 * retention_hours / 1e9\nverified = capacity(2000, 48) == (2, 172.8) and capacity(3000, 48) == (3, 259.2) and capacity(2000, 72)[1] > 172.8\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "2 shards for 2,000 vehicles, 3 for 3,000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-069",
+    "section": "Set timeouts and deadlines",
+    "example": "A call to a hanging server fails at the read timeout",
+    "code": "def receive(arrivals, read_timeout, remaining_deadline):\n    allowed = min(read_timeout, remaining_deadline)\n    first = min(arrivals, default=float('inf'))\n    if first > allowed:\n        raise TimeoutError('timed out', allowed)\n    return bytes([72]), first\ntry:\n    receive([], 0.5, 5)\nexcept TimeoutError as error:\n    failure = error.args\nelse:\n    failure = None\nverified = failure == ('timed out', 0.5) and receive([0.2], 0.5, 5) == (b'H', 0.2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The call raises TimeoutError('timed out') after about 0.50 s.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-070",
+    "section": "Set timeouts and deadlines",
+    "example": "A slow-drip server needs a deadline, not only a read timeout",
+    "code": "def read_reply(payload, interval_ms, timeout_ms, deadline_ms):\n    now = 0\n    received = bytearray()\n    for i, octet in enumerate(payload, 1):\n        next_byte = i * interval_ms\n        expires = min(now + timeout_ms, deadline_ms)\n        if next_byte >= expires:\n            return ('DeadlineExceeded' if expires == deadline_ms else 'TimeoutError', expires, bytes(received))\n        received.append(octet)\n        now = next_byte\n    return 'ok', now, bytes(received)\nreply = b'HELLO-WORLD!\\n'\nverified = read_reply(reply, 200, 500, 5000) == ('ok', 2600, reply) and (\n    read_reply(reply, 200, 500, 1000) == ('DeadlineExceeded', 1000, reply[:4]))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "with deadline=1.0 the call fails with DeadlineExceeded",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-071",
+    "section": "Retry with exponential backoff and jitter",
+    "example": "200 clients: no backoff, backoff, full jitter",
+    "code": "import random\nfrom collections import Counter\ndef run(policy):\n    rng = random.Random(1)\n    events = [(0.0, client, 1) for client in range(200)]\n    buckets, retries = Counter(), Counter()\n    success, sequence = 0, len(events)\n    while events:\n        when, order, attempt = min(events)\n        events.remove((when, order, attempt))\n        bucket = int(when * 10)\n        buckets[bucket] += 1\n        if attempt > 1:\n            retries[bucket] += 1\n        if buckets[bucket] <= 40 and rng.random() >= 0.30:\n            success += 1\n        elif attempt < 6:\n            ceiling = min(8, 0.5 * 2 ** (attempt - 1))\n            delay = 0 if policy == 'none' else ceiling if policy == 'exp' else rng.uniform(0, ceiling)\n            events.append((when + delay, sequence, attempt + 1))\n            sequence += 1\n    return sum(buckets.values()), max(retries.values()), success, set(retries)\nnone, exponential, jitter = [run(policy) for policy in ('none', 'exp', 'full')]\nverified = none[3] == {0} and exponential[3] == {5, 15, 35, 75, 155} and len(jitter[3]) > len(exponential[3]) and (\n    jitter[0] < exponential[0] < none[0] and jitter[1] < exponential[1] < none[1] and none[2] < exponential[2] < jitter[2])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "at fixed instants",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-072",
+    "section": "Add a circuit breaker",
+    "example": "Show the failed probe and the successful probe",
+    "code": "opened_at, reset = 1.0, 5.0\nresults = []\nfor time in (4, 6.5, 8, 12, 12.1):\n    if opened_at is None:\n        results.append('normal' if time >= 7 else 'failure')\n    elif time - opened_at < reset:\n        results.append('fast failure')\n    elif time < 7:\n        opened_at = time\n        results.append('failed probe')\n    else:\n        opened_at = None\n        results.append('successful probe')\nverified = results == ['fast failure', 'failed probe', 'fast failure', 'successful probe', 'normal']\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "t=4 fast failure; t=6.5 failed probe and re-open; t=8 fast failure; t=12 successful probe and close; t=12.1 normal.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-073",
+    "section": "Add a circuit breaker",
+    "example": "Measure fast failure against a hanging server with real timeouts",
+    "code": "def run(breaker):\n    read, deadline, reset = 0.2, 0.3, 60\n    now, attempted, closed_at, transitions = 0.0, 0, 0.0, []\n    for _ in range(20):\n        if now < closed_at:\n            continue\n        now += min(read, deadline)\n        attempted += 1\n        if breaker and attempted == 3:\n            closed_at = now + reset\n            transitions.append('open')\n    return attempted, 20 - attempted, round(now, 2), transitions\ndef dependency_failure(status):\n    return status is None or status >= 500\nverified = run(False) == (20, 0, 4.0, []) and run(True) == (3, 17, 0.6, ['open']) and (\n    not dependency_failure(404) and dependency_failure(502) and dependency_failure(None))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "3 timeouts, 17 fast failures",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-074",
+    "section": "Rate limit with a token bucket",
+    "example": "Return 429 with Retry-After over HTTP",
+    "code": "from math import ceil\nrate, burst = 2, 3\ntokens, last, now = burst, 0, 0\nresponses = []\nfor _ in range(7):\n    tokens = min(burst, tokens + (now - last) * rate)\n    last = now\n    if tokens >= 1:\n        tokens -= 1\n        responses.append((200, None))\n    else:\n        retry_after = max(1, ceil((1 - tokens) / rate))\n        responses.append((429, retry_after))\n        now += retry_after\nverified = responses == [(200, None)] * 3 + [(429, 1)] + [(200, None)] * 2 + [(429, 1)]\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "200, 200, 200, 429 (Retry-After: 1), 200, 200, 429 (Retry-After: 1).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-075",
+    "section": "Rate limit with a token bucket",
+    "example": "Per-caller buckets protect a quiet customer from a noisy one",
+    "code": "from collections import Counter\n# One token is 200 units with a clock tick of 5 ms.\nseconds = 10\nevents = sorted([(i, 'noisy') for i in range(200 * seconds)] +\n                [(40 * i, 'quiet') for i in range(5 * seconds)])\ndef run(shared):\n    buckets, allowed = {}, Counter()\n    for tick, customer in events:\n        key = 'all' if shared else customer\n        prev, amount = buckets.get(key, (0, 20 * 200))\n        amount = min(20 * 200, amount + 20 * (tick - prev))\n        if amount >= 200:\n            allowed[customer] += 1\n            amount -= 200\n        buckets[key] = tick, amount\n    return allowed\nindividual, shared = run(False), run(True)\nverified = individual == {'noisy': 219, 'quiet': 50} and shared['quiet'] <= 5 and sum(shared.values()) == 219\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "noisy about 22/s (219 in 10 s), quiet 50 of 50 allowed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-076",
+    "section": "Shed load to protect goodput",
+    "example": "Add priority-aware shedding and measure goodput",
+    "code": "import random\n\ndef simulate(rate, limits):\n    rng = random.Random(5)\n    arrival, free_at = 0.0, 0.0\n    offered, good = [0, 0], [0, 0]\n    while True:\n        arrival += rng.expovariate(rate)\n        if arrival >= 30:\n            break\n        priority = int(rng.random() < 0.20)\n        offered[priority] += 1\n        wait = max(0, free_at - arrival)\n        if wait > limits[priority]:\n            continue\n        free_at = max(arrival, free_at) + 0.010\n        good[priority] += free_at - arrival <= 1\n    return good[1] / offered[1], good[0] / offered[0], sum(good) / 30\ntwo, three = [simulate(rate, (0.1, 0.5)) for rate in (200, 300)]\nverified = two[0] == three[0] == 1 and [round(result[1] * 100) for result in (two, three)] == [39, 18] and all(\n    99 <= outcome[2] <= 103 for outcome in (two, three))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "High-priority goodput 100% at both 2x and 3x",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "low-priority success falls to 39% and 18%.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-077",
+    "section": "Shed load to protect goodput",
+    "example": "Pick thresholds: too high and no priority",
+    "code": "import random\n\ndef simulate(rate, limits):\n    rng = random.Random(5)\n    arrival, free_at = 0.0, 0.0\n    offered, good = [0, 0], [0, 0]\n    while True:\n        arrival += rng.expovariate(rate)\n        if arrival >= 30:\n            break\n        priority = int(rng.random() < 0.20)\n        offered[priority] += 1\n        wait = max(0, free_at - arrival)\n        if wait > limits[priority]:\n            continue\n        free_at = max(arrival, free_at) + 0.010\n        good[priority] += free_at - arrival <= 1\n    return good[1] / offered[1], good[0] / offered[0], sum(good) / 30\ncases = {'a': (2.0, 2.0), 'b': (0.1, 0.1), 'c': (0.1, 0.5)}\nresults = {case: simulate(200, limits) for case, limits in cases.items()}\nverified = [case for case, (high, _, _) in results.items() if high > 0.9] == ['c'] and (\n    results['a'][2] < 10 and abs(results['b'][0] - 0.497) < 0.025 and 99 <= results['b'][2] <= 103)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only (c).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-078",
+    "section": "Isolate pools with bulkheads",
+    "example": "Show that B keeps its latency while A hangs",
+    "code": "def schedule(free_times, at, duration, forbid_wait):\n    worker = min(range(len(free_times)), key=lambda index: free_times[index])\n    start = max(at, free_times[worker])\n    if forbid_wait and start > at:\n        return None\n    free_times[worker] = start + duration\n    return free_times[worker] - at\nshared = [0] * 4\nseparate_a, separate_b = [0] * 2, [0] * 2\nrejected = 0\nfor _ in range(8):\n    schedule(shared, 0, 2000, False)\n    rejected += schedule(separate_a, 0, 2000, True) is None\nshared_b = [schedule(shared, t, 50, False) for t in range(0, 600, 100)]\nisolated_b = [schedule(separate_b, t, 50, True) for t in range(0, 600, 100)]\nverified = sum(delay > 500 for delay in shared_b) == 6 and rejected == 6 and isolated_b == [50] * 6\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A rejected 6 of 8",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-079",
+    "section": "Choose REST or events per interaction",
+    "example": "Create work order",
+    "code": "def submit(method, body, key, orders, index, topic):\n    if method != 'POST':\n        return 405, {}\n    if key is not None and key in index:\n        return 201, index[key]\n    ident = 77 + len(orders)\n    orders.append({'id': ident, **body})\n    response = {'Location': f'/work-orders/{ident}'}\n    if key is not None:\n        index[key] = response\n    topic.append(('work_order.created', ident))\n    return 201, response\ndef replay(key):\n    orders, index, topic = [], {}, []\n    responses = [submit('POST', {'vehicle_id': 'v-100', 'title': 'Replace brake pads'}, key,\n                        orders, index, topic) for _ in range(2)]\n    return responses, topic, len(orders)\nresponses, topic, count = replay('5c1f')\nverified = responses == [(201, {'Location': '/work-orders/77'})] * 2 and topic == [\n    ('work_order.created', 77)] and count == 1 and replay(None)[2] == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "answered 201 with a Location header, plus a published event work_order.created.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-080",
+    "section": "Paginate a list with cursors",
+    "example": "Encode and decode a cursor",
+    "code": "alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'\ndef encode_cursor(pair):\n    payload = ('[%d, %d]' % pair).encode('ascii')\n    chars = []\n    for i in range(0, len(payload), 3):\n        part = payload[i:i + 3]\n        word = int.from_bytes(part + bytes(3 - len(part)), 'big')\n        chars.extend(alphabet[(word >> shift) & 63] for shift in range(18, 18 - 6 * (len(part) + 1), -6))\n        chars.extend('=' * (3 - len(part)))\n    return ''.join(chars)\n\ndef decode_cursor(cursor):\n    encoded = cursor.rstrip('=')\n    pad = len(cursor) - len(encoded)\n    if len(cursor) % 4 or pad > 2:\n        raise ValueError('bad base64 length')\n    accumulator = 0\n    for char in encoded:\n        accumulator = 64 * accumulator + alphabet.index(char)\n    length = 6 * len(encoded) // 8\n    raw = (accumulator >> (6 * len(encoded) - 8 * length)).to_bytes(length, 'big')\n    text = raw.decode('ascii')\n    if not text.startswith('[') or not text.endswith(']'):\n        raise ValueError('expected a pair')\n    created, ident = map(int, text[1:-1].split(','))\n    return created, ident\nfirst_page_last = (1901, 901)\ncursor = encode_cursor(first_page_last)\nposition = decode_cursor(cursor)\nrows = [(1000 + ident, ident) for ident in range(1, 1001)]\npage_plus_one = sorted((row for row in rows if row < position), reverse=True)[:101]\nverified = cursor == 'WzE5MDEsIDkwMV0=' and position == first_page_last and len(page_plus_one) == 101 and (\n    page_plus_one[0] == (1900, 900) and position not in page_plus_one)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "next_cursor = WzE5MDEsIDkwMV0=",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "(created, id) < (1901, 901) with LIMIT 101.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-081",
+    "section": "Paginate a list with cursors",
+    "example": "Show offset repeating rows",
+    "code": "from collections import Counter\ndef walk(cursor):\n    original = [(1000 + i, i) for i in range(1, 1001)]\n    new_rows = [(5000 + i, 1001 + i) for i in range(50)]\n    rows, seen, last, offset = sorted(original, reverse=True), [], None, 0\n    while True:\n        if cursor:\n            page = [row for row in rows if last is None or row < last][:100]\n        else:\n            page = rows[offset:offset + 100]\n        if not page:\n            break\n        seen.extend(page)\n        last = page[-1]\n        offset += 100\n        if offset == 300:\n            rows = sorted(rows + new_rows, reverse=True)\n    counts = Counter(seen)\n    return sum(counts[old] > 1 for old in original), sum(not counts[old] for old in original)\nverified = walk(False) == (50, 0) and walk(True) == (0, 0)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Offset: 50 original events appear twice. Cursor: none appear twice and none are skipped.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-082",
+    "section": "Paginate a list with cursors",
+    "example": "The tiebreaker bug and the bad cursor",
+    "code": "alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'\ndef encode_cursor(pair):\n    payload = ('[%d, %d]' % pair).encode('ascii')\n    chars = []\n    for i in range(0, len(payload), 3):\n        part = payload[i:i + 3]\n        word = int.from_bytes(part + bytes(3 - len(part)), 'big')\n        chars.extend(alphabet[(word >> shift) & 63] for shift in range(18, 18 - 6 * (len(part) + 1), -6))\n        chars.extend('=' * (3 - len(part)))\n    return ''.join(chars)\n\ndef decode_cursor(cursor):\n    encoded = cursor.rstrip('=')\n    pad = len(cursor) - len(encoded)\n    if len(cursor) % 4 or pad > 2:\n        raise ValueError('bad base64 length')\n    accumulator = 0\n    for char in encoded:\n        accumulator = 64 * accumulator + alphabet.index(char)\n    length = 6 * len(encoded) // 8\n    raw = (accumulator >> (6 * len(encoded) - 8 * length)).to_bytes(length, 'big')\n    text = raw.decode('ascii')\n    if not text.startswith('[') or not text.endswith(']'):\n        raise ValueError('expected a pair')\n    created, ident = map(int, text[1:-1].split(','))\n    return created, ident\nrows = [(1501, 502), (1500, 501), (1500, 500), (1499, 499)]\nposition = rows[1]\ndef next_page(cursor):\n    try:\n        pair = decode_cursor(cursor)\n    except ValueError:\n        return 400, []\n    return 200, sorted((row for row in rows if row < pair), reverse=True)\nwithout_tie = [row for row in rows if row[0] < position[0]]\nstatus, with_tie = next_page(encode_cursor(position))\nverified = (1500, 500) not in without_tie and status == 200 and with_tie == rows[2:] and (\n    next_page('%%%%')[0] == 400)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With created only, event 500 is silently skipped.",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "return 400 for an undecodable cursor.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-083",
+    "section": "Evolve an API without breaking callers",
+    "example": "Add a field safely and prove it",
+    "code": "baseline = {'id': 'v-100', 'lat': 52.52, 'lon': 13.4, 'speed_kmh': 48}\nadditive = dict(baseline, battery_pct=75, position={k: baseline[k] for k in ('lat', 'lon')})\ndef old_client(response):\n    return tuple(response[key] for key in ('id', 'lat', 'lon', 'speed_kmh'))\npasses = [old_client(body) == ('v-100', 52.52, 13.4, 48) for body in (baseline, additive)]\nverified = sum(passes) == 2 and set(additive) - set(baseline) == {'battery_pct', 'position'}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both PASS lines appear",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-084",
+    "section": "Evolve an API without breaking callers",
+    "example": "A real break: v2 with a deprecation plan and an error body",
+    "code": "from collections import Counter\ncalls = Counter()\nvehicles = {'v-100': {'lat': 52.52, 'lon': 13.4, 'speed_kmh': 48, 'battery_pct': 75}}\ndef request(version, ident):\n    calls[version] += 1\n    if ident not in vehicles:\n        return 404, 'application/problem+json', dict(\n            type='/vehicle-not-found', status=404, title='Vehicle not found',\n            detail='Unknown vehicle ' + ident, instance=f'/{version}/vehicles/{ident}')\n    record = dict(vehicles[ident], id=ident)\n    if version == 'v2':\n        record['position'] = {key: record.pop(key) for key in ('lat', 'lon')}\n    return 200, 'application/json', record\nv1 = request('v1', 'v-100')[2]\nv2 = request('v2', 'v-100')[2]\nstatus, content_type, problem = request('v2', 'missing')\ndef can_retire_v1(request_counts):\n    return request_counts['v1'] == 0\nverified = not can_retire_v1(calls) and can_retire_v1(Counter(v2=2)) and set(v2) == (set(v1) - {'lat', 'lon'}) | {'position'} and (\n    status == problem['status'] == 404 and content_type == 'application/problem+json' and\n    set(problem) == {'type', 'status', 'title', 'detail', 'instance'})\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "keep v1 until its call count is zero, and use problem+json for errors.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-085",
+    "section": "Design logs, metrics and traces into a component",
+    "example": "One log entry for one request",
+    "code": "from collections import Counter\ndef handle(ident, cache, source):\n    counters, timers, logs = Counter(), {}, []\n    started, queried_start, queried_end, finished = (0, 0.3, 40.2, 40.8)\n    if ident not in cache:\n        counters['cache_miss'] += 1\n        cache[ident] = source[ident]\n        timers['db_query'] = round(queried_end - queried_start, 1)\n    timers['total'] = round(finished - started, 1)\n    logs.append(dict(correlation_id='req-0009', vehicle_id=ident, status=200, counters=dict(counters), timers_ms=timers))\n    return logs\ncache = {}\nfirst, = handle('v-100', cache, {'v-100': {'speed': 48}})\nsecond, = handle('v-100', cache, {})\nverified = first['correlation_id'] == 'req-0009' and first['status'] == 200 and (\n    first['counters'] == {'cache_miss': 1} and first['timers_ms'] == {'db_query': 39.9, 'total': 40.8} and not second['counters'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "counters.cache_miss=1, timers_ms.db_query and total, status 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-086",
+    "section": "Design logs, metrics and traces into a component",
+    "example": "Signals table for the gateway and the fleet service",
+    "code": "from collections import Counter\ngateway = [('r1', 200, 21), ('r2', 404, 5), ('r3', 502, 286), ('r4', 200, 240)]\nfleet = [('r1', 200, 12), ('r3', 503, 250), ('r4', 200, 212)]\ndef summarize(rows, occupied, capacity):\n    statuses = Counter(status // 100 for _, status, _ in rows)\n    durations = sorted(duration for _, status, duration in rows if status // 100 == 2)\n    return (len(rows), statuses[4], statuses[5], durations[int(0.5 * len(durations))],\n            durations[int(0.99 * len(durations))], occupied / capacity)\ndef trace(cid):\n    return [(component, span) for component, rows, spans in (\n        ('gateway', gateway, ['handle_request', 'call_fleet']),\n        ('fleet', fleet, ['handle_request', 'db_query']))\n        if any(row[0] == cid for row in rows) for span in spans]\nverified = summarize(gateway, 2, 20) == (4, 1, 1, 240, 240, 0.1) and (\n    summarize(fleet, 8, 10) == (3, 0, 1, 212, 212, 0.8) and trace('r4') == [\n        ('gateway', 'handle_request'), ('gateway', 'call_fleet'), ('fleet', 'handle_request'), ('fleet', 'db_query')])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "rate, errors (4xx and 5xx), duration percentiles and saturation, and the named spans.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-087",
+    "section": "Rebuild a request story from logs",
+    "example": "Read a finished timeline",
+    "code": "trace = '''\nreq-0002 gateway call_fleet_done 264.8\nreq-0002 fleet db_query_done 260.0\nreq-0002 fleet db_query_start 48.1\nreq-0002 gateway handle_request 0.0\n'''.strip().splitlines()\nrows = sorted((float(ts), service, event) for cid, service, event, ts in map(str.split, trace) if cid == 'req-0002')\ngaps = [(round(later[0] - earlier[0], 1), later[1], earlier[2], later[2])\n        for earlier, later in zip(rows, rows[1:])]\nslow = [gap for gap in gaps if gap[0] >= 150]\nverified = slow == [(211.9, 'fleet', 'db_query_start', 'db_query_done')] and gaps[-1][0] < 5\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The database query inside the fleet service took about 212 ms",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-088",
+    "section": "Rebuild a request story from logs",
+    "example": "Write the timeline script step by step",
+    "code": "rows = [\n    dict(correlation_id='req-2', ts_ms=1149, service='gateway', event='return'),\n    dict(correlation_id='req-1', ts_ms=1300, service='gateway', event='return'),\n    dict(correlation_id='req-1', ts_ms=1000, service='gateway', event='start'),\n    dict(correlation_id='req-1', ts_ms=1150, service='fleet', event='query'),\n]\ndef timeline(cid):\n    selected = sorted((row for row in rows if row['correlation_id'] == cid), key=lambda row: row['ts_ms'])\n    if not selected:\n        return 'no log lines for ' + cid\n    origin = previous = selected[0]['ts_ms']\n    result = []\n    for row in selected:\n        ts = row['ts_ms']\n        gap = ts - previous\n        result.append((ts - origin, gap, row['service'], row['event'], gap >= 150))\n        previous = ts\n    return result\nverified = timeline('req-1') == [(0, 0, 'gateway', 'start', False), (150, 150, 'fleet', 'query', True),\n    (300, 150, 'gateway', 'return', True)] and timeline('missing') == 'no log lines for missing'\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Filter by correlation_id, sort by ts_ms, print offset and gap, flag gaps of 150 ms or more",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-089",
+    "section": "Write the opening sections of a design document",
+    "example": "Rewrite a vague requirement",
+    "code": "from math import ceil\nfleet, seconds_between, peak_multiplier = 10000, 10, 3\npeak = fleet // seconds_between * peak_multiplier\nduration = 10 * 60\nevents = duration * peak\ndef accepted(histogram):\n    samples = sum(histogram.values())\n    below_limit = sum(count for (status, ms), count in histogram.items() if status == 202 and ms < 200)\n    errors = sum(count for (status, _), count in histogram.items() if status != 202)\n    return samples >= events and below_limit >= ceil(0.99 * samples) and errors / samples < 0.001\npassing = {(202, 180): events - 1799, (503, 100): 1799}\nfailing = {(202, 180): events - 1800, (503, 100): 1800}\nverified = peak == 3000 and accepted(passing) and not accepted(failing) and not accepted({(202, 200): events})\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "R1: HTTP 202 in under 200 ms at p99 at 3,000 events/s. R2: sustain 3,000 events/s for 10 minutes with fewer than 0.1% errors.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-090",
+    "section": "Write a failure-mode table",
+    "example": "Fill one row: consumer crash",
+    "code": "queue = [{'event_id': 'e1', 'visible_at': 0}]\ndatabase, attempts = set(), []\ndef receive(at, crash):\n    for message in queue[:]:\n        if message['visible_at'] > at:\n            continue\n        event_id = message['event_id']\n        attempts.append(event_id)\n        database.add(event_id)\n        if crash:\n            message['visible_at'] = at + 310\n        else:\n            queue.remove(message)\nreceive(0, True)\nage_alarm = 305 > 5 * 60 and bool(queue)\nreceive(200, False)\nreceive(310, False)\nverified = age_alarm and len(attempts) == 2 and database == {'e1'} and not queue\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "delay, no loss",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-091",
+    "section": "Write a failure-mode table",
+    "example": "Audit a table with an untested fallback",
+    "code": "rows = {\n    'client': ('disconnect', 'client error rate', 'buffer'),\n    'API': ('restart', 'HTTP 5xx', 'multiple copies'),\n    'queue': ('unavailable', '', 'database fallback'),\n    'consumer': ('crash', 'oldest-message age', 'redelivery'),\n    'database': ('saturation', 'pool occupancy', 'bound concurrency'),\n    'duplicate': ('retry', 'dedupe counter', 'conditional insert'),\n}\ndef audit(table):\n    return len(table), [name for name, cells in table.items() if not all(cells)]\nbefore = audit(rows)\nrows['queue'] = ('unavailable', 'API publish error rate', '503 and vehicle retry with backoff and jitter')\nrows.update({'DLQ': ('poison message', 'DLQ depth > 0', 'fix parser and redrive'),\n             'rollout': ('bad deploy', 'errors in canary', 'stop and roll back')})\nverified = before == (6, ['queue']) and audit(rows) == (8, []) and (\n    'vehicle retry' in rows['queue'][2] and all('fallback' not in row[2] for row in rows.values()))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "An 8-row table with filled cells, a DLQ row, and the queue row mitigated by vehicle retry instead of a database fallback.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-092",
+    "section": "Run and answer a design review",
+    "example": "Improve a weak comment",
+    "code": "# Use the earlier ingestion average for buffer size; distinguish the stated peak.\nvehicles, reporting_period, outage_minutes, peak = 10000, 10, 10, 3000\naverage = vehicles // reporting_period\nbuffered = average * outage_minutes * 60\ndef recover_seconds(capacity, new_arrivals):\n    return buffered / (capacity - new_arrivals) if capacity > new_arrivals else float('inf')\nverified = buffered == 600000 and recover_seconds(peak, average) == 300 and (\n    peak * outage_minutes * 60 == 3 * buffered and recover_seconds(peak, peak) == float('inf'))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "10 minutes of buffered events is 600,000 and could arrive at once",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-093",
+    "section": "Run and answer a design review",
+    "example": "Review a risky rollout",
+    "code": "old_row = {'event': 'e1'}\nnew_row = dict(old_row, schema_version=2)\ndef can_read(reader, row):\n    allowed = {'event'} if reader == 'v1' else {'event', 'schema_version'}\n    return 'event' in row and set(row) <= allowed\ndef rolling_is_safe(readers, rows):\n    return all(can_read(reader, row) for reader in readers for row in rows)\nunsafe_rollback = rolling_is_safe(['v1', 'v2'], [old_row, new_row])\nread_phase = rolling_is_safe(['v1', 'v1.5'], [old_row])\nwrite_phase = rolling_is_safe(['v1.5', 'v2'], [old_row, new_row])\nrollback_to_reader = rolling_is_safe(['v1.5'], [old_row, new_row])\nverified = not unsafe_rollback and read_phase and write_phase and rollback_to_reader\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "two-phase rollout (read first, write later)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-094",
+    "section": "Clarify requirements and constraints",
+    "example": "Five questions with decisions and numbers",
+    "code": "fleet, interval, bytes_per_ping, days, peak_factor = 50000, 5, 120, 30, 2\nrate = fleet / interval\nday_bytes = rate * 86400 * bytes_per_ping\nlatest_bytes = fleet * 200\nverified = (rate, rate * peak_factor, round(day_bytes / 1e9, 1),\n    round(day_bytes * days / 1e12, 1), latest_bytes / 1e6) == (10000, 20000, 103.7, 3.1, 10)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "10,000 writes/s average, 20,000 at peak, 103.7 GB per day, about 3.1 TB for 30 days, and a 10 MB latest-position table.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-095",
+    "section": "Clarify requirements and constraints",
+    "example": "A changed answer changes the design",
+    "code": "def estimate(fleet):\n    rate = fleet / 5\n    return rate, 2 * rate, rate * 120 * 86400 * 30 / 1e12\nbefore, after = estimate(50000), estimate(500000)\nlatest = {}\nfor vehicle, device_time in [('v1', 10), ('v2', 12), ('v1', 8), ('v1', 11)]:\n    if device_time > latest.get(vehicle, -1):\n        latest[vehicle] = device_time\nverified = (after[0], after[1], round(after[2])) == (100000, 200000, 31) and all(\n    increased == 10 * old for old, increased in zip(before, after)) and latest == {'v1': 11, 'v2': 12}\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "100,000 writes/s (200,000 peak), about 31 TB for 30 days.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-096",
+    "section": "Score an answer with a rubric",
+    "example": "Score one dimension with a quote",
+    "code": "def anchored_score(answer):\n    words = answer.lower()\n    if all(feature in words for feature in ('key', 'vehicle id', 'device time', 'store', 'because')):\n        return 3\n    return int('table' in words or 'database' in words)\nline = 'I will put everything in a table called positions.'\nimproved = 'Use a key of vehicle id and device time in a wide-column store because writes dominate.'\nverified = anchored_score(line) == 1 and anchored_score(improved) == 3 and line.count('a table called positions') == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Data model = 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-097",
+    "section": "Score an answer with a rubric",
+    "example": "Score a whole sample answer",
+    "code": "from statistics import mean\nsample = {\n    'requirements': 'About 50,000 vehicles pinging every 5 seconds',\n    'estimate': 'about 10,000 writes per second',\n    'API': 'POST /pings with vehicle id, lat, lon and device time',\n    'data model': 'a table called positions',\n    'scaling': 'partition by vehicle id and put a stream in front',\n    'failure modes': '',\n}\n# Apply the anchors illustrated in this transcript.\nanchors = {\n    'requirements': [(3, ('vehicles', 'seconds'))],\n    'estimate': [(2, ('writes per second',))],\n    'API': [(3, ('post /', 'with', 'device time'))],\n    'data model': [(3, ('key', 'because')), (1, ('table',))],\n    'scaling': [(3, ('partition', 'vehicle id', 'stream'))],\n    'failure modes': [(1, ('failure',))],\n}\nscores = {dimension: max((score for score, evidence in anchors[dimension]\n                         if all(term in answer.lower() for term in evidence)), default=0)\n          for dimension, answer in sample.items()}\ncovered = [score for score in scores.values() if score]\npractice = sorted(scores, key=scores.get)[:3]\nverified = list(scores.values()) == [3, 2, 3, 1, 3, 0] and len(covered) == 5 and (\n    mean(scores.values()) == 2 and mean(covered) == 2.4 and practice == ['failure modes', 'data model', 'estimate'])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Coverage 5 of 6, mean over six 2.00, mean over covered 2.40.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-098",
+    "section": "Run three timed mocks and improve",
+    "example": "Read a time log",
+    "code": "topics = ('requirements', 'estimate', 'API', 'data model', 'components', 'deep dive', 'failures', 'wrap-up')\nplanned = (6, 4, 4, 5, 8, 9, 6, 3)\nactual = (9, 3, 4, 4, 9, 14, 2, 0)\ndrift = {topic: used - budget for topic, used, budget in zip(topics, actual, planned)}\nordered = sorted(drift, key=drift.get, reverse=True)\nverified = sum(planned) == sum(actual) == 45 and ordered[:2] == ['deep dive', 'requirements'] and (\n    [drift[topic] for topic in ('deep dive', 'requirements', 'failures', 'wrap-up')] == [5, 3, -4, -3])\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The deep dive drifted most (+5, then requirements +3). Failures (-4) and wrap-up (-3) suffered.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-099",
+    "section": "Run three timed mocks and improve",
+    "example": "Check the acceptance rule on three scorecards",
+    "code": "from statistics import mean\ndimensions = ('requirements', 'estimate', 'API', 'data model', 'scaling', 'failure modes')\ndef review(scores):\n    last = dict(zip(dimensions, scores[-1]))\n    covered = {dimension: score for dimension, score in last.items() if score is not None}\n    below = [dimension for dimension in covered if covered[dimension] < 3]\n    accepted = len(covered) >= 5 and not below\n    averages = {dimension: mean(score or 0 for score in history)\n                for dimension, history in zip(dimensions, zip(*scores))}\n    priorities = sorted(averages, key=averages.get)\n    weakest = priorities[0]\n    change = (last[weakest] or 0) - (scores[0][dimensions.index(weakest)] or 0)\n    return accepted, len(covered), below, priorities, averages[weakest], change\nscores = [(3, 2, 3, 2, 2, 1), (3, 3, 3, 3, 2, 2), (4, 3, 3, 3, 3, 3)]\naccepted, covered, below, priorities, weakest, change = review(scores)\nverified = accepted and covered == 6 and not below and priorities[0] == 'failure modes' and weakest == 2 and change == 2\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The weakest dimension across the three is failure modes (average 2.0); it improved from 1 to 3 (+2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-100",
+    "section": "Run three timed mocks and improve",
+    "example": "A mock that fails acceptance",
+    "code": "from statistics import mean\ndimensions = ('requirements', 'estimate', 'API', 'data model', 'scaling', 'failure modes')\ndef review(scores):\n    last = dict(zip(dimensions, scores[-1]))\n    covered = {dimension: score for dimension, score in last.items() if score is not None}\n    below = [dimension for dimension in covered if covered[dimension] < 3]\n    accepted = len(covered) >= 5 and not below\n    averages = {dimension: mean(score or 0 for score in history)\n                for dimension, history in zip(dimensions, zip(*scores))}\n    priorities = sorted(averages, key=averages.get)\n    weakest = priorities[0]\n    change = (last[weakest] or 0) - (scores[0][dimensions.index(weakest)] or 0)\n    return accepted, len(covered), below, priorities, averages[weakest], change\nscores = [(3, 3, 3, 2, 3, 2), (3, 3, 3, 3, 3, 2), (4, 3, 3, 2, 4, None)]\naccepted, covered, below, priorities, weakest, change = review(scores)\nverified = not accepted and covered == 5 and below == ['data model'] and (\n    priorities[:2] == ['failure modes', 'data model'] and round(weakest, 2) == 1.33 and change == -2)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "the last mock covers 5 of 6 but data model scored 2, below 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-101",
+    "section": "Design fleet telemetry ingestion",
+    "example": "Run the ingestion simulation and read the queue depth",
+    "code": "from collections import Counter\ndef persist(deliveries, use_message_id):\n    claimed, rows = set(), Counter()\n    for message_id, vehicle, seq in deliveries:\n        reading_key = vehicle, seq\n        idempotency_key = message_id if use_message_id else reading_key\n        if idempotency_key not in claimed:\n            claimed.add(idempotency_key)\n            rows[reading_key] += 1\n    return rows\nfrom collections import defaultdict, deque\nfrom random import Random\nrng = Random(7)\nqueue, retry_at, parked = deque(), defaultdict(list), []\nnext_message_id, depth = 0, {}\ndeliveries = []\nfor t in range(71):\n    queue.extend(retry_at.pop(t, []))\n    for seq in range(t * 1000, (t + 1) * 1000):\n        vehicle = f'v{seq % 1000}'\n        poison = rng.random() < 0.001\n        for send in range(1 + (rng.random() < 0.02)):\n            next_message_id += 1\n            queue.append((next_message_id, vehicle, seq, poison, 0))\n    active = 2 if 30 <= t < 45 else 3\n    for _ in range(min(len(queue), active * 400)):\n        message_id, vehicle, seq, poison, attempts = queue.popleft()\n        if not poison:\n            deliveries.append((message_id, vehicle, seq))\n        elif attempts + 1 < 3:\n            retry_at[t + 5].append((message_id, vehicle, seq, poison, attempts + 1))\n        else:\n            parked.append((vehicle, seq, attempts + 1))\n    depth[t] = len(queue)\nrows = persist(deliveries, False)\nduplicates_seen = len(deliveries) - len(rows)\npeak_at = max(depth, key=depth.get)\nverified = duplicates_seen > 0 and sum(count - 1 for count in rows.values()) == 0 and (\n    peak_at == 44 and depth[peak_at] > 3000 and depth[63] == 0 and parked and\n    all(attempts == 3 for _, _, attempts in parked))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "0 stored twice",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-102",
+    "section": "Design fleet telemetry ingestion",
+    "example": "Why message-id dedupe fails after a producer retry",
+    "code": "from collections import Counter\ndef persist(deliveries, use_message_id):\n    claimed, rows = set(), Counter()\n    for message_id, vehicle, seq in deliveries:\n        reading_key = vehicle, seq\n        idempotency_key = message_id if use_message_id else reading_key\n        if idempotency_key not in claimed:\n            claimed.add(idempotency_key)\n            rows[reading_key] += 1\n    return rows\n# Reconcile the reported write and unique-reading counters, then exercise the two keys.\nreference_writes, reference_unique = 92736, 90919\nreading = ('vehicle-7', 58)\ndeliveries = [(message_id, *reading) for message_id in (101, 102, 102)]\nbad = persist(deliveries, True)\ngood = persist(deliveries, False)\nverified = reference_writes - reference_unique == 1817 and bad[reading] == 2 and good[reading] == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1,817 double writes in the run",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-103",
+    "section": "Design a notification service",
+    "example": "Choose the dedupe key and say what a replay does",
+    "code": "deliveries = [{'event': 'e1', 'user': 'u1', 'channel': 'email', 'receipt': i} for i in range(3)]\nclaimed, outbox = set(), []\nfor message in deliveries:\n    key = tuple(message[field] for field in ('event', 'user', 'channel'))\n    if key not in claimed:\n        claimed.add(key)\n        outbox.append(key)\nverified = claimed == {('e1', 'u1', 'email')} and len(outbox) == 1\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The key is (e1, u1, email) and exactly one email is sent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-104",
+    "section": "Design a notification service",
+    "example": "Run the notification simulation",
+    "code": "seen, buckets, outbox, parked = set(), {}, [], []\nlimited = 0\nevents = [(1, 'u1', 'email')] * 3 + [(i, 'u1', 'email') for i in range(2, 8)] + [\n    (8, 'u2', 'sms'), (9, 'u3', 'sms')]\nfailure_budget = {'u2': 4, 'u3': 2}\nnow = 0\nfor event in events:\n    if event in seen:\n        continue\n    seen.add(event)\n    _, user, channel = event\n    tokens, last = buckets.get(user, (3, now))\n    tokens = min(3, tokens + (now - last) / 60)\n    if tokens < 1:\n        limited += 1\n        continue\n    buckets[user] = tokens - 1, now\n    for attempt, delay in enumerate((0, 2, 4, 8)):\n        now += delay\n        if attempt >= failure_budget.get(user, 0):\n            outbox.append((event, attempt + 1))\n            break\n    else:\n        parked.append(event)\nverified = len(outbox) == 4 and parked == [(8, 'u2', 'sms')] and limited == 4 and (\n    outbox[-1] == ((9, 'u3', 'sms'), 3))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "outbox 4 (1 + 2 + u3), parked 1 (u2), 4 rate-limited.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-105",
+    "section": "Design a URL shortener",
+    "example": "QPS and storage estimate",
+    "code": "monthly, days_per_month, years = 100000000, 30, 5\nwrites = monthly / (days_per_month * 86400)\nreads = writes * 100\npeak = reads * 5\nrecords = monthly * 12 * years\nverified = (round(writes, 1), round(reads), round(peak), records / 1e9, records * 500 / 1e12) == (\n    38.6, 3858, 19290, 6.0, 3.0)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Writes 38.6/s; reads 3,858/s average and 19,290/s at peak; 6.0 billion records; 3.0 TB.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-106",
+    "section": "Design a URL shortener",
+    "example": "Prototype both key schemes",
+    "code": "from random import Random\nalphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'\nbase = len(alphabet)\ndef encode(number, width):\n    digits = []\n    for _ in range(width):\n        number, digit = divmod(number, base)\n        digits.append(alphabet[digit])\n    return ''.join(reversed(digits))\nblock_size = 1000\ninterleaved = [(0, 0), (0, 1), (1, 0), (0, 2), (1, 1)]\ncodes = [encode(server * block_size + offset, 7) for server, offset in interleaved]\ndef draw(width, count):\n    rng = Random(7)\n    stored, retries = set(), 0\n    while len(stored) < count:\n        code = rng.randrange(base ** width)\n        if code in stored:\n            retries += 1\n        stored.add(code)\n    return len(stored), retries\nsmall, large = draw(3, 2000), draw(7, 200000)\nexpected = sum(issued / (base ** 3 - issued) for issued in range(2000))\nverified = codes == ['0000000', '0000001', '00000g8', '0000002', '00000g9'] and (\n    round(expected, 1) == 8.4 and small[0] == 2000 and 0 < small[1] < 25 and large == (200000, 0))\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "expected about 8.4",
+        "expect": true
+      },
+      {
+        "var": "verified",
+        "text": "0 times at width 7",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-107",
+    "section": "Design a URL shortener",
+    "example": "Will a 95% hit ratio hold? Test the cache target",
+    "code": "import random\nfrom collections import OrderedDict\nfrom itertools import accumulate\ndef simulate(exponent):\n    catalog, requests = 100000, 300000\n    capacity = catalog // 20\n    weights = list(accumulate(rank ** -exponent for rank in range(1, catalog + 1)))\n    rng = random.Random(7)\n    cache, hits = OrderedDict(), 0\n    for link in rng.choices(range(catalog), cum_weights=weights, k=requests):\n        if link in cache:\n            hits += 1\n            cache.move_to_end(link)\n        else:\n            cache[link] = True\n            if len(cache) > capacity:\n                cache.popitem(last=False)\n    return hits / requests\nrates = [simulate(exponent) for exponent in (1.2, 1.0)]\nloads = [19290 * (1 - hit) for hit in rates]\nverified = all(hit < 0.95 for hit in rates) and [round(hit * 100) for hit in rates] == [88, 66] and (\n    2100 < loads[0] < 2500 and 6100 < loads[1] < 6900)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A 95% target at 5% size is not supported by either skew in the test (88% and 66%).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-108",
+    "section": "Design an LLM agent service on AWS",
+    "example": "Draw the request path for one question",
+    "code": "def trace(question, token_ok, user_fleet, tool_fleet):\n    logs = [('front door', {'token_ok': token_ok, 'request_id': 'r1'})]\n    if not token_ok:\n        return logs\n    vehicle = next(int(word) for word in question.split() if word.isdigit())\n    logs.append(('orchestrator', {'vehicle': vehicle}))\n    documents = [f'manual-{i}' for i in range(5)]\n    logs.append(('retrieval', {'chunks': len(documents)}))\n    logs.append(('model (call 1)', {'proposal': ('get_vehicle_status', tool_fleet, vehicle)}))\n    allowed = user_fleet == tool_fleet\n    logs.append(('gate+tool', {'allowed': allowed, 'calls': int(allowed)}))\n    logs.append(('model (call 2)', {'citations': documents if allowed else []}))\n    return logs\nquestion = 'Why is vehicle 42 faulting?'\nallowed = trace(question, True, 'north', 'north')\ndenied = trace(question, True, 'north', 'south')\nverified = [name for name, _ in allowed] == ['front door', 'orchestrator', 'retrieval', 'model (call 1)',\n    'gate+tool', 'model (call 2)'] and allowed[1][1]['vehicle'] == 42 and allowed[2][1]['chunks'] == 5 and (\n    allowed[-2][1]['calls'] == 1 and denied[-2][1]['calls'] == 0 and len(trace(question, False, 'north', 'north')) == 1)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Six hops: front door, orchestrator, retrieval, model (call 1), gate+tool, model (call 2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-109",
+    "section": "Review the agent design and decide Lambda or Fargate",
+    "example": "Monthly cost estimate with assumptions",
+    "code": "from decimal import Decimal as D\nrequests, calls, million = 300000, 2, 1000000\ntokens = {'input': 3000, 'output': 500}\ntoken_rates = {'input': 3, 'output': 15}\nmodel = D(requests * calls * sum(tokens[side] * token_rates[side] for side in tokens)) / million\nlogs = D(requests * 4000) / 1000000000 * D('0.50')\ncosts = {'model': model, 'embeddings': D(6), 'vector': D(25), 'logs': logs}\nverified = sum(costs.values()) == D('9931.60') and model == 9900 and model / requests == D('0.033') and (\n    max(costs, key=costs.get) == 'model')\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "About $9,931.60 a month with these placeholders, of which $9,900 is the model ($0.033 per request).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-system_design-110",
+    "section": "Review the agent design and decide Lambda or Fargate",
+    "example": "Decide Lambda or Fargate with numbers and a surprise",
+    "code": "from decimal import Decimal as D\nnow, projected = 300000, 3000000\nseconds = 6\nper_request = seconds * D('0.0000167') + D('0.20') / 1000000\ncontainer_month = 2 * 730 * (D('0.5') * D('0.040') + D('0.0045'))\ncrossover = container_month / per_request\nmonthly_concurrency = D(now * seconds) / (30 * 86400)\n# Invocation limit is the scenario's stated premise.\njob_minutes, function_limit = 40, 30\nverified = round(now * per_request) == 30 and round(container_month) == 36 and (\n    now * per_request < container_month < projected * per_request and\n    350000 < crossover < 360000 and round(monthly_concurrency, 2) == D('0.69') and job_minutes > function_limit)\n",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Lambda for the API at present volume ($30 vs $36 and no idle capacity), a container worker for 40-minute ingestion",
+        "expect": true
+      }
+    ]
+  }
+]

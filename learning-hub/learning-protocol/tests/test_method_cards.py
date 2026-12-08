@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from tools import method_cards as mc
-from tools.method_cards import cli, core, discover, latexlite, overlay as ov, render_md, verify
+from tools.method_cards import cli, core, discover, latexlite, overlay as ov, render_md, runner, verify
 
 LP = Path(__file__).resolve().parents[1]
 COURSES = {"math_analysis": 189, "statistics": 163, "introduction_to_computer_vision": 17, "python_zero_to_ml_ai": 22,
@@ -96,6 +96,18 @@ def test_discover_keys_are_title_based_and_stable():
 def test_latexlite_numbers(computed, text):
     ok, why = latexlite.same(computed, text)
     assert ok, why
+
+
+def test_method_check_retains_order_in_literal_terminal_output():
+    assert runner.compare("3.4 3 2 1024", "3.4 3 2 1024")[0]
+    assert not runner.compare("3.4 2 3 1024", "3.4 3 2 1024")[0]
+
+
+def test_method_check_compares_matrix_rows_and_columns_in_order():
+    matrix = [[58, 64], [139, 154]]
+    assert runner.compare(matrix, "[[58, 64], [139, 154]]")[0]
+    assert not runner.compare(matrix, "[[139, 154], [58, 64]]")[0]
+    assert not runner.compare(matrix, "[[64, 58], [139, 154]]")[0]
 
 
 def test_latexlite_expressions_and_disagreement():

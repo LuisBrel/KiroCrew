@@ -1,0 +1,82 @@
+{
+  "FSWD-101-K1": [
+    {
+      "section": "Inspect the box model",
+      "example": "Total size of a default box",
+      "variables": [
+        "w1_text"
+      ]
+    },
+    {
+      "section": "Inspect the box model",
+      "example": "Why does my card cause a horizontal scrollbar?",
+      "variables": [
+        "card_text"
+      ]
+    }
+  ],
+  "FSWD-101-K2": [],
+  "FSWD-101-K3": [
+    {
+      "section": "Use variables, types, conditions, loops and functions",
+      "example": "A function that adds",
+      "variables": [
+        "out"
+      ]
+    }
+  ],
+  "FSWD-101-K4": [
+    {
+      "section": "Aggregate with GROUP BY",
+      "example": "Open versus done",
+      "variables": [
+        "done_counts"
+      ]
+    },
+    {
+      "section": "Aggregate with GROUP BY",
+      "example": "Notes per user including zero",
+      "variables": [
+        "per_user"
+      ]
+    }
+  ],
+  "FSWD-101-K5": [
+    {
+      "section": "Explain sessions, tokens and what a JWT contains",
+      "example": "Decode the example token from the JWT standard",
+      "variables": [
+        "when"
+      ]
+    },
+    {
+      "section": "Explain sessions, tokens and what a JWT contains",
+      "example": "Read your own token and work out its lifetime",
+      "variables": [
+        "life_text",
+        "minutes"
+      ]
+    }
+  ],
+  "FSWD-101-K6": [
+    {
+      "section": "Hash and store a password",
+      "example": "Hash a password and see the salt at work",
+      "variables": [
+        "hash_text"
+      ]
+    }
+  ],
+  "FSWD-101-K7": [],
+  "FSWD-101-K8": [
+    {
+      "section": "Set a budget alert",
+      "example": "Pick the amount and threshold",
+      "variables": [
+        "alert_small"
+      ]
+    }
+  ],
+  "FSWD-101-K9": [],
+  "FSWD-101-K10": []
+}

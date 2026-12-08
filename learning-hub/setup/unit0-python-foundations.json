@@ -19,8 +19,14 @@
         "Run two Python instructions and predict their visible output."
       ],
       "definitions": [
-        {"term": "Program", "definition": "A set of instructions a computer can carry out."},
-        {"term": "Output", "definition": "A result the program produces, such as text it displays."}
+        {
+          "term": "Program",
+          "definition": "A set of instructions a computer can carry out."
+        },
+        {
+          "term": "Output",
+          "definition": "A result the program produces, such as text it displays."
+        }
       ],
       "tiered_examples": {
         "everyday": "A library self-checkout screen first asks you to scan your card, then asks for a book. Reversing the steps changes what the person sees first.",
@@ -103,12 +109,83 @@
             "Print the values that the two names now refer to."
           ],
           "answer": "`mugs` appears on the first line and `4` on the second."
+        },
+        {
+          "title": "Trace two names",
+          "difficulty": "Foundation",
+          "question": "Steps: 1) a is 4. 2) b is a. 3) a becomes 9. What are a and b?",
+          "steps": [
+            "After step 1: a=4.",
+            "After step 2: b gets a copy of 4, so b=4.",
+            "After step 3: a changes to 9; b stays 4."
+          ],
+          "answer": "a is 9 and b is 4.",
+          "answer_explanation": "b got its own copy of the value.",
+          "answer_example": "Table: a goes 4, 4, 9; b goes -, 4, 4."
+        },
+        {
+          "title": "Trace five steps",
+          "difficulty": "Bridge",
+          "question": "1) total is 0. 2) price is 3. 3) total becomes total + price. 4) price is 5. 5) total becomes total + price. Final values?",
+          "steps": [
+            "Write a table with total and price.",
+            "After steps 1 and 2: total 0, price 3.",
+            "After step 3: total 3.",
+            "After step 4: price 5.",
+            "After step 5: total 3 + 5 = 8."
+          ],
+          "answer": "total is 8 and price is 5.",
+          "answer_explanation": "Each update uses the current values at that moment.",
+          "answer_example": "Final row: total 8, price 5."
+        },
+        {
+          "title": "Classify values",
+          "difficulty": "Foundation",
+          "question": "Name the kind of 3, 3.0, \"3\" and \"cat\".",
+          "steps": [
+            "3 has no point or quotes: integer.",
+            "3.0 has a decimal point: float.",
+            "\"3\" has quotes: text.",
+            "\"cat\" has quotes: text."
+          ],
+          "answer": "integer, float, text, text.",
+          "answer_explanation": "Quotes decide text.",
+          "answer_example": "42 is an integer; \"42\" is text."
+        },
+        {
+          "title": "Predict results",
+          "difficulty": "Bridge",
+          "question": "What do 3 + 3, \"3\" + \"3\" and 3 + \"3\" give?",
+          "steps": [
+            "3 + 3 adds integers: 6.",
+            "\"3\" + \"3\" joins text: \"33\".",
+            "3 + \"3\" mixes kinds: error."
+          ],
+          "answer": "6, \"33\", and an error.",
+          "answer_explanation": "Plus behaves by kind.",
+          "answer_example": "int(\"3\") + 3 gives 6."
         }
       ],
       "watch_out": [
         {
           "mistake": "Writing `print('cups')` when you want the value stored under `cups`.",
           "fix": "Use `print(cups)` to look up the name. Quotes make Python display the word cups."
+        },
+        {
+          "mistake": "Reading = as 'equals forever'.",
+          "fix": "Read it as 'store the right side in the left name'."
+        },
+        {
+          "mistake": "Forgetting the old value is overwritten.",
+          "fix": "Copy the value to another name first if you need it."
+        },
+        {
+          "mistake": "Treating text digits as numbers.",
+          "fix": "Convert with int() or float() first."
+        },
+        {
+          "mistake": "Assuming 3 and \"3\" are the same.",
+          "fix": "Check quotes: they mark text."
         }
       ],
       "exercises": [
@@ -123,9 +200,479 @@
           "type": "foundation",
           "hint": "Use a name on the left of the assignment and the number on the right.",
           "answer": "Run `liters = 1.5` and then `print(liters)`. The output is `1.5`."
+        },
+        {
+          "question": "x is 2. Then x becomes x + 3. What is x?",
+          "type": "foundation",
+          "hint": "Take the current value and add.",
+          "answer": "5",
+          "answer_explanation": "The right side is computed first.",
+          "answer_example": "x ends as 5."
+        },
+        {
+          "question": "a is 1, b is 2, then a becomes b, then b becomes a. What are the values?",
+          "type": "apply",
+          "hint": "Trace each step.",
+          "answer": "a=2 and b=2",
+          "answer_explanation": "a is overwritten before b copies it.",
+          "answer_example": "Both end as 2."
+        },
+        {
+          "question": "Suggest a clear name for the number of items in a basket.",
+          "type": "foundation",
+          "hint": "Say what it holds.",
+          "answer": "item_count",
+          "answer_explanation": "Names should describe contents.",
+          "answer_example": "item_count = 4"
+        },
+        {
+          "question": "Is \"7.5\" a number?",
+          "type": "foundation",
+          "hint": "Look at quotes.",
+          "answer": "No, it is text.",
+          "answer_explanation": "Quotes mean text.",
+          "answer_example": "float(\"7.5\") is the number 7.5."
+        },
+        {
+          "question": "What does \"ab\" + \"cd\" give?",
+          "type": "foundation",
+          "hint": "Plus joins text.",
+          "answer": "\"abcd\"",
+          "answer_explanation": "Plus joins text.",
+          "answer_example": "abcd"
+        },
+        {
+          "question": "Why must a price read from a file be converted before adding?",
+          "type": "apply",
+          "hint": "Think about the kind it arrives as.",
+          "answer": "It arrives as text.",
+          "answer_explanation": "Text cannot be added to numbers.",
+          "answer_example": "float(\"4.50\") + 1 gives 5.5."
         }
       ],
       "deep_formal_note": "Python names refer to objects and can be rebound. Common types here are `int` for whole numbers, `float` for machine approximations of decimals, and `str` for strings. For example, many decimal fractions have no exact binary floating-point representation."
+    },
+    {
+      "id": "PY0.7",
+      "title": "What a program, a file and a folder are",
+      "layer": "L0",
+      "prereq_ids": [],
+      "plain_english_hook": "Everything you will build in this course is a file inside a folder, and you will run it as a program. If you can find your own files, you can follow every later step.",
+      "summary": "A file holds information under a name, a folder groups files, and a program is a set of instructions the computer carries out.",
+      "intuitive_explanation": "A file is a named container for information: a photo, a spreadsheet, a note, or a list of instructions. The file name usually ends with a dot and a few letters, such as .txt or .py; that ending is the extension and hints at what kind of information is inside. A folder is a container for files and for other folders, like a drawer in a filing cabinet that can hold smaller drawers. Because folders can hold folders, every file has an address that lists the folders you pass through to reach it, for example C:\\Users\\Sam\\Documents\\notes.txt on Windows. That address is called a path. A program is a set of instructions the computer follows, such as a browser or a calculator. In this course you will write small programs as text files in the Python language, save them in a folder, and ask the computer to run them. File Explorer is the Windows window that shows folders and files. Press the Windows key and E together to open it, then click through folders in the left list or the main area to find things. The address bar at the top shows the path of the folder you are looking at.",
+      "learning_objectives": [
+        "Can say in one sentence what a program, a file and a folder are.",
+        "Can read a path such as C:\\Users\\Sam\\Documents\\notes.txt and name the file and the folders it passes through.",
+        "Can open File Explorer and find a given file."
+      ],
+      "definitions": [
+        {
+          "term": "file",
+          "definition": "A named piece of stored information, such as a note, a photo or a set of instructions."
+        },
+        {
+          "term": "folder",
+          "definition": "A container that holds files and other folders; also called a directory."
+        },
+        {
+          "term": "path",
+          "definition": "The address of a file or folder, listing the folders to pass through, like C:\\Users\\Sam\\Documents."
+        },
+        {
+          "term": "program",
+          "definition": "A set of instructions that the computer can carry out."
+        },
+        {
+          "term": "extension",
+          "definition": "The letters after the last dot in a file name, such as .txt or .py, hinting at the file's kind."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "A kitchen drawer labelled 'Takeaway menus' is a folder; each menu inside is a file; the street address of your home is like a path telling someone how to reach it.",
+        "academic": "A student keeps a folder 'Biology' with one folder per term, and inside each term the files essay1.docx and lab-notes.txt. The path to the lab notes says: Biology, then Term2, then lab-notes.txt.",
+        "domain": "A Python project is a folder called weather-tool holding a file report.py. The report.py file is a program once you ask Python to run it; the folder keeps it together with its data files."
+      },
+      "worked_examples": [
+        {
+          "title": "Read a path",
+          "difficulty": "Foundation",
+          "question": "In the path C:\\Users\\Sam\\Documents\\notes.txt, which part is the file and which are folders?",
+          "steps": [
+            "Split the path at each backslash: C:, Users, Sam, Documents, notes.txt.",
+            "The last piece is the item you want, and it has an extension: notes.txt is the file.",
+            "Everything before it is a folder you pass through: Users, Sam and Documents (C: is the drive)."
+          ],
+          "answer": "The file is notes.txt; Users, Sam and Documents are folders on drive C:.",
+          "answer_explanation": "The last piece of a path is the target; the pieces before it are the folders leading to it.",
+          "answer_example": "Path C:\\Study\\Maths\\week1.pdf: file week1.pdf, folders Study and Maths."
+        },
+        {
+          "title": "Find a file in File Explorer",
+          "difficulty": "Bridge",
+          "question": "You saved homework.txt in your Documents folder. How do you find it and confirm its path?",
+          "steps": [
+            "Press the Windows key and E together to open File Explorer.",
+            "Click Documents in the left list.",
+            "Look for homework.txt in the main area; use the search box top right if the folder is large.",
+            "Click the address bar and read the path shown for the folder.",
+            "Join the folder path, a backslash and the file name to get the full path."
+          ],
+          "answer": "Its full path is the Documents folder path plus \\homework.txt, such as C:\\Users\\Sam\\Documents\\homework.txt.",
+          "answer_explanation": "The address bar shows where the folder is; adding the file name gives the exact location, which you will need when you tell a terminal which file to use. On macOS: open Finder, click Documents, and choose View > Show Path Bar to see the same information.",
+          "answer_example": "The same steps for budget.xlsx in Downloads give C:\\Users\\Sam\\Downloads\\budget.xlsx."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Thinking a file and its folder are the same thing.",
+          "fix": "A folder holds files; a file holds information. Ask: does it contain other items (folder) or content (file)?"
+        },
+        {
+          "mistake": "Saving a file and forgetting where it went.",
+          "fix": "When the Save window opens, read the folder name at the top before you click Save, and note the path."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Name the folders and the file in C:\\Work\\Python\\hello.py.",
+          "type": "foundation",
+          "hint": "The last piece is the file.",
+          "answer": "File hello.py; folders Work and Python.",
+          "answer_explanation": "The last piece has the extension and is the file.",
+          "answer_example": "C:\\Games\\Chess\\save.dat has file save.dat and folders Games and Chess."
+        },
+        {
+          "question": "Explain in your own words the difference between a program and a file.",
+          "type": "foundation",
+          "hint": "Is every file a program?",
+          "answer": "A file is any stored information; a program is a set of instructions, which is usually stored in a file.",
+          "answer_explanation": "A photo is a file but not a program; a .py file with instructions can be run as one.",
+          "answer_example": "A recipe card file is not a program; a script that prints the recipe is."
+        },
+        {
+          "question": "Open File Explorer and write down the path of your Downloads folder.",
+          "type": "apply",
+          "hint": "Use the address bar.",
+          "answer": "It looks like `C:\\Users\\<your name>\\Downloads.`",
+          "answer_explanation": "The address bar shows the full path of the open folder.",
+          "answer_example": "C:\\Users\\Sam\\Downloads"
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "Files live inside folders",
+        "caption": "A path walks from the drive down through folders to one file.",
+        "alt_text": "Drive C contains Users, which contains Sam, which contains Documents, which contains notes.txt.",
+        "nodes": [
+          {
+            "label": "C: drive",
+            "detail": "The top of the tree; everything on this disk hangs below it."
+          },
+          {
+            "label": "Users",
+            "detail": "A folder that has one folder for each person on the PC."
+          },
+          {
+            "label": "Sam",
+            "detail": "Your own folder, holding Documents, Desktop and Downloads."
+          },
+          {
+            "label": "Documents",
+            "detail": "A folder you create files in."
+          },
+          {
+            "label": "notes.txt",
+            "detail": "The file itself; .txt is the extension."
+          }
+        ],
+        "id": "foundation-0.1"
+      }
+    },
+    {
+      "id": "PY0.8",
+      "title": "Opening a terminal and moving around",
+      "layer": "L0",
+      "prereq_ids": [
+        "PY0.7"
+      ],
+      "plain_english_hook": "Later lessons say 'run this in the terminal', and nothing works if you cannot open one. Four tiny commands get you comfortable in a few minutes.",
+      "summary": "A terminal lets you give the computer typed commands; pwd shows where you are, ls lists files, cd changes folder.",
+      "intuitive_explanation": "A terminal is a window where you type instructions instead of clicking. The program that reads your typing is called a shell; on Windows 11 the shell in the terminal is normally PowerShell. To open it, press the Windows key, type Terminal, and press Enter (Windows Terminal is the app that hosts PowerShell in tabs). Right after opening you will see a prompt such as PS C:\\Users\\Sam> . The prompt names the folder you are 'in', called the current folder or working directory. Your own path may differ from the examples here: on many Windows 11 PCs Documents and Desktop are kept in OneDrive, so pwd can show a path such as C:\\Users\\Sam\\OneDrive\\Documents. That is normal. Four commands cover most movement. pwd (an alias, a short second name, of Get-Location) prints the current folder. ls (an alias of Get-ChildItem, as is dir) lists what is in it. cd NAME (an alias of Set-Location) moves into a folder called NAME that is inside the current one. cd .. moves up one level to the parent folder. Press Tab after typing the start of a name and PowerShell completes it, which saves typing and mistakes. If a name contains spaces, wrap it in quotes, like cd \"My Files\". These commands only look around or move; they change no files, so you cannot break anything by practising. Use the Up arrow to bring back the previous command. On macOS: open Terminal from Spotlight (Cmd+Space, type Terminal); it runs zsh, and pwd, ls, cd and cd .. work the same way.",
+      "learning_objectives": [
+        "Can open Windows Terminal with PowerShell.",
+        "Can print the current folder with pwd and list its files with ls.",
+        "Can move into a folder and back out with cd and cd .."
+      ],
+      "definitions": [
+        {
+          "term": "terminal",
+          "definition": "A window for typing commands to the computer."
+        },
+        {
+          "term": "PowerShell",
+          "definition": "The command shell on Windows that reads your commands and runs them."
+        },
+        {
+          "term": "prompt",
+          "definition": "The text before the cursor, showing which folder you are in."
+        },
+        {
+          "term": "current folder",
+          "definition": "The folder commands act on by default; also called working directory."
+        },
+        {
+          "term": "cd",
+          "definition": "Change directory: move to another folder."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Walking through a house: 'Where am I?' (hall), 'What is here?' (door to kitchen, door to stairs), 'Go into the kitchen', 'Go back out'.",
+        "academic": "In a library, you ask the desk which shelf you are at, read the titles on it, and walk into the 'History' aisle. The terminal's pwd, ls and cd follow the same pattern.",
+        "domain": "Before running any Python script, you open a terminal, cd into the project folder, and ls to confirm the script is there; running a script from the wrong folder is the commonest beginner trap."
+      },
+      "worked_examples": [
+        {
+          "title": "Look around",
+          "difficulty": "Foundation",
+          "question": "What do pwd and ls do when you first open the terminal?",
+          "steps": [
+            "Press the Windows key, type Terminal, press Enter.",
+            "Type pwd and press Enter; a path such as C:\\Users\\Sam appears under the heading Path.",
+            "Type ls and press Enter; a table of files and folders appears with names and dates."
+          ],
+          "answer": "pwd prints your current folder; ls lists what is inside it.",
+          "answer_explanation": "Both only read information, so they are safe to try.",
+          "answer_example": "pwd shows C:\\Users\\Sam under Path."
+        },
+        {
+          "title": "Go down and up",
+          "difficulty": "Bridge",
+          "question": "Starting in your home folder, enter Documents, check where you are, and return.",
+          "steps": [
+            "Type cd Documents and press Enter; the prompt now ends with Documents>.",
+            "Type pwd to confirm the path ends with \\Documents.",
+            "Type ls to see its files.",
+            "Type cd .. to go up one level.",
+            "Type pwd again to confirm you are back in the home folder."
+          ],
+          "answer": "After cd .. the pwd path ends with your user name again.",
+          "answer_explanation": "cd moves one step per command; .. always means the parent folder.",
+          "answer_example": "If cd Documents says it cannot find the path, run ls to see the real folder names. On macOS the same commands work in zsh."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Typing a command when the terminal is not in the folder you expect.",
+          "fix": "Run pwd first and ls to check; cd into the right folder."
+        },
+        {
+          "mistake": "Mistyping a folder name or ignoring spaces.",
+          "fix": "Use Tab to complete names, and quote names with spaces: cd \"My Files\"."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Which command prints the folder you are in?",
+          "type": "foundation",
+          "hint": "Print working directory.",
+          "answer": "pwd",
+          "answer_explanation": "pwd is an alias of Get-Location in PowerShell.",
+          "answer_example": "pwd prints C:\\Users\\Sam"
+        },
+        {
+          "question": "You are in C:\\Users\\Sam\\Documents. Which command takes you to C:\\Users\\Sam?",
+          "type": "foundation",
+          "hint": "Go to the parent.",
+          "answer": "cd ..",
+          "answer_explanation": "Two dots stand for the parent folder.",
+          "answer_example": "cd .. then pwd shows C:\\Users\\Sam"
+        },
+        {
+          "question": "Open a terminal, move into Downloads, list its files, and go back.",
+          "type": "apply",
+          "hint": "Three commands.",
+          "answer": "cd Downloads, then ls, then cd ..",
+          "answer_explanation": "Each command moves or reads one step.",
+          "answer_example": "pwd afterwards shows C:\\Users\\Sam"
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "sequence",
+        "title": "Move around with five steps",
+        "caption": "Each command answers a simple question about where you are.",
+        "alt_text": "Open terminal, pwd, ls, cd into a folder, cd .. back up.",
+        "nodes": [
+          {
+            "label": "Open",
+            "detail": "Windows key, type Terminal, Enter."
+          },
+          {
+            "label": "pwd",
+            "detail": "Where am I? Prints the current folder."
+          },
+          {
+            "label": "ls",
+            "detail": "What is here? Lists files and folders."
+          },
+          {
+            "label": "cd Documents",
+            "detail": "Go into a folder inside this one."
+          },
+          {
+            "label": "cd ..",
+            "detail": "Go up to the parent folder."
+          }
+        ],
+        "id": "foundation-0.2"
+      }
+    },
+    {
+      "id": "PY0.9",
+      "title": "Plain-text files and editors",
+      "layer": "L0",
+      "prereq_ids": [
+        "PY0.7"
+      ],
+      "plain_english_hook": "Python programs are plain text files. Knowing how to make one with the right extension, and how to see the extension, avoids the classic 'hello.py.txt' mistake.",
+      "summary": "A plain-text file stores only characters; an editor creates it; the extension is part of the name and must be visible.",
+      "intuitive_explanation": "A plain-text file contains only letters, digits and symbols, with no fonts, colours or pictures. Notepad creates this kind of file, while Word produces a richer format that Python cannot read as a program. Programs are written as plain text, so a program editor such as Notepad or later Visual Studio Code simply helps you type text. Windows hides file extensions by default, so a file you named notes.txt may show only as notes. To show them, open File Explorer, choose View, then Show, then File name extensions. With extensions visible you can check whether your file is hello.py or accidentally hello.py.txt. To make a file, open Notepad (Start, type Notepad), type a line such as print('hi'), choose File, Save as, give the name hello.py, and set the type to All files so Notepad does not add .txt. A line such as print('hi') is a call: a name (print) followed by brackets that hold what to give it; this call tells Python to show the text inside the brackets on screen. Close it, then open the file again to see your line still there. The extension does not change the content; it tells Windows which program to open the file with, and tells tools what language to expect. On macOS: TextEdit can save plain text if you choose Format, Make Plain Text; in Finder choose Settings, Advanced, Show all filename extensions.",
+      "learning_objectives": [
+        "Can create and save a plain-text file with a chosen extension.",
+        "Can show file extensions in File Explorer.",
+        "Can re-open the file and confirm its contents and full name."
+      ],
+      "definitions": [
+        {
+          "term": "plain text",
+          "definition": "Text made only of characters, with no formatting."
+        },
+        {
+          "term": "editor",
+          "definition": "A program for typing and changing text files."
+        },
+        {
+          "term": "extension",
+          "definition": "The letters after the last dot in a file name, such as .py."
+        },
+        {
+          "term": "save as",
+          "definition": "Saving a file under a new name or type."
+        },
+        {
+          "term": "Notepad",
+          "definition": "The simple plain-text editor included with Windows."
+        },
+        {
+          "term": "call",
+          "definition": "A name followed by brackets, such as print('hi'), that asks Python to do something with what is inside the brackets."
+        }
+      ],
+      "tiered_examples": {
+        "everyday": "Writing a shopping list on a notepad: just words, no pictures. Any pen works, and the list is the same.",
+        "academic": "A student drafts an essay in Word (a rich format) but saves the reading list as a .txt file so any computer can open it.",
+        "domain": "A script called greet.py is just text that Python reads; if the file were saved as greet.py.txt, Python would not find greet.py."
+      },
+      "worked_examples": [
+        {
+          "title": "Show extensions",
+          "difficulty": "Foundation",
+          "question": "How do you make Windows show .txt and .py endings?",
+          "steps": [
+            "Open File Explorer with the Windows key and E.",
+            "Click View in the top bar.",
+            "Choose Show, then tick File name extensions.",
+            "Look at a file: its name now ends with its extension."
+          ],
+          "answer": "Extensions appear after the dot in every file name.",
+          "answer_explanation": "This is a view setting only and changes no files.",
+          "answer_example": "notes becomes notes.txt."
+        },
+        {
+          "title": "Create hello.py",
+          "difficulty": "Bridge",
+          "question": "Create a file hello.py containing one line and prove it saved correctly.",
+          "steps": [
+            "Open Notepad from the Start menu.",
+            "Type print('hi') on the first line.",
+            "Choose File, then Save as.",
+            "Pick a folder you can find, such as Documents.",
+            "Set Save as type to All files and name it hello.py.",
+            "Close Notepad, then in File Explorer check the name ends .py and not .py.txt.",
+            "Right-click the file, choose Open with, then Notepad, and see the line again."
+          ],
+          "answer": "A file hello.py with the line print('hi'), re-opened with the same text.",
+          "answer_explanation": "All files stops Notepad from appending .txt, and re-opening proves the save worked.",
+          "answer_example": "On macOS: TextEdit, Format > Make Plain Text, then save as hello.py and keep the .py name."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Saving as hello.py but getting hello.py.txt.",
+          "fix": "Show extensions and choose All files in Save as type; rename if needed."
+        },
+        {
+          "mistake": "Using Word to write program text.",
+          "fix": "Use a plain-text editor such as Notepad or VS Code."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "What does the extension .py tell you?",
+          "type": "foundation",
+          "hint": "Think of the ending of the name.",
+          "answer": "That the file is probably Python source text.",
+          "answer_explanation": "Extensions hint at the kind of content.",
+          "answer_example": "script.py is a Python file."
+        },
+        {
+          "question": "Why show file extensions before making program files?",
+          "type": "foundation",
+          "hint": "What can hide the second ending?",
+          "answer": "Windows hides them, so you could not tell hello.py from hello.py.txt.",
+          "answer_explanation": "Seeing the full name prevents silent mistakes.",
+          "answer_example": "hello.py.txt is a text file, not a script."
+        },
+        {
+          "question": "Create a file called plan.txt with two lines and reopen it.",
+          "type": "apply",
+          "hint": "Use Notepad and File > Save as.",
+          "answer": "The file reopens with the two lines.",
+          "answer_explanation": "This confirms the save and the name.",
+          "answer_example": "Line 1: Learn Python. Line 2: Practice daily."
+        }
+      ],
+      "stage": "true_zero",
+      "visual_spec": {
+        "kind": "flow",
+        "title": "From idea to saved file",
+        "caption": "Make sure the extension is what you meant.",
+        "alt_text": "Show extensions, open Notepad, type text, save as name.py with All files, reopen.",
+        "nodes": [
+          {
+            "label": "Show extensions",
+            "detail": "File Explorer > View > Show > File name extensions."
+          },
+          {
+            "label": "Open editor",
+            "detail": "Start menu, type Notepad."
+          },
+          {
+            "label": "Type text",
+            "detail": "Write a line such as print('hi')."
+          },
+          {
+            "label": "Save as",
+            "detail": "Name hello.py and type All files."
+          },
+          {
+            "label": "Re-open",
+            "detail": "Check text and the full name."
+          }
+        ],
+        "id": "foundation-0.3"
+      }
     },
     {
       "id": "PY0.3",
@@ -164,12 +711,83 @@
             "Repeat the check for 15. It also follows `else`."
           ],
           "answer": "The three lines are `Child fare`, `Standard fare`, and `Standard fare`, in that order."
+        },
+        {
+          "title": "Sort mail",
+          "difficulty": "Foundation",
+          "question": "Write steps to sort a pile of mail into 'bills' and 'other'.",
+          "steps": [
+            "Take the first envelope.",
+            "If it says 'invoice' or 'bill', put it on the bills pile.",
+            "Otherwise put it on the other pile.",
+            "Repeat for the next envelope until the pile is empty."
+          ],
+          "answer": "A list with one decision and one repeat.",
+          "answer_explanation": "The decision is the invoice check; the repeat is 'until empty'.",
+          "answer_example": "A pile of 5 gives 2 bills and 3 other."
+        },
+        {
+          "title": "Tea with a stop rule",
+          "difficulty": "Bridge",
+          "question": "Plan making tea with milk only if wanted and stirring until it looks right.",
+          "steps": [
+            "Fill the kettle and boil it.",
+            "Put a teabag in a cup and pour the water.",
+            "Wait 3 minutes.",
+            "If milk is wanted, add milk.",
+            "Stir; if the colour is not right yet, stir again; stop when it is right.",
+            "Remove the bag."
+          ],
+          "answer": "Sequence plus one decision and one repeat with a clear stop.",
+          "answer_explanation": "Each repeat needs an end condition.",
+          "answer_example": "Three stirs reached the right colour."
+        },
+        {
+          "title": "Evaluate with a=5, b=False",
+          "difficulty": "Foundation",
+          "question": "Evaluate (a > 3 and not b).",
+          "steps": [
+            "a > 3 becomes 5 > 3, True.",
+            "not b becomes not False, True.",
+            "True and True is True."
+          ],
+          "answer": "True.",
+          "answer_explanation": "Substitute, then combine.",
+          "answer_example": "a=5 and b=False give True."
+        },
+        {
+          "title": "Change the values",
+          "difficulty": "Bridge",
+          "question": "Evaluate (a > 3 and not b) with a=5 and b=True, then with a=2 and b=False.",
+          "steps": [
+            "Case 1: a > 3 is True; not True is False; True and False is False.",
+            "Case 2: a > 3 is False; not False is True; False and True is False."
+          ],
+          "answer": "Both are False.",
+          "answer_explanation": "With and, one False makes the whole False.",
+          "answer_example": "Both cases are False."
         }
       ],
       "watch_out": [
         {
           "mistake": "Lining up `print()` with `if`, or lining up `else` with the lines inside `if`.",
           "fix": "Indent the body of the loop. Align `if` with its `else`, then indent each branch's instructions one level farther."
+        },
+        {
+          "mistake": "A repeat with no stop condition.",
+          "fix": "Write what makes it stop, such as 'until the pile is empty'."
+        },
+        {
+          "mistake": "A decision with a vague question.",
+          "fix": "Make the condition checkable with yes or no."
+        },
+        {
+          "mistake": "Using = instead of == to compare.",
+          "fix": "Use == for 'is equal'; = stores a value."
+        },
+        {
+          "mistake": "Mixing up and with or.",
+          "fix": "Say it in words: and needs both, or needs one."
         }
       ],
       "exercises": [
@@ -184,6 +802,54 @@
           "type": "foundation",
           "hint": "Count the available ages.",
           "answer": "Zero times. An empty collection gives the loop no ages to check."
+        },
+        {
+          "question": "Name the three building blocks.",
+          "type": "foundation",
+          "hint": "Order, choose, again.",
+          "answer": "Sequence, decision, repeat.",
+          "answer_explanation": "They combine to build programs.",
+          "answer_example": "Order, choose, loop"
+        },
+        {
+          "question": "Which part of 'stir until mixed' is the stop rule?",
+          "type": "foundation",
+          "hint": "Look for 'until'.",
+          "answer": "'until mixed'",
+          "answer_explanation": "It ends the repeat.",
+          "answer_example": "until mixed"
+        },
+        {
+          "question": "Write plain steps for going through five test scores and counting the ones above 60.",
+          "type": "apply",
+          "hint": "Use a repeat and a decision.",
+          "answer": "Set count to 0; for each score, if it is above 60 add 1 to count; at the end show count.",
+          "answer_explanation": "One repeat, one decision.",
+          "answer_example": "Scores 70, 50, 65, 40, 90 give a count of 3."
+        },
+        {
+          "question": "Evaluate 7 >= 7.",
+          "type": "foundation",
+          "hint": "Greater or equal.",
+          "answer": "True",
+          "answer_explanation": "7 is equal to 7.",
+          "answer_example": "6 >= 7 is False. Changing the left side to 7 makes the equality case count."
+        },
+        {
+          "question": "Evaluate (x < 10 or y == 3) with x=12, y=3.",
+          "type": "apply",
+          "hint": "Check each side.",
+          "answer": "True",
+          "answer_explanation": "The right side is True, so or is True.",
+          "answer_example": "With x=12 and y=4, both comparisons are False and the whole expression becomes False."
+        },
+        {
+          "question": "Evaluate not (4 != 4).",
+          "type": "apply",
+          "hint": "Inside first.",
+          "answer": "True",
+          "answer_explanation": "4 != 4 is False; not False is True.",
+          "answer_example": "With not (4 != 5), the comparison inside is True and not changes it to False."
         }
       ],
       "deep_formal_note": "A comparison such as `age < 12` produces a Boolean value, `True` or `False`. A Python `for` loop obtains successive values from an iterable until it is exhausted. Every iteration assigns the next value to the loop variable."
@@ -226,6 +892,34 @@
             "The function returns `125` to the caller, and the outer `print()` displays it."
           ],
           "answer": "The output is `125`, the price in cents of the first product."
+        },
+        {
+          "title": "Look up items",
+          "difficulty": "Foundation",
+          "question": "With [\"Ana\",\"Ben\",\"Cy\"] and {\"name\":\"Ana\",\"age\":30}, what are position 2 and key age?",
+          "steps": [
+            "Count positions from 0: Ana 0, Ben 1, Cy 2.",
+            "Position 2 is Cy.",
+            "Find the row with key age: value 30."
+          ],
+          "answer": "Cy and 30.",
+          "answer_explanation": "List by position, record by key.",
+          "answer_example": "Position 0 is Ana."
+        },
+        {
+          "title": "Model a small thing",
+          "difficulty": "Bridge",
+          "question": "Write a record for a book and a list of two books.",
+          "steps": [
+            "Choose keys: title, pages.",
+            "First record: {\"title\":\"Dune\",\"pages\":600}.",
+            "Second record: {\"title\":\"Emma\",\"pages\":400}.",
+            "List: first record, second record.",
+            "Look up the second item's title: position 1, key title."
+          ],
+          "answer": "A list of two records; position 1, key title gives Emma.",
+          "answer_explanation": "Lists hold records.",
+          "answer_example": "Position 0, key pages gives 600."
         }
       ],
       "watch_out": [
@@ -240,6 +934,14 @@
         {
           "mistake": "Expecting `backup = cart` to make an independent list.",
           "fix": "Both names refer to the same list. This is called aliasing. Use `cart.copy()` to make a separate list for this cart of strings."
+        },
+        {
+          "mistake": "Counting positions from 1.",
+          "fix": "Python starts at 0."
+        },
+        {
+          "mistake": "Using a position for a record or a key for a list.",
+          "fix": "Records use keys; lists use positions."
         }
       ],
       "exercises": [
@@ -254,6 +956,30 @@
           "type": "foundation",
           "hint": "Use the product name as the key.",
           "answer": "`price_cents['pad']` produces `250`."
+        },
+        {
+          "question": "Which position holds the third item?",
+          "type": "foundation",
+          "hint": "Start at 0.",
+          "answer": "2",
+          "answer_explanation": "Positions go 0, 1, 2.",
+          "answer_example": "Position 2"
+        },
+        {
+          "question": "Write a record for a person with name and city.",
+          "type": "apply",
+          "hint": "Keys and values.",
+          "answer": "{\"name\":\"Ana\",\"city\":\"Lyon\"}",
+          "answer_explanation": "Keys label values.",
+          "answer_example": "Key name gives Ana."
+        },
+        {
+          "question": "In [10,20,30], what is at position 1?",
+          "type": "foundation",
+          "hint": "Zero-based.",
+          "answer": "20",
+          "answer_explanation": "The second item.",
+          "answer_example": "In ['cat', 'dog', 'owl'], index 1 gives 'dog'. Index 0 gives the first entry."
         }
       ],
       "deep_formal_note": "Lists and dictionaries are mutable, which means their contents can change. A shallow copy such as `cart.copy()` creates a new outer list and reuses the objects inside it. If an item is itself a list, changing that inner list is visible through both outer lists."
@@ -296,6 +1022,35 @@
             "Use `print(names[1])` and run again. The final instruction can now run."
           ],
           "answer": "The corrected run displays `Lin` and then `Finished`."
+        },
+        {
+          "title": "Find the three clues",
+          "difficulty": "Foundation",
+          "question": "Read: File \"C:\\work\\e.py\", line 2, in <module>, print(nme), NameError: name 'nme' is not defined. Did you mean: 'name'?",
+          "steps": [
+            "Find the file name after File: e.py in C:\\work.",
+            "Find the number after line: 2.",
+            "Read the last line: NameError, the name nme is not defined.",
+            "Read the hint: Did you mean name?"
+          ],
+          "answer": "File e.py, line 2, complaint: nme is not defined (maybe you meant name).",
+          "answer_explanation": "Python lists the place first and the reason last.",
+          "answer_example": "Line 2 contains the misspelled nme."
+        },
+        {
+          "title": "Fix it",
+          "difficulty": "Bridge",
+          "question": "The file e.py has line 1: name = \"Ada\" and line 2: print(nme). Fix it and describe the result.",
+          "steps": [
+            "Open e.py in an editor and go to line 2.",
+            "Compare print(nme) with the name defined on line 1.",
+            "Change nme to name and save.",
+            "You cannot run e.py yet: Python is installed in Unit 1, where you will reproduce this error and its fix for real. For now this step is read-only: picture the terminal in the folder with e.py.",
+            "Predict the output after the fix: the line print(name) shows Ada."
+          ],
+          "answer": "After the change it prints Ada with no error.",
+          "answer_explanation": "The complaint was a misspelled name; a one-letter fix solved it.",
+          "answer_example": "In Unit 1, if you see python: can't open file '...e.py': [Errno 2] No such file or directory, run pwd and ls to find the correct folder."
         }
       ],
       "watch_out": [
@@ -306,6 +1061,14 @@
         {
           "mistake": "Assuming a run without errors produced the right result.",
           "fix": "Predict the expected output and try a boundary case as well as the original input."
+        },
+        {
+          "mistake": "Panicking at a long block and ignoring it.",
+          "fix": "Read the last line first, then the line number."
+        },
+        {
+          "mistake": "Changing many things at once.",
+          "fix": "Change one thing, then rerun, so you know what fixed it."
         }
       ],
       "exercises": [
@@ -320,6 +1083,30 @@
           "type": "foundation",
           "hint": "One value is text and the other is a number.",
           "answer": "`+` between a string and an integer raises `TypeError`. Use `print('Age:', 7)` to display both values."
+        },
+        {
+          "question": "In an error, which line usually tells you what went wrong in words?",
+          "type": "foundation",
+          "hint": "It is at the bottom.",
+          "answer": "The last line.",
+          "answer_explanation": "Python puts the complaint last.",
+          "answer_example": "NameError: name 'x' is not defined"
+        },
+        {
+          "question": "Error: File \"calc.py\", line 7. Which file and line do you open?",
+          "type": "foundation",
+          "hint": "Both clues are given.",
+          "answer": "calc.py, line 7.",
+          "answer_explanation": "File and line are listed.",
+          "answer_example": "Open calc.py and go to line 7."
+        },
+        {
+          "question": "Python says: can't open file 'C:\\work\\x.py': [Errno 2] No such file or directory. What two terminal commands help you check?",
+          "type": "apply",
+          "hint": "Where am I, what is here?",
+          "answer": "pwd and ls.",
+          "answer_explanation": "They show the folder and whether the file is there.",
+          "answer_example": "pwd then ls"
         }
       ],
       "deep_formal_note": "An exception's traceback contains stack frames, typically printed outermost to innermost, followed by the exception type and message. A syntax error in the initial script is detected before the script runs and reports a location, often with a caret. That location is a starting clue because the mistake can occur earlier."
@@ -364,6 +1151,35 @@
             "In the same folder, create `names.txt` with Ana on the first line, a blank line, and Bo on the third. Run `python3 report.py` from that folder and open the output file. To practice without files, run the helper by itself and try `print(count_names('Ana\\n\\nBo'))`."
           ],
           "answer": "`count.txt` contains `2` followed by a newline. The helper alone also returns `0` for an empty string."
+        },
+        {
+          "title": "Define the rectangle problem",
+          "difficulty": "Foundation",
+          "question": "State inputs, process, outputs for 'area of a rectangle'.",
+          "steps": [
+            "List inputs: width and height.",
+            "Write the process: multiply width by height.",
+            "Write the output: the area.",
+            "Add two examples: 3 by 4 gives 12; 5 by 2 gives 10."
+          ],
+          "answer": "Inputs width and height; process multiply; output area; examples 12 and 10.",
+          "answer_explanation": "Writing it first makes the target clear.",
+          "answer_example": "3 and 4 give 12."
+        },
+        {
+          "title": "Define average of three marks",
+          "difficulty": "Bridge",
+          "question": "State the problem and two examples for 'average of three marks'.",
+          "steps": [
+            "Inputs: mark1, mark2, mark3.",
+            "Process: add the three, divide by 3.",
+            "Output: the average.",
+            "Example 1: 60, 70, 80 gives 70.",
+            "Example 2: 50, 50, 50 gives 50."
+          ],
+          "answer": "Two examples, 70 and 50.",
+          "answer_explanation": "Hand-calculated examples become tests later.",
+          "answer_example": "Edge case: 0, 0, 0 gives 0."
         }
       ],
       "watch_out": [
@@ -374,6 +1190,14 @@
         {
           "mistake": "Installing a package before checking which Python is running your project.",
           "fix": "Check the selected interpreter or worksheet runtime first. An `ImportError` or `ModuleNotFoundError` can come from its environment or from an incorrect module name."
+        },
+        {
+          "mistake": "Starting to code without saying what the output is.",
+          "fix": "Write one sentence describing the output first."
+        },
+        {
+          "mistake": "Examples that skip the check by hand.",
+          "fix": "Calculate the answer yourself, then compare."
         }
       ],
       "exercises": [
@@ -394,6 +1218,30 @@
           "type": "foundation",
           "hint": "Decide which input must be rejected and where the leftover cents go.",
           "answer": "One possible spec rejects zero people and assigns one extra cent to each of the first people until the remainder is used."
+        },
+        {
+          "question": "Name the input, process and output of a toaster.",
+          "type": "foundation",
+          "hint": "Bread in, heat, toast out.",
+          "answer": "Input bread; process heating; output toast.",
+          "answer_explanation": "Same pattern as a program.",
+          "answer_example": "Bread, then heat, then toast"
+        },
+        {
+          "question": "Give two examples for 'double a number'.",
+          "type": "apply",
+          "hint": "Pick small numbers.",
+          "answer": "3 gives 6; 10 gives 20.",
+          "answer_explanation": "Examples make the rule concrete.",
+          "answer_example": "0 gives 0"
+        },
+        {
+          "question": "State inputs and outputs for 'count words in a sentence'.",
+          "type": "apply",
+          "hint": "One text in, one number out.",
+          "answer": "Input: a sentence; output: the number of words.",
+          "answer_explanation": "Match with the example 'a b c' gives 3.",
+          "answer_example": "'hello world' gives 2"
         }
       ],
       "deep_formal_note": "A local virtual environment created with `python3 -m venv .venv` provides a separate place for project packages. A `pyproject.toml` can declare project requirements, while a lockfile or an equivalent pinned environment can help reproduce exact dependency versions. Pyodide runs Python in the browser with its own packages and filesystem, so check imports and file access in the runtime where your code will actually run."

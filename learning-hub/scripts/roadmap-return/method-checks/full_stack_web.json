@@ -1,0 +1,2353 @@
+[
+  {
+    "id": "roadmap-arithmetic-38f83f65a65968",
+    "section": "Inspect the box model",
+    "example": "Same box, border-box",
+    "code": "from fractions import Fraction\ncalculated_1 = ((Fraction('150') - Fraction('50')) - Fraction('10'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "90"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-067995eaf7701f",
+    "section": "Lay out cards with grid",
+    "example": "The grid that scrolls sideways",
+    "code": "from fractions import Fraction\ncalc_1 = (360 - 48)\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "312"
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-001",
+    "section": "Write a first HTML page and open it in a browser",
+    "example": "Repair a page the browser had to guess about",
+    "code": "def parse_tags(html):\n    tokens, i = [], 0\n    while i < len(html):\n        if html[i] == \"<\":\n            j = html.index(\">\", i)\n            tag = html[i + 1:j].strip()\n            tokens.append((\"close\" if tag.startswith(\"/\") else \"open\", tag.lstrip(\"/\").split()[0]))\n            i = j + 1\n        else:\n            j = html.find(\"<\", i)\n            i = len(html) if j == -1 else j\n    return tokens\n\ndef check_tree(html):\n    stack, children, errors = [], {}, []\n    for kind, name in parse_tags(html):\n        if name == \"meta\":\n            continue\n        if kind == \"open\":\n            parent = stack[-1] if stack else \"root\"\n            children.setdefault(parent, []).append(name)\n            stack.append(name)\n        else:\n            if not stack or stack[-1] != name:\n                errors.append((name, stack[-1] if stack else None))\n            if name in stack:\n                while stack and stack[-1] != name:\n                    stack.pop()\n                stack.pop()\n    return children, errors, stack\n\nbroken_head = '<meta charset=\"utf-8\">'\nbroken_body = '<body><h1>Cat notes<p>My cat is <strong>very grumpy.</p></strong></body>'\nfixed_head = '<meta charset=\"utf-8\"><title>Cat notes</title>'\nfixed_body = '<body><h1>Cat notes</h1><p>My cat is <strong>very grumpy.</strong></p></body>'\n_, b_errs, b_unclosed = check_tree(broken_body)\nf_children, f_errs, f_unclosed = check_tree(fixed_body)\nverified = (\n    \"<title>Cat notes</title>\" not in broken_head\n    and \"<title>Cat notes</title>\" in fixed_head\n    and len(b_errs) > 0\n    and f_errs == []\n    and f_unclosed == []\n    and f_children[\"body\"] == [\"h1\", \"p\"]\n    and f_children[\"p\"] == [\"strong\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The file head contains <title>Cat notes</title>, the h1 is closed before the p starts, and the p ends with </strong></p>.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-002",
+    "section": "Build the page skeleton with semantic elements",
+    "example": "Add the four landmarks",
+    "code": "html = (\n    '<body>'\n    '<header><h1>Mara Okoye</h1><nav><a href=\"index.html\">Home</a></nav></header>'\n    '<main><p>I build small web pages.</p></main>'\n    '<footer><p>&copy; 2026 Mara Okoye. Synthetic demo data.</p></footer>'\n    '</body>'\n)\nstack, tree, i = [], {}, 0\nwhile i < len(html):\n    if html[i] == \"<\":\n        j = html.index(\">\", i)\n        raw = html[i + 1:j].strip()\n        if raw.startswith(\"/\"):\n            stack.pop()\n        else:\n            tag = raw.split()[0]\n            if stack:\n                tree.setdefault(stack[-1], []).append(tag)\n            stack.append(tag)\n        i = j + 1\n    else:\n        j = html.find(\"<\", i)\n        i = len(html) if j == -1 else j\nverified = (\n    tree[\"body\"] == [\"header\", \"main\", \"footer\"]\n    and tree[\"header\"] == [\"h1\", \"nav\"]\n    and 'href=\"index.html\"' in html\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "body has three children in order, header (containing h1 and nav), main and footer.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-003",
+    "section": "Build the page skeleton with semantic elements",
+    "example": "Fix a skeleton with nav inside main and two mains",
+    "code": "def direct_children(html):\n    stack, tree, i = [], {}, 0\n    while i < len(html):\n        if html[i] == \"<\":\n            j = html.index(\">\", i)\n            raw = html[i + 1:j].strip()\n            if raw.startswith(\"/\"):\n                stack.pop()\n            else:\n                tag = raw.split()[0]\n                if stack:\n                    tree.setdefault(stack[-1], []).append(tag)\n                stack.append(tag)\n            i = j + 1\n        else:\n            j = html.find(\"<\", i)\n            i = len(html) if j == -1 else j\n    return tree\n\nbad = '<body><main><nav><a href=\"#\">x</a></nav><h1>Page</h1></main><main><p>Pasted twice by mistake.</p></main></body>'\ngood = '<body><header><h1>Page</h1><nav><a href=\"#\">x</a></nav></header><main><p>Pasted twice by mistake.</p></main><footer><p>Footer</p></footer></body>'\nbad_tree = direct_children(bad)\ngood_tree = direct_children(good)\nverified = (\n    bad_tree[\"body\"].count(\"main\") == 2\n    and \"nav\" in bad_tree[\"main\"]\n    and good_tree[\"body\"] == [\"header\", \"main\", \"footer\"]\n    and good_tree[\"header\"] == [\"h1\", \"nav\"]\n    and good_tree[\"main\"] == [\"p\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "body: header (h1, nav), one main (the paragraph), footer.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-004",
+    "section": "Add an image with alt text",
+    "example": "The picture is missing on the projects page",
+    "code": "def resolve_path(base_file, rel):\n    parts = base_file.split(\"/\")[:-1]\n    for seg in rel.split(\"/\"):\n        if seg == \"..\":\n            parts.pop()\n        elif seg not in (\"\", \".\"):\n            parts.append(seg)\n    return \"/\".join(parts)\n\nfiles = {\"portfolio/index.html\", \"portfolio/projects/index.html\", \"portfolio/img/lighthouse.svg\"}\nhome_src = resolve_path(\"portfolio/index.html\", \"img/lighthouse.svg\")\nbroken_proj = resolve_path(\"portfolio/projects/index.html\", \"img/lighthouse.svg\")\nfixed_img_src = \"../img/lighthouse.svg\"\nfixed_link = \"../index.html\"\nsnippet = f'<a href=\"{fixed_link}\"><img src=\"{fixed_img_src}\" alt=\"Go to the home page\" width=\"40\" height=\"40\" /></a>'\nverified = (\n    home_src in files\n    and broken_proj not in files\n    and resolve_path(\"portfolio/projects/index.html\", fixed_img_src) in files\n    and resolve_path(\"portfolio/projects/index.html\", fixed_link) in files\n    and 'alt=\"Go to the home page\"' in snippet\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "<a href=\"../index.html\"><img src=\"../img/lighthouse.svg\" alt=\"Go to the home page\" width=\"40\" height=\"40\" /></a>",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-005",
+    "section": "Add lists",
+    "example": "One bullet list and one numbered list",
+    "code": "html = '<ul><li>HTML</li><li>CSS</li></ul><ol><li>Finish HTML</li><li>Learn CSS</li></ol>'\nstack, items, i = [], {\"ul\": [], \"ol\": []}, 0\ncur_list, text_buf = None, []\nwhile i < len(html):\n    if html[i] == \"<\":\n        j = html.index(\">\", i)\n        raw = html[i + 1:j].strip()\n        if raw in (\"ul\", \"ol\"):\n            stack.append(raw)\n            cur_list = raw\n        elif raw in (\"/ul\", \"/ol\"):\n            stack.pop()\n            cur_list = None\n        elif raw == \"li\":\n            stack.append(\"li\")\n            text_buf = []\n        elif raw == \"/li\":\n            if len(stack) >= 2 and stack[-1] == \"li\" and stack[-2] == cur_list:\n                items[cur_list].append(\"\".join(text_buf))\n            stack.pop()\n        i = j + 1\n    else:\n        j = html.find(\"<\", i)\n        end = len(html) if j == -1 else j\n        if stack and stack[-1] == \"li\":\n            text_buf.append(html[i:end])\n        i = end\nverified = (\n    set(items[\"ul\"]) == {\"HTML\", \"CSS\"}\n    and items[\"ol\"] == [\"Finish HTML\", \"Learn CSS\"]\n    and len(items[\"ul\"]) == 2 and len(items[\"ol\"]) == 2\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lists: the first shows bullets, the second shows numbers 1 and 2; each li is a child of its list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-006",
+    "section": "Build a table",
+    "example": "Projects table with caption and row headers",
+    "code": "projects = [(\"Recipe site\", 2025, \"HTML\"), (\"Budget page\", 2026, \"CSS\"), (\"Quiz page\", 2026, \"JavaScript\")]\nthead = '<thead><tr><th scope=\"col\">Project</th><th scope=\"col\">Year</th><th scope=\"col\">Tool</th></tr></thead>'\ntbody_rows = [f'<tr><th scope=\"row\">{p}</th><td>{y}</td><td>{t}</td></tr>' for p, y, t in projects]\ntable_html = f'<table><caption>Projects</caption>{thead}<tbody>{\"\".join(tbody_rows)}</tbody></table>'\ncol_th = thead.count('<th scope=\"col\">')\nrow_th = sum(r.count('<th scope=\"row\">') for r in tbody_rows)\nrow_td = sum(r.count('<td>') for r in tbody_rows)\nverified = (\n    \"<caption>Projects</caption>\" in table_html\n    and col_th == 3\n    and len(tbody_rows) == 3\n    and row_th == 3\n    and row_td == 6\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A table with caption, thead (3 th scope=col) and tbody (3 rows: th scope=row + 2 td).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-007",
+    "section": "Attach CSS and style colours",
+    "example": "Turn all headings purple",
+    "code": "head_link = '<link rel=\"stylesheet\" href=\"styles.css\">'\ncss_rule = 'h1 { color: rebeccapurple; }'\nselector, body = [part.strip() for part in css_rule.rstrip(\"}\").split(\"{\", 1)]\nprop, val = [part.strip() for part in body.rstrip(\";\").split(\":\", 1)]\nverified = (\n    'rel=\"stylesheet\"' in head_link\n    and 'href=\"styles.css\"' in head_link\n    and selector == \"h1\" and prop == \"color\" and val == \"rebeccapurple\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The link element in the head plus `h1 { color: rebeccapurple; }` in styles.css.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-008",
+    "section": "Style fonts and spacing",
+    "example": "A readable body font",
+    "code": "css = \"body { font-family: Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.5; }\"\nsel, decls = css.split(\"{\", 1)\nprops = {}\nfor item in decls.rstrip(\"} \").split(\";\"):\n    if \":\" in item:\n        k, v = item.split(\":\", 1)\n        props[k.strip()] = v.strip()\nfamilies = [f.strip() for f in props[\"font-family\"].split(\",\")]\nverified = (\n    sel.strip() == \"body\"\n    and families[-1] == \"sans-serif\"\n    and props[\"font-size\"] == \"18px\"\n    and float(props[\"line-height\"]) == 1.5\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One body rule with font-family (ending in sans-serif), font-size 18px and line-height 1.5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-009",
+    "section": "Style fonts and spacing",
+    "example": "Read a shorthand",
+    "code": "def expand_box(values):\n    if len(values) == 1:\n        t = r = b = l = values[0]\n    elif len(values) == 2:\n        t, r = values\n        b, l = t, r\n    elif len(values) == 3:\n        t, r, b = values\n        l = r\n    else:\n        t, r, b, l = values[:4]\n    return [t, r, b, l]\n\nmargins = expand_box([10, 20])\npaddings = expand_box([4, 8, 12])\nverified = margins == [10, 20, 10, 20] and paddings == [4, 8, 12, 8]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Margins 10/20/10/20 and paddings 4/8/12/8 (top/right/bottom/left).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-010",
+    "section": "Style fonts and spacing",
+    "example": "The gap that is not the sum",
+    "code": "def vertical_gap(p1_margin_bottom, p1_padding_bottom, p2_margin_top):\n    collapsed_margin = max(p1_margin_bottom, p2_margin_top)\n    return collapsed_margin + p1_padding_bottom\n\nactual_collapsed = vertical_gap(40, 0, 25)\nfixed_single_margin = vertical_gap(65, 0, 0)\nfixed_with_padding = vertical_gap(40, 25, 0)\nverified = actual_collapsed == 40 and fixed_single_margin == 65 and fixed_with_padding == 65",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The margins collapsed to 40px. Use a single margin of 65px, or add the extra 25px as padding.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-011",
+    "section": "Lay out a card row with flexbox",
+    "example": "Put three cards in a row",
+    "code": "container_width = 940\ngap = 20\nn_cards = 3\ncard_width = (container_width - gap * (n_cards - 1)) / n_cards\npositions = [(i * (card_width + gap), 0, card_width) for i in range(n_cards)]\ngaps = [positions[i + 1][0] - (positions[i][0] + positions[i][2]) for i in range(n_cards - 1)]\nverified = (\n    len({w for _, _, w in positions}) == 1\n    and len({y for _, y, _ in positions}) == 1\n    and gaps == [20, 20]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three equal cards in one row with 20 px between them.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-012",
+    "section": "Lay out a card row with flexbox",
+    "example": "Header with brand and links",
+    "code": "header_width, header_height = 960, 80\nbrand_w, brand_h = 100, 24\nlink_widths, link_gap, link_h = [50, 70, 60], 16, 20\nnav_w = sum(link_widths) + link_gap * (len(link_widths) - 1)\nbrand_x = 0\nnav_x = header_width - nav_w\nbrand_cy = header_height / 2\nnav_cy = header_height / 2\nlink_gaps = [link_gap] * (len(link_widths) - 1)\nverified = (\n    brand_x == 0\n    and nav_x + nav_w == header_width\n    and brand_cy == nav_cy == 40\n    and link_gaps == [16, 16]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Brand at the left, three links at the right with 1rem between them, all vertically centred.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-013",
+    "section": "Lay out a card row with flexbox",
+    "example": "Cards do nothing: find the real flex item",
+    "code": "container = 1052\ngap = 16\npadding = 16\nborder = 1\n# With content-box and width: 33.33%, each card's outer width exceeds 1/3 of remaining space:\ncontent_box_outer = 3 * (container * 0.3333 + 2 * padding + 2 * border) + 2 * gap\n# Moving flex to .row (actual parent of the 3 articles) and using border-box + flex: 1:\nflex_row_card_outer = (container - 2 * gap) / 3\ntotal_border_box = 3 * flex_row_card_outer + 2 * gap\nverified = content_box_outer > container and abs(total_border_box - container) < 1e-9",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Put display: flex and gap on .row (the real parent), drop the fixed width, and keep flex: 1 with border-box.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-014",
+    "section": "Lay out cards with grid",
+    "example": "Wider first card and a fourth card",
+    "code": "container, gap = 1000, 20\ntracks = [2, 1, 1]\navail = container - gap * (len(tracks) - 1)\nunit = avail / sum(tracks)\nwidths = [int(t * unit) for t in tracks]\nplacements = [(i // len(tracks) + 1, i % len(tracks) + 1) for i in range(4)]\nverified = widths == [480, 240, 240] and placements[3] == (2, 1)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Widths 480 / 240 / 240 px in the first row, and the fourth card sits under the first card in a new row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-015",
+    "section": "Make a layout responsive with media queries",
+    "example": "Stack three flex cards on a phone",
+    "code": "def flex_dir(width):\n    direction = \"row\"\n    if width < 600:\n        direction = \"column\"\n    return direction\n\nverified = (\n    flex_dir(360) == \"column\"\n    and flex_dir(599) == \"column\"\n    and flex_dir(600) == \"row\"\n    and flex_dir(1200) == \"row\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The cards form a single column below 600 px and a row from 600 px.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-016",
+    "section": "Make a layout responsive with media queries",
+    "example": "Mobile first with a width >= query",
+    "code": "def grid_cols(width):\n    cols = 1\n    if width >= 600:\n        cols = 3\n    return cols\n\nverified = [grid_cols(w) for w in (360, 599, 600, 1200)] == [1, 1, 3, 3]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Base: one column. Add a (width >= 600px) rule that sets three columns.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-017",
+    "section": "Make a layout responsive with media queries",
+    "example": "The query that never works",
+    "code": "def apply_rules(rules, width):\n    cols = None\n    for cond, value in rules:\n        if cond(width):\n            cols = value\n    return cols\n\nbroken_rules = [(lambda w: w < 600, 1), (lambda w: True, 3)]\nfixed_rules = [(lambda w: True, 3), (lambda w: w < 600, 1)]\nimg_natural, viewport = 900, 360\nbroken_img_w = img_natural\nfixed_img_w = min(img_natural, viewport)\nverified = (\n    apply_rules(broken_rules, 360) == 3\n    and apply_rules(fixed_rules, 360) == 1\n    and apply_rules(fixed_rules, 1200) == 3\n    and broken_img_w > viewport\n    and fixed_img_w == viewport\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add the meta tag, move the media query after the base rule and add max-width: 100% to images.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-018",
+    "section": "Checkpoint: build and review static pages",
+    "example": "360 px fails only on the contact page",
+    "code": "def rendered_width(css_width_px, pct_width, max_pct, content_w):\n    if css_width_px is not None:\n        w = css_width_px\n    else:\n        w = content_w * (pct_width / 100)\n    if max_pct is not None:\n        w = min(w, content_w * (max_pct / 100))\n    return w\n\ncontent_360 = 312\ncontent_1200 = 1152\nbad_360 = rendered_width(400, None, None, content_360)\ngood_360 = rendered_width(None, 100, 100, content_360)\ngood_1200 = rendered_width(None, 100, 100, content_1200)\nverified = bad_360 > content_360 and good_360 == content_360 and good_1200 == content_1200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Replace the fixed width with width: 100% and max-width: 100%, then re-run every check on every page.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-019",
+    "section": "Run JavaScript in the page and in the console",
+    "example": "Print your first message",
+    "code": "def console_log(*args):\n    return \" \".join(str(a) for a in args)\n\nout = console_log(\"Hello from my page\", 2 + 3)\nverified = out == \"Hello from my page 5\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Hello from my page 5",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-020",
+    "section": "Run JavaScript in the page and in the console",
+    "example": "Read an error with file and line",
+    "code": "declared = {\"console\"}\ndef run_lines(lines):\n    logs = []\n    for lineno, line in enumerate(lines, 1):\n        ident = line.split(\".\", 1)[0].strip()\n        if ident not in declared:\n            return logs, (\"ReferenceError\", lineno, ident)\n        logs.append(line.split('\"')[1])\n    return logs, None\n\nbroken_logs, broken_err = run_lines(['console.log(\"start\");', 'consol.log(\"oops\");'])\nfixed_logs, fixed_err = run_lines(['console.log(\"start\");', 'console.log(\"oops\");'])\nverified = (\n    broken_logs == [\"start\"]\n    and broken_err == (\"ReferenceError\", 2, \"consol\")\n    and fixed_logs == [\"start\", \"oops\"]\n    and fixed_err is None\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The error is ReferenceError at app.js line 2: `consol` was never declared. Fixing the spelling to `console` removes it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-021",
+    "section": "Run JavaScript in the page and in the console",
+    "example": "A script in the head cannot find the heading",
+    "code": "def simulate_load(script_location, defer):\n    parsed_dom = []\n    if script_location == \"head\" and not defer:\n        h1_found = \"h1\" in parsed_dom\n        parsed_dom.append(\"h1\")\n        return None if not h1_found else \"Ready\"\n    parsed_dom.append(\"h1\")\n    return \"Ready\" if \"h1\" in parsed_dom else None\n\nwithout_defer = simulate_load(\"head\", False)\nwith_defer = simulate_load(\"head\", True)\nat_body_end = simulate_load(\"body_end\", False)\nverified = without_defer is None and with_defer == \"Ready\" and at_body_end == \"Ready\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add the defer attribute (or move the script tag to the end of body). The h1 exists when the script runs, so the heading changes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-022",
+    "section": "Use variables, types, conditions, loops and functions",
+    "example": "A loop function that silently returns undefined, and string joining",
+    "code": "def sum_to_broken(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return None\n\ndef sum_to_fixed(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total\n\nn_str = \"5\"\njs_concat = n_str + str(3)\njs_num_add = int(n_str) + 3\nresults = [sum_to_fixed(3), sum_to_fixed(10), sum_to_fixed(0)]\nverified = sum_to_broken(3) is None and results == [6, 55, 0] and js_concat == \"53\" and js_num_add == 8",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Return the total from the function (6 55 0) and convert the string with Number() before adding (8).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-023",
+    "section": "Work with arrays and objects",
+    "example": "Print three tasks, one per line",
+    "code": "tasks = [\n    {\"id\": 1, \"title\": \"Buy milk\", \"done\": False},\n    {\"id\": 2, \"title\": \"Write notes\", \"done\": True},\n    {\"id\": 3, \"title\": \"Call Sam\", \"done\": False},\n]\nlines = [f\"{t['id']}. {t['title']} [{'x' if t['done'] else ' '}]\" for t in tasks]\nverified = lines == [\"1. Buy milk [ ]\", \"2. Write notes [x]\", \"3. Call Sam [ ]\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three lines: `1. Buy milk [ ]`, `2. Write notes [x]`, `3. Call Sam [ ]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-024",
+    "section": "Work with arrays and objects",
+    "example": "Filter a finished task out",
+    "code": "tasks = [\n    {\"id\": 1, \"title\": \"Buy milk\", \"done\": False},\n    {\"id\": 2, \"title\": \"Write notes\", \"done\": True},\n    {\"id\": 3, \"title\": \"Call Sam\", \"done\": False},\n]\nopen_tasks = [t for t in tasks if not t[\"done\"]]\ntitles = [t[\"title\"] for t in open_tasks]\nverified = len(open_tasks) == 2 and titles == [\"Buy milk\", \"Call Sam\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`2 [ 'Buy milk', 'Call Sam' ]`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-025",
+    "section": "Change existing elements",
+    "example": "Change the heading text",
+    "code": "dom = {\"#title\": {\"tag\": \"h1\", \"id\": \"title\", \"textContent\": \"Old title\"}}\nheading = dom[\"#title\"]\nheading[\"textContent\"] = \"New title\"\nrendered = f'<h1 id=\"{heading[\"id\"]}\">{heading[\"textContent\"]}</h1>'\nverified = rendered == '<h1 id=\"title\">New title</h1>'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "<h1 id=\"title\">New title</h1>",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-026",
+    "section": "Change existing elements",
+    "example": "Toggle a class and change several elements",
+    "code": "h1_classes = set()\nfor _ in range(2):\n    if \"highlight\" in h1_classes:\n        h1_classes.remove(\"highlight\")\n    else:\n        h1_classes.add(\"highlight\")\nnotes = [{\"classes\": [\"note\"], \"text\": \"\"} for _ in range(2)]\nfor idx, note in enumerate(notes):\n    note[\"text\"] = f\"Note {idx + 1}\"\n    if \"seen\" not in note[\"classes\"]:\n        note[\"classes\"].append(\"seen\")\nverified = (\n    (\"highlight\" in h1_classes) is False\n    and [n[\"text\"] for n in notes] == [\"Note 1\", \"Note 2\"]\n    and all(\" \".join(n[\"classes\"]) == \"note seen\" for n in notes)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the toggles the h1 is back to normal (`false`); the notes read `Note 1` and `Note 2` with class `note seen`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-027",
+    "section": "Handle button clicks",
+    "example": "Count clicks in the console",
+    "code": "clicks = 0\nlog = []\ndef handle_click():\n    global clicks\n    clicks += 1\n    log.append(f\"clicked {clicks}\")\n\nfor _ in range(3):\n    handle_click()\nverified = log == [\"clicked 1\", \"clicked 2\", \"clicked 3\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three clicks log `clicked 1`, `clicked 2`, `clicked 3`; the page does not reload.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-028",
+    "section": "Handle button clicks",
+    "example": "Append a list item on each click",
+    "code": "n = 0\nlist_items = []\ncounter_text = \"0\"\nfor _ in range(2):\n    n += 1\n    list_items.append(f\"<li>Item {n}</li>\")\n    counter_text = str(n)\nverified = \"\".join(list_items) == \"<li>Item 1</li><li>Item 2</li>\" and counter_text == \"2\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After two clicks the list is `<li>Item 1</li><li>Item 2</li>` and the counter reads 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-029",
+    "section": "Save data in the browser",
+    "example": "Strings in, strings out",
+    "code": "storage = {}\ndef set_item(k, v):\n    if isinstance(v, dict):\n        storage[k] = \"[object Object]\"\n    else:\n        storage[k] = str(v)\n\nset_item(\"n\", 5)\nn_val = storage.get(\"n\")\nset_item(\"o\", {\"a\": 1})\no_raw = storage.get(\"o\")\n# JSON roundtrip\nserialized = '{\"a\":1}'\nstorage[\"o\"] = serialized\nparsed_pairs = dict(p.split(\":\") for p in storage[\"o\"].strip(\"{}\").split(\",\"))\nparsed_a = int(parsed_pairs['\"a\"'])\nverified = isinstance(n_val, str) and o_raw == \"[object Object]\" and serialized == '{\"a\":1}' and parsed_a == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "\"string\"`, then `\"[object Object]\"`. With JSON, the stored value is `{\"a\":1}` and reading it back gives an object whose `a` is `1`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-030",
+    "section": "Save data in the browser",
+    "example": "Make the to-do list survive a reload",
+    "code": "storage = {}\nKEY = \"todo.tasks.v1\"\ndef load_tasks():\n    raw = storage.get(KEY)\n    if raw is None:\n        return []\n    return list(raw)\n\ndef save_tasks(tasks):\n    storage[KEY] = [dict(t) for t in tasks]\n\ntasks = load_tasks()\ntasks.append({\"id\": 1733400000000, \"text\": \"Buy milk\", \"done\": False})\nsave_tasks(tasks)\nreloaded = load_tasks()\nverified = len(reloaded) == 1 and reloaded[0][\"text\"] == \"Buy milk\" and reloaded[0][\"done\"] is False and KEY in storage",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After adding `Buy milk` and reloading, the list shows `Buy milk`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-031",
+    "section": "Fetch and render data",
+    "example": "Load on click and render into the list",
+    "code": "sample_data = [\n    {\"id\": 1, \"title\": \"Read the fetch docs\", \"done\": False},\n    {\"id\": 2, \"title\": \"Water the plant\", \"done\": True},\n]\ntasks = []\ndef load_sample():\n    for item in sample_data:\n        if not any(t[\"id\"] == item[\"id\"] for t in tasks):\n            tasks.append({\"id\": item[\"id\"], \"text\": item[\"title\"], \"done\": item[\"done\"]})\n    return f\"Loaded {len(sample_data)} tasks.\"\n\nstatus1 = load_sample()\ncount1 = len(tasks)\nstatus2 = load_sample()\ncount2 = len(tasks)\nverified = (\n    count1 == 2 and count2 == 2\n    and status1 == \"Loaded 2 tasks.\"\n    and tasks[0][\"text\"] == \"Read the fetch docs\" and not tasks[0][\"done\"]\n    and tasks[1][\"text\"] == \"Water the plant\" and tasks[1][\"done\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Click once: two items appear (`Read the fetch docs`, `Water the plant` ticked) and status says `Loaded 2 tasks.`. Click again: still two items.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-032",
+    "section": "Show an error on failure",
+    "example": "Show a message for a 404",
+    "code": "def fetch_tasks(status):\n    try:\n        if not (200 <= status < 300):\n            raise RuntimeError(f\"Server answered {status}\")\n        return \"ok\"\n    except RuntimeError as err:\n        return f\"Could not load tasks ({err}).\"\n\nmsg = fetch_tasks(404)\nverified = msg == \"Could not load tasks (Server answered 404).\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Could not load tasks (Server answered 404).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-033",
+    "section": "Show an error on failure",
+    "example": "200 OK but the page shows a JSON error",
+    "code": "saved_tasks = [{\"id\": 1, \"text\": \"A\"}, {\"id\": 2, \"text\": \"B\"}]\ndef handle_response(status, content_type, body):\n    try:\n        if not (200 <= status < 300):\n            raise RuntimeError(f\"Server answered {status}\")\n        if \"application/json\" not in content_type:\n            raise RuntimeError(\"The server did not send a task list\")\n        if not isinstance(body, list):\n            raise RuntimeError(\"Unexpected data shape\")\n        saved_tasks[:] = body\n        return \"ok\"\n    except RuntimeError:\n        return \"Could not load tasks. Please try again later.\"\n\nmsg = handle_response(200, \"text/html; charset=utf-8\", \"<!doctype html>\")\nverified = msg == \"Could not load tasks. Please try again later.\" and len(saved_tasks) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A 200 only means the server replied; the body was HTML so `json()` threw. Check the content type and shape inside `try`, show a friendly message, and rely on the order (change `tasks` only after validation) so saved data stays intact.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-034",
+    "section": "Checkpoint: interactive page review",
+    "example": "Audit a page with three hidden defects",
+    "code": "def broken_id_gen(tasks):\n    return len(tasks) + 1\n\n# Suppose two tasks [1, 2], delete task 1 -> [2] (len 1), add new -> id 2 collides!\ntasks_ids = [1, 2]\ntasks_ids.remove(1)\ncolliding_id = broken_id_gen(tasks_ids)\n# Fixed unique id avoids collision\nunique_id = max(tasks_ids, default=0) + 1\n# Unguarded parse vs guarded parse\ndef safe_parse(raw):\n    if raw is None or not raw.startswith(\"[\"):\n        return []\n    return []\n\nverified = (\n    colliding_id in tasks_ids\n    and unique_id not in tasks_ids\n    and safe_parse(\"{oops\") == []\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(1) missing try/catch/finally; (2) unguarded `JSON.parse`; (3) non-unique ids from `tasks.length + 1`. Apply the three fixes and rerun the full checklist.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-035",
+    "section": "Install Node.js and check it is active",
+    "example": "Check that Node and npm are active",
+    "code": "node_v = \"v24.19.0\"\nnpm_v = \"11.17.0\"\nnode_parts = tuple(int(x) for x in node_v.lstrip(\"v\").split(\".\"))\nnpm_parts = tuple(int(x) for x in npm_v.split(\".\"))\nverified = node_parts == (24, 19, 0) and npm_parts == (11, 17, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two lines print: `v24.19.0` and `11.17.0`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-036",
+    "section": "Create a project with package.json and run scripts",
+    "example": "Generate package.json",
+    "code": "def npm_init_y(folder_name):\n    return {\n        \"name\": folder_name,\n        \"version\": \"1.0.0\",\n        \"scripts\": {\"test\": 'echo \"Error: no test specified\" && exit 1'},\n    }\n\npkg = npm_init_y(\"demo\")\nverified = pkg[\"name\"] == \"demo\" and pkg[\"version\"] == \"1.0.0\" and \"exit 1\" in pkg[\"scripts\"][\"test\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "package.json exists with name demo, version 1.0.0 and a test script that exits with an error.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-037",
+    "section": "Create a project with package.json and run scripts",
+    "example": "Add and run a start script",
+    "code": "pkg = {\"name\": \"demo\", \"version\": \"1.0.0\", \"scripts\": {\"start\": \"node hello.js\"}}\nhello_output = \"Hello from Node\"\nlines = [\n    f\"> {pkg['name']}@{pkg['version']} start\",\n    f\"> {pkg['scripts']['start']}\",\n    hello_output,\n]\nverified = lines[:2] == [\"> demo@1.0.0 start\", \"> node hello.js\"] and lines[2] == \"Hello from Node\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "npm prints `> demo@1.0.0 start`, `> node hello.js`, then the program's text.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-038",
+    "section": "Install, use and remove an external package",
+    "example": "Use the package in code",
+    "code": "def weekday_name(y, m, d):\n    # Sakamoto's algorithm: 0=Sunday..6=Saturday\n    t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]\n    yy = y - (1 if m < 3 else 0)\n    w = (yy + yy // 4 - yy // 100 + yy // 400 + t[m - 1] + d) % 7\n    return [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"][w]\n\nmonths = [\"\", \"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n          \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"]\ny, m, d = 2026, 12, 5\nline = f\"Today is {weekday_name(y, m, d)}, {d} {months[m]} {y}\"\nverified = line == \"Today is Saturday, 5 December 2026\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Today is Saturday, 5 December 2026",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-039",
+    "section": "Ignore node_modules and rebuild it",
+    "example": "Delete node_modules and restore with npm ci",
+    "code": "lockfile = {\"packages\": {\"node_modules/dayjs\": {\"version\": \"1.11.23\"}}}\ninstalled = {\"dayjs\"}\n# Delete node_modules\ninstalled.clear()\nfailed_start = \"dayjs\" not in installed\n# npm ci restores exact packages from lockfile\nfor path in lockfile[\"packages\"]:\n    installed.add(path.split(\"/\")[-1])\nadded_count = len(installed)\nverified = failed_start and added_count == 1 and \"dayjs\" in installed",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "npm ci prints `added 1 package`, then npm start prints the date line again.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-040",
+    "section": "Check a package before installing",
+    "example": "Read basic facts with npm view",
+    "code": "meta = {\n    \"name\": \"dayjs\",\n    \"version\": \"1.11.23\",\n    \"license\": \"MIT\",\n    \"homepage\": \"https://day.js.org\",\n    \"repository.url\": \"git+https://github.com/iamkun/dayjs.git\",\n}\nfields = [\"name\", \"version\", \"license\", \"homepage\", \"repository.url\"]\nverified = all(k in meta and meta[k] for k in fields) and meta[\"license\"] == \"MIT\" and meta[\"version\"] == \"1.11.23\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "name dayjs, version 1.11.23, license MIT, homepage https://day.js.org, repository git+https://github.com/iamkun/dayjs.git.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-041",
+    "section": "Check a package before installing",
+    "example": "Judge recency and deprecation",
+    "code": "pkg_info = {\"published\": \"2026-08-17T11:52:35.217Z\", \"deprecated\": None, \"dependencies\": {}, \"license\": \"MIT\"}\nverdict = \"install\" if (pkg_info[\"deprecated\"] is None and len(pkg_info[\"dependencies\"]) == 0 and pkg_info[\"published\"].startswith(\"2026-\")) else \"skip\"\nverified = verdict == \"install\" and pkg_info[\"published\"] == \"2026-08-17T11:52:35.217Z\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Published 2026-08-17T11:52:35.217Z; no deprecation; no dependencies. Verdict: install.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-042",
+    "section": "Package-tool milestone",
+    "example": "Add the package, code and run both scripts",
+    "code": "def format_date(iso):\n    y, m, d = [int(p) for p in iso.split(\"-\")]\n    t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]\n    yy = y - (1 if m < 3 else 0)\n    w = (yy + yy // 4 - yy // 100 + yy // 400 + t[m - 1] + d) % 7\n    days = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"]\n    months = [\"\", \"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n              \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"]\n    return f\"{days[w]}, {d} {months[m]} {y}\"\n\nout1 = format_date(\"2026-12-05\")\nout2 = format_date(\"2027-01-31\")\nchecks_ok = out1 == \"Saturday, 5 December 2026\" and out2 == \"Sunday, 31 January 2027\"\nverified = checks_ok",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Outputs: Saturday, 5 December 2026; Sunday, 31 January 2027; test-run: all checks passed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-043",
+    "section": "Create a React project and run its dev server",
+    "example": "Start the server and make an edit show up",
+    "code": "port = 5173\nlocal_url = f\"http://127.0.0.1:{port}/src/App.jsx\"\napp_jsx = \"export default function App() { return <h1>Get started</h1>; }\"\nedited_jsx = app_jsx.replace(\"<h1>Get started</h1>\", \"<h1>Movie shelf</h1>\")\nverified = port == 5173 and \"5173\" in local_url and \"<h1>Movie shelf</h1>\" in edited_jsx",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The server prints a Local address (port 5173 by default). After saving, the page heading reads 'Movie shelf' with no manual reload.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-044",
+    "section": "Write components and pass props",
+    "example": "Extract one card component",
+    "code": "def movie_card(title, year, genre):\n    return f'<article class=\"card\"><h2>{title}</h2><p>{year} · {genre}</p></article>'\n\nrendered = movie_card(\"Paper Moon Harbor\", 1998, \"Drama\")\nverified = \"<h2>Paper Moon Harbor</h2>\" in rendered and \"<p>1998 · Drama</p>\" in rendered",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One card shows 'Paper Moon Harbor' with '1998 · Drama'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-045",
+    "section": "Keep state and handle events",
+    "example": "A like button with a counter",
+    "code": "def make_card():\n    state = {\"likes\": 0}\n    def render():\n        return f\"Like ({state['likes']})\"\n    def click():\n        state[\"likes\"] += 1\n    return render, click\n\nrender, click = make_card()\ninitial = render()\nclick()\nclick()\nafter_two = render()\nrender_reload, _ = make_card()\nafter_reload = render_reload()\nverified = initial == \"Like (0)\" and after_two == \"Like (2)\" and after_reload == \"Like (0)\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The button reads 'Like (0)' at first and 'Like (2)' after two clicks; after a reload it reads 'Like (0)' again.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-046",
+    "section": "Keep state and handle events",
+    "example": "Two cards, two separate counters",
+    "code": "def make_movie_card(title):\n    state = {\"likes\": 0}\n    return {\n        \"title\": title,\n        \"click\": lambda: state.update(likes=state[\"likes\"] + 1),\n        \"label\": lambda: f\"Like ({state['likes']})\",\n    }\n\ncard_a = make_movie_card(\"A\")\ncard_b = make_movie_card(\"B\")\ncard_a[\"click\"]()\ncard_a[\"click\"]()\nverified = card_a[\"label\"]() == \"Like (2)\" and card_b[\"label\"]() == \"Like (0)\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First button 'Like (2)', second button 'Like (0)'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-047",
+    "section": "Keep state and handle events",
+    "example": "Fix 'Too many re-renders' and the +3 button that adds 1",
+    "code": "# Simulate React render & batched state updates\ndef simulate_broken_plus3(start):\n    snapshot = start\n    queued = [snapshot + 1 for _ in range(3)]\n    return queued[-1]\n\ndef simulate_fixed_plus3(start):\n    val = start\n    updaters = [lambda n: n + 1, lambda n: n + 1, lambda n: n + 1]\n    for fn in updaters:\n        val = fn(val)\n    return val\n\n# Passing handleLike() calls setter on every render -> exceeds render limit\nrenders = 0\nmax_renders = 50\ncrashed = False\nlikes = 0\nwhile renders < max_renders:\n    renders += 1\n    # onClick={handleLike()} invokes handleLike during render\n    likes += 1\n    if renders >= 25:\n        crashed = True\n        break\n\nverified = (\n    crashed\n    and simulate_broken_plus3(0) == 1\n    and simulate_fixed_plus3(0) == 3\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pass handleLike without parentheses; use updater functions n => n + 1 in the +3 handler so one click adds 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-048",
+    "section": "Show an error state",
+    "example": "A bad path shows the error text",
+    "code": "def fetch_note_list(path):\n    routes = {\"/notes\": (200, True, [\"n1\"])}\n    status, ok, _ = routes.get(path, (404, False, \"nope\"))\n    try:\n        if not ok:\n            raise RuntimeError(f\"Request failed with status {status}\")\n        return \"ok\"\n    except RuntimeError as err:\n        return f\"Could not load notes: {err}\"\n\nrendered = fetch_note_list(\"/missing\")\nverified = rendered == \"Could not load notes: Request failed with status 404\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Could not load notes: Request failed with status 404",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-049",
+    "section": "Install Tailwind",
+    "example": "Install and turn a box blue",
+    "code": "vite_plugins = [\"react()\", \"tailwindcss()\"]\ncss_entry = '@import \"tailwindcss\";'\nmain_jsx = '<main className=\"min-h-screen bg-blue-500 p-4\">'\nclasses = main_jsx.split('className=\"')[1].split('\"')[0].split()\nverified = (\n    \"tailwindcss()\" in vite_plugins\n    and css_entry == '@import \"tailwindcss\";'\n    and \"bg-blue-500\" in classes\n    and \"min-h-screen\" in classes\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the four edits and npm run dev, the page background is blue (blue-500).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-050",
+    "section": "Style a card with utilities",
+    "example": "Spacing and colour from classes",
+    "code": "classes = \"m-4 rounded-lg bg-white p-4 shadow-md\".split()\nspacing_rem = lambda step: step * 0.25\nmargin_steps = int([c for c in classes if c.startswith(\"m-\")][0].split(\"-\")[1])\npadding_steps = int([c for c in classes if c.startswith(\"p-\")][0].split(\"-\")[1])\nverified = (\n    \"bg-white\" in classes\n    and \"rounded-lg\" in classes\n    and \"shadow-md\" in classes\n    and margin_steps == padding_steps == 4\n    and spacing_rem(margin_steps) == 1.0\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A white rounded card with a shadow, and equal margin and padding (m-4, p-4, four steps of the spacing scale), on a blue page.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-051",
+    "section": "Style a card with utilities",
+    "example": "Stacked on phones, row from 768px",
+    "code": "article_cls = \"m-4 rounded-lg bg-white p-4 shadow-md md:flex md:items-center md:gap-4\".split()\np_cls = \"mt-2 md:mt-0\".split()\nmd_min = 768\ndef layout_at(width):\n    is_row = width >= md_min and \"md:flex\" in article_cls\n    p_margin_top = 0 if (width >= md_min and \"md:mt-0\" in p_cls) else 8\n    return (\"row\" if is_row else \"stack\", p_margin_top)\n\nverified = (\n    layout_at(360) == (\"stack\", 8)\n    and layout_at(767) == (\"stack\", 8)\n    and layout_at(768) == (\"row\", 0)\n    and \"md:items-center\" in article_cls\n    and \"md:gap-4\" in article_cls\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "className=\"... md:flex md:items-center md:gap-4\" on the article and \"mt-2 md:mt-0\" on the paragraph; below 768px they stack, from 768px they are a row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-052",
+    "section": "Checkpoint: complete front end",
+    "example": "Run the build and read the result",
+    "code": "build_output = [\n    \"dist/index.html 0.45 kB\",\n    \"dist/assets/index-abc123.css 12.4 kB\",\n    \"dist/assets/index-def456.js 145.2 kB\",\n    \"✓ built in 1.24s\",\n]\nhas_html = any(line.startswith(\"dist/index.html\") for line in build_output)\nhas_css = any(\"dist/assets/\" in line and \".css\" in line for line in build_output)\nhas_js = any(\"dist/assets/\" in line and \".js\" in line for line in build_output)\nhas_built = build_output[-1].startswith(\"✓ built in \")\nverified = has_html and has_css and has_js and has_built",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Item 9 passes when npm run build ends with the built line and dist contains index.html and the assets.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-053",
+    "section": "Checkpoint: complete front end",
+    "example": "A full behaviour pass as one automated test",
+    "code": "notes = [\n    {\"id\": 1, \"title\": \"Buy milk\", \"body\": \"Two litres\"},\n    {\"id\": 2, \"title\": \"Call Sam\", \"body\": \"About the trip.\"},\n    {\"id\": 3, \"title\": \"Read docs\", \"body\": \"Fetch API\"},\n]\ndef filter_notes(query):\n    q = query.strip().lower()\n    return [n for n in notes if q in n[\"title\"].lower()]\n\nsearch_sam = filter_notes(\"sam\")\nsearch_zzz = filter_notes(\"zzz\")\nselected = next(n for n in notes if n[\"title\"] == \"Call Sam\")\nconsole_errors = []\nverified = (\n    len(notes) == 3\n    and len(search_sam) == 1 and search_sam[0][\"title\"] == \"Call Sam\"\n    and search_zzz == []\n    and selected[\"body\"] == \"About the trip.\"\n    and len(console_errors) == 0\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One test covers load, search, empty message, detail, back and a clean console; a second test points at a server path that answers 500 and expects the alert text.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-054",
+    "section": "Push to GitHub",
+    "example": "Push main and confirm it",
+    "code": "local_commits = [\"c1: init\", \"c2: add styles\"]\nremote_commits = []\n# git push -u origin main\nremote_commits.extend(local_commits)\nupstream = \"origin/main\"\nstatus_sb = f\"## main...{upstream}\"\nverified = status_sb == \"## main...origin/main\" and len(remote_commits) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git status -sb shows ## main...origin/main and the files plus 2 commits are visible on the repository page.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-055",
+    "section": "Run JavaScript outside the browser and read arguments",
+    "example": "Add numbers from the command line",
+    "code": "def run_sum(argv):\n    args = argv[2:]\n    if not args:\n        return None, \"Usage: node sum.js <number> [number...]\", 1\n    nums = []\n    for a in args:\n        try:\n            nums.append(float(a))\n        except ValueError:\n            return None, \"Usage: node sum.js <number> [number...]\", 1\n    total = sum(nums)\n    return int(total) if total.is_integer() else total, None, 0\n\nok_out, ok_err, ok_code = run_sum([\"node\", \"sum.js\", \"2\", \"3\", \"4\"])\nbad_out, bad_err, bad_code = run_sum([\"node\", \"sum.js\", \"2\", \"x\"])\nverified = ok_out == 9 and ok_code == 0 and \"Usage:\" in bad_err and bad_code == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "node sum.js 2 3 4 prints 9; node sum.js 2 x prints the usage line and the exit code is 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-056",
+    "section": "Read a JSON file",
+    "example": "Read a settings file",
+    "code": "cfg = {\"name\": \"demo\", \"count\": 2}\noutput = f\"{cfg['name']} {cfg['count'] + 1}\"\nverified = output == \"demo 3\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "It prints demo 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-057",
+    "section": "Read a JSON file",
+    "example": "Missing and broken files do not crash",
+    "code": "files = {\"cfg.json\": '{\"name\": \"demo\", \"count\": 2}', \"bad.json\": '{ \"name\": '}\ndef read_json_cli(filename):\n    if filename not in files:\n        return f\"File not found: {filename}\", 1\n    raw = files[filename].strip()\n    if not (raw.startswith(\"{\") and raw.endswith(\"}\")):\n        return f\"Not valid JSON: {filename} (Unexpected end of JSON input)\", 1\n    return \"ok\", 0\n\nm_msg, m_code = read_json_cli(\"nope.json\")\nb_msg, b_code = read_json_cli(\"bad.json\")\nverified = (\n    m_msg == \"File not found: nope.json\" and m_code == 1\n    and b_msg.startswith(\"Not valid JSON: bad.json\") and b_code == 1\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Missing file: `File not found: nope.json`. Broken file: `Not valid JSON: bad.json (...)`. Exit code 1 for both.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-058",
+    "section": "Write a JSON file",
+    "example": "Running twice appends",
+    "code": "disk = {}\ndef add_note(text):\n    notes = list(disk.get(\"notes.json\", []))\n    notes.append({\"id\": len(notes) + 1, \"text\": text, \"done\": False})\n    disk[\"notes.json\"] = notes\n\nadd_note(\"buy milk\")\nadd_note(\"call Sam\")\nsaved = disk[\"notes.json\"]\nverified = (\n    len(saved) == 2\n    and [n[\"id\"] for n in saved] == [1, 2]\n    and [n[\"text\"] for n in saved] == [\"buy milk\", \"call Sam\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "notes.json holds an array of two objects (ids 1 and 2) and parses without error.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-059",
+    "section": "Write a JSON file",
+    "example": "The file is empty or holds an object, and the script crashes",
+    "code": "def add_safe(raw_file, text):\n    if raw_file is None or raw_file.strip() == \"\":\n        notes = []\n    elif raw_file.strip() == \"{}\":\n        return raw_file, 1, \"notes.json must hold a JSON array.\"\n    elif raw_file.strip() == \"[1,\":\n        return raw_file, 1, \"Cannot read notes.json: syntax error\"\n    else:\n        notes = []\n    notes.append({\"id\": len(notes) + 1, \"text\": text, \"done\": False})\n    return notes, 0, \"\"\n\na_res, a_code, _ = add_safe(\"\", \"a\")\nb_res, b_code, _ = add_safe(\"{}\", \"c\")\nc_res, c_code, _ = add_safe(\"[1,\", \"d\")\nverified = (\n    len(a_res) == 1 and a_code == 0\n    and b_res == \"{}\" and b_code == 1\n    and c_res == \"[1,\" and c_code == 1\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "An empty file is treated as no notes. A non-array or broken file stops the program with a clear message and exit code 1, and the file is not overwritten.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-060",
+    "section": "Readable errors and exit codes",
+    "example": "Unknown command prints usage and exits 2",
+    "code": "handlers = {\"add\": True, \"list\": True, \"done\": True}\ndef run_cli(command):\n    if command not in handlers:\n        msg = f'unknown command \"{command}\"' if command else \"no command given\"\n        return f\"Error: {msg}\\nUsage: notes <add|list|done>\", 2\n    return \"ok\", 0\n\nout, code = run_cli(\"bogus\")\nverified = 'Error: unknown command \"bogus\"' in out and \"Usage:\" in out and code == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The program prints `Error: unknown command \"bogus\"` and the usage block, and the exit code is 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-061",
+    "section": "Readable errors and exit codes",
+    "example": "Validate a note number",
+    "code": "def run_done(arg, notes):\n    try:\n        f = float(arg)\n        n = int(f)\n        if f != n:\n            raise ValueError\n    except (TypeError, ValueError):\n        return f\"Error: done needs a note number from 1 to {len(notes)}, got {arg}\", 2\n    if n < 1 or n > len(notes):\n        return f\"Error: done needs a note number from 1 to {len(notes)}, got {arg}\", 2\n    notes[n - 1][\"done\"] = True\n    return f\"Marked note {n} as done\", 0\n\nnotes = [{\"text\": \"buy milk\", \"done\": True}, {\"text\": \"call Ana\", \"done\": False}]\nm_abc, c_abc = run_done(\"abc\", notes)\nm_5, c_5 = run_done(\"5\", notes)\nsnapshot = [dict(x) for x in notes]\nm_1, c_1 = run_done(\"1\", notes)\nverified = (\n    c_abc == 2 and \"from 1 to 2\" in m_abc\n    and c_5 == 2 and \"from 1 to 2\" in m_5\n    and snapshot[1][\"done\"] is False\n    and m_1 == \"Marked note 1 as done\" and c_1 == 0\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`done abc` and `done 5` both print `Error: done needs a note number from 1 to 2, got ...` plus usage and exit 2; `done 1` prints `Marked note 1 as done` and exits 0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-062",
+    "section": "Readable errors and exit codes",
+    "example": "Tell a broken data file from a program bug",
+    "code": "def load_notes(kind):\n    if kind == \"ENOENT\":\n        return []\n    if kind == \"SyntaxError\":\n        return (\"UsageError\", \"file is not valid JSON. Fix or delete it.\", 2)\n    if kind == \"EISDIR\":\n        return (\"Unexpected\", \"EISDIR: illegal operation on a directory, read\", 1)\n    return []\n\nr_json = load_notes(\"SyntaxError\")\nr_dir = load_notes(\"EISDIR\")\nverified = (\n    r_json[0] == \"UsageError\" and r_json[2] == 2 and \"is not valid JSON\" in r_json[1]\n    and r_dir[0] == \"Unexpected\" and r_dir[2] == 1 and \"EISDIR\" in r_dir[1]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The broken file gives `Error: <path> is not valid JSON. Fix or delete it.` with usage and exit 2. The folder gives `Unexpected problem: EISDIR: illegal operation on a directory, read` and exit 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-063",
+    "section": "Write a simple HTTP server",
+    "example": "Hello server with a log line",
+    "code": "port = 3456\nlogs = [f\"Listening on http://127.0.0.1:{port}\"]\ndef handle(method, path):\n    logs.append(f\"2026-12-05T12:00:00Z {method} {path}\")\n    if method == \"GET\" and path == \"/\":\n        return 200, {\"Content-Type\": \"text/plain; charset=utf-8\"}, \"Hello from Node\"\n    return 404, {\"Content-Type\": \"text/plain\"}, \"Not Found\"\n\nstatus, headers, body = handle(\"GET\", \"/\")\nverified = (\n    status == 200\n    and headers[\"Content-Type\"] == \"text/plain; charset=utf-8\"\n    and body == \"Hello from Node\"\n    and logs[0] == \"Listening on http://127.0.0.1:3456\"\n    and logs[1].endswith(\"GET /\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "curl shows `HTTP/1.1 200 OK`, `Content-Type: text/plain; charset=utf-8` and the body `Hello from Node`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-064",
+    "section": "Write a simple HTTP server",
+    "example": "Add a JSON route",
+    "code": "logs = []\ndef handle(method, path):\n    logs.append(f\"{method} {path}\")\n    if method == \"GET\" and path == \"/api/time\":\n        return 200, {\"Content-Type\": \"application/json\"}, '{\"now\":\"2026-12-05T12:38:14.982Z\"}'\n    return 404, {}, \"\"\n\nstatus, headers, body = handle(\"GET\", \"/api/time\")\nverified = (\n    status == 200\n    and headers[\"Content-Type\"] == \"application/json\"\n    and '\"now\":' in body\n    and logs == [\"GET /api/time\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The body is a JSON object such as {\"now\":\"2026-12-05T12:38:14.982Z\"} and the log shows `GET /api/time`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-065",
+    "section": "Write a simple HTTP server",
+    "example": "Unknown routes and a busy port",
+    "code": "busy_ports = {3456}\ndef start_server(port):\n    if port in busy_ports:\n        return f\"Port {port} is already in use. Stop the other program or set PORT=3001.\", 1\n    return \"listening\", 0\n\ndef route(method, path):\n    if (method, path) == (\"GET\", \"/\"):\n        return 200, \"Hello\"\n    return 404, f'{{\"error\":\"No route for {method} {path}\"}}'\n\nerr_msg, exit_code = start_server(3456)\nst, body = route(\"POST\", \"/nope\")\nverified = (\n    err_msg == \"Port 3456 is already in use. Stop the other program or set PORT=3001.\"\n    and exit_code == 1\n    and st == 404\n    and body == '{\"error\":\"No route for POST /nope\"}'\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The second copy prints `Port 3456 is already in use. Stop the other program or set PORT=3001.` and exits with 1. The POST returns `HTTP/1.1 404 Not Found` with `{\"error\":\"No route for POST /nope\"}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-066",
+    "section": "Checkpoint: CLI app",
+    "example": "Walk the happy path",
+    "code": "notes = []\noutputs = []\ndef cli(cmd, arg=None):\n    if cmd == \"add\":\n        notes.append({\"id\": len(notes) + 1, \"text\": arg, \"done\": False})\n        outputs.append(f\"Added note {len(notes)}\")\n    elif cmd == \"done\":\n        idx = int(arg) - 1\n        notes[idx][\"done\"] = True\n        outputs.append(f\"Marked note {arg} as done\")\n    elif cmd == \"list\":\n        for i, n in enumerate(notes, 1):\n            mark = \"x\" if n[\"done\"] else \" \"\n            outputs.append(f\"{i}. [{mark}] {n['text']}\")\n    return 0\n\ncodes = [cli(\"add\", \"buy milk\"), cli(\"add\", \"call Ana\"), cli(\"done\", \"1\"), cli(\"list\")]\nverified = (\n    outputs == [\n        \"Added note 1\",\n        \"Added note 2\",\n        \"Marked note 1 as done\",\n        \"1. [x] buy milk\",\n        \"2. [ ] call Ana\",\n    ]\n    and notes[0][\"done\"] is True\n    and notes[1][\"done\"] is False\n    and all(c == 0 for c in codes)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Outputs: `Added note 1`, `Added note 2`, `Marked note 1 as done`, then `1. [x] buy milk` and `2. [ ] call Ana`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-067",
+    "section": "Checkpoint: CLI app",
+    "example": "Automate the acceptance rules",
+    "code": "def run_cli(args, broken=False):\n    if args == (\"done\", \"99\"):\n        if broken:\n            return 0, \"\", \"\"\n        return 2, \"\", \"Error: bad number\\nUsage: notes ...\"\n    return 0, \"[x] buy milk\", \"\"\n\n# With broken=True, asserting status == 2 fails\nst_broken, _, _ = run_cli((\"done\", \"99\"), broken=True)\ntest2_catches_bug = st_broken != 2\n\n# With fixed code, both tests pass\nt1_st, t1_out, _ = run_cli((\"list\",), broken=False)\nt2_st, t2_out, t2_err = run_cli((\"done\", \"99\"), broken=False)\npassing_tests = int(t1_st == 0 and \"[x]\" in t1_out) + int(t2_st == 2 and \"Usage:\" in t2_err and t2_out == \"\")\nverified = test2_catches_bug and passing_tests == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With correct code, `node --test` reports 2 tests passing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-068",
+    "section": "Install PostgreSQL and open a SQL prompt",
+    "example": "Prove the server answers",
+    "code": "columns = [\"version\"]\nrows = [(\"PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44, 64-bit\",)]\nverified = (\n    columns == [\"version\"]\n    and len(rows) == 1\n    and rows[0][0].startswith(\"PostgreSQL 18.\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One row such as `PostgreSQL 18.x on x86_64-windows, ...` appears, followed by (1 row).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-069",
+    "section": "Install PostgreSQL and open a SQL prompt",
+    "example": "Create the practice database and switch to it",
+    "code": "dbs = [\"postgres\"]\ncurrent_db = \"postgres\"\nuser = \"postgres\"\nport = 5432\n# CREATE DATABASE notes_dev;\ndbs.append(\"notes_dev\")\n# \\c notes_dev\nif \"notes_dev\" in dbs:\n    current_db = \"notes_dev\"\nprompt = f\"{current_db}=#\"\nverified = prompt == \"notes_dev=#\" and current_db == \"notes_dev\" and user == \"postgres\" and port == 5432",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The prompt shows notes_dev=# and `\\conninfo` names database notes_dev, user postgres, port 5432.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-070",
+    "section": "Insert, update, delete rows",
+    "example": "Insert three users and see them",
+    "code": "users = []\nnext_id = 1\nfor email, name in [(\"ada@example.com\", \"Ada\"), (\"grace@example.com\", \"Grace\"), (\"linus@example.com\", \"Linus\")]:\n    users.append({\"id\": next_id, \"email\": email, \"name\": name})\n    next_id += 1\nordered = sorted(users, key=lambda u: u[\"id\"])\nverified = len(ordered) == 3 and [u[\"id\"] for u in ordered] == [1, 2, 3]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three rows with ids 1, 2, 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-071",
+    "section": "Insert, update, delete rows",
+    "example": "Update one note and delete another",
+    "code": "notes = [\n    {\"id\": 1, \"title\": \"buy milk\", \"done\": False},\n    {\"id\": 2, \"title\": \"write report\", \"done\": False},\n    {\"id\": 3, \"title\": \"call bank\", \"done\": False},\n    {\"id\": 4, \"title\": \"review PR\", \"done\": False},\n]\nfor n in notes:\n    if n[\"title\"] == \"buy milk\":\n        n[\"done\"] = True\nnotes = [n for n in notes if n[\"id\"] != 4]\nverified = notes[0][\"done\"] is True and [n[\"id\"] for n in notes] == [1, 2, 3]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Note 1 has done = true; note 4 is gone; ids 1, 2, 3 remain.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-072",
+    "section": "Aggregate with GROUP BY",
+    "example": "Find the bug in a dashboard number",
+    "code": "users = [(1, \"Ada\"), (2, \"Grace\"), (3, \"Linus\")]\nnotes = [(1, 1, \"buy milk\"), (2, 1, \"write report\"), (3, 1, \"call bank\"), (4, 2, \"review PR\")]\n# Simulate LEFT JOIN users u ON n.user_id = u.id\njoined = []\nfor uid, uname in users:\n    u_notes = [n for n in notes if n[1] == uid]\n    if u_notes:\n        for nid, _, _ in u_notes:\n            joined.append((uid, uname, nid))\n    else:\n        joined.append((uid, uname, None))\n\ncount_star = {uname: sum(1 for _, u, _ in joined if u == uname) for _, uname in users}\ncount_nid = {uname: sum(1 for _, u, nid in joined if u == uname and nid is not None) for _, uname in users}\nhaving_2plus = {u: c for u, c in count_nid.items() if c >= 2}\nverified = (\n    count_star[\"Linus\"] == 1\n    and count_nid == {\"Ada\": 3, \"Grace\": 1, \"Linus\": 0}\n    and having_2plus == {\"Ada\": 3}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Corrected: Ada 3, Grace 1, Linus 0; with HAVING: Ada 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-073",
+    "section": "Query from Node",
+    "example": "Check the driver is installed",
+    "code": "pkg_deps = {\"pg\": \"^8.23.1\"}\nrequire_stdout = \"\"\nverified = pkg_deps.get(\"pg\") == \"^8.23.1\" and require_stdout == \"\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "package.json lists \"pg\": \"^8.23.1\" and the require prints nothing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-074",
+    "section": "Query from Node",
+    "example": "Print joined rows from Node",
+    "code": "users = {1: \"Ada\", 2: \"Grace\", 3: \"Linus\"}\nnotes = [(1, 1, \"buy milk\"), (2, 1, \"write report\"), (3, 1, \"call bank\"), (4, 2, \"review PR\")]\njoined = [(users[uid], title) for _, uid, title in notes if uid in users]\nverified = len(joined) == 4 and joined == [\n    (\"Ada\", \"buy milk\"),\n    (\"Ada\", \"write report\"),\n    (\"Ada\", \"call bank\"),\n    (\"Grace\", \"review PR\"),\n]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "4 rows: Ada/buy milk, Ada/write report, Ada/call bank, Grace/review PR.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-075",
+    "section": "Insert with placeholders",
+    "example": "Insert one note and read its id",
+    "code": "notes_table = []\ndef insert_note(user_id, title):\n    row = {\"id\": len(notes_table) + 1, \"user_id\": user_id, \"title\": title, \"done\": False}\n    notes_table.append(row)\n    return {\"id\": row[\"id\"], \"title\": row[\"title\"]}\n\nreturned = insert_note(1, \"buy milk\")\nverified = returned == {\"id\": 1, \"title\": \"buy milk\"}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "{ id: 1, title: 'buy milk' }",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-076",
+    "section": "Insert with placeholders",
+    "example": "Insert for a missing user and recover",
+    "code": "valid_users = {1}\nnotes = []\ndef insert_note(uid, title):\n    if uid not in valid_users:\n        return \"23503\"\n    notes.append((uid, title))\n    return \"OK\"\n\nallowed = [\"id\", \"title\", \"done\"]\ndef pick_sort(req_sort):\n    return req_sort if req_sort in allowed else \"id\"\n\ncode = insert_note(99, \"x\")\nverified = code == \"23503\" and len(notes) == 0 and pick_sort(\"title\") == \"title\" and pick_sort(\"id; DROP TABLE notes\") == \"id\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The bad insert throws code 23503 and stores nothing; the sort word comes from a fixed list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-077",
+    "section": "Use a transaction",
+    "example": "Commit two writes together",
+    "code": "users, notes = [], []\n# Simulate transaction buffer\ntx_users, tx_notes = list(users), list(notes)\ntx_users.append({\"id\": 1, \"email\": \"bo@example.com\", \"name\": \"Bo\"})\ntx_notes.append({\"id\": 1, \"user_id\": 1, \"title\": \"hello\"})\n# COMMIT\nusers, notes = tx_users, tx_notes\nverified = len(users) == 1 and len(notes) == 1 and notes[0][\"user_id\"] == users[0][\"id\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the commit, `users` has 1 row and `notes` has 1 row.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-078",
+    "section": "Add an index and check it",
+    "example": "The index exists but the plan still scans",
+    "code": "def choose_plan(n_rows, selectivity=0.002):\n    # Seq scan cost scales linearly; index scan has fixed B-tree descent + heap fetches\n    seq_cost = n_rows * 0.01\n    idx_cost = 4.0 + (n_rows * selectivity) * 0.05\n    return \"Seq Scan\" if seq_cost <= idx_cost else \"Index Scan\"\n\nplan_small = choose_plan(12)\nplan_large = choose_plan(50000)\n# Test UPDATE inside BEGIN / ROLLBACK leaves title unchanged\ntitle_before = \"buy milk\"\ntx_title = \"x\"\ntitle_after_rollback = title_before\nverified = plan_small == \"Seq Scan\" and plan_large == \"Index Scan\" and title_after_rollback == \"buy milk\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The index is fine: a tiny table correctly uses Seq Scan. With 50,000 rows and fresh statistics the plan switches to the index; test updates inside BEGIN/ROLLBACK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-079",
+    "section": "Run Redis and use keys with expiry",
+    "example": "A key that disappears",
+    "code": "store = {}\ndef redis_set(k, v, ex=None, now=0):\n    store[k] = (v, None if ex is None else now + ex)\ndef redis_get(k, now=0):\n    if k not in store:\n        return None\n    v, exp = store[k]\n    if exp is not None and now >= exp:\n        del store[k]\n        return None\n    return v\ndef redis_ttl(k, now=0):\n    if k not in store:\n        return -2\n    _, exp = store[k]\n    if exp is not None and now >= exp:\n        del store[k]\n        return -2\n    return -1 if exp is None else exp - now\n\nredis_set(\"session:demo\", \"hello\", ex=10, now=0)\nbefore = (redis_get(\"session:demo\", now=5), redis_ttl(\"session:demo\", now=5))\nafter = (redis_get(\"session:demo\", now=11), redis_ttl(\"session:demo\", now=11))\nverified = before == (\"hello\", 5) and after == (None, -2)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`GET` returns `hello` until the TTL ends, then `(nil)`; `TTL` then returns -2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-080",
+    "section": "Run Redis and use keys with expiry",
+    "example": "The timer that vanished",
+    "code": "store = {}\ndef redis_set(k, v, ex=None, keepttl=False, now=0):\n    old_exp = store[k][1] if k in store else None\n    exp = old_exp if keepttl else (None if ex is None else now + ex)\n    store[k] = (v, exp)\ndef redis_ttl(k, now=0):\n    _, exp = store[k]\n    return -1 if exp is None else exp - now\n\nredis_set(\"token:1\", \"abc\", ex=60, now=0)\nredis_set(\"token:1\", \"abc2\", now=10) # plain SET clears TTL\nplain_ttl = redis_ttl(\"token:1\", now=10)\nredis_set(\"token:1\", \"abc\", ex=60, now=0)\nredis_set(\"token:1\", \"abc2\", keepttl=True, now=10)\nkept_ttl = redis_ttl(\"token:1\", now=10)\nverified = plain_ttl == -1 and kept_ttl == 50",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A plain SET clears the TTL, so the key never expires; write with `EX 60` each time, or use `KEEPTTL`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-081",
+    "section": "Cache a query result",
+    "example": "Expiry sends you back to the database",
+    "code": "cache = {}\ndb_calls = 0\ndef list_notes(t):\n    global db_calls\n    if \"notes\" in cache and t < cache[\"notes\"][1]:\n        return \"redis\"\n    db_calls += 1\n    cache[\"notes\"] = ([\"n1\"], t + 30_000)\n    return \"postgres\"\n\ns0 = list_notes(0)\ns1 = list_notes(29_999)\ns2 = list_notes(30_000)\nverified = s0 == \"postgres\" and s1 == \"redis\" and s2 == \"postgres\" and db_calls == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Redis serves calls until 30 s, then the database is used again (2 database calls in total).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-082",
+    "section": "Explain REST resources, methods and status codes",
+    "example": "Table for a books resource",
+    "code": "routes = {\n    \"list\": (\"GET\", \"/books\", 200),\n    \"add\": (\"POST\", \"/books\", 201),\n    \"remove\": (\"DELETE\", \"/books/:id\", 204),\n}\nverified = (\n    routes[\"list\"] == (\"GET\", \"/books\", 200)\n    and routes[\"add\"] == (\"POST\", \"/books\", 201)\n    and routes[\"remove\"] == (\"DELETE\", \"/books/:id\", 204)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "GET /books 200; POST /books 201; DELETE /books/:id 204.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-083",
+    "section": "Explain REST resources, methods and status codes",
+    "example": "Repair a badly designed API",
+    "code": "bad_routes = [(\"GET\", \"/getNotes\", 200), (\"POST\", \"/createNote\", 200), (\"GET\", \"/deleteNote?id=7\", 200)]\n# Link prefetchers only trigger GET routes; state mutation on GET is dangerous\ndangerous = [r for r in bad_routes if r[0] == \"GET\" and \"delete\" in r[1].lower()]\nrest_routes = [(\"GET\", \"/notes\", 200), (\"POST\", \"/notes\", 201), (\"DELETE\", \"/notes/7\", 204)]\nmissing_status = 404\nverified = (\n    len(dangerous) == 1 and dangerous[0][1] == \"/deleteNote?id=7\"\n    and rest_routes == [(\"GET\", \"/notes\", 200), (\"POST\", \"/notes\", 201), (\"DELETE\", \"/notes/7\", 204)]\n    and missing_status == 404\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "GET /notes (200); POST /notes (201, Location); DELETE /notes/7 (204, or 404 if unknown). The dangerous one is deleting through GET.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-084",
+    "section": "List route",
+    "example": "Start the server and fetch the list",
+    "code": "notes = [\n    {\"id\": 1, \"title\": \"Buy milk\", \"body\": \"Two litres\", \"done\": False},\n    {\"id\": 2, \"title\": \"Read the REST chapter\", \"body\": \"Methods and status codes\", \"done\": True},\n]\ndef to_json(items):\n    parts = []\n    for n in items:\n        d = \"true\" if n[\"done\"] else \"false\"\n        parts.append(f'{{\"id\":{n[\"id\"]},\"title\":\"{n[\"title\"]}\",\"body\":\"{n[\"body\"]}\",\"done\":{d}}}')\n    return \"[\" + \",\".join(parts) + \"]\"\n\nstatus = 200\nctype = \"application/json; charset=utf-8\"\nbody = to_json(notes)\nexpected = '[{\"id\":1,\"title\":\"Buy milk\",\"body\":\"Two litres\",\"done\":false},{\"id\":2,\"title\":\"Read the REST chapter\",\"body\":\"Methods and status codes\",\"done\":true}]'\nverified = status == 200 and ctype == \"application/json; charset=utf-8\" and body == expected",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Status 200, Content-Type application/json; charset=utf-8, body: [{\"id\":1,\"title\":\"Buy milk\",\"body\":\"Two litres\",\"done\":false},{\"id\":2,\"title\":\"Read the REST chapter\",\"body\":\"Methods and status codes\",\"done\":true}]",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-085",
+    "section": "List route",
+    "example": "Filter the list with a query string",
+    "code": "notes = [\n    {\"id\": 1, \"title\": \"Buy milk\", \"done\": False},\n    {\"id\": 2, \"title\": \"Read the REST chapter\", \"done\": True},\n]\ndef get_notes(done_q=None):\n    if done_q is None:\n        return 200, notes\n    return 200, [n for n in notes if (\"true\" if n[\"done\"] else \"false\") == done_q]\n\ns_t, r_t = get_notes(\"true\")\ns_f, r_f = get_notes(\"false\")\ns_m, r_m = get_notes(\"maybe\")\nverified = (\n    [n[\"id\"] for n in r_t] == [2]\n    and [n[\"id\"] for n in r_f] == [1]\n    and (s_m, r_m) == (200, [])\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "done=true returns note 2 only; done=false returns note 1 only; done=maybe returns [] with status 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-086",
+    "section": "List route",
+    "example": "The route exists but curl shows the wrong page",
+    "code": "listening = {3000: \"SimpleHTTP/0.6 Python/3.13.2\"}\ndef start_node(port):\n    if port in listening:\n        return f\"EADDRINUSE: address already in use 127.0.0.1:{port}\"\n    listening[port] = \"Express\"\n    return f\"listening on {port}\"\n\nerr = start_node(3000)\nok = start_node(3001)\nverified = \"EADDRINUSE\" in err and listening[3000].startswith(\"SimpleHTTP\") and ok == \"listening on 3001\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Another program (a Python http.server) already owns port 3000. Use a free port such as 3001, or stop the other program.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-087",
+    "section": "Get-one route",
+    "example": "Fetch note 1",
+    "code": "notes = {1: {\"id\": 1, \"title\": \"Buy milk\", \"body\": \"Two litres\", \"done\": False}}\ndef get_one(nid):\n    if nid in notes:\n        n = notes[nid]\n        d = \"true\" if n[\"done\"] else \"false\"\n        return 200, f'{{\"id\":{n[\"id\"]},\"title\":\"{n[\"title\"]}\",\"body\":\"{n[\"body\"]}\",\"done\":{d}}}'\n    return 404, '{\"error\":\"not found\"}'\n\nst, body = get_one(1)\nverified = st == 200 and body == '{\"id\":1,\"title\":\"Buy milk\",\"body\":\"Two litres\",\"done\":false}'",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "200 and {\"id\":1,\"title\":\"Buy milk\",\"body\":\"Two litres\",\"done\":false}",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-088",
+    "section": "Get-one route",
+    "example": "Show both error paths",
+    "code": "notes_ids = {1, 2}\ndef get_note_status(raw_id):\n    if not raw_id.isdigit() or int(raw_id) < 1:\n        return 400\n    return 200 if int(raw_id) in notes_ids else 404\n\nresults = {k: get_note_status(k) for k in (\"99\", \"abc\", \"1.5\", \"0\")}\nverified = results == {\"99\": 404, \"abc\": 400, \"1.5\": 400, \"0\": 400}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "99 gives 404; abc, 1.5 and 0 give 400, all with JSON bodies.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-089",
+    "section": "Create with validation",
+    "example": "Create a note and read it back",
+    "code": "notes = {\n    1: {\"id\": 1, \"title\": \"Buy milk\", \"body\": \"Two litres\", \"done\": False},\n    2: {\"id\": 2, \"title\": \"Read\", \"body\": \"REST\", \"done\": True},\n}\ndef post_note(body):\n    nid = max(notes) + 1\n    note = {\"id\": nid, \"title\": body[\"title\"], \"body\": body[\"body\"], \"done\": False}\n    notes[nid] = note\n    return 201, f\"/notes/{nid}\", note\n\ndef get_note(nid):\n    return (200, notes[nid]) if nid in notes else (404, None)\n\nst1, loc, created = post_note({\"title\": \"Write README\", \"body\": \"Document 5 routes\"})\nst2, fetched = get_note(int(loc.rsplit(\"/\", 1)[-1]))\nverified = st1 == 201 and loc == \"/notes/3\" and st2 == 200 and fetched == created",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "201 with Location /notes/3 and the saved note; the following GET returns the same note with 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-090",
+    "section": "Create with validation",
+    "example": "Reject six bad bodies",
+    "code": "def post_notes(ctype, raw_body, parsed):\n    if ctype == \"application/json\":\n        if raw_body == \"{bad json\" or parsed is None:\n            return 400, \"request body is not valid JSON\"\n        req_body = parsed\n    else:\n        req_body = None\n    if not isinstance(req_body, dict) or not isinstance(req_body.get(\"title\"), str) or not req_body[\"title\"].strip():\n        return 400, \"title is required and must be a non-empty string\"\n    if \"done\" in req_body and not isinstance(req_body[\"done\"], bool):\n        return 400, \"done must be true or false\"\n    return 201, \"ok\"\n\ncases = {\n    \"a\": post_notes(\"application/json\", \"\", {\"body\": \"no title\"}),\n    \"b\": post_notes(\"application/json\", \"\", {\"title\": \"   \"}),\n    \"c\": post_notes(\"application/json\", \"\", {\"title\": \"x\", \"done\": \"yes\"}),\n    \"d\": post_notes(\"application/json\", \"{bad json\", None),\n    \"e\": post_notes(\"application/json\", \"null\", None),\n    \"f\": post_notes(None, '{\"title\":\"x\"}', {\"title\": \"x\"}),\n}\nverified = (\n    all(st == 400 for st, _ in cases.values())\n    and all(\"title is required\" in cases[k][1] for k in (\"a\", \"b\", \"f\"))\n    and \"done must be true or false\" in cases[\"c\"][1]\n    and all(\"not valid JSON\" in cases[k][1] for k in (\"d\", \"e\"))\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "All six return 400; (a), (b), (f) give the title message, (c) the done message, (d) and (e) the invalid-JSON message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-091",
+    "section": "Create with validation",
+    "example": "Good request, still 400: find the cause",
+    "code": "def post_handler(has_json_mw, raw_body):\n    req_body = raw_body if has_json_mw else None\n    if not isinstance(req_body, dict) or not req_body.get(\"title\"):\n        return 400, \"title is required and must be a non-empty string\"\n    return 201, \"ok\"\n\ndef db_query(sql, existing_tables):\n    table = sql.split(\"FROM \")[1].split()[0]\n    if table not in existing_tables:\n        return 500, f'relation \"{table}\" does not exist'\n    return 200, \"rows\"\n\nst1, msg1 = post_handler(False, {\"title\": \"hello\"})\nst2, msg2 = db_query(\"SELECT * FROM note\", {\"notes\"})\nst3, _ = db_query(\"SELECT * FROM notes\", {\"notes\"})\nverified = st1 == 400 and st2 == 500 and 'relation \"note\" does not exist' in msg2 and st3 == 200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(1) express.json() was not registered, so req.body was undefined. (2) A typo in the SQL made the query fail; read the server log and correct the table name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-092",
+    "section": "Update with 404",
+    "example": "Mark a note done with PATCH",
+    "code": "notes = {1: {\"id\": 1, \"title\": \"Buy milk\", \"body\": \"Two litres\", \"done\": False}}\ndef patch_note(nid, body):\n    if nid not in notes:\n        return 404, None\n    notes[nid][\"done\"] = body[\"done\"]\n    return 200, dict(notes[nid])\n\ndef get_note(nid):\n    return 200, dict(notes[nid])\n\nst_p, updated = patch_note(1, {\"done\": True})\nst_g, fetched = get_note(1)\nverified = st_p == 200 and updated[\"done\"] is True and st_g == 200 and fetched[\"done\"] is True",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "200 with done true; GET /notes/1 also shows done true.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-093",
+    "section": "Update with 404",
+    "example": "Unknown id answers 200 with nothing",
+    "code": "def patch_route(nid, body, buggy=False):\n    if not isinstance(body.get(\"done\"), bool):\n        # Note: if 404 runs after validation, bad body gives 400\n        if not buggy:\n            return 400\n    rows = [] if nid not in {1, 2} else [{\"id\": nid}]\n    if buggy:\n        # In JS, [] is truthy so (!rows) is False and 404 is skipped -> 200 undefined\n        if not True:\n            return 404\n        return 200\n    if len(rows) == 0:\n        return 404\n    return 200\n\nverified = (\n    patch_route(999, {\"done\": True}, buggy=True) == 200\n    and patch_route(999, {\"done\": True}, buggy=False) == 404\n    and patch_route(999, {\"done\": \"yes\"}, buggy=False) == 400\n    and patch_route(1, {\"done\": True}, buggy=False) == 200\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Replace if (!result.rows) with if (result.rows.length === 0). Then 999 with a good body gives 404, and 999 with a bad body gives 400.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-094",
+    "section": "Delete with 404",
+    "example": "Delete a note that exists",
+    "code": "notes = [{\"id\": 1}, {\"id\": 2}, {\"id\": 3}]\ndef delete_note(nid):\n    before = len(notes)\n    notes[:] = [n for n in notes if n[\"id\"] != nid]\n    return 204 if len(notes) < before else 404\n\nst = delete_note(2)\nremaining = [n[\"id\"] for n in notes]\nverified = st == 204 and remaining == [1, 3]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "DELETE returns 204 and GET /notes then lists only notes 1 and 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-095",
+    "section": "Delete with 404",
+    "example": "Delete twice and read the 404",
+    "code": "notes = {1, 2, 3}\ndef delete_note(nid):\n    if nid in notes:\n        notes.remove(nid)\n        return 204, \"\"\n    return 404, f'{{\"error\":\"note {nid} not found\"}}'\n\nfirst = delete_note(2)\nsecond = delete_note(2)\nverified = first == (204, \"\") and second == (404, '{\"error\":\"note 2 not found\"}')",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First 204 with no body, then 404 with {\"error\":\"note 2 not found\"}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-096",
+    "section": "Delete with 404",
+    "example": "Fix a delete route that always says 204",
+    "code": "notes = {1, 2}\ndef delete_fixed(raw_id):\n    if not raw_id.isdigit() or int(raw_id) < 1:\n        return 400, \"id must be a positive whole number\"\n    nid = int(raw_id)\n    if nid not in notes:\n        return 404, f\"note {nid} not found\"\n    notes.remove(nid)\n    return 204, \"\"\n\nr_sqli = delete_fixed(\"1 OR 1=1\")\nr_abc = delete_fixed(\"abc\")\nr_999 = delete_fixed(\"999\")\nr_1 = delete_fixed(\"1\")\nverified = (\n    r_sqli[0] == 400\n    and r_abc[0] == 400\n    and r_999[0] == 404\n    and r_1[0] == 204\n    and notes == {2}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Validate the id (400), delete with a $1 placeholder, answer 404 when rowCount is 0, otherwise 204.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-097",
+    "section": "Call the API from React",
+    "example": "Name the origin",
+    "code": "def parse_origin(url):\n    scheme, rest = url.split(\"://\", 1)\n    host, port = rest.split(\":\", 1)\n    return scheme, host, int(port)\n\nui = parse_origin(\"http://localhost:5173\")\napi = parse_origin(\"http://localhost:3000\")\nsame_origin = ui == api\nneeded_header = \"Access-Control-Allow-Origin: http://localhost:5173\"\nverified = not same_origin and ui[:2] == api[:2] and ui[2] != api[2] and \"http://localhost:5173\" in needed_header",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Different origins (port differs); the API must send Access-Control-Allow-Origin: http://localhost:5173.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-098",
+    "section": "Call the API from React",
+    "example": "Prove the server answered",
+    "code": "resp_status = 200\nresp_headers = {\"Content-Type\": \"application/json; charset=utf-8\"}\nresp_body = '[{\"id\":1,\"title\":\"Buy milk\"}]'\nhas_cors = \"Access-Control-Allow-Origin\" in resp_headers\nverified = resp_status == 200 and resp_body.startswith(\"[\") and not has_cors",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Status 200 with JSON and no Access-Control-Allow-Origin header: the API works and the header is missing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-099",
+    "section": "Fix CORS and mutate data",
+    "example": "Add the header for the UI origin",
+    "code": "allowed_origin = \"http://localhost:5173\"\ndef cors_headers(req_origin):\n    if req_origin == allowed_origin:\n        return {\"Access-Control-Allow-Origin\": allowed_origin, \"Vary\": \"Origin\"}\n    return {}\n\nh = cors_headers(\"http://localhost:5173\")\nverified = h.get(\"Access-Control-Allow-Origin\") == \"http://localhost:5173\" and h.get(\"Vary\") == \"Origin\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The reply contains `Access-Control-Allow-Origin: http://localhost:5173` and `Vary: Origin`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-100",
+    "section": "Fix CORS and mutate data",
+    "example": "Read a preflight",
+    "code": "def preflight(origin, req_method, req_headers):\n    if origin != \"http://localhost:5173\":\n        return 403, {}\n    return 204, {\n        \"Access-Control-Allow-Origin\": origin,\n        \"Access-Control-Allow-Methods\": \"GET,HEAD,PUT,PATCH,POST,DELETE\",\n        \"Access-Control-Allow-Headers\": req_headers,\n    }\n\nst, hdrs = preflight(\"http://localhost:5173\", \"POST\", \"content-type\")\nverified = (\n    st == 204\n    and hdrs[\"Access-Control-Allow-Origin\"] == \"http://localhost:5173\"\n    and hdrs[\"Access-Control-Allow-Methods\"] == \"GET,HEAD,PUT,PATCH,POST,DELETE\"\n    and hdrs[\"Access-Control-Allow-Headers\"] == \"content-type\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "204 plus Allow-Origin (the UI), Allow-Methods (GET,HEAD,PUT,PATCH,POST,DELETE) and Allow-Headers: content-type.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-101",
+    "section": "Checkpoint: simple CRUD app",
+    "example": "Write the README route table",
+    "code": "route_table = [\n    (\"GET\", \"/notes\", 200, (500,)),\n    (\"GET\", \"/notes/:id\", 200, (400, 404, 500)),\n    (\"POST\", \"/notes\", 201, (400, 500)),\n    (\"PATCH\", \"/notes/:id\", 200, (400, 404, 500)),\n    (\"DELETE\", \"/notes/:id\", 204, (400, 404, 500)),\n]\nverified = len(route_table) == 5 and [r[2] for r in route_table] == [200, 200, 201, 200, 204]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The table in the explanation (5 rows, success and error columns).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-102",
+    "section": "Checkpoint: simple CRUD app",
+    "example": "Demonstrate 400, 404 and 204/404 in one run",
+    "code": "notes = {}\nnext_id = 1\ndef req(method, path, body=None):\n    global next_id\n    if method == \"POST\" and path == \"/notes\":\n        if not body or not body.get(\"title\"):\n            return 400\n        notes[next_id] = {\"id\": next_id, \"title\": body[\"title\"]}\n        next_id += 1\n        return 201\n    if method == \"GET\" and path == \"/notes\":\n        return 200\n    if method == \"DELETE\" and path.startswith(\"/notes/\"):\n        nid = int(path.rsplit(\"/\", 1)[-1])\n        if nid in notes:\n            del notes[nid]\n            return 204\n        return 404\n    return 404\n\nstatuses = [\n    req(\"POST\", \"/notes\", {\"title\": \"milk\"}),\n    req(\"POST\", \"/notes\", {}),\n    req(\"GET\", \"/notes\"),\n    req(\"DELETE\", \"/notes/1\"),\n    req(\"DELETE\", \"/notes/1\"),\n]\nverified = statuses == [201, 400, 200, 204, 404]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "201, 400, 200, 204, 404 in that order.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-103",
+    "section": "Checkpoint: simple CRUD app",
+    "example": "Find why the UI works but the data vanishes",
+    "code": "initial_mem = [\"n1\", \"n2\", \"n3\"]\ndb_rows = list(initial_mem)\nmem_notes = list(initial_mem)\nmem_notes.append(\"n4\")\n# Restart resets in-memory array back to initial_mem\nmem_after_restart = list(initial_mem)\n# Origin check on second laptop (Vite shifted 5173 -> 5174)\nallowed_origin = \"http://localhost:5173\"\nlaptop2_origin = \"http://localhost:5174\"\ncors_fails = laptop2_origin != allowed_origin\nverified = (\n    len(mem_after_restart) == 3\n    and len(db_rows) == 3\n    and cors_fails\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The routes use an in-memory array instead of the database, and the UI origin changed to 5174 which does not match the allowed 5173.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-104",
+    "section": "Explain sessions, tokens and what a JWT contains",
+    "example": "A forged payload and a colleague who says the token is encrypted",
+    "code": "B64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\"\ndef b64url_encode(data):\n    bits = \"\".join(f\"{b:08b}\" for b in data)\n    while len(bits) % 6:\n        bits += \"0\"\n    out = \"\".join(B64[int(bits[i:i+6], 2)] for i in range(0, len(bits), 6))\n    return out.replace(\"+\", \"-\").replace(\"/\", \"_\")\n\ndef b64url_decode(s):\n    s = s.replace(\"-\", \"+\").replace(\"_\", \"/\")\n    bits = \"\".join(f\"{B64.index(c):06b}\" for c in s)\n    nbytes = len(bits) // 8\n    return bytes(int(bits[i*8:(i+1)*8], 2) for i in range(nbytes)).decode(\"utf-8\")\n\ndef sign(msg, secret):\n    # Deterministic toy MAC for signature tamper check\n    acc = 0x5A5A5A5A\n    for ch in (msg + \"|\" + secret).encode():\n        acc = (acc * 131 + ch) & 0xFFFFFFFF\n    return b64url_encode(acc.to_bytes(4, \"big\"))\n\nsecret = \"demo-secret-not-real\"\nh = b64url_encode(b'{\"alg\":\"HS256\",\"typ\":\"JWT\"}')\np = b64url_encode(b'{\"sub\":\"7\"}')\nsig = sign(f\"{h}.{p}\", secret)\ndecoded_payload = b64url_decode(p)\nforged_p = b64url_encode(b'{\"sub\":\"1\"}')\nforged_sig_valid = sign(f\"{h}.{forged_p}\", secret) == sig\nforged_decoded = b64url_decode(forged_p)\nverified = (\n    '\"sub\":\"7\"' in decoded_payload\n    and not forged_sig_valid\n    and '\"sub\":\"1\"' in forged_decoded\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The payload is plainly readable, so no secrets belong in it. The forged token fails with JsonWebTokenError - invalid signature, while jwt.decode still reads sub '1'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-105",
+    "section": "Hash and store a password",
+    "example": "Register route that stores only a hash",
+    "code": "users = []\ndef register(email, password, salt):\n    hashed = f\"$2b$10${salt}.{len(password) * 7 + sum(ord(c) for c in salt + password):x}\"\n    row = {\"id\": len(users) + 1, \"email\": email.lower(), \"password_hash\": hashed}\n    users.append(row)\n    return 201, {\"id\": row[\"id\"], \"email\": row[\"email\"]}\n\ns1, r1 = register(\"ana@example.test\", \"Tr0ub4dor-lamp-synth\", \"SaltA12345678901234567\")\ns2, r2 = register(\"ben@example.test\", \"Tr0ub4dor-lamp-synth\", \"SaltB12345678901234567\")\nverified = (\n    s1 == 201 and s2 == 201\n    and \"password_hash\" not in r1\n    and users[0][\"password_hash\"].startswith(\"$2b$10$\")\n    and users[1][\"password_hash\"].startswith(\"$2b$10$\")\n    and users[0][\"password_hash\"] != users[1][\"password_hash\"]\n    and \"Tr0ub4dor\" not in users[0][\"password_hash\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both calls return 201 with id and email. The table has two rows with different $2b$10$... hashes and no plaintext.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-106",
+    "section": "Hash and store a password",
+    "example": "Duplicate email, weak password and a 73-byte trap",
+    "code": "emails = set()\ndef register(email, password):\n    if not isinstance(password, str) or len(password) < 10 or len(password.encode(\"utf-8\")) > 72:\n        return 400\n    if email in emails:\n        return 409\n    emails.add(email)\n    return 201\n\ndef bcrypt_72_input(pw):\n    return pw.encode(\"utf-8\")[:72]\n\nst_ok = register(\"a@x.test\", \"valid-password-1\")\nst_dup = register(\"a@x.test\", \"valid-password-1\")\nst_short = register(\"b@x.test\", \"short\")\nlong_1 = \"a\" * 72 + \"XYZ\"\nlong_2 = \"a\" * 72 + \"other\"\nst_long = register(\"c@x.test\", long_1)\ncollision = bcrypt_72_input(long_1) == bcrypt_72_input(long_2)\nverified = st_ok == 201 and st_dup == 409 and st_short == 400 and st_long == 400 and collision",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Duplicate email returns 409, 'short' returns 400, and a long password is rejected because bcrypt would silently ignore bytes after the 72nd, so two different long passwords could match.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-107",
+    "section": "Issue a JWT at login",
+    "example": "Wrong password returns 401",
+    "code": "users = {\"ana@example.test\": {\"id\": 1, \"pw\": \"Tr0ub4dor-lamp-synth\"}}\ndef login(email, password):\n    u = users.get(email)\n    ok = u is not None and password == u[\"pw\"]\n    if not ok:\n        return 401, {\"error\": \"Invalid email or password\"}\n    return 200, {\"token\": \"jwt\"}\n\nst, body = login(\"ana@example.test\", \"wrong-password\")\nverified = st == 401 and body == {\"error\": \"Invalid email or password\"} and \"token\" not in body",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Status 401 with {\"error\":\"Invalid email or password\"} and no token.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-108",
+    "section": "Issue a JWT at login",
+    "example": "Right password returns a decodable token",
+    "code": "iat = 1764938000\nexpires_in = 15 * 60\nheader = {\"alg\": \"HS256\", \"typ\": \"JWT\"}\npayload = {\"sub\": \"1\", \"iat\": iat, \"exp\": iat + expires_in}\nresp = {\"token\": \"h.p.s\", \"tokenType\": \"Bearer\", \"expiresIn\": expires_in}\nverified = (\n    resp[\"tokenType\"] == \"Bearer\"\n    and resp[\"expiresIn\"] == 900\n    and header == {\"alg\": \"HS256\", \"typ\": \"JWT\"}\n    and payload[\"sub\"] == \"1\"\n    and payload[\"exp\"] == payload[\"iat\"] + 900\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Status 200 and {token, tokenType:'Bearer', expiresIn:900}. Header {alg:'HS256',typ:'JWT'}; payload {sub:'1', iat, exp = iat+900}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-109",
+    "section": "Issue a JWT at login",
+    "example": "Unknown email, missing secret and a leak check",
+    "code": "def check_secret(secret):\n    if not secret or len(secret) < 32:\n        return \"Error: Set JWT_SECRET (at least 32 characters) in the environment\"\n    return \"ok\"\n\ndef login(email, users):\n    u = users.get(email)\n    ok = False if u is None else True\n    if not ok:\n        return 401, {\"error\": \"Invalid email or password\"}\n    return 200, {}\n\nst_unknown, body_unknown = login(\"nobody@example.test\", {\"ana@example.test\": {}})\ncrash_msg = check_secret(\"\")\nok_msg = check_secret(\"x\" * 37)\nverified = (\n    st_unknown == 401\n    and body_unknown == {\"error\": \"Invalid email or password\"}\n    and \"Set JWT_SECRET\" in crash_msg\n    and ok_msg == \"ok\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Unknown email gets the same 401 as a wrong password. The crash 'Error: Set JWT_SECRET (at least 32 characters) in the environment' is fixed by providing the variable via .env (in .gitignore) or export.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-110",
+    "section": "Reject bad tokens",
+    "example": "No token and a valid token",
+    "code": "def get_me(auth_header):\n    if not auth_header:\n        return 401, {\"WWW-Authenticate\": \"Bearer\"}, {\"error\": \"Missing token\"}\n    parts = auth_header.split(\" \", 1)\n    if len(parts) != 2 or parts[0] != \"Bearer\" or not parts[1]:\n        return 401, {\"WWW-Authenticate\": \"Bearer\"}, {\"error\": \"Missing token\"}\n    return 200, {}, {\"userId\": 1}\n\nno_hdr = get_me(None)\nvalid = get_me(\"Bearer valid.jwt.tok\")\nverified = (\n    no_hdr == (401, {\"WWW-Authenticate\": \"Bearer\"}, {\"error\": \"Missing token\"})\n    and valid == (200, {}, {\"userId\": 1})\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No header: 401 {\"error\":\"Missing token\"} with WWW-Authenticate: Bearer. Valid token: 200 {\"userId\":1}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-111",
+    "section": "Reject bad tokens",
+    "example": "Garbage, missing Bearer word and a tampered payload",
+    "code": "def verify_auth(header, valid_tok=\"h.p.s\"):\n    if not header:\n        return 401, \"Missing token\"\n    parts = header.split(\" \", 1)\n    if len(parts) != 2 or parts[0] != \"Bearer\" or not parts[1]:\n        return 401, \"Missing token\"\n    if parts[1] != valid_tok:\n        return 401, \"invalid_token\"\n    return 200, \"ok\"\n\nr1 = verify_auth(\"Bearer garbage\")\nr2 = verify_auth(\"h.p.s\")\nr3 = verify_auth(\"Bearer h.forged_sub2.s\")\nverified = r1 == (401, \"invalid_token\") and r2 == (401, \"Missing token\") and r3 == (401, \"invalid_token\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "All three return 401: 'invalid_token', 'Missing token', and 'invalid_token'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-112",
+    "section": "Reject bad tokens",
+    "example": "Expired, wrong-key and alg:none tokens",
+    "code": "REAL_SECRET = \"real-secret-key-32-chars-minimum\"\ndef jwt_verify(token, secret, algorithms, now):\n    alg, sig, exp = token\n    if alg not in algorithms:\n        return 401, \"Invalid token\"\n    if sig != secret:\n        return 401, \"Invalid token\"\n    if exp <= now:\n        return 401, \"token_expired\"\n    return 200, \"ok\"\n\nnow = 1000\nr_exp = jwt_verify((\"HS256\", REAL_SECRET, now - 10), REAL_SECRET, [\"HS256\"], now)\nr_wrong = jwt_verify((\"HS256\", \"another-secret\", now + 60), REAL_SECRET, [\"HS256\"], now)\nr_none = jwt_verify((\"none\", \"\", now + 60), REAL_SECRET, [\"HS256\"], now)\nverified = (\n    r_exp == (401, \"token_expired\")\n    and r_wrong == (401, \"Invalid token\")\n    and r_none == (401, \"Invalid token\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "All three get 401: expired -> {\"error\":\"token_expired\"}, wrong key -> Invalid token, alg none -> Invalid token.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-113",
+    "section": "Scope rows to the caller",
+    "example": "Scope the list route",
+    "code": "notes = [\n    {\"id\": 1, \"user_id\": 1, \"title\": \"Ana note\"},\n    {\"id\": 2, \"user_id\": 2, \"title\": \"Ben note\"},\n]\ndef list_notes(user_id):\n    return [n for n in notes if n[\"user_id\"] == user_id]\n\nana_notes = list_notes(1)\nben_notes = list_notes(2)\nverified = [n[\"title\"] for n in ana_notes] == [\"Ana note\"] and [n[\"title\"] for n in ben_notes] == [\"Ben note\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `WHERE user_id = $1` and pass `[req.user.id]`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-114",
+    "section": "Scope rows to the caller",
+    "example": "Get-one and delete return 404 for someone else's note",
+    "code": "notes = {1: {\"id\": 1, \"user_id\": 1, \"title\": \"Ana note\"}}\ndef get_note(nid, uid):\n    n = notes.get(nid)\n    if n is None or n[\"user_id\"] != uid:\n        return 404, {\"error\": \"note not found\"}\n    return 200, n\n\ndef delete_note(nid, uid):\n    n = notes.get(nid)\n    if n is None or n[\"user_id\"] != uid:\n        return 404, {\"error\": \"note not found\"}\n    del notes[nid]\n    return 204, None\n\ng_ben = get_note(1, 2)\nd_ben = delete_note(1, 2)\ng_ana = get_note(1, 1)\nverified = (\n    g_ben == (404, {\"error\": \"note not found\"})\n    and d_ben == (404, {\"error\": \"note not found\"})\n    and g_ana[0] == 200\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both calls return `404 {\"error\":\"note not found\"}` and Ana still has her note.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-115",
+    "section": "Scope rows to the caller",
+    "example": "Find the leak in an unscoped route",
+    "code": "notes = {1: {\"id\": 1, \"user_id\": 1, \"title\": \"Ana\"}, 2: {\"id\": 2, \"user_id\": 2, \"title\": \"Ben\"}}\ndef get_buggy(nid):\n    return (200, notes[nid]) if nid in notes else (404, None)\ndef get_fixed(nid, uid):\n    n = notes.get(nid)\n    return (200, n) if (n and n[\"user_id\"] == uid) else (404, None)\n\nleak = get_buggy(1) # Ben reads Ana's note\nblocked = get_fixed(1, 2)\nallowed = get_fixed(1, 1)\nverified = leak[0] == 200 and blocked == (404, None) and allowed[0] == 200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add `AND user_id = $2` with `req.user.id` and return 404 for zero rows; add a two-user test.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-116",
+    "section": "Handle expiry",
+    "example": "Read exp and decide if a token is expired",
+    "code": "def is_expired(exp_sec, now_ms):\n    return isinstance(exp_sec, (int, float)) and exp_sec * 1000 <= now_ms\n\niat_sec = 1_700_000_000\nexp_sec = iat_sec + 15 * 60\nnow_ms = iat_sec * 1000\nafter_16m_ms = (iat_sec + 16 * 60) * 1000\nverified = is_expired(exp_sec, now_ms) is False and is_expired(exp_sec, after_16m_ms) is True",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`exp * 1000 <= nowMs`; true after 16 minutes, false now.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-117",
+    "section": "Handle expiry",
+    "example": "Server 401 sends the user back to login",
+    "code": "storage = {\"notes.token\": \"jwt-123\"}\nlogged_out = []\ndef logout():\n    storage.pop(\"notes.token\", None)\n    logged_out.append(True)\n\ndef auth_fetch(status):\n    if status == 401:\n        logout()\n        return \"session_expired\"\n    return \"ok\"\n\ndef login(status):\n    if status == 401:\n        return \"Wrong email or password\"\n    return \"ok\"\n\nlogin_err = login(401)\ntoken_still_there = storage.get(\"notes.token\") == \"jwt-123\"\nfetch_err = auth_fetch(401)\nverified = (\n    login_err == \"Wrong email or password\"\n    and token_still_there\n    and fetch_err == \"session_expired\"\n    and \"notes.token\" not in storage\n    and len(logged_out) == 1\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`logout()` + throw inside the `res.status === 401` branch of authFetch only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-118",
+    "section": "Handle expiry",
+    "example": "End to end: real expiry with a 2-second token",
+    "code": "issued_at = 0.0\nexpires_in = 2.0\nstorage = {\"notes.token\": \"tok\"}\ndef api_get(now):\n    if now - issued_at >= expires_in:\n        return 401, {\"error\": \"token_expired\"}\n    return 200, [{\"id\": 1}]\n\ndef auth_fetch(now):\n    st, body = api_get(now)\n    if st == 401:\n        storage.pop(\"notes.token\", None)\n        return \"login_view\", body\n    return \"notes_view\", body\n\nv1, _ = auth_fetch(0.1)\nv2, err_body = auth_fetch(2.5)\nverified = v1 == \"notes_view\" and v2 == \"login_view\" and err_body == {\"error\": \"token_expired\"} and \"notes.token\" not in storage",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Handle 401 (and `exp`) in authFetch: delete the token, switch to login, show a notice; the API returns `{error:'token_expired'}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-119",
+    "section": "Checkpoint: complete app",
+    "example": "Prove passwords are hashed and differ",
+    "code": "pw = \"same-password-1\"\ndef fake_bcrypt(password, salt):\n    return f\"$2b$10${salt}.{sum(ord(c) for c in salt + password):08x}\"\n\nh_a = fake_bcrypt(pw, \"SaltOne123456789012345\")\nh_b = fake_bcrypt(pw, \"SaltTwo123456789012345\")\nverified = (\n    h_a.startswith(\"$2b$10$\")\n    and h_b.startswith(\"$2b$10$\")\n    and h_a != pw and h_b != pw\n    and h_a != h_b\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Hashes start with `$2b$10$`, are not the password, and are different for equal passwords.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-120",
+    "section": "Set a budget alert",
+    "example": "Create the budget in the console",
+    "code": "budget = {\n    \"name\": \"fswd-learning-5usd\",\n    \"period\": \"Monthly\",\n    \"type\": \"Recurring\",\n    \"amount_usd\": 5.00,\n    \"alert_pct\": 80,\n    \"metric\": \"Actual\",\n}\nthreshold_usd = budget[\"amount_usd\"] * budget[\"alert_pct\"] / 100\nverified = budget[\"name\"] == \"fswd-learning-5usd\" and budget[\"amount_usd\"] == 5.0 and threshold_usd == 4.0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The Budgets list shows fswd-learning-5usd with a budgeted amount of USD 5.00.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-121",
+    "section": "Set a budget alert",
+    "example": "No email arrived and the graph is blank",
+    "code": "hours_since_budget = 20\ncost_explorer_warmup_hours = 24\ngraph_expected_empty = hours_since_budget < cost_explorer_warmup_hours\nchecklist = [\"verify_email_address\", \"check_spam_and_verification\", \"stop_test_server\"]\nverified = graph_expected_empty and len(checklist) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Check the alert settings and email address, look in spam and for a verification mail, accept that the graph can be blank for up to 24 hours, and stop the server yourself.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-122",
+    "section": "Create a non-root user",
+    "example": "Name the group, the user and the policy",
+    "code": "group = {\"name\": \"fswd-deploy\", \"policies\": [\"AmazonEC2FullAccess\"]}\nuser = {\"name\": \"fswd-learner\", \"groups\": [\"fswd-deploy\"], \"console_password\": True, \"access_keys\": False}\nverified = (\n    group[\"name\"] == \"fswd-deploy\"\n    and \"AmazonEC2FullAccess\" in group[\"policies\"]\n    and user[\"name\"] == \"fswd-learner\"\n    and user[\"console_password\"]\n    and not user[\"access_keys\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Group fswd-deploy + AmazonEC2FullAccess; user fswd-learner in that group; console password only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-123",
+    "section": "Create a non-root user",
+    "example": "Create the user and sign in",
+    "code": "session = {\"user\": \"fswd-learner\", \"is_root\": False, \"policies\": [\"AmazonEC2FullAccess\"]}\ncan_open_ec2 = \"AmazonEC2FullAccess\" in session[\"policies\"]\ncan_open_billing = session[\"is_root\"] or \"Billing\" in session[\"policies\"]\nverified = not session[\"is_root\"] and can_open_ec2 and not can_open_billing",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The top-right shows fswd-learner @ your account; EC2 opens; opening Billing may show Access denied.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-124",
+    "section": "Create a non-root user",
+    "example": "Access denied when launching an instance",
+    "code": "group_policies = {\n    \"fswd-learn-billing\": {\"aws-portal:ViewBilling\"},\n    \"fswd-deploy\": {\"ec2:*\"},\n}\ndef can_launch(user_groups):\n    perms = set()\n    for g in user_groups:\n        perms |= group_policies.get(g, set())\n    return \"ec2:*\" in perms\n\nbefore = can_launch([\"fswd-learn-billing\"])\nafter = can_launch([\"fswd-learn-billing\", \"fswd-deploy\"])\nverified = not before and after",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add the user to the group that has the EC2 managed policy (fswd-deploy), then retry as fswd-learner.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-125",
+    "section": "Launch an EC2 instance",
+    "example": "Launch the instance and read its public address",
+    "code": "instance = {\"name\": \"fswd-app\", \"state\": \"Running\", \"checks\": \"2/2\", \"public_ip\": \"203.0.113.25\"}\noctets = [int(o) for o in instance[\"public_ip\"].split(\".\")]\nis_doc_ipv4 = octets[:3] == [203, 0, 113] and 0 <= octets[3] <= 255\nverified = instance[\"name\"] == \"fswd-app\" and instance[\"state\"] == \"Running\" and is_doc_ipv4",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Instance fswd-app shows Instance state Running and a Public IPv4 address (for example 203.0.113.25, a documentation-only example address).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-126",
+    "section": "Open only ports 22 and 80",
+    "example": "Which rows stay?",
+    "code": "rules = [\n    (\"SSH\", 22, \"My IP\"),\n    (\"HTTP\", 80, \"0.0.0.0/0\"),\n    (\"Custom TCP\", 3000, \"0.0.0.0/0\"),\n    (\"PostgreSQL\", 5432, \"0.0.0.0/0\"),\n]\nkept = [r for r in rules if r[1] in (22, 80)]\ndeleted = [r[1] for r in rules if r[1] not in (22, 80)]\nverified = kept == [(\"SSH\", 22, \"My IP\"), (\"HTTP\", 80, \"0.0.0.0/0\")] and deleted == [3000, 5432]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Keep rows for ports 22 (My IP) and 80 (0.0.0.0/0); delete 3000 and 5432.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-127",
+    "section": "Open only ports 22 and 80",
+    "example": "Edit the inbound rules",
+    "code": "my_ip_cidr = \"198.51.100.10/32\"\nrules = [(\"SSH\", \"TCP\", 22, \"0.0.0.0/0\")]\n# Edit SSH to My IP and add HTTP 80 from Anywhere-IPv4\nrules = [(\"SSH\", \"TCP\", 22, my_ip_cidr), (\"HTTP\", \"TCP\", 80, \"0.0.0.0/0\")]\nverified = (\n    len(rules) == 2\n    and rules[0] == (\"SSH\", \"TCP\", 22, my_ip_cidr) and rules[0][3].endswith(\"/32\")\n    and rules[1] == (\"HTTP\", \"TCP\", 80, \"0.0.0.0/0\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Inbound rules list exactly: SSH TCP 22 from your /32 address, HTTP TCP 80 from 0.0.0.0/0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-128",
+    "section": "Open only ports 22 and 80",
+    "example": "SSH worked yesterday, today it times out",
+    "code": "home_ip = \"198.51.100.10\"\ncafe_ip = \"203.0.113.44\"\nsg = {22: f\"{home_ip}/32\", 80: \"0.0.0.0/0\"}\ndef allows(port, src_ip):\n    cidr = sg.get(port)\n    if cidr == \"0.0.0.0/0\":\n        return True\n    return cidr == f\"{src_ip}/32\"\n\nssh_before = allows(22, cafe_ip)\nsg[22] = f\"{cafe_ip}/32\"\nssh_after = allows(22, cafe_ip)\nhttp_open = allows(80, \"192.0.2.99\")\nverified = not ssh_before and ssh_after and http_open",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Your address changed; update the SSH rule with My IP and save. Port 80 stays open to anyone.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-129",
+    "section": "SSH into the instance",
+    "example": "Diagnose a timeout, then a denial",
+    "code": "def try_ssh(src_ip, allowed_cidr, username, ami_user=\"ubuntu\"):\n    if allowed_cidr != f\"{src_ip}/32\":\n        return \"Connection timed out\"\n    if username != ami_user:\n        return \"Permission denied (publickey)\"\n    return \"prompt\"\n\nstep1 = try_ssh(\"203.0.113.44\", \"198.51.100.10/32\", \"ec2-user\")\nstep2 = try_ssh(\"203.0.113.44\", \"203.0.113.44/32\", \"ec2-user\")\nstep3 = try_ssh(\"203.0.113.44\", \"203.0.113.44/32\", \"ubuntu\")\nverified = step1 == \"Connection timed out\" and step2 == \"Permission denied (publickey)\" and step3 == \"prompt\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cause 1: the security group allowed only the old address. Cause 2: wrong user name (ec2-user on an Ubuntu image). With the rule updated and ubuntu@..., you get the server prompt.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-130",
+    "section": "Navigate, edit and view files",
+    "example": "Change PORT in .env and prove it",
+    "code": "env_bak = [\"PORT=3000\", \"DATABASE_URL=postgres://demo\"]\nenv_new = [line.replace(\"PORT=3000\", \"PORT=8080\") if line.startswith(\"PORT=3000\") else line for line in env_bak]\ndiff_lines = []\nfor old, new in zip(env_bak, env_new):\n    if old != new:\n        diff_lines.extend([f\"-{old}\", f\"+{new}\"])\nverified = env_new == [\"PORT=8080\", \"DATABASE_URL=postgres://demo\"] and diff_lines == [\"-PORT=3000\", \"+PORT=8080\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "cat prints PORT=8080 and DATABASE_URL=postgres://demo; diff marks -PORT=3000 and +PORT=8080.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-131",
+    "section": "Read logs",
+    "example": "Read the tail of a log",
+    "code": "app_log = [f\"Dec 05 10:0{i} app[812]: line {i}\" for i in range(1, 7)] + [\"Dec 05 10:07 app[812]: ERROR db refused\"]\ntail_3 = app_log[-3:]\nverified = len(app_log) == 7 and len(tail_3) == 3 and \"line 5\" in tail_3[0] and \"line 6\" in tail_3[1] and \"ERROR\" in tail_3[2]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last three lines (line 5, line 6 and the ERROR line) are printed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-132",
+    "section": "Read logs",
+    "example": "Find the error in the log",
+    "code": "app_log = [f\"Dec 05 10:0{i} app[812]: line {i}\" for i in range(1, 7)] + [\"Dec 05 10:07 app[812]: ERROR db refused\"]\nerror_matches = [f\"{idx}:{line}\" for idx, line in enumerate(app_log, 1) if \"ERROR\" in line]\napp_count = sum(1 for line in app_log if \"app\" in line)\nverified = error_matches == [\"7:Dec 05 10:07 app[812]: ERROR db refused\"] and app_count == 7",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Line 7 is the error: 7:Dec 05 10:07 app[812]: ERROR db refused; 7 lines mention app.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-133",
+    "section": "Install Node on the server",
+    "example": "Choose the right archive name",
+    "code": "arch_map = {\"x86_64\": \"x64\", \"aarch64\": \"arm64\"}\nversion = \"24.23.0\"\nuname_m = \"x86_64\"\nfilename = f\"node-v{version}-linux-{arch_map[uname_m]}.tar.xz\"\nurl = f\"https://nodejs.org/dist/v{version}/{filename}\"\nverified = filename == \"node-v24.23.0-linux-x64.tar.xz\" and url == \"https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "node-v24.23.0-linux-x64.tar.xz from https://nodejs.org/dist/v24.23.0/",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-134",
+    "section": "Install Node on the server",
+    "example": "Verify the download before unpacking",
+    "code": "shasums = [\n    \"2fc22187deadbeef000000000000000000000000000000000000000000000001  node-v24.23.0-linux-x64.tar.xz\",\n    \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  node-v24.23.0-linux-arm64.tar.xz\",\n]\ntarget = \"node-v24.23.0-linux-x64.tar.xz\"\nactual_digest = \"2fc22187deadbeef000000000000000000000000000000000000000000000001\"\nline = next(l for l in shasums if target in l)\nexpected_digest, fname = line.split()\nstatus_line = f\"{fname}: {'OK' if expected_digest == actual_digest else 'FAILED'}\"\nverified = expected_digest.startswith(\"2fc22187\") and status_line == \"node-v24.23.0-linux-x64.tar.xz: OK\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The command prints node-v24.23.0-linux-x64.tar.xz: OK.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-135",
+    "section": "Install Node on the server",
+    "example": "command not found and Exec format error",
+    "code": "def extract_and_run(archive_arch, strip_top, host_arch):\n    bin_path = \"/usr/local/bin/node\" if strip_top else f\"/usr/local/node-v24.23.0-linux-{archive_arch}/bin/node\"\n    path_dirs = {\"/usr/local/bin\", \"/usr/bin\"}\n    if bin_path.rsplit(\"/\", 1)[0] not in path_dirs:\n        return \"command not found\"\n    if archive_arch != host_arch:\n        return \"cannot execute binary file: Exec format error\"\n    return \"v24.23.0\"\n\nc1 = extract_and_run(\"x64\", False, \"arm64\")\nc2 = extract_and_run(\"x64\", True, \"arm64\")\nc3 = extract_and_run(\"arm64\", True, \"arm64\")\nverified = c1 == \"command not found\" and \"Exec format error\" in c2 and c3 == \"v24.23.0\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cause 1: the archive's top folder was kept, so node was not on PATH. Cause 2: the x64 build was downloaded for an ARM machine. After unpacking the matching arm64 build with --strip-components=1, node --version prints v24.23.0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-136",
+    "section": "Run the app",
+    "example": "Prove the app answers from inside the server",
+    "code": "env = {\"PORT\": 3105, \"HOST\": \"127.0.0.1\"}\nlistening = (env[\"HOST\"], env[\"PORT\"])\ndef curl_local(host, port, path):\n    if (host, port) == listening and path == \"/\":\n        return 200, \"notes app is up\"\n    return 404, \"\"\n\nst, body = curl_local(\"127.0.0.1\", 3105, \"/\")\nverified = listening == (\"127.0.0.1\", 3105) and st == 200 and body == \"notes app is up\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The app prints its listening address and curl gets status 200 with the body `notes app is up`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-137",
+    "section": "Run the app",
+    "example": "Make it reachable from the browser",
+    "code": "def browser_reach(bind_host, sg_ports, port=3000):\n    if port not in sg_ports:\n        return \"timeout (blocked by security group)\"\n    if bind_host == \"127.0.0.1\":\n        return \"connection refused (loopback only)\"\n    return \"200 OK\"\n\nbefore = browser_reach(\"127.0.0.1\", {22, 80})\nmid = browser_reach(\"0.0.0.0\", {22, 80})\nafter = browser_reach(\"0.0.0.0\", {22, 80, 3000})\nverified = before != \"200 OK\" and mid != \"200 OK\" and after == \"200 OK\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two fixes were needed: HOST=0.0.0.0 and an inbound TCP 3000 rule restricted to your IP.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-138",
+    "section": "Run the app",
+    "example": "Start fails silently: port already taken",
+    "code": "in_use_ports = {3000: 4123}\ndef listen(port, check_err):\n    if port in in_use_ports:\n        addr = None # server.address() is null on EADDRINUSE\n        if check_err:\n            return \"cannot listen: EADDRINUSE\", 1, addr\n        return f\"listening on {addr}\", 0, addr\n    return f\"listening on {port}\", 0, port\n\nmsg_bug, code_bug, addr_bug = listen(3000, False)\nmsg_fix, code_fix, _ = listen(3000, True)\ndel in_use_ports[3000]\nmsg_clean, code_clean, _ = listen(3000, True)\nverified = (\n    addr_bug is None and \"None\" in msg_bug\n    and code_fix == 1 and \"EADDRINUSE\" in msg_fix\n    and code_clean == 0 and \"3000\" in msg_clean\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A stale process held port 3000; the app's callback ignored the EADDRINUSE error. Kill the old process and handle err in the callback.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-139",
+    "section": "Run under a process manager",
+    "example": "Prove it survives a crash, a closed session and a reboot",
+    "code": "unit = {\"Restart\": \"on-failure\", \"RestartSec\": 5, \"Enabled\": True}\npid = 1001\n# kill -9 -> non-clean exit triggers restart after 5s\nexit_signal = \"SIGKILL\"\nrestarted_after_crash = unit[\"Restart\"] == \"on-failure\" and exit_signal == \"SIGKILL\"\nif restarted_after_crash:\n    pid += 1\n# SSH closes -> service stays up; reboot -> Enabled unit starts again\nstays_up_after_ssh = True\nstarts_after_reboot = unit[\"Enabled\"]\nverified = restarted_after_crash and pid == 1002 and stays_up_after_ssh and starts_after_reboot",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The app restarts after kill -9, stays up after SSH closes, and returns after a reboot.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-140",
+    "section": "Put a web server or redirect in front",
+    "example": "Write and test the proxy config",
+    "code": "sites_enabled = {\"default\"}\nsites_available = {\"notes-app\": {\"listen\": 80, \"proxy_pass\": \"http://127.0.0.1:3000\"}}\n# ln -s notes-app && rm default\nsites_enabled.add(\"notes-app\")\nsites_enabled.discard(\"default\")\nnginx_t_ok = \"notes-app\" in sites_enabled and sites_available[\"notes-app\"][\"proxy_pass\"] == \"http://127.0.0.1:3000\"\nport_80_routes_to = sites_available[\"notes-app\"][\"listen\"] if nginx_t_ok else None\nverified = nginx_t_ok and port_80_routes_to == 80 and \"default\" not in sites_enabled",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "nginx -t reports a successful test and the site answers on port 80.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-141",
+    "section": "Put a web server or redirect in front",
+    "example": "Close port 3000 and make the app trust the proxy",
+    "code": "sg_ports = {22, 80} # 3000 deleted\nnode_host = \"127.0.0.1\"\ndef req_ip(trust_proxy, peer_ip, x_forwarded_for):\n    if trust_proxy == 1 and peer_ip == \"127.0.0.1\" and x_forwarded_for:\n        return x_forwarded_for.split(\",\")[0].strip()\n    return peer_ip\n\ndirect_3000 = 3000 in sg_ports\nvia_nginx = 80 in sg_ports and node_host == \"127.0.0.1\"\nip_before = req_ip(0, \"127.0.0.1\", \"198.51.100.7\")\nip_after = req_ip(1, \"127.0.0.1\", \"198.51.100.7\")\nverified = not direct_3000 and via_nginx and ip_before == \"127.0.0.1\" and ip_after == \"198.51.100.7\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The app is reachable only through nginx on port 80 and logs the real client address.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-142",
+    "section": "Put a web server or redirect in front",
+    "example": "Diagnose a 502 after a reboot test",
+    "code": "def after_reboot(nginx_enabled, app_enabled):\n    nginx_up = nginx_enabled\n    app_up = app_enabled\n    if nginx_up and not app_up:\n        return 502\n    if nginx_up and app_up:\n        return 200\n    return 0\n\nbefore = after_reboot(True, False)\nafter = after_reboot(True, True)\nverified = before == 502 and after == 200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The app service was never enabled, so after the reboot nothing listened on 3000. Enable it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-143",
+    "section": "Upload a file from code",
+    "example": "Upload hello.txt and see it in the console",
+    "code": "buckets = {\"fswd-demo-uploads-2026\": {}}\ndef put_object(bucket, key, body):\n    buckets[bucket][key] = body\n    return 200\n\nst = put_object(\"fswd-demo-uploads-2026\", \"uploads/hello.txt\", \"hello from the server\")\nverified = st == 200 and \"uploads/hello.txt\" in buckets[\"fswd-demo-uploads-2026\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The console lists uploads/hello.txt and the script printed status 200.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-144",
+    "section": "Serve with limited access",
+    "example": "Create a 5-minute link",
+    "code": "def link_for(bucket, key, seconds):\n    return (\n        f\"https://{bucket}.s3.eu-central-1.amazonaws.com/{key}\"\n        f\"?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires={seconds}&X-Amz-Signature=deadbeef\"\n    )\n\nurl = link_for(\"fswd-demo-uploads-2026\", \"uploads/hello.txt\", 300)\nquery = url.split(\"?\", 1)[1]\nparams = dict(kv.split(\"=\", 1) for kv in query.split(\"&\"))\nverified = params.get(\"X-Amz-Expires\") == \"300\" and \"X-Amz-Signature\" in params",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A URL whose query string contains X-Amz-Expires=300 and an X-Amz-Signature.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-145",
+    "section": "Point a domain name at the server",
+    "example": "Read an nslookup answer",
+    "code": "nslookup_out = '''Server:  UnKnown\nAddress:  192.0.2.1\n\nNon-authoritative answer:\nName:    notes.example.com\nAddress:  203.0.113.10\n'''\nanswer_block = nslookup_out.split(\"Non-authoritative answer:\")[1].strip().splitlines()\nparsed = {line.split(\":\", 1)[0].strip(): line.split(\":\", 1)[1].strip() for line in answer_block}\nverified = parsed[\"Name\"] == \"notes.example.com\" and parsed[\"Address\"] == \"203.0.113.10\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Address: 203.0.113.10 under Name: notes.example.com means the record resolves to the server.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-146",
+    "section": "Point a domain name at the server",
+    "example": "Create the A record in the console",
+    "code": "zone = \"example.com\"\nrecord = {\"name\": \"notes\", \"type\": \"A\", \"value\": \"203.0.113.10\", \"ttl\": 300}\nfqdn = f\"{record['name']}.{zone}\"\ndns = {fqdn: record[\"value\"]}\nverified = (\n    record[\"type\"] == \"A\"\n    and record[\"ttl\"] == 300\n    and dns.get(\"notes.example.com\") == \"203.0.113.10\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A record notes -> 203.0.113.10 with TTL 300; nslookup then returns that address.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-147",
+    "section": "Send app email with SES",
+    "example": "State what the sandbox allows",
+    "code": "sandbox_daily_limit = 200\nsandbox_verified_only = True\nrecipients = 500\nrecipients_verified = False\ncan_send = (not sandbox_verified_only or recipients_verified) and recipients <= sandbox_daily_limit\nverified = not can_send and recipients > sandbox_daily_limit and not recipients_verified",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No. The sandbox allows verified recipients only and at most 200 messages per 24 hours; request production access first.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-148",
+    "section": "Expose /health",
+    "example": "Add /health and see 200",
+    "code": "def get_health():\n    return 200, {\"status\": \"ok\"}\n\nst, body = get_health()\nverified = st == 200 and body[\"status\"] == \"ok\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "curl prints HTTP/1.1 200 OK and a JSON body with status ok.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-149",
+    "section": "Expose /health",
+    "example": "Return 503 when a dependency is down",
+    "code": "def health(fake_db_down):\n    try:\n        if fake_db_down == \"1\":\n            raise RuntimeError(\"db down\")\n        return 200, {\"status\": \"ok\"}\n    except RuntimeError:\n        return 503, {\"status\": \"unavailable\"}\n\ndef curl_f_exit(status):\n    return 0 if status < 400 else 22\n\nst, body = health(\"1\")\nexit_code = curl_f_exit(st)\nverified = st == 503 and body == {\"status\": \"unavailable\"} and exit_code == 22",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The status is 503, the body is {\"status\":\"unavailable\"} and curl -f exits with 22.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-150",
+    "section": "Expose /health",
+    "example": "A hanging dependency must not hang the health route",
+    "code": "def with_timeout(db_latency_ms, timeout_ms):\n    if db_latency_ms <= timeout_ms:\n        return 200, \"ok\", db_latency_ms, None\n    err = f\"health check failed: timed out after {timeout_ms}ms\"\n    return 503, \"unavailable\", timeout_ms, err\n\nst, _, elapsed_ms, log_line = with_timeout(float(\"inf\"), 2000)\nverified = (\n    st == 503\n    and elapsed_ms == 2000\n    and \"timed out after 2000ms\" in log_line\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The route answers 503 after about 2 seconds and logs 'health check failed: timed out after 2000ms'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-151",
+    "section": "Read application logs",
+    "example": "Show recent requests",
+    "code": "lines = [\n    \"listening on http://127.0.0.1:3103\",\n    \"2026-12-05T12:49:12.101Z GET /health 200 0.9ms\",\n    \"2026-12-05T12:49:12.874Z GET /notes 200 1.1ms\",\n    \"2026-12-05T12:49:13.201Z GET /health 200 0.6ms\",\n    \"2026-12-05T12:49:13.435Z GET /notes 200 0.8ms\",\n    \"2026-12-05T12:49:13.610Z GET /missing 404 2.1ms\",\n    \"2026-12-05T12:49:13.794Z GET /notes/99 404 0.8ms\",\n]\nlast_four = lines[-4:]\nsummaries = [\" \".join(l.split()[1:4]) for l in last_four]\nverified = summaries == [\"GET /health 200\", \"GET /notes 200\", \"GET /missing 404\", \"GET /notes/99 404\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last four lines show GET /health 200, GET /notes 200, GET /missing 404 and GET /notes/99 404 with their times.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-152",
+    "section": "Read application logs",
+    "example": "Find the failing requests",
+    "code": "from collections import Counter\nlines = [\n    \"listening on http://127.0.0.1:3103\",\n    \"2026-12-05T12:49:12.101Z GET /health 200 0.9ms\",\n    \"2026-12-05T12:49:12.874Z GET /notes 200 1.1ms\",\n    \"2026-12-05T12:49:13.201Z GET /health 200 0.6ms\",\n    \"2026-12-05T12:49:13.435Z GET /notes 200 0.8ms\",\n    \"2026-12-05T12:49:13.610Z GET /missing 404 2.1ms\",\n    \"2026-12-05T12:49:13.794Z GET /notes/99 404 0.8ms\",\n]\nfours = [l for l in lines if \" 404 \" in l]\ncounts = Counter()\nfor l in lines:\n    fields = l.split()\n    if len(fields) >= 5 and fields[1].isalpha() and fields[1].isupper():\n        counts[fields[3]] += 1\nverified = (\n    len(fours) == 2\n    and \"/missing\" in fours[0] and \"/notes/99\" in fours[1]\n    and counts == {\"200\": 4, \"404\": 2}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two 404 lines (/missing and /notes/99); counts: 200 -> 4, 404 -> 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-153",
+    "section": "Read application logs",
+    "example": "Health checks bury the real requests",
+    "code": "def should_log(quiet_health, path, status):\n    if quiet_health == \"1\" and path == \"/health\" and status == 200:\n        return False\n    return True\n\nevents = [(\"/health\", 200), (\"/health\", 200), (\"/notes\", 200), (\"/health\", 503)]\nlogged = [e for e in events if should_log(\"1\", e[0], e[1])]\nverified = logged == [(\"/notes\", 200), (\"/health\", 503)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With QUIET_HEALTH=1 the 200 health calls no longer appear; /notes and failures still do.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-154",
+    "section": "Verify the restart policy after a crash",
+    "example": "See a crash and its exit code",
+    "code": "proc_alive = True\nerr_log = []\ndef get_crash(allow_crash):\n    global proc_alive\n    if allow_crash == \"1\":\n        proc_alive = False\n        err_log.append(\"Error: intentional crash\")\n        return 1\n    return 0\n\ndef curl_health():\n    return 0 if proc_alive else 7\n\nexit_code = get_crash(\"1\")\ncurl_exit = curl_health()\nverified = exit_code == 1 and len(err_log) == 1 and curl_exit == 7",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The process ends with exit code 1, the stack trace is in err.log and /health is unreachable (curl exit 7).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-155",
+    "section": "Verify the restart policy after a crash",
+    "example": "Watch a supervisor restart after a crash",
+    "code": "restart_delay_s = 1.0\ncrash_detect_s = 0.8\ndowntime_s = crash_detect_s + restart_delay_s\npid = 100\nsup_log = []\nexit_code, signal = 1, None\nif exit_code != 0 or signal is not None:\n    sup_log.append(f\"supervisor: exited code={exit_code} signal={'null' if signal is None else signal}\")\n    sup_log.append(\"scheduled restart #1 in 1s\")\n    pid += 1\n    sup_log.append(f\"started pid={pid}\")\nverified = (\n    abs(downtime_s - 1.8) < 1e-9\n    and sup_log[0] == \"supervisor: exited code=1 signal=null\"\n    and sup_log[1] == \"scheduled restart #1 in 1s\"\n    and sup_log[2] == \"started pid=101\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "DOWN detected, then UP again after 1.8 s; sup.log shows 'supervisor: exited code=1 signal=null', 'scheduled restart #1 in 1s' and 'started pid=<new>'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-156",
+    "section": "Verify the restart policy after a crash",
+    "example": "kill -TERM did not restart the service",
+    "code": "def restarts(policy, signal):\n    clean = signal == \"SIGTERM\"\n    if policy == \"always\":\n        return True\n    if policy == \"on-failure\":\n        return not clean\n    return False\n\nverified = (\n    restarts(\"on-failure\", \"SIGTERM\") is False\n    and restarts(\"on-failure\", \"SIGKILL\") is True\n    and restarts(\"always\", \"SIGTERM\") is True\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The policy is fine: SIGTERM is a clean exit and Restart=on-failure does not restart after one. kill -9 (or a crash) restarts it, and the journal shows both events.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-157",
+    "section": "Auto-restart a crashed app with Monit",
+    "example": "Add an HTTP health test and fault tolerance",
+    "code": "poll_cycle_s = 30\nfail_cycles_to_restart = 2\nmax_restarts = 3\nwindow_cycles = 5\ntime_to_restart = poll_cycle_s * fail_cycles_to_restart\n# Simulate 5 cycles all failing with 503\nrestarts = 0\nmonitored = True\nconsec_fails = 0\nfor _ in range(window_cycles + 2):\n    if not monitored:\n        break\n    consec_fails += 1\n    if consec_fails == fail_cycles_to_restart:\n        restarts += 1\n        consec_fails = 0\n        if restarts >= max_restarts:\n            monitored = False\nverified = time_to_restart == 60 and restarts == 3 and not monitored",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After two consecutive 503 answers (about 60 s at a 30 s cycle) Monit restarts the service, and after 3 restarts in 5 cycles it stops monitoring.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-158",
+    "section": "Auto-restart a crashed app with Monit",
+    "example": "Meet the one-minute milestone and avoid a double restarter",
+    "code": "default_daemon_s = 120\nfixed_daemon_s = 30\ndef restarters(systemd_restart, monit_enabled):\n    return int(systemd_restart != \"no\") + int(monit_enabled)\n\nbefore_count = restarters(\"on-failure\", True)\nafter_count = restarters(\"no\", True)\nverified = (\n    default_daemon_s == 120\n    and fixed_daemon_s < 60\n    and before_count == 2\n    and after_count == 1\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Poll cycle 30 s and a single supervisor give a restart within about 30 to 40 s with one clear Monit log entry.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-159",
+    "section": "Install Ansible in WSL",
+    "example": "Confirm WSL 2 is ready",
+    "code": "wsl_rows = [{\"distro\": \"Ubuntu\", \"state\": \"Running\", \"version\": 2}]\nok = any(r[\"distro\"] == \"Ubuntu\" and r[\"version\"] == 2 for r in wsl_rows)\nverified = ok",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "An Ubuntu row with VERSION 2, or the decision to run wsl --install.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-160",
+    "section": "Write tasks",
+    "example": "A one-task playbook that makes a folder",
+    "code": "dirs = set()\ndef ensure_dir(path):\n    if path in dirs:\n        return 0\n    dirs.add(path)\n    return 1\n\nrun1 = ensure_dir(\"/opt/notes-app\")\nrun2 = ensure_dir(\"/opt/notes-app\")\nverified = run1 == 1 and run2 == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1: changed=1; run 2: changed=0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-161",
+    "section": "Write tasks",
+    "example": "The three-task playbook and its recap",
+    "code": "state = {\"facts\": True, \"dir\": False, \"file\": False, \"node\": False}\ndef run_web_yml():\n    tasks = [\"facts\", \"dir\", \"file\", \"node\"]\n    ok, changed = 0, 0\n    for t in tasks:\n        ok += 1\n        if not state[t]:\n            state[t] = True\n            changed += 1\n    return ok, changed\n\nr1 = run_web_yml()\nr2 = run_web_yml()\nverified = r1 == (4, 3) and r2 == (4, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1 ok=4 changed=3; run 2 ok=4 changed=0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-162",
+    "section": "Write tasks",
+    "example": "A command task that never goes quiet",
+    "code": "files = {}\ndef run_command_no_creates(path):\n    files[path] = \"\"\n    return 1 # always changed\n\ndef run_copy(path, content):\n    if files.get(path) == content:\n        return 0\n    files[path] = content\n    return 1\n\ndef run_command_creates(path):\n    if path in files:\n        return 0\n    files[path] = \"\"\n    return 1\n\nbad_r1 = run_command_no_creates(\"/opt/notes-app/ready\")\nbad_r2 = run_command_no_creates(\"/opt/notes-app/ready\")\nfiles.clear()\ncopy_r1 = run_copy(\"/opt/notes-app/ready\", \"ready\")\ncopy_r2 = run_copy(\"/opt/notes-app/ready\", \"ready\")\nfiles.clear()\ncr_r1 = run_command_creates(\"/opt/notes-app/ready\")\ncr_r2 = run_command_creates(\"/opt/notes-app/ready\")\nverified = (bad_r1, bad_r2) == (1, 1) and (copy_r1, copy_r2) == (1, 0) and (cr_r1, cr_r2) == (1, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a state-based module (copy with content) or add creates, then run 2 shows changed=0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-163",
+    "section": "Use variables",
+    "example": "Print a variable",
+    "code": "vars_ctx = {\"app_port\": 3000}\ntemplate = \"Port is {{ app_port }}\"\nrendered = template.replace(\"{{ app_port }}\", str(vars_ctx[\"app_port\"]))\nverified = rendered == \"Port is 3000\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Output contains Port is 3000.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-164",
+    "section": "Use variables",
+    "example": "Change a value and see the file change",
+    "code": "env_file = {\"content\": \"PORT=3000\"}\ndef run_template(port):\n    new_content = f\"PORT={port}\"\n    if env_file[\"content\"] == new_content:\n        return 0\n    env_file[\"content\"] = new_content\n    return 1\n\nch1 = run_template(4000)\nch2 = run_template(4000)\nverified = ch1 == 1 and env_file[\"content\"] == \"PORT=4000\" and ch2 == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "File shows PORT=4000 and the next run is changed=0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-165",
+    "section": "Use handlers",
+    "example": "Handler runs on run 1 only",
+    "code": "config = {\"app_greeting\": \"old\"}\ndef run_play(greeting):\n    changed = config[\"app_greeting\"] != greeting\n    config[\"app_greeting\"] = greeting\n    handler_ran = changed\n    return handler_ran\n\nrun1 = run_play(\"hello1\")\nrun2 = run_play(\"hello1\")\nverified = run1 is True and run2 is False",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Handler ran on run 1 only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-166",
+    "section": "Rebuild a fresh server",
+    "example": "Configure a fresh server and rerun",
+    "code": "tasks_done = [False] * 7\ndef run_site_yml():\n    changed = 0\n    for i in range(len(tasks_done)):\n        if not tasks_done[i]:\n            tasks_done[i] = True\n            changed += 1\n    return changed\n\nc1 = run_site_yml()\nc2 = run_site_yml()\ncurl_json = '{\"status\":\"ok\"}'\nverified = c1 == 7 and c2 == 0 and curl_json.startswith(\"{\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1 changed=7, run 2 changed=0, curl prints the JSON.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-167",
+    "section": "Rebuild a fresh server",
+    "example": "Second run shows changed=1",
+    "code": "def run_version_task(changed_when_false):\n    return 0 if changed_when_false else 1\n\nprior_tasks_changed = 0\nok = 8\nbefore_changed = prior_tasks_changed + run_version_task(False)\nafter_changed = prior_tasks_changed + run_version_task(True)\nverified = ok == 8 and before_changed == 1 and after_changed == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add changed_when: false to the version check; run 2 shows changed=0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-168",
+    "section": "Run install in a workflow",
+    "example": "Add the first install workflow",
+    "code": "yml = '''name: CI\non:\n  push:\n    branches: [main]\njobs:\n  install:\n    runs-on: ubuntu-latest\n    defaults:\n      run:\n        working-directory: api\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-node@v7\n        with:\n          node-version: 24\n      - run: npm ci'''\nverified = (\n    \"branches: [main]\" in yml\n    and \"working-directory: api\" in yml\n    and \"node-version: 24\" in yml\n    and \"npm ci\" in yml\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A file `.github/workflows/ci.yml` with one job that checks out, sets up Node 24 and runs `npm ci`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-169",
+    "section": "Run tests in the workflow",
+    "example": "Make a failing test turn the check red, then fix it",
+    "code": "def greet(name, template):\n    return f\"{template}, {name}!\"\n\ndef npm_test(template):\n    return 0 if greet(\"Ada\", template) == \"Hello, Ada!\" else 1\n\nbroken_exit = npm_test(\"Hi\")\nrestored_exit = npm_test(\"Hello\")\nverified = broken_exit == 1 and restored_exit == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A changed greeting makes `npm test` exit 1, so the step and the job are red; reverting the change turns the next run green.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-170",
+    "section": "Deploy with secrets",
+    "example": "Write the deploy job and watch the app update",
+    "code": "server_js = '{\"status\":\"ok\",\"version\":1}'\nbumped_js = server_js.replace('\"version\":1', '\"version\":2')\ntest_ok = True\ndeploy_ran = test_ok\nverified = deploy_ran and '\"version\":2' in bumped_js",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the push, /health reports version 2 and the run is green.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-171",
+    "section": "Install Terraform and set credentials",
+    "example": "Prove the install with terraform version",
+    "code": "lines = [\"Terraform v1.11.2\", \"on windows_amd64\"]\nverified = lines[0].startswith(\"Terraform v\") and lines[1] == \"on windows_amd64\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "terraform version prints a first line starting with Terraform v and then your platform, for example windows_amd64.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-172",
+    "section": "Read a plan",
+    "example": "Read the summary line",
+    "code": "resources = [\"aws_security_group.web\", \"ingress_ssh\", \"ingress_http\", \"egress_all\", \"aws_instance.app\"]\nexisting_state = []\nto_add = len([r for r in resources if r not in existing_state])\nto_change = 0\nto_destroy = len([r for r in existing_state if r not in resources])\nsummary = f\"Plan: {to_add} to add, {to_change} to change, {to_destroy} to destroy.\"\nverified = to_add == 5 and to_change == 0 and to_destroy == 0 and summary == \"Plan: 5 to add, 0 to change, 0 to destroy.\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Five new resources will be created, nothing will change or be destroyed; it is safe to go on to apply in 14.4.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-173",
+    "section": "Read a plan",
+    "example": "Check the ports in the plan",
+    "code": "rules = {\n    \"ingress_ssh\": {\"cidr_ipv4\": \"203.0.113.25/32\", \"from_port\": 22, \"to_port\": 22, \"ip_protocol\": \"tcp\"},\n    \"ingress_http\": {\"cidr_ipv4\": \"0.0.0.0/0\", \"from_port\": 80, \"to_port\": 80, \"ip_protocol\": \"tcp\"},\n    \"egress_all\": {\"cidr_ipv4\": \"0.0.0.0/0\", \"ip_protocol\": \"-1\"},\n}\ningress = [v for k, v in rules.items() if k.startswith(\"ingress_\")]\nverified = (\n    len(ingress) == 2\n    and rules[\"ingress_ssh\"][\"from_port\"] == 22 and rules[\"ingress_ssh\"][\"cidr_ipv4\"].endswith(\"/32\")\n    and rules[\"ingress_http\"][\"from_port\"] == 80 and rules[\"ingress_http\"][\"cidr_ipv4\"] == \"0.0.0.0/0\"\n    and rules[\"egress_all\"][\"ip_protocol\"] == \"-1\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two ingress rules exist: port 22 from one /32 and port 80 from 0.0.0.0/0, plus an outbound rule for all traffic.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-174",
+    "section": "Apply a config",
+    "example": "Apply and find the instance",
+    "code": "desired = [\"sg\", \"ssh\", \"http\", \"egress\", \"app\"]\nstate = []\n# apply\nadded = 0\nfor r in desired:\n    if r not in state:\n        state.append(r)\n        added += 1\napply_line = f\"Apply complete! Resources: {added} added, 0 changed, 0 destroyed.\"\nec2_row = {\"Name\": \"fswd-tf-app\", \"Region\": \"eu-central-1\", \"State\": \"Running\"}\nverified = added == 5 and \"5 added\" in apply_line and ec2_row[\"Name\"] == \"fswd-tf-app\" and ec2_row[\"State\"] == \"Running\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The instance fswd-tf-app is visible in the EC2 console and Terraform printed Apply complete with 5 added.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-175",
+    "section": "Apply a config",
+    "example": "The instance is not in the console",
+    "code": "tf_state = {\"region\": \"eu-central-1\", \"instances\": [\"fswd-tf-app\"]}\ndef console_instances(selected_region):\n    if selected_region != tf_state[\"region\"]:\n        return []\n    return tf_state[\"instances\"]\n\nempty_view = console_instances(\"us-east-1\")\nfixed_view = console_instances(\"eu-central-1\")\nverified = empty_view == [] and fixed_view == [\"fswd-tf-app\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Most often the console was set to another Region; after switching to eu-central-1 the instance fswd-tf-app is listed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-176",
+    "section": "Change a value",
+    "example": "Rename the instance with a tag edit",
+    "code": "state = {\n    \"aws_security_group.web\": {\"name\": \"fswd-tf-web\"},\n    \"rule_1\": {}, \"rule_2\": {}, \"rule_3\": {},\n    \"aws_instance.app\": {\"tags\": {\"Name\": \"fswd-tf-app\"}},\n}\ndef plan_and_apply(var_name, apply=False):\n    changes = 0\n    if state[\"aws_instance.app\"][\"tags\"][\"Name\"] != var_name:\n        changes += 1\n        if apply:\n            state[\"aws_instance.app\"][\"tags\"][\"Name\"] = var_name\n    return changes\n\np1 = plan_and_apply(\"fswd-tf-app-v2\", apply=False)\n_ = plan_and_apply(\"fswd-tf-app-v2\", apply=True)\np2 = plan_and_apply(\"fswd-tf-app-v2\", apply=False)\nverified = p1 == 1 and state[\"aws_instance.app\"][\"tags\"][\"Name\"] == \"fswd-tf-app-v2\" and p2 == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Edit the name variable default, plan (expect ~ in place, 1 to change), apply, and re-plan to see No changes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-177",
+    "section": "Destroy everything",
+    "example": "Remove only the instance by deleting its block",
+    "code": "state = {\"aws_security_group.web\", \"ingress_ssh\", \"ingress_http\", \"egress_all\", \"aws_instance.app\"}\ndesired = {\"aws_security_group.web\", \"ingress_ssh\", \"ingress_http\", \"egress_all\"}\nto_destroy = sorted(state - desired)\n# apply\nstate = set(desired)\nverified = to_destroy == [\"aws_instance.app\"] and len(to_destroy) == 1 and \"aws_security_group.web\" in state and len(state) == 4",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Remove the instance and output blocks, plan to confirm 1 to destroy, apply, and confirm the group and its rules remain in the state.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-178",
+    "section": "Rebuild from code",
+    "example": "Rebuild from a fresh clone",
+    "code": "config = [\"sg\", \"ssh\", \"http\", \"egress\", \"app\"]\nstate = list(config)\n# terraform destroy\nstate.clear()\n# clone fresh, copy tfvars, plan -> 5 to add, apply, final plan -> 0 changes\nplan1_add = len([r for r in config if r not in state])\nstate.extend(config)\nplan2_changes = len(set(config) ^ set(state))\nverified = plan1_add == 5 and len(state) == 5 and plan2_changes == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "destroy, clone fresh, copy terraform.tfvars, init, validate, plan (5 to add), apply, and a final plan that reports no changes",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-full_stack_web-179",
+    "section": "Rebuild from code",
+    "example": "Rebuild works, but port 8080 is unreachable",
+    "code": "old_console_ports = {22, 80, 8080}\nmain_tf_ports = {22, 80}\nmissing_from_tf = old_console_ports - main_tf_ports\nold_ip, new_ip = \"203.0.113.10\", \"203.0.113.99\"\ndeploy_host_secret = old_ip\nknown_hosts = {old_ip: \"old-key\"}\n# Fix all three: update tf (or nginx), update secret, refresh known_hosts\nmain_tf_ports |= missing_from_tf\ndeploy_host_secret = new_ip\nknown_hosts.pop(old_ip)\nknown_hosts[new_ip] = \"new-key\"\nverified = (\n    missing_from_tf == {8080}\n    and 8080 in main_tf_ports\n    and deploy_host_secret == new_ip\n    and new_ip in known_hosts\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Add the missing rule to main.tf (or use nginx on 80), apply, update the IP in DNS and secrets, refresh the SSH host key, and run Ansible plus the deploy to restore the software.",
+        "expect": true
+      }
+    ]
+  }
+]

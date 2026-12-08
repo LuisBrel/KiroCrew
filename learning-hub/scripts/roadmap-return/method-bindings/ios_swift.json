@@ -1,0 +1,31 @@
+{
+  "IOS-SWIFT-101-K3": [
+    {
+      "section": "Functional style in Swift",
+      "example": "Loop total equals reduce total",
+      "variables": [
+        "loop_total"
+      ]
+    }
+  ],
+  "IOS-SWIFT-101-K6": [
+    {
+      "section": "MVVM with SwiftUI",
+      "example": "Drive the view model with actions and print the state",
+      "variables": [
+        "tip15",
+        "tot15",
+        "tip20",
+        "tot20"
+      ]
+    },
+    {
+      "section": "MVVM with SwiftUI",
+      "example": "Inject a rounding rule through a protocol",
+      "variables": [
+        "exact",
+        "tip2"
+      ]
+    }
+  ]
+}

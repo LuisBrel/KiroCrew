@@ -45,6 +45,9 @@ _MATH_SYMBOLS = ("≤", "≥", "≠", "≈", "∩", "∪", "∅", "∈", "∉", 
 _CURRENCY = frozenset({"EUR", "USD", "GBP", "CHF", "$", "€", "£"})
 _EXTENSIONS = re.compile(r"\.(?:json|py|pdf|docx|pptx|xlsx|md|txt|csv|html?|ya?ml|ipynb|pkl|joblib|onnx|h5|js|ts|"
                          r"sh|zip|png|jpe?g|svg|parquet)$")
+_WINDOWS_PATH = re.compile(r"(?<![\w\\])(?:[A-Za-z]:|\.{1,3}|\.[A-Za-z0-9_-]+|~|\\\\[A-Za-z0-9_.-]+)\\(?=[\w.<])")
+_SHELL_REDIRECTION = re.compile(r"(?:\d+[<>]&(?:\d+|-)|&>>?|>>|<<-?)")
+_LITERAL_ESCAPE = re.compile(r"(?:\\[nrtb]|\\){1,4}")
 _BRACKET_LABEL = re.compile(r"\d+(?:\.\d+)+(?:-\d+(?:\.\d+)+)?|[A-Z]{1,3}\d+(?:-[A-Z]{0,3}\d+)?|[A-Z]{2,}"
                             r"|\d{4}(?:/\d{2,4})+|\d+(?:/\d+){2,}|[A-Za-z]+(?:/[A-Za-z]+){2,}")
 _FUNC_OPEN = re.compile(r"[\[({]*[A-Za-z]{1,3}\(")
@@ -102,6 +105,10 @@ def _greek(item: str) -> bool:
 def _prose_token(item: str) -> bool:
     """R16 H5b: a token that carries a math mark but is prose, code or a label."""
     bare = _bare(item)
+    if bare in {"^", "<#>"} or _SHELL_REDIRECTION.fullmatch(bare) or _LITERAL_ESCAPE.fullmatch(bare):
+        return True
+    if re.fullmatch(r"[_＿]+|(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*_", bare):
+        return True
     if _EXTENSIONS.search(bare.lower()):                              # model_1.pkl, (requirements.txt)
         return True
     if "://" in item or re.search(r"[?&][A-Za-z_]\w*=", item):        # URLs and query strings
@@ -295,7 +302,7 @@ def split_legacy_math(text: str) -> list[tuple[bool, str]]:
     def strong(value: str) -> bool:
         item = core(value)
         lower = item.lower()
-        if not item:
+        if not item or _WINDOWS_PATH.search(value):
             return False
         # Computing prose uses I/O for input/output, not a stacked algebraic ratio.
         # Explicit $I/O$ remains math because explicit spans bypass this heuristic.
@@ -307,8 +314,6 @@ def split_legacy_math(text: str) -> list[tuple[bool, str]]:
             return False
         # Exercise blanks such as ``___`` are prose placeholders, not malformed
         # subscripts.  Treat all-underscore/full-width-underscore tokens as text.
-        if re.fullmatch(r"[_＿]{2,}", item):
-            return False
         if re.search(r"\.(?:json|py|pdf|docx|pptx|xlsx|md|txt)$", lower):
             return False
         if re.fullmatch(r"[A-Za-z]{3,}_[A-Za-z]{3,}", item):
@@ -443,7 +448,9 @@ def looks_like_math(text: str) -> bool:
     source = str(text).strip().rstrip(".")
     if not source or len(source) > 180:
         return False
-    if re.fullmatch(r"[_＿]{2,}", source):
+    if _WINDOWS_PATH.search(source):
+        return False
+    if _prose_token(source):
         return False
     if re.search(r"(?<![A-Za-z])f/\d+(?:\.\d+)?(?![A-Za-z0-9])", source):
         return False
@@ -528,7 +535,7 @@ def plain_tex(text: str) -> str:
     out, stack, i = [], [], 0
     while i < len(source):
         c = source[i]
-        if c == "\\":
+        if c == "\\" and i + 1 < len(source):
             m = re.match(r"\\(?:[A-Za-z]+|.)", source[i:], re.S)
             out.append(m.group(0))
             i += len(m.group(0))

@@ -1,0 +1,5 @@
+{
+  "LNX-101-K6": {
+    "code": "prefix = 26\nhosts = (1 << (32 - prefix)) - 2\nip_int = (192 << 24) | (168 << 16) | (1 << 8) | 77\nmask_int = ((1 << prefix) - 1) << (32 - prefix)\nnet_int = ip_int & mask_int\nbcast_int = net_int | (~mask_int & 0xFFFFFFFF)\nfmt = lambda v: '.'.join(str((v >> s) & 255) for s in (24, 16, 8, 0))\nmask, net, bcast = fmt(mask_int), fmt(net_int), fmt(bcast_int)\nprint(hosts, mask, net, bcast)\n"
+  }
+}

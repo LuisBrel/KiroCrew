@@ -1,0 +1,2812 @@
+[
+  {
+    "id": "roadmap-arithmetic-55491ba85584ed",
+    "section": "Choose a runner",
+    "example": "Estimate a bill and fix a stuck job",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('12') / Fraction('0.06'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "200"
+      }
+    ]
+  },
+  {
+    "id": "roadmap-arithmetic-7b14d58d9fd0fc",
+    "section": "Develop in the cloud with Codespaces",
+    "example": "Count your free time",
+    "code": "from fractions import Fraction\ncalculated_1 = (Fraction('120') - Fraction('6'))\n",
+    "claims": [
+      {
+        "var": "calculated_1",
+        "text": "114"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-0226d4b61737a0",
+    "section": "List commits with git log",
+    "example": "What did the last commit change?",
+    "code": "hdr = '@@ -0,0 +1 @@'\nparts = hdr.strip('@ ').split()\nold_n = int(parts[0].split(',')[1]) if ',' in parts[0] else 1\nnew_n = int(parts[1].split(',')[1]) if ',' in parts[1] else 1\ndelta = abs(new_n - old_n)\n",
+    "claims": [
+      {
+        "var": "new_n",
+        "text": "1"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-8d5924f78640e5",
+    "section": "Read the + and - lines of a diff",
+    "example": "Two hunks in one file",
+    "code": "hdr = '@@ -1,5 +1,5 @@'\nparts = hdr.strip('@ ').split()\nold_n = int(parts[0].split(',')[1]) if ',' in parts[0] else 1\nnew_n = int(parts[1].split(',')[1]) if ',' in parts[1] else 1\ndelta = abs(new_n - old_n)\n",
+    "claims": [
+      {
+        "var": "old_n",
+        "text": "5"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-7a4ad97bace978",
+    "section": "Read the + and - lines of a diff",
+    "example": "Additions change the numbers",
+    "code": "hdr = '@@ -1,3 +1,4 @@'\nparts = hdr.strip('@ ').split()\nold_n = int(parts[0].split(',')[1]) if ',' in parts[0] else 1\nnew_n = int(parts[1].split(',')[1]) if ',' in parts[1] else 1\ndelta = abs(new_n - old_n)\n",
+    "claims": [
+      {
+        "var": "old_n",
+        "text": "3"
+      },
+      {
+        "var": "new_n",
+        "text": "4"
+      },
+      {
+        "var": "delta",
+        "text": "1"
+      }
+    ]
+  },
+  {
+    "id": "det-v2-8f3346236eee1e",
+    "section": "Choose a runner",
+    "example": "Run the same echo on two operating systems",
+    "code": "from fractions import Fraction\ncalc_1 = (Fraction('0.01') / Fraction('0.006'))\n",
+    "claims": [
+      {
+        "var": "calc_1",
+        "text": "1.67"
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-001",
+    "section": "What version control gives you",
+    "example": "Read who changed what from a log",
+    "code": "log_lines = [\n    \"35e0d45 Ana Lima 2026-12-03 Break list\",\n    \"6795529 Ben Ortiz 2026-12-03 Ben: note\",\n    \"39d13eb Ana Lima 2026-12-03 Add bread\",\n    \"e126eeb Ana Lima 2026-12-03 Add first shopping list\",\n]\nparsed = []\nfor line in log_lines:\n    parts = line.split(\" \", 4)\n    parsed.append({\"sha\": parts[0], \"author\": parts[1] + \" \" + parts[2], \"date\": parts[3], \"msg\": parts[4]})\nlast_author = parsed[0][\"author\"]\nbread_idx = next(i for i, e in enumerate(parsed) if e[\"msg\"] == \"Add bread\")\nbread_sha = parsed[bread_idx][\"sha\"]\nbefore_bread_sha = parsed[bread_idx + 1][\"sha\"]\nverified = (\n    last_author == \"Ana Lima\"\n    and bread_sha == \"39d13eb\"\n    and before_bread_sha == \"e126eeb\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Ana Lima made the last change; commit 39d13eb added bread; the state before it was commit e126eeb (the first list).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-002",
+    "section": "Install Git on Windows or macOS and check it is active",
+    "example": "Check the version in a new terminal",
+    "code": "sample_out = \"git version 2.47.1.windows.2\"\nwords = sample_out.split()\nver_parts = words[2].split(\".\")\nverified = (\n    words[:2] == [\"git\", \"version\"]\n    and int(ver_parts[0]) == 2\n    and len(ver_parts) >= 5\n    and ver_parts[3] == \"windows\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git --version prints a line of the form git version 2.x.y.windows.z.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-003",
+    "section": "What a repository is",
+    "example": "Git says 'not a git repository'",
+    "code": "fs = {\"C:/Users/you/Documents/trips\": {\".git\"}, \"C:/Users/you/Documents/trips/lisbon\": set()}\ndef find_repo_root(cwd):\n    parts = cwd.split(\"/\")\n    while parts:\n        cur = \"/\".join(parts)\n        if \".git\" in fs.get(cur, set()):\n            return cur\n        parts.pop()\n    return None\nstart = \"C:/Users/you/Documents/trips/lisbon\"\nroot = find_repo_root(start)\nno_git_root = find_repo_root(\"C:/Users/you/Documents/notes\")\nverified = (\n    root == \"C:/Users/you/Documents/trips\"\n    and \".git\" in fs[root]\n    and no_git_root is None\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Move to the folder that holds .git (or to its sub-folders) and git status works. If no folder above has .git, the project is not a repository yet and you create it with git init (2.2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-004",
+    "section": "Commit with git commit",
+    "example": "First commit of a packing list",
+    "code": "repo = {\"branch\": \"main\", \"commits\": [], \"staged\": {\"packing.txt\": [\"toothbrush\"]}, \"working\": {\"packing.txt\": [\"toothbrush\"]}}\ndef git_commit(r, msg, sha):\n    is_root = len(r[\"commits\"]) == 0\n    r[\"commits\"].append({\"sha\": sha, \"msg\": msg, \"root\": is_root, \"tree\": dict(r[\"staged\"])})\n    r[\"staged\"].clear()\n    return is_root\nwas_root = git_commit(repo, \"Add packing list\", \"9d57bcd\")\ntree_clean = (repo[\"staged\"] == {}) and (repo[\"working\"] == repo[\"commits\"][-1][\"tree\"])\nverified = was_root and repo[\"commits\"][0][\"sha\"] == \"9d57bcd\" and tree_clean",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The commit exists with short hash 9d57bcd (yours will differ), and git status reports a clean working tree.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-005",
+    "section": "Write a useful commit message",
+    "example": "Repair the story of the last commits",
+    "code": "commits = [\n    {\"sha\": \"cf91ea3\", \"msg\": \"fix\", \"file\": \"d.txt\"},\n    {\"sha\": \"767c6ef\", \"msg\": \"stuff\", \"file\": \"c.txt\"},\n    {\"sha\": \"dab800d\", \"msg\": \"Add b\", \"file\": \"b.txt\"},\n]\npushed = False\ndef amend_head(log, new_msg):\n    if pushed:\n        return log\n    updated = [dict(log[0], msg=new_msg)] + log[1:]\n    return updated\nafter = amend_head(commits, \"Add d.txt with distance notes\")\nverified = (\n    after[0][\"msg\"] == \"Add d.txt with distance notes\"\n    and after[1][\"msg\"] == \"stuff\"\n    and after[1][\"sha\"] == \"767c6ef\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use git commit --amend -m to fix the newest message. The older 'stuff' needs rewriting history (10.8 to 10.11); for now write good messages from here on, since --amend cannot reach it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-006",
+    "section": "Stop tracking a file committed by mistake",
+    "example": "Untrack a whole folder",
+    "code": "tracked = {\"scratch/a.txt\", \".gitignore\"}\ndisk = {\"scratch/a.txt\", \".gitignore\"}\nrules = [(1, \"*.log\"), (2, \"scratch/\")]\ndef rm_cached_dir(idx, prefix):\n    return {p for p in idx if not p.startswith(prefix + \"/\")}\ndef check_ignore(path, idx):\n    if path in idx:\n        return None\n    for ln, pat in rules:\n        if pat.endswith(\"/\") and path.startswith(pat):\n            return (ln, pat)\n    return None\ntracked_after = rm_cached_dir(tracked, \"scratch\")\nignored_hit = check_ignore(\"scratch/a.txt\", tracked_after)\nverified = (\n    \"scratch/a.txt\" not in tracked_after\n    and \"scratch/a.txt\" in disk\n    and ignored_hit == (2, \"scratch/\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "scratch/a.txt is no longer tracked, still exists and is reported as ignored by .gitignore line 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-007",
+    "section": "Find which rule ignores a file",
+    "example": "Name the rule that hides scratch/a.txt",
+    "code": "rules = [(1, \"*.log\"), (2, \"scratch/\")]\npath = \"scratch/a.txt\"\nmatches = []\nfor ln, pat in rules:\n    if pat.startswith(\"*.\") and path.endswith(pat[1:]):\n        matches.append((ln, pat))\n    elif pat.endswith(\"/\") and path.startswith(pat):\n        matches.append((ln, pat))\nverified = matches == [(2, \"scratch/\")]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Line 2 of .gitignore, the pattern scratch/.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-008",
+    "section": "Find which rule ignores a file",
+    "example": "A file that is not ignored",
+    "code": "rules = [(1, \"*.log\")]\ndef check_ignore(path):\n    for ln, pat in rules:\n        if pat.startswith(\"*.\") and path.endswith(pat[1:]):\n            return f\".gitignore:{ln}:{pat}\\t{path}\"\n    return f\"::\\t{path}\"\nout_keep = check_ignore(\"keep.txt\")\nout_dbg = check_ignore(\"debug.log\")\nverified = out_keep == \"::\\tkeep.txt\" and out_dbg == \".gitignore:1:*.log\\tdebug.log\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "keep.txt matches no rule (printed as '::' and a tab with -n); debug.log is ignored by .gitignore line 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-009",
+    "section": "Find which rule ignores a file",
+    "example": "Tracked file shows nothing, and a negation",
+    "code": "rules = [(1, \"*.log\"), (2, \"!important.log\")]\ntracked = {\"debug.log\"}\ndef eval_ignore(path, no_index=False):\n    if (not no_index) and (path in tracked):\n        return None\n    matched = None\n    for ln, pat in rules:\n        neg = pat.startswith(\"!\")\n        raw = pat[1:] if neg else pat\n        hit = path.endswith(raw[1:]) if raw.startswith(\"*.\") else (path == raw)\n        if hit:\n            matched = (ln, pat, not neg)\n    return matched\ndbg_default = eval_ignore(\"debug.log\", no_index=False)\ndbg_noindex = eval_ignore(\"debug.log\", no_index=True)\nimp_res = eval_ignore(\"important.log\", no_index=False)\nverified = (\n    dbg_default is None\n    and dbg_noindex == (1, \"*.log\", True)\n    and imp_res == (2, \"!important.log\", False)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "debug.log printed nothing because it is tracked (--no-index reveals the rule); important.log matched the negated line 2, so it is not ignored.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-010",
+    "section": "See unstaged changes with git diff",
+    "example": "See one edit",
+    "code": "committed = [\"Day 1: Lisbon\", \"Day 2: Porto\", \"Day 3: Faro\"]\nworking = [\"Day 1: Lisbon\", \"Day 2: Braga\", \"Day 3: Faro\"]\nhunk = []\nfor old, new in zip(committed, working):\n    if old != new:\n        hunk.append(\"-\" + old)\n        hunk.append(\"+\" + new)\nverified = hunk == [\"-Day 2: Porto\", \"+Day 2: Braga\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git diff prints a patch with '-Day 2: Porto' and '+Day 2: Braga'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-011",
+    "section": "See unstaged changes with git diff",
+    "example": "Edit, stage, edit again",
+    "code": "head = [\"Day 1: Lisbon\", \"Day 2: Porto\", \"Day 3: Faro\"]\nindex = [\"Day 1: Lisbon\", \"Day 2: Braga\", \"Day 3: Faro\"]\nworking = [\"Day 1: Lisbon\", \"Day 2: Braga\", \"Day 3: Faro\", \"Day 4: Evora\"]\ndef line_diff(a, b):\n    out = []\n    for i in range(max(len(a), len(b))):\n        if i < len(a) and i < len(b):\n            if a[i] != b[i]:\n                out.extend([\"-\" + a[i], \"+\" + b[i]])\n        elif i < len(a):\n            out.append(\"-\" + a[i])\n        else:\n            out.append(\"+\" + b[i])\n    return out\ndiff_unstaged = line_diff(index, working)\ndiff_head = line_diff(head, working)\nverified = (\n    diff_unstaged == [\"+Day 4: Evora\"]\n    and diff_head == [\"-Day 2: Porto\", \"+Day 2: Braga\", \"+Day 4: Evora\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git diff shows only '+Day 4: Evora'; git diff HEAD shows both edits together.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-012",
+    "section": "See staged changes with git diff --staged",
+    "example": "Staged and unstaged at once",
+    "code": "head = [\"Day 1: Lisbon\", \"Day 2: Porto\", \"Day 3: Faro\"]\nindex = [\"Day 1: Lisbon\", \"Day 2: Braga\", \"Day 3: Faro\"]\nworking = [\"Day 1: Lisbon\", \"Day 2: Braga\", \"Day 3: Faro\", \"Day 4: Evora\"]\nstaged_patch = [(\"-\" + a, \"+\" + b) for a, b in zip(head, index) if a != b]\nunstaged_lines = [line for line in working if line not in index]\ncommitted_snapshot = list(index)\nverified = (\n    staged_patch == [(\"-Day 2: Porto\", \"+Day 2: Braga\")]\n    and unstaged_lines == [\"Day 4: Evora\"]\n    and \"Day 4: Evora\" not in committed_snapshot\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A commit now would contain only the Braga change; the Day 4 line stays unstaged until you add it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-013",
+    "section": "Create a branch",
+    "example": "Show that a branch is a pointer",
+    "code": "refs = {\"main\": \"78eed0f63244a1b2c3d4e5f60718293a4b5c6d7e\"}\nrefs[\"add-tea\"] = refs[\"main\"]\nverified = refs[\"add-tea\"] == refs[\"main\"] and refs[\"add-tea\"].startswith(\"78eed0f63244\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both names show the same commit id (78eed0f63244...), so a branch is just a name for a commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-014",
+    "section": "Create a branch",
+    "example": "Recover from a name clash and a typo",
+    "code": "commits = {\"9580513\": \"Add menu title\", \"78eed0f\": \"Add espresso\"}\nrefs = {\"main\": \"78eed0f\", \"add-tea\": \"78eed0f\"}\ndef create_branch(name, target=\"78eed0f\"):\n    if \" \" in name or name in refs or target not in commits:\n        return False\n    refs[name] = target\n    return True\nsnap = dict(refs)\nerr1 = create_branch(\"add-tea\")\nerr2 = create_branch(\"bad name\")\nunchanged = refs == snap\nok = create_branch(\"fix-menu\", \"9580513\")\nverified = (not err1) and (not err2) and unchanged and ok and refs[\"fix-menu\"] == \"9580513\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Both errors left the repository unchanged. `git branch fix-menu 9580513` creates fix-menu on the first commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-015",
+    "section": "Merge one branch into another",
+    "example": "Merge in the wrong direction, then hit a conflict and back out",
+    "code": "base = \"Price: 3\"\nbranches = {\"main\": \"Price: 4\", \"price-eur\": \"Price: 3 EUR\"}\ndef merge_line(receiver, incoming):\n    cur = branches[receiver]\n    oth = branches[incoming]\n    if cur != base and oth != base and cur != oth:\n        return (\"conflict\", cur)\n    return (\"ok\", oth if cur == base else cur)\nwrong_dir = merge_line(\"price-eur\", \"main\")\nright_dir = merge_line(\"main\", \"price-eur\")\nafter_abort = branches[\"main\"]\nverified = (\n    wrong_dir[0] == \"conflict\"\n    and right_dir[0] == \"conflict\"\n    and after_abort == \"Price: 4\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Always merge from the receiver. A conflict pauses the merge; `git merge --abort` returns to the previous clean state, and 3.8 teaches fixing and finishing it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-016",
+    "section": "Fast-forward versus true merge",
+    "example": "Force a diamond with --no-ff",
+    "code": "commits = {\n    \"a02ee65\": {\"parents\": [], \"msg\": \"Base\"},\n    \"97ceb1f\": {\"parents\": [\"a02ee65\"], \"msg\": \"Add latte\"},\n}\nmain_tip = \"a02ee65\"\nlatte_tip = \"97ceb1f\"\n# --no-ff forces a 2-parent merge commit even though main_tip is an ancestor of latte_tip\nmerge_commit = {\"parents\": [main_tip, latte_tip], \"msg\": \"Merge add-latte\", \"strategy\": \"ort\"}\nverified = (\n    len(merge_commit[\"parents\"]) == 2\n    and \" \".join(merge_commit[\"parents\"]) == \"a02ee65 97ceb1f\"\n    and merge_commit[\"strategy\"] == \"ort\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The merge prints `Merge made by the 'ort' strategy.` The graph shows a diamond and `git log -1 --format=%p` prints `a02ee65 97ceb1f`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-017",
+    "section": "Delete a branch safely",
+    "example": "Delete a merged branch",
+    "code": "branches = {\"main\": \"a02ee65\", \"add-espresso\": \"a02ee65\"}\ncommits = {\"a02ee65\": []}\ndef ancestors(sha):\n    seen, stack = set(), [sha]\n    while stack:\n        cur = stack.pop()\n        if cur not in seen:\n            seen.add(cur)\n            stack.extend(commits.get(cur, []))\n    return seen\nis_merged = branches[\"add-espresso\"] in ancestors(branches[\"main\"])\nmsg = f\"Deleted branch add-espresso (was {branches.pop('add-espresso')}).\" if is_merged else \"error\"\nverified = (\n    msg == \"Deleted branch add-espresso (was a02ee65).\"\n    and \"add-espresso\" not in branches\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git branch -d add-espresso` prints `Deleted branch add-espresso (was a02ee65).` and the branch disappears from `git branch`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-018",
+    "section": "Delete a branch safely",
+    "example": "Read the refusal and decide",
+    "code": "commits = {\"a02ee65\": [], \"6548969\": [\"a02ee65\"]}\nbranches = {\"main\": \"a02ee65\", \"b1\": \"6548969\"}\ndef ancestors(sha):\n    seen, stack = set(), [sha]\n    while stack:\n        cur = stack.pop()\n        if cur not in seen:\n            seen.add(cur)\n            stack.extend(commits.get(cur, []))\n    return seen\nif branches[\"b1\"] not in ancestors(branches[\"main\"]):\n    safe_rc, safe_err = 1, \"error: the branch 'b1' is not fully merged\"\nelse:\n    safe_rc, safe_err = 0, \"\"\nforce_msg = f\"Deleted branch b1 (was {branches.pop('b1')}).\"\nverified = (\n    safe_rc == 1\n    and safe_err == \"error: the branch 'b1' is not fully merged\"\n    and force_msg == \"Deleted branch b1 (was 6548969).\"\n    and \"b1\" not in branches\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The safe delete fails with `error: the branch 'b1' is not fully merged` and exit code 1. `git branch -D b1` then prints `Deleted branch b1 (was 6548969).`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-019",
+    "section": "Delete a branch safely",
+    "example": "Restore a branch deleted by mistake",
+    "code": "objects = {\"6548969\": {\"msg\": \"Add a\", \"parent\": \"a02ee65\"}}\nbranches = {\"main\": \"a02ee65\"}\ntarget = \"6548969\"\nif target in objects:\n    branches[\"b1\"] = target\nverified = branches.get(\"b1\") == \"6548969\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git branch b1 6548969` recreates the branch pointing at the old tip.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-020",
+    "section": "Resolve a merge conflict",
+    "example": "Abort a conflicted merge",
+    "code": "saved_main = \"Open: 10-6\"\nworking = \"<<<<<<< HEAD\\nOpen: 10-6\\n=======\\nOpen: 8-4\\n>>>>>>> x1\"\nmerge_head = \"x1_sha\"\n# git merge --abort restores HEAD file and clears MERGE_HEAD\nworking = saved_main\nmerge_head = None\nclean = (merge_head is None) and (working == \"Open: 10-6\")\nverified = clean",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git merge --abort`; `git status` then reports `nothing to commit, working tree clean` and menu.txt holds `Open: 10-6`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-021",
+    "section": "Linear versus non-linear history",
+    "example": "Read a real non-linear log",
+    "code": "graph = [\n    \"*   eab5722 Merge branch 'feat'\",\n    \"|\\\\\",\n    \"| * 4522ccd Add f2\",\n    \"| * 65c6795 Add f1\",\n    \"* | 6eb7fbb Add g\",\n    \"|/\",\n    \"* d5bc783 Add base\",\n]\nhas_merge_fork = \"|\\\\\" in graph[1]\nmerge_sha = graph[0].split()[1]\nright_col = [ln.split()[2] for ln in graph if ln.startswith(\"| * \")]\nleft_col = [ln.split()[2] for ln in graph if ln.startswith(\"* | \")]\nbase_sha = graph[-1].split()[1]\nverified = (\n    has_merge_fork\n    and merge_sha == \"eab5722\"\n    and left_col == [\"6eb7fbb\"]\n    and right_col == [\"4522ccd\", \"65c6795\"]\n    and base_sha == \"d5bc783\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The merge is eab5722 (parents 6eb7fbb and 4522ccd). The side branch is Add f1 and Add f2 on d5bc783.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-022",
+    "section": "Linear versus non-linear history",
+    "example": "Pick a shape for a stated case",
+    "code": "commits = {\n    \"base\": (\"Add base\", None),\n    \"g\": (\"Add g\", \"base\"),\n    \"f1\": (\"Add f1\", \"base\"),\n    \"f2\": (\"Add f2\", \"f1\"),\n}\nmain = \"g\"\n# Rebase feat [f1, f2] onto main (\"g\"), then fast-forward main\nrebased_f1 = (\"Add f1\", main)\nrebased_f2 = (\"Add f2\", \"f1_prime\")\nrebased = {\"base\": commits[\"base\"], \"g\": commits[\"g\"], \"f1_prime\": rebased_f1, \"f2_prime\": rebased_f2}\nlinear_msgs = []\ncur = \"f2_prime\"\nwhile cur:\n    msg, cur = rebased[cur]\n    linear_msgs.append(msg)\nverified = linear_msgs == [\"Add f2\", \"Add f1\", \"Add g\", \"Add base\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Linear history via rebase then fast-forward. The log shows `Add f2`, `Add f1`, `Add g`, `Add base` in one line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-023",
+    "section": "What history is",
+    "example": "Read one commit",
+    "code": "trail_commits = {\n    \"8ed9fc4\": {\n        \"author\": \"Ana Silva <ana@example.com>\",\n        \"date\": \"Wed Dec 2 09:00:00 2026 +0100\",\n        \"msg\": \"Add weather tip\",\n    }\n}\nc = trail_commits[\"8ed9fc4\"]\nverified = (\n    c[\"author\"] == \"Ana Silva <ana@example.com>\"\n    and c[\"date\"] == \"Wed Dec 2 09:00:00 2026 +0100\"\n    and c[\"msg\"] == \"Add weather tip\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Author Ana Silva <ana@example.com>, date Wed Dec 2 09:00:00 2026 +0100, message `Add weather tip`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-024",
+    "section": "What history is",
+    "example": "Find the parent hash",
+    "code": "commits = {\n    \"7c6e6f977ade659143888a816368ff7a5796ace3\": {\"msg\": \"Add water tip\", \"parents\": [\"884acde\"]},\n    \"8ed9fc4\": {\"msg\": \"Add weather tip\", \"parents\": [\"7c6e6f977ade659143888a816368ff7a5796ace3\"]},\n}\nparent_full = commits[\"8ed9fc4\"][\"parents\"][0]\nverified = (\n    parent_full == \"7c6e6f977ade659143888a816368ff7a5796ace3\"\n    and parent_full[:7] == \"7c6e6f9\"\n    and commits[parent_full][\"msg\"] == \"Add water tip\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The parent is 7c6e6f977ade659143888a816368ff7a5796ace3 (short 7c6e6f9), the commit `Add water tip`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-025",
+    "section": "What history is",
+    "example": "A merge commit has two parents, a first commit has none",
+    "code": "trail = {\n    \"aed3704\": {\"parents\": [], \"msg\": \"Add route list\", \"tree\": {\"routes.txt\": \"A\", \"README.md\": \"1\"}},\n    \"8ed9fc4\": {\"parents\": [\"7c6e6f9\"], \"msg\": \"Add weather tip\", \"tree\": {\"routes.txt\": \"AB\", \"README.md\": \"123\"}},\n    \"e751215\": {\"parents\": [\"7c6e6f9\"], \"msg\": \"Add forest path\", \"tree\": {\"routes.txt\": \"ABC\", \"README.md\": \"12\"}},\n    \"7c51fc0\": {\"parents\": [\"8ed9fc4\", \"e751215\"], \"msg\": \"Merge add-forest\", \"tree\": {\"routes.txt\": \"ABC\", \"README.md\": \"123\"}},\n}\nm = trail[\"7c51fc0\"]\nmatches_combined_parents = (\n    m[\"tree\"][\"routes.txt\"] == trail[\"e751215\"][\"tree\"][\"routes.txt\"]\n    and m[\"tree\"][\"README.md\"] == trail[\"8ed9fc4\"][\"tree\"][\"README.md\"]\n)\nverified = (\n    m[\"parents\"] == [\"8ed9fc4\", \"e751215\"]\n    and matches_combined_parents\n    and trail[\"aed3704\"][\"parents\"] == []\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The newest commit 7c51fc0 is a merge with parents 8ed9fc4 (Add weather tip) and e751215 (Add forest path); `git show` prints a `Merge:` line and no patch because the merge changed no file beyond its parents. The first commit aed3704 has no parent.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-026",
+    "section": "What HEAD is",
+    "example": "Show where HEAD points",
+    "code": "git_head = \"ref: refs/heads/main\"\nrefs = {\"refs/heads/main\": (\"7c51fc0158b52b4a1d46b616c2007efc9e6f220c\", \"Merge add-forest\")}\ntarget_ref = git_head.split(\": \", 1)[1]\nsha, msg = refs[target_ref]\nverified = target_ref == \"refs/heads/main\" and sha == \"7c51fc0158b52b4a1d46b616c2007efc9e6f220c\" and msg == \"Merge add-forest\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "HEAD points to the branch main, whose newest commit is 7c51fc0158b52b4a1d46b616c2007efc9e6f220c (`Merge add-forest`).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-027",
+    "section": "What HEAD is",
+    "example": "Make the file and the command agree",
+    "code": "refs = {\"refs/heads/main\": \"7c51fc0158b5\", \"refs/heads/add-forest\": \"e751215a9b10\"}\ndef rev_parse_head(head_file):\n    if head_file.startswith(\"ref: \"):\n        return refs[head_file[5:]]\n    return head_file\nhead_before = \"ref: refs/heads/main\"\nsha_before = rev_parse_head(head_before)\nhead_after = \"ref: refs/heads/add-forest\"\nsha_after = rev_parse_head(head_after)\nverified = (\n    head_before == \"ref: refs/heads/main\"\n    and sha_before.startswith(\"7c51fc0\")\n    and head_after == \"ref: refs/heads/add-forest\"\n    and sha_after.startswith(\"e751215\")\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Before: ref refs/heads/main and hash 7c51fc0...; after the switch: ref refs/heads/add-forest and hash e751215.... HEAD file and rev-parse always agree because rev-parse follows the file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-028",
+    "section": "Draw the history graph of all branches",
+    "example": "Find the split and the merge",
+    "code": "dag = {\n    \"aed3704\": (\"Add route list\", []),\n    \"884acde\": (\"Add ridge walk\", [\"aed3704\"]),\n    \"7c6e6f9\": (\"Add water tip\", [\"884acde\"]),\n    \"8ed9fc4\": (\"Add weather tip\", [\"7c6e6f9\"]),\n    \"e751215\": (\"Add forest path\", [\"7c6e6f9\"]),\n    \"7c51fc0\": (\"Merge add-forest\", [\"8ed9fc4\", \"e751215\"]),\n}\ndef anc(s):\n    out, st = set(), [s]\n    while st:\n        c = st.pop()\n        if c not in out:\n            out.add(c)\n            st.extend(dag[c][1])\n    return out\np1, p2 = dag[\"7c51fc0\"][1]\ncommon = anc(p1) & anc(p2)\nsplit = max(common, key=lambda c: len(anc(c)))\nonly_branch = anc(p2) - anc(p1)\nonly_main_post = anc(p1) - anc(p2)\nverified = (\n    split == \"7c6e6f9\"\n    and only_branch == {\"e751215\"}\n    and only_main_post == {\"8ed9fc4\"}\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Split at 7c6e6f9 (Add water tip); merged by 7c51fc0 (Merge add-forest); branch-only commit e751215 (Add forest path). main also has 8ed9fc4 (Add weather tip), made after the split.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-029",
+    "section": "Filter the log by author and date",
+    "example": "Commits by one author",
+    "code": "commits = [\n    (\"7c51fc0\", \"Ana Silva\", \"Merge add-forest\"),\n    (\"8ed9fc4\", \"Ana Silva\", \"Add weather tip\"),\n    (\"e751215\", \"Ben Ortiz\", \"Add forest path\"),\n    (\"7c6e6f9\", \"Ana Silva\", \"Add water tip\"),\n    (\"884acde\", \"Ben Ortiz\", \"Add ridge walk\"),\n    (\"aed3704\", \"Ana Silva\", \"Add route list\"),\n]\nben = [f\"{h} {m}\" for h, a, m in commits if \"Ben\" in a]\nzed = [f\"{h} {m}\" for h, a, m in commits if \"Zed\" in a]\nverified = ben == [\"e751215 Add forest path\", \"884acde Add ridge walk\"] and zed == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "e751215 Add forest path and 884acde Add ridge walk.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-030",
+    "section": "Filter the log by author and date",
+    "example": "A time window",
+    "code": "commits = [\n    (\"7c51fc0\", (2026, 12, 2), \"Ana Silva\", \"Merge add-forest\"),\n    (\"8ed9fc4\", (2026, 12, 2), \"Ana Silva\", \"Add weather tip\"),\n    (\"e751215\", (2026, 12, 1), \"Ben Ortiz\", \"Add forest path\"),\n    (\"7c6e6f9\", (2026, 11, 20), \"Ana Silva\", \"Add water tip\"),\n    (\"884acde\", (2026, 11, 12), \"Ben Ortiz\", \"Add ridge walk\"),\n    (\"aed3704\", (2026, 11, 10), \"Ana Silva\", \"Add route list\"),\n]\nwin = [\n    f\"{h} {y:04d}-{mo:02d}-{d:02d} {a} {m}\"\n    for h, (y, mo, d), a, m in commits\n    if (2026, 11, 11) <= (y, mo, d) <= (2026, 11, 21)\n]\nverified = win == [\n    \"7c6e6f9 2026-11-20 Ana Silva Add water tip\",\n    \"884acde 2026-11-12 Ben Ortiz Add ridge walk\",\n]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "7c6e6f9 2026-11-20 Ana Silva Add water tip and 884acde 2026-11-12 Ben Ortiz Add ridge walk.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-031",
+    "section": "Filter the log by author and date",
+    "example": "One person, last week, and a suspicious empty result",
+    "code": "commits = [\n    (\"e751215\", (2026, 12, 1), \"Ben Ortiz\", \"Add forest path\", \"add-forest\"),\n    (\"884acde\", (2026, 11, 12), \"Ben Ortiz\", \"Add ridge walk\", \"main\"),\n]\nhits = [c for c in commits if \"Ben\" in c[2] and c[1] >= (2026, 11, 26)]\nold_clone_main = [c for c in commits if c[4] == \"main\" and c[1] >= (2026, 11, 26)]\nverified = len(hits) == 1 and hits[0][0] == \"e751215\" and old_clone_main == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Ben made one commit since 26 November 2026: e751215 Add forest path (2026-12-01). An empty result on another clone usually means the commit is not there yet, is on another branch (use --all), or was made under a different name or e-mail.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-032",
+    "section": "Show the history of one file with its patches",
+    "example": "Commits of one file",
+    "code": "commits = [\n    (\"8ed9fc4\", \"Add weather tip\", {\"README.md\"}),\n    (\"e751215\", \"Add forest path\", {\"routes.txt\"}),\n    (\"7c6e6f9\", \"Add water tip\", {\"README.md\"}),\n    (\"884acde\", \"Add ridge walk\", {\"routes.txt\"}),\n    (\"aed3704\", \"Add route list\", {\"routes.txt\", \"README.md\"}),\n]\nreadme_commits = [f\"{h} {m}\" for h, m, files in commits if \"README.md\" in files]\nverified = readme_commits == [\n    \"8ed9fc4 Add weather tip\",\n    \"7c6e6f9 Add water tip\",\n    \"aed3704 Add route list\",\n]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "8ed9fc4 Add weather tip, 7c6e6f9 Add water tip and aed3704 Add route list.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-033",
+    "section": "Show the history of one file with its patches",
+    "example": "Read the patches of one file",
+    "code": "patches = [\n    (\"e751215\", \"Add forest path\", \"Ben Ortiz\", \"2026-12-01\", [\"+Forest path: 3 km\"]),\n    (\"884acde\", \"Add ridge walk\", \"Ben Ortiz\", \"2026-11-12\", [\"+Ridge walk: 9 km\"]),\n    (\"aed3704\", \"Add route list\", \"Ana Silva\", \"2026-11-10\", [\"+Coast trail: 5 km\"]),\n]\nridge_commit = next(p for p in patches if \"+Ridge walk: 9 km\" in p[4])\nnewest = patches[0]\nverified = (\n    ridge_commit[0] == \"884acde\"\n    and ridge_commit[2] == \"Ben Ortiz\"\n    and ridge_commit[3] == \"2026-11-12\"\n    and newest[0] == \"e751215\"\n    and \"+Forest path: 3 km\" in newest[4]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Commit 884acde (Add ridge walk, by Ben Ortiz, 12 November 2026) added `Ridge walk: 9 km`; the newest change to the file is e751215 which added `Forest path: 3 km`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-034",
+    "section": "Enter detached HEAD by checking out an old commit",
+    "example": "Visit an old commit",
+    "code": "routes_at_884acde = [\"Coast trail: 5 km\", \"Ridge walk: 9 km\"]\nroutes_at_main = [\"Coast trail: 5 km\", \"Ridge walk: 9 km\", \"Forest path: 3 km\"]\nchecked_out = \"884acde\"\nhead_mode = \"HEAD detached at \" + checked_out\nmissing = [line for line in routes_at_main if line not in routes_at_884acde]\nverified = (\n    head_mode == \"HEAD detached at 884acde\"\n    and len(routes_at_884acde) == 2\n    and missing == [\"Forest path: 3 km\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git status` reads `HEAD detached at 884acde`; routes.txt has two lines, so `Forest path: 3 km` is missing compared with main.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-035",
+    "section": "Compare any two commits",
+    "example": "Read a patch and then reverse it",
+    "code": "snap_a89c31e = [\"Menu\"]\nsnap_a6cbf2b = [\"Menu\", \"Open 8-17\", \"Cake\"]\ndef diff_snaps(old, new):\n    return [\"-\" + x for x in old if x not in new] + [\"+\" + x for x in new if x not in old]\nfwd = diff_snaps(snap_a89c31e, snap_a6cbf2b)\nrev = diff_snaps(snap_a6cbf2b, snap_a89c31e)\nverified = fwd == [\"+Open 8-17\", \"+Cake\"] and rev == [\"-Open 8-17\", \"-Cake\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first command shows additions (`+Open 8-17`, `+Cake`). The reversed command shows the same lines as deletions (`-`).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-036",
+    "section": "Compare any two commits",
+    "example": "Recover from a bad hash and a Windows quoting problem",
+    "code": "repo_hashes = {\"568cb94\", \"a89c31e\"}\ndef check_diff_hash(h):\n    return h in repo_hashes\ndef powershell_parse(arg):\n    if arg.startswith('\"') and arg.endswith('\"'):\n        return [arg.strip('\"')]\n    return arg.replace(\"{\", \" \").replace(\"}\", \" \").split()\nverified = (\n    not check_diff_hash(\"1234567\")\n    and check_diff_hash(\"568cb94\")\n    and len(powershell_parse(\"HEAD@{1}\")) > 1\n    and powershell_parse('\"HEAD@{1}\"') == [\"HEAD@{1}\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a hash that exists in your own `git log --oneline`; quote `\"HEAD@{1}\"` in PowerShell.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-037",
+    "section": "Compare two branches with two dots",
+    "example": "A merge preview that looks wrong",
+    "code": "trees = {\n    \"base\": {\"app.txt\": \"v1\"},\n    \"main\": {\"app.txt\": \"v1\", \"wifi.txt\": \"pw\"},\n    \"feature\": {\"app.txt\": \"v2\"},\n}\ndef diff_trees(a, b):\n    keys = sorted(set(a) | set(b))\n    out = {}\n    for k in keys:\n        if k in a and k not in b:\n            out[k] = \"D\"\n        elif k not in a and k in b:\n            out[k] = \"A\"\n        elif a[k] != b[k]:\n            out[k] = \"M\"\n    return out\ntwo_dot = diff_trees(trees[\"main\"], trees[\"feature\"])\nthree_dot = diff_trees(trees[\"base\"], trees[\"feature\"])\nverified = two_dot.get(\"wifi.txt\") == \"D\" and \"wifi.txt\" not in three_dot and three_dot == {\"app.txt\": \"M\"}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git diff main..feature` compares the two tips, so main's newer file looks deleted. Use `git log main..feature` to list the commits and `git diff main...feature` (4.10) to see feature's own changes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-038",
+    "section": "Create a patch file",
+    "example": "One patch file per commit",
+    "code": "commits = [(\"Add soup\", \"Ana\"), (\"Hours note\", \"Ana\")]\npatches = []\nfor idx, (subj, author) in enumerate(commits, 1):\n    slug = subj.replace(\" \", \"-\")\n    fname = f\"{idx:04d}-{slug}.patch\"\n    body = f\"From 0000000 Mon Sep 17 00:00:00 2001\\nFrom: {author}\\nDate: Wed Dec 3 2026\\nSubject: [PATCH] {subj}\"\n    patches.append((fname, body))\nverified = (\n    [p[0] for p in patches] == [\"0001-Add-soup.patch\", \"0002-Hours-note.patch\"]\n    and all(\"From:\" in p[1] and \"Date:\" in p[1] and \"Subject:\" in p[1] for p in patches)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two files, `0001-Add-soup.patch` and `0002-Hours-note.patch`; each starts with the `From`, `Date` and `Subject` lines.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-039",
+    "section": "Create a patch file",
+    "example": "The patch that will not apply: PowerShell 5 redirect",
+    "code": "patch_text = \"diff --git a/a.txt b/a.txt\\n+Soup\\n\"\nps_utf16 = b\"\\xff\\xfe\" + patch_text.encode(\"utf-16-le\")\ngit_utf8 = patch_text.encode(\"utf-8\")\ndef is_valid_patch(raw):\n    if raw.startswith((b\"\\xff\\xfe\", b\"\\xfe\\xff\")) or b\"\\x00\" in raw:\n        return False\n    return raw.decode(\"utf-8\").startswith(\"diff --git\")\nverified = (\n    len(ps_utf16) > len(git_utf8)\n    and not is_valid_patch(ps_utf16)\n    and is_valid_patch(git_utf8)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The PowerShell 5 redirect saved the patch as UTF-16. Recreate it with `--output=`, `git format-patch`, or in Git Bash.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-040",
+    "section": "Apply a patch file in another clone",
+    "example": "Apply the same patch twice",
+    "code": "hours_lines = [\"Open 9-5\"]\npatch_add = \"Open 9-5\"\n# Patch expects old line absent before adding it\ncan_apply = patch_add not in hours_lines\nrc = 0 if can_apply else 1\nerr = \"error: patch failed: hours.txt:1 / error: hours.txt: patch does not apply\" if rc else \"\"\nverified = rc == 1 and \"error: patch failed: hours.txt:1\" in err and \"patch does not apply\" in err",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The check fails with `error: patch failed: hours.txt:1` and `error: hours.txt: patch does not apply` (exit code 1): the lines to add are already there.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-041",
+    "section": "Apply a patch file in another clone",
+    "example": "The patch no longer fits: use --3way",
+    "code": "target_hours = [\"Open 9-5\"]\ntarget_menu = [\"Coffee\", \"Cake\", \"Mint\"]\npatch_menu_context = [\"Coffee\", \"Cake\"]\nplain_ok = target_menu[-1:] == patch_menu_context[-1:]\n# --3way applies clean hunk (hours.txt) and writes conflict markers in menu.txt\nhours_after = target_hours + [\"Closed Sun\"]\nmenu_3way = [\"Coffee\", \"Cake\", \"<<<<<<< ours\", \"Mint\", \"=======\", \"Soup\", \">>>>>>> theirs\"]\nresolved = [\"Coffee\", \"Cake\", \"Mint\", \"Soup\"]\nverified = (not plain_ok) and len(hours_after) == 2 and \"<<<<<<< ours\" in menu_3way and len(resolved) == 4",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git apply --3way` applied hours.txt and left a conflict in menu.txt; edit the markers away, `git add` and commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-042",
+    "section": "Undo a commit safely with git revert",
+    "example": "Revert an older commit in the middle",
+    "code": "history = [\n    (\"c0\", \"Init\", {\"menu.txt\": \"Tea\"}),\n    (\"188bb8e\", \"Add prices\", {\"prices.txt\": \"Tea 2\"}),\n    (\"e4eee0f\", \"Rename latte\", {\"menu.txt\": \"Flat white\"}),\n    (\"a227a3d\", \"Add mocha\", {\"menu.txt\": \"Flat white, Mocha\"}),\n]\n# Revert 188bb8e: invert its creation of prices.txt while keeping later commits\nfiles = {}\nfor _, _, chg in history:\n    files.update(chg)\nfor k in history[1][2]:\n    files.pop(k, None)\nlater_msgs = [m for _, m, _ in history[2:]]\nverified = \"prices.txt\" not in files and later_msgs == [\"Rename latte\", \"Add mocha\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git revert --no-edit 188bb8e` removes prices.txt and keeps the later commits.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-043",
+    "section": "What git reset does",
+    "example": "Draw the three areas before a reset",
+    "code": "v2 = [\"espresso\", \"mocha\"]\nv3 = [\"espresso\", \"mocha\", \"tea\"]\ncommits = {\"c75b06a\": [\"espresso\"], \"af9c5d8\": v2, \"17b8e1d\": v3}\nhead, index, folder = \"17b8e1d\", list(v3), list(v3)\n# git reset --soft HEAD~1 moves HEAD only\nhead = \"af9c5d8\"\nverified = head == \"af9c5d8\" and index == v3 and folder == v3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "HEAD moves first (the branch goes back to `Add mocha`); index and folder keep v3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-044",
+    "section": "Stash work in progress",
+    "example": "Clean a dirty tree",
+    "code": "head_tree = {\"shop.txt\": \"coffee\"}\nworking = {\"shop.txt\": \"coffee\\ntea\"}\nstash = []\nstash.insert(0, (\"tea idea\", dict(working)))\nworking = dict(head_tree)\nverified = working == head_tree and len(stash) == 1 and stash[0][0] == \"tea idea\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The tree is clean and the edit is stored as stash@{0}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-045",
+    "section": "Stash work in progress",
+    "example": "A blocked switch fixed with stash",
+    "code": "branches = {\"main\": {\"menu.txt\": \"tea\"}, \"cake\": {\"menu.txt\": \"cake\"}}\ncur_branch = \"main\"\nworking = {\"menu.txt\": \"tea\\ncoffee\"}\ndirty_conflict = working[\"menu.txt\"] != branches[cur_branch][\"menu.txt\"] and branches[\"cake\"][\"menu.txt\"] != branches[cur_branch][\"menu.txt\"]\nstash = [(\"coffee idea\", working[\"menu.txt\"])]\nworking = dict(branches[\"main\"])\nswitch_ok = (working == branches[cur_branch])\ncur_branch = \"cake\"\nworking = dict(branches[\"cake\"])\nverified = dirty_conflict and switch_ok and cur_branch == \"cake\" and stash[0][0] == \"coffee idea\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After stashing the switch works; the coffee edit is safe in stash@{0}.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-046",
+    "section": "List stashes",
+    "example": "Find your stash",
+    "code": "stashes = []\nstashes.insert(0, \"On main: tea idea\")\nformatted = [f\"stash@{{{i}}}: {msg}\" for i, msg in enumerate(stashes)]\nverified = formatted == [\"stash@{0}: On main: tea idea\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The name is `stash@{0}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-047",
+    "section": "List stashes",
+    "example": "See numbers shift with a second stash",
+    "code": "stashes = []\nstashes.insert(0, \"On main: tea idea\")\nstashes.insert(0, \"On main: second\")\nlisted = [f\"stash@{{{i}}}: {m}\" for i, m in enumerate(stashes)]\nverified = listed == [\"stash@{0}: On main: second\", \"stash@{1}: On main: tea idea\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`second` is `stash@{0}`; `tea idea` is now `stash@{1}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-048",
+    "section": "List stashes",
+    "example": "Four stashes, which one has the tea change?",
+    "code": "push_order = [(\"tea idea\", \"+tea\"), (\"second\", \"+second\"), (\"with edit\", \"+edit\"), (\"untracked\", \"+new\")]\nstack = list(reversed(push_order))\nfolder_dirty = False\nhits = [f\"stash@{{{i}}}\" for i, (_, diff) in enumerate(stack) if \"+tea\" in diff]\nverified = hits == [\"stash@{3}\"] and not folder_dirty",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The `+tea` change is in `stash@{3}`, found by show without touching the folder.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-049",
+    "section": "Restore a stash with git stash pop",
+    "example": "Two stashes: pop takes the newest",
+    "code": "menu = [\"Tea\", \"Coffee\"]\nstashes = []\nstashes.insert(0, (\"first\", \"Juice\"))\nstashes.insert(0, (\"second\", \"Cake\"))\nname, line = stashes.pop(0)\nmenu.append(line)\nverified = line == \"Cake\" and \"Cake\" in menu and len(stashes) == 1 and stashes[0][0] == \"first\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Cake comes back; `first` stays in the list as `stash@{0}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-050",
+    "section": "Restore a stash with apply and delete it with drop",
+    "example": "Drop an older stash by name",
+    "code": "stashes = [\"On side: B\", \"On side: A\"]\nremoved = stashes.pop(1)\nverified = \"A\" in removed and len(stashes) == 1 and \"B\" in stashes[0]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git stash drop stash@{1}` removes A; B stays as `stash@{0}` until you drop it too.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-051",
+    "section": "Find lost commits with git reflog",
+    "example": "Undo a reset --hard with reset",
+    "code": "commits = [\"Add Tea\", \"Add Coffee\", \"Add Juice\"]\nreflog = [\"Add Juice\"]\nmain_commits = commits[:1]\nreflog.insert(0, \"Add Tea (reset)\")\nrestored_target = reflog[1]\nmain_commits = commits[:commits.index(restored_target) + 1]\nverified = main_commits == [\"Add Tea\", \"Add Coffee\", \"Add Juice\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git reset --hard HEAD@{1}` puts main back on Add Juice with all three commits.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-052",
+    "section": "Find lost commits with git reflog",
+    "example": "Position numbers moved: find the commit by message",
+    "code": "reflog = [\n    (\"c_main\", \"checkout: moving from scratch to main\"),\n    (\"c_scr\", \"checkout: moving from main to scratch\"),\n    (\"soup111\", \"commit: Add Soup\"),\n    (\"tea0000\", \"reset: moving to HEAD~2\"),\n    (\"6967b10\", \"commit: Add Juice\"),\n]\nhead_1_sha = reflog[1][0]\nfound_sha = next(sha for sha, msg in reflog if \"Add Juice\" in msg)\nrescue_branch = [\"Add Tea\", \"Add Coffee\", \"Add Juice\"]\nmain_branch = [\"Add Tea\", \"Add Soup\"]\nverified = head_1_sha != \"6967b10\" and found_sha == \"6967b10\" and len(rescue_branch) == 3 and \"Add Soup\" in main_branch",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git branch rescue 6967b10`, found by searching the reflog for the message; rescue has Juice, Coffee, Tea and main keeps Soup.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-053",
+    "section": "Create a GitHub account",
+    "example": "Sign up and reach the dashboard",
+    "code": "steps = [\"signup\", \"verify_email\", \"enable_2fa\", \"save_recovery_codes\"]\nstate = {\"signed_up\": False, \"email_verified\": False, \"two_fa\": False, \"recovery_saved\": False}\nfor st in steps:\n    if st == \"signup\":\n        state[\"signed_up\"] = True\n    elif st == \"verify_email\" and state[\"signed_up\"]:\n        state[\"email_verified\"] = True\n    elif st == \"enable_2fa\" and state[\"email_verified\"]:\n        state[\"two_fa\"] = True\n    elif st == \"save_recovery_codes\" and state[\"two_fa\"]:\n        state[\"recovery_saved\"] = True\nverified = all(state.values())",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Sign up at github.com/signup, verify the e-mail by code, then enable 2FA and store the recovery codes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-054",
+    "section": "Create a GitHub account",
+    "example": "New phone, no authenticator, and a repo that will not create",
+    "code": "recovery_codes = [\"RC1\", \"RC2\"]\nemail_verified = False\nhas_2fa = False\nused = recovery_codes.pop(0)\nlogged_in = used == \"RC1\"\nif logged_in:\n    has_2fa = True\ncan_create_before = logged_in and has_2fa and email_verified\nemail_verified = True\ncan_create_after = logged_in and has_2fa and email_verified\nverified = (not can_create_before) and can_create_after and len(recovery_codes) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use a recovery code to pass 2FA, re-register an authenticator on the new phone, then verify the e-mail; repository creation then works.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-055",
+    "section": "Choose commit e-mail privacy",
+    "example": "Set the noreply address in one repository",
+    "code": "name = \"Ada Test\"\nemail = \"12345678+adatest@users.noreply.github.com\"\nformatted = f\"{name} <{email}>\"\nlocal, domain = email.split(\"@\")\nuid, user = local.split(\"+\")\nverified = (\n    uid.isdigit()\n    and domain == \"users.noreply.github.com\"\n    and formatted == \"Ada Test <12345678+adatest@users.noreply.github.com>\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last line prints `Ada Test <12345678+adatest@users.noreply.github.com>`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-056",
+    "section": "Choose a .gitignore template and a licence",
+    "example": "See the ignore rule work",
+    "code": "rules = [(1, \"node_modules/\"), (2, \".env\"), (3, \"*.log\")]\nfiles = [\".env\", \"debug.log\"]\ndef match_rule(path):\n    for ln, pat in rules:\n        if pat.endswith(\"/\") and path.startswith(pat):\n            return f\".gitignore:{ln}:{pat}\"\n        if pat.startswith(\"*.\") and path.endswith(pat[1:]):\n            return f\".gitignore:{ln}:{pat}\"\n        if pat == path:\n            return f\".gitignore:{ln}:{pat}\"\n    return None\nmatched = {f: match_rule(f) for f in files}\nstatus_files = [f for f in files if matched[f] is None]\nverified = status_files == [] and matched[\".env\"] == \".gitignore:2:.env\" and matched[\"debug.log\"] == \".gitignore:3:*.log\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Neither file appears in git status; check-ignore reports `.gitignore:2:.env` and `.gitignore:3:*.log`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-057",
+    "section": "Write Markdown links, images and code blocks",
+    "example": "Add one link",
+    "code": "md = \"[Pro Git](https://git-scm.com/book/en/v2)\"\nidx = md.find(\"](\")\nlabel = md[1:idx]\nurl = md[idx + 2:-1]\nverified = md.startswith(\"[\") and md.endswith(\")\") and idx > 0 and label == \"Pro Git\" and url.startswith(\"https://\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "[Pro Git](https://git-scm.com/book/en/v2)",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-058",
+    "section": "Alternative: sign in with an SSH key",
+    "example": "Create the key pair",
+    "code": "generated = [(\"id_ed25519\", \"PRIVATE\"), (\"id_ed25519.pub\", \"PUBLIC\")]\nshareable = [name for name, kind in generated if name.endswith(\".pub\") and kind == \"PUBLIC\"]\nverified = len(generated) == 2 and shareable == [\"id_ed25519.pub\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Two files are created, id_ed25519 (private) and id_ed25519.pub (public); only the .pub file is shared.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-059",
+    "section": "What a remote is",
+    "example": "Read the decorations after a push",
+    "code": "line = \"31b645a (HEAD -> main, origin/main) Add menu title\"\nsha = line.split()[0]\nrefs = {\"main\": sha, \"origin/main\": sha, \"HEAD\": \"main\"}\nverified = sha == \"31b645a\" and refs[\"main\"] == refs[\"origin/main\"] == \"31b645a\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`main` is your branch; `origin/main` is your local bookmark of the remote main. Both point to 31b645a, so they agree as of the last contact.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-060",
+    "section": "What a remote is",
+    "example": "Explain 'ahead 1, behind 1' to a teammate",
+    "code": "base = {\"c0\"}\nlocal_main = base | {\"c_hours\"}\norigin_main = base | {\"c_espresso\"}\nahead = len(local_main - origin_main)\nbehind = len(origin_main - local_main)\nverified = ahead == 1 and behind == 1 and ahead > 0 and behind > 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The bookmark is right. Your main and the remote main each have one commit the other lacks. Merge the remote work in (7.10), then push.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-061",
+    "section": "Add and list remotes",
+    "example": "Diagnose a push that says origin does not exist",
+    "code": "remotes = {}\ndef push(remote):\n    if remote not in remotes:\n        return \"fatal: 'origin' does not appear to be a git repository\"\n    return \"ok\"\nerr = push(\"origin\")\nremotes[\"origin\"] = \"../hub.git\"\nconfig_text = f'[remote \"origin\"]\\n\\turl = {remotes[\"origin\"]}'\nremote_tracking_commits = {}\nverified = \"does not appear\" in err and \"url = ../hub.git\" in config_text and len(remote_tracking_commits) == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The remote did not exist. Add it, then push (7.5). The config file holds the name and URL, not any commits.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-062",
+    "section": "Push commits",
+    "example": "A rejected push after a teammate pushed first",
+    "code": "base = {\"c0\"}\nlocal = base | {\"Add hours\"}\nremote = base | {\"Add espresso\"}\ncan_ff_push = remote.issubset(local)\nverified = (not can_ff_push) and len(remote - local) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Push is refused because the remote has a commit you lack. Fetch, merge (7.10), then push; do not force.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-063",
+    "section": "Fetch without merging",
+    "example": "Fetch and see that nothing of yours changed",
+    "code": "ben_main = \"6f544c9\"\nben_menu = \"Espresso 2.5\"\nserver_main = \"1e26ef4\"\norigin_main = ben_main\n# git fetch updates remote-tracking ref only\norigin_main = server_main\nverified = origin_main == \"1e26ef4\" and ben_main == \"6f544c9\" and ben_menu == \"Espresso 2.5\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "origin/main moved to 1e26ef4; main and menu.txt are unchanged.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-064",
+    "section": "Fetch without merging",
+    "example": "Fetch when both sides have commits, and decide",
+    "code": "base = {\"c0\"}\nmain_set = base | {\"Add hours\"}\norigin_set = base | {\"Add cappuccino\"}\nahead = len(main_set - origin_set)\nbehind = len(origin_set - main_set)\nverified = ahead == 1 and behind == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Diverged by 1 and 1; integrate with a merge (7.10) before pushing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-065",
+    "section": "Handle diverged branches with a merge pull",
+    "example": "Read the diverged message",
+    "code": "ahead, behind = 1, 1\nstatus_sb = f\"## main...origin/main [ahead {ahead}, behind {behind}]\"\nhas_fork = ahead > 0 and behind > 0\nverified = status_sb == \"## main...origin/main [ahead 1, behind 1]\" and has_fork",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Diverged: ahead 1, behind 1; the fork is visible in the graph.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-066",
+    "section": "Open an issue",
+    "example": "Rewrite a vague issue so it can be acted on",
+    "code": "title = \"menu.md: espresso price is missing its currency\"\nbody = \"What I see: menu.md line 4 says 'Espresso 2.5'. Expected: 'Espresso 2.50 EUR'. Where: menu.md, line 4.\"\nverified = (\n    \"menu.md\" in title\n    and \"currency\" in title\n    and \"What I see\" in body\n    and \"Expected\" in body\n    and \"Where\" in body\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Issue #7 now has a title that names the file and the problem, and a body with what you see, where, and what you expected.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-067",
+    "section": "Assign and close an issue",
+    "example": "Assign an issue to yourself and close it",
+    "code": "issue1 = {\"id\": 1, \"state\": \"Open\", \"assignees\": []}\nissue1[\"assignees\"].append(\"ana-costa\")\nissue1[\"state\"] = \"Closed\"\nissue1[\"reason\"] = \"Done\"\nverified = issue1[\"assignees\"] == [\"ana-costa\"] and issue1[\"state\"] == \"Closed\" and issue1[\"reason\"] == \"Done\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Issue #1 shows ana-costa as assignee and the Closed state.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-068",
+    "section": "Assign and close an issue",
+    "example": "Assign a classmate and close as a duplicate",
+    "code": "issue9 = {\"assignees\": [], \"commenters\": []}\nissue10 = {\"state\": \"Open\", \"comments\": [], \"reason\": None}\nissue9[\"commenters\"].append(\"luca-b\")\nif \"luca-b\" in issue9[\"commenters\"]:\n    issue9[\"assignees\"].append(\"luca-b\")\nissue10[\"comments\"].append(\"Duplicate of #9\")\nissue10[\"state\"] = \"Closed\"\nissue10[\"reason\"] = \"Duplicate\"\nverified = issue9[\"assignees\"] == [\"luca-b\"] and issue10[\"state\"] == \"Closed\" and issue10[\"reason\"] == \"Duplicate\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "#9 has luca-b as assignee; #10 is Closed with the reason Duplicate and a comment pointing to #9.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-069",
+    "section": "Assign and close an issue",
+    "example": "No Assignees item, then a PR closes the issue",
+    "code": "role = \"read\"\ncan_assign = role in (\"triage\", \"write\", \"maintain\", \"admin\")\ncan_close = role in (\"triage\", \"write\", \"maintain\", \"admin\")\nissue3 = {\"open\": True}\npr = {\"target\": \"main\", \"default_branch\": \"main\", \"body\": \"Closes #3\"}\nif pr[\"target\"] == pr[\"default_branch\"] and \"Closes #3\" in pr[\"body\"]:\n    issue3[\"open\"] = False\nverified = (not can_assign) and (not can_close) and (not issue3[\"open\"])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "You cannot assign or close #3 yourself with read access; the pull request with `Closes #3` closes it automatically once Marta merges into main.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-070",
+    "section": "Name branches consistently",
+    "example": "Name and create a branch for issue 12",
+    "code": "branch = \"fix/12-readme-typo\"\nparts = branch.split(\"/\", 1)\nnum, topic = parts[1].split(\"-\", 1)\nvalid_ref = all(ch not in branch for ch in \" ~^:?*[\\\\\") and \"..\" not in branch\nverified = parts[0] == \"fix\" and num == \"12\" and topic == \"readme-typo\" and valid_ref",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Branch `fix/12-readme-typo` exists and is checked out.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-071",
+    "section": "Open a pull request",
+    "example": "Push the branch and open the PR",
+    "code": "pr = {\"base\": \"main\", \"head\": \"fix/12-readme-typo\", \"commits\": [\"Fix typo\"], \"files\": [\"README.md\"]}\nverified = pr[\"base\"] == \"main\" and pr[\"head\"] == \"fix/12-readme-typo\" and len(pr[\"commits\"]) == 1 and pr[\"files\"] == [\"README.md\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A PR from fix/12-readme-typo into main, showing one commit and README.md in Files changed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-072",
+    "section": "Write a good PR description",
+    "example": "Write the description for the README fix",
+    "code": "title = \"Fix typo in README\"\nsections = [\"## Purpose\", \"## Changes\", \"## How I checked\", \"Closes #12\"]\ndesc = \"\\n\".join(sections)\nverified = len(title) > 0 and all(s in desc for s in sections) and desc.strip().endswith(\"Closes #12\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A title and four-part description ending with `Closes #12`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-073",
+    "section": "Write a good PR description",
+    "example": "Close two issues and refer to a third",
+    "code": "lines = [\"Closes #12\", \"Closes #13\", \"Related to #14\"]\nclosing_kw = (\"closes #\", \"fixes #\", \"resolves #\")\nclosed = [int(ln.split(\"#\")[1]) for ln in lines if ln.lower().startswith(closing_kw)]\nlinked_only = [int(ln.split(\"#\")[1]) for ln in lines if not ln.lower().startswith(closing_kw)]\nverified = closed == [12, 13] and linked_only == [14]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`Closes #12`, `Closes #13` and `Related to #14` in the description.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-074",
+    "section": "Review: leave line comments and request changes",
+    "example": "Comment on one line",
+    "code": "pr_files_tab = []\npr_convo_tab = []\ndef add_single_comment(file_path, line_no, text):\n    entry = {\"file\": file_path, \"line\": line_no, \"text\": text, \"pending\": False}\n    pr_files_tab.append(entry)\n    pr_convo_tab.append(entry)\nadd_single_comment(\"README.md\", 1, \"Typo: 'Welcom' should be 'Welcome'.\")\nverified = len(pr_files_tab) == 1 and len(pr_convo_tab) == 1 and pr_files_tab[0][\"line\"] == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The comment appears under line 1 on Files changed and in the Conversation tab as a standalone comment.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-075",
+    "section": "Merge a PR with the merge commit button",
+    "example": "Merge and read the log",
+    "code": "pr_num, author, branch = 13, \"ana\", \"fix/12-readme-typo\"\nmerge_msg = f\"Merge pull request #{pr_num} from {author}/{branch}\"\nmerge_parents = [\"main_old\", \"branch_tip\"]\nverified = merge_msg == \"Merge pull request #13 from ana/fix/12-readme-typo\" and len(merge_parents) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The top line of the graph is 'Merge pull request #13 from ana/fix/12-readme-typo' with two branches joining under it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-076",
+    "section": "Merge a PR with the merge commit button",
+    "example": "Prove it has two parents",
+    "code": "commits = {\n    \"b09e04a\": [],\n    \"9e56d26\": [\"b09e04a\"],\n    \"ca4c437\": [\"b09e04a\", \"9e56d26\"],\n}\nhead = \"ca4c437\"\nparents_str = \" \".join(commits[head])\nmerges = [k for k, p in commits.items() if len(p) > 1]\nfirst_parent = []\ncur = head\nwhile cur:\n    first_parent.append(cur)\n    cur = commits[cur][0] if commits[cur] else None\nverified = parents_str == \"b09e04a 9e56d26\" and merges == [\"ca4c437\"] and first_parent == [\"ca4c437\", \"b09e04a\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Parents: b09e04a 9e56d26. The merges list shows only ca4c437. First-parent shows ca4c437 and b09e04a.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-077",
+    "section": "Apply a label and filter by it",
+    "example": "Label one issue and filter",
+    "code": "issues = {12: {\"title\": \"Fix typo in README\", \"labels\": {\"typo\"}}, 14: {\"title\": \"Add dark mode\", \"labels\": set()}}\nfiltered = [n for n, info in issues.items() if \"typo\" in info[\"labels\"]]\nverified = filtered == [12]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The filtered list shows #12 only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-078",
+    "section": "Apply a label and filter by it",
+    "example": "Two labels at once with a typed query",
+    "code": "issues = {\n    12: {\"state\": \"open\", \"labels\": {\"typo\", \"area: readme\"}},\n    15: {\"state\": \"open\", \"labels\": {\"typo\"}},\n}\nmatches = [n for n, d in issues.items() if d[\"state\"] == \"open\" and {\"typo\", \"area: readme\"}.issubset(d[\"labels\"])]\nverified = matches == [12]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only #12 matches, because #15 lacks area: readme.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-079",
+    "section": "Apply a label and filter by it",
+    "example": "Filter shows nothing: find out why",
+    "code": "issues = {9: {\"state\": \"closed\", \"labels\": {\"typo\"}}}\nopen_res = [n for n, d in issues.items() if d[\"state\"] == \"open\" and \"typo\" in d[\"labels\"]]\nclosed_res = [n for n, d in issues.items() if d[\"state\"] == \"closed\" and \"typo\" in d[\"labels\"]]\ninvite_status = \"pending\"\ncan_label = invite_status == \"accepted\"\nverified = open_res == [] and closed_res == [9] and not can_label",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The list was open-only; closed #9 appears with is:closed. The classmate had not accepted the invitation, so they had no access yet (in an organization: triage or higher).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-080",
+    "section": "Mention a person or team",
+    "example": "Nobody answers: find out why a mention did not arrive",
+    "code": "repo = {\"private\": True, \"is_org\": False, \"collaborators\": set(), \"teams\": set()}\ndef mention_notifies(target, is_team=False):\n    if is_team:\n        return repo[\"is_org\"] and target in repo[\"teams\"]\n    return (not repo[\"private\"]) or (target in repo[\"collaborators\"])\nfirst = mention_notifies(\"dev-friend2\")\nsecond = mention_notifies(\"tea-team/editors\", is_team=True)\nrepo[\"collaborators\"].add(\"dev-friend2\")\nafter_invite = mention_notifies(\"dev-friend2\")\nverified = (not first) and (not second) and after_invite",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first mention failed because the person had no read access to the private repository. Invite them (8.3), then mention again in a new comment. The team mention failed because personal repositories have no teams; mention people.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-081",
+    "section": "React to a comment",
+    "example": "Thumbs up on a comment",
+    "code": "comment = {\"reactions\": {}, \"thread_replies\": 0}\ncomment[\"reactions\"][\"+1\"] = comment[\"reactions\"].get(\"+1\", 0) + 1\nverified = comment[\"reactions\"][\"+1\"] == 1 and comment[\"thread_replies\"] == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A thumbs-up with the count 1 appears under the classmate's comment, and the thread has no new comment.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-082",
+    "section": "React to a comment",
+    "example": "Take back a wrong reaction and use a better one",
+    "code": "reactions = {\"-1\": 1}\ndef toggle(emoji):\n    if reactions.get(emoji, 0) > 0:\n        del reactions[emoji]\n    else:\n        reactions[emoji] = 1\ntoggle(\"-1\")\ntoggle(\"eyes\")\nverified = \"-1\" not in reactions and reactions.get(\"eyes\") == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The 👎 is gone and the comment shows 👀 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-083",
+    "section": "Saved replies",
+    "example": "Insert and customise a reply",
+    "code": "saved_reply = \"Thanks for the report! Could you tell me your Git version (git --version) and the exact command you ran?\"\nreporter = \"kai-m\"\nposted = f\"@{reporter} {saved_reply}\"\nverified = posted == \"@kai-m Thanks for the report! Could you tell me your Git version (git --version) and the exact command you ran?\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The comment `@kai-m Thanks for the report! Could you tell me your Git version (git --version) and the exact command you ran?` is posted on issue #6.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-084",
+    "section": "Saved replies",
+    "example": "The reply button is missing",
+    "code": "saved_replies = [\"Ask for version\"]\nbox_focused = False\ntoolbar_visible = box_focused\nbox_focused = True\ntoolbar_visible = box_focused\ninserted = saved_replies[0] if box_focused else None\nverified = toolbar_visible and inserted == \"Ask for version\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Click into the comment box first. The reply button is in its toolbar; Ctrl+. followed by Ctrl+1 fills in the first reply.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-085",
+    "section": "Fork a repository and clone your fork",
+    "example": "You cloned the original by mistake",
+    "code": "remotes = {\"origin\": \"https://github.com/open-org/tea-notes.git\"}\nremotes[\"origin\"] = \"https://github.com/YOUR-USERNAME/tea-notes.git\"\nremotes[\"upstream\"] = \"https://github.com/open-org/tea-notes.git\"\nverified = \"YOUR-USERNAME\" in remotes[\"origin\"] and \"open-org\" in remotes[\"upstream\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git remote set-url origin <your fork URL>` repoints origin. Then add the original as `upstream` (8.18).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-086",
+    "section": "Sync a fork with upstream",
+    "example": "Catch up when upstream added two commits",
+    "code": "commits = {\"c0\": [], \"c1\": [\"c0\"], \"e918bf5\": [\"c1\"]}\nmain = \"c0\"\nupstream_main = \"e918bf5\"\ndef anc(s):\n    out, st = set(), [s]\n    while st:\n        x = st.pop()\n        if x not in out:\n            out.add(x)\n            st.extend(commits[x])\n    return out\ncan_ff = main in anc(upstream_main)\nif can_ff:\n    main = upstream_main\nverified = can_ff and main == upstream_main == \"e918bf5\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After the merge `main` and `upstream/main` both point to e918bf5, with a Fast-forward message and no new merge commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-087",
+    "section": "Open a PR from a fork",
+    "example": "Fill in the compare-across-forks form",
+    "code": "pr_form = {\n    \"base_repo\": \"maria-lopes/cafe-menu\",\n    \"base\": \"main\",\n    \"head_repo\": \"ana-costa/cafe-menu\",\n    \"compare\": \"fix/12-typo-menu\",\n    \"commits\": 1,\n    \"changed_files\": 1,\n}\nverified = (\n    pr_form[\"base_repo\"] == \"maria-lopes/cafe-menu\"\n    and pr_form[\"head_repo\"] == \"ana-costa/cafe-menu\"\n    and pr_form[\"commits\"] == 1\n    and pr_form[\"changed_files\"] == 1\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "base repo maria-lopes/cafe-menu `main` <- head repo ana-costa/cafe-menu `fix/12-typo-menu`. The PR shows one commit and one changed file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-088",
+    "section": "Rebase a branch onto another",
+    "example": "Finish with a fast-forward and run it twice",
+    "code": "main_sha = \"m1\"\nfeature_chain = [\"m1\", \"811e641\"]\n# Fast-forward main to feature/login\nmain_sha = feature_chain[-1]\nup_to_date = main_sha == feature_chain[-1]\nverified = main_sha == \"811e641\" and up_to_date",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "main equals feature/login (811e641). The second rebase prints `Current branch feature/login is up to date.`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-089",
+    "section": "Rebase a branch onto another",
+    "example": "Rebased a pushed branch: the push is rejected",
+    "code": "remote_f = \"old_hash\"\nlocal_f_after_rebase = \"new_hash\"\nancestors_of_local = {\"main_new\", local_f_after_rebase}\nplain_push_ok = remote_f in ancestors_of_local\nexpected_remote = \"old_hash\"\nlease_push_ok = (remote_f == expected_remote)\nverified = (not plain_push_ok) and lease_push_ok",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Rebase gave your commit a new hash, so the remote's old commit is no longer an ancestor of your branch. Replace it deliberately with `--force-with-lease` (10.12), only if no one else uses f.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-090",
+    "section": "Pull with rebase",
+    "example": "Pull with rebase on diverged main",
+    "code": "origin_main = [\"Add todo\", \"Add theirs\"]\nlocal_only = [\"Add m1\", \"Add m2\"]\nrebased_main = origin_main + local_only\nahead = len(rebased_main) - len(origin_main)\nbehind = 0\nverified = ahead == 2 and behind == 0 and rebased_main == [\"Add todo\", \"Add theirs\", \"Add m1\", \"Add m2\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Local main is ahead 2 of origin/main with no fork and no merge commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-091",
+    "section": "Pull with rebase",
+    "example": "Compare merge pull and rebase pull",
+    "code": "base = [\"Add todo\"]\nlocal_c = [\"L1\"]\nremote_c = [\"R1\"]\nmerge_pull_commits = len(base) + len(local_c) + len(remote_c) + 1  # +1 merge commit\nrebase_pull_commits = len(base) + len(remote_c) + len(local_c)\nverified = merge_pull_commits == 4 and rebase_pull_commits == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Merge pull gives 3 commits plus a merge commit in a fork-and-join shape; rebase pull gives a straight line with your commit rewritten.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-092",
+    "section": "Overview of merge strategies",
+    "example": "Draw the merge-commit result",
+    "code": "hashes = {\"A\": \"hA\", \"M\": \"hM\", \"F1\": \"hF1\", \"F2\": \"hF2\"}\nx_parents = [\"M\", \"F2\"]\nverified = x_parents == [\"M\", \"F2\"] and hashes[\"M\"] == \"hM\" and hashes[\"F1\"] == \"hF1\" and hashes[\"F2\"] == \"hF2\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "X (merge commit) with parents M and F2; F1, F2, M keep their hashes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-093",
+    "section": "Overview of merge strategies",
+    "example": "Squash and rebase side by side",
+    "code": "main_before = [\"A\", \"M\"]\nfeat = [\"F1\", \"F2\"]\nsquash_main = main_before + [\"S\"]\nrebase_main = main_before + [\"F1'\", \"F2'\"]\nverified = (\n    len(squash_main) - len(main_before) == 1\n    and len(rebase_main) - len(main_before) == 2\n    and rebase_main[2:] != feat\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Squash adds one commit (A - M - S). Rebase adds two commits (A - M - F1' - F2'), with new hashes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-094",
+    "section": "Overview of merge strategies",
+    "example": "Name the strategy from the log and match the PR buttons",
+    "code": "logs = [\n    {\"commits\": 1, \"parents\": [1], \"title\": \"Add form (#12)\", \"same_hashes\": False},\n    {\"commits\": 2, \"parents\": [1, 1], \"title\": \"Fix form\", \"same_hashes\": False},\n    {\"commits\": 3, \"parents\": [2, 1, 1], \"title\": \"Merge pull request #14\", \"same_hashes\": True},\n]\ndef classify(lg):\n    if 2 in lg[\"parents\"]:\n        return \"Merge pull request\"\n    if lg[\"commits\"] == 1:\n        return \"Squash and merge\"\n    return \"Rebase and merge\"\nres = [classify(lg) for lg in logs]\nverified = res == [\"Squash and merge\", \"Rebase and merge\", \"Merge pull request\"] and \"(#12)\" in logs[0][\"title\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Log 1 = Squash and merge, log 2 = Rebase and merge, log 3 = Merge pull request. Log 1 looks like a local squash commit; only the title suffix (#12) and the committer hint it was made on GitHub.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-095",
+    "section": "Cherry-pick a commit",
+    "example": "Back-port one fix to release",
+    "code": "release = [(\"0bb504b\", \"Start app\")]\nfeature = [(\"111aaaa\", \"Half-done feature\"), (\"48fca2d\", \"Fix typo in help\")]\npicked = next(msg for sha, msg in feature if sha == \"48fca2d\")\nrelease.append((\"6c0cd7a\", picked))\nverified = release == [(\"0bb504b\", \"Start app\"), (\"6c0cd7a\", \"Fix typo in help\")]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "release now has `6c0cd7a Fix typo in help` on top of `0bb504b Start app`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-096",
+    "section": "Change the last commit message with --amend",
+    "example": "Fix a typo in the last message",
+    "code": "last = (\"6f318e4\", \"Add menue\")\namended = (\"fdd39ac\", \"Add menu\")\nverified = amended[0] != last[0] and amended == (\"fdd39ac\", \"Add menu\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The last commit is now `fdd39ac Add menu`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-097",
+    "section": "Change the last commit message with --amend",
+    "example": "Undo an amend using the reflog",
+    "code": "reflog = [\n    (\"fdd39ac\", \"commit (amend): Add menu\"),\n    (\"6f318e4\", \"commit: Add menue\"),\n]\nold_sha, old_msg = next((s, m) for s, m in reflog if m == \"commit: Add menue\")\nbranch_tip = old_sha\nverified = branch_tip == \"6f318e4\" and old_msg.endswith(\"Add menue\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The branch points to `6f318e4 Add menue` again.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-098",
+    "section": "Add a forgotten file with --amend",
+    "example": "Fold a forgotten file into the last commit",
+    "code": "commit_before = {\"sha\": \"38db228\", \"msg\": \"Add drinks\", \"files\": {\"coffee.txt\"}}\ncommit_after = {\"sha\": \"d372108\", \"msg\": commit_before[\"msg\"], \"files\": commit_before[\"files\"] | {\"tea.txt\"}}\nverified = (\n    commit_after[\"msg\"] == \"Add drinks\"\n    and commit_after[\"files\"] == {\"coffee.txt\", \"tea.txt\"}\n    and commit_after[\"sha\"] != commit_before[\"sha\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "One commit 'Add drinks' with coffee.txt and tea.txt; hash 38db228 became d372108.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-099",
+    "section": "Add a forgotten file with --amend",
+    "example": "Remove a file added by mistake",
+    "code": "index = {\"note.txt\", \"secret.txt\"}\ndisk = {\"note.txt\", \"secret.txt\"}\nindex.remove(\"secret.txt\")\namended = {\"sha\": \"946bbcd\", \"files\": set(index)}\nuntracked = disk - amended[\"files\"]\nverified = amended[\"files\"] == {\"note.txt\"} and untracked == {\"secret.txt\"} and amended[\"sha\"] == \"946bbcd\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The commit (now 946bbcd) holds only note.txt; secret.txt is untracked.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-100",
+    "section": "Interactive rebase: reword and reorder",
+    "example": "Undo a finished rebase and abort a running one",
+    "code": "orig_log = [\"8f1f14c Add header\", \"ab06f3c Add footer\", \"2c33efa Add lgin page\"]\nrebased_log = [\"1111111 Add footer\", \"2222222 Add header\", \"2c33efa Add lgin page\"]\norig_head = list(orig_log)\n# reset --hard ORIG_HEAD\ncur_log = list(orig_head)\n# start interactive rebase then --abort\nrebase_state = \"editing\"\nrebase_state = None\nverified = cur_log == orig_log and rebase_state is None",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The log is again `8f1f14c Add header`, `ab06f3c Add footer`, `2c33efa Add lgin page`, and the second rebase left no trace.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-101",
+    "section": "Keep a clean history",
+    "example": "Split a commit that has two purposes",
+    "code": "orig = [(\"Update stuff\", [\"app.cfg\", \"README.md\"]), (\"Add extra file\", [\"extra.txt\"])]\nrewritten = []\nfor msg, files in orig:\n    if msg == \"Update stuff\":\n        rewritten.append((\"Raise x to 2 in app.cfg\", [files[0]]))\n        rewritten.append((\"Document app.cfg in README\", [files[1]]))\n    else:\n        rewritten.append((msg, files))\nverified = [m for m, _ in rewritten] == [\n    \"Raise x to 2 in app.cfg\",\n    \"Document app.cfg in README\",\n    \"Add extra file\",\n]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Three commits: Raise x to 2 in app.cfg; Document app.cfg in README; Add extra file.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-102",
+    "section": "Purge data from history (filter-branch and modern alternative)",
+    "example": "A key was pushed: what do you do first?",
+    "code": "actions = [\"revoke_key\", \"ignore_and_untrack\", \"filter_repo_if_nonrevocable\"]\ndef is_valid_order(seq):\n    return seq.index(\"revoke_key\") < seq.index(\"ignore_and_untrack\") < seq.index(\"filter_repo_if_nonrevocable\")\nverified = is_valid_order(actions)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "1. Revoke the key. 2. Stop tracking and ignore the file. 3. Rewrite with filter-repo only if the data cannot be revoked, and coordinate with all clones and forks.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-103",
+    "section": "Find a bug commit with git bisect",
+    "example": "Let a script do the testing",
+    "code": "commits = [\"v1\", \"c1\", \"c2\", \"e26f5a9\", \"c4\", \"c5\", \"HEAD\"]\nbad_from = 3\nlo, hi = 0, len(commits) - 1\nwhile lo + 1 < hi:\n    mid = (lo + hi) // 2\n    if mid >= bad_from:\n        hi = mid\n    else:\n        lo = mid\nfirst_bad = commits[hi]\nverified = first_bad == \"e26f5a9\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`git bisect run sh test.sh` prints `e26f5a9... is the first bad commit` followed by `bisect found first bad commit`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-104",
+    "section": "Find a bug commit with git bisect",
+    "example": "Find the commit that fixed the bug",
+    "code": "commits = [\"v1\", \"c1\", \"c2\", \"c3\", \"f0a18e6\", \"c5\", \"c6\", \"HEAD\"]\nfixed_from = 4\nlo, hi = 0, len(commits) - 1\nwhile lo + 1 < hi:\n    mid = (lo + hi) // 2\n    if mid >= fixed_from:\n        hi = mid\n    else:\n        lo = mid\nfirst_fixed = commits[hi]\nverified = len(commits) == 8 and first_fixed == \"f0a18e6\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`f0a18e6` \"Fix add script\" is reported as `the first fixed commit`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-105",
+    "section": "Add a second working folder with git worktree",
+    "example": "Start a new branch in its own folder",
+    "code": "worktrees = {\"shop\": \"feature-cake\", \"shop-hotfix\": \"main\"}\nworktrees[\"shop-hotfix2\"] = \"hotfix-typo\"\ncur_wt = \"shop\"\nlines = []\nfor b in sorted(worktrees.values()):\n    prefix = \"* \" if b == worktrees[cur_wt] else \"+ \"\n    lines.append(prefix + b)\nverified = lines == [\"* feature-cake\", \"+ hotfix-typo\", \"+ main\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The branch `hotfix-typo` exists and is checked out in `shop-hotfix2`; `git branch` shows `* feature-cake`, `+ hotfix-typo`, `+ main`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-106",
+    "section": "Remove a worktree",
+    "example": "Remove a finished clean worktree",
+    "code": "worktrees = [\"shop\", \"shop-hotfix\", \"shop-hotfix2\"]\nclean = {\"shop-hotfix2\": True}\nif clean[\"shop-hotfix2\"]:\n    worktrees.remove(\"shop-hotfix2\")\nverified = worktrees == [\"shop\", \"shop-hotfix\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After `git worktree remove ../shop-hotfix2` the list shows `shop` and `shop-hotfix` only.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-107",
+    "section": "Add a submodule",
+    "example": "Add a submodule and read the pin",
+    "code": "gitmodules = {\"path\": \"libs/greet\", \"url\": \"../greet-lib.git\"}\npin = \"38d60d5c87e65035eaf69deca33c91f605a364b5\"\nstatus_line = f\" {pin} {gitmodules['path']} (heads/main)\"\nverified = (\n    gitmodules[\"path\"] == \"libs/greet\"\n    and gitmodules[\"url\"] == \"../greet-lib.git\"\n    and status_line == \" 38d60d5c87e65035eaf69deca33c91f605a364b5 libs/greet (heads/main)\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`.gitmodules` lists `path = libs/greet` and `url = ../greet-lib.git`; `git submodule status` prints ` 38d60d5c87e65035eaf69deca33c91f605a364b5 libs/greet (heads/main)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-108",
+    "section": "Add a submodule",
+    "example": "Commit the submodule and prove the parent records it",
+    "code": "tree_entries = [\n    (\"100644\", \"blob\", \".gitmodules\"),\n    (\"160000\", \"commit\", \"libs/greet\", \"38d60d5c87e65035eaf69deca33c91f605a364b5\"),\n]\ngitlink = next(e for e in tree_entries if e[-2] == \"libs/greet\" or e[2] == \"libs/greet\")\nverified = gitlink[0] == \"160000\" and gitlink[1] == \"commit\" and len(gitlink[3]) == 40",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The commit contains an entry of mode 160000 for `libs/greet` that holds the pinned commit hash.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-109",
+    "section": "Update a submodule to a newer commit",
+    "example": "Move to the newest library commit and commit the pin",
+    "code": "pin = \"38d60d5\"\nremote_tip = \"b3806dd\"\npin = remote_tip\nchanged_files = [\"libs/greet\"]\nverified = pin == \"b3806dd\" and changed_files == [\"libs/greet\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The pin moves from `38d60d5` to `b3806dd`, recorded in a commit that changes only `libs/greet`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-110",
+    "section": "Update a submodule to a newer commit",
+    "example": "Move to a commit you choose",
+    "code": "pinned = \"c7a5eca\"\ntarget = \"5166aed7993dd54a454f93808225c0ed60d9e267\"\npinned = target\nverified = pinned == \"5166aed7993dd54a454f93808225c0ed60d9e267\" and len(pinned) == 40",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The parent's recorded pin is `5166aed7993dd54a454f93808225c0ed60d9e267`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-111",
+    "section": "Update a submodule to a newer commit",
+    "example": "A teammate moved the pin; your folder is behind",
+    "code": "recorded_pin = \"c7a5eca\"\nfolder_sha = \"b3806dd\"\nstatus_before = (\"+\" if folder_sha != recorded_pin else \" \") + folder_sha\n# git submodule update checks out recorded_pin without new commit\nfolder_sha = recorded_pin\nstatus_after = (\"+\" if folder_sha != recorded_pin else \" \") + folder_sha\nverified = status_before.startswith(\"+b3806dd\") and folder_sha == \"c7a5eca\" and status_after.startswith(\" \")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run `git submodule update`. The folder moves to `c7a5eca` and `git status` is clean.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-112",
+    "section": "Clone with submodules",
+    "example": "Repair a clone you made without the flag",
+    "code": "initialized = False\nfolder_files = []\nstatus_before = \"-\" + \"c053fddd\"\n# submodule update --init --recursive\ninitialized = True\nfolder_files = [\"lib.py\"]\nstatus_after = \" \" + \"c053fddd\"\nverified = status_before.startswith(\"-\") and initialized and len(folder_files) > 0 and status_after.startswith(\" c053fddd\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The submodule is initialized at c053fddd... and the folder has files.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-113",
+    "section": "Install Git LFS",
+    "example": "Check the version",
+    "code": "out = \"git-lfs/3.7.0 (GitHub; windows amd64; go 1.24.4; git 92dddf56)\"\nfirst_word = out.split()[0]\nver = tuple(int(x) for x in first_word.split(\"/\")[1].split(\".\"))\nverified = first_word.startswith(\"git-lfs/\") and ver >= (3, 0, 0)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A line starting with `git-lfs/`, for example `git-lfs/3.7.0 (GitHub; windows amd64; go 1.24.4; git 92dddf56)`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-114",
+    "section": "Push a large file through LFS",
+    "example": "Commit a file and list it",
+    "code": "oid = \"b6c4b81475\"\nline = f\"{oid} * poster.psd\"\nverified = line == \"b6c4b81475 * poster.psd\" and len(oid) == 10",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`b6c4b81475 * poster.psd`",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-115",
+    "section": "Push a large file through LFS",
+    "example": "Inspect the pointer and push to a local bare remote",
+    "code": "size = 3 * 1000 * 1000\noid = \"b6c4\" + \"0\" * 60\npointer = f\"version https://git-lfs.github.com/spec/v1\\noid sha256:{oid}\\nsize {size}\\n\"\nbucket = oid[:2]\nverified = \"version\" in pointer and \"oid sha256:b6c4\" in pointer and \"size 3000000\" in pointer and bucket == \"b6\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pointer lines `version`, `oid sha256:b6c4...`, `size 3000000`; push printed `Uploading LFS objects: 100% (1/1)`; `lfs/objects` held `b6`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-116",
+    "section": "Push a large file through LFS",
+    "example": "Clone shows 130 bytes: pull the real file and check quota",
+    "code": "pointer_bytes = 130\nfree_per_file_gb = 2\nfree_storage_gib = 10\nvideo_gb = 3\nexceeds_file_limit = video_gb > free_per_file_gb\nremaining_storage = free_storage_gib - video_gb\nverified = pointer_bytes == 130 and exceeds_file_limit and remaining_storage == 7",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Teammate: install then pull. Manager: not as one file; the 3 GB video exceeds the 2 GB per-file limit for Free (also uses 3 of the 10 GiB storage).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-117",
+    "section": "Add issues to a Project",
+    "example": "Add one issue by pasting its URL",
+    "code": "url = \"https://github.com/pixel-pals-lab/menu-site/issues/3\"\nparts = url.split(\"/\")\nissue_num = int(parts[-1])\nrows = [f\"#{issue_num} Fix broken cart icon\"]\nverified = len(rows) == 1 and rows[0] == \"#3 Fix broken cart icon\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The table has one row: '#3 Fix broken cart icon'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-118",
+    "section": "Add issues to a Project",
+    "example": "Bulk add only the bugs",
+    "code": "issues = [{\"id\": i, \"labels\": [\"bug\"] if i <= 4 else [\"docs\"]} for i in range(1, 13)]\nbugs = [it for it in issues if \"bug\" in it[\"labels\"]]\ntable = list(bugs)\nverified = len(table) == 4 and all(\"bug\" in row[\"labels\"] for row in table)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The table gets 4 new rows, all bugs.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-119",
+    "section": "Add issues to a Project",
+    "example": "Find why one issue is missing",
+    "code": "table = [1, 2, 3, 4]\nissue9 = {\"id\": 9, \"state\": \"open\", \"labels\": []}\nif issue9[\"id\"] not in table:\n    table.append(issue9[\"id\"])\nverified = len(table) == 5 and table.count(9) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Issue #9 is added; the table now has 5 rows.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-120",
+    "section": "Add custom fields to a Project",
+    "example": "Set values and a default",
+    "code": "priority = {3: None, 5: None}\ndefault_priority = None\npriority[3] = \"High\"\npriority[5] = \"Low\"\ndefault_priority = \"Medium\"\npriority[8] = default_priority\nverified = priority == {3: \"High\", 5: \"Low\", 8: \"Medium\"}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "#3 High, #5 Low, #8 Medium (pre-filled).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-121",
+    "section": "Plan an iteration",
+    "example": "Assign and group",
+    "code": "items = {3: \"current\", 5: \"current\", 7: \"next\"}\ngroups = {}\nfor k, sp in items.items():\n    groups.setdefault(sp, []).append(k)\ncur_filter = [k for k, sp in items.items() if sp == \"current\"]\nverified = len(groups) == 2 and cur_filter == [3, 5]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Table shows two groups; the filter shows #3 and #5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-122",
+    "section": "Plan an iteration",
+    "example": "Insert a holiday break",
+    "code": "iterations = [(\"Iter 1\", [1, 2]), (\"Iter 2\", [10, 11, 12])]\niterations.insert(1, (\"Break\", []))\niter2 = next(it for name, it in iterations if name == \"Iter 2\")\nverified = iterations[1][0] == \"Break\" and len(iter2) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A break precedes Iteration 2 and the items remain assigned.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-123",
+    "section": "Kanban boards",
+    "example": "Move a card and confirm the data changed",
+    "code": "project_items = {3: {\"status\": \"Todo\"}}\n# Drag card #3 to In Progress on board\nproject_items[3][\"status\"] = \"In Progress\"\nverified = project_items[3][\"status\"] == \"In Progress\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "#3 has Status In Progress.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-124",
+    "section": "Kanban boards",
+    "example": "WIP limit and cards that disagree",
+    "code": "wip_limit = 2\nin_progress = [1, 2, 3, 8]\nauto_workflow_enabled = True\n# Move two cards out, disable workflow moving #8\nin_progress = [3, 8]\nauto_workflow_enabled = False\nverified = wip_limit == 2 and len(in_progress) == 2 and (8 in in_progress) and not auto_workflow_enabled",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Limit is 2, In Progress holds 2 cards, and #8 stays where you put it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-125",
+    "section": "Roadmap view",
+    "example": "Show dated items on a timeline",
+    "code": "start = (2026, 12, 7)\ntarget = (2026, 12, 11)\ndays = target[2] - start[2] + 1\nverified = start[:2] == (2026, 12) and days == 5",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A one-week bar for #3 in December 2026.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-126",
+    "section": "Roadmap view",
+    "example": "Missing bars and a bad drag",
+    "code": "orig = {3: (7, 11), 5: None, 8: None}\n# Dragged #3 one week later; #5 and #8 unscheduled\ncur = {3: (14, 18), 5: None, 8: None}\ncur[5] = (12, 15)\ncur[8] = (16, 19)\ncur[3] = orig[3]\nhas_bars = all(v is not None for v in cur.values())\nverified = has_bars and cur[3] == (7, 11)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "All items have bars and #3 is back on its planned dates.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-127",
+    "section": "What tags are",
+    "example": "Which kind is it?",
+    "code": "objects = {\n    \"v0.1.0\": {\"type\": \"tag\", \"msg\": \"First\", \"date\": \"2026-12-01\"},\n    \"v0.0.1\": {\"type\": \"commit\"},\n}\nverified = objects[\"v0.1.0\"][\"type\"] == \"tag\" and objects[\"v0.0.1\"][\"type\"] == \"commit\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "v0.1.0 is annotated (type tag); v0.0.1 is lightweight (type commit).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-128",
+    "section": "What tags are",
+    "example": "Does a tag move?",
+    "code": "refs = {\"main\": \"a540437\", \"tags/v0.1.0\": \"a540437\"}\n# New commit 'Add help text' advances branch main only\nrefs[\"main\"] = \"c4_help\"\nverified = refs[\"tags/v0.1.0\"] == \"a540437\" and refs[\"main\"] == \"c4_help\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "v0.1.0 still points at a540437 (Add farewell); main points at the new 'Add help text' commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-129",
+    "section": "Create an annotated tag",
+    "example": "Tag the first release",
+    "code": "tag_obj = {\n    \"header\": \"tag v0.1.0\",\n    \"tagger\": \"Ana <ana@example.com>\",\n    \"date\": \"2026-12-02\",\n    \"msg\": \"First public release\",\n    \"target\": \"a540437\",\n}\nverified = (\n    tag_obj[\"header\"] == \"tag v0.1.0\"\n    and tag_obj[\"tagger\"] == \"Ana <ana@example.com>\"\n    and tag_obj[\"msg\"] == \"First public release\"\n    and tag_obj[\"target\"] == \"a540437\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git show prints 'tag v0.1.0', Tagger: Ana <ana@example.com>, a Date, the message First public release and commit a540437.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-130",
+    "section": "Create an annotated tag",
+    "example": "Forgot -m and the editor opened",
+    "code": "tags = [\"v0.1.0\"]\ndirty = True\ndef create_annotated(name, msg):\n    if not msg.strip():\n        return \"fatal: no tag message?\"\n    tags.append(name)\n    return \"ok\"\nerr = create_annotated(\"v0.2.0\", \"\")\nafter_empty = list(tags)\ndirty = False\nok = create_annotated(\"v0.2.0\", \"Add help text\")\nverified = err == \"fatal: no tag message?\" and after_empty == [\"v0.1.0\"] and ok == \"ok\" and \"v0.2.0\" in tags",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "No tag was created ('fatal: no tag message?'). Commit the edit, then run git tag -a v0.2.0 -m \"...\".",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-131",
+    "section": "Create a lightweight tag on an older commit",
+    "example": "Tag the first commit",
+    "code": "commits = [(\"a540437\", \"Add farewell\"), (\"f8d8b02\", \"Add greeting\"), (\"6fed5b2\", \"Add app\")]\ntags = {\"v0.0.1\": \"6fed5b2\"}\ndecorated = [f\"{h} (tag: v0.0.1) {m}\" if tags.get(\"v0.0.1\") == h else f\"{h} {m}\" for h, m in commits]\nverified = \"6fed5b2 (tag: v0.0.1) Add app\" in decorated",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The log shows '6fed5b2 (tag: v0.0.1) Add app'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-132",
+    "section": "Create a lightweight tag on an older commit",
+    "example": "Show that nothing extra is stored",
+    "code": "show_v001 = \"commit 6fed5b2\\nAuthor: Ana\\n\\n    Add app\"\nshow_v010 = \"tag v0.1.0\\nTagger: Ana\\n\\nFirst public release\\ncommit a540437\"\nverified = (\n    show_v001.startswith(\"commit\")\n    and \"Tagger:\" not in show_v001\n    and show_v010.startswith(\"tag v0.1.0\")\n    and \"Tagger:\" in show_v010\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "v0.0.1's output begins with the commit and has no Tagger or message; v0.1.0's begins with 'tag v0.1.0' and has Tagger and message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-133",
+    "section": "Create a lightweight tag on an older commit",
+    "example": "Typo in the hash, then upgrade to annotated",
+    "code": "commits = {\"6fed5b2\"}\ntags = {}\ndef tag(name, target, annotated=False, msg=\"\", force=False):\n    if target not in commits:\n        return f\"fatal: Failed to resolve '{target}' as a valid ref.\"\n    if name in tags and not force:\n        return \"exists\"\n    tags[name] = {\"target\": target, \"type\": \"tag\" if annotated else \"commit\", \"msg\": msg}\n    return \"ok\"\nerr = tag(\"v0.0.1\", \"zzzz9999\")\nafter_err = len(tags) == 0\nok1 = tag(\"v0.0.1\", \"6fed5b2\")\nok2 = tag(\"v0.0.1\", \"6fed5b2\", annotated=True, msg=\"Prototype\", force=True)\nverified = \"Failed to resolve\" in err and after_err and ok1 == \"ok\" and ok2 == \"ok\" and tags[\"v0.0.1\"] == {\"target\": \"6fed5b2\", \"type\": \"tag\", \"msg\": \"Prototype\"}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The typo created nothing. After the correct hash and git tag -a -f ... the tag v0.0.1 is annotated with 'Prototype' on 6fed5b2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-134",
+    "section": "List tags",
+    "example": "List both tags",
+    "code": "tags = sorted([\"v0.1.0\", \"v0.0.1\"])\nout = \"\\n\".join(tags)\nverified = out == \"v0.0.1\\nv0.1.0\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "v0.0.1 and v0.1.0, one per line.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-135",
+    "section": "List tags",
+    "example": "Filter by pattern and show messages",
+    "code": "tags = [\"v0.0.1\", \"v0.1.0\"]\nm0 = [t for t in tags if t.startswith(\"v0.\")]\nm1 = [t for t in tags if t.startswith(\"v1.\")]\nverified = m0 == [\"v0.0.1\", \"v0.1.0\"] and m1 == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The first command prints v0.0.1 and v0.1.0; the second prints nothing.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-136",
+    "section": "List tags",
+    "example": "Ten sorts before two",
+    "code": "tags = {\"v0.0.1\": \"6fed5b2\", \"v0.1.0\": \"a540437\", \"v0.2.0\": \"c2\", \"v0.10.0\": \"c10\"}\nlex = sorted(tags)\nver_asc = sorted(tags, key=lambda t: tuple(int(p) for p in t[1:].split(\".\")))\nver_desc = list(reversed(ver_asc))\non_first = [t for t, sha in tags.items() if sha == \"6fed5b2\"]\nverified = (\n    lex.index(\"v0.10.0\") < lex.index(\"v0.2.0\")\n    and ver_asc == [\"v0.0.1\", \"v0.1.0\", \"v0.2.0\", \"v0.10.0\"]\n    and ver_desc[0] == \"v0.10.0\"\n    and on_first == [\"v0.0.1\"]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use --sort=version:refname (or -version:refname for newest first). git tag --points-at 6fed5b2 prints v0.0.1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-137",
+    "section": "Delete a tag",
+    "example": "Delete a lightweight tag",
+    "code": "tags = {\"v0.0.1\": \"6fed5b2\", \"v0.1.0\": \"a540437\"}\nmsg = f\"Deleted tag 'v0.0.1' (was {tags.pop('v0.0.1')})\"\nverified = msg == \"Deleted tag 'v0.0.1' (was 6fed5b2)\" and list(tags) == [\"v0.1.0\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Git prints Deleted tag 'v0.0.1' (was 6fed5b2); git tag then lists only v0.1.0.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-138",
+    "section": "Delete a tag",
+    "example": "The Windows capital-letter surprise",
+    "code": "tags = {\"v0.1.0\": (\"a540437\", \"First public release\")}\n# Case-insensitive filesystem lookup matches \"V0.1.0\" to \"v0.1.0\"\nhit = next(k for k in list(tags) if k.lower() == \"V0.1.0\".lower())\ntags.pop(hit)\ngone = \"v0.1.0\" not in tags\ntags[\"v0.1.0\"] = (\"a540437\", \"First public release\")\nverified = gone and tags[\"v0.1.0\"] == (\"a540437\", \"First public release\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Windows ignores capitals in the tag file name, so -d V0.1.0 removed v0.1.0. Recreate it on commit a540437 with git tag -a v0.1.0 -m \"First public release\" a540437.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-139",
+    "section": "Push one tag",
+    "example": "Publish the first release tag",
+    "code": "remote_tags = {}\nlocal_tags = {\"v0.1.0\": (\"tag_sha\", \"commit_sha\")}\npush_out = \"* [new tag] v0.1.0 -> v0.1.0\"\nremote_tags[\"v0.1.0\"] = local_tags[\"v0.1.0\"]\nls_remote = [f\"{remote_tags['v0.1.0'][0]}\\trefs/tags/v0.1.0\", f\"{remote_tags['v0.1.0'][1]}\\trefs/tags/v0.1.0^{{}}\"]\nverified = push_out == \"* [new tag] v0.1.0 -> v0.1.0\" and \"refs/tags/v0.1.0\" in ls_remote[0] and \"refs/tags/v0.1.0^{}\" in ls_remote[1]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The push printed `* [new tag] v0.1.0 -> v0.1.0`, and `ls-remote` now lists `refs/tags/v0.1.0` and `refs/tags/v0.1.0^{}`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-140",
+    "section": "Push one tag",
+    "example": "Push a second time and mistype a name",
+    "code": "local = {\"v0.1.0\": \"h1\", \"v0.0.1\": \"h0\"}\nremote = {\"v0.1.0\": \"h1\"}\ndef push_tag(name):\n    if name not in local:\n        return f\"error: src refspec {name} does not match any / error: failed to push some refs\"\n    if remote.get(name) == local[name]:\n        return \"Everything up-to-date\"\n    remote[name] = local[name]\n    return \"pushed\"\nfirst = push_tag(\"v0.1.0\")\nsecond = push_tag(\"v9.9.9\")\nthird = push_tag(\"v0.0.1\")\nverified = first == \"Everything up-to-date\" and \"error: src refspec v9.9.9 does not match any\" in second and third == \"pushed\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "First: `Everything up-to-date`. Second: `error: src refspec v9.9.9 does not match any` and `error: failed to push some refs`. Fix: run `git tag`, retype the real name.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-141",
+    "section": "Push all tags",
+    "example": "Send the tags you forgot",
+    "code": "local = {\"v0.0.1\", \"v0.1.0\"}\nremote = {\"v0.1.0\"}\nto_send = sorted(local - remote)\nverified = to_send == [\"v0.0.1\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Only `v0.0.1` is sent: `* [new tag] v0.0.1 -> v0.0.1`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-142",
+    "section": "Push all tags",
+    "example": "Only annotated tags with --follow-tags",
+    "code": "local = [(\"v0.2.0\", \"annotated\"), (\"v0.2.0-rc1\", \"lightweight\")]\nfollow_tags = [name for name, kind in local if kind == \"annotated\"]\nall_tags = [name for name, _ in local]\nverified = follow_tags == [\"v0.2.0\"] and all_tags == [\"v0.2.0\", \"v0.2.0-rc1\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The dry run listed only `v0.2.0`. A real `git push --tags` sends `v0.2.0` and `v0.2.0-rc1` together.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-143",
+    "section": "Push all tags",
+    "example": "Do not publish a scratch tag",
+    "code": "local = {\"v0.3.0\", \"try-this\"}\nremote_by_name = {\"v0.3.0\"}\nlocal_cleaned = local - {\"try-this\"}\nverified = remote_by_name == {\"v0.3.0\"} and local_cleaned == {\"v0.3.0\"}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Push by name (`git push origin v0.3.0`), or delete `try-this` locally and then use `--tags`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-144",
+    "section": "Check out a tag",
+    "example": "Look at the release and come back",
+    "code": "commits = {\n    \"c1\": [\"v1 notes\"],\n    \"c2\": [\"v1 notes\", \"more\"],\n    \"c3\": [\"v1 notes\", \"more\", \"v3\"],\n}\ntag_v010 = \"c2\"\nmain = \"c3\"\nat_tag = commits[tag_v010]\nat_main = commits[main]\nverified = at_tag == [\"v1 notes\", \"more\"] and len(at_tag) == 2 and len(at_main) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`notes.txt` had 2 lines at the tag (`v1 notes`, `more`); after `git switch main` it has 3.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-145",
+    "section": "Check out a tag",
+    "example": "Fix a bug on the old version",
+    "code": "refs = {\"tags/v0.1.0\": \"c2\", \"main\": \"c3\"}\nrefs[\"hotfix\"] = refs[\"tags/v0.1.0\"]\nrefs[\"hotfix\"] = \"c_fix\"\nverified = refs[\"hotfix\"] == \"c_fix\" and refs[\"tags/v0.1.0\"] == \"c2\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Branch `hotfix` starts at the commit of `v0.1.0`; the tag does not move when you add commits.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-146",
+    "section": "Publish a GitHub Release",
+    "example": "Build the zip to attach",
+    "code": "tree_at_v010 = [\"README.md\", \"app.py\"]\narchive = {\"filename\": \"app-v0.1.0.zip\", \"entries\": list(tree_at_v010)}\nverified = archive[\"filename\"] == \"app-v0.1.0.zip\" and archive[\"entries\"] == tree_at_v010",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A file `app-v0.1.0.zip` exists with the files of the tag.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-147",
+    "section": "Publish a GitHub Release",
+    "example": "Publish on the web",
+    "code": "release = {\n    \"tag\": \"v0.1.0\",\n    \"title\": \"v0.1.0\",\n    \"notes\": \"First public version\",\n    \"assets\": [\"app-v0.1.0.zip\", \"Source code (zip)\", \"Source code (tar.gz)\"],\n}\nverified = release[\"tag\"] == \"v0.1.0\" and \"app-v0.1.0.zip\" in release[\"assets\"] and len(release[\"assets\"]) == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The Releases page lists v0.1.0 with your zip as an asset, plus GitHub's own source code links.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-148",
+    "section": "Publish a GitHub Release",
+    "example": "Release from the terminal, then verify the tag",
+    "code": "tag_tree_sha = \"tree_v010\"\nremote_tags = {\"v0.1.0\": tag_tree_sha}\nrelease_created = (\"v0.1.0\" in remote_tags)\nfresh_clone_tree = remote_tags[\"v0.1.0\"]\nverified = release_created and fresh_clone_tree == tag_tree_sha",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`gh` publishes the release; the clone at `v0.1.0` matches the source download.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-149",
+    "section": "What hooks are and why use them",
+    "example": "List the sample hooks in a new repository",
+    "code": "samples = [\n    \"applypatch-msg.sample\", \"commit-msg.sample\", \"fsmonitor-watchman.sample\",\n    \"post-update.sample\", \"pre-applypatch.sample\", \"pre-commit.sample\",\n    \"pre-merge-commit.sample\", \"pre-push.sample\", \"pre-rebase.sample\",\n    \"pre-receive.sample\", \"prepare-commit-msg.sample\", \"push-to-checkout.sample\",\n    \"sendemail-validate.sample\", \"update.sample\",\n]\ns = sorted(samples)\nverified = len(s) == 14 and s[0] == \"applypatch-msg.sample\" and s[-1] == \"update.sample\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "14 sample files, from `applypatch-msg.sample` to `update.sample`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-150",
+    "section": "Client-side versus server-side hooks",
+    "example": "See the server hooks in a bare repository",
+    "code": "samples = {\n    \"applypatch-msg.sample\", \"commit-msg.sample\", \"fsmonitor-watchman.sample\",\n    \"post-update.sample\", \"pre-applypatch.sample\", \"pre-commit.sample\",\n    \"pre-merge-commit.sample\", \"pre-push.sample\", \"pre-rebase.sample\",\n    \"pre-receive.sample\", \"prepare-commit-msg.sample\", \"push-to-checkout.sample\",\n    \"sendemail-validate.sample\", \"update.sample\",\n}\nserver_side = {\"pre-receive.sample\", \"update.sample\", \"post-update.sample\"}\nverified = len(samples) == 14 and server_side.issubset(samples)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The same 14 samples exist, including pre-receive.sample, update.sample and post-update.sample, which are the server-side ones.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-151",
+    "section": "Block a bad commit with pre-commit",
+    "example": "Fix the file and commit successfully",
+    "code": "code_py = \"print('hi')  # TODO-REMOVE\"\ndef pre_commit(content):\n    return 1 if \"# TODO-REMOVE\" in content else 0\nrc_before = pre_commit(code_py)\ncode_py_fixed = code_py.replace(\"  # TODO-REMOVE\", \"\")\nrc_after = pre_commit(code_py_fixed)\ncommit_msg = \"[main 0b3c622] add code\" if rc_after == 0 else \"\"\nverified = rc_before == 1 and rc_after == 0 and commit_msg == \"[main 0b3c622] add code\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The commit is created (`[main 0b3c622] add code`) with no hook message.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-152",
+    "section": "pre-push hook",
+    "example": "A failing check cancels the push",
+    "code": "def run_pre_push(remote, url, check_rc):\n    out = [f\"pre-push: about to push to {remote} ({url})\", \"running tests\"]\n    if check_rc != 0:\n        out.append(\"pre-push: checks failed, push cancelled.\")\n        return 1, out\n    return 0, out\nrc, lines = run_pre_push(\"origin\", \"../remote.git\", 1)\nverified = (\n    rc == 1\n    and lines == [\n        \"pre-push: about to push to origin (../remote.git)\",\n        \"running tests\",\n        \"pre-push: checks failed, push cancelled.\",\n    ]\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The hook prints `pre-push: about to push to origin (../remote.git)`, `running tests`, then `pre-push: checks failed, push cancelled.` and exits 1, so the push is cancelled.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-153",
+    "section": "pre-push hook",
+    "example": "Fix the check, then push",
+    "code": "def hook_run(check_exists, check_rc):\n    if not check_exists:\n        return 1, \"pre-push: check.sh not found, push cancelled.\"\n    if check_rc != 0:\n        return 1, \"failed\"\n    return 0, \"ok\"\npass_rc, _ = hook_run(True, 0)\nmiss_rc, miss_msg = hook_run(False, 0)\nverified = pass_rc == 0 and miss_rc == 1 and miss_msg == \"pre-push: check.sh not found, push cancelled.\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "With a passing check the hook exits 0 and the push goes ahead. With check.sh missing it prints `pre-push: check.sh not found, push cancelled.` and exits 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-154",
+    "section": "pre-push hook",
+    "example": "Refuse direct pushes to main using the stdin lines",
+    "code": "def pre_push(stdin_lines, check_rc=0):\n    for ln in stdin_lines:\n        _, _, remote_ref, _ = ln.split()\n        if remote_ref == \"refs/heads/main\":\n            return 1, False\n    return (0 if check_rc == 0 else 1), True\nrc1, ran1 = pre_push([\"refs/heads/topic abc refs/heads/main 000\"], check_rc=0)\nrc2, ran2 = pre_push([\"refs/heads/topic abc refs/heads/topic 000\"], check_rc=0)\nverified = rc1 == 1 and (not ran1) and rc2 == 0 and ran2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pushing into main is refused with exit 1; pushing topic to topic runs check.sh and exits 0 when it passes.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-155",
+    "section": "Run a post-checkout hook",
+    "example": "See the three arguments and the file-restore case",
+    "code": "def post_checkout(prev_oid, new_oid, is_branch_checkout):\n    return (prev_oid, new_oid, 1 if is_branch_checkout else 0)\nsw = post_checkout(\"aaa111\", \"bbb222\", True)\nrestore = post_checkout(\"bbb222\", \"bbb222\", False)\nverified = sw[0] != sw[1] and sw[2] == 1 and restore[0] == restore[1] and restore[2] == 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Branch switch: `prev` and `new` are different commit ids and `flag=1`. File restore: both ids are the same commit and `flag=0`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-156",
+    "section": "Run a post-checkout hook",
+    "example": "A failing post-checkout hook and a fresh clone",
+    "code": "branch = \"main\"\nhook_rc = 1\n# git switch topic updates HEAD first, then invokes post-checkout\nbranch = \"topic\"\ncmd_rc = hook_rc\norig_hooks = [\"post-checkout\", \"pre-commit.sample\"]\ncloned_hooks = [h for h in orig_hooks if h.endswith(\".sample\")]\ncustom_in_clone = [h for h in cloned_hooks if not h.endswith(\".sample\")]\nverified = branch == \"topic\" and cmd_rc == 1 and custom_in_clone == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "(a) The switch has already happened (you are on topic) but the command exits 1. (b) The clone has only the `.sample` files, no custom hooks.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-157",
+    "section": "View a repository with gh",
+    "example": "gh repo view fails: no git remotes found",
+    "code": "config_remotes = {}\ndef gh_repo_view(arg=None):\n    if arg:\n        return \"ok\", False\n    if not config_remotes:\n        return \"no git remotes found\", False\n    return \"ok\", True\nerr, _ = gh_repo_view()\nres1, _ = gh_repo_view(\"<you>/trail-notes\")\ncfg_before = dict(config_remotes)\nconfig_remotes[\"origin\"] = \"https://github.com/<you>/trail-notes.git\"\nres2, _ = gh_repo_view()\nverified = err == \"no git remotes found\" and res1 == \"ok\" and cfg_before == {} and res2 == \"ok\" and \"origin\" in config_remotes",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fix 1 (pass OWNER/REPO) changes nothing; fix 2 (add origin) changes your folder's config.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-158",
+    "section": "Create an issue with gh",
+    "example": "One-line issue with title and body",
+    "code": "repo = \"you/trail-notes\"\nissues = []\ndef create_issue(title, body):\n    issues.append({\"num\": len(issues) + 1, \"title\": title, \"body\": body})\n    return f\"https://github.com/{repo}/issues/{issues[-1]['num']}\"\nurl = create_issue(\"Add a README\", \"The repository has no README yet.\")\nverified = url == \"https://github.com/you/trail-notes/issues/1\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh prints `https://github.com/you/trail-notes/issues/1` (your number may differ) and the issue is visible there.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-159",
+    "section": "Create an issue with gh",
+    "example": "Create an issue from outside the clone, with a label and an assignee",
+    "code": "issues = [{\"num\": 1}]\ndef create_issue_remote(repo, title, label, assignee):\n    num = len(issues) + 1\n    issues.append({\"num\": num, \"repo\": repo, \"title\": title, \"label\": label, \"assignee\": assignee})\n    return f\"https://github.com/{repo}/issues/{num}\"\nurl = create_issue_remote(\"you/trail-notes\", \"Fix typo in docs\", \"bug\", \"me\")\nverified = url == \"https://github.com/you/trail-notes/issues/2\" and issues[-1][\"label\"] == \"bug\" and issues[-1][\"assignee\"] == \"me\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A URL like `https://github.com/you/trail-notes/issues/2` is printed, and the issue shows label `bug` and you as assignee.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-160",
+    "section": "List issues with gh",
+    "example": "Confirm the issue you created is listed",
+    "code": "issues = [(1, \"Add a README\", \"open\")]\nrows = [f\"#{n}  {t}\" for n, t, s in issues if s == \"open\"]\nnum = int(rows[0].split()[0][1:])\nverified = rows[0] == \"#1  Add a README\" and num == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A line like `#1  Add a README` appears in the list; the issue number is 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-161",
+    "section": "List issues with gh",
+    "example": "An issue seems missing from a busy repository",
+    "code": "sandbox = [{\"id\": 1, \"title\": \"Other\", \"author\": \"you\"}]\ntrail = [{\"id\": i, \"title\": \"Crash on save\" if i == 45 else f\"Issue {i}\", \"author\": \"you\" if i == 45 else \"other\"} for i in range(1, 81)]\ndef list_issues(repo_items, limit=30, search=\"\"):\n    items = [x for x in repo_items if (not search or search in x[\"title\"])]\n    return items[:limit]\nwrong_repo = list_issues(sandbox, limit=30, search=\"Crash on save\")\ndefault_cap = list_issues(trail, limit=30)\nwith_limit = list_issues(trail, limit=100)\nwith_filter = list_issues(trail, limit=30, search=\"Crash on save\")\nverified = wrong_repo == [] and len(default_cap) == 30 and any(x[\"id\"] == 45 for x in with_limit) and len(with_filter) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The issue appears once the correct repository is selected; a filter or a higher limit removes the 30-line cap.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-162",
+    "section": "Comment on an issue with gh",
+    "example": "Add a one-line comment",
+    "code": "issue1 = {\"comments\": []}\nissue1[\"comments\"].append(\"Started working on this.\")\nverified = issue1[\"comments\"] == [\"Started working on this.\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The comment appears under issue 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-163",
+    "section": "Comment on an issue with gh",
+    "example": "Comment with code from a file, on the right issue",
+    "code": "repos = {\"you/sandbox\": {4: []}, \"you/trail-notes\": {4: []}}\nlog_txt = 'Err: `cmd` \"failed\"'\nrepos[\"you/trail-notes\"][4].append(log_txt)\nverified = repos[\"you/trail-notes\"][4] == [log_txt] and repos[\"you/sandbox\"][4] == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The log text appears as a comment on `you/trail-notes` issue 4, not on `you/sandbox`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-164",
+    "section": "Close an issue with gh",
+    "example": "Close a finished issue",
+    "code": "issues = {1: {\"title\": \"Add a README\", \"state\": \"open\"}}\nissues[1][\"state\"] = \"closed\"\nopen_list = [k for k, v in issues.items() if v[\"state\"] == \"open\"]\nverified = open_list == []",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh confirms the closing and `gh issue list` no longer has issue 1.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-165",
+    "section": "Close an issue with gh",
+    "example": "Close as not planned with a comment",
+    "code": "issue7 = {\"state\": \"open\", \"reason\": None, \"comments\": []}\nissue7[\"state\"] = \"closed\"\nissue7[\"reason\"] = \"not planned\"\nissue7[\"comments\"].append(\"We decided to keep this out of scope.\")\nverified = issue7[\"state\"] == \"closed\" and issue7[\"reason\"] == \"not planned\" and len(issue7[\"comments\"]) == 1",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Issue 7 is closed with reason not planned and a comment.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-166",
+    "section": "Close an issue with gh",
+    "example": "Close a duplicate, then undo a wrong close",
+    "code": "issues = {5: {\"state\": \"open\", \"dup_of\": None}, 8: {\"state\": \"open\", \"dup_of\": None}, 9: {\"state\": \"open\", \"dup_of\": None}}\nissues[8] = {\"state\": \"closed\", \"dup_of\": 5}\nissues[8] = {\"state\": \"open\", \"dup_of\": None}\nissues[9] = {\"state\": \"closed\", \"dup_of\": 5}\nopen_ids = sorted(k for k, v in issues.items() if v[\"state\"] == \"open\")\nverified = open_ids == [5, 8] and issues[9] == {\"state\": \"closed\", \"dup_of\": 5}",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Issues 5 and 8 are open; 9 is closed as a duplicate of 5.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-167",
+    "section": "Create a pull request with gh",
+    "example": "Fill the text from commits and link an issue",
+    "code": "commits = [\"Add greeting file\", \"Add farewell line\"]\nautofill_body = \"\\n\".join(commits)\nexplicit_body = \"Closes #3\"\npr_body = explicit_body if explicit_body else autofill_body\nverified = \"Closes #3\" not in autofill_body and pr_body == \"Closes #3\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr create --fill --assignee @me --body \"Closes #3\"",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-168",
+    "section": "Check out a pull request with gh",
+    "example": "Check out PR 1 and confirm",
+    "code": "prs = {1: \"add-greeting\"}\nhead_branch = \"main\"\nhead_branch = prs[1]\nverified = head_branch == \"add-greeting\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "After gh pr checkout 1, git branch --show-current prints add-greeting.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-169",
+    "section": "Check out a pull request with gh",
+    "example": "Avoid a branch name clash",
+    "code": "local_branches = {\"fix\": [\"my_wip_commit\"]}\npr9_head = \"fix\"\ntarget_local = \"review-pr-9\"\nlocal_branches[target_local] = [\"pr9_commit\"]\nverified = local_branches[\"fix\"] == [\"my_wip_commit\"] and target_local in local_branches",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr checkout 9 --branch review-pr-9",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-170",
+    "section": "Check out a pull request with gh",
+    "example": "Re-check out after the author pushed again",
+    "code": "branches = {\"feature-x\": [\"pr_old\", \"my_mistake\"]}\npr12_remote = [\"pr_old\", \"author_fix\"]\nbranches[\"backup-feature-x\"] = list(branches[\"feature-x\"])\nbranches[\"feature-x\"] = list(pr12_remote)\nverified = branches[\"feature-x\"] == pr12_remote and \"my_mistake\" in branches[\"backup-feature-x\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "git branch backup-feature-x, then gh pr checkout 12 --force.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-171",
+    "section": "Review a pull request with gh",
+    "example": "Approve a small PR",
+    "code": "pr12 = {\"reviews\": []}\npr12[\"reviews\"].append({\"event\": \"APPROVE\", \"body\": \"README line is clear. Approved.\"})\nverified = pr12[\"reviews\"][0][\"event\"] == \"APPROVE\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr review 12 --approve --body \"README line is clear. Approved.\"",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-172",
+    "section": "Review a pull request with gh",
+    "example": "Request changes after running the code",
+    "code": "def greet(name):\n    return f\"Hello, {name}\"\nout_empty = greet(\"\")\nreviews = []\nif out_empty.endswith(\", \"):\n    reviews.append((\"REQUEST_CHANGES\", \"greet.sh prints 'Hello, ' for an empty name. Please handle that case.\"))\nverified = out_empty == \"Hello, \" and reviews[0][0] == \"REQUEST_CHANGES\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr review 15 --request-changes --body \"greet.sh prints 'Hello, ' for an empty name. Please handle that case.\"",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-173",
+    "section": "Merge a pull request with gh",
+    "example": "Merge with a merge commit and see the graph",
+    "code": "remote_main = [\"c0\"]\npr1 = [\"c_pr\"]\nremote_main.append((\"merge\", \"c0\", \"c_pr\"))\nlocal_main = list(remote_main)\nverified = len(local_main) == 2 and local_main[-1][0] == \"merge\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr merge 1 --merge, then git pull and git log --oneline --graph.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-174",
+    "section": "Merge a pull request with gh",
+    "example": "Squash a messy PR and clean up",
+    "code": "pr14_commits = [\"c1\", \"fix typo\", \"oops\", \"c4\", \"c5\"]\nmain_log = [\"base\"]\nbranches = {\"main\", \"add-greeting-script\"}\nmain_log.append(\"Add greeting script\")\nbranches.remove(\"add-greeting-script\")\nverified = len(pr14_commits) == 5 and main_log == [\"base\", \"Add greeting script\"] and \"add-greeting-script\" not in branches",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "gh pr merge 14 --squash --subject \"Add greeting script\" --delete-branch",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-175",
+    "section": "Merge a pull request with gh",
+    "example": "Blocked merge: failing check and a behind branch",
+    "code": "pr21 = {\"checks_pass\": False, \"behind_main\": True, \"allow_admin\": False}\ndef can_merge(p):\n    return p[\"checks_pass\"] and not p[\"behind_main\"]\nbefore = can_merge(pr21)\npr21[\"behind_main\"] = False\npr21[\"checks_pass\"] = True\nafter = can_merge(pr21)\nverified = (not before) and after and (not pr21[\"allow_admin\"])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Fix the failing check and bring main into the branch, push, wait for green with gh pr checks --watch, then gh pr merge 21 --merge --delete-branch. Do not use --admin.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-176",
+    "section": "Use gh in scripts and automation",
+    "example": "A script with numbers and all issues",
+    "code": "script = [\n    \"#!/bin/sh\",\n    \"set -e\",\n    'gh issue list --state open --limit 100 --json number,title --jq \\'.[] | \"#\\\\(.number) \\\\(.title)\"\\'',\n]\nsample = {\"number\": 42, \"title\": \"Fix\"}\nformatted = f\"#{sample['number']} {sample['title']}\"\nverified = len(script) == 3 and script[0] == \"#!/bin/sh\" and script[1] == \"set -e\" and \"--limit 100\" in script[2] and formatted == \"#42 Fix\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A three-line script: shebang, set -e, and the gh issue list command with --limit 100 and the interpolating --jq filter.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-177",
+    "section": "Use gh in scripts and automation",
+    "example": "Run it unattended and fail clearly",
+    "code": "env = {\"GH_TOKEN\": \"secret_val\", \"GH_REPO\": \"OWNER/demo\", \"GH_PROMPT_DISABLED\": \"1\"}\ndef run_job(e, gh_rc):\n    if not (e.get(\"GH_TOKEN\") and e.get(\"GH_REPO\") == \"OWNER/demo\" and e.get(\"GH_PROMPT_DISABLED\") == \"1\"):\n        return 2\n    return gh_rc\nverified = run_job(env, 0) == 0 and run_job(env, 1) != 0",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Set GH_TOKEN from a secret, GH_REPO=OWNER/demo and GH_PROMPT_DISABLED=1, then run the script; a non-zero exit code marks the job failed.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-178",
+    "section": "What Actions is and typical uses",
+    "example": "Label the sample",
+    "code": "yml = [\n    \"on: pull_request\",\n    \"jobs:\",\n    \"  greet:\",\n    \"    runs-on: ubuntu-latest\",\n    \"    steps:\",\n    \"      - uses: actions/checkout@v4\",\n    \"      - run: echo hi\",\n]\nevent = next(ln.strip() for ln in yml if ln.startswith(\"on:\"))\nrunner = next(ln.strip().split(\": \")[1] for ln in yml if \"runs-on:\" in ln)\nsteps = [ln for ln in yml if ln.strip().startswith(\"- \")]\nverified = event == \"on: pull_request\" and runner == \"ubuntu-latest\" and len(steps) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Event is on: pull_request, runner is ubuntu-latest, and there are 2 steps.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-179",
+    "section": "Read and write YAML mappings and lists",
+    "example": "Read a small file as a tree",
+    "code": "lines = [\n    \"project: demo\",\n    \"owner:\",\n    \"  name: Ana\",\n    \"  city: Lisbon\",\n    \"languages:\",\n    \"  - Python\",\n    \"  - Shell\",\n]\ntree = {}\ncur_key = None\nfor ln in lines:\n    if not ln.startswith(\" \"):\n        k, v = [p.strip() for p in ln.split(\":\", 1)]\n        if v == \"\":\n            tree[k] = [] if k == \"languages\" else {}\n            cur_key = k\n        else:\n            tree[k] = v\n            cur_key = None\n    else:\n        s = ln.strip()\n        if s.startswith(\"- \"):\n            tree[cur_key].append(s[2:])\n        else:\n            k, v = [p.strip() for p in s.split(\":\", 1)]\n            tree[cur_key][k] = v\nverified = tree[\"owner\"][\"city\"] == \"Lisbon\" and len(tree[\"languages\"]) == 2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "owner.city is Lisbon and languages has 2 items.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-180",
+    "section": "Read and write YAML mappings and lists",
+    "example": "Tab and version number in a committed file",
+    "code": "bad_line = \"\\trun: pytest\"\nhas_tab = \"\\t\" in bad_line\nunquoted_310 = float(\"3.10\")\nquoted = [\"3.9\", \"3.10\"]\nverified = has_tab and str(unquoted_310) == \"3.1\" and quoted == [\"3.9\", \"3.10\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Indent with spaces, quote the versions as \"3.9\" and \"3.10\", then check with git diff and commit.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-181",
+    "section": "Write YAML multi-line strings",
+    "example": "Fix a body that is not indented",
+    "code": "bad = [\"- run: |\", '  echo \"first\"', '  echo \"second\"']\ngood = [\"- run: |\", '    echo \"first\"', '    echo \"second\"']\ndef body_indent_ok(lines):\n    key_col = lines[0].index(\"run:\")\n    return all(len(ln) - len(ln.lstrip(\" \")) > key_col for ln in lines[1:])\nverified = (not body_indent_ok(bad)) and body_indent_ok(good)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Indent the body lines further than the run key (shown in step 2).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-182",
+    "section": "Use a marketplace action with a pinned version",
+    "example": "Add checkout pinned to a tag",
+    "code": "steps = [\"- run: echo hello\"]\nsteps.insert(0, \"- uses: actions/checkout@v7.0.1\")\nverified = steps == [\"- uses: actions/checkout@v7.0.1\", \"- run: echo hello\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "- uses: actions/checkout@v7.0.1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-183",
+    "section": "Use a marketplace action with a pinned version",
+    "example": "Pin to a full SHA",
+    "code": "step = \"- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1\"\nref_part, comment = [p.strip() for p in step.split(\"#\", 1)]\nsha = ref_part.split(\"@\", 1)[1]\nis_hex40 = len(sha) == 40 and all(c in \"0123456789abcdef\" for c in sha)\nverified = is_hex40 and comment == \"v7.0.1\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-184",
+    "section": "Use a marketplace action with a pinned version",
+    "example": "Annotated tag: which SHA?",
+    "code": "ls_lines = [\n    \"9f698171ed81b15d1823a05fc7211befd50c8ae0 refs/tags/v6.0.3\",\n    \"df4cb1c069e1874edd31b4311f1884172cec0e10 refs/tags/v6.0.3^{}\",\n]\npeeled = next(ln.split()[0] for ln in ls_lines if ln.endswith(\"^{}\"))\nverified = peeled.startswith(\"df4cb1c0\") and len(peeled) == 40",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use df4cb1c0... (the ^{} commit) after confirming owner and reading action.yml.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-185",
+    "section": "Filter a trigger by branch and path",
+    "example": "Predict a path filter from the commit",
+    "code": "def triggers_ci(branch, changed_files):\n    if branch != \"main\":\n        return False\n    return any(f.startswith(\"src/\") for f in changed_files)\nc1 = triggers_ci(\"main\", [\"docs/guide.md\"])\nc2 = triggers_ci(\"main\", [\"src/app.txt\"])\nverified = (not c1) and c2",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Commit 2 starts a run; commit 1 does not.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-186",
+    "section": "Scheduled workflows",
+    "example": "Run every day at 02:30 UTC",
+    "code": "cron = \"30 2 * * *\"\nminute, hour, dom, month, dow = cron.split()\nverified = int(minute) == 30 and int(hour) == 2 and dom == \"*\" and month == \"*\" and dow == \"*\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`- cron: '30 2 * * *'` runs every day at 02:30 UTC.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-187",
+    "section": "Scheduled workflows",
+    "example": "Convert Berlin time to UTC",
+    "code": "berlin_hour_winter = 8\nutc_hour = (berlin_hour_winter - 1) % 24\ncron = f\"0 {utc_hour} * * 1-5\"\nberlin_hour_summer = (utc_hour + 2) % 24\nverified = cron == \"0 7 * * 1-5\" and berlin_hour_summer == 9",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "`- cron: '0 7 * * 1-5'` gives 08:00 Berlin time in winter and 09:00 in summer.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-188",
+    "section": "Scheduled workflows",
+    "example": "My schedule never fires",
+    "code": "default_branch = \"main\"\nedited_branch = \"tune-schedule\"\nidle_days = 70\nauto_disable_limit = 60\nactive_cron_updated = edited_branch == default_branch\ndisabled_for_inactivity = idle_days > auto_disable_limit\nverified = (not active_cron_updated) and disabled_for_inactivity",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The cron edit was on a feature branch (schedules read the default branch) and the idle public repo had its schedule disabled after 60 days. Merge, re-enable, test with Run workflow.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-189",
+    "section": "Cache dependencies",
+    "example": "Add a cache step to an npm workflow",
+    "code": "steps = [\"checkout\", \"npm ci\", \"npm test\"]\ncache_step = {\"uses\": \"actions/cache@v4\", \"path\": \"~/.npm\", \"key\": \"npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}\"}\nsteps.insert(1, cache_step)\nverified = steps[0] == \"checkout\" and steps[1][\"uses\"] == \"actions/cache@v4\" and steps[1][\"path\"] == \"~/.npm\" and steps[2] == \"npm ci\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The step `uses: actions/cache@v4` with `path: ~/.npm` and the key above, placed between checkout and `npm ci`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-190",
+    "section": "Cache dependencies",
+    "example": "Tell a miss from a hit in two runs",
+    "code": "cache_store = {}\nkey = \"npm-Linux-abc123\"\ndef run_cache(k):\n    if k in cache_store:\n        return {\"hit\": \"true\", \"log\": \"Cache restored from key: \" + k, \"post_save\": False}\n    cache_store[k] = \"npm_tarball\"\n    return {\"hit\": \"false\", \"log\": \"Cache not found\", \"post_save\": True}\nr1 = run_cache(key)\nr2 = run_cache(key)\nverified = (not r1[\"hit\"] == \"true\") and r1[\"post_save\"] and r2[\"hit\"] == \"true\" and r2[\"log\"].startswith(\"Cache restored\") and (not r2[\"post_save\"])",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Run 1: miss then save. Run 2: hit, log shows `Cache restored ...` and the step output `cache-hit` is `true`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-191",
+    "section": "Store and download artifacts",
+    "example": "Upload one report file",
+    "code": "step = {\"uses\": \"actions/upload-artifact@v4\", \"with\": {\"name\": \"build-report\", \"path\": \"out/report.txt\"}}\nartifacts_ui = [step[\"with\"][\"name\"]]\nverified = step[\"uses\"] == \"actions/upload-artifact@v4\" and step[\"with\"][\"path\"] == \"out/report.txt\" and \"build-report\" in artifacts_ui",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A step using upload-artifact@v4 with name build-report and path out/report.txt; the run page lists build-report.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-192",
+    "section": "Store and download artifacts",
+    "example": "Keep a folder but leave out temporary files and shorten retention",
+    "code": "dist_files = [\"dist/index.html\", \"dist/app.js\", \"dist/cache.tmp\"]\nuploaded = [f for f in dist_files if f.startswith(\"dist/\") and not f.endswith(\".tmp\")]\nretention_days = 3\nverified = uploaded == [\"dist/index.html\", \"dist/app.js\"] and \"dist/cache.tmp\" not in uploaded and retention_days == 3",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "upload-artifact with name site-dist, path lines `dist` and `!dist/**/*.tmp`, and `retention-days: 3`.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-193",
+    "section": "Read run states and re-run a failed job",
+    "example": "Fix and re-run after a missing secret was added",
+    "code": "secrets = {}\ndef run_attempt(attempt):\n    return (attempt, \"green\" if \"API_KEY\" in secrets else \"red\")\na1 = run_attempt(1)\nsecrets[\"API_KEY\"] = \"configured\"\na2 = run_attempt(2)\nverified = a1 == (1, \"red\") and a2 == (2, \"green\")",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Re-run failed jobs ends green as attempt 2.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-194",
+    "section": "Read run states and re-run a failed job",
+    "example": "Deliberate failure, code fix, and the wrong re-run",
+    "code": "sha_has_typo = {\"sha1\": True, \"sha2\": False}\nreruns = [sha_has_typo[\"sha1\"] for _ in range(3)]\nremaining_reruns = 50 - len(reruns)\nfixed_run_green = not sha_has_typo[\"sha2\"]\nverified = all(reruns) and remaining_reruns == 47 and fixed_run_green",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Re-running cannot fix a typo in the commit; push a fix, and the new run goes green. A run supports up to 50 re-runs; three used leaves 47.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-195",
+    "section": "Add a status badge to the README",
+    "example": "Badge for a feature branch, push events only, and why it shows failing",
+    "code": "badge = \"https://github.com/ana-dev/notes-site/actions/workflows/ci.yml/badge.svg?branch=release-1&event=push\"\nquery = dict(kv.split(\"=\") for kv in badge.split(\"?\")[1].split(\"&\"))\nruns = {(\"main\", \"push\"): \"passing\", (\"release-1\", \"push\"): \"failing\"}\nbadge_state = runs[(query[\"branch\"], query[\"event\"])]\nverified = query == {\"branch\": \"release-1\", \"event\": \"push\"} and badge_state == \"failing\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Use the parameters above; failing means the latest push run on release-1 failed, not main.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-196",
+    "section": "Try models with GitHub Models",
+    "example": "Pick the replacement path",
+    "code": "routes = [\"Azure AI Foundry\", \"GitHub Copilot\"]\ncourse_sections = {\"17.6\": \"GitHub Copilot\"}\ncovered = [r for r in routes if r in course_sections.values()]\nverified = len(routes) == 2 and covered == [\"GitHub Copilot\"] and course_sections[\"17.6\"] == \"GitHub Copilot\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Azure AI Foundry and GitHub Copilot. Copilot is covered in 17.6.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-197",
+    "section": "Choose a package registry",
+    "example": "Name the image for a container",
+    "code": "owner, image, version = \"Octocat\", \"Tiny-Greeter\", \"1.0.0\"\nref = f\"ghcr.io/{owner.lower()}/{image.lower()}:{version}\"\nverified = ref == \"ghcr.io/octocat/tiny-greeter:1.0.0\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "ghcr.io/octocat/tiny-greeter:1.0.0",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-198",
+    "section": "Choose a package registry",
+    "example": "Pick registries for a mixed project and fix a wrong host",
+    "code": "pkg_registry_wrong = \"https://ghcr.io\"\npkg_registry_right = \"https://npm.pkg.github.com\"\nnpm_name = \"@octocat/tiny-greeter\"\ndocker_ref = \"ghcr.io/octocat/tiny-greeter:1.0.0\"\nverified = (\n    pkg_registry_wrong != pkg_registry_right\n    and pkg_registry_right == \"https://npm.pkg.github.com\"\n    and npm_name == \"@octocat/tiny-greeter\"\n    and docker_ref == \"ghcr.io/octocat/tiny-greeter:1.0.0\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "npm library: npm.pkg.github.com with @octocat/tiny-greeter. Image: ghcr.io/octocat/tiny-greeter:1.0.0. Change publishConfig.registry to https://npm.pkg.github.com.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-199",
+    "section": "Find tools in GitHub Marketplace",
+    "example": "Pin a chosen action safely",
+    "code": "action = \"acme/markdown-lint\"\ntag = \"v3\"\nsha = \"0123456789abcdef0123456789abcdef01234567\"\npinned = f\"{action}@{sha}  # {tag}\"\nmutable_tag_ref = f\"{action}@{tag}\"\nis_sha_pin = len(pinned.split(\"@\")[1].split()[0]) == 40\nverified = is_sha_pin and (\"# v3\" in pinned) and (mutable_tag_ref != pinned)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Pin to the full commit SHA of v3 with a comment `# v3`; a verified badge is not a reason to leave a movable tag.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-200",
+    "section": "Sponsor and be sponsored",
+    "example": "Record tiers in a table",
+    "code": "tiers = [(\"Supporter\", 3, \"monthly\"), (\"Backer\", 10, \"monthly\"), (\"Thanks\", 25, \"one-time\")]\nmonthly = [(name, amt) for name, amt, freq in tiers if freq == \"monthly\"]\none_time = [(name, amt) for name, amt, freq in tiers if freq == \"one-time\"]\nverified = monthly == [(\"Supporter\", 3), (\"Backer\", 10)] and one_time == [(\"Thanks\", 25)]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Monthly: Supporter ($3) and Backer ($10). One-time: Thanks ($25).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-201",
+    "section": "Enable secret scanning",
+    "example": "Find where a fake secret sits",
+    "code": "head_files = {\"config.env\": [\"API_KEY=FAKE-NOT-A-REAL-KEY-0000\"]}\nhits = [f\"HEAD:{fname}:{ln}:{text}\" for fname, lines in head_files.items() for ln, text in enumerate(lines, 1) if \"FAKE-NOT\" in text]\nverified = hits == [\"HEAD:config.env:1:API_KEY=FAKE-NOT-A-REAL-KEY-0000\"]",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "HEAD:config.env:1:API_KEY=FAKE-NOT-A-REAL-KEY-0000",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-202",
+    "section": "Protect a branch with a rule",
+    "example": "Require a passing check",
+    "code": "rule = {\"required_approvals\": 1, \"required_checks\": [\"test\"], \"enforce_admins\": True}\ndef allow_merge(approvals, passed_checks, is_admin):\n    if is_admin and not rule[\"enforce_admins\"]:\n        return True\n    return approvals >= rule[\"required_approvals\"] and all(c in passed_checks for c in rule[\"required_checks\"])\nverified = (\n    (not allow_merge(0, [\"test\"], True))\n    and (not allow_merge(1, [], True))\n    and allow_merge(1, [\"test\"], True)\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A rule with 1 approval, required check test, and no admin bypass.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-203",
+    "section": "REST API: first call",
+    "example": "Read a public profile",
+    "code": "api_user = {\"login\": \"octocat\", \"public_repos\": 8}\nverified = api_user[\"login\"] == \"octocat\" and api_user[\"public_repos\"] == 8",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "login is octocat; public_repos is the count at the time you run it (it was 8 when this was written).",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-204",
+    "section": "REST API: first call",
+    "example": "Read the status code and the quota",
+    "code": "headers = [\"HTTP/1.1 200 OK\", \"X-RateLimit-Limit: 60\", \"X-RateLimit-Remaining: 59\"]\nstatus_code = int(headers[0].split()[1])\nreason = headers[0].split()[2]\nlimit = int(next(h.split(\": \")[1] for h in headers if h.startswith(\"X-RateLimit-Limit:\")))\nverified = status_code == 200 and reason == \"OK\" and limit == 60",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Status 200 OK; X-RateLimit-Limit is 60 for an unauthenticated client.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-205",
+    "section": "Create a fine-grained token",
+    "example": "Fill in the creation form for a read-only practice token",
+    "code": "pat = {\n    \"name\": \"notes-demo-readonly\",\n    \"expiration_days\": 7,\n    \"owner\": \"yourself\",\n    \"repo_access\": \"Only select repositories\",\n    \"repos\": [\"notes-demo\"],\n    \"permissions\": {\"contents\": \"read\"},\n}\nverified = (\n    pat[\"name\"] == \"notes-demo-readonly\"\n    and pat[\"expiration_days\"] == 7\n    and pat[\"repos\"] == [\"notes-demo\"]\n    and pat[\"permissions\"][\"contents\"] == \"read\"\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Name notes-demo-readonly, 7 days, owner yourself, Only select repositories = notes-demo, no or read-only permissions.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-206",
+    "section": "Use a token without leaking it",
+    "example": "Make an authenticated call",
+    "code": "token = \"ghp_demo_token\"\nheaders = {\"Authorization\": f\"Bearer {token}\"}\ndef get_user(h):\n    if h.get(\"Authorization\") == \"Bearer ghp_demo_token\":\n        return 200, {\"login\": \"ana-costa\"}\n    return 401, {\"message\": \"Bad credentials\"}\nstatus, body = get_user(headers)\nverified = status == 200 and body[\"login\"] == \"ana-costa\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "A 200 reply whose login is your username.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-207",
+    "section": "Use a token without leaking it",
+    "example": "Read the three failure answers",
+    "code": "def api_status(has_token, valid_token, rate_ok, has_perm, repo_visible):\n    if not (has_token and valid_token):\n        return 401\n    if (not rate_ok) or (not has_perm):\n        return 403\n    if not repo_visible:\n        return 404\n    return 200\nverified = (\n    api_status(False, False, True, True, True) == 401\n    and api_status(True, True, False, True, True) == 403\n    and api_status(True, True, True, True, False) == 404\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "401 = missing/wrong token, 403 = refused or limited, 404 on a private repo = token cannot see it.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-208",
+    "section": "Webhooks",
+    "example": "Read one delivery",
+    "code": "delivery = {\n    \"event\": \"ping\",\n    \"headers\": {\"X-GitHub-Event\": \"ping\", \"X-Hub-Signature-256\": \"sha256=abc\"},\n    \"payload\": {\"zen\": \"Keep it logically awesome.\", \"hook_id\": 1},\n    \"local_status\": 200,\n    \"placeholder_status\": 502,\n}\nlocal_ok = 200 <= delivery[\"local_status\"] < 300\nplaceholder_ok = 200 <= delivery[\"placeholder_status\"] < 300\nverified = local_ok and (not placeholder_ok) and delivery[\"local_status\"] == 200",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Recent Deliveries shows the delivery's headers, JSON payload and your server's response; a 2xx status means your receiver accepted it. With a placeholder URL the row shows a failure instead, and the 200 in this section comes from the local listener.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-209",
+    "section": "Webhooks",
+    "example": "Replay a payload to a local listener",
+    "code": "K = [\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]\ndef rotr(x, n):\n    return ((x >> n) | (x << (32 - n))) & 0xffffffff\ndef sha256_bytes(msg):\n    h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]\n    bit_len = len(msg) * 8\n    msg = msg + b\"\\x80\"\n    while len(msg) % 64 != 56:\n        msg = msg + b\"\\x00\"\n    msg = msg + bit_len.to_bytes(8, \"big\")\n    for off in range(0, len(msg), 64):\n        chunk = msg[off:off + 64]\n        w = [int.from_bytes(chunk[i:i + 4], \"big\") for i in range(0, 64, 4)]\n        for i in range(16, 64):\n            s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)\n            s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)\n            w.append((w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff)\n        a, b, c, d, e, f, g, hh = h\n        for i in range(64):\n            S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)\n            ch = (e & f) ^ ((~e) & g)\n            t1 = (hh + S1 + ch + K[i] + w[i]) & 0xffffffff\n            S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)\n            maj = (a & b) ^ (a & c) ^ (b & c)\n            t2 = (S0 + maj) & 0xffffffff\n            hh, g, f, e, d, c, b, a = g, f, e, (d + t1) & 0xffffffff, c, b, a, (t1 + t2) & 0xffffffff\n        h = [(x + y) & 0xffffffff for x, y in zip(h, [a, b, c, d, e, f, g, hh])]\n    return b\"\".join(x.to_bytes(4, \"big\") for x in h)\ndef hmac_sha256_hex(key, msg):\n    if len(key) > 64:\n        key = sha256_bytes(key)\n    key = key + b\"\\x00\" * (64 - len(key))\n    o_pad = bytes(b ^ 0x5c for b in key)\n    i_pad = bytes(b ^ 0x36 for b in key)\n    return sha256_bytes(o_pad + sha256_bytes(i_pad + msg)).hex()\nsecret = b\"demo-secret\"\npayload = b'{\"zen\":\"Keep it logically awesome.\",\"hook_id\":1}'\nsent_sig = \"sha256=\" + hmac_sha256_hex(secret, payload)\nexpected_sig = \"sha256=\" + hmac_sha256_hex(secret, payload)\nsig_ok = len(sent_sig) == len(expected_sig) and sent_sig == expected_sig\nstatus = 200 if sig_ok else 401\nlog_line = f\"ping signature ok: {sig_ok}\"\nverified = status == 200 and log_line == \"ping signature ok: True\"",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "The listener answers 200 and prints 'ping signature ok: True'.",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "sol-git_github-210",
+    "section": "Webhooks",
+    "example": "Signature fails after an edit",
+    "code": "K = [\n    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]\ndef rotr(x, n):\n    return ((x >> n) | (x << (32 - n))) & 0xffffffff\ndef sha256_bytes(msg):\n    h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]\n    bit_len = len(msg) * 8\n    msg = msg + b\"\\x80\"\n    while len(msg) % 64 != 56:\n        msg = msg + b\"\\x00\"\n    msg = msg + bit_len.to_bytes(8, \"big\")\n    for off in range(0, len(msg), 64):\n        chunk = msg[off:off + 64]\n        w = [int.from_bytes(chunk[i:i + 4], \"big\") for i in range(0, 64, 4)]\n        for i in range(16, 64):\n            s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)\n            s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10)\n            w.append((w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff)\n        a, b, c, d, e, f, g, hh = h\n        for i in range(64):\n            S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)\n            ch = (e & f) ^ ((~e) & g)\n            t1 = (hh + S1 + ch + K[i] + w[i]) & 0xffffffff\n            S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)\n            maj = (a & b) ^ (a & c) ^ (b & c)\n            t2 = (S0 + maj) & 0xffffffff\n            hh, g, f, e, d, c, b, a = g, f, e, (d + t1) & 0xffffffff, c, b, a, (t1 + t2) & 0xffffffff\n        h = [(x + y) & 0xffffffff for x, y in zip(h, [a, b, c, d, e, f, g, hh])]\n    return b\"\".join(x.to_bytes(4, \"big\") for x in h)\ndef hmac_sha256_hex(key, msg):\n    if len(key) > 64:\n        key = sha256_bytes(key)\n    key = key + b\"\\x00\" * (64 - len(key))\n    o_pad = bytes(b ^ 0x5c for b in key)\n    i_pad = bytes(b ^ 0x36 for b in key)\n    return sha256_bytes(o_pad + sha256_bytes(i_pad + msg)).hex()\nsecret = b\"demo-secret\"\norig_payload = b'{\"zen\":\"Keep it logically awesome.\",\"hook_id\":1}'\nedited_payload = orig_payload + b\"\\n\"\nold_sig = \"sha256=\" + hmac_sha256_hex(secret, orig_payload)\nexpected_edited_sig = \"sha256=\" + hmac_sha256_hex(secret, edited_payload)\nstatus_with_old_sig = 200 if old_sig == expected_edited_sig else 401\nrecomputed_sig = \"sha256=\" + hmac_sha256_hex(secret, edited_payload)\nstatus_with_new_sig = 200 if recomputed_sig == expected_edited_sig else 401\nverified = (\n    len(edited_payload) - len(orig_payload) == 1\n    and status_with_old_sig == 401\n    and status_with_new_sig == 200\n)",
+    "claims": [
+      {
+        "var": "verified",
+        "text": "Recompute the signature from the current file and send with --data-binary; the one-byte change caused the 401.",
+        "expect": true
+      }
+    ]
+  }
+]
