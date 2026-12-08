@@ -319,8 +319,8 @@ res.notes = [home.plainNote('Work through sec-1-3 next.', outline), home.plainNo
              home.plainNote('Read the whole well-known proof.', outline), home.plainNote('', outline)];
 console.log(JSON.stringify(res));
 """)
-    assert out['ids'] == ['home', 'degree', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
-    assert out['tabs'] == ['home', 'degree', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio']
+    assert out['ids'] == ['home', 'degree', 'paths', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
+    assert out['tabs'] == ['home', 'degree', 'paths', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio']
     for label in out['labels']:
         assert re.fullmatch(r'[A-Z][a-z]+(?: [a-z]+)*', label), label
     assert out['studio'].endswith('/ui/app/content-studio.mjs') and out['study'].endswith('/ui/app/views/study.mjs')

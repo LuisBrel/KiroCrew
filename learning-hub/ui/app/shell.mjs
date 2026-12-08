@@ -8,6 +8,12 @@ import {installBugReporter} from './bug-reporter.mjs';
 import {VIEWS, viewById, mountView} from './views/index.mjs';
 import {outlineStats, findSection, percent, formatMinutes, READING_WIDTHS, readReadingWidth, writeReadingWidth, setReadingWidth, readCoursePlace, courseCompletion} from './store.mjs';
 
+const CORE_COURSE_IDS = new Set([
+  'math-analysis', 'computer-vision', 'statistics', 'artificial-intelligence',
+  'german', 'python', 'cloud-computing', 'oop-functional-python', 'sql-databases',
+  'german-c1', 'spanish', 'research-methods',
+  'interdisciplinary-knowledge', 'communication-business',
+]);
 const TAB_VIEWS = VIEWS.filter(v => v.placement === 'tab');
 const SIDE_VIEWS = VIEWS.filter(v => v.placement === 'side');
 const SIDEBAR_ONLY_VIEWS = new Set(['notes', 'sources', 'owner']);
@@ -528,19 +534,34 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
         list),
       actions: [{label: 'Cancel', value: null}],
     });
+    function choiceRow(c) {
+      const prog = courseCompletion(c, s.course, storage);
+      const rightMeta = c.id === s.route.course ? 'Open now' : (formatMinutes(c.weekMinutes) ? `This week: ${formatMinutes(c.weekMinutes)}` : prog.shortStatus);
+      return h('li', null, h('button', {type: 'button', class: 'lh-choice',
+        attrs: {'aria-current': c.id === s.route.course ? 'true' : null}, onClick: () => handle.close(c.id)},
+      h('strong', {text: c.title}),
+      h('span', {class: 'lh-small', text: rightMeta}),
+      bar(prog.pct, {size: 'sm', decorative: true}),
+      h('span', {class: 'lh-small lh-choice-progress', dataset: {part: 'course-progress'}, text: prog.label})));
+    }
     function fill(q) {
       const needle = String(q || '').trim().toLowerCase();
       const rows = s.courses.list.filter(c => !needle || c.title.toLowerCase().includes(needle));
-      replace(list, rows.length ? rows.map(c => {
-        const prog = courseCompletion(c, s.course, storage);
-        const rightMeta = c.id === s.route.course ? 'Open now' : (formatMinutes(c.weekMinutes) ? `This week: ${formatMinutes(c.weekMinutes)}` : prog.shortStatus);
-        return h('li', null, h('button', {type: 'button', class: 'lh-choice',
-          attrs: {'aria-current': c.id === s.route.course ? 'true' : null}, onClick: () => handle.close(c.id)},
-        h('strong', {text: c.title}),
-        h('span', {class: 'lh-small', text: rightMeta}),
-        bar(prog.pct, {size: 'sm', decorative: true}),
-        h('span', {class: 'lh-small lh-choice-progress', dataset: {part: 'course-progress'}, text: prog.label})));
-      }) : h('li', {class: 'lh-small', text: 'No course matches that name.'}));
+      if (!rows.length) {
+        replace(list, h('li', {class: 'lh-small', text: 'No course matches that name.'}));
+        return;
+      }
+      const coreRows = rows.filter(c => CORE_COURSE_IDS.has(c.id));
+      const trackRows = rows.filter(c => !CORE_COURSE_IDS.has(c.id));
+      if (coreRows.length && trackRows.length) {
+        replace(list,
+          h('li', {class: 'lh-choices-heading', text: `Degree & core courses (${coreRows.length})`}),
+          ...coreRows.map(choiceRow),
+          h('li', {class: 'lh-choices-heading', text: `Career & skill track courses (${trackRows.length})`}),
+          ...trackRows.map(choiceRow));
+      } else {
+        replace(list, rows.map(choiceRow));
+      }
     }
     fill('');
     handle.done.then(id => {

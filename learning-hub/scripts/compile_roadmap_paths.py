@@ -58,6 +58,7 @@ class Compiler:
         self.merges = load(merged / 'merge-map.json')
         self.plans = load(AUTHORING / 'merges.json')
         self.catalog_anchors = load(AUTHORING / 'catalog-anchors.json')
+        self.display_titles = load(AUTHORING / 'display-titles.json')
         self.sources = {v['id']: v for v in load(source / 'sources.json')}
 
     @cached_property
@@ -134,6 +135,7 @@ class Compiler:
     def roadmap(self, slug):
         record = load(self.source / 'roadmaps' / f'{slug}.json')
         coverage = {row['node_id']: row for row in record['coverage']}
+        record['title'] = self.display_titles.get('roadmaps', {}).get(slug, slug.replace('-', ' ').title())
         record['nodes'] = [{**node, 'status': coverage[node['id']]['status'],
                             'reason': coverage[node['id']]['reason'], 'lessons': self.lessons(coverage[node['id']]),
                             'evidence': self.evidence(coverage[node['id']]['source_ids'])} for node in record['nodes']]
@@ -156,7 +158,12 @@ class Compiler:
         careers = {slug: self.career(slug) for slug in self.manifest['roles']}
         summary = {'version': 1, 'roadmaps': [], 'careers': []}
         for slug, record in roadmaps.items():
-            summary['roadmaps'].append({'id': slug, 'url': record['url'], 'nodes': len(record['nodes'])})
+            summary['roadmaps'].append({
+                'id': slug,
+                'title': record['title'],
+                'url': record['url'],
+                'nodes': len(record['nodes']),
+            })
             write(destination / 'roadmaps' / f'{slug}.json', record)
         for slug, record in careers.items():
             summary['careers'].append({'id': slug, 'title': record['title'], 'stages': len(record['stages'])})

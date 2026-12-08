@@ -493,6 +493,7 @@
 .lh-app .lh-input, .lh-app .lh-select { width: 100%; min-width: 0; min-height: 42px; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); font: 14px/1.5 var(--lh-sans); box-shadow: var(--lh-shadow-btn); }
 .lh-app .lh-input:focus, .lh-app .lh-select:focus { border-color: var(--lh-accent); box-shadow: 0 0 0 3px var(--lh-soft), var(--lh-shadow-btn); outline: none; }
 .lh-choices { display: grid; gap: 6px; max-height: 50svh; overflow: auto; margin: 12px 0 0; padding: 0; list-style: none; }
+.lh-choices-heading { margin-top: 8px; padding: 4px 2px 2px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--lh-muted); border-bottom: 1px solid var(--lh-border); }
 .lh-app .lh-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); color: var(--lh-text); text-align: left; }
 .lh-app .lh-choice:hover { border-color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
 .lh-app .lh-choice[aria-current="true"] { border-color: var(--lh-accent); background: var(--lh-soft); box-shadow: var(--lh-shadow-btn); }
@@ -2626,3 +2627,55 @@
   width: 14px; height: 14px; box-sizing: border-box;
   background: var(--lh-accent); border: 1px solid currentColor; border-radius: 50%;
 }
+
+/* ===== CAREER PATHS & SKILL ROADMAPS ===== */
+.lh-paths-hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.lh-paths-hero-head h2, .lh-paths-detail-head h3, .lh-paths-catalog-block h3 { margin: 0 0 4px; }
+.lh-paths-explorer { display: grid; gap: 16px; }
+.lh-paths-catalog-block { display: grid; gap: 8px; }
+.lh-paths-block-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lh-paths-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.lh-app .lh-path-card {
+  display: grid; gap: 4px; justify-items: start; text-align: left; width: 100%;
+  padding: 12px 14px; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
+  background: var(--lh-card); color: var(--lh-text); min-height: 44px;
+}
+.lh-app .lh-path-card:hover { border-color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
+.lh-app .lh-path-card[data-active="true"] { border-color: var(--lh-accent); background: var(--lh-soft); }
+.lh-paths-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lh-app .lh-paths-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 36px;
+  border: 1px solid var(--lh-border); border-radius: 99px; background: var(--lh-bg);
+  color: var(--lh-text); font-size: 13px;
+}
+.lh-app .lh-paths-chip:hover { border-color: var(--lh-accent); }
+.lh-app .lh-paths-chip[aria-pressed="true"] { border-color: var(--lh-accent); background: var(--lh-soft); font-weight: 600; }
+.lh-paths-select-row { display: grid; gap: 6px; max-width: 440px; }
+.lh-paths-detail-head { display: grid; gap: 10px; }
+.lh-paths-detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.lh-paths-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lh-paths-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lh-paths-skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-top: 10px; }
+.lh-paths-skill-card {
+  display: grid; gap: 6px; align-content: start; padding: 10px 12px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-bg);
+}
+.lh-paths-skill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lh-paths-skill-head h4 { margin: 0; font-size: 14px; }
+.lh-paths-skill-pill { background: var(--lh-soft); }
+.lh-paths-stage > summary, .lh-paths-step > summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.lh-paths-group { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lh-border); }
+.lh-paths-group h4 { margin: 0; font-size: 13.5px; color: var(--lh-muted); }
+.lh-paths-step { margin-left: 4px; }
+.lh-paths-project-box {
+  margin-top: 8px; padding: 10px 12px; border-radius: var(--lh-r-sm);
+  border: 1px solid var(--lh-border); background: var(--lh-bg); display: grid; gap: 4px;
+}
+.lh-paths-lessons { display: grid; gap: 6px; margin-top: 8px; }
+.lh-paths-lesson-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lh-paths-course-badge { background: var(--lh-bg); }
+.lh-paths-toolbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.lh-paths-search { display: grid; gap: 6px; flex: 1 1 240px; }
+.lh-paths-sources { margin-top: 6px; }

@@ -9,6 +9,8 @@ export const VIEWS = Object.freeze([
     blurb: 'Your next step, your course progress and your weak spots.'},
   {id: 'degree', label: 'Degree', icon: 'cap', module: './degree.mjs', placement: 'tab',
     blurb: 'Your credit position, time remaining, required pace and the next module to secure.'},
+  {id: 'paths', label: 'Career paths', icon: 'mode-guided', module: './career-paths.mjs', placement: 'tab',
+    blurb: 'Career paths, required skills, structured stages, portfolio projects and skill roadmaps.'},
   {id: 'modules', label: 'Modules', icon: 'list', module: './modules.mjs', placement: 'tab',
     blurb: 'Every handbook module, its assessment, workload, prerequisites and your current status.'},
   {id: 'study', label: 'Study', icon: 'book', module: './study.mjs', placement: 'tab',

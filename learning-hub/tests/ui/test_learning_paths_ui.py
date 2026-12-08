@@ -33,3 +33,23 @@ def test_learning_paths_open_the_same_completed_study_lesson(harness, viewport):
     paths.get_by_role("button", name="Convergence tests", exact=True).click()
     page.wait_for_function("location.hash === '#/math-analysis/unit-1/sec-1-3/study'")
     assert not browser.app_errors() and not browser.non_file_requests()
+
+
+def test_career_paths_tab_after_degree_shows_skills_and_stages(harness):
+    browser = harness(viewport=(1440, 1000))
+    page = browser.open(
+        {"fixtures": ["shell", "reader", "syntea-fixes", "degree", "learning-paths"]},
+        "#/math-analysis/-/-/degree",
+    )
+    tabs = page.locator('[role="tab"]')
+    ids = [tabs.nth(i).get_attribute("id") for i in range(tabs.count())]
+    assert ids.index("lh-tab-paths") == ids.index("lh-tab-degree") + 1, ids
+
+    page.locator("#lh-tab-paths").click()
+    panel = page.locator("#lh-panel-paths")
+    panel.get_by_text("Career paths & skill roadmaps", exact=True).wait_for()
+    panel.get_by_role("heading", name="Calculus & series convergence").wait_for()
+    panel.get_by_text("Apply convergence tests", exact=True).wait_for()
+    panel.get_by_role("button", name="Analysis", exact=False).click()
+    panel.get_by_text("Infinite series", exact=False).wait_for()
+    assert not browser.app_errors() and not browser.non_file_requests()

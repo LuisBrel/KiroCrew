@@ -7,6 +7,7 @@ FIXTURES = {'fixtures': ['shell', 'degree', 'german-b2', 'practice', 'reader', '
 VIEWS = [
     ('home', 'Home'),
     ('degree', 'Degree'),
+    ('paths', 'Career paths'),
     ('modules', 'Modules'),
     ('study', 'Study'),
     ('tutor', 'Tutor'),

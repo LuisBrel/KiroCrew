@@ -21,10 +21,13 @@ export const routes = [
     exclusions: [],
   })},
   {method: 'GET', pattern: new RegExp(`^${PATH}/careers/data-science$`), handle: () => ({
-    market: 'EU', seniority: 'Entry level', requirements: [],
+    title: 'Data Science',
+    market: 'EU', seniority: 'Entry level',
+    requirements: [{id: 'req-calc', skill: 'Calculus & series convergence', classification: 'required', evidence: 'Verify convergence bounds on iterative methods.'}],
     stages: [{title: 'Foundations', groups: [{title: 'Mathematics', steps: [
       {
         id: 'apply-series', label: 'Apply convergence tests', prerequisites: [],
+        requirement_ids: ['req-calc'],
         practice: 'Explain when the ratio test is inconclusive.', lessons: [lesson()],
         project: {scope: 'Build a convergence reference', rubric: ['Include an inconclusive case']},
       },

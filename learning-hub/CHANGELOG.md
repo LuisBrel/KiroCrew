@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.28.1 — 2026-12-08 · Dedicated Career Paths Tab, Skills Matrix & Course Tag Prefixes
+
+- Promote **Career paths** (`ui/app/views/career-paths.mjs`) to a top-level section immediately after **Degree**, showcasing selectable career track cards, role skills/requirements matrices, structured stage progress, portfolio projects, and titled skill roadmaps.
+- Add clear `(Tag)` prefixes (such as `(Linux)`, `(SQL · Postgres)`, `(Python)`, `(AWS CDK · IaC)`) across all 21 integrated courses via `scripts/roadmap-return/display-titles.json`, `catalog.json`, `course_catalog.py`, and readable roadmap titles in `compile_roadmap_paths.py`.
+- Group **Choose a course** (`ui/app/shell.mjs`) cleanly into **Degree & core courses** and **Career & skill track courses** while keeping search filtering fast and intact.
+
 ## 0.28.0 — 2026-12-08 · 21 Integrated Roadmap Guides, Career & Roadmap Learning Paths & 4,151 Verified Python Checks
 
 - Integrate all 21 courses from `Learning-Hub-Research-Return` into Learning Hub (`33` total courses): merge `python_zero_to_ml_ai` and `sql_databases` into `python` (`123` guide sections preserving all `55` baseline sections) and `sql-databases` (`146` guide sections preserving all `12` baseline sections), and register `19` new roadmap courses (`agents/`, `course-contracts/`, `imported-projects/`, `299` project briefs, and per-course MCP servers).

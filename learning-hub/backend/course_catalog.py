@@ -8,7 +8,7 @@ COURSE_TITLES = {
     "python": "Python",
     "cloud-computing": "Cloud Computing",
     "oop-functional-python": "Object Oriented and Functional Programming with Python",
-    "sql-databases": "SQL and Relational Databases",
+    "sql-databases": "(SQL · Postgres) SQL and Relational Databases",
     "german-c1": "German B2 to C1",
     "spanish": "Spanish A1 to B2",
     "research-methods": "Research Methods",
@@ -19,7 +19,11 @@ COURSES = tuple(COURSE_TITLES)
 FAMILY_IDS = ("interdisciplinary-knowledge", "communication-business")
 
 # Keep a previously installed folder label here when its course title changes.
-SESSION_FOLDER_LABELS = {"german": "German"}
+SESSION_FOLDER_LABELS = {
+    "german": "German",
+    "python": "Python",
+    "sql-databases": "SQL and Relational Databases",
+}
 
 # Formats of the IU modules linked to these courses. The app's course tools use
 # this catalog without requiring a learner's private degree progress file.

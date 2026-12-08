@@ -1635,7 +1635,7 @@
     },
     {
       "id": "python",
-      "title": "Python from Zero to Production AI",
+      "title": "(Python) Python from Zero to Production AI",
       "program_id": "python-zero-to-ai",
       "source_folder": "knowledge/python-zero-to-ai",
       "topics": [
@@ -3258,7 +3258,7 @@
     },
     {
       "id": "sql-databases",
-      "title": "SQL and Relational Databases",
+      "title": "(SQL · Postgres) SQL and Relational Databases",
       "source_folder": "input/sql_databases",
       "topics": [
         {
