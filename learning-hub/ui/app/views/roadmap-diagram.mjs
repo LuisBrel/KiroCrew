@@ -14,7 +14,7 @@ function svgEl(tag, attrs = {}, children = []) {
   return el;
 }
 
-function truncate(text, max = 22) {
+function truncate(text, max = 24) {
   const s = String(text || '').trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
@@ -61,7 +61,6 @@ export function layoutRoadmap(nodes, edges) {
 
   while (remaining.size > 0) {
     if (!queue.length) {
-      // Break cycle: pick remaining node with smallest current in-degree.
       let pick = null;
       let bestDeg = Infinity;
       for (const id of remaining) {
@@ -115,12 +114,12 @@ export function layoutRoadmap(nodes, edges) {
     rows.push({kind: 'sequence', items: rest.slice(i, i + maxCols)});
   }
 
-  const boxW = 196;
-  const boxH = 54;
-  const colGap = 28;
-  const rowGap = 38;
-  const padX = 24;
-  const padY = 26;
+  const boxW = 220;
+  const boxH = 58;
+  const colGap = 32;
+  const rowGap = 44;
+  const padX = 28;
+  const padY = 28;
   const maxRowLen = rows.reduce((m, r) => Math.max(m, r.items.length), 1);
   const cols = Math.min(maxCols, maxRowLen);
   const totalW = padX * 2 + cols * boxW + Math.max(0, cols - 1) * colGap;
@@ -134,21 +133,20 @@ export function layoutRoadmap(nodes, edges) {
     const y = padY + rIdx * (boxH + rowGap);
     row.items.forEach((node, cIdx) => {
       const x = startX + cIdx * (boxW + colGap);
-      pos.set(node.id, {x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy: y + boxH / 2, row: rIdx});
+      pos.set(node.id, {x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy: y + boxH / 2, row: rIdx, col: cIdx});
     });
   });
 
-  return {pos, rows, totalW, totalH, boxW, boxH};
+  return {pos, rows, totalW, totalH, boxW, boxH, colGap, rowGap, padX};
 }
 
-function edgePath(a, b) {
+function edgePath(a, b, {colGap = 32, rowGap = 44, padX = 28, totalW = 1032, allBoxes = []} = {}) {
   const sameRow = Math.abs(a.y - b.y) < 4;
   if (sameRow) {
     const leftToRight = a.x < b.x;
     const x1 = leftToRight ? a.x + a.w : a.x;
     const x2 = leftToRight ? b.x : b.x + b.w;
-    // If non-adjacent in the same row, arc above the row to avoid cutting through intermediate boxes.
-    if (Math.abs(a.x - b.x) > a.w + 40) {
+    if (Math.abs(a.x - b.x) > a.w + colGap + 8) {
       const topY = a.y;
       const arcY = Math.max(8, topY - 22);
       return `M ${a.cx} ${topY} C ${a.cx} ${arcY}, ${b.cx} ${arcY}, ${b.cx} ${topY}`;
@@ -157,18 +155,44 @@ function edgePath(a, b) {
     const mx = (x1 + x2) / 2;
     return `M ${x1} ${y} C ${mx} ${y}, ${mx} ${y}, ${x2} ${y}`;
   }
+
   const topToBottom = a.y < b.y;
+  const dir = topToBottom ? 1 : -1;
   const x1 = a.cx;
   const y1 = topToBottom ? a.y + a.h : a.y;
   const x2 = b.cx;
   const y2 = topToBottom ? b.y : b.y + b.h;
-  // Clean stepped elbow when wrapping from right side of one row to left side of next row.
-  if (topToBottom && a.x > b.x + 40) {
+  const minRow = Math.min(a.row ?? 0, b.row ?? 0);
+  const maxRow = Math.max(a.row ?? 0, b.row ?? 0);
+  const rowSpan = maxRow - minRow;
+
+  // Long-distance edges (>1 row apart, either direction) pick an unobstructed vertical channel.
+  if (rowSpan > 1) {
+    const between = allBoxes.filter(n => n.row > minRow && n.row < maxRow);
+    const outerLeft = padX * 0.5;
+    const outerRight = totalW - padX * 0.5;
+    const candidates = [
+      a.x <= b.x ? a.x + a.w + colGap * 0.5 : a.x - colGap * 0.5,
+      a.x <= b.x ? a.x - colGap * 0.5 : a.x + a.w + colGap * 0.5,
+      a.cx <= totalW * 0.5 ? outerLeft : outerRight,
+      outerLeft,
+      outerRight,
+    ];
+    const gutterX = candidates.find(gx =>
+      gx > 4 && gx < totalW - 4 && !between.some(n => gx >= n.x - 4 && gx <= n.x + n.w + 4),
+    ) ?? (a.cx <= totalW * 0.5 ? outerLeft : outerRight);
+    const stepY = Math.min(16, rowGap * 0.36);
+    const exitY = y1 + dir * stepY;
+    const enterY = y2 - dir * stepY;
+    return `M ${x1} ${y1} L ${x1} ${exitY} L ${gutterX} ${exitY} L ${gutterX} ${enterY} L ${x2} ${enterY} L ${x2} ${y2}`;
+  }
+
+  // Orthogonal stepped elbow for adjacent-row offset or wrap connections.
+  if (Math.abs(x1 - x2) > 8) {
     const my = y1 + (y2 - y1) * 0.5;
     return `M ${x1} ${y1} L ${x1} ${my} L ${x2} ${my} L ${x2} ${y2}`;
   }
-  const dy = (y2 - y1) * 0.5;
-  return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
 }
 
 export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) {
@@ -176,10 +200,11 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
   const edges = path.edges || [];
   if (!nodes.length) return null;
 
-  const {pos, rows, totalW, totalH, boxW, boxH} = layoutRoadmap(nodes, edges);
+  const {pos, rows, totalW, totalH, boxW, boxH, colGap, rowGap, padX} = layoutRoadmap(nodes, edges);
+  const allBoxes = [...pos.values()];
+  const routeOpts = {colGap, rowGap, padX, totalW, allBoxes};
   const markerAccentId = uid('lh-arrow');
   const markerSeqId = uid('lh-arrow-seq');
-  const clipId = uid('lh-node-clip');
 
   const defs = svgEl('defs', {}, [
     svgEl('marker', {
@@ -190,9 +215,6 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
       id: markerSeqId, viewBox: '0 0 10 10', refX: '8', refY: '5',
       markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse',
     }, [svgEl('path', {d: 'M 0 1.5 L 8 5 L 0 8.5 z', fill: 'var(--lh-muted)'})]),
-    svgEl('clipPath', {id: clipId, clipPathUnits: 'objectBoundingBox'}, [
-      svgEl('rect', {x: '0.03', y: '0', width: '0.94', height: '1'}),
-    ]),
   ]);
 
   const edgeLayer = svgEl('g', {class: 'lh-diagram-edges'});
@@ -202,12 +224,12 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
     if (!a || !b) continue;
     const dashed = String(e.relation || '').includes('dashed');
     edgeLayer.appendChild(svgEl('path', {
-      d: edgePath(a, b),
+      d: edgePath(a, b, routeOpts),
       fill: 'none',
       stroke: dashed ? 'var(--lh-muted)' : 'var(--lh-accent)',
-      'stroke-width': dashed ? '1.4' : '1.9',
+      'stroke-width': dashed ? '1.3' : '1.9',
       'stroke-dasharray': dashed ? '5 4' : null,
-      'stroke-opacity': dashed ? '0.65' : '0.85',
+      'stroke-opacity': dashed ? '0.42' : '0.88',
       'marker-end': dashed ? null : `url(#${markerAccentId})`,
     }));
   }
@@ -220,11 +242,11 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
       const b = pos.get(items[i + 1].id);
       if (a && b) {
         edgeLayer.appendChild(svgEl('path', {
-          d: edgePath(a, b),
+          d: edgePath(a, b, routeOpts),
           fill: 'none',
           stroke: 'var(--lh-muted)',
           'stroke-width': '1.3',
-          'stroke-opacity': '0.55',
+          'stroke-opacity': '0.5',
           'marker-end': `url(#${markerSeqId})`,
         }));
       }
@@ -234,11 +256,11 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
       const b = pos.get(rows[r + 1].items[0].id);
       if (a && b) {
         edgeLayer.appendChild(svgEl('path', {
-          d: edgePath(a, b),
+          d: edgePath(a, b, routeOpts),
           fill: 'none',
           stroke: 'var(--lh-muted)',
           'stroke-width': '1.2',
-          'stroke-opacity': '0.45',
+          'stroke-opacity': '0.4',
           'stroke-dasharray': '4 4',
         }));
       }
@@ -271,16 +293,16 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
     });
 
     const titleText = svgEl('text', {
-      x: p.x + 12, y: p.y + 23,
+      x: p.x + 14, y: p.y + 24,
       fill: 'var(--lh-text)',
       'font-size': '12.5',
       'font-weight': '600',
       'font-family': 'var(--lh-sans)',
     });
-    titleText.textContent = truncate(labelText, 22);
+    titleText.textContent = truncate(labelText, 24);
 
     const subText = svgEl('text', {
-      x: p.x + 12, y: p.y + 41,
+      x: p.x + 14, y: p.y + 43,
       fill: status === 'done' ? 'var(--lh-accent)' : 'var(--lh-muted)',
       'font-size': '11',
       'font-family': 'var(--lh-mono)',
@@ -289,12 +311,10 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
       ? `✓ ${doneCount}/${lessonsCount} done`
       : lessonsCount
         ? `${doneCount}/${lessonsCount} lessons`
-        : truncate(node.kind || 'topic', 22);
+        : truncate(node.kind || 'topic', 24);
 
     const titleEl = svgEl('title', {});
     titleEl.textContent = `${labelText}${lessonsCount ? ` (${doneCount}/${lessonsCount} lessons)` : ''}`;
-
-    const textWrap = svgEl('g', {'clip-path': `url(#${clipId})`}, [titleText, subText]);
 
     const g = svgEl('g', {
       class: 'lh-diagram-node',
@@ -305,7 +325,7 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
       'data-node-id': node.id,
       'data-status': status,
       'data-selected': isSelected ? 'true' : 'false',
-    }, [titleEl, rect, textWrap]);
+    }, [titleEl, rect, titleText, subText]);
 
     const trigger = (viaKeyboard = false) => {
       setSelected(node.id);
@@ -356,12 +376,12 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
   if (!stages.length) return null;
 
   const maxCols = 4;
-  const boxW = 204;
-  const boxH = 74;
-  const colGap = 28;
-  const rowGap = 36;
-  const padX = 24;
-  const padY = 20;
+  const boxW = 224;
+  const boxH = 78;
+  const colGap = 32;
+  const rowGap = 40;
+  const padX = 28;
+  const padY = 24;
 
   const rows = [];
   for (let i = 0; i < stages.length; i += maxCols) {
@@ -372,15 +392,11 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
   const totalH = padY * 2 + rows.length * boxH + Math.max(0, rows.length - 1) * rowGap;
 
   const markerId = uid('lh-career-arrow');
-  const clipId = uid('lh-career-clip');
   const defs = svgEl('defs', {}, [
     svgEl('marker', {
       id: markerId, viewBox: '0 0 10 10', refX: '8', refY: '5',
       markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse',
     }, [svgEl('path', {d: 'M 0 1.5 L 8 5 L 0 8.5 z', fill: 'var(--lh-accent)'})]),
-    svgEl('clipPath', {id: clipId, clipPathUnits: 'objectBoundingBox'}, [
-      svgEl('rect', {x: '0.03', y: '0', width: '0.94', height: '1'}),
-    ]),
   ]);
 
   const pos = [];
@@ -390,20 +406,21 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     const y = padY + rIdx * (boxH + rowGap);
     row.forEach((stage, cIdx) => {
       const x = startX + cIdx * (boxW + colGap);
-      pos.push({stage, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy: y + boxH / 2});
+      pos.push({stage, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy: y + boxH / 2, row: rIdx, col: cIdx});
     });
   });
 
+  const routeOpts = {colGap, rowGap, padX, totalW, allBoxes: pos};
   const edgeLayer = svgEl('g', {class: 'lh-diagram-edges'});
   for (let i = 0; i < pos.length - 1; i += 1) {
     const a = pos[i];
     const b = pos[i + 1];
     edgeLayer.appendChild(svgEl('path', {
-      d: edgePath(a, b),
+      d: edgePath(a, b, routeOpts),
       fill: 'none',
       stroke: 'var(--lh-accent)',
       'stroke-width': '1.8',
-      'stroke-opacity': '0.8',
+      'stroke-opacity': '0.82',
       'marker-end': `url(#${markerId})`,
     }));
   }
@@ -426,7 +443,7 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     });
 
     const kicker = svgEl('text', {
-      x: x + 12, y: y + 20,
+      x: x + 14, y: y + 22,
       fill: 'var(--lh-accent)',
       'font-size': '10.5',
       'font-weight': '700',
@@ -435,16 +452,16 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     kicker.textContent = `STAGE ${stageNum}${hasProject ? ' · ★ PROJECT' : ''}`;
 
     const titleText = svgEl('text', {
-      x: x + 12, y: y + 39,
+      x: x + 14, y: y + 42,
       fill: 'var(--lh-text)',
       'font-size': '13',
       'font-weight': '600',
       'font-family': 'var(--lh-sans)',
     });
-    titleText.textContent = truncate(cleanTitle, 23);
+    titleText.textContent = truncate(cleanTitle, 24);
 
     const metaText = svgEl('text', {
-      x: x + 12, y: y + 58,
+      x: x + 14, y: y + 61,
       fill: 'var(--lh-muted)',
       'font-size': '11',
       'font-family': 'var(--lh-mono)',
@@ -454,15 +471,13 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     const titleEl = svgEl('title', {});
     titleEl.textContent = `${stage.title || `Stage ${stageNum}`} (${done}/${lessons.length} lessons${hours ? `, ~${hours}h` : ''})`;
 
-    const textWrap = svgEl('g', {'clip-path': `url(#${clipId})`}, [kicker, titleText, metaText]);
-
     const g = svgEl('g', {
       class: 'lh-diagram-node',
       role: 'button',
       tabindex: '0',
       'aria-label': stage.title || `Stage ${stageNum}`,
       'data-status': complete ? 'done' : 'todo',
-    }, [titleEl, rect, textWrap]);
+    }, [titleEl, rect, kicker, titleText, metaText]);
 
     const trigger = (viaKeyboard = false) => onSelectStage?.(idx, stage, {viaKeyboard});
     g.addEventListener('click', () => trigger(false));

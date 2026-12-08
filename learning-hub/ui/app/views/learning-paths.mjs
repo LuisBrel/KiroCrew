@@ -249,8 +249,6 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
         h('div', {class: 'lh-kicker', text: 'Career path structure'}),
         h('h3', {text: path.title || words(path.id) || 'Career path'}),
         h('div', {class: 'lh-paths-meta-pills'},
-          path.market ? h('span', {class: 'lh-badge', text: `Market: ${path.market}`}) : null,
-          path.seniority ? h('span', {class: 'lh-badge', text: `Level: ${path.seniority}`}) : null,
           h('span', {class: 'lh-badge', text: `${path.requirements.length} skills`}),
           h('span', {class: 'lh-badge', text: `${path.stages.length} stages`}),
           h('span', {class: 'lh-badge', text: `${projectsCount} portfolio projects`}))),
@@ -259,6 +257,8 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
         dataset: {complete: lessonTotals.total > 0 && lessonTotals.done === lessonTotals.total ? 'true' : 'false'},
         text: `${lessonTotals.done}/${lessonTotals.total} lessons complete`,
       })),
+    note('Market', path.market),
+    note('Level', path.seniority),
     path.summary ? h('p', {class: 'lh-small', text: path.summary}) : null,
     bar(overallPct, {size: 'sm', decorative: true}),
     sources(path.sources));
@@ -267,55 +267,61 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
     h('summary', null,
       h('strong', {text: 'Role requirements'}),
       h('span', {class: 'lh-small', text: ` · ${path.requirements.length} core & specialist skills`})),
-    h('div', {class: 'lh-paths-skill-grid'},
-      path.requirements.map(req => h('article', {class: 'lh-paths-skill-card'},
-        h('div', {class: 'lh-paths-skill-head'},
+    h('ul', {class: 'lh-paths-req-list'},
+      path.requirements.map(req => h('li', {class: 'lh-paths-req-item'},
+        h('div', {class: 'lh-paths-req-head'},
           h('h4', {text: req.skill}),
           req.classification ? h('span', {class: 'lh-badge', text: words(req.classification)}) : null),
         req.evidence ? h('p', {class: 'lh-small', text: req.evidence}) : null,
         sources(req.sources)))));
 
   let openedFirstIncomplete = false;
-  const stageNodes = path.stages.map(stage => {
+  const stageNodes = path.stages.map((stage, idx) => {
     const stageSteps = stage.groups.flatMap(g => g.steps);
     const stLessons = stageSteps.flatMap(s => s.lessons || []);
     const stCount = countLessons(stLessons);
     const stComplete = stCount.total > 0 && stCount.done === stCount.total;
     const shouldOpen = expandedByDefault && !stComplete && !openedFirstIncomplete;
     if (shouldOpen) openedFirstIncomplete = true;
+    const stageMatch = /^Stage\s+(\d+)\s*:\s*(.*)$/i.exec(String(stage.title || ''));
+    const stageNum = stageMatch ? stageMatch[1] : String(stage.stage ?? stage.number ?? (idx + 1));
+    const stageLabel = (stageMatch ? stageMatch[2] : stage.title) || `Stage ${stageNum}`;
 
     return h('details', {class: 'lh-degree-mini lh-paths-stage', attrs: shouldOpen ? {open: true} : {}},
       h('summary', null,
-        h('span', {text: stage.title}),
+        h('div', {class: 'lh-paths-stage-head'},
+          h('span', {class: 'lh-kicker', text: `Stage ${stageNum}`}),
+          h('span', {class: 'lh-paths-stage-title', text: stageLabel})),
         h('span', {class: 'lh-badge', dataset: {complete: stComplete ? 'true' : 'false'},
           text: `${stCount.done}/${stCount.total} lessons`})),
-      stage.groups.map(group => h('section', {class: 'lh-paths-group'},
-        h('h4', {text: group.title}),
-        group.steps.map(step => {
-          const stepCount = countLessons(step.lessons);
-          const stepDone = stepCount.total > 0 && stepCount.done === stepCount.total;
-          const relSkills = (step.requirement_ids || []).map(id => requirements.get(id)?.skill).filter(Boolean);
-          return h('details', {class: 'lh-degree-mini lh-paths-step'},
-            h('summary', null,
-              h('span', {text: step.label}),
-              h('span', {class: 'lh-badge', dataset: {complete: stepDone ? 'true' : 'false'},
-                text: stepCount.total ? `${stepCount.done}/${stepCount.total}` : 'milestone'})),
-            relSkills.length ? h('div', {class: 'lh-paths-meta-pills'},
-              relSkills.map(skill => h('span', {class: 'lh-badge lh-paths-skill-pill', text: skill}))) : null,
-            note('Prerequisites', step.prerequisites.map(id => steps.get(id)).join(' · ')),
-            note('Practice', step.practice),
-            note('Done when', step.done),
-            note('Evidence to save', step.artifact),
-            note('Skip if', step.skip_if),
-            note('Transfer task', step.transfer_task),
-            note('Lesson gap', step.lesson_gap),
-            step.project ? h('div', {class: 'lh-paths-project-box'},
-              note('Project', step.project.scope),
-              note('Constraints', step.project.constraints),
-              note('Reproduce', step.project.reproducibility),
-              h('ul', null, (step.project.rubric || []).map(item => h('li', {text: item})))) : null,
-            lessonLinks(step.lessons, navigate, coursesList));
-        }))));
+      h('div', {class: 'lh-paths-groups-grid'},
+        stage.groups.map(group => h('section', {class: 'lh-paths-group'},
+          h('h4', {text: group.title}),
+          group.steps.map(step => {
+            const stepCount = countLessons(step.lessons);
+            const stepDone = stepCount.total > 0 && stepCount.done === stepCount.total;
+            const relSkills = (step.requirement_ids || []).map(id => requirements.get(id)?.skill).filter(Boolean);
+            return h('details', {class: 'lh-degree-mini lh-paths-step'},
+              h('summary', null,
+                h('span', {text: step.label}),
+                h('span', {class: 'lh-badge', dataset: {complete: stepDone ? 'true' : 'false'},
+                  text: stepCount.total ? `${stepCount.done}/${stepCount.total}` : 'milestone'})),
+              relSkills.length ? h('div', {class: 'lh-paths-meta-pills'},
+                relSkills.map(skill => h('span', {class: 'lh-badge lh-paths-skill-pill', text: skill}))) : null,
+              note('Prerequisites', step.prerequisites.map(id => steps.get(id)).join(' · ')),
+              note('Practice', step.practice),
+              note('Done when', step.done),
+              note('Evidence to save', step.artifact),
+              note('Skip if', step.skip_if),
+              note('Transfer task', step.transfer_task),
+              note('Lesson gap', step.lesson_gap),
+              step.project ? h('div', {class: 'lh-paths-project-box'},
+                note('Project', step.project.scope),
+                note('Constraints', step.project.constraints),
+                note('Reproduce', step.project.reproducibility),
+                h('ul', null, (step.project.rubric || []).map(item => h('li', {text: item})))) : null,
+              lessonLinks(step.lessons, navigate, coursesList));
+          })))));
   });
 
   const careerDiagram = buildCareerDiagram(path, {
@@ -328,7 +334,8 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
     },
   });
 
-  return h('div', {class: 'lh-stack'}, overview, careerDiagram, reqDetails, ...stageNodes);
+  return h('div', {class: 'lh-stack'}, overview, careerDiagram, reqDetails,
+    h('div', {class: 'lh-paths-stages-grid'}, ...stageNodes));
 }
 
 export function mountLearningPaths(host, {api, navigate, store}, {defaultSelected = false, routeView = 'degree'} = {}) {

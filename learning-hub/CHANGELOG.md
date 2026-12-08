@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.28.3 — 2026-12-08 · Unclipped SVG Diagrams, Channel-Routed Edges, Bullet Requirements & 4-Column Stages
+
+- Fix SVG text clipping in `roadmap-diagram.mjs` by removing `objectBoundingBox` `clipPath` and widening diagram nodes (`220px`/`224px`), plus unobstructed channel routing for long/cyclic edges across mixed-parity rows.
+- Move `Market` and `Level` out of overflowing badges into clean notes, convert **Role requirements** into a scannable bulleted list (`.lh-paths-req-list`), and arrange **Stages** in a responsive 4-column grid (`.lh-paths-stages-grid`) where opened stages span full width (`learning-paths.mjs`, `lh.css`).
+
 ## 0.28.2 — 2026-12-08 · Interactive Career & Skill Roadmap Diagrams, Hours & Layout Polish
 
 - Add interactive SVG flowcharts (`roadmap-diagram.mjs`: `buildRoadmapDiagram`, `buildCareerDiagram`) across all 14 skill roadmaps and 4 career paths, with cycle-safe Kahn topological layering, non-colliding edge routing, clickable topic inspection, and stage jump navigation.
