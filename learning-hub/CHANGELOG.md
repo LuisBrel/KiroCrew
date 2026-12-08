@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.28.0 — 2026-12-08 · 21 Integrated Roadmap Guides, Career & Roadmap Learning Paths & 4,151 Verified Python Checks
+
+- Integrate all 21 courses from `Learning-Hub-Research-Return` into Learning Hub (`33` total courses): merge `python_zero_to_ml_ai` and `sql_databases` into `python` (`123` guide sections preserving all `55` baseline sections) and `sql-databases` (`146` guide sections preserving all `12` baseline sections), and register `19` new roadmap courses (`agents/`, `course-contracts/`, `imported-projects/`, `299` project briefs, and per-course MCP servers).
+- Add the interactive **Learning Paths** workspace (`study_paths.py`, `learning-paths.mjs`, `degree.mjs`, `tutor-project.mjs`) with **`14` roadmap paths** (`2,396` lesson links), **`4` career paths** (`874` lesson links + `12` career projects), and shared completion syncing via `/api/courses/<id>/done-sections`.
+- Author, bind, repair, and verify all **`4,151/4,151` `python_checks`** across all **`4,133/4,133` worked examples** (`0` errors, `0` missing, `QUALITY OK 14/14` across all `21` integrated courses) inside `scripts/roadmap-return/method-checks/`, `method-bindings/`, and `method-check-repairs/`.
+- Harden fenced-code math skipping (`_PROSE_BOUNDARY` excluding inline `<math>`/`<annotation>`, multi-backtick fences in `quality.py`), spreadsheet/CLI escapes (`mathdetect.py`, `render.py`, `render-repairs.json`), and shared portable-visual parity (`skills/study-pack/runtime`).
+
 ## 0.27.16 — 2026-12-07 · Full MathML Environment Support, Missing-Element Rearrangements & Interactive Widget Parity
 
 - Extend `mathml.py` (and synced `skills/study-pack/runtime/tools/guide_html/mathml.py` + `shared-renderer-manifest.json`) to support `aligned*`, `gathered*`, `equation`, and `equation*` environments without `md-math-error`.
