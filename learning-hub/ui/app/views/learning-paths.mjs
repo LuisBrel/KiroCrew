@@ -1,7 +1,26 @@
 import {append, bar, button, h, replace, uid} from '../dom.mjs';
+import {buildCareerDiagram, buildRoadmapDiagram} from './roadmap-diagram.mjs';
 
 const PATH = '/apps/learning-hub/api/study/learning-paths';
 const words = (value) => String(value || '').replaceAll('-', ' ');
+
+// Ordered easiest -> hardest with realistic full-mastery hour estimates.
+const SKILL_META = {
+  'git-github': {order: 1, hours: 25},
+  'docker': {order: 2, hours: 30},
+  'ux-design': {order: 3, hours: 30},
+  'python': {order: 4, hours: 45},
+  'linux': {order: 5, hours: 45},
+  'data-analyst': {order: 6, hours: 45},
+  'aws': {order: 7, hours: 55},
+  'full-stack': {order: 8, hours: 55},
+  'postgresql-dba': {order: 9, hours: 65},
+  'ai-data-scientist': {order: 10, hours: 70},
+  'ios': {order: 11, hours: 75},
+  'rust': {order: 12, hours: 80},
+  'machine-learning': {order: 13, hours: 90},
+  'ai-engineer': {order: 14, hours: 110},
+};
 
 let lastSelection = '';
 
@@ -17,6 +36,31 @@ function roadmapLabel(entry) {
   return entry.title || words(entry.id);
 }
 
+function roadmapHours(entry) {
+  return entry?.hours || SKILL_META[entry?.id]?.hours || null;
+}
+
+function sortRoadmaps(roadmaps) {
+  return [...roadmaps].sort((a, b) => {
+    const oa = SKILL_META[a.id]?.order ?? 999;
+    const ob = SKILL_META[b.id]?.order ?? 999;
+    if (oa !== ob) return oa - ob;
+    return (a.nodes || 0) - (b.nodes || 0);
+  });
+}
+
+export function cleanCoverageText(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/\s*\(verified by audit[^)]*\)/gi, '')
+    .replace(/;\s*the missing part is taught in new course\s+([a-z0-9-]+),\s*(sections?)\s+([^;]+?)(?=\.(?:\s|$)|;|$)\.?/gi,
+      (_, course, secWord, secs) => `; additional coverage in ${words(course)} (${secWord.toLowerCase()} ${secs.trim()}).`)
+    .replace(/^Taught in new course\s+([a-z0-9-]+),\s*(sections?)\s+([^;]+?)(?=\.(?:\s|$)|;|$)\.?/i,
+      (_, course, secWord, secs) => `Covered in ${words(course)} (${secWord.toLowerCase()} ${secs.trim()}).`)
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function link(label, url) {
   if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
   return h('a', {text: label, attrs: {href: url, target: '_blank', rel: 'noopener noreferrer'}});
@@ -24,7 +68,7 @@ function link(label, url) {
 
 function note(label, text) {
   if (!text) return null;
-  return h('p', {class: 'lh-small'}, label ? h('strong', {text: `${label}: `}) : null, text);
+  return h('p', {class: 'lh-small lh-paths-note'}, label ? h('strong', {text: `${label}: `}) : null, text);
 }
 
 function sources(evidence) {
@@ -48,9 +92,9 @@ function lessonLinks(lessons, navigate, coursesList) {
         ? button(lesson.title, {cls: 'lh-paths-lesson-btn', onClick: () => navigate({
             view: 'study', course: lesson.course_id, unit: lesson.unit_id, section: lesson.section_id,
           })})
-        : h('span', {text: lesson.title}),
+        : h('span', {class: 'lh-paths-lesson-title', text: lesson.title}),
       h('span', {
-        class: 'lh-badge',
+        class: 'lh-badge lh-paths-status-badge',
         dataset: {complete: lesson.completed ? 'true' : 'false'},
         text: lesson.completed ? 'Study complete' : lesson.available ? 'To study' : 'Course pending',
       }));
@@ -64,6 +108,20 @@ function countLessons(items) {
     if (l.completed) done += 1;
   }
   return {done, total};
+}
+
+function renderNodeBody(node, relations, navigate, coursesList) {
+  const reason = cleanCoverageText(node.reason);
+  const relList = relations.get(node.id) || [];
+  return [
+    note('Coverage', reason),
+    lessonLinks(node.lessons, navigate, coursesList),
+    ...(relList.length ? [
+      h('p', {class: 'lh-small lh-paths-note'}, h('strong', {text: 'Roadmap connections'})),
+      h('ul', {class: 'lh-paths-connections'}, relList.map(value => h('li', {class: 'lh-badge', text: value}))),
+    ] : []),
+    sources(node.evidence),
+  ].filter(Boolean);
 }
 
 function roadmapView(path, navigate, coursesList) {
@@ -85,8 +143,12 @@ function roadmapView(path, navigate, coursesList) {
     nearby(edge.to, edge.from);
   }
 
-  const completeCount = path.nodes.filter(n => n.lessons.length > 0 && n.lessons.every(l => l.completed)).length;
+  const completeCount = path.nodes.filter(n => {
+    const lessons = n.lessons || [];
+    return lessons.length > 0 && lessons.every(l => l.completed);
+  }).length;
   const pctDone = path.nodes.length ? Math.round((completeCount / path.nodes.length) * 100) : 0;
+  const estHours = roadmapHours({id: path.id, hours: path.hours});
   const headerCard = h('section', {class: 'lh-card lh-paths-detail-head'},
     h('div', {class: 'lh-paths-detail-top'},
       h('div', null,
@@ -94,16 +156,43 @@ function roadmapView(path, navigate, coursesList) {
         h('h3', {text: path.title || words(path.id)}),
         note('Snapshot', path.snapshot)),
       h('div', {class: 'lh-paths-head-actions'},
+        estHours ? h('span', {class: 'lh-badge', text: `~${estHours}h est.`}) : null,
         h('span', {class: 'lh-badge', dataset: {complete: completeCount === path.nodes.length && path.nodes.length > 0 ? 'true' : 'false'},
           text: `${completeCount}/${path.nodes.length} topics done`}),
         link('Open source roadmap', path.url))),
     bar(pctDone, {size: 'sm', decorative: true}));
 
+  const inspector = h('section', {class: 'lh-card lh-paths-inspector', hidden: true, dataset: {part: 'roadmap-inspector'}});
+  function showInspector(node, {viaKeyboard = false, triggerEl = null, clearSelection = null} = {}) {
+    const lessons = node.lessons || [];
+    const complete = lessons.length > 0 && lessons.every(l => l.completed);
+    const heading = h('h4', {text: node.label, attrs: {tabindex: '-1'}});
+    inspector.hidden = false;
+    replace(inspector,
+      h('div', {class: 'lh-paths-detail-top'},
+        h('div', null,
+          h('div', {class: 'lh-kicker', text: `Selected topic · ${words(node.kind)}`}),
+          heading),
+        h('div', {class: 'lh-paths-head-actions'},
+          h('span', {class: 'lh-badge', dataset: {complete: complete ? 'true' : 'false'},
+            text: complete ? 'Study complete' : `${lessons.length} lessons`}),
+          button('Close', {cls: 'lh-paths-chip', onClick: () => {
+            clearSelection?.();
+            inspector.hidden = true;
+            if (viaKeyboard && triggerEl?.focus) triggerEl.focus();
+          }}))),
+      ...renderNodeBody(node, relations, navigate, coursesList));
+    if (viaKeyboard) heading.focus();
+  }
+
+  const diagram = buildRoadmapDiagram(path, {onSelectNode: showInspector});
+
   const filterBtns = [];
   function show() {
     const term = query.value.trim().toLowerCase();
     const filtered = path.nodes.filter(node => {
-      const complete = node.lessons.length > 0 && node.lessons.every(l => l.completed);
+      const lessons = node.lessons || [];
+      const complete = lessons.length > 0 && lessons.every(l => l.completed);
       if (statusFilter === 'done' && !complete) return false;
       if (statusFilter === 'pending' && complete) return false;
       return `${node.label} ${node.kind} ${node.status}`.toLowerCase().includes(term);
@@ -113,16 +202,14 @@ function roadmapView(path, navigate, coursesList) {
     }
     result.textContent = `${filtered.length} of ${path.nodes.length} topics`;
     replace(rows, filtered.map(node => {
-      const complete = node.lessons.length > 0 && node.lessons.every(lesson => lesson.completed);
-      const details = h('details', {class: 'lh-degree-mini'},
+      const lessons = node.lessons || [];
+      const complete = lessons.length > 0 && lessons.every(lesson => lesson.completed);
+      const details = h('details', {class: 'lh-degree-mini lh-paths-topic-card'},
         h('summary', null, node.label,
           h('span', {class: 'lh-small', text: ` · ${words(node.kind)}${complete ? ' · Study complete' : ''}`})));
       details.addEventListener('toggle', () => {
         if (!details.open || details.childElementCount > 1) return;
-        append(details, [note('Coverage', node.reason), lessonLinks(node.lessons, navigate, coursesList),
-          ...(relations.has(node.id) ? [h('p', {class: 'lh-small', text: 'Roadmap connections'}),
-            h('ul', null, relations.get(node.id).map(value => h('li', {text: value})))] : []),
-          sources(node.evidence)]);
+        append(details, renderNodeBody(node, relations, navigate, coursesList));
       });
       return details;
     }));
@@ -139,7 +226,7 @@ function roadmapView(path, navigate, coursesList) {
 
   query.addEventListener('input', show);
   show();
-  return h('div', {class: 'lh-stack'}, headerCard,
+  return h('div', {class: 'lh-stack'}, headerCard, diagram, inspector,
     h('div', {class: 'lh-paths-toolbar'},
       h('div', {class: 'lh-paths-search'},
         h('label', {class: 'lh-label', attrs: {for: filterId}, text: 'Filter topics'}), query),
@@ -231,16 +318,25 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
         }))));
   });
 
-  return h('div', {class: 'lh-stack'}, overview, reqDetails, ...stageNodes);
+  const careerDiagram = buildCareerDiagram(path, {
+    onSelectStage: (idx, _stage, {viaKeyboard = false} = {}) => {
+      const target = stageNodes[idx];
+      if (!target) return;
+      target.open = true;
+      target.scrollIntoView({behavior: 'smooth', block: 'start'});
+      if (viaKeyboard) target.querySelector('summary')?.focus();
+    },
+  });
+
+  return h('div', {class: 'lh-stack'}, overview, careerDiagram, reqDetails, ...stageNodes);
 }
 
 export function mountLearningPaths(host, {api, navigate, store}, {defaultSelected = false, routeView = 'degree'} = {}) {
   let request = 0;
   let disposed = false;
+  let selectedPath = '';
   const explorer = h('div', {class: 'lh-paths-explorer'});
   const panel = h('div', {class: 'lh-stack'});
-  const chooserId = uid('lh-learning-path-select');
-  const chooser = h('select', {class: 'lh-input', id: chooserId});
   const status = h('p', {class: 'lh-small', attrs: {role: 'status'}});
   const cardButtons = new Map();
 
@@ -253,7 +349,7 @@ export function mountLearningPaths(host, {api, navigate, store}, {defaultSelecte
   }
 
   async function loadDetail() {
-    const value = chooser.value;
+    const value = selectedPath;
     if (value) lastSelection = value;
     syncActiveCards(value);
     const mine = ++request;
@@ -274,13 +370,12 @@ export function mountLearningPaths(host, {api, navigate, store}, {defaultSelecte
   }
 
   function selectValue(value) {
-    chooser.value = value;
+    selectedPath = value;
     loadDetail();
   }
 
-  chooser.addEventListener('change', loadDetail);
   const unsubscribe = store.subscribe((state, previous) => {
-    if (chooser.value && state.route.view === routeView &&
+    if (selectedPath && state.route.view === routeView &&
         (previous.route.view !== routeView || state.courses !== previous.courses)) loadDetail();
   });
 
@@ -289,20 +384,11 @@ export function mountLearningPaths(host, {api, navigate, store}, {defaultSelecte
   api.get(PATH).then(index => {
     if (disposed) return;
     const careers = index.careers || [];
-    const roadmaps = index.roadmaps || [];
-    const groups = [['careers', 'Career paths'], ['roadmaps', 'Skill roadmaps']];
+    const roadmaps = sortRoadmaps(index.roadmaps || []);
     if (!careers.length && !roadmaps.length) {
       status.textContent = 'There are no imported learning paths yet.';
       return;
     }
-
-    chooser.append(h('option', {value: '', text: 'Select a career path or skill roadmap'}),
-      ...groups.map(([key, title]) => h('optgroup', {label: title}, (index[key] || []).map(entry =>
-        h('option', {value: `${key}/${entry.id}`, text: key === 'careers' ? (entry.title || words(entry.id)) : roadmapLabel(entry)})))));
-
-    const chooserRow = h('div', {class: 'lh-paths-select-row'},
-      h('label', {class: 'lh-label', attrs: {for: chooserId}, text: 'Learning path'}),
-      chooser);
 
     const careersRow = careers.length ? h('section', {class: 'lh-paths-catalog-block'},
       h('div', {class: 'lh-paths-block-head'},
@@ -324,11 +410,12 @@ export function mountLearningPaths(host, {api, navigate, store}, {defaultSelecte
     const roadmapsRow = roadmaps.length ? h('section', {class: 'lh-paths-catalog-block'},
       h('div', {class: 'lh-paths-block-head'},
         h('h3', {text: `Skill roadmaps (${roadmaps.length})`}),
-        h('span', {class: 'lh-small', text: 'Topic-by-topic roadmaps mapped to Study lessons'})),
+        h('span', {class: 'lh-small', text: 'Sorted easiest → hardest · estimated hours to learn fully'})),
       h('div', {class: 'lh-paths-chips'}, roadmaps.map(entry => {
         const val = `roadmaps/${entry.id}`;
         const label = roadmapLabel(entry);
-        const btn = button(`${label}${entry.nodes ? ` · ${entry.nodes}` : ''}`, {
+        const hours = roadmapHours(entry);
+        const btn = button(`${label}${hours ? ` · ~${hours}h` : ''}`, {
           cls: 'lh-paths-chip',
           onClick: () => selectValue(val),
         });
@@ -336,7 +423,7 @@ export function mountLearningPaths(host, {api, navigate, store}, {defaultSelecte
         return btn;
       }))) : null;
 
-    replace(explorer, careersRow, roadmapsRow, chooserRow);
+    replace(explorer, careersRow, roadmapsRow);
     status.textContent = '';
 
     if (defaultSelected) {
