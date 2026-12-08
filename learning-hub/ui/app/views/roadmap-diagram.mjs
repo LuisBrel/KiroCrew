@@ -221,7 +221,7 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
   for (const e of edges) {
     const a = pos.get(e.from);
     const b = pos.get(e.to);
-    if (!a || !b) continue;
+    if (!a || !b || e.from === e.to) continue;
     const dashed = String(e.relation || '').includes('dashed');
     edgeLayer.appendChild(svgEl('path', {
       d: edgePath(a, b, routeOpts),

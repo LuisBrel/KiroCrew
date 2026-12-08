@@ -308,7 +308,7 @@ function careerView(path, navigate, coursesList, {expandedByDefault = false} = {
                   text: stepCount.total ? `${stepCount.done}/${stepCount.total}` : 'milestone'})),
               relSkills.length ? h('div', {class: 'lh-paths-meta-pills'},
                 relSkills.map(skill => h('span', {class: 'lh-badge lh-paths-skill-pill', text: skill}))) : null,
-              note('Prerequisites', step.prerequisites.map(id => steps.get(id)).join(' · ')),
+              note('Prerequisites', (step.prerequisites || []).map(id => steps.get(id)).filter(Boolean).join(' · ')),
               note('Practice', step.practice),
               note('Done when', step.done),
               note('Evidence to save', step.artifact),
