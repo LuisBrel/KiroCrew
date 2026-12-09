@@ -1,0 +1,36 @@
+{
+  "question_id": "48f006db9f636d40",
+  "syntea_id": "6af1e30b869a90aeb96e3d30",
+  "stem": "What does the capital Greek letter Σ express in summation notation, and why is exactly this symbol used?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and it's fine to flag that. Your answer doesn't yet say what Σ stands for or why this letter is used, so there's nothing to award points for. Take another look at summation notation and at how the Greek letter Sigma relates to the Latin letter S.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:56.229000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Σ (read “Sigma”) stands for a sum: the expression Σ (i = 1 to n) a_i denotes the sum of all a_i from i = 1 up to i = n.",
+      "syntea_feedback": "You explained correctly that Σ stands for a sum and how the bounds i = 1 to n work. You're still missing the second part of the question: why this symbol is used. Take another look at how Sigma relates to the Latin alphabet and the word \"sum\".",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Σ (read “Sigma”) stands for a sum: the expression Σ (i = 1 to n) a_i denotes the sum of all a_i from i = 1 up to i = n. The symbol is used because the capital Greek letter Sigma corresponds to the capital S of the Latin alphabet and is thus the natural abbreviation for “sum”.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:43.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

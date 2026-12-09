@@ -1,0 +1,45 @@
+{
+  "question_id": "21f4bf14bd6c0e26",
+  "syntea_id": "6af1e3695d73b0806e51733d",
+  "stem": "Which two pieces of information must be specified in addition to the model y' = c · y in order to compute the exact number of bacteria in a Petri dish at a given time?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and the question is a good one to work through. Your answer doesn't name either of the two pieces of information the model needs, so there's nothing to award points for yet. Take another look at how the model y' = c · y behaves, and think about what you would need to know about the starting situation and about the growth itself.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:42.731000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "You need the size of the initial population (the initial condition, i.e.",
+      "syntea_feedback": "You correctly named the size of the initial population as the initial condition, which is one of the two required pieces of information. You're still missing the proportionality constant c, which sets the growth rate. Take another look at the role of the parameter c in y' = c · y.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:24.692000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "You need the size of the initial population (the initial condition, i.e.",
+      "syntea_feedback": "You correctly named the size of the initial population (the initial condition), which is one of the two required pieces of information. You're still missing the value of the proportionality constant c, which sets the growth rate. Take another look at the role of the parameter c in y' = c · y.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:50.040000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "You need the size of the initial population (the initial condition, i.e. how many bacteria were present at the beginning) and the value of the proportionality constant c, which determines the growth rate.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:49.338000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "a8c5d76cb2cd916c",
+  "syntea_id": "6af1e346b9a1f56c8cca6420",
+  "stem": "Why are integer multiples of π excluded from the domain of the cotangent function?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet cover the key ideas: how the cotangent is defined as a quotient, and what happens to the denominator at integer multiples of π. Take another look at the definition of the cotangent and at where the sine function equals zero.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:18.072000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cotangent is defined as the quotient cot x = cos x / sin x. At integer multiples of π the sine, which is the denominator, becomes 0, so the quotient is not defined there.",
+      "syntea_feedback": "You correctly named the quotient cot x = cos x / sin x and explained that the sine in the denominator is 0 at integer multiples of π, so the quotient is undefined there. You're still missing the last step: stating that these values are therefore excluded and giving the domain as D_cot = ℝ \\ {kπ | k ∈ ℤ}. Take another look at how to write the resulting domain as a set.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:46.158000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cotangent is defined as the quotient cot x = cos x / sin x. At integer multiples of π the sine, which is the denominator, becomes 0, so the quotient is not defined there. Hence these values must be excluded and the domain is D_cot = ℝ \\ {kπ | k ∈ ℤ}.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cotangent is defined as the quotient cot x = cos x / sin x. At integer multiples of π the sine, which is the denominator, becomes 0, so the quotient is not defined there. Hence these values must be excluded and the domain is D_cot = ℝ \\ {kπ | k ∈ ℤ}.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:25.147000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

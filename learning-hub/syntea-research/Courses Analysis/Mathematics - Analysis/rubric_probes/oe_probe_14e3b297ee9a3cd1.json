@@ -1,0 +1,36 @@
+{
+  "question_id": "14e3b297ee9a3cd1",
+  "syntea_id": "6af1e343c75ea670a5d1191c",
+  "stem": "What happens to an additive constant when a function is differentiated, and why?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, since that shows you know where your gaps are. The answer doesn't yet say what happens to an additive constant when you differentiate, or why. Take another look at the derivative of a constant function and what the derivative says about the rate of change.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:00.923000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An additive constant always drops out when differentiating, i.e. it does not appear in the first derivative.",
+      "syntea_feedback": "You correctly state that an additive constant drops out and does not appear in the first derivative. You're still missing the reason: a constant function has a slope of 0, so the constant adds nothing to the rate of change. Take another look at why the derivative of a constant is zero and how that connects to slope.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An additive constant always drops out when differentiating, i.e. it does not appear in the first derivative. The reason is that a constant function has a slope of 0, so the constant term contributes nothing to the rate of change.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

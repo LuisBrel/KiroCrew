@@ -1,0 +1,72 @@
+{
+  "question_id": "dbbeac69f845ae99",
+  "syntea_id": "6af1e41d487505745084a9c4",
+  "stem": "A student wants the area enclosed between f(x) = cos x and the x-axis on the interval [0, π]. Using the anti-derivative F(x) = sin x she obtains F(π) − F(0) = 0, concludes that \"there is no area\", and then tries the anti-derivative F(x) = sin x + 7 in the hope of getting a non-zero answer. Assess her two steps and determine the correct area.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't cover any of the key points yet: it doesn't say why changing the constant (sin x + 7) can't change the result, why the sign change of cos x at π/2 matters, or what the actual area is. Take another look at how the constant cancels in F(b) − F(a), and at how to find the area when a function crosses the x-axis by splitting the interval at the zero.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first. 1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π].",
+      "syntea_feedback": "You explain well why changing the constant cannot help: it cancels in F(b) − F(a). You also correctly spot the sign change of cos x at π/2. Your answer stops there, though, so a few key points are missing: you don't say that the positive and negative parts cancel to give 0, and that 0 is the integral's value but not the area. You also don't split the interval at π/2 or compute the area as 1 + |−1| = 2. Take another look at how to find an area when the function changes sign.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:38.328000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first. 1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π].",
+      "syntea_feedback": "You explained very clearly why adding a constant like +7 cannot change a definite integral, and you correctly spotted the sign change of cos x at x = π/2. Your answer stops there, though, so a few points are still missing: you don't say that the integral value 0 comes from positive and negative parts cancelling, and that 0 is the integral but not the enclosed area. You also don't split the interval at π/2 or compute the two partial integrals (1 and −1), so the final area of 2 is missing. Take another look at how to find the area between a curve and the x-axis when the function changes sign.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:22.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first. 1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π].",
+      "syntea_feedback": "You explain very clearly why changing the constant to +7 cannot help, because the constant cancels in F(b) − F(a), and you correctly spot the sign change of cos x at π/2. Your answer stops there, though, and still lacks the following: you don't say that the integral value 0 is correct but is not the enclosed area, because positive and negative parts cancel. You also don't give the correct procedure (split at π/2, add the absolute values of the partial integrals) or the final area of 2. Take another look at how to compute the area between a curve and the x-axis when the function changes sign.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first.\n\n1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π]. Where the graph lies below the x-axis the integral contributes a negative value, and here the positive and negative contributions cancel to 0. The value 0 is the correct value of the definite integral, but it is not the enclosed area.\n\nCorrect procedure: split the interval at the zero and add the absolute values of the partial integrals.\n∫₀^{π/2} cos x dx = sin(π/2) − sin 0 = 1 − 0 = 1.\n∫_{π/2}^{π} cos x dx = sin π − sin(π/2) = 0 − 1 = −1, so its magnitude is 1.\nArea A = 1 + |−1| = 2 area units.\n\nSo the enclosed area is 2, even though the definite integral over [0, π] equals 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:09.969000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first.\n\n1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π]. Where the graph lies below the x-axis the integral contributes a negative value, and here the positive and negative contributions cancel to 0. The value 0 is the correct value of the definite integral, but it is not the enclosed area.\n\nCorrect procedure: split the interval at the zero and add the absolute values of the partial integrals.\n∫₀^{π/2} cos x dx = sin(π/2) − sin 0 = 1 − 0 = 1.\n∫_{π/2}^{π} cos x dx = sin π − sin(π/2) = 0 − 1 = −1, so its magnitude is 1.\nArea A = 1 + |−1| = 2 area units.\n\nSo the enclosed area is 2, even though the definite integral over [0, π] equals 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both steps are flawed, and the second one cannot repair the first.\n\n1) Changing the integration constant is useless. In the main theorem the definite integral is computed as F(b) − F(a). If F is replaced by F + C, the result is (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant cancels in the subtraction. All anti-derivatives of a function therefore give exactly the same definite integral, so F(x) = sin x + 7 must again yield 0. (This also illustrates the difference between the indefinite integral, which is a whole set of functions, and the definite integral, which is a single real number.)\n\n2) The real error is ignoring the sign change. cos x has a zero at x = π/2 inside [0, π]; it is positive on [0, π/2] and negative on [π/2, π]. Where the graph lies below the x-axis the integral contributes a negative value, and here the positive and negative contributions cancel to 0. The value 0 is the correct value of the definite integral, but it is not the enclosed area.\n\nCorrect procedure: split the interval at the zero and add the absolute values of the partial integrals.\n∫₀^{π/2} cos x dx = sin(π/2) − sin 0 = 1 − 0 = 1.\n∫_{π/2}^{π} cos x dx = sin π − sin(π/2) = 0 − 1 = −1, so its magnitude is 1.\nArea A = 1 + |−1| = 2 area units.\n\nSo the enclosed area is 2, even though the definite integral over [0, π] equals 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

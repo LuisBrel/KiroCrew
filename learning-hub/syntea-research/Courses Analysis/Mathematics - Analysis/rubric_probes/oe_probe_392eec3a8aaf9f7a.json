@@ -1,0 +1,63 @@
+{
+  "question_id": "392eec3a8aaf9f7a",
+  "syntea_id": "6af1e54dcd5207c98dd0be50",
+  "stem": "Calculate the total area enclosed between the graph of f(x) = x² − 4 and the x-axis on the interval [−1, 3], and justify the steps that are necessary because of the shape of the graph.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet contain any of the required steps: finding the zero points, splitting the interval where the sign changes, and computing the integrals as absolute values. Take another look at how definite integrals relate to area when a graph crosses the x-axis.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:30.824000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Zero points: x² − 4 = 0 gives x = −2 and x = 2; only x = 2 lies inside [−1, 3]. Since the function changes its sign there (it is below the x-axis on [−1, 2] and above it on [2, 3]), the interval must be split at x = 2 and the two partial integrals must be added as absolute values, otherwise the negative part would cancel some of the positive part. Anti-derivative: F(x) = (1/3)x³ − 4x. Part 1, [−1, 2]: F(2) = 8/3 − 8 = −16/3; F(−1) = −1/3 + 4 = 11/3. Integral = −16/3 − 11/3 = −9, so the area is |−9| = 9.",
+      "syntea_feedback": "You set up the problem well: you found the zeros, saw that only x = 2 lies in the interval, justified splitting at the sign change, and correctly computed the first part with area 9. You're still missing Part 2 on [2, 3], where the integral is 7/3. You also haven't given the total area of 9 + 7/3 = 34/3, which was the actual question. Take another look at how to finish the split-integral method by adding up all the partial areas.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:26.796000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Zero points: x² − 4 = 0 gives x = −2 and x = 2; only x = 2 lies inside [−1, 3]. Since the function changes its sign there (it is below the x-axis on [−1, 2] and above it on [2, 3]), the interval must be split at x = 2 and the two partial integrals must be added as absolute values, otherwise the negative part would cancel some of the positive part. Anti-derivative: F(x) = (1/3)x³ − 4x. Part 1, [−1, 2]: F(2) = 8/3 − 8 = −16/3; F(−1) = −1/3 + 4 = 11/3. Integral = −16/3 − 11/3 = −9, so the area is |−9| = 9.",
+      "syntea_feedback": "You set up the problem well: you found the zeros, saw that only x = 2 lies in the interval, justified splitting at the sign change, and correctly worked out the first part with area 9. You're still missing Part 2 on [2, 3], where the integral is 7/3. You also need the final step of adding both partial areas to get the total of 34/3 ≈ 11.33. Take another look at how to finish an area calculation across several intervals by summing the absolute values of each part.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Zero points: x² − 4 = 0 gives x = −2 and x = 2; only x = 2 lies inside [−1, 3]. Since the function changes its sign there (it is below the x-axis on [−1, 2] and above it on [2, 3]), the interval must be split at x = 2 and the two partial integrals must be added as absolute values, otherwise the negative part would cancel some of the positive part.\n\nAnti-derivative: F(x) = (1/3)x³ − 4x.\n\nPart 1, [−1, 2]: F(2) = 8/3 − 8 = −16/3; F(−1) = −1/3 + 4 = 11/3. Integral = −16/3 − 11/3 = −9, so the area is |−9| = 9.\n\nPart 2, [2, 3]: F(3) = 9 − 12 = −3; F(2) = −16/3. Integral = −3 + 16/3 = 7/3 ≈ 2.33.\n\nTotal area A = 9 + 7/3 = 34/3 ≈ 11.33 area units.\n\n(The plain definite integral over [−1, 3] would only give −9 + 7/3 = −20/3, which is not the area, since an area content cannot be negative.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Zero points: x² − 4 = 0 gives x = −2 and x = 2; only x = 2 lies inside [−1, 3]. Since the function changes its sign there (it is below the x-axis on [−1, 2] and above it on [2, 3]), the interval must be split at x = 2 and the two partial integrals must be added as absolute values, otherwise the negative part would cancel some of the positive part.\n\nAnti-derivative: F(x) = (1/3)x³ − 4x.\n\nPart 1, [−1, 2]: F(2) = 8/3 − 8 = −16/3; F(−1) = −1/3 + 4 = 11/3. Integral = −16/3 − 11/3 = −9, so the area is |−9| = 9.\n\nPart 2, [2, 3]: F(3) = 9 − 12 = −3; F(2) = −16/3. Integral = −3 + 16/3 = 7/3 ≈ 2.33.\n\nTotal area A = 9 + 7/3 = 34/3 ≈ 11.33 area units.\n\n(The plain definite integral over [−1, 3] would only give −9 + 7/3 = −20/3, which is not the area, since an area content cannot be negative.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Zero points: x² − 4 = 0 gives x = −2 and x = 2; only x = 2 lies inside [−1, 3]. Since the function changes its sign there (it is below the x-axis on [−1, 2] and above it on [2, 3]), the interval must be split at x = 2 and the two partial integrals must be added as absolute values, otherwise the negative part would cancel some of the positive part.\n\nAnti-derivative: F(x) = (1/3)x³ − 4x.\n\nPart 1, [−1, 2]: F(2) = 8/3 − 8 = −16/3; F(−1) = −1/3 + 4 = 11/3. Integral = −16/3 − 11/3 = −9, so the area is |−9| = 9.\n\nPart 2, [2, 3]: F(3) = 9 − 12 = −3; F(2) = −16/3. Integral = −3 + 16/3 = 7/3 ≈ 2.33.\n\nTotal area A = 9 + 7/3 = 34/3 ≈ 11.33 area units.\n\n(The plain definite integral over [−1, 3] would only give −9 + 7/3 = −20/3, which is not the area, since an area content cannot be negative.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:34.519000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

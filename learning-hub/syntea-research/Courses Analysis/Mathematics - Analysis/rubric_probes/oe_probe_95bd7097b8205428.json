@@ -1,0 +1,45 @@
+{
+  "question_id": "95bd7097b8205428",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4c",
+  "stem": "Write down the definition of the Taylor series T_f(x) of a function f at the expansion point x = 0, including the condition that f must satisfy.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and noting that you'd check the formula is a sensible habit. Your answer doesn't yet state the formula, the coefficients, or the condition that f must satisfy, so there is nothing to award points for here. Take another look at the Taylor series definition at x = 0 and the requirement on f's differentiability.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For a real-valued function f that can be differentiated infinitely often on its domain, the Taylor series of f at the expansion point x = 0 is defined as T_f(x) = sum from k = 0 to infinity of [f^(k)(0) / k!] x^k.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For a real-valued function f that can be differentiated infinitely often on its domain, the Taylor series of f at the expansion point x = 0 is defined as T_f(x) = sum from k = 0 to infinity of [f^(k)(0) / k!] x^k. So each coefficient is the k-th derivative of f evaluated at 0, divided by k factorial, multiplied by x^k.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For a real-valued function f that can be differentiated infinitely often on its domain, the Taylor series of f at the expansion point x = 0 is defined as T_f(x) = sum from k = 0 to infinity of [f^(k)(0) / k!] x^k. So each coefficient is the k-th derivative of f evaluated at 0, divided by k factorial, multiplied by x^k.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:28.248000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

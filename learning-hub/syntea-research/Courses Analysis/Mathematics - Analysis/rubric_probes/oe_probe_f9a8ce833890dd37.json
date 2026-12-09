@@ -1,0 +1,36 @@
+{
+  "question_id": "f9a8ce833890dd37",
+  "syntea_id": "6af1e368cebc6ca8ea195dae",
+  "stem": "Explain what is done mathematically when a first-order partial derivative of a function of several variables is formed.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet cover any of the key ideas, such as differentiating with respect to one chosen variable, or what happens to the other variables. Take another look at partial derivatives and how they treat each variable in a multivariable function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:27.144000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A first-order partial derivative means that a function with several variables is differentiated in one certain direction, i.e. with respect to one selected variable.",
+      "syntea_feedback": "You correctly describe that a partial derivative differentiates the function with respect to one selected variable, in one direction. You're still missing two key points: all other variables are held constant during this step, and the result describes the slope of the function in that direction. Take another look at what happens to the remaining variables and what the derivative tells you about the function.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:24.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A first-order partial derivative means that a function with several variables is differentiated in one certain direction, i.e. with respect to one selected variable. All the other variables are held constant during this process, and the derivative is taken only with respect to the variable whose direction is currently being considered. The result describes the slope of the function in that direction.i",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:21.541000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+## Episode 16 (§5.2 Solution of First-Order Linear Homogeneous Differential Equations): The Secret Hidden Inside the Equation Itself
+- **Duration**: 11m 03s · **Turns**: 69
+
+- **[00:00] Host**: You know, there is a type of equation out there where the answer is hiding inside the equation itself. Kind of like a secret that unlocks itself. Today on Radio Syntea we are digging into first-order linear homogeneous differential equations, and Clara is here to walk us through the whole thing.
+- **[00:16] Guest**: Yeah, and it is honestly one of those topics that sounds way more intimidating than it actually is once you see the logic behind it.
+- **[00:23] Host**: Okay so let us start from the very beginning. What even is a linear differential equation, like in plain terms.
+- **[00:30] Guest**: Right, so a linear differential equation is one where the function and its derivatives appear only in a linear way. So no squares, no square roots, no y times y-prime or anything like that. Just the function and its derivative, kept simple and linear.
+- **[00:45] Host**: Got it. And then what makes it homogeneous on top of that.
+- **[00:49] Guest**: So if you write the equation in its general form, you have y-prime of x plus c times y of x equals s of x. The right-hand side is that s of x. If that right-hand side is zero, the equation is called homogeneous. If it is anything else, anything nonzero, it is non-homogeneous.
+- **[01:08] Host**: So homogeneous just means there is a zero on the right side. That is actually pretty simple to remember.
+- **[01:14] Guest**: Exactly. And in the cases we are focusing on today, we also simplify things by assuming c and s are constants, real numbers, not functions of x. That makes the math a lot more manageable for getting started.
+- **[01:27] Host**: Okay so with that setup, what does the solution actually look like. Like what are we trying to find.
+- **[01:27] Guest**: So when we solve a differential equation, we are not looking for a single number. We are looking for a function. Specifically we want to find all the functions y of x that satisfy the equation. And that full collection of functions is called the general solution.
+- **[01:48] Host**: All the functions, so there is more than one answer.
+- **[01:51] Guest**: Yeah, usually infinitely many. They form a whole family of functions. And to get a feel for what that family looks like, we can use something called a direction field, or slope field.
+- **[02:04] Host**: Oh I have seen those before. They look like a grid of little arrows, right.
+- **[02:08] Guest**: Exactly right. Each tiny arrow shows the direction the solution curve would travel at that point. So you get this visual sketch of the whole family of solutions without having to plot every single function individually. It is really useful for building intuition.
+- **[02:13] Host**: That is a nice way to picture it. Okay so let us get into actually solving one. What is the first example.
+- **[02:13] Guest**: So the simplest and most classic example is y-prime equals y. That is it. The derivative of the function equals the function itself.
+- **[02:37] Host**: Wait, so we need a function that is its own derivative. That is kind of wild. Does such a thing even exist.
+- **[02:44] Guest**: It does, and you almost certainly already know it. The exponential function e to the x has exactly that property. Its derivative is itself.
+- **[02:54] Host**: Oh right, of course. e to the x. Okay so the answer is just e to the x.
+- **[02:59] Guest**: Well, almost. Any constant multiple of e to the x also works. So the full general solution is y of x equals a times e to the x, where a can be any real number.
+- **[03:11] Host**: So if a is two, the solution is two times e to the x. If a is negative one, it is negative e to the x. All of those satisfy the equation.
+- **[03:22] Guest**: Exactly. And the factor a is what creates that whole infinite family of solutions. They all solve y-prime equals y.
+- **[03:30] Host**: Okay so I want to understand how you actually get there. Like what is the step-by-step method.
+- **[03:35] Guest**: Sure. So you start from y-prime equals y and you rearrange it. If you divide both sides by y, you get y-prime over y equals one. Now the left side has a very recognizable structure.
+- **[03:46] Host**: Recognizable how.
+- **[03:49] Guest**: So in integration, there is a rule that says the integral of f-prime over f dx equals the natural log of the absolute value of f, plus a constant C. The left side, y-prime over y, fits exactly that pattern where f is just y.
+- **[04:05] Host**: Oh okay so you use that log integration rule on both sides.
+- **[04:09] Guest**: Right. So you integrate both sides with respect to x. The left side gives you the natural log of the absolute value of y. The right side, since you are integrating one, just gives you x plus C.
+- **[04:21] Host**: And then what, you solve for y.
+- **[04:23] Guest**: Yes. So you have ln of absolute value of y equals x plus C. You exponentiate both sides to get rid of the log. That gives you absolute value of y equals e to the power of x plus C. You can split that into e to the C times e to the x.
+- **[04:40] Host**: And then the absolute value signs come off.
+- **[04:42] Guest**: Right, because y can be positive or negative, you write y equals plus or minus e to the C times e to the x. And since e to the C is just some positive constant, you absorb the plus or minus into a single constant a. So y of x equals a times e to the x, with a being any real number.
+- **[05:02] Host**: That is so clean. And the C kind of disappears into a at the end.
+- **[05:07] Guest**: Exactly. The constant of integration becomes your free parameter a in the general solution. That is what gives you the whole family.
+- **[05:15] Host**: Okay so now I want to ask about something. This general solution has infinitely many functions in it. What if you actually need just one specific function.
+- **[05:24] Guest**: That is where initial conditions come in. If someone tells you the value of y at a specific point, say y of zero equals one half, you can plug that in and solve for a.
+- **[05:35] Host**: Let me try to follow along. So you take the general solution y of x equals a times e to the x, and you plug in x equals zero.
+- **[05:43] Guest**: Right. So y of zero is a times e to the zero. And e to the zero is just one. So y of zero equals a. And if the initial condition says y of zero equals one half, then a equals one half.
+- **[05:44] Host**: So the specific solution is y of x equals one half times e to the x.
+- **[06:03] Guest**: Exactly. That one function is selected from the whole family. This kind of problem, where you have a differential equation plus an initial condition, is called an initial value problem.
+- **[06:14] Host**: Initial value problem. Got it. And in the direction field, that would just be one specific curve out of all the arrows.
+- **[06:21] Guest**: Yes, perfectly put. The direction field shows all possible solution curves, and the initial condition pins down exactly which one you are on.
+- **[06:30] Host**: I love that visual. Okay so let us try a slightly harder example. What if the equation is not y-prime equals y but something like y-prime equals four y.
+- **[06:40] Guest**: Great example. So the same method applies. You divide both sides by y to get y-prime over y equals four. Then you integrate both sides.
+- **[06:41] Host**: So the left side is still the log rule, giving you ln of absolute value of y.
+- **[06:54] Guest**: Right. And on the right side, integrating four gives you four x plus C. So ln of absolute value of y equals four x plus C.
+- **[06:55] Host**: Then you exponentiate and clean up the constants like before.
+- **[07:07] Guest**: Exactly. You end up with y of x equals a times e to the four x, where a is any real number. Same structure, just with four in the exponent instead of one.
+- **[07:17] Host**: So the coefficient in front of y in the original equation just ends up in the exponent of e in the solution.
+- **[07:24] Guest**: Yes, that is a great observation. And we can actually generalize this completely. For any equation of the form y-prime equals c times y, where c is any real constant, the general solution is y of x equals a times e to the cx.
+- **[07:41] Host**: So that one formula covers a whole class of equations. That is really powerful.
+- **[07:46] Guest**: It is. And it turns out this formula describes a huge range of real-world phenomena. The most classic example is bacterial growth.
+- **[07:55] Host**: Oh right, like bacteria in a petri dish growing exponentially.
+- **[07:59] Guest**: Exactly. If the growth rate of the bacteria population is proportional to the current population, that is precisely a differential equation of the form y-prime equals c times y. And the solution tells you the population at any time.
+- **[08:13] Host**: But you would need extra information to get the actual numbers, right. Not just the general formula.
+- **[08:16] Guest**: Right, you need at least two things. First, an initial condition, how many bacteria are there at the start. And second, the growth rate, that constant c. With both of those, you can calculate the exact population at any point in time.
+- **[08:34] Host**: So the math goes from abstract equation to actual prediction about the real world. That is really cool.
+- **[08:40] Guest**: That is the power of differential equations. They connect the rate of change of something to the thing itself, and from that you can extract really concrete information.
+- **[08:51] Host**: Okay so just to make sure I have the big picture. We have a first-order linear homogeneous differential equation. We rearrange it and use the log integration rule. We get a general solution which is a whole family of functions. And then if we have an initial condition, we can narrow it down to one specific function.
+- **[09:09] Guest**: That is a perfect summary. And the general solution always has that exponential form, a times e to the cx, because of the way the integration and logarithm steps work out together.
+- **[09:20] Host**: And the direction field is just a visual way to see that whole family of curves at once.
+- **[09:25] Guest**: Exactly, yeah. It is a really helpful tool, especially when the solutions get more complicated and you want intuition before diving into the algebra.
+- **[09:33] Host**: I feel like I understand this so much better now. One last thing I want to ask. Is there anything that trips people up most often with this kind of problem.
+- **[09:34] Guest**: I would say the most common stumble is forgetting that y is a function of x throughout the whole process. When you write y-prime over y, both parts depend on x. Some people treat y like a constant and that leads to wrong answers.
+- **[09:56] Host**: Oh that makes sense. You have to keep in mind that y is not just a number.
+- **[10:00] Guest**: Right. And the other thing is keeping track of the constant C. It shows up when you integrate, and then it transforms into the constant a in the final answer. People sometimes lose it along the way or forget that it can absorb the plus or minus sign.
+- **[10:14] Host**: So track your constants carefully. Good advice. Clara, this has been so clear and really well explained, thank you.
+- **[10:21] Guest**: Happy to be here, always fun to dig into this stuff.
+- **[10:23] Host**: Alright, so here is what we covered today. First-order linear homogeneous differential equations have zero on the right-hand side. We solve them by dividing by y, using the log integration rule on both sides, and exponentiating to find the general solution, which is y of x equals a times e to the cx. That general solution is a whole family of functions, and we can visualize it with a direction field. If we have an initial condition, we get a specific solution, which is called solving an initial value problem. And all of this connects to real-world models like population growth. Thanks for tuning in to Radio Syntea, we will catch you in the next episode.

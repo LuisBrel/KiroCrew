@@ -1,0 +1,135 @@
+{
+  "question_id": "8a3b91dcfb5736a1",
+  "syntea_id": "6af1e3490c6f1f309aa6a4e1",
+  "stem": "The maintenance of a pump costs 600 euros in the first year, and in each following year the costs are 20% lower than in the preceding year. The owner wants to put aside a single reserve of 2,900 euros today and claims that this will cover the maintenance costs for any number of years to come. Decide whether this claim holds and justify your decision quantitatively.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to look up a formula. Your answer doesn't yet state a decision on the claim, identify the costs as a geometric sequence (a_1 = 600, q = 0.8), or compare the limit of the total costs (3,000 euros) with the 2,900 euro reserve. Take another look at geometric series and their limit when |q| < 1, then try the question again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros.",
+      "syntea_feedback": "You set up the geometric sequence correctly, derived the partial sum formula s_n = 3,000 · (1 – 0.8^n), and found that the total approaches 3,000 euros. You're still missing the decision itself: you never say whether the owner's claim holds. You also don't compare the limit with the 2,900 euros to show that the partial sums exceed 2,900 after finitely many years (around n = 16), so the reserve runs out. Take another look at how to turn a limit into a conclusion about the claim, including which reserve would be enough.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros.",
+      "syntea_feedback": "You set up the geometric sequence correctly, derived the partial sum formula s_n = 3,000 · (1 – 0.8^n) and found the limit of 3,000 euros. You're still missing the actual decision, though. Your answer doesn't say that the claim is wrong, and it doesn't show that the costs pass 2,900 euros after finitely many years (0.8^n < 1/30, so n = 16). Take another look at how to use the limit to answer the question: compare it with the 2,900 euro reserve and say what reserve would suffice.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros.",
+      "syntea_feedback": "You set up the geometric sequence correctly, derived the partial sum formula s_n = 3,000 · (1 – 0.8^n), and found that the total approaches 3,000 euros. Your answer stops there, though, and doesn't answer the actual question. You still need to compare the limit with the 2,900 euros and decide that the claim is wrong, because the accumulated costs exceed 2,900 euros after finitely many years. Show this with 0.8^n < 1/30, which first holds at n = 16. Take another look at how to turn a limit into a decision about the reserve.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:18.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:31.757000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:09.235000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:12.210000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:22.126000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:28.248000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:34.119000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form a geometric sequence, because the quotient of two consecutive elements is constant: a_1 = 600 and q = 0.8 (a drop of 20%), so a_n = 600 · 0.8^(n–1). The accumulated costs over n years are the n-th partial sum of the corresponding geometric series: s_n = a_1 · (q^n – 1)/(q – 1) = 600 · (0.8^n – 1)/(0.8 – 1) = 3,000 · (1 – 0.8^n). Since |q| = 0.8 < 1, the series converges; using lim 0.8^n = 0 for n → ∞, the total approaches 3,000 · (1 – 0) = 3,000 euros. The partial sums increase with n and come arbitrarily close to this value, so the accumulated costs exceed 2,900 euros after finitely many years: 3,000 · (1 – 0.8^n) > 2,900 requires 0.8^n < 1/30, which first happens at n = 16 (s_15 ≈ 2,894 euros, s_16 ≈ 2,916 euros). Therefore the claim is wrong: a reserve of 2,900 euros is not sufficient for arbitrarily many years — it is exhausted in roughly the 16th year. Any reserve of at least 3,000 euros, however, would suffice forever, because the total cost never exceeds the limit of 3,000 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

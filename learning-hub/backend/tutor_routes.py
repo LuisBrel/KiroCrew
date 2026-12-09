@@ -12,7 +12,8 @@
     POST /practice/cards/<cid>/review       {grade, set_id?}
     POST /practice/mixed                    {course_id, n?}   (R17 K10 G3: practice.mixed_set)
     GET  /practice/exam?course_id=<id>      (running or newest finished paper for reload restoration)
-    POST /practice/exam                     {course_id, n?, minutes?}   (R17 K12 G4: exam.start)
+    POST /practice/exam                     {course_id, n?, minutes?, source?}   (R17 K12 G4: exam.start;
+                                            source "syntea" = a paper in the Syntea mock-exam shape)
     GET  /practice/exam/<eid>               (exam.read: a paper past its deadline + grace closes here)
     POST /practice/exam/<eid>/answers        {answers, flagged}  (autosave a running draft)
     POST /practice/exam/<eid>/submit        {answers?, flagged?, auto?}  (refused after the deadline + grace)
@@ -628,8 +629,15 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             return exam.latest(_course(params["course_id"]))
         _no_query(params)
         if len(parts) == 2 and method == "POST":
-            body = _body(payload, ("course_id", "n", "minutes", "handoff"), ("course_id",))
+            body = _body(payload, ("course_id", "n", "minutes", "handoff", "source"), ("course_id",))
             course = _course(body["course_id"])
+            source = body.get("source", "mixed")
+            if source == "syntea":
+                if "handoff" in body:
+                    raise ValueError("A Tutor activity starts a mixed-practice paper, not a Syntea-format one")
+                return exam.start(course, minutes=body.get("minutes"), source="syntea")
+            if source != "mixed":
+                raise ValueError("source must be mixed or syntea")
             handoff = None
             if "handoff" in body:
                 ref = _body(body["handoff"], ("session_id", "id", "attempt"), ("session_id", "id", "attempt"))

@@ -1,0 +1,36 @@
+{
+  "question_id": "b62ecb8ff6f1bc3e",
+  "syntea_id": "6af1e38ccd5207c98dd0bd95",
+  "stem": "Explain the difference between an ordinary differential equation and a partial differential equation.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure about this one. Your answer doesn't yet address the key idea of how many variables the unknown function depends on, or which kinds of derivatives appear. Take another look at the definitions of ordinary and partial differential equations, especially the difference between ordinary and partial derivatives.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An ordinary differential equation describes a process that depends on only one variable (classically time), so only ordinary derivatives of a one-variable function occur. A partial differential equation involves an unknown function of several variables, so the equation contains partial derivatives (of first and higher order) with respect to those variables.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:40:20.492000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An ordinary differential equation describes a process that depends on only one variable (classically time), so only ordinary derivatives of a one-variable function occur. A partial differential equation involves an unknown function of several variables, so the equation contains partial derivatives (of first and higher order) with respect to those variables.  Equations of this latter form are called partial differential equations.  ,",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:22.126000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "0b9ad71a7b565f2c",
+  "syntea_id": "6af1e346b9a1f56c8cca641f",
+  "stem": "Give the domain and the range of the arctangent function and explain which restriction of the tangent makes it invertible.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the domain, the range, or the restriction of the tangent, so there's nothing to award points for. Take another look at how the inverse of a function relates to the domain and range of the original function, and at why the tangent needs a restricted interval to be invertible.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The tangent is restricted to the open interval (-π/2, π/2), where it is strictly monotonically increasing and hence bijective onto ℝ.",
+      "syntea_feedback": "You correctly named the restriction of the tangent to (-π/2, π/2) and explained why it makes the tangent invertible: it is strictly increasing and bijective onto ℝ. You're still missing the two parts that answer the first half of the question: the domain of the arctangent (all real numbers) and its range (the open interval (-π/2, π/2)). Take another look at how the domain and range of an inverse function come from the range and domain of the restricted original function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The tangent is restricted to the open interval (-π/2, π/2), where it is strictly monotonically increasing and hence bijective onto ℝ. Its inverse, the arctangent, is therefore defined for all real numbers and takes values in the open interval (-π/2, π/2): arctan: ℝ → (-π/2, π/2).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

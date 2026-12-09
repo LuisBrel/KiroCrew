@@ -1,0 +1,72 @@
+{
+  "question_id": "ec35f0d7a93262ae",
+  "syntea_id": "6af1e439c75ea670a5d1195f",
+  "stem": "For the differential equation y' = -3y the general solution y(x) = a·e^(-3x), a ∈ ℝ, is sketched as a direction field. Explain what the direction field shows about the number of solutions and how the extra information y(0) = 4 changes this, naming the resulting function.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet cover any of the key points: that the general solution is a family of curves, what the direction field shows about it, and how y(0) = 4 picks one solution. Take another look at initial value problems and at how an initial condition fixes the constant a in the general solution.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4).",
+      "syntea_feedback": "You explained well that the general solution is a family of curves, that the direction field shows infinitely many non-crossing solutions, and that y(0) = 4 is an initial condition that selects the curve through (0, 4). You're still missing the last step: inserting the condition (y(0) = a·e^0 = a = 4) to find the constant a, and naming the resulting function y(x) = 4·e^(-3x). Take another look at how an initial condition fixes the free constant in a general solution.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:50.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4).",
+      "syntea_feedback": "You explained well that the general solution is a family of curves, that the direction field shows infinitely many non-crossing curves, and that y(0) = 4 is an initial condition that selects the curve through (0, 4). You're still missing the last step, though: substitute the condition into the general solution (y(0) = a·e^0 = a = 4) to get a = 4. You also need to name the resulting function, y(x) = 4·e^(-3x), which the question asks for explicitly. Take another look at how an initial condition fixes the free constant in an initial value problem.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4).",
+      "syntea_feedback": "You explained well that the general solution is a family of infinitely many non-crossing curves, that the direction field alone gives no unique forecast, and that y(0) = 4 is an initial condition that selects the curve through (0, 4). What's still missing is the calculation y(0) = a·e^0 = a = 4 and the naming of the resulting function y(x) = 4·e^(-3x), which the question asks for explicitly. Take another look at how an initial condition fixes the constant a.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:44.870000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4). Inserting gives y(0) = a·e^0 = a = 4, so the specific solution is y(x) = 4·e^(-3x). Thus the initial condition fixes the free constant and picks a single (special) solution out of the general solution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4). Inserting gives y(0) = a·e^0 = a = 4, so the specific solution is y(x) = 4·e^(-3x). Thus the initial condition fixes the free constant and picks a single (special) solution out of the general solution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is a whole set (family) of functions, because the factor a can be any real number; the direction field sketches this family by indicating the direction/slope of the solution curves, so it visualises infinitely many curves that all satisfy y' = -3y and never cross. The direction field alone therefore gives no unique forecast. The statement y(0) = 4 is an initial condition and turns the task into an initial value problem: it selects exactly that one curve of the family which passes through the point (0, 4). Inserting gives y(0) = a·e^0 = a = 4, so the specific solution is y(x) = 4·e^(-3x). Thus the initial condition fixes the free constant and picks a single (special) solution out of the general solution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "question_id": "8527789a0ca79591",
+  "syntea_id": "6af1e3b20c6f1f309aa6a505",
+  "stem": "A forest owner starts with a stock of 1,400 hectares. The stock grows by 5% per year, and every year exactly 70 hectares are harvested, so that the stock in year n is described by v_n = 1.05 · v_(n–1) – 70 for n ≥ 2 with v_1 = 1,400. Decide whether the sequence (v_n) is convergent and justify your decision from its monotonicity and boundedness.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet cover any of the key points: the sequence's values, its monotonicity, its boundedness, or whether it converges. Take another look at how to compute v_2 from the recursion, and then revisit the link between monotone, bounded sequences and convergence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly).",
+      "syntea_feedback": "You evaluated the recursion correctly, showed that v_n = 1,400 for all n, and correctly concluded that the sequence is constant and therefore monotone (not strictly). You're still missing a few important points: the boundedness argument (1,400 is both an upper and a lower bound), the theorem that every bounded and monotone sequence converges, and the final decision that (v_n) is convergent with limit 1,400. Take another look at how monotonicity and boundedness together lead to convergence, since the question asks for exactly that justification.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:32.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly).",
+      "syntea_feedback": "You computed v_2 correctly, showed that the sequence is constant at 1,400, and correctly concluded that it is monotone, though not strictly. You're still missing a few important points: the boundedness argument (1,400 is both an upper and a lower bound), and the final decision that (v_n) is convergent with limit 1,400, because it is bounded and monotone. Take another look at the theorem that every bounded, monotone sequence converges, since the question asks you to use it for your decision.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:18.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly).",
+      "syntea_feedback": "You correctly evaluated the recursion, found that v_n = 1,400 for all n, and concluded that the sequence is constant and therefore monotone (both increasing and decreasing). Your answer is still missing a few important points: you don't state that the sequence is bounded (1,400 is both an upper and a lower bound), and you don't give the final decision that it converges, with limit 1,400, because every bounded monotone sequence converges. Take another look at the link between monotonicity, boundedness and convergence, since that link is what the question asks you to justify.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:26.699000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly).",
+      "syntea_feedback": "You evaluated the recursion correctly, found that v_n = 1,400 for all n, and showed that the sequence is constant and therefore monotone. Your answer is still missing the boundedness argument (1,400 is both an upper and a lower bound) and the final conclusion that the sequence converges, with limit 1,400, because every bounded monotone sequence converges. Take another look at how monotonicity and boundedness combine to give convergence, since the question asks for exactly that decision.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:24.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly).",
+      "syntea_feedback": "You calculated v_2 correctly, recognised that the sequence is constant at 1,400, and correctly concluded that it is monotone (both increasing and decreasing, though not strictly). Your answer stops before the rest of the justification, though. You don't address boundedness (1,400 is both an upper and a lower bound), and you don't state the final decision that the sequence converges, using the theorem that every bounded monotone sequence converges, with limit 1,400. Take another look at how monotonicity and boundedness combine to give convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly). It is also bounded: 1,400 is simultaneously an upper and a lower bound, so the sequence is bounded from above and below. Because every bounded and monotone sequence converges, (v_n) is convergent, with the limit value 1,400 (consistently, the convergent sequence is indeed bounded). In this scenario the harvesting level is therefore exactly sustainable: the stock neither shrinks nor grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly). It is also bounded: 1,400 is simultaneously an upper and a lower bound, so the sequence is bounded from above and below. Because every bounded and monotone sequence converges, (v_n) is convergent, with the limit value 1,400 (consistently, the convergent sequence is indeed bounded). In this scenario the harvesting level is therefore exactly sustainable: the stock neither shrinks nor grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:39.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly). It is also bounded: 1,400 is simultaneously an upper and a lower bound, so the sequence is bounded from above and below. Because every bounded and monotone sequence converges, (v_n) is convergent, with the limit value 1,400 (consistently, the convergent sequence is indeed bounded). In this scenario the harvesting level is therefore exactly sustainable: the stock neither shrinks nor grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:14.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly). It is also bounded: 1,400 is simultaneously an upper and a lower bound, so the sequence is bounded from above and below. Because every bounded and monotone sequence converges, (v_n) is convergent, with the limit value 1,400 (consistently, the convergent sequence is indeed bounded). In this scenario the harvesting level is therefore exactly sustainable: the stock neither shrinks nor grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Evaluating the recursion gives v_2 = 1.05 · 1,400 – 70 = 1,470 – 70 = 1,400, and the same calculation repeats for every following year, so v_n = 1,400 for all n. The growth of 5% (70 hectares) exactly compensates the harvest of 70 hectares. Hence all elements are equal, i.e. the sequence is constant; since v_(n+1) = v_n it satisfies both the condition for monotone increasing and for monotone decreasing, so it is monotone (though not strictly). It is also bounded: 1,400 is simultaneously an upper and a lower bound, so the sequence is bounded from above and below. Because every bounded and monotone sequence converges, (v_n) is convergent, with the limit value 1,400 (consistently, the convergent sequence is indeed bounded). In this scenario the harvesting level is therefore exactly sustainable: the stock neither shrinks nor grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

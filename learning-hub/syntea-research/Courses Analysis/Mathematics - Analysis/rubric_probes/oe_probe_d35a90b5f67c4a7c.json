@@ -1,0 +1,45 @@
+{
+  "question_id": "d35a90b5f67c4a7c",
+  "syntea_id": "6af1e303dd032ad86e3632d4",
+  "stem": "Under which conditions are two functions considered to be the same function?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and it's fine to say so. Your answer doesn't yet name any of the conditions that make two functions the same, so there's nothing to award points for. Take another look at how a function is defined in terms of its components, and think about what must match for two functions to be equal.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:08.375000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Two functions are the same only if all three components agree exactly: the domain, the co-domain and the mapping rule.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Two functions are the same only if all three components agree exactly: the domain, the co-domain and the mapping rule.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Two functions are the same only if all three components agree exactly: the domain, the co-domain and the mapping rule. An identical mapping rule is therefore not enough — if the domain or the co-domain differs, the functions are different (which is also why their graphs can look quite different).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:37.831000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

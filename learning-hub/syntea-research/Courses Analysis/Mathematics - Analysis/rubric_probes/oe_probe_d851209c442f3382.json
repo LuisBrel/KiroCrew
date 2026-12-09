@@ -1,0 +1,135 @@
+{
+  "question_id": "d851209c442f3382",
+  "syntea_id": "6af1e58e487505745084aa7e",
+  "stem": "A student wants the area enclosed between the graph of f(x) = 1/x and the x-axis on the interval [−1, 2]. He calculates ∫ from −1 to 2 of (1/x) dx = ln|2| − ln|−1| = ln 2 ≈ 0.693 and reports this number as the area. Assess his procedure and state how the area can be treated correctly.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't assess the procedure yet, so the key ideas are still missing: what goes wrong at x = 0, how the sign change affects the area, and how to split the interval. Take another look at integrating over intervals where a function is undefined or changes sign, and try the problem again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:23.843000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "His result is not valid, for two independent reasons. 1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all. 2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0.",
+      "syntea_feedback": "You spotted the key problem: 1/x is not defined at x = 0, which lies inside [−1, 2], so the fundamental theorem can't be applied across the whole interval. Your second point about the sign change is only started, though. You're still missing two things: the interval must be split at the sign change and the partial integrals taken in absolute value, so the parts can't cancel. You also haven't said how to treat the area correctly, for example by restricting to one side of 0 such as [1, 2], where ln 2 is the area. Take another look at splitting integrals at sign changes and at what a correct restricted interval looks like.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:53.697000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "His result is not valid, for two independent reasons. 1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all. 2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0.",
+      "syntea_feedback": "You spotted the main problem: 1/x is not defined at x = 0, which lies inside [−1, 2], so the fundamental theorem can't be applied across the whole interval. You also noted the sign change on either side of 0. Your answer stops after that observation, though, and is missing three points: (1) the consequence of the sign change, that the interval must be split and the partial integrals taken in absolute value so they don't cancel; (2) the correct treatment, restricting to one side of 0, e.g. ∫ from 1 to 2 of 1/x dx = ln 2; (3) that ln 2 is at best the area on [1, 2], not on [−1, 2]. Take another look at how to compute areas when a function changes sign or has a gap in its domain.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:50.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "His result is not valid, for two independent reasons. 1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all. 2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0.",
+      "syntea_feedback": "You identified the first problem very well: 1/x is not defined at x = 0, which lies inside [−1, 2], so the fundamental theorem can't be applied across the whole interval. You also noticed that the function is negative for x < 0 and positive for x > 0. Still missing: (1) the consequence of the sign change, namely that the interval must be split and the partial integrals taken in absolute value, since area can't be negative and the parts would cancel; (2) the correct treatment, such as restricting to one side of 0 (e.g. ∫ from 1 to 2 of 1/x dx = ln 2) and recognising that ln 2 is at best the area on [1, 2]. Take another look at how to compute areas when a function changes sign and how to handle points where it is undefined.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "His result is not valid, for two independent reasons. 1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all. 2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0.",
+      "syntea_feedback": "You spotted the main problem: 1/x is undefined at x = 0, which lies inside [−1, 2], so the fundamental theorem can't be applied across the whole interval. You also noted that the function is negative for x < 0 and positive for x > 0. Still missing: (1) that the interval must be split at sign changes and the partial integrals taken in absolute value, because the parts would otherwise cancel; (2) the correct treatment, which is to restrict to one side of 0, e.g. ∫ from 1 to 2 of 1/x dx = ln 2 as the area on [1, 2] only. Take another look at how areas are handled when a function changes sign and how to choose valid integration intervals.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "His result is not valid, for two independent reasons. 1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all. 2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0.",
+      "syntea_feedback": "You spotted the main issue: 1/x is not defined at x = 0, which lies inside [−1, 2], so the fundamental theorem can't be applied across the whole interval. You also noticed that the function is negative for x < 0 and positive for x > 0. Still missing: (1) the consequence of the sign change, namely that the interval must be split and the partial integrals taken in absolute value, because otherwise the parts cancel; (2) the correct treatment, namely restricting to intervals on one side of 0, e.g. ∫ from 1 to 2 of 1/x dx = ln 2, which is only the area on [1, 2], not on [−1, 2]. Take another look at how areas are handled when a function changes sign and how to deal with points where it is undefined.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:16.270000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "His result is not valid, for two independent reasons.\n\n1) Continuity / definition range: a function may only be integrated over an interval [a, b] if it is defined and continuous on the whole interval. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside [−1, 2]; the graph cannot be drawn in one stroke there. Such a point must be excluded from the outset, so the main theorem of differential and integral calculus (F(b) − F(a) with F(x) = ln|x|) simply must not be applied across the interval [−1, 2]. Mechanically inserting the limits produces a number that corresponds to no area at all.\n\n2) Sign behaviour: even where the function is defined, it runs below the x-axis for x < 0 and above it for x > 0. Whenever the sign changes, the interval must be split and the partial integrals have to be taken in absolute value before being added, since an area cannot be negative. His single-step computation would let the parts cancel.\n\nCorrect treatment: the interval must be restricted to intervals on one side of 0 (0 must be excluded), e.g. ∫ from 1 to 2 of (1/x) dx = [ln|x|] from 1 to 2 = ln 2 − ln 1 = ln 2 ≈ 0.693 area units for the part on [1, 2]; the piece next to x = 0 cannot be handled with the tools of this unit, because the function is not continuous (not even defined) at x = 0. His value ln 2 is therefore at best the area on [1, 2], not the area on [−1, 2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "11d2e7d889798271",
+  "syntea_id": "6af1e343c75ea670a5d1191a",
+  "stem": "Under which condition is a function said to be differentiable at a point or on an interval?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you spot what to review. Your answer doesn't yet state the condition for differentiability, so there's nothing to credit here. Take another look at the differential quotient and its limit as ∆x → 0, and think about what must be true of that limit at the point.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:44.904000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is differentiable at a point (or on an interval) if the limit value of the differential quotient, i.e. the limit of the difference quotient as ∆x → 0, exists and is unique (finite) there.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function is differentiable at a point (or on an interval) if the limit value of the differential quotient, i.e. the limit of the difference quotient as ∆x → 0, exists and is unique (finite) there. Only then does the tangent slope / first derivative exist at that point.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "question_id": "5e1d11fa8decb6ec",
+  "syntea_id": "6af1e3e7ef1df6c1f00b58d7",
+  "stem": "A student argues: \"The sequence a_n = 1/(2n) converges to 0, therefore the infinite series Σ 1/(2n) must converge as well.\" Assess this reasoning and state what can actually be concluded about this series.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet cover the key points: whether the student's reasoning holds, the difference between a necessary and a sufficient condition, and what can be concluded about the series. Take another look at the null-sequence criterion for series and the harmonic series as a counterexample.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:17.977000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge.",
+      "syntea_feedback": "You correctly spotted that the argument confuses a necessary condition with a sufficient one, and you rightly noted that 1/(2n) is a null sequence. Still missing: the actual conclusion that Σ 1/(2n) diverges, and the concrete reasoning for it, namely the harmonic series as a counterexample and the fact that Σ 1/(2n) = (1/2)·Σ 1/n, so its partial sums grow without bound. Take another look at the harmonic series and how a constant factor affects convergence of a series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:27.782000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge.",
+      "syntea_feedback": "You correctly spotted that the argument confuses a necessary condition with a sufficient one, and you explained that 1/(2n) is a null sequence. Still missing: the actual conclusion that Σ 1/(2n) diverges, and the concrete justification, namely the comparison with the harmonic series Σ 1/n (a standard counterexample), where the partial sums of Σ 1/(2n) are half those of the harmonic series and so are also unbounded. Take another look at the harmonic series and how to use it to decide the behavior of a specific series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:22.290000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge.",
+      "syntea_feedback": "You correctly spotted that the argument confuses a necessary condition with a sufficient one, and you noted that 1/(2n) is a null sequence. Still missing: the concrete counterexample (the harmonic series Σ 1/n), the link that Σ 1/(2n) is half the harmonic series so it grows without bound, and the actual conclusion that the series diverges. Take another look at how the harmonic series is used to decide divergence, and how constant factors affect a series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge.",
+      "syntea_feedback": "You correctly spotted that the reasoning confuses a necessary condition with a sufficient one, and you confirmed that 1/(2n) is a null sequence. Still missing: the conclusion about what actually holds for this series (it diverges), and the justification, namely the comparison with the harmonic series Σ 1/n via 1/(2n) = (1/2)·(1/n), so the partial sums are half those of the harmonic series and grow without bound. Take another look at the harmonic series as the standard counterexample and how to use it to decide convergence of related series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge.",
+      "syntea_feedback": "You correctly spotted that the argument confuses a necessary condition with a sufficient one, and you showed that 1/(2n) is a null sequence. Still missing: the counterexample (the harmonic series Σ 1/n, whose partial sums grow without bound), the link Σ 1/(2n) = (1/2)·Σ 1/n, and the explicit conclusion that this series diverges. Take another look at how the harmonic series and comparison or scaling of series let you decide convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:03.098000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge. The standard counterexample is the harmonic series Σ 1/n, whose partial sums grow without any bound even though 1/n is a null sequence. Since 1/(2n) = (1/2) · (1/n), the partial sums of Σ 1/(2n) are exactly half the partial sums of the harmonic series, so they also grow without bound. Hence the series diverges; the null-sequence property only means that divergence could not be ruled out by that criterion alone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge. The standard counterexample is the harmonic series Σ 1/n, whose partial sums grow without any bound even though 1/n is a null sequence. Since 1/(2n) = (1/2) · (1/n), the partial sums of Σ 1/(2n) are exactly half the partial sums of the harmonic series, so they also grow without bound. Hence the series diverges; the null-sequence property only means that divergence could not be ruled out by that criterion alone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:52.485000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge. The standard counterexample is the harmonic series Σ 1/n, whose partial sums grow without any bound even though 1/n is a null sequence. Since 1/(2n) = (1/2) · (1/n), the partial sums of Σ 1/(2n) are exactly half the partial sums of the harmonic series, so they also grow without bound. Hence the series diverges; the null-sequence property only means that divergence could not be ruled out by that criterion alone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong because it treats a necessary condition as a sufficient one. It is true that an infinite series can only converge if the underlying sequence is a null sequence, and a_n = 1/(2n) is indeed a null sequence (it converges to 0). But this condition is not sufficient: there are series whose terms form a null sequence and which nevertheless diverge. The standard counterexample is the harmonic series Σ 1/n, whose partial sums grow without any bound even though 1/n is a null sequence. Since 1/(2n) = (1/2) · (1/n), the partial sums of Σ 1/(2n) are exactly half the partial sums of the harmonic series, so they also grow without bound. Hence the series diverges; the null-sequence property only means that divergence could not be ruled out by that criterion alone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:43.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

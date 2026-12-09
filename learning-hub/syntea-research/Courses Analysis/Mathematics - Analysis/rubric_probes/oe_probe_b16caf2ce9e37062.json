@@ -1,0 +1,36 @@
+{
+  "question_id": "b16caf2ce9e37062",
+  "syntea_id": "6af1e3695d73b0806e51733c",
+  "stem": "Determine the particular solution of y' = y that satisfies the initial condition y(0) = 1/2, and show how the constant is obtained.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet include any of the required steps: the general solution of y' = y, using y(0) = 1/2 to find the constant, and the resulting particular solution. Take another look at solving first-order separable differential equations and applying initial conditions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:30.347000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is y(x) = a·e^x. Inserting x = 0 gives y(0) = a·e^0 = a, so a = 1/2.",
+      "syntea_feedback": "You set up the general solution y(x) = a·e^x correctly and showed how inserting x = 0 gives a = 1/2. The last step is missing: you never state the particular solution y(x) = (1/2)·e^x. Take another look at how to write the final answer once the constant is found.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is y(x) = a·e^x. Inserting x = 0 gives y(0) = a·e^0 = a, so a = 1/2. The particular solution is therefore y(x) = (1/2)·e^x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:28.168000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

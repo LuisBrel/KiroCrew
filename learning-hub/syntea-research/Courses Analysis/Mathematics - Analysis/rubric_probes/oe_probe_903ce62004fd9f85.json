@@ -1,0 +1,63 @@
+{
+  "question_id": "903ce62004fd9f85",
+  "syntea_id": "6af1e4a5cd5207c98dd0be0d",
+  "stem": "A young plant's growth rate is modelled by g(t) = 6 − 0.5t centimetres per day for 0 ≤ t ≤ 16 days, where negative values of g mean that the plant loses height. Determine the plant's total change in height over these 16 days and explain why this value is not the same as the total area enclosed between the graph of g and the t-axis.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet give the net height change or explain why it differs from the enclosed area, so there is nothing to award points for. Take another look at definite integrals and how signed area differs from total area when a function changes sign.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:04.841000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An anti-derivative of g is G(t) = 6t − 0.25t². The net change in height is the definite integral over the whole observation period: ∫₀¹⁶ (6 − 0.5t) dt = [6t − 0.25t²]₀¹⁶ = (96 − 64) − 0 = 32 cm. So the plant is 32 cm taller after 16 days than at the start. The enclosed area is different because g has a zero at t = 12 and changes sign there: it is positive on [0, 12] and negative on [12, 16].",
+      "syntea_feedback": "Your antiderivative, the calculation of 32 cm, and the observation that g changes sign at t = 12 are all correct and clearly presented. Your explanation of the area stops too early, though. You're still missing the split into ∫₀¹² g = 36 and ∫₁₂¹⁶ g = −4, the area of 36 + |−4| = 40, and the point that the whole-interval integral adds signed contributions while the area counts the shrinking phase as positive. Take another look at how to compute the area between a graph and the axis when the function changes sign.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An anti-derivative of g is G(t) = 6t − 0.25t². The net change in height is the definite integral over the whole observation period: ∫₀¹⁶ (6 − 0.5t) dt = [6t − 0.25t²]₀¹⁶ = (96 − 64) − 0 = 32 cm. So the plant is 32 cm taller after 16 days than at the start. The enclosed area is different because g has a zero at t = 12 and changes sign there: it is positive on [0, 12] and negative on [12, 16].",
+      "syntea_feedback": "You computed the net change correctly: the antiderivative, the evaluation and the result of 32 cm are all right, and you spotted that g changes sign at t = 12. The explanation of the difference is unfinished, though. You don't compute the two partial integrals (36 on [0, 12] and −4 on [12, 16]). You also don't say that the area uses the absolute value of the negative part (36 + 4 = 40), while the integral adds signed contributions (36 − 4 = 32). Take another look at the difference between a definite integral and an enclosed area when a function changes sign.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:46.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An anti-derivative of g is G(t) = 6t − 0.25t². The net change in height is the definite integral over the whole observation period: ∫₀¹⁶ (6 − 0.5t) dt = [6t − 0.25t²]₀¹⁶ = (96 − 64) − 0 = 32 cm. So the plant is 32 cm taller after 16 days than at the start. The enclosed area is different because g has a zero at t = 12 and changes sign there: it is positive on [0, 12] and negative on [12, 16].",
+      "syntea_feedback": "You computed the net change correctly: the anti-derivative, the definite integral and the result of 32 cm are all right, and you spotted that g changes sign at t = 12. You're still missing the key step of the explanation, though: splitting the integral at t = 12 (36 on [0, 12] and −4 on [12, 16]), and taking the absolute value of the negative part to get the area of 40. You also haven't said why the two values differ: the integral adds signed contributions, while the area counts the shrinking phase as positive. Take another look at the difference between a signed integral and an enclosed area when a function changes sign.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:03.098000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An anti-derivative of g is G(t) = 6t − 0.25t². The net change in height is the definite integral over the whole observation period: ∫₀¹⁶ (6 − 0.5t) dt = [6t − 0.25t²]₀¹⁶ = (96 − 64) − 0 = 32 cm. So the plant is 32 cm taller after 16 days than at the start.\n\nThe enclosed area is different because g has a zero at t = 12 and changes sign there: it is positive on [0, 12] and negative on [12, 16]. Splitting the integral gives ∫₀¹² g dt = 72 − 36 = 36 and ∫₁₂¹⁶ g dt = 32 − 36 = −4. For an area one must take the absolute value of the negative part, giving 36 + |−4| = 40 area units. The definite integral taken over the whole interval adds the signed contributions (36 − 4 = 32) and therefore correctly describes the accumulated height change, whereas the area counts the shrinking phase positively as well. Hence 32 cm (net height gain) and 40 (total area) differ by twice the shrinking contribution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:34.785000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An anti-derivative of g is G(t) = 6t − 0.25t². The net change in height is the definite integral over the whole observation period: ∫₀¹⁶ (6 − 0.5t) dt = [6t − 0.25t²]₀¹⁶ = (96 − 64) − 0 = 32 cm. So the plant is 32 cm taller after 16 days than at the start.\n\nThe enclosed area is different because g has a zero at t = 12 and changes sign there: it is positive on [0, 12] and negative on [12, 16]. Splitting the integral gives ∫₀¹² g dt = 72 − 36 = 36 and ∫₁₂¹⁶ g dt = 32 − 36 = −4. For an area one must take the absolute value of the negative part, giving 36 + |−4| = 40 area units. The definite integral taken over the whole interval adds the signed contributions (36 − 4 = 32) and therefore correctly describes the accumulated height change, whereas the area counts the shrinking phase positively as well. Hence 32 cm (net height gain) and 40 (total area) differ by twice the shrinking contribution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:14.141000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

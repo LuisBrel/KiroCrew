@@ -1,0 +1,45 @@
+{
+  "question_id": "195fc3c8af28c6fb",
+  "syntea_id": "6af1e37afb55c0f74589d575",
+  "stem": "Explain how the first derivative of a general exponential function f(x) = a^x can be derived with the help of the chain rule.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you spot where to study. Your answer doesn't yet cover any of the key steps: rewriting the base a using e and the natural logarithm, identifying the outer and inner functions, and applying the chain rule. Take another look at how the chain rule works with the exponential function e^x and how any base can be expressed through it.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:27.407000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the base a is written as a = e^(ln a), so that f(x) = a^x = (e^(ln a))^x = e^(x · ln a). In this form the function is a composition: the outer function is g(h) = e^h with g'(h) = e^h, and the inner function is h(x) = x · ln a with h'(x) = ln a.",
+      "syntea_feedback": "You rewrote a as e^(ln a) correctly, and you identified the outer function e^h and the inner function x · ln a, with both derivatives. The last step is missing: you never apply the chain rule to multiply the derivatives and reach f'(x) = e^(x · ln a) · ln a. You also don't convert the result back to a^x · ln a. Take another look at how the chain rule combines outer and inner derivatives to finish the derivation.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the base a is written as a = e^(ln a), so that f(x) = a^x = (e^(ln a))^x = e^(x · ln a). In this form the function is a composition: the outer function is g(h) = e^h with g'(h) = e^h, and the inner function is h(x) = x · ln a with h'(x) = ln a.",
+      "syntea_feedback": "You rewrote a^x as e^(x · ln a) correctly and split it into the outer function e^h and the inner function x · ln a, with the right derivative for each. You're still missing the last step: applying the chain rule to multiply the derivatives, which gives f'(x) = e^(x · ln a) · ln a. You also need to rewrite this as a^x · ln a to reach the final result. Take another look at how the chain rule combines the outer and inner derivatives.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the base a is written as a = e^(ln a), so that f(x) = a^x = (e^(ln a))^x = e^(x · ln a). In this form the function is a composition: the outer function is g(h) = e^h with g'(h) = e^h, and the inner function is h(x) = x · ln a with h'(x) = ln a. The chain rule then gives f'(x) = e^(x · ln a) · ln a = a^x · ln a = (ln a) · a^x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:00.512000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

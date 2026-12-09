@@ -1,0 +1,36 @@
+{
+  "question_id": "b58e0b9253e86a63",
+  "syntea_id": "6af1e392b9a1f56c8cca6439",
+  "stem": "Explain how a rotational body (body of revolution) is created according to the definition used in integral calculus.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up the formula is a sensible next step. Your answer doesn't yet describe how the body is created, so there's nothing to award points for. Take another look at how rotational bodies are defined in integral calculus: which surface is involved and which axis it rotates around.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:14.966000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A rotational body (body of revolution) is created when a two-dimensional surface rotates around the x-axis.",
+      "syntea_feedback": "You correctly named the core idea: a two-dimensional surface rotating around the x-axis creates the body. You're still missing a few important points: the surface is the area between a continuous function f(x) and the x-axis, it is taken over an interval [a, b], and the body is the three-dimensional shape this rotation sweeps out. Take another look at how the area under a function curve defines the surface that gets rotated.",
+      "score_pct": 41.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:53.837000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A rotational body (body of revolution) is created when a two-dimensional surface rotates around the x-axis. Concretely, one takes the area enclosed between a continuous function f(x) and the x-axis on an interval [a, b] and lets this flat surface rotate about the x-axis; the three-dimensional body that this rotation sweeps out is the rotational body.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:38.055000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "07ffcad0bf17e314",
+  "syntea_id": "6af1e346b9a1f56c8cca6422",
+  "stem": "A temperature series has a highest value of 30 °C and a lowest value of 10 °C. Determine the parameter d of the oscillation f(x) = a·sin(b·x) + d and explain what it represents.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up a formula is a fine way to start. Your answer doesn't yet give a value for d or say what it represents, so there's nothing to award points for. Take another look at how the vertical shift of a sine function relates to the highest and lowest values of a series.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:14.607000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "d is calculated as the mean of the largest and smallest value: d = (y_max + y_min)/2 = (30 + 10)/2 = 20.",
+      "syntea_feedback": "You calculated d correctly: using the mean of the highest and lowest values gives d = 20. You're still missing the explanation of what d represents: it is the average level (mean value) of the curve, here 20 °C, and it shifts the sine curve up or down. Take another look at the role of d as a vertical shift, since the question asks you to explain it as well as calculate it.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "d is calculated as the mean of the largest and smallest value: d = (y_max + y_min)/2 = (30 + 10)/2 = 20. The parameter d indicates how far up or down the original sine curve is shifted and thus represents the average level (mean value) of the curve, here 20 °C.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

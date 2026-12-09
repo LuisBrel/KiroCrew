@@ -1,0 +1,54 @@
+{
+  "question_id": "496bba92953453cf",
+  "syntea_id": "6af1e52bc75ea670a5d11998",
+  "stem": "A student claims that y(x) = e^(2x) + 5 is a solution of the differential equation y' = 2y. Decide whether this claim is correct and justify your decision.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet state a decision on the claim, and it has no check of the function in the equation y' = 2y or any reasoning for it. Take another look at how to test a proposed solution by inserting it into the differential equation, and at the general solution of linear homogeneous equations.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:55.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong. Inserting the function gives y' = 2e^(2x), while the right-hand side is 2y = 2e^(2x) + 10. The two sides are not equal for any x, so the equation is not fulfilled and the function is not a solution.",
+      "syntea_feedback": "You correctly decided that the claim is wrong, and your substitution is clean: y' = 2e^(2x) versus 2y = 2e^(2x) + 10 shows the equation fails. You're still missing a few important points: the equation y' − 2y = 0 is linear and homogeneous with general solution y = a·e^(2x), so an additive constant cannot appear, and the likely mix-up with non-homogeneous equations (e^(2x) + 5 solves y' = 2y − 10). Take another look at the structure of homogeneous versus non-homogeneous linear differential equations.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong. Inserting the function gives y' = 2e^(2x), while the right-hand side is 2y = 2e^(2x) + 10. The two sides are not equal for any x, so the equation is not fulfilled and the function is not a solution.",
+      "syntea_feedback": "You correctly decided the claim is wrong, and your substitution check is clean: y' = 2e^(2x) versus 2y = 2e^(2x) + 10 shows the equation fails. Two points from the reference are still missing: you don't classify y' − 2y = 0 as linear and homogeneous with general solution y = a·e^(2x), so an additive constant can't appear, and you don't explain the likely mix-up with non-homogeneous equations (e^(2x) + 5 would solve y' = 2y − 10). Take another look at homogeneous versus non-homogeneous linear differential equations and the structure of their solutions.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:26.826000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong. Inserting the function gives y' = 2e^(2x), while the right-hand side is 2y = 2e^(2x) + 10. The two sides are not equal for any x, so the equation is not fulfilled and the function is not a solution. The equation y' = 2y, written as y' − 2y = 0, is linear and homogeneous (right side is zero), and its general solution is the set of functions y(x) = a·e^(2x) with a ∈ ℝ; apart from the free factor a there are no further solutions, so an additive constant cannot occur. The student has probably confused this with the structure of a non-homogeneous equation, where the solution is the sum of the homogeneous general solution and a special solution: e^(2x) + 5 would indeed solve the non-homogeneous equation y' = 2y − 10.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong. Inserting the function gives y' = 2e^(2x), while the right-hand side is 2y = 2e^(2x) + 10. The two sides are not equal for any x, so the equation is not fulfilled and the function is not a solution. The equation y' = 2y, written as y' − 2y = 0, is linear and homogeneous (right side is zero), and its general solution is the set of functions y(x) = a·e^(2x) with a ∈ ℝ; apart from the free factor a there are no further solutions, so an additive constant cannot occur. The student has probably confused this with the structure of a non-homogeneous equation, where the solution is the sum of the homogeneous general solution and a special solution: e^(2x) + 5 would indeed solve the non-homogeneous equation y' = 2y − 10.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

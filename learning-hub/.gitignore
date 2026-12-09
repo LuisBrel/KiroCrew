@@ -34,3 +34,9 @@ learning-protocol/knowledge/**/morphology-migration-journal.json
 .Spotlight-V100
 .Trashes
 Thumbs.db
+
+# IU course documents downloaded from Syntea for Mathematics: Analysis stay local (copyrighted; re-download
+# with `python3 syntea-research/pipeline/syntea_course.py run --course math-analysis --mode documents`).
+syntea-research/Courses Analysis/Mathematics - Analysis/materials/**/*.pdf
+syntea-research/Courses Analysis/Mathematics - Analysis/materials/**/*.docx
+syntea-research/Courses Analysis/Mathematics - Analysis/.harvest_state.json

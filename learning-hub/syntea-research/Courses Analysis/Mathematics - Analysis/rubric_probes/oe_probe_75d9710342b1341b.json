@@ -1,0 +1,90 @@
+{
+  "question_id": "75d9710342b1341b",
+  "syntea_id": "6af1e47b487505745084a9fb",
+  "stem": "Determine the area enclosed between the graph of f(x) = 6x/(x² + 2) and the x-axis on the interval [−1, 1], and explain in your reasoning why simply evaluating the definite integral from −1 to 1 does not give this area.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet cover any of the key points: the antiderivative, the sign change at x = 0 with the split interval, or why the plain integral from −1 to 1 gives 0. Take another look at integrating functions of the form f'(x)/f(x) and at how areas below the x-axis are handled when you compute an enclosed area.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive). Sign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.",
+      "syntea_feedback": "Your calculation is correct: the antiderivative F(x) = 3·ln(x² + 2), the zero at x = 0, the split of the interval, the absolute value of the negative part, and the area 6·ln(3/2) ≈ 2.43. You're still missing the second part of the question: you never say why the plain integral from −1 to 1 fails. It gives F(1) − F(−1) = 0 because the negative part below the axis cancels the positive part above it, and an area can't be zero or negative here. Take another look at the difference between a signed integral and a geometric area.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:38.328000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive). Sign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.",
+      "syntea_feedback": "You found the antiderivative F(x) = 3·ln(x² + 2), located the zero at x = 0, split the interval, and got the correct area of 6·ln(3/2) ≈ 2.43. The second part of the question is still missing: you never explain why the plain integral from −1 to 1 fails. You don't say that it gives F(1) − F(−1) = 0, that the negative part cancels the positive part, or that an area can't be 0 or negative here. Take another look at how signed integrals differ from areas, and add that explanation.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:14.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive). Sign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.",
+      "syntea_feedback": "You found the antiderivative F(x) = 3·ln(x² + 2) correctly, identified the zero at x = 0, split the integral, took the absolute value of the negative part, and got the right area of 6·ln(3/2) ≈ 2.43. The second part of the question is still missing: you don't show that the plain integral from −1 to 1 gives F(1) − F(−1) = 0. You also don't say that the negative part below the axis cancels the positive part above it, so 0 can't represent an area. Take another look at the difference between a signed integral and an area, and add that explanation.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive). Sign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.",
+      "syntea_feedback": "You found the antiderivative 3·ln(x² + 2), located the zero at x = 0, split the interval, took the absolute value of the negative part, and got the correct area 6·ln(3/2) ≈ 2.43. The second half of the question is still missing: you never explain why the plain integral from −1 to 1 fails. You don't show that it gives F(1) − F(−1) = 0, or that the negative part below the x-axis cancels the positive part above it. Take another look at how signed integrals differ from area, and add that explanation to complete your answer.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:46.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive).\n\nSign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.\n\nWhy the plain integral fails: evaluating straight through gives F(1) − F(−1) = 3 ln 3 − 3 ln 3 = 0. The negative contribution of the part below the x-axis exactly cancels the positive contribution above it. A value of 0 would mean \"no area\", which contradicts the interpretation of an area content, since an area can never be negative. Hence the zero must be found first, the interval split, and the absolute values added.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive).\n\nSign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.\n\nWhy the plain integral fails: evaluating straight through gives F(1) − F(−1) = 3 ln 3 − 3 ln 3 = 0. The negative contribution of the part below the x-axis exactly cancels the positive contribution above it. A value of 0 would mean \"no area\", which contradicts the interpretation of an area content, since an area can never be negative. Hence the zero must be found first, the interval split, and the absolute values added.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive).\n\nSign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.\n\nWhy the plain integral fails: evaluating straight through gives F(1) − F(−1) = 3 ln 3 − 3 ln 3 = 0. The negative contribution of the part below the x-axis exactly cancels the positive contribution above it. A value of 0 would mean \"no area\", which contradicts the interpretation of an area content, since an area can never be negative. Hence the zero must be found first, the interval split, and the absolute values added.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:16.270000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Anti-derivative: the numerator is (up to a constant factor) the derivative of the denominator, since (x² + 2)' = 2x. Writing 6x/(x² + 2) = 3·2x/(x² + 2) and pulling the constant factor 3 out of the integral, the chain-rule form ∫ f'(x)/f(x) dx = ln|f(x)| + C gives\nF(x) = 3·ln(x² + 2)  (the argument is always positive).\n\nSign behaviour: the function has a zero at x = 0 (denominator always positive), it is negative on [−1, 0] and positive on [0, 1]. Therefore the integral must be split at the zero and the partial integral lying below the x-axis must be taken in absolute value:\n∫₋₁⁰ f dx = 3(ln 2 − ln 3) = 3·ln(2/3) ≈ −1.216 → |−1.216| ≈ 1.216\n∫₀¹ f dx = 3(ln 3 − ln 2) = 3·ln(3/2) ≈ 1.216\nA = 1.216 + 1.216 = 6·ln(3/2) ≈ 2.43 area units.\n\nWhy the plain integral fails: evaluating straight through gives F(1) − F(−1) = 3 ln 3 − 3 ln 3 = 0. The negative contribution of the part below the x-axis exactly cancels the positive contribution above it. A value of 0 would mean \"no area\", which contradicts the interpretation of an area content, since an area can never be negative. Hence the zero must be found first, the interval split, and the absolute values added.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

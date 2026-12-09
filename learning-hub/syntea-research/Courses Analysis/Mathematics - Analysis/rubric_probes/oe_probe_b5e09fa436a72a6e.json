@@ -1,0 +1,36 @@
+{
+  "question_id": "b5e09fa436a72a6e",
+  "syntea_id": "6af1e38ccd5207c98dd0bd99",
+  "stem": "Name the partial differential equations from quantum mechanics that are mentioned as well-known examples of partial differential equations.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't name any of the equations the question asks for, so there are no points to award here. Take another look at the quantum mechanics examples in the section on well-known partial differential equations, and try to recall the names of the equations.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:23.843000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In quantum mechanics the Schrödinger equation, the Klein-Gordon equation and the",
+      "syntea_feedback": "You correctly named the Schrödinger equation and the Klein-Gordon equation as examples from quantum mechanics. Your answer breaks off before the third equation, so the Dirac equation is missing. Take another look at the relativistic equations for particles with spin that belong in this list.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:20.750000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "In quantum mechanics the Schrödinger equation, the Klein-Gordon equation and the Dirac equation are named as well-known examples of partial differential equations.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:02.007000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

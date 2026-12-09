@@ -1,0 +1,108 @@
+{
+  "question_id": "75aba0a4cfd42a1c",
+  "syntea_id": "6af1e3490c6f1f309aa6a4e0",
+  "stem": "A student investigates the sequence u_n = (–1)^n · n/(n + 1), i.e. u_1 = –1/2, u_2 = 2/3, u_3 = –3/4, u_4 = 4/5, ... . He notes that all elements lie between –1 and 1 and concludes: \"The sequence is bounded, hence it converges.\" Judge this conclusion by applying the relevant theorems on boundedness, monotonicity and convergence to this sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to want to check the theorems first. Your answer doesn't yet address the question, so there's nothing to award points for: it doesn't say whether the conclusion is valid, and it doesn't discuss boundedness, monotonicity or convergence. Revisit how boundedness and convergence relate, and which theorem needs monotonicity as well, then try applying it to this sequence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:52.495000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e.",
+      "syntea_feedback": "You judged the conclusion correctly: boundedness does not imply convergence, and you named the right theorem (bounded and monotone implies convergent). You also showed that the sequence is bounded but not monotone, with the alternating signs as the reason. Your answer stops mid-sentence, though, and it is missing the last key point: the sequence actually diverges, because the even terms approach +1 and the odd terms approach -1, so no single limit a exists. It also does not say explicitly that the monotone-convergence theorem therefore does not apply. Take another look at the definition of the limit via ε-neighborhoods and at how subsequences with different limits show divergence.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:34.464000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e.",
+      "syntea_feedback": "You judged the conclusion correctly: boundedness does not imply convergence, and you named the right theorem (bounded and monotone). You also showed that the sequence is bounded and not monotone. Your answer stops mid-sentence, so two points are missing: you never say that the theorem therefore does not apply and the inference is unjustified, and you never show that the sequence actually diverges (even terms approach +1, odd terms approach -1, so no single limit exists). Take another look at the definition of convergence via ε-neighborhoods and how it rules out a limit when there are two accumulation points.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:55.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e.",
+      "syntea_feedback": "You correctly rejected the conclusion. You also stated that convergence implies boundedness but not the reverse, and that the theorem needs bounded and monotone. You showed that the sequence is bounded but not monotone, using u_2 > u_1 and u_3 < u_2. Your answer stops mid-sentence, though, so it is missing the last key point: the sequence actually diverges. The even-indexed terms approach +1 and the odd-indexed terms approach –1, so no single limit a exists for which almost all terms lie in an ε-neighborhood. Take another look at the definition of convergence via ε-neighborhoods and at how two subsequences with different limits show divergence.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:22.290000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e.",
+      "syntea_feedback": "You correctly identified that the conclusion is invalid, that only convergence implies boundedness (not the reverse), and that convergence needs bounded and monotone together. You also showed that the sequence is bounded but not monotone. Your answer breaks off mid-sentence, though, so two points are missing: the explicit statement that neither monotone increasing nor decreasing holds, so the theorem does not apply, and the fact that the sequence actually diverges (even terms approach +1, odd terms approach -1, so no single limit exists). Take another look at how to show divergence using the ε-neighborhood definition of a limit.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e.",
+      "syntea_feedback": "You correctly identified that the conclusion is invalid. You also explained that convergence implies boundedness but not the reverse, and that the right theorem needs boundedness and monotonicity. You showed the sequence is bounded but not monotone. Your answer stops mid-sentence, though, so two points are missing: the full non-monotonicity argument (u_3 < u_2 and neither monotone direction holds for all n), and the conclusion that the sequence actually diverges (even terms approach +1, odd terms approach -1, so no single limit exists). Take another look at the definition of convergence via ε-neighborhoods and at how subsequences with different limits show divergence.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:50.040000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e. neither u_{n+1} ≥ u_n for all n (monotone increasing) nor u_{n+1} ≤ u_n for all n (monotone decreasing) holds. Hence the theorem simply does not apply and the student's inference is unjustified. In fact the sequence diverges: the even-indexed terms approach +1 and the odd-indexed terms approach –1, so for no single real number a can almost all elements lie in an arbitrarily small ε-neighborhood of a (for small ε an infinite number of terms always remains outside), which is exactly the situation of having no limit value, i.e. divergence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:28.168000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e. neither u_{n+1} ≥ u_n for all n (monotone increasing) nor u_{n+1} ≤ u_n for all n (monotone decreasing) holds. Hence the theorem simply does not apply and the student's inference is unjustified. In fact the sequence diverges: the even-indexed terms approach +1 and the odd-indexed terms approach –1, so for no single real number a can almost all elements lie in an arbitrarily small ε-neighborhood of a (for small ε an infinite number of terms always remains outside), which is exactly the situation of having no limit value, i.e. divergence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e. neither u_{n+1} ≥ u_n for all n (monotone increasing) nor u_{n+1} ≤ u_n for all n (monotone decreasing) holds. Hence the theorem simply does not apply and the student's inference is unjustified. In fact the sequence diverges: the even-indexed terms approach +1 and the odd-indexed terms approach –1, so for no single real number a can almost all elements lie in an arbitrarily small ε-neighborhood of a (for small ε an infinite number of terms always remains outside), which is exactly the situation of having no limit value, i.e. divergence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e. neither u_{n+1} ≥ u_n for all n (monotone increasing) nor u_{n+1} ≤ u_n for all n (monotone decreasing) holds. Hence the theorem simply does not apply and the student's inference is unjustified. In fact the sequence diverges: the even-indexed terms approach +1 and the odd-indexed terms approach –1, so for no single real number a can almost all elements lie in an arbitrarily small ε-neighborhood of a (for small ε an infinite number of terms always remains outside), which is exactly the situation of having no limit value, i.e. divergence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The conclusion is invalid. The theorem available is \"every convergent sequence is bounded\" — it runs from convergence to boundedness, and its inverse (\"every bounded sequence converges\") is explicitly not true. Boundedness therefore only allows the opposite kind of conclusion (via the contraposition: an unbounded sequence must be divergent); it can never prove convergence. The theorem that does yield convergence requires two properties at once: every bounded *and monotone* sequence converges. The given sequence is indeed bounded (–1 is a lower bound, 1 an upper bound, so it is bounded from both sides), but it is not monotone: because of the factor (–1)^n the signs alternate, so u_2 > u_1 while u_3 < u_2, i.e. neither u_{n+1} ≥ u_n for all n (monotone increasing) nor u_{n+1} ≤ u_n for all n (monotone decreasing) holds. Hence the theorem simply does not apply and the student's inference is unjustified. In fact the sequence diverges: the even-indexed terms approach +1 and the odd-indexed terms approach –1, so for no single real number a can almost all elements lie in an arbitrarily small ε-neighborhood of a (for small ε an infinite number of terms always remains outside), which is exactly the situation of having no limit value, i.e. divergence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

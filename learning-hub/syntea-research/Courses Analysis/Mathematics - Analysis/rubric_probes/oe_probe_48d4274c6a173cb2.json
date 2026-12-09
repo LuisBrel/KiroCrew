@@ -1,0 +1,45 @@
+{
+  "question_id": "48d4274c6a173cb2",
+  "syntea_id": "6af718586ec7e470093e1a46",
+  "stem": "Tea with an initial temperature of T₀ = 95 °C cools in an environment of T_U = 20 °C with k = 0.012/min. State the temperature function T(t) and determine approximately how many minutes it takes until the tea has 65 °C.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and checking the formula is a sound way to start. Your answer doesn't yet state the temperature function T(t) or the time needed to reach 65 °C, so there are no points to award here. Revisit Newton's law of cooling and how to solve an exponential equation using the natural logarithm.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:11.690000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With T(t) = (T₀ − T_U)·e^(−kt) + T_U the function is T(t) = (95 °C − 20 °C)·e^(−0.012t/min) + 20 °C = 75 °C·e^(−0.012t/min) + 20 °C. Setting T(t) = 65 °C gives 75·e^(−0.012t) = 45, so e^(−0.012t) = 0.6, hence −0.012t = ln(0.6) and t = −ln(0.6)/0.012 ≈ 42.57 minutes, i.e.",
+      "syntea_feedback": "You set up the temperature function correctly and solved the equation step by step, reaching t ≈ 42.57 minutes. Your answer stops mid-sentence at \"i.e.\", so the final rounded result of about 43 minutes is missing. Add a clear closing statement of the result with its unit next time, so the answer is complete.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With T(t) = (T₀ − T_U)·e^(−kt) + T_U the function is T(t) = (95 °C − 20 °C)·e^(−0.012t/min) + 20 °C = 75 °C·e^(−0.012t/min) + 20 °C. Setting T(t) = 65 °C gives 75·e^(−0.012t) = 45, so e^(−0.012t) = 0.6, hence −0.012t = ln(0.6) and t = −ln(0.6)/0.012 ≈ 42.57 minutes, i.e. about 43 minutes.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With T(t) = (T₀ − T_U)·e^(−kt) + T_U the function is T(t) = (95 °C − 20 °C)·e^(−0.012t/min) + 20 °C = 75 °C·e^(−0.012t/min) + 20 °C. Setting T(t) = 65 °C gives 75·e^(−0.012t) = 45, so e^(−0.012t) = 0.6, hence −0.012t = ln(0.6) and t = −ln(0.6)/0.012 ≈ 42.57 minutes, i.e. about 43 minutes.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:28.335000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

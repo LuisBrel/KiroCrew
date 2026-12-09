@@ -1,0 +1,63 @@
+{
+  "question_id": "bfdbf5259e9fec50",
+  "syntea_id": "6af1e5e57f5ccbdbf0a7dd36",
+  "stem": "A customer invests 5,000 € at an interest rate of 4% per annum with compound interest. Explain how the account balance after x years is described if interest is credited n times per year, and which function results when the number of compounding periods per year grows without limit.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a good starting point for working on it. Your answer doesn't yet cover the balance formula for n compounding periods per year or the function that results in the limit. Take another look at compound interest with n periods per year and what happens as n grows without bound.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With yearly compounding the balance after x years is 5,000 · 1.04^x, because the interest stays in the account and itself earns interest (compound interest). If interest is credited n times per year, each period of 1/n of a year yields 0.04/n times the current capital, so the growth factor per period is (1 + 0.04/n). Over x years there are n·x such periods, hence the balance is 5,000 · (1 + 0.04/n)^(n·x). Letting the number of compounding periods per year grow without limit, i.e.",
+      "syntea_feedback": "You explained yearly compounding and the formula 5,000 · (1 + 0.04/n)^(n·x) for n periods per year clearly and correctly. Your answer breaks off at the limit, so the final part is missing: the limit n → ∞ (continuous compounding), the resulting exponential function with Euler's number e as base, and the balance 5,000 · e^(0.04x). Take another look at how the limit of (1 + r/n)^n leads to the natural exponential function.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:22.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With yearly compounding the balance after x years is 5,000 · 1.04^x, because the interest stays in the account and itself earns interest (compound interest). If interest is credited n times per year, each period of 1/n of a year yields 0.04/n times the current capital, so the growth factor per period is (1 + 0.04/n). Over x years there are n·x such periods, hence the balance is 5,000 · (1 + 0.04/n)^(n·x). Letting the number of compounding periods per year grow without limit, i.e.",
+      "syntea_feedback": "You explained yearly compounding and the formula 5,000 · (1 + 0.04/n)^(n·x) for n compounding periods per year clearly and correctly. Your answer breaks off before the second part of the question, so it is still missing the limit n → ∞, the resulting natural exponential function with Euler's number e, and the continuous-compounding balance 5,000 · e^(0.04x). Take another look at how the limit of (1 + r/n)^n leads to e^r.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:20.492000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With yearly compounding the balance after x years is 5,000 · 1.04^x, because the interest stays in the account and itself earns interest (compound interest). If interest is credited n times per year, each period of 1/n of a year yields 0.04/n times the current capital, so the growth factor per period is (1 + 0.04/n). Over x years there are n·x such periods, hence the balance is 5,000 · (1 + 0.04/n)^(n·x). Letting the number of compounding periods per year grow without limit, i.e. taking the limit n → ∞, the compounding periods become infinitesimally small and one passes from discrete to continuous compounding. The limit gives the natural exponential function with Euler's constant e ≈ 2.71828 as base: 5,000 · e^(0.04·x). So under continuous compounding the balance after x years is 5,000 · e^(0.04x), which is slightly more than with yearly compounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With yearly compounding the balance after x years is 5,000 · 1.04^x, because the interest stays in the account and itself earns interest (compound interest). If interest is credited n times per year, each period of 1/n of a year yields 0.04/n times the current capital, so the growth factor per period is (1 + 0.04/n). Over x years there are n·x such periods, hence the balance is 5,000 · (1 + 0.04/n)^(n·x). Letting the number of compounding periods per year grow without limit, i.e. taking the limit n → ∞, the compounding periods become infinitesimally small and one passes from discrete to continuous compounding. The limit gives the natural exponential function with Euler's constant e ≈ 2.71828 as base: 5,000 · e^(0.04·x). So under continuous compounding the balance after x years is 5,000 · e^(0.04x), which is slightly more than with yearly compounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:20.217000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With yearly compounding the balance after x years is 5,000 · 1.04^x, because the interest stays in the account and itself earns interest (compound interest). If interest is credited n times per year, each period of 1/n of a year yields 0.04/n times the current capital, so the growth factor per period is (1 + 0.04/n). Over x years there are n·x such periods, hence the balance is 5,000 · (1 + 0.04/n)^(n·x). Letting the number of compounding periods per year grow without limit, i.e. taking the limit n → ∞, the compounding periods become infinitesimally small and one passes from discrete to continuous compounding. The limit gives the natural exponential function with Euler's constant e ≈ 2.71828 as base: 5,000 · e^(0.04·x). So under continuous compounding the balance after x years is 5,000 · e^(0.04x), which is slightly more than with yearly compounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

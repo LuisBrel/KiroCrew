@@ -1,0 +1,99 @@
+{
+  "question_id": "6852e5a9b5ef5188",
+  "syntea_id": "6af1e41d487505745084a9c3",
+  "stem": "The region between the graph of f(x) = √x · e^(x/2) and the x-axis on the interval [1, 2] is rotated about the x-axis. Determine the volume of the resulting solid of revolution exactly and as a decimal value.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet contain any of the key steps: the volume formula V = π·∫(f(x))² dx, squaring the function, and the integration and evaluation. Take another look at the solid-of-revolution formula and at integration by parts for products like x·e^x.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:55.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied. Squaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x. So V = π·∫₁² x e^x dx.",
+      "syntea_feedback": "You set up the problem well: you named the volume formula, checked that the function is positive on [1, 2], and simplified the squared integrand to x·e^x. Your answer stops at V = π·∫₁² x e^x dx, so you're still missing a few important points: the integration itself (integration by parts), evaluating the antiderivative at the limits to get the exact value, and the decimal approximation. Take another look at integration by parts and the fundamental theorem of calculus to finish the calculation.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:46.630000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied. Squaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x. So V = π·∫₁² x e^x dx.",
+      "syntea_feedback": "You set up the problem well: you named the volume formula, checked that f is positive on [1, 2], and simplified the squared integrand to x·e^x. You're still missing the actual evaluation: the integration by parts for ∫ x e^x dx, the antiderivative e^x(x − 1), and applying the limits 1 and 2 to get e². The decimal value (π·e² ≈ 23.2) is also missing, so the question isn't answered yet. Take another look at integration by parts and at evaluating a definite integral with the fundamental theorem.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied. Squaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x. So V = π·∫₁² x e^x dx.",
+      "syntea_feedback": "You set up the problem well: the volume formula, the check that the function is positive on [1, 2], and the simplified integrand x·e^x are all correct. Your answer stops before the integral is solved, so these are still missing: the integration by parts to find the antiderivative e^x(x − 1), the evaluation of the limits to get e², and the final result V = π·e² ≈ 23.2. Revisit integration by parts and the fundamental theorem of calculus to finish the calculation.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:38.913000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied. Squaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x. So V = π·∫₁² x e^x dx.",
+      "syntea_feedback": "You set up the problem well: the volume formula, the check that f is positive on [1, 2], and the simplification of the squared integrand to x·e^x are all correct. Your answer stops at V = π·∫₁² x e^x dx, though, so these points are still missing: the integration by parts to find the antiderivative e^x(x − 1), the evaluation of the definite integral to get π·e², and the decimal value of about 23.2. Take another look at integration by parts and at applying the limits with F(b) − F(a).",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied. Squaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x. So V = π·∫₁² x e^x dx.",
+      "syntea_feedback": "You set up the problem well: you stated the volume formula, checked that the function is positive on [1, 2], and simplified the squared integrand to x·e^x. The answer stops before the actual computation, though. You still need to do the integration by parts (giving e^x(x − 1)), evaluate it between 1 and 2 to get e², and state the exact volume π·e² and its decimal value of about 23.2. Take another look at integration by parts and the fundamental theorem of calculus to finish the calculation.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:34.716000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied.\n\nSquaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x.\n\nSo V = π·∫₁² x e^x dx. This integrand is a product, so partial integration is used with f(x) = x (derivative 1) and g'(x) = e^x, g(x) = e^x:\n∫ x e^x dx = x e^x − ∫ 1·e^x dx = x e^x − e^x + C = e^x (x − 1) + C.\n\nEvaluating with the main theorem (F(b) − F(a)):\n∫₁² x e^x dx = [e^x (x − 1)]₁² = e²·(2 − 1) − e·(1 − 1) = e² − 0 = e².\n\nHence V = π·e² ≈ 3.1416 · 7.389 ≈ 23.2 volume units.\n\n(The integration constant is irrelevant here because it cancels in the subtraction F(2) − F(1).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied.\n\nSquaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x.\n\nSo V = π·∫₁² x e^x dx. This integrand is a product, so partial integration is used with f(x) = x (derivative 1) and g'(x) = e^x, g(x) = e^x:\n∫ x e^x dx = x e^x − ∫ 1·e^x dx = x e^x − e^x + C = e^x (x − 1) + C.\n\nEvaluating with the main theorem (F(b) − F(a)):\n∫₁² x e^x dx = [e^x (x − 1)]₁² = e²·(2 − 1) − e·(1 − 1) = e² − 0 = e².\n\nHence V = π·e² ≈ 3.1416 · 7.389 ≈ 23.2 volume units.\n\n(The integration constant is irrelevant here because it cancels in the subtraction F(2) − F(1).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied.\n\nSquaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x.\n\nSo V = π·∫₁² x e^x dx. This integrand is a product, so partial integration is used with f(x) = x (derivative 1) and g'(x) = e^x, g(x) = e^x:\n∫ x e^x dx = x e^x − ∫ 1·e^x dx = x e^x − e^x + C = e^x (x − 1) + C.\n\nEvaluating with the main theorem (F(b) − F(a)):\n∫₁² x e^x dx = [e^x (x − 1)]₁² = e²·(2 − 1) − e·(1 − 1) = e² − 0 = e².\n\nHence V = π·e² ≈ 3.1416 · 7.389 ≈ 23.2 volume units.\n\n(The integration constant is irrelevant here because it cancels in the subtraction F(2) − F(1).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The volume of a solid of revolution about the x-axis is V = π·∫ₐᵇ (f(x))² dx. On [1, 2] the function is positive and has no zero, so the formula may be applied.\n\nSquaring first simplifies the integrand decisively: (f(x))² = (√x · e^(x/2))² = x · e^x.\n\nSo V = π·∫₁² x e^x dx. This integrand is a product, so partial integration is used with f(x) = x (derivative 1) and g'(x) = e^x, g(x) = e^x:\n∫ x e^x dx = x e^x − ∫ 1·e^x dx = x e^x − e^x + C = e^x (x − 1) + C.\n\nEvaluating with the main theorem (F(b) − F(a)):\n∫₁² x e^x dx = [e^x (x − 1)]₁² = e²·(2 − 1) − e·(1 − 1) = e² − 0 = e².\n\nHence V = π·e² ≈ 3.1416 · 7.389 ≈ 23.2 volume units.\n\n(The integration constant is irrelevant here because it cancels in the subtraction F(2) − F(1).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

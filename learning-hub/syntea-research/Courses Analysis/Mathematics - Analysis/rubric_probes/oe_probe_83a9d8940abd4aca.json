@@ -1,0 +1,90 @@
+{
+  "question_id": "83a9d8940abd4aca",
+  "syntea_id": "6af1e4887f5ccbdbf0a7dcdf",
+  "stem": "Consider the composition arctan ∘ tan. Determine the value (arctan ∘ tan)(π) and explain why this result does not contradict the statement that the arctangent is the inverse function of the tangent.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. The answer doesn't yet give the value of (arctan ∘ tan)(π), and it doesn't explain why the result doesn't contradict the inverse-function statement. Take another look at how tangent behaves on its full domain compared with a restricted interval, and at the range of the arctangent, then try evaluating the composition step by step from the inside out.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:27.484000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point. This is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all.",
+      "syntea_feedback": "Your calculation is correct: tan π = 0, arctan 0 = 0, so the composition gives 0 ≠ π. You also correctly explain that the tangent is periodic, hence not injective and not bijective on its full domain, so it has no inverse there. Still missing is the second half of the argument: an inverse exists only after restricting the tangent to (–π/2, π/2), where it is strictly increasing and bijective, and the arctangent is the inverse of this restricted tangent. Because of that, arctan(tan x) = x holds only for x in (–π/2, π/2), and π lies outside this interval. Take another look at how restricting a domain makes a function invertible.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point. This is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all.",
+      "syntea_feedback": "You computed (arctan ∘ tan)(π) = 0 correctly, with clear steps, and you correctly explained that the tangent is periodic, so it is not injective and has no inverse on its full domain. Your answer is still missing the key point that an inverse exists only after restricting the tangent to (–π/2, π/2), where it is strictly increasing and bijective, and that the arctangent is the inverse of this restricted tangent. You also don't state that arctan(tan x) = x holds only for x in (–π/2, π/2), and that π lies outside this interval. Take another look at how restricting the domain produces the inverse function.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:55.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point. This is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all.",
+      "syntea_feedback": "You computed (arctan ∘ tan)(π) = 0 correctly, with clear steps, and you correctly explained that the tangent is periodic, so it is not injective and has no inverse on its full domain. Two key points are still missing: restricting the tangent to (–π/2, π/2), where it is strictly increasing and bijective, is what gives the arctangent as its inverse, and arctan(tan x) = x holds only for x in that interval, which π is outside of. Take another look at how an inverse function is defined on a restricted domain, and why the identity holds only there.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:59.340000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point. This is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all.",
+      "syntea_feedback": "You evaluated the composition correctly, getting tan π = 0 and arctan 0 = 0, and you rightly explained that the tangent is periodic, so it is not injective and has no inverse on its full domain. Two points from the reference are still missing: that restricting the tangent to (–π/2, π/2) makes it strictly increasing and bijective, and that the arctangent is the inverse of this restricted tangent. You also need to say that arctan(tan x) = x holds only for x in (–π/2, π/2), and that π lies outside this interval, so the composition returns 0. Take another look at how restricting the domain gives the arctangent as an inverse function.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:41.215000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point. This is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all.",
+      "syntea_feedback": "You evaluated the composition correctly, getting tan π = 0 and arctan 0 = 0, and you correctly explained that the tangent is periodic, so it is not injective or bijective on its full domain. Two points are still missing: the restriction of the tangent to (–π/2, π/2), where it is strictly increasing and bijective, which is what gives the arctangent as an inverse. You also need to state that arctan(tan x) = x holds only for x in (–π/2, π/2), and that π lies outside this interval. Take another look at how an inverse function is defined on a restricted domain.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:26.826000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point.\n\nThis is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all. Only after restricting the domain to the interval (–π/2, π/2), where the tangent is strictly monotonically increasing and therefore bijective, does an inverse function exist, and this restricted inverse is the arctangent. Accordingly, arctan(tan x) = x (i.e. the composition equals the identity) only holds for x inside (–π/2, π/2). The argument π lies outside this interval; the composition returns the value in the restricted interval that has the same tangent value as π, namely 0. So the definition of an inverse function (both compositions give the identity) is satisfied only for the restricted tangent, not for the tangent on its entire domain.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:12.597000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point.\n\nThis is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all. Only after restricting the domain to the interval (–π/2, π/2), where the tangent is strictly monotonically increasing and therefore bijective, does an inverse function exist, and this restricted inverse is the arctangent. Accordingly, arctan(tan x) = x (i.e. the composition equals the identity) only holds for x inside (–π/2, π/2). The argument π lies outside this interval; the composition returns the value in the restricted interval that has the same tangent value as π, namely 0. So the definition of an inverse function (both compositions give the identity) is satisfied only for the restricted tangent, not for the tangent on its entire domain.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:55.502000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is evaluated from the inside to the outside. First the tangent: tan π = sin π / cos π = 0 / (–1) = 0 (the value is defined, since π is not one of the excluded points π/2 + kπ). Then the arctangent of this value: arctan 0 = 0, because the arctangent takes its values in the interval (–π/2, π/2) and tan 0 = 0. Hence\n\n(arctan ∘ tan)(π) = arctan(tan π) = arctan 0 = 0 ≠ π,\n\nso the composition does not reproduce the input value π and is therefore not the identity at this point.\n\nThis is no contradiction: the tangent on its whole domain is periodic, so every function value is attained infinitely often. Consequently the tangent is not injective, hence not bijective, and on its full domain it has no inverse function at all. Only after restricting the domain to the interval (–π/2, π/2), where the tangent is strictly monotonically increasing and therefore bijective, does an inverse function exist, and this restricted inverse is the arctangent. Accordingly, arctan(tan x) = x (i.e. the composition equals the identity) only holds for x inside (–π/2, π/2). The argument π lies outside this interval; the composition returns the value in the restricted interval that has the same tangent value as π, namely 0. So the definition of an inverse function (both compositions give the identity) is satisfied only for the restricted tangent, not for the tangent on its entire domain.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:43.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

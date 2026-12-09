@@ -1,0 +1,36 @@
+{
+  "question_id": "6816a2cbea27d79a",
+  "syntea_id": "6af1e3c0cebc6ca8ea195dd3",
+  "stem": "For the function f(x) = (2x + 1)/(x − 4), determine the first derivative and explain which input value has to be excluded from the domain.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure; that makes it easier to see where to focus. Your answer doesn't yet give the derivative or say which value is excluded from the domain, so there's nothing to award points for. Take another look at the quotient rule and at where a fraction's denominator becomes zero.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:24:00.466000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x − 4 becomes zero at x = 4, where the function is not defined and the function values tend to infinity in the immediate vicinity, i.e. x = 4 is a singularity and must be excluded; the domain is ℝ \\ {4}.",
+      "syntea_feedback": "You correctly spotted that the denominator x − 4 is zero at x = 4, so x = 4 has to be excluded and the domain is ℝ \\ {4}. Your answer is still missing the first derivative, which the question asks for: the quotient rule with the parts of the numerator and denominator and the simplified result. Take another look at the quotient rule and how to apply it to a fraction like this one.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:38.328000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x − 4 becomes zero at x = 4, where the function is not defined and the function values tend to infinity in the immediate vicinity, i.e. x = 4 is a singularity and must be excluded; the domain is ℝ \\ {4}. Applying the quotient rule with f₁(x) = 2x + 1, f₁'(x) = 2 and f₂(x) = x − 4, f₂'(x) = 1: f'(x) = [(x − 4)·2 − (2x + 1)·1] / (x − 4)² = (2x − 8 − 2x − 1)/(x − 4)² = −9/(x − 4)², valid for all x ≠ 4. Since the numerator is negative and the denominator is a square, the function is strictly monotonically decreasing on both parts of its domain.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "b5613afc174d2556",
+  "syntea_id": "6af1e343c75ea670a5d11916",
+  "stem": "What is meant by a secant in the context of a function graph?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and mentioning a formula shows you sense that a calculation is involved. Your answer doesn't yet say what a secant is, so it doesn't cover the key ideas about the line through two points on the curve, or its slope as an approximation. Take another look at secants and the difference quotient in your course material.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:46.393000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A secant is the straight line that connects two points lying on the curve of a function graph.",
+      "syntea_feedback": "You correctly describe a secant as the straight line through two points on the curve of a function graph. You're still missing the second part: because the secant is a straight line, its slope comes from the difference quotient, and that slope approximates the slope of the curve. Take another look at how the difference quotient connects secants to the slope of a function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A secant is the straight line that connects two points lying on the curve of a function graph. Because it is a straight line, its slope can be calculated with the difference quotient, and this slope serves as an approximation for the slope of the curve.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "b4e2b6f209a965c8",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc49",
+  "stem": "Explain why it is useful to approximate complicated functions such as trigonometric functions by polynomials.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a fair starting point. Your answer doesn't yet address why polynomial approximation helps, such as how easy polynomials are to evaluate and differentiate, or how this lets computers and calculators compute function values. Take another look at Taylor polynomials and why simple functions are preferred for approximating complicated ones.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:17:50.988000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Polynomial functions are comparatively easy to evaluate (calculate) and also relatively easy to differentiate. Therefore, if a complicated function such as a trigonometric function or the exponential function can be approximated sufficiently well by a polynomial, its values can be computed simply by evaluating the polynomial.",
+      "syntea_feedback": "You clearly explain that polynomials are easy to evaluate and differentiate, and that a good polynomial approximation lets you compute values of functions like sine or exp by simply evaluating the polynomial. You're still missing one point: such approximations actually exist and are routinely used in practice, for example in pocket calculators and computers. Take another look at why this makes the idea practical rather than just theoretical.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:03.098000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Polynomial functions are comparatively easy to evaluate (calculate) and also relatively easy to differentiate. Therefore, if a complicated function such as a trigonometric function or the exponential function can be approximated sufficiently well by a polynomial, its values can be computed simply by evaluating the polynomial. This is actually possible and is routinely used in practice, for example in pocket calculators and computers.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:25.147000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

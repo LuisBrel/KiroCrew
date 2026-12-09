@@ -1,0 +1,72 @@
+{
+  "question_id": "2ac2c354851e0bbf",
+  "syntea_id": "6af1e54dcd5207c98dd0be4e",
+  "stem": "Determine the indefinite integral of f(x) = 3e^(2x) + 5/x − 2√x for x > 0, and justify which integration rules allow you to treat the three terms separately.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that honesty helps you see where to focus. The answer doesn't yet give any of the needed parts: the justification for splitting the terms (the summation and factor rules), the three antiderivatives, or the final result with + C. To build this up, revisit the basic integration rules and the standard antiderivatives for e^(ax), 1/x and powers of x, including how to rewrite √x as x^(1/2).",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:21.196000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own. 1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax). 2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).",
+      "syntea_feedback": "You justified the term-by-term approach correctly with the summation and factor rules, and your integrals of 3e^(2x) and 5/x are right. You're still missing the third term, −2√x, which needs rewriting as a power and the power rule to give −(4/3)x^(3/2). The final combined antiderivative with the constant C is also missing, so the answer is incomplete. Take another look at integrating roots with the power rule and at writing the full result with + C.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:53.697000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own. 1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax). 2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).",
+      "syntea_feedback": "You justified the term-by-term approach well with the summation and factor rules, and your integrals of 3e^(2x) and 5/x are both correct. Your answer stops before the third term, −2√x, so the integral of that term is missing. The final combined antiderivative with the constant C is missing too. Take another look at rewriting a root as a power and applying the power rule, then add the constant of integration to the full result.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own. 1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax). 2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).",
+      "syntea_feedback": "You justified splitting the terms correctly with the summation and factor rules, and your integrals of 3e^(2x) and 5/x are both right. Your answer stops after the second term, so you're still missing the integral of −2√x, which means rewriting the root as x^(1/2) and applying the power rule to get −(4/3)x^(3/2). The final combined result with the constant C is also missing: (3/2)e^(2x) + 5 ln x − (4/3)x^(3/2) + C. Take another look at the power rule for roots, then finish by assembling the full antiderivative.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own. 1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax). 2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).",
+      "syntea_feedback": "You justified splitting the integral with the summation and factor rules, and you integrated the first two terms correctly, including 5 ln x for x > 0. Still missing: the integral of -2√x, which needs the power rule after rewriting √x as x^(1/2), and the final combined result with the constant C. Take another look at integrating roots with the power rule and at writing the full antiderivative with + C.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:26.826000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own.\n\n1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax).\n2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).\n3) ∫−2√x dx = −2∫x^(1/2) dx = −2·(1/(1/2+1))x^(3/2) = −2·(2/3)x^(3/2) = −(4/3)x^(3/2) = −(4/3)x√x, using the power rule after rewriting the root as a power.\n\nHence the indefinite integral is\nF(x) + C = (3/2)e^(2x) + 5 ln x − (4/3)x^(3/2) + C, C ∈ ℝ.\n\nA check by differentiation gives back 3e^(2x) + 5/x − 2√x, since differentiating an anti-derivative returns the integrand.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:19.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the integral of a sum equals the sum of the integrals (summation rule) and constant factors may be drawn in front of the integral (factor rule), each term can be integrated on its own.\n\n1) ∫3e^(2x) dx = 3·(1/2)e^(2x) = (3/2)e^(2x), using ∫e^(ax) dx = (1/a)e^(ax).\n2) ∫5·(1/x) dx = 5·ln|x| = 5 ln x (since x > 0).\n3) ∫−2√x dx = −2∫x^(1/2) dx = −2·(1/(1/2+1))x^(3/2) = −2·(2/3)x^(3/2) = −(4/3)x^(3/2) = −(4/3)x√x, using the power rule after rewriting the root as a power.\n\nHence the indefinite integral is\nF(x) + C = (3/2)e^(2x) + 5 ln x − (4/3)x^(3/2) + C, C ∈ ℝ.\n\nA check by differentiation gives back 3e^(2x) + 5/x − 2√x, since differentiating an anti-derivative returns the integrand.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:20.217000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

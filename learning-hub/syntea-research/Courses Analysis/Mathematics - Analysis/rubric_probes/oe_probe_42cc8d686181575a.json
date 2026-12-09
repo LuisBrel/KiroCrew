@@ -1,0 +1,126 @@
+{
+  "question_id": "42cc8d686181575a",
+  "syntea_id": "6af1e58e487505745084aa7c",
+  "stem": "The region enclosed between the graph of f(x) = x · e^x and the x-axis on the interval [−2, 1] is considered. Determine the size of this area.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that makes it easier to see where to focus. Your answer doesn't yet contain any of the key steps: the antiderivative via integration by parts, the sign change at x = 0, or the split of the integral with absolute value. Take another look at integration by parts and at how to compute areas when a function crosses the x-axis.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "You found the antiderivative F(x) = e^x(x − 1) correctly with partial integration, and you spotted that the sign changes at x = 0 so the integral must be split. Your answer stops there, though. You're still missing the partial integrals (−2 to 0 and 0 to 1, with the first taken in absolute value) and the final total area of 2 − 3e^(−2) ≈ 1.594. Take another look at how to carry the split through to evaluate F at the bounds and add the partial areas.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "You found the antiderivative F(x) = e^x(x − 1) correctly with partial integration, and you rightly saw that the sign changes at x = 0, so the area must be split there. Your answer stops before the actual calculation, though. You still need to evaluate the two partial integrals on [−2, 0] and [0, 1], take the absolute value of the negative one, and add them to get the total area. Take another look at how to turn the antiderivative and the split into the final number, 2 − 3e^(−2) ≈ 1.594.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "Your antiderivative F(x) = e^x(x − 1) via partial integration is correct, and you rightly spotted that the sign changes at x = 0, so the integral has to be split with the negative part taken in absolute value. You're still missing the actual calculation, though: the partial integrals on [−2, 0] and [0, 1] (with the absolute value for the first one) and the final total area of 2 − 3e^(−2) ≈ 1.594. Take another look at evaluating F at the limits and adding the partial areas to finish the task.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:38.913000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "You found the antiderivative correctly with partial integration, and you spotted that the sign changes at x = 0, so the integral must be split there and the negative part taken in absolute value. Your answer stops before the calculation, though. You're still missing the partial integrals on [−2, 0] and [0, 1], and the final total area. Take another look at evaluating F at the limits and adding up the absolute values to get the final area.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "Your antiderivative F(x) = e^x(x − 1) is correct, and you spotted that the sign changes at x = 0, so the integral has to be split and the negative part taken in absolute value. Your answer stops there, though, so these points are still missing: the partial integrals (∫ from −2 to 0 gives −1 + 3e^(−2), so an area of about 0.594, and ∫ from 0 to 1 gives 1) and the final total area A = 2 − 3e^(−2) ≈ 1.594. Try carrying the method through by plugging the limits into F and adding the absolute values.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1). Step 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.",
+      "syntea_feedback": "You found the antiderivative F(x) = e^x(x − 1) correctly with partial integration, and you correctly noticed that the sign changes at x = 0, so the integral has to be split there. Steps 3 and 4 are still missing: you don't compute the partial integrals (−2 to 0 and 0 to 1) or take the absolute value of the negative one. You also don't give the total area 2 − 3e^(−2) ≈ 1.594. Try finishing the calculation by evaluating F at the limits and adding the two areas.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:11.939000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:51.530000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:56.637000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:17.003000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: with f(x) = x and g'(x) = e^x (so g(x) = e^x) one gets ∫ x·e^x dx = x·e^x − ∫ 1·e^x dx = x·e^x − e^x + C = e^x(x − 1) + C. So F(x) = e^x(x − 1).\n\nStep 2 – sign behaviour: x·e^x has a zero only where x = 0 (since e^x > 0 always). For x < 0 the product is negative (graph below the x-axis), for x > 0 it is positive. Because the sign changes inside [−2, 1], the integral must be split at the zero x = 0 and the negative partial integral must be taken in absolute value.\n\nStep 3 – partial integrals:\n∫ from −2 to 0 of x·e^x dx = F(0) − F(−2) = (−1) − (−3e^(−2)) = −1 + 3e^(−2) ≈ −1 + 0.406 = −0.594, so the first partial area is |−0.594| = 0.594.\n∫ from 0 to 1 of x·e^x dx = F(1) − F(0) = (e·0) − (−1) = 1.\n\nStep 4 – total area: A = (1 − 3e^(−2)) + 1 = 2 − 3e^(−2) ≈ 1.594 area units.\n\n(Simply evaluating F(1) − F(−2) = 0 + 3e^(−2) ≈ 0.406 would be wrong as an area, because the parts above and below the x-axis would partly cancel.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:00.113000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

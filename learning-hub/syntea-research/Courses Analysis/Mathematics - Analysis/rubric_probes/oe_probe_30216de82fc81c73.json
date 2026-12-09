@@ -1,0 +1,36 @@
+{
+  "question_id": "30216de82fc81c73",
+  "syntea_id": "6af1e3695d73b0806e517337",
+  "stem": "What is meant by the \"general solution\" of a differential equation?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say what the general solution is, so the idea of a whole family of solutions and the role of a free constant are still missing. Take another look at how the general solution differs from a single particular solution.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:33.369000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is the entire set (family) of functions that solve the differential equation.",
+      "syntea_feedback": "You correctly describe the general solution as the whole family of functions that solve the differential equation. You're still missing two points: the solution is not one single function, because it contains a free constant, and apart from the choice of that constant there are no further solutions. Take another look at how integration constants shape the solution set.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is the entire set (family) of functions that solve the differential equation. It is not a single unique function, because it still contains a free constant factor; apart from the choice of this factor there are no further solutions of the differential equation.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:10.973000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

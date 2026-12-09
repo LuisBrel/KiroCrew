@@ -1,0 +1,45 @@
+{
+  "question_id": "e14ab9746f315041",
+  "syntea_id": "6af1e392b9a1f56c8cca643d",
+  "stem": "Write down the formula for the lateral surface M of a body of revolution and describe how it differs from the arc length formula.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not knowing the formula, and that helps pinpoint where to focus. Your answer doesn't yet give the lateral surface formula or compare it to the arc length formula, so there's nothing to award points for. Take another look at how the arc length integral is extended for bodies of revolution, especially the role of the radius f(x) and the factor 2π.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:51.319000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The lateral surface is M = 2π · ∫ from a to b of f(x) · √(1 + (f'(x))²) dx.",
+      "syntea_feedback": "You wrote the lateral surface formula correctly, including the factor 2π and the function value f(x) inside the integral. The second part of the question is still missing: you don't describe how this differs from the arc length formula. Take another look at what the arc length integrand contains and how the lateral surface formula changes it (the extra factor f(x) as the rotation radius, and the overall factor 2π).",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The lateral surface is M = 2π · ∫ from a to b of f(x) · √(1 + (f'(x))²) dx. It is determined in a similar way to the arc length L = ∫ from a to b of √(1 + (f'(x))²) dx, but the integrand is additionally multiplied by the function value f(x) (the radius of rotation) and the whole integral is multiplied by the factor 2π.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:44.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The lateral surface is M = 2π · ∫ from a to b of f(x) · √(1 + (f'(x))²) dx. It is determined in a similar way to the arc length L = ∫ from a to b of √(1 + (f'(x))²) dx, but the integrand is additionally multiplied by the function value f(x) (the radius of rotation) and the whole integral is multiplied by the factor 2π.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

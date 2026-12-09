@@ -1,0 +1,45 @@
+{
+  "question_id": "4f45bfe0be7d4f1f",
+  "syntea_id": "6af1e5e57f5ccbdbf0a7dd34",
+  "stem": "Two functions are written down with the same mapping rule f(x) = 3x − 1: one has domain and co-domain ℝ, the other has domain and co-domain ℤ. Explain whether these are one and the same function and how their graphs differ.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that's a fine starting point. Your answer doesn't yet address the question: it doesn't say whether the two functions are the same, and it doesn't describe how their graphs differ. Take another look at what fully defines a function (domain, co-domain and mapping rule) and at how the graph of a function on ℝ compares with one on ℤ.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:08.459000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "They are not the same function. A function is only completely defined by three components: domain, co-domain and mapping rule; the mapping rule alone is not sufficient. Since the mapping rule agrees but the domain and co-domain differ (ℝ versus ℤ), the two functions do not match.",
+      "syntea_feedback": "You correctly state that the two functions are not the same, because a function needs domain, co-domain and mapping rule, and the domains and co-domains differ here. The second part of the question is still missing: how the graphs differ. With ℝ the graph is a continuous straight line, and with ℤ it consists only of isolated points (such as (0, −1), (1, 2), (2, 5)) that all lie on that line. Take another look at how the domain determines what a graph looks like.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "They are not the same function. A function is only completely defined by three components: domain, co-domain and mapping rule; the mapping rule alone is not sufficient. Since the mapping rule agrees but the domain and co-domain differ (ℝ versus ℤ), the two functions do not match. This also shows up in the graphs, which consist of the point pairs (x, f(x)): with ℝ as domain and co-domain the graph can be drawn \"in one go\" without lifting the pencil and is a continuous straight line in the plane (as is always the case for a linear function). With ℤ the graph is not a curve but consists only of isolated points, namely the points (…, −1 ↦ −4), (0, −1), (1, 2), (2, 5), … which all lie on that same straight line. The appearance of the graph is therefore primarily determined by the domain and co-domain and only secondarily by the mapping rule.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:44.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "They are not the same function. A function is only completely defined by three components: domain, co-domain and mapping rule; the mapping rule alone is not sufficient. Since the mapping rule agrees but the domain and co-domain differ (ℝ versus ℤ), the two functions do not match. This also shows up in the graphs, which consist of the point pairs (x, f(x)): with ℝ as domain and co-domain the graph can be drawn \"in one go\" without lifting the pencil and is a continuous straight line in the plane (as is always the case for a linear function). With ℤ the graph is not a curve but consists only of isolated points, namely the points (…, −1 ↦ −4), (0, −1), (1, 2), (2, 5), … which all lie on that same straight line. The appearance of the graph is therefore primarily determined by the domain and co-domain and only secondarily by the mapping rule.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:10.973000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

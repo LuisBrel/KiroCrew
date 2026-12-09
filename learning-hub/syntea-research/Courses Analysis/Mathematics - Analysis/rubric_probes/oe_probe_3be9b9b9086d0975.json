@@ -1,0 +1,54 @@
+{
+  "question_id": "3be9b9b9086d0975",
+  "syntea_id": "6af1e4fc7f5ccbdbf0a7dd01",
+  "stem": "Decide whether the function f: ℤ → ℤ, f(x) = 2x + 1 is bijective, and explain how your answer changes for the function g: ℝ → ℝ with the same mapping rule g(x) = 2x + 1.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking things up is a good way to start. Your answer doesn't yet state whether f and g are bijective, and it doesn't cover injectivity or surjectivity for either function. Take another look at how injectivity and surjectivity depend on the domain and co-domain, and try the question again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:47.897000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "f: ℤ → ℤ is not bijective, g: ℝ → ℝ is bijective. Both functions are injective: if 2x₁ + 1 = 2x₂ + 1, then 2x₁ = 2x₂ and therefore x₁ = x₂, so different input values always have different function values. f: ℤ → ℤ fails to be surjective. The function values 2x + 1 are always odd integers, so an even element of the co-domain such as y = 2 has no pre-image: solving 2x + 1 = 2 gives x = 0.5, which is not an element of the domain ℤ. Since surjectivity is missing, f is not bijective (and therefore has no inverse function).",
+      "syntea_feedback": "You state the verdicts correctly (f not bijective, g bijective), and your injectivity proof and the argument that f is not surjective (y = 2 has no pre-image in ℤ) are spot on. You're still missing the explanation for g: show that for any y ∈ ℝ, x = (y − 1)/2 lies in ℝ and gives g(x) = y, so g is surjective and therefore bijective. The closing point is also missing: surjectivity depends on the choice of domain and co-domain, so f and g are different functions despite the same rule. Take another look at how domain and co-domain affect surjectivity.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "f: ℤ → ℤ is not bijective, g: ℝ → ℝ is bijective.\n\nBoth functions are injective: if 2x₁ + 1 = 2x₂ + 1, then 2x₁ = 2x₂ and therefore x₁ = x₂, so different input values always have different function values.\n\nf: ℤ → ℤ fails to be surjective. The function values 2x + 1 are always odd integers, so an even element of the co-domain such as y = 2 has no pre-image: solving 2x + 1 = 2 gives x = 0.5, which is not an element of the domain ℤ. Since surjectivity is missing, f is not bijective (and therefore has no inverse function).\n\nFor g: ℝ → ℝ the situation changes, although the mapping rule is identical. For an arbitrary y ∈ ℝ the value x = (y − 1)/2 lies in the domain ℝ and satisfies g(x) = y, so every element of the co-domain has a pre-image and g is surjective. Being injective and surjective, g is bijective.\n\nThis shows that surjectivity does not depend on the mapping rule but on the choice of domain and co-domain, and that f and g are two different functions even though their mapping rules coincide: two functions only match if domain, co-domain and mapping rule are all the same.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "f: ℤ → ℤ is not bijective, g: ℝ → ℝ is bijective.\n\nBoth functions are injective: if 2x₁ + 1 = 2x₂ + 1, then 2x₁ = 2x₂ and therefore x₁ = x₂, so different input values always have different function values.\n\nf: ℤ → ℤ fails to be surjective. The function values 2x + 1 are always odd integers, so an even element of the co-domain such as y = 2 has no pre-image: solving 2x + 1 = 2 gives x = 0.5, which is not an element of the domain ℤ. Since surjectivity is missing, f is not bijective (and therefore has no inverse function).\n\nFor g: ℝ → ℝ the situation changes, although the mapping rule is identical. For an arbitrary y ∈ ℝ the value x = (y − 1)/2 lies in the domain ℝ and satisfies g(x) = y, so every element of the co-domain has a pre-image and g is surjective. Being injective and surjective, g is bijective.\n\nThis shows that surjectivity does not depend on the mapping rule but on the choice of domain and co-domain, and that f and g are two different functions even though their mapping rules coincide: two functions only match if domain, co-domain and mapping rule are all the same.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:24.759000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "f: ℤ → ℤ is not bijective, g: ℝ → ℝ is bijective.\n\nBoth functions are injective: if 2x₁ + 1 = 2x₂ + 1, then 2x₁ = 2x₂ and therefore x₁ = x₂, so different input values always have different function values.\n\nf: ℤ → ℤ fails to be surjective. The function values 2x + 1 are always odd integers, so an even element of the co-domain such as y = 2 has no pre-image: solving 2x + 1 = 2 gives x = 0.5, which is not an element of the domain ℤ. Since surjectivity is missing, f is not bijective (and therefore has no inverse function).\n\nFor g: ℝ → ℝ the situation changes, although the mapping rule is identical. For an arbitrary y ∈ ℝ the value x = (y − 1)/2 lies in the domain ℝ and satisfies g(x) = y, so every element of the co-domain has a pre-image and g is surjective. Being injective and surjective, g is bijective.\n\nThis shows that surjectivity does not depend on the mapping rule but on the choice of domain and co-domain, and that f and g are two different functions even though their mapping rules coincide: two functions only match if domain, co-domain and mapping rule are all the same.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:14.141000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "8ccf6a8b5fe435a5",
+  "syntea_id": "6af718586ec7e470093e1a45",
+  "stem": "The cooling of tea is described by T'(t) = −k·(T(t) − T_U). Explain in what sense this is a model of limited growth.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and that honesty helps you spot what to review. Your answer doesn't yet address the question, so there are no key concepts to credit. Take another look at limited growth models, especially how the rate of change depends on the difference to a limiting value, and how that applies to the cooling tea.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:23.822000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It has the same structure as limited growth: the rate of change is proportional to the difference between the current temperature and a limiting value T_U, and the equation can be written as T'(t) + k·T(t) = k·T_U, a linear non-homogeneous first-order equation. The difference is that the growth is negative, i.e.",
+      "syntea_feedback": "You've correctly identified the structure of limited growth: the rate of change is proportional to the difference from the limiting value T_U, and you rewrote the equation as a linear non-homogeneous first-order equation. Your answer breaks off after \"the growth is negative, i.e.\", so two points are still missing: that this means a decrease, with the tea temperature falling toward T_U, and that T_U acts as a lower limit instead of an upper one. Take another look at how the sign of the rate of change determines whether the limit is approached from above or below.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "It has the same structure as limited growth: the rate of change is proportional to the difference between the current temperature and a limiting value T_U, and the equation can be written as T'(t) + k·T(t) = k·T_U, a linear non-homogeneous first-order equation. The difference is that the growth is negative, i.e. it must be interpreted as a decrease: the tea temperature falls and approaches the ambient temperature T_U, which here acts as the lower limit instead of an upper limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

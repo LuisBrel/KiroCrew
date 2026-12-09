@@ -1,0 +1,81 @@
+{
+  "question_id": "ca23c0297cc36cf4",
+  "syntea_id": "6af1e3c0cebc6ca8ea195dd0",
+  "stem": "For the function f(x, y) = 4x³ · e^(2y), determine the mixed second-order partial derivative obtained by differentiating first with respect to x and then with respect to y, and explain how each variable is treated in the two steps.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you spot where to study. Your answer doesn't yet give a result or explain how x and y are treated in each step, so there's nothing to award points for. Take another look at partial derivatives, especially holding one variable constant, and at the chain rule for e^(2y).",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:48.900000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function.",
+      "syntea_feedback": "You handled step 1 well: you held y constant, treated e^(2y) as a constant factor, and correctly got 12x²·e^(2y). In step 2 you also correctly said that x is held constant and that e^(2y) is a composite function. Your answer stops there, though. You're still missing the chain rule step (the inner derivative of 2y is 2) and the final result 24x²·e^(2y). Take another look at how the chain rule applies to e^(2y) when you finish the second derivative.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:09.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function.",
+      "syntea_feedback": "Your Step 1 is right: you hold y constant, treat e^(2y) as a constant factor, use the power rule, and get 12x²·e^(2y). You also correctly set up Step 2 by holding x constant, treating 12x² as the constant factor, and seeing e^(2y) as a composite function. You're still missing the chain rule step (the inner derivative of 2y is 2) and the final result of the mixed derivative. Take another look at how the chain rule applies to e^(2y) to finish the calculation.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function.",
+      "syntea_feedback": "You handled step 1 correctly: y stays constant, so e^(2y) is a constant factor, and the power rule gives 12x²·e^(2y). In step 2 you also correctly said that x is held constant, 12x² is the constant factor and e^(2y) is a composite function. Your answer stops before the actual differentiation, so you're still missing the chain rule step (the inner derivative of 2y is 2) and the final result of the mixed derivative. Take another look at how the chain rule applies to e^(2y) and finish the calculation.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function. By the chain rule the outer derivative is e^(2y) and the inner derivative of 2y is 2, giving ∂²f/∂y∂x = 12x²·e^(2y)·2 = 24x²·e^(2y). So the result is 24x²e^(2y); in each step only the variable of the chosen direction is differentiated while the other is treated as a constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:22.377000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function. By the chain rule the outer derivative is e^(2y) and the inner derivative of 2y is 2, giving ∂²f/∂y∂x = 12x²·e^(2y)·2 = 24x²·e^(2y). So the result is 24x²e^(2y); in each step only the variable of the chosen direction is differentiated while the other is treated as a constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:09.235000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function. By the chain rule the outer derivative is e^(2y) and the inner derivative of 2y is 2, giving ∂²f/∂y∂x = 12x²·e^(2y)·2 = 24x²·e^(2y). So the result is 24x²e^(2y); in each step only the variable of the chosen direction is differentiated while the other is treated as a constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:02.007000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 (direction x): y is held constant, so e^(2y) acts as a multiplicative constant and only 4x³ is differentiated with the power rule: ∂f/∂x = 12x²·e^(2y). Step 2 (direction y): the first-order partial derivative is differentiated again, now holding x constant, so 12x² is the constant factor and e^(2y) is a composite function. By the chain rule the outer derivative is e^(2y) and the inner derivative of 2y is 2, giving ∂²f/∂y∂x = 12x²·e^(2y)·2 = 24x²·e^(2y). So the result is 24x²e^(2y); in each step only the variable of the chosen direction is differentiated while the other is treated as a constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

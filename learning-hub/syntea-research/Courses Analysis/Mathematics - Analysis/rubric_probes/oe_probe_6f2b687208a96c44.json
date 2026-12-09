@@ -1,0 +1,81 @@
+{
+  "question_id": "6f2b687208a96c44",
+  "syntea_id": "6af1e3c3c75ea670a5d1193e",
+  "stem": "Solve the initial value problem y' = 3y + 6 with y(0) = 1 and describe the steps you take.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet cover any of the key steps, such as classifying the equation, solving the homogeneous part, finding a special solution, or using the initial condition. Take another look at how to solve linear first-order differential equations and how to apply an initial value.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:17.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). 1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.",
+      "syntea_feedback": "You classified the equation correctly as linear, non-homogeneous and first-order, and you solved the homogeneous part correctly with y_h(x) = a·e^(3x). Your answer stops there, so you're still missing a few important points: the special solution of the non-homogeneous equation (y_s = −2), the general solution y(x) = a·e^(3x) − 2, and the use of y(0) = 1 to find a = 3 and the final solution. Take another look at how to find a special solution by trial and how to apply the initial condition to fix the constant.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). 1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.",
+      "syntea_feedback": "You classified the equation correctly as linear, non-homogeneous and first-order, and you found the homogeneous solution y_h = a·e^(3x). Your answer stops there, so a few steps are still missing: the special solution of the non-homogeneous equation (y_s = −2), the general solution y(x) = a·e^(3x) − 2, and the use of y(0) = 1 to get a = 3 and the final solution y(x) = 3e^(3x) − 2. Take another look at how you find a special solution by trial and how you then use the initial condition to fix the constant.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:59.579000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). 1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.",
+      "syntea_feedback": "You classified the equation correctly as a linear, non-homogeneous first-order ODE, you named the additive structure y = y_h + y_s, and you found the homogeneous solution y_h = a·e^(3x). Your answer stops after step 1, so these parts are still missing: the special solution of the non-homogeneous equation (e.g. a constant trial), the general solution y(x) = a·e^(3x) − 2, and using y(0) = 1 to find a and the final solution. Take another look at how to find a particular solution and how to apply the initial condition to fix the constant.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:11.939000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x).\n1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.\n2) Special solution by trial: try the constant function y = −2 with y' = 0; inserting gives 0 − 3·(−2) = 6, which is true, so y_s = −2.\n3) General solution: y(x) = a · e^(3x) − 2.\n4) Initial condition: y(0) = a · e^0 − 2 = a − 2 = 1, hence a = 3.\nThe solution of the initial value problem is y(x) = 3·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:00.112000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x).\n1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.\n2) Special solution by trial: try the constant function y = −2 with y' = 0; inserting gives 0 − 3·(−2) = 6, which is true, so y_s = −2.\n3) General solution: y(x) = a · e^(3x) − 2.\n4) Initial condition: y(0) = a · e^0 − 2 = a − 2 = 1, hence a = 3.\nThe solution of the initial value problem is y(x) = 3·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:46.286000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x).\n1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.\n2) Special solution by trial: try the constant function y = −2 with y' = 0; inserting gives 0 − 3·(−2) = 6, which is true, so y_s = −2.\n3) General solution: y(x) = a · e^(3x) − 2.\n4) Initial condition: y(0) = a · e^0 − 2 = a − 2 = 1, hence a = 3.\nThe solution of the initial value problem is y(x) = 3·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:02.007000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form the equation is y' − 3y = 6, so it is a linear non-homogeneous first-order differential equation (the right-hand side is not zero). The solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x).\n1) Homogeneous part: y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a · e^(3x), a ∈ ℝ.\n2) Special solution by trial: try the constant function y = −2 with y' = 0; inserting gives 0 − 3·(−2) = 6, which is true, so y_s = −2.\n3) General solution: y(x) = a · e^(3x) − 2.\n4) Initial condition: y(0) = a · e^0 − 2 = a − 2 = 1, hence a = 3.\nThe solution of the initial value problem is y(x) = 3·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:19.014000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

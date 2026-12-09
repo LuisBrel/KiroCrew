@@ -1,0 +1,54 @@
+{
+  "question_id": "d341f390444409f9",
+  "syntea_id": "6af1e4c6c75ea670a5d11969",
+  "stem": "A process is described by the equation y''(x) + 2·y'(x) = 5 − 3·y(x). Classify this differential equation with respect to its order, its linearity and its homogeneity, and justify each part of your classification.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet classify the equation, so the order, linearity and homogeneity are all still open, each with its justification. Try revisiting how to rewrite a differential equation in standard form and what the classification criteria mean.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:55.936000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Rearranged into standard form the equation reads y''(x) + 2·y'(x) + 3·y(x) = 5. It is of second order, because the highest derivative occurring is y''. It is linear, because the function and its derivatives appear only linearly (first power), with constant coefficients — there are no squares, roots or other non-linear expressions of y, y' or y''.",
+      "syntea_feedback": "You rearranged the equation correctly into standard form and justified both the second order and the linearity well, including the constant coefficients. You're still missing the homogeneity part: the equation is non-homogeneous because the right-hand side is the constant 5 rather than zero, and you also need a final classification. Take another look at the difference between homogeneous and non-homogeneous linear equations.",
+      "score_pct": 66.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Rearranged into standard form the equation reads y''(x) + 2·y'(x) + 3·y(x) = 5. It is of second order, because the highest derivative occurring is y''. It is linear, because the function and its derivatives appear only linearly (first power), with constant coefficients — there are no squares, roots or other non-linear expressions of y, y' or y''.",
+      "syntea_feedback": "You rearranged the equation correctly into standard form and justified both the second order and the linearity well, including the constant coefficients. Your answer is still missing the third part: the homogeneity classification. You need to state that the equation is non-homogeneous and justify it, because the right-hand side is the constant 5 and not zero. Take another look at the difference between homogeneous and non-homogeneous equations to complete your classification.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Rearranged into standard form the equation reads y''(x) + 2·y'(x) + 3·y(x) = 5. It is of second order, because the highest derivative occurring is y''. It is linear, because the function and its derivatives appear only linearly (first power), with constant coefficients — there are no squares, roots or other non-linear expressions of y, y' or y''.",
+      "syntea_feedback": "You rearranged the equation correctly into standard form and justified both the second order and the linearity well, including the constant coefficients. You're still missing the homogeneity part: you need to classify the equation as non-homogeneous and justify it, because the right-hand side is the constant 5 rather than zero. Take another look at the definition of homogeneous versus non-homogeneous linear equations and add that final classification.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Rearranged into standard form the equation reads y''(x) + 2·y'(x) + 3·y(x) = 5. It is of second order, because the highest derivative occurring is y''. It is linear, because the function and its derivatives appear only linearly (first power), with constant coefficients — there are no squares, roots or other non-linear expressions of y, y' or y''. It is non-homogeneous, because the right-hand side is the constant 5 and not zero; for a homogeneous equation a zero would have to stand on the right side. So it is a linear, non-homogeneous differential equation of second order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:51.530000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

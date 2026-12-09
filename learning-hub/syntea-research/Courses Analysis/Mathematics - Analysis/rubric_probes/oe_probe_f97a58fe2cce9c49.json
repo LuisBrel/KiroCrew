@@ -1,0 +1,63 @@
+{
+  "question_id": "f97a58fe2cce9c49",
+  "syntea_id": "6af1e3737f5ccbdbf0a7dc57",
+  "stem": "The sine function sin: ℝ → [−1, 1] covers every value of its co-domain, yet it has no inverse function. Explain which property it is missing and how a suitable restriction produces an invertible function.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure. The answer doesn't yet address the question, so there's nothing to credit: the missing property, why it fails for sine, and the restriction that fixes it are all still open. Take another look at bijectivity (injective and surjective) and how restricting the domain of sine on a monotone interval gives an inverse.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:04.841000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sine function on ℝ is surjective onto [−1, 1], but it is not injective: because sin is 2π-periodic, sin(x + 2π) = sin x, so every function value occurs infinitely often and different input values are mapped to the same function value. Since invertibility requires bijectivity (injective and surjective), the missing injectivity means there is no inverse function on the whole of ℝ. The remedy is to restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different inputs to the same value and is therefore injective.",
+      "syntea_feedback": "You explain well that sine is surjective but not injective because of its 2π-periodicity, that invertibility needs bijectivity, and that restricting to a strictly monotone interval gives injectivity. Your answer stops before the concrete restriction, though: you still need to name the interval [−π/2, π/2], where sine is strictly increasing and therefore bijective onto [−1, 1]. You also don't mention the resulting inverse function, arcsin: [−1, 1] → [−π/2, π/2]. Take another look at how a specific restriction turns the general idea into an actual invertible function.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:24.692000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sine function on ℝ is surjective onto [−1, 1], but it is not injective: because sin is 2π-periodic, sin(x + 2π) = sin x, so every function value occurs infinitely often and different input values are mapped to the same function value. Since invertibility requires bijectivity (injective and surjective), the missing injectivity means there is no inverse function on the whole of ℝ. The remedy is to restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different inputs to the same value and is therefore injective.",
+      "syntea_feedback": "You explained very well why sine on ℝ has no inverse: it is surjective but not injective because of 2π-periodicity, and invertibility needs bijectivity. You also correctly named strict monotonicity as the way to restrict the domain. Still missing is the concrete restriction: sine on [−π/2, π/2] is strictly increasing, so sin: [−π/2, π/2] → [−1, 1] is bijective. You also need to name the inverse, arcsin: [−1, 1] → [−π/2, π/2]. Take another look at how a restricted domain gives a concrete inverse function.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sine function on ℝ is surjective onto [−1, 1], but it is not injective: because sin is 2π-periodic, sin(x + 2π) = sin x, so every function value occurs infinitely often and different input values are mapped to the same function value. Since invertibility requires bijectivity (injective and surjective), the missing injectivity means there is no inverse function on the whole of ℝ. The remedy is to restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different inputs to the same value and is therefore injective.",
+      "syntea_feedback": "You explained very well that sine is surjective but not injective because of its 2π-periodicity, that invertibility needs bijectivity, and that restricting to a strictly monotone interval gives injectivity. You're still missing the concrete restriction: sine is strictly increasing on [−π/2, π/2], so sin: [−π/2, π/2] → [−1, 1] is bijective. You also haven't named the resulting inverse, arcsin: [−1, 1] → [−π/2, π/2], where domain and co-domain are swapped. Take another look at how a specific restricted interval leads to the arcsine.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:15.056000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sine function on ℝ is surjective onto [−1, 1], but it is not injective: because sin is 2π-periodic, sin(x + 2π) = sin x, so every function value occurs infinitely often and different input values are mapped to the same function value. Since invertibility requires bijectivity (injective and surjective), the missing injectivity means there is no inverse function on the whole of ℝ. The remedy is to restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different inputs to the same value and is therefore injective. On [−π/2, π/2] the sine is strictly monotonically increasing, so sin: [−π/2, π/2] → [−1, 1] is bijective and thus invertible. Its inverse is the arcsine, arcsin: [−1, 1] → [−π/2, π/2], where domain and co-domain of the restricted sine are interchanged.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sine function on ℝ is surjective onto [−1, 1], but it is not injective: because sin is 2π-periodic, sin(x + 2π) = sin x, so every function value occurs infinitely often and different input values are mapped to the same function value. Since invertibility requires bijectivity (injective and surjective), the missing injectivity means there is no inverse function on the whole of ℝ. The remedy is to restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different inputs to the same value and is therefore injective. On [−π/2, π/2] the sine is strictly monotonically increasing, so sin: [−π/2, π/2] → [−1, 1] is bijective and thus invertible. Its inverse is the arcsine, arcsin: [−1, 1] → [−π/2, π/2], where domain and co-domain of the restricted sine are interchanged.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:18.846000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

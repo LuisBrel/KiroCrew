@@ -1,0 +1,36 @@
+{
+  "question_id": "27cadb4a077f7e2a",
+  "syntea_id": "6af1e3e7ef1df6c1f00b58d6",
+  "stem": "A lake contains a fish stock of 1,000 tonnes in year 1. The stock grows by 4% per year, and p tonnes are harvested at the end of each year, so that w_n = 1.04 · w_(n–1) – p for n ≥ 2 with w_1 = 1,000. Determine the harvest quantity p that makes this sequence constant and explain what this implies for a harvest of p = 50 tonnes.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give a value for p or say what happens with p = 50 tonnes, so there's nothing to award points for. Take another look at what \"constant sequence\" means (w_n = w_(n–1)) and how that lets you solve the recursion for p, then compare the harvest of 50 tonnes with the annual growth.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:20.497000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A sequence is constant when all elements are equal, i.e. w_n = w_(n–1) = 1,000. Inserting this into the recursion gives 1,000 = 1.04 · 1,000 – p, hence p = 1,040 – 1,000 = 40 tonnes. So harvesting exactly the annual growth of 4% of 1,000 tonnes (= 40 tonnes) keeps the stock constant year after year.",
+      "syntea_feedback": "You correctly found p = 40 tonnes by setting w_n = w_(n-1) = 1,000, and you explained that this equals the 4% annual growth. The second part of the question is missing, though: you still need to say what happens for p = 50 tonnes (the harvest exceeds the growth, so the sequence is strictly decreasing and the stock shrinks each year), and that this harvest is not sustainable because the stock would eventually be exhausted. Take another look at how to use the recursion to compute the first few terms (e.g. w_2 = 990, w_3 = 979.6) and what the monotonic behavior says about the stock.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A sequence is constant when all elements are equal, i.e. w_n = w_(n–1) = 1,000. Inserting this into the recursion gives 1,000 = 1.04 · 1,000 – p, hence p = 1,040 – 1,000 = 40 tonnes. So harvesting exactly the annual growth of 4% of 1,000 tonnes (= 40 tonnes) keeps the stock constant year after year. For p = 50 the harvest exceeds the growth: w_2 = 1.04 · 1,000 – 50 = 990, w_3 = 1.04 · 990 – 50 = 979.6, and so on. Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing; since the stock shrinks, the growth 0.04 · w_(n–1) becomes ever smaller while the fixed harvest of 50 stays the same, so the decline even accelerates. A harvest of 50 tonnes per year is therefore not sustainable: the stock shrinks from year to year and would eventually be exhausted.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:00.112000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

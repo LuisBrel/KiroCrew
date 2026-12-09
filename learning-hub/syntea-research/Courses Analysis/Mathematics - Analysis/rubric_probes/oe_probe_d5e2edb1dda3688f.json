@@ -1,0 +1,63 @@
+{
+  "question_id": "d5e2edb1dda3688f",
+  "syntea_id": "6af1e5e57f5ccbdbf0a7dd37",
+  "stem": "The cotangent function is π-periodic. Explain why it has no inverse function on its whole domain and how the arccotangent is nevertheless obtained from it.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure. Your answer doesn't yet cover any of the key ideas, though: why periodicity breaks injectivity (and so bijectivity), and how restricting the domain to an interval where the cotangent is strictly monotone, such as (0, π), makes an inverse possible. Take another look at the link between injectivity, bijectivity and inverse functions, and at how the arccotangent is defined on a restricted domain.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the cotangent repeats its values after every interval of length π, each function value is taken infinitely often: infinitely many different arguments (x, x + π, x + 2π, …) are mapped to the same value. Injectivity, which requires that different input values give different function values, is therefore violated, so the function is not bijective — and only a bijective function has an inverse function. To obtain an inverse, the domain must be restricted to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective.",
+      "syntea_feedback": "You explain well why the π-periodicity breaks injectivity, so the cotangent is not bijective and has no inverse, and you correctly say the domain must be restricted to an interval where the function is strictly monotone. You're still missing a few important points: the specific interval (0, π) on which the cotangent is strictly decreasing, the fact that on this interval it takes every real value exactly once (so it is also surjective onto ℝ and bijective), and the actual arccotangent as the inverse, arccot: ℝ → (0, π). Take another look at how the restriction to (0, π) leads to the arccotangent.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:00.850000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the cotangent repeats its values after every interval of length π, each function value is taken infinitely often: infinitely many different arguments (x, x + π, x + 2π, …) are mapped to the same value. Injectivity, which requires that different input values give different function values, is therefore violated, so the function is not bijective — and only a bijective function has an inverse function. To obtain an inverse, the domain must be restricted to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective.",
+      "syntea_feedback": "You explained well why the π-periodicity breaks injectivity, so there is no inverse on the whole domain, and you correctly said the domain must be restricted to an interval where the function is strictly monotone. You're still missing a few important points: the specific interval (0, π) on which the cotangent is strictly decreasing, the fact that on this interval it takes every real value exactly once (so it is surjective onto ℝ and thus bijective), and the actual definition of the arccotangent as the inverse, arccot: ℝ → (0, π). Take another look at how the restricted cotangent leads to the arccotangent.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:03.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the cotangent repeats its values after every interval of length π, each function value is taken infinitely often: infinitely many different arguments (x, x + π, x + 2π, …) are mapped to the same value. Injectivity, which requires that different input values give different function values, is therefore violated, so the function is not bijective — and only a bijective function has an inverse function. To obtain an inverse, the domain must be restricted to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective.",
+      "syntea_feedback": "You explained clearly why the cotangent has no inverse on its whole domain: π-periodicity means values repeat, so it is not injective or bijective. You also correctly said the domain must be restricted to an interval where the function is strictly monotone. Your answer stops before the actual construction, so you're still missing a few points: the specific interval (0, π) on which the cotangent is strictly decreasing, and the fact that on this interval it takes every real value exactly once (surjective onto ℝ, so bijective). You also need to name the arccotangent as the inverse of this restriction, with arccot: ℝ → (0, π). Take another look at how the restricted cotangent leads to the arccotangent's domain and range.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the cotangent repeats its values after every interval of length π, each function value is taken infinitely often: infinitely many different arguments (x, x + π, x + 2π, …) are mapped to the same value. Injectivity, which requires that different input values give different function values, is therefore violated, so the function is not bijective — and only a bijective function has an inverse function. To obtain an inverse, the domain must be restricted to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective.",
+      "syntea_feedback": "You explained well why the cotangent has no inverse: its π-periodicity violates injectivity, so it is not bijective, and you correctly said the domain must be restricted to an interval where it is strictly monotone. Your answer stops before the actual construction, though. You still need to name the interval (0, π) on which the cotangent is strictly decreasing, and to show that it takes every real value exactly once there, so it is also surjective onto ℝ and thus bijective. You also need to state that the arccotangent is the inverse on this interval, arccot: ℝ → (0, π). Take another look at how the restricted domain and the range fit together to give the arccotangent.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:18.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the cotangent repeats its values after every interval of length π, each function value is taken infinitely often: infinitely many different arguments (x, x + π, x + 2π, …) are mapped to the same value. Injectivity, which requires that different input values give different function values, is therefore violated, so the function is not bijective — and only a bijective function has an inverse function. To obtain an inverse, the domain must be restricted to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective. The cotangent is strictly monotonically decreasing on the open interval (0, π); restricted to this interval it runs through all real values exactly once, so it is also surjective onto ℝ and thus bijective. Its inverse is the arccotangent, which maps every real number back into the interval (0, π), i.e. arccot: ℝ → (0, π).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:44.088000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

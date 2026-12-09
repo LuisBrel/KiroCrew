@@ -1,0 +1,81 @@
+{
+  "question_id": "004f0aac0230d06a",
+  "syntea_id": "6af1e4550c6f1f309aa6a589",
+  "stem": "For the sequence a_n = (6n + 1)/(3n) for all n ∈ ℕ, determine how many of its elements lie outside the ε-neighborhood of its limit value for ε = 0.01, and explain what this result tells you about the convergence of the sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet contain any of the key steps: the limit of the sequence, the distance |a_n - limit|, the number of elements outside the ε-neighborhood, or the interpretation for convergence. Take another look at how to find a limit by dividing by the highest power of n, and at the definition of convergence using ε-neighborhoods, then try the steps one at a time.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:46.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2. Now the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n). The element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e.",
+      "syntea_feedback": "You found the limit correctly (2) and set up the distance |a_n – 2| = 1/(3n) and the inequality 3n > 100 cleanly. Your answer stops mid-sentence, though, so you're still missing a few important points: the threshold n > 33.33…, so only n = 34 onwards lies inside, and the count of exactly 33 elements outside (n = 1 to 33). The interpretation is also missing: only finitely many elements lie outside, which, together with the same argument for any ε, shows the sequence converges to 2. Take another look at how the ε-neighborhood condition leads to the definition of convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2. Now the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n). The element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e.",
+      "syntea_feedback": "You found the limit 2 correctly and set up the distance |a_n – 2| = 1/(3n) and the inequality 3n > 100 cleanly. Your answer stops mid-sentence, though, so you're still missing a few important points: the threshold n > 33.33…, so the elements from n = 34 on lie inside, and the count of exactly 33 elements outside; and the interpretation that only finitely many elements lie outside, which, together with the same argument for any ε, shows the sequence converges to 2. Take another look at how the definition of convergence uses the ε-neighborhood to draw this conclusion.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:42.842000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2. Now the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n). The element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e.",
+      "syntea_feedback": "You found the limit 2 correctly and set up the distance |a_n – 2| = 1/(3n) and the inequality 3n > 100 cleanly. Your answer stops mid-sentence, so you're still missing a few important points: the threshold n > 33.33…, which means exactly 33 elements (n = 1,…,33) lie outside the neighborhood, and the interpretation that only finitely many elements lie outside, so the sequence converges to 2. Take another look at how the ε-neighborhood condition leads to the definition of convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2. Now the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n). The element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e.",
+      "syntea_feedback": "You found the limit correctly (2) and set up the distance |a_n – 2| = 1/(3n) and the inequality 3n > 100 cleanly. Your answer stops mid-sentence, so you're still missing a few important points: the conclusion n > 33.33…, so that exactly 33 elements (n = 1, …, 33) lie outside the neighborhood, and the interpretation that only finitely many elements lie outside, so the sequence converges to 2 (and the same holds for any ε). Take another look at how the definition of convergence uses 'all but finitely many elements' to finish the argument.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2. Now the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n). The element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e.",
+      "syntea_feedback": "You found the limit correctly (2) and set up the distance |a_n – 2| = 1/(3n) and the inequality 3n > 100 cleanly. Your answer stops mid-sentence, though, so you're still missing a few important points: the threshold n > 33.33…, i.e. from n = 34 onwards, and the count of exactly 33 elements (n = 1, …, 33) outside the neighborhood. The interpretation is also missing: only finitely many elements lie outside, the same argument works for every ε > 0, and so the sequence converges to 2. Take another look at how the definition of convergence uses the ε-neighborhood, and finish the argument from there.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:44.870000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2.\n\nNow the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n).\n\nThe element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e. n > 33.33…, hence from n = 34 onwards. Therefore exactly the 33 elements with indices n = 1, …, 33 lie outside the 0.01-neighborhood, while all elements from a_34 on (infinitely many) lie inside it.\n\nInterpretation: only a finite number of elements lies outside the neighborhood, so \"almost all\" elements lie inside it. The same argument works for any smaller ε: 1/(3n) < ε holds for all n > 1/(3ε), which again excludes only finitely many indices. Hence the condition of the convergence definition is satisfied for every ε > 0, and the sequence converges with limit value 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the limit is needed. Dividing numerator and denominator by the highest power of n (here n) gives a_n = (6 + 1/n)/3. Since 1/n → 0, the limit of the numerator is 6 and the limit of the denominator is 3, so lim a_n = 6/3 = 2.\n\nNow the distance of the elements from the limit is computed as the modulus of the difference:\n|a_n – 2| = |(6n + 1)/(3n) – 6n/(3n)| = 1/(3n).\n\nThe element lies inside the ε-neighborhood of 2 if 1/(3n) < 0.01, i.e. 3n > 100, i.e. n > 33.33…, hence from n = 34 onwards. Therefore exactly the 33 elements with indices n = 1, …, 33 lie outside the 0.01-neighborhood, while all elements from a_34 on (infinitely many) lie inside it.\n\nInterpretation: only a finite number of elements lies outside the neighborhood, so \"almost all\" elements lie inside it. The same argument works for any smaller ε: 1/(3n) < ε holds for all n > 1/(3ε), which again excludes only finitely many indices. Hence the condition of the convergence definition is satisfied for every ε > 0, and the sequence converges with limit value 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

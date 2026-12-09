@@ -1,0 +1,36 @@
+{
+  "question_id": "3b3da3d596df356e",
+  "syntea_id": "6af718396ec7e470093e1a38",
+  "stem": "How do you integrate a function that is a sum of several functions?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state the key idea: integrate a sum term by term, so the integral of the sum is the sum of the integrals, for any number of summands. Take another look at the sum rule for integrals and try writing it out for two functions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:51.301000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Sums are integrated term by term (link by link): the integral of a sum equals the sum of the integrals, i.e. ∫(f(x)+g(x))dx = ∫f(x)dx + ∫g(x)dx.",
+      "syntea_feedback": "You've got the core rule right: sums are integrated term by term, and the integral of a sum equals the sum of the integrals, with a clear formula. You're still missing one point: this rule isn't limited to two summands but holds for any number of summands. Take another look at how the rule extends beyond f(x) + g(x).",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Sums are integrated term by term (link by link): the integral of a sum equals the sum of the integrals, i.e. ∫(f(x)+g(x))dx = ∫f(x)dx + ∫g(x)dx. This holds not only for two summands but for any number of summands.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

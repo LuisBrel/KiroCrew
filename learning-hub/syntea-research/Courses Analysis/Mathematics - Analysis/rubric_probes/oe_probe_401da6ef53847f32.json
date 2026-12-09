@@ -1,0 +1,63 @@
+{
+  "question_id": "401da6ef53847f32",
+  "syntea_id": "6af1e5e57f5ccbdbf0a7dd35",
+  "stem": "Determine the result of the composition (f ∘ g) for f: ℝ₊\\{0} → ℝ, f(x) = ln x and g: ℝ → ℝ₊\\{0}, g(x) = e^(4x), and explain which property of the two functions produces this result.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet give the composition result or name the property of the two functions behind it. Take another look at how compositions are evaluated from the inside out, and at how ln and the exponential function relate to each other.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:52.108000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition is calculated from the inside to the outside: first the inner function g is evaluated, and its function values are then inserted into the outer function f. Thus (f ∘ g)(x) = f(g(x)) = ln(e^(4x)) = 4x, so f ∘ g: ℝ → ℝ, (f ∘ g)(x) = 4x. The reason is that the natural logarithm is the inverse function of the natural exponential function: logarithm functions are exactly the inverse functions of exponential functions, and for an inverse function the composition with the original function gives the identity, i.e.",
+      "syntea_feedback": "You computed the composition correctly, from inside to outside, and got (f ∘ g)(x) = 4x with the right domain and codomain, and you correctly named the inverse-function relationship between ln and exp. Your answer stops mid-sentence, though, so you're still missing two points: the identity ln(e^t) = t for every real t, and how it applies with t = 4x. You also don't note that the result is 4x rather than the identity, because g is exp applied to 4x. Take another look at how inverse functions cancel and why an inner factor like 4x stays.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is calculated from the inside to the outside: first the inner function g is evaluated, and its function values are then inserted into the outer function f. Thus (f ∘ g)(x) = f(g(x)) = ln(e^(4x)) = 4x, so f ∘ g: ℝ → ℝ, (f ∘ g)(x) = 4x. The reason is that the natural logarithm is the inverse function of the natural exponential function: logarithm functions are exactly the inverse functions of exponential functions, and for an inverse function the composition with the original function gives the identity, i.e. ln(e^t) = t for every real t. Here the exponent is t = 4x, so the exponential step is undone and 4x remains. Note that the result is not the identity itself but the linear function 4x, because the inner function is not exp alone but exp applied to 4x; the identity would only appear for g(x) = eˣ.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is calculated from the inside to the outside: first the inner function g is evaluated, and its function values are then inserted into the outer function f. Thus (f ∘ g)(x) = f(g(x)) = ln(e^(4x)) = 4x, so f ∘ g: ℝ → ℝ, (f ∘ g)(x) = 4x. The reason is that the natural logarithm is the inverse function of the natural exponential function: logarithm functions are exactly the inverse functions of exponential functions, and for an inverse function the composition with the original function gives the identity, i.e. ln(e^t) = t for every real t. Here the exponent is t = 4x, so the exponential step is undone and 4x remains. Note that the result is not the identity itself but the linear function 4x, because the inner function is not exp alone but exp applied to 4x; the identity would only appear for g(x) = eˣ.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is calculated from the inside to the outside: first the inner function g is evaluated, and its function values are then inserted into the outer function f. Thus (f ∘ g)(x) = f(g(x)) = ln(e^(4x)) = 4x, so f ∘ g: ℝ → ℝ, (f ∘ g)(x) = 4x. The reason is that the natural logarithm is the inverse function of the natural exponential function: logarithm functions are exactly the inverse functions of exponential functions, and for an inverse function the composition with the original function gives the identity, i.e. ln(e^t) = t for every real t. Here the exponent is t = 4x, so the exponential step is undone and 4x remains. Note that the result is not the identity itself but the linear function 4x, because the inner function is not exp alone but exp applied to 4x; the identity would only appear for g(x) = eˣ.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition is calculated from the inside to the outside: first the inner function g is evaluated, and its function values are then inserted into the outer function f. Thus (f ∘ g)(x) = f(g(x)) = ln(e^(4x)) = 4x, so f ∘ g: ℝ → ℝ, (f ∘ g)(x) = 4x. The reason is that the natural logarithm is the inverse function of the natural exponential function: logarithm functions are exactly the inverse functions of exponential functions, and for an inverse function the composition with the original function gives the identity, i.e. ln(e^t) = t for every real t. Here the exponent is t = 4x, so the exponential step is undone and 4x remains. Note that the result is not the identity itself but the linear function 4x, because the inner function is not exp alone but exp applied to 4x; the identity would only appear for g(x) = eˣ.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:25.147000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

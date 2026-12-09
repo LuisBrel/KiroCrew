@@ -1,0 +1,36 @@
+{
+  "question_id": "60b81fbd50787757",
+  "syntea_id": "6af1e36fdd032ad86e3632f5",
+  "stem": "In the hop-plant example, what quantity does the area below the growth functions represent, and what value is obtained for the fully grown plant?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. The answer doesn't yet say what the area below the growth functions represents, and it gives no value for the fully grown plant. Take another look at the hop-plant example and how the integrals over the two sub-intervals relate to the plant's height.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The area below the growth functions (computed as the sum of the definite integrals over the two sub-intervals) corresponds exactly to the height of the adult hop plant. The calculation yields 1,155 cm, i.e.",
+      "syntea_feedback": "You correctly identified that the area below the growth functions, computed as the sum of the definite integrals over the two sub-intervals, equals the height of the adult hop plant, and you gave the correct value of 1,155 cm. Your answer cuts off at \"i.e.\", so the conversion to the plant's height in metres (11.55 m) is missing. Take another look at converting the result into metres to complete the statement.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:41.807000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The area below the growth functions (computed as the sum of the definite integrals over the two sub-intervals) corresponds exactly to the height of the adult hop plant. The calculation yields 1,155 cm, i.e. the fully grown hop plant is 11.55 m tall.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:22.437000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

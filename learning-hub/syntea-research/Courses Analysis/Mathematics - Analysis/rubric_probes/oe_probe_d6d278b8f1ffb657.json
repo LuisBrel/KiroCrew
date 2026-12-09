@@ -1,0 +1,36 @@
+{
+  "question_id": "d6d278b8f1ffb657",
+  "syntea_id": "6af1e30b869a90aeb96e3d33",
+  "stem": "Which formula gives the nth partial sum of a geometric series, and what does the quantity q in it stand for?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet give the formula for the nth partial sum or say what q stands for, so there's nothing to award points for here. Take another look at geometric series and their partial sums, especially the role of the constant ratio q.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:36.625000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A geometric series comes from the stepwise addition of the elements of a geometric sequence, and its nth partial sum is s_n = a_1 · (q^n − 1)/(q − 1). Here a_1 is the first element of the geometric sequence and q is the constant quotient (ratio) of that sequence, i.e.",
+      "syntea_feedback": "You nailed the formula s_n = a_1 · (q^n − 1)/(q − 1), the role of a_1, and the idea that q is the constant quotient (ratio) of the sequence. Your answer stops mid-sentence after \"i.e.\", so the explanation of q as the fixed factor you multiply each element by to get the next one is missing. Finish that thought next time, and revisit how the common ratio links consecutive elements of a geometric sequence.",
+      "score_pct": 91.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:50.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A geometric series comes from the stepwise addition of the elements of a geometric sequence, and its nth partial sum is s_n = a_1 · (q^n − 1)/(q − 1). Here a_1 is the first element of the geometric sequence and q is the constant quotient (ratio) of that sequence, i.e. the fixed factor by which each element is multiplied to obtain the next one.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "3404ac4ad81b20f4",
+  "syntea_id": "6af1e3695d73b0806e51733b",
+  "stem": "Which integration rule is used to solve y' = y, and how is it applied to this equation?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't name the integration rule or show how it applies to y' = y, so none of the key points are covered yet. Take another look at integrating rational-type expressions of the form f'(x)/f(x) and how they apply to separable equations like this one.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:16.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The rule used is ∫ f'(x)/f(x) dx = ln|f(x)| + C. The equation y' = y is first rewritten as y'/y = 1.",
+      "syntea_feedback": "You named the right rule, ∫ f'(x)/f(x) dx = ln|f(x)| + C, and you correctly rewrote y' = y as y'/y = 1. Your answer stops before the actual integration, so these steps are still missing: integrating both sides to get ln|y| = x + C, and solving for y by exponentiating, which gives y(x) = a·e^x with a ∈ ℝ. Take another look at how to isolate y after integrating, including how the constant e^C and the ± sign combine into one constant a.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:32.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The rule used is ∫ f'(x)/f(x) dx = ln|f(x)| + C. The equation y' = y is first rewritten as y'/y = 1. Integrating both sides gives ln|y| = x + C, hence |y| = e^C·e^x and y = ±e^C·e^x, i.e. y(x) = a·e^x with a ∈ ℝ.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

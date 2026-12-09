@@ -1,0 +1,45 @@
+{
+  "question_id": "f16c15ef50dea22b",
+  "syntea_id": "6af1e303dd032ad86e3632d0",
+  "stem": "Describe the general structure of a linear function and explain the roles of the two parameters in its graph.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and that makes it easy to see where to focus. Your answer doesn't yet cover the form of a linear function, the straight-line graph, or what the two parameters do. Take another look at the linear function f(x) = a·x + b and what a and b each mean for the line.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:18:50.284000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A linear function has the form f: A → B, f(x) = a·x + b with real numbers a and b, x in A and f(x) in B. Its graph is always a straight line in the plane.",
+      "syntea_feedback": "You described the general form f(x) = a·x + b with real numbers a and b, and you correctly noted that the graph is a straight line. You're still missing the roles of the two parameters: what a does to the line (its steepness or slope) and what b does (where the line meets the y-axis). Take another look at how a and b shape the graph, since the question asks about exactly that.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:03.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A linear function has the form f: A → B, f(x) = a·x + b with real numbers a and b, x in A and f(x) in B. Its graph is always a straight line in the plane. The factor a indicates how steep the line is and therefore determines the slope of the function, while the number b gives the point of intersection of the line with the y-axis.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A linear function has the form f: A → B, f(x) = a·x + b with real numbers a and b, x in A and f(x) in B. Its graph is always a straight line in the plane. The factor a indicates how steep the line is and therefore determines the slope of the function, while the number b gives the point of intersection of the line with the y-axis.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

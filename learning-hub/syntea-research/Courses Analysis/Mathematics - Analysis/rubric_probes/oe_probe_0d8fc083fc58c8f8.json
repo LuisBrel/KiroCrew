@@ -1,0 +1,63 @@
+{
+  "question_id": "0d8fc083fc58c8f8",
+  "syntea_id": "6af1e38ccd5207c98dd0bd9f",
+  "stem": "A fellow student worries that, because every anti-derivative contains an arbitrary constant C, one has to pick the \"right\" constant in order to get the correct area under a curve. Explain why the choice of C has no influence on the value of a definite integral.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and asking for the formula is a sensible instinct. Your answer doesn't yet address the question, though: it doesn't say how the definite integral is computed or what happens to C in that computation. Revisit the definite integral as F(b) − F(a), and try substituting F(x) + C to see what happens.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:08.375000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The indefinite integral is not a single function but the whole set of anti-derivatives F(x) + C, which differ only by a vertical shift; it is therefore a function (or family of functions). The definite integral, in contrast, is a real number computed as F(b) − F(a). If one uses F(x) + C instead of F(x), the computation gives (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant appears once with a plus and once with a minus sign and cancels out.",
+      "syntea_feedback": "You explain the core idea well: the indefinite integral is a family F(x) + C, the definite integral is a number F(b) − F(a), and the constant cancels in (F(b) + C) − (F(a) + C). Two points from the reference are still missing: the conclusion that every anti-derivative of the same integrand gives exactly the same area, so one can simply use C = 0, and the geometric view that adding C shifts the graph vertically without changing the differences of its values. Take another look at how to tie the cancellation back to the area and to the picture of shifted graphs.",
+      "score_pct": 81.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The indefinite integral is not a single function but the whole set of anti-derivatives F(x) + C, which differ only by a vertical shift; it is therefore a function (or family of functions). The definite integral, in contrast, is a real number computed as F(b) − F(a). If one uses F(x) + C instead of F(x), the computation gives (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant appears once with a plus and once with a minus sign and cancels out.",
+      "syntea_feedback": "You explained the core idea well: the indefinite integral is a family F(x) + C, the definite integral is a number F(b) − F(a), and C cancels because it appears once with a plus and once with a minus sign. You're still missing a few points: the conclusion that every anti-derivative gives the same area, so one can simply use C = 0, and the geometric view that adding C shifts the graph vertically without changing the difference of its values. Take another look at how to state this conclusion and its geometric meaning.",
+      "score_pct": 81.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The indefinite integral is not a single function but the whole set of anti-derivatives F(x) + C, which differ only by a vertical shift; it is therefore a function (or family of functions). The definite integral, in contrast, is a real number computed as F(b) − F(a). If one uses F(x) + C instead of F(x), the computation gives (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant appears once with a plus and once with a minus sign and cancels out.",
+      "syntea_feedback": "You explained the core idea well: the indefinite integral is a family F(x) + C, the definite integral is a number F(b) − F(a), and the constant cancels because it appears once with a plus and once with a minus. You're still missing a few points: the explicit conclusion that every anti-derivative gives the same area, so one can simply use C = 0, and the geometric view that adding a constant only shifts the graph vertically and leaves differences of values unchanged. Take another look at how to state this conclusion and the geometric meaning to complete your explanation.",
+      "score_pct": 81.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The indefinite integral is not a single function but the whole set of anti-derivatives F(x) + C, which differ only by a vertical shift; it is therefore a function (or family of functions). The definite integral, in contrast, is a real number computed as F(b) − F(a). If one uses F(x) + C instead of F(x), the computation gives (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant appears once with a plus and once with a minus sign and cancels out. Hence every anti-derivative of the same integrand yields exactly the same area, and one may simply work with C = 0 without loss of generality.  Geometrically this makes sense too: adding a constant to the anti-derivative shifts its graph up or down but does not change the differences of its values.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:12.597000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The indefinite integral is not a single function but the whole set of anti-derivatives F(x) + C, which differ only by a vertical shift; it is therefore a function (or family of functions). The definite integral, in contrast, is a real number computed as F(b) − F(a). If one uses F(x) + C instead of F(x), the computation gives (F(b) + C) − (F(a) + C) = F(b) − F(a): the constant appears once with a plus and once with a minus sign and cancels out. Hence every anti-derivative of the same integrand yields exactly the same area, and one may simply work with C = 0 without loss of generality.  Geometrically this makes sense too: adding a constant to the anti-derivative shifts its graph up or down but does not change the differences of its values.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

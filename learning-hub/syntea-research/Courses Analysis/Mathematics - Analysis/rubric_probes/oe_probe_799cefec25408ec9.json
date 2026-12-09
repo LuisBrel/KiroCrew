@@ -1,0 +1,36 @@
+{
+  "question_id": "799cefec25408ec9",
+  "syntea_id": "6af1e439c75ea670a5d1195d",
+  "stem": "A can of juice is taken out of the fridge at a temperature of 4 °C and placed in a room with a constant ambient temperature of 24 °C. The rate of change of its temperature is proportional to the difference between the ambient temperature and the temperature of the juice, with the constant k = 0.05 per minute. Determine after how many minutes the juice has reached 14 °C, explaining which model you use.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet name a model, set up the differential equation, or calculate the time, so there is nothing to award points for. Take another look at Newton's law of cooling/warming (limited growth) and how its solution T(t) = (T_0 - T_U)·e^(-kt) + T_U lets you solve for t.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is the same limited-growth (Newton cooling/warming) model as for cooling tea, only that the temperature now rises towards the ambient temperature instead of falling towards it. The model is T'(t) = -k·(T(t) - T_U), a linear non-homogeneous first-order differential equation, whose solution with initial temperature T_0 is T(t) = (T_0 - T_U)·e^(-kt) + T_U. With T_0 = 4 °C, T_U = 24 °C and k = 0.05/min: T(t) = (4 - 24)·e^(-0.05t) + 24 = -20·e^(-0.05t) + 24.",
+      "syntea_feedback": "You identified the limited-growth (Newton warming) model correctly, wrote the differential equation and its solution, and substituted the values to get T(t) = -20·e^(-0.05t) + 24. But the question asks for the time at which the juice reaches 14 °C, and your answer stops before that: you still need to set T(t) = 14, solve for t, and state the result in minutes. You also haven't stated the conclusion that the 24 °C ambient temperature is an upper limit that the juice approaches but never exceeds. Practice solving exponential equations with the natural logarithm to finish this kind of problem.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is the same limited-growth (Newton cooling/warming) model as for cooling tea, only that the temperature now rises towards the ambient temperature instead of falling towards it. The model is T'(t) = -k·(T(t) - T_U), a linear non-homogeneous first-order differential equation, whose solution with initial temperature T_0 is T(t) = (T_0 - T_U)·e^(-kt) + T_U. With T_0 = 4 °C, T_U = 24 °C and k = 0.05/min: T(t) = (4 - 24)·e^(-0.05t) + 24 = -20·e^(-0.05t) + 24. Setting T(t) = 14: -20·e^(-0.05t) = -10, so e^(-0.05t) = 0.5, hence -0.05t = ln(0.5) and t = ln(2)/0.05 ≈ 13.86 minutes. So after roughly 14 minutes the juice has 14 °C. The ambient temperature 24 °C acts as the upper limit that is approached but never exceeded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

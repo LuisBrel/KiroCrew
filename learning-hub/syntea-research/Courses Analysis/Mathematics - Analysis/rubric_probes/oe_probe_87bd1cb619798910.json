@@ -1,0 +1,81 @@
+{
+  "question_id": "87bd1cb619798910",
+  "syntea_id": "6af1e4fc7f5ccbdbf0a7dcff",
+  "stem": "The decrease of a drug concentration in the blood is modelled by f: ℝ → ℝ₊\\{0}, f(x) = 0.25ˣ. Explain which function is the inverse function of f and why this inverse exists.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, which is a good starting point for working on this topic. Your answer doesn't yet name the inverse function or explain why it exists, so there is nothing to award points for here. Take another look at exponential and logarithm functions, and at what injective, surjective and bijective mean for a function's inverse.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:39.667000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged. Reasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective.",
+      "syntea_feedback": "You correctly named the inverse as g(x) = log₀.₂₅ x, gave its domain and co-domain, and showed that f is injective because it is strictly decreasing. You're still missing a few important points: you don't show that f is surjective (every positive real number is a function value, and the co-domain is ℝ₊\\{0}), and you don't conclude that f is bijective, which is what guarantees that the inverse exists. The derivation of the inverse (solving y = 0.25ˣ for x) and the check that both compositions give the identity are also missing. Take another look at the link between injectivity, surjectivity, bijectivity and the existence of an inverse function.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged. Reasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective.",
+      "syntea_feedback": "You correctly named the inverse as g(x) = log₀.₂₅ x with the right domain and co-domain, and you showed that f is injective because it is strictly decreasing. You're still missing a few important points: surjectivity (every positive real number is attained, and the co-domain ℝ₊\\{0} was chosen accordingly), and the conclusion that f is bijective, which is what guarantees the inverse exists. A short derivation or composition check (solving y = 0.25ˣ for x) would also complete the argument. Take another look at how injective, surjective and bijective together justify an inverse function.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:06.535000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged. Reasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective.",
+      "syntea_feedback": "You correctly named the inverse as g(x) = log₀.₂₅ x, with the right domain and co-domain, and you showed that f is injective because it is strictly decreasing. Your answer is still missing a few important points: you don't show that f is surjective (every positive real number is a function value, and the co-domain is ℝ₊\\{0}), and you don't conclude that f is bijective, which is what guarantees the inverse exists. Take another look at how injectivity and surjectivity together give bijectivity and why that is the condition for an inverse.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:09.834000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged. Reasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective.",
+      "syntea_feedback": "You correctly named the inverse as g(x) = log₀.₂₅ x, gave its domain and co-domain, and showed that f is injective because it is strictly monotonically decreasing. Two points are still missing: you did not show that f is surjective (the values are always positive and every positive real number is reached, so the co-domain ℝ₊\\{0} is fully covered), and you did not conclude that f is bijective, which is what guarantees the inverse exists. Take another look at how injectivity and surjectivity together give bijectivity, and at how that connects to the existence of an inverse function.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged.\n\nReasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective. Furthermore the function values never become negative and never reach zero, and every positive real number does occur as a function value; because the co-domain was chosen as ℝ₊\\{0}, every element of the co-domain has a pre-image, so f is also surjective. Being injective and surjective, f is bijective, and only bijectivity guarantees that an inverse function exists.\n\nThe inverse of an exponential function is the corresponding logarithm function, obtained by solving y = 0.25ˣ for x, which gives x = log₀.₂₅ y. The compositions confirm this: log₀.₂₅(0.25ˣ) = x and 0.25^(log₀.₂₅ x) = x, i.e. both compositions yield the identity.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:22.377000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged.\n\nReasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective. Furthermore the function values never become negative and never reach zero, and every positive real number does occur as a function value; because the co-domain was chosen as ℝ₊\\{0}, every element of the co-domain has a pre-image, so f is also surjective. Being injective and surjective, f is bijective, and only bijectivity guarantees that an inverse function exists.\n\nThe inverse of an exponential function is the corresponding logarithm function, obtained by solving y = 0.25ˣ for x, which gives x = log₀.₂₅ y. The compositions confirm this: log₀.₂₅(0.25ˣ) = x and 0.25^(log₀.₂₅ x) = x, i.e. both compositions yield the identity.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The inverse function is the logarithm function to base 0.25, i.e. g: ℝ₊\\{0} → ℝ, g(x) = log₀.₂₅ x. Domain and co-domain of the inverse are exactly the co-domain and the domain of f, interchanged.\n\nReasoning: because the base satisfies 0 < 0.25 < 1, the function values become smaller and smaller as the input values increase, so f is strictly monotonically decreasing on its whole domain. A strictly monotone function cannot map two different input values to the same function value, hence f is injective. Furthermore the function values never become negative and never reach zero, and every positive real number does occur as a function value; because the co-domain was chosen as ℝ₊\\{0}, every element of the co-domain has a pre-image, so f is also surjective. Being injective and surjective, f is bijective, and only bijectivity guarantees that an inverse function exists.\n\nThe inverse of an exponential function is the corresponding logarithm function, obtained by solving y = 0.25ˣ for x, which gives x = log₀.₂₅ y. The compositions confirm this: log₀.₂₅(0.25ˣ) = x and 0.25^(log₀.₂₅ x) = x, i.e. both compositions yield the identity.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

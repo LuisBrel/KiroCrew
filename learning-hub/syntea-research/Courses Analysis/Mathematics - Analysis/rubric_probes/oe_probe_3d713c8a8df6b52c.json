@@ -1,0 +1,72 @@
+{
+  "question_id": "3d713c8a8df6b52c",
+  "syntea_id": "6af1e323cd5207c98dd0bd82",
+  "stem": "What is meant by compound interest?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and mentioning a formula shows you know this topic involves one. Your answer doesn't yet say what compound interest is: it doesn't cover that interest stays in the account and is reinvested, that it earns interest itself, or that the balance grows exponentially. Take another look at how interest on interest builds up over several periods.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:17.977000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g.",
+      "syntea_feedback": "You described the core idea well: interest stays in the account, is reinvested on the same terms as the principal, earns interest itself, and makes the balance grow exponentially. Your answer stops at \"e.g.\", so the concrete example is missing, such as the formula 1,000 · 1.03^x for the balance after x years at 3% per annum. Take another look at how to express this growth as a formula with the interest factor raised to the power of the number of years.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:53.697000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g.",
+      "syntea_feedback": "You described the core idea of compound interest well: interest stays in the account, is reinvested on the same terms as the principal, and earns interest itself, so the balance grows exponentially. Your answer stops at \"e.g.\", so the concrete example is missing: the growth formula with a worked case (principal, rate and number of years). Take another look at how exponential growth is written as a formula, such as principal · (1 + rate)^years.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g. 1,000 · 1.03^x after x years at 3% per annum.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:53.793000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g. 1,000 · 1.03^x after x years at 3% per annum.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:12.210000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g. 1,000 · 1.03^x after x years at 3% per annum.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:03.157000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Compound interest means that the interest earned is not withdrawn but kept in the account and reinvested at the same conditions as the principal amount. The reinvested interest therefore earns interest itself in subsequent periods, so the balance grows exponentially, e.g. 1,000 · 1.03^x after x years at 3% per annum.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

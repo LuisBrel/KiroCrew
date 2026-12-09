@@ -1,0 +1,36 @@
+{
+  "question_id": "5f381e1e8b0d4bf8",
+  "syntea_id": "6af1e323cd5207c98dd0bd7e",
+  "stem": "Explain why a function that is strictly monotone on its entire domain is injective.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and it's good that you know you need to review this. Your answer doesn't yet say anything about why strict monotonicity leads to injectivity, so there's nothing to award points for. Take another look at the definitions of strict monotonicity and injectivity, and think about what happens to the function values of two different inputs.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:17:23.025000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because strict monotonicity means that for any two different input values the function values must also differ strictly (the values are always strictly increasing or always strictly decreasing). It is therefore impossible that two different input values are mapped to the same function value, and this is exactly the definition of injectivity.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:22.290000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because strict monotonicity means that for any two different input values the function values must also differ strictly (the values are always strictly increasing or always strictly decreasing). It is therefore impossible that two different input values are mapped to the same function value, and this is exactly the definition of injectivity. Hence every strictly monotone function is injective.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:49.902000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

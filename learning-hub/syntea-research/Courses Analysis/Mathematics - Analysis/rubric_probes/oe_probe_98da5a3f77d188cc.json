@@ -1,0 +1,45 @@
+{
+  "question_id": "98da5a3f77d188cc",
+  "syntea_id": "6af1e417ef1df6c1f00b58df",
+  "stem": "A tree nursery starts with 500 saplings in year 1. Each year the stock grows by 10% and 50 saplings are sold at the end of the year, so that b_n = 1.10 · b_(n–1) – 50 for n ≥ 2 with b_1 = 500. Decide whether this sequence is monotone, bounded and convergent, and justify your conclusion by linking these three properties.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and noting that you'd need to work with the formula is a sensible starting point. Your answer doesn't yet say whether the sequence is monotone, bounded or convergent, and it doesn't link these properties. Try calculating the first few terms (b_2, b_3) and look at the pattern, then revisit how monotone, bounded and convergent sequences are connected.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:36.718000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Computing the first elements: b_1 = 500, b_2 = 1.10·500 – 50 = 500, b_3 = 500, ... Each element equals its predecessor, because the 10% growth (50 saplings) exactly offsets the 50 sold. The sequence is therefore constant (a_{n+1} = a_n for all n), which means it is both monotone increasing and monotone decreasing in the weak sense, i.e. monotone.",
+      "syntea_feedback": "You computed the first terms correctly, spotted that the sequence is constant, and correctly concluded that it is monotone in the weak sense. You're still missing a few important points: you don't state that the sequence is bounded (500 is both an upper and a lower bound), and you don't say that it converges, with limit 500. You also don't link the three properties, i.e. that a bounded monotone sequence converges. Take another look at the monotone convergence theorem and how monotonicity and boundedness together lead to convergence.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Computing the first elements: b_1 = 500, b_2 = 1.10·500 – 50 = 500, b_3 = 500, ... Each element equals its predecessor, because the 10% growth (50 saplings) exactly offsets the 50 sold. The sequence is therefore constant (a_{n+1} = a_n for all n), which means it is both monotone increasing and monotone decreasing in the weak sense, i.e. monotone.",
+      "syntea_feedback": "You computed the first terms correctly, saw that the sequence is constant, and concluded that it is monotone in the weak sense. You're still missing a few important points: you don't state that the sequence is bounded (500 is both an upper and a lower bound), and you don't conclude that it converges (to 500) because it is bounded and monotone. The question also asks you to link the three properties, so take another look at how monotonicity and boundedness together give convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Computing the first elements: b_1 = 500, b_2 = 1.10·500 – 50 = 500, b_3 = 500, ... Each element equals its predecessor, because the 10% growth (50 saplings) exactly offsets the 50 sold. The sequence is therefore constant (a_{n+1} = a_n for all n), which means it is both monotone increasing and monotone decreasing in the weak sense, i.e. monotone. It is bounded, since 500 is simultaneously an upper and a lower bound. Because a bounded and monotone sequence converges, the sequence converges; its limit is obviously 500. The three properties are linked: constancy gives monotonicity, the constant value gives boundedness, and together these two guarantee convergence — and consistently, the convergent sequence is indeed bounded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

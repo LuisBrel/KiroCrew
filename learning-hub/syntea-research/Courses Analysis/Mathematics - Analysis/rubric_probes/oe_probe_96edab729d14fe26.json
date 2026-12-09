@@ -1,0 +1,36 @@
+{
+  "question_id": "96edab729d14fe26",
+  "syntea_id": "6af1e323cd5207c98dd0bd84",
+  "stem": "An equation such as 2 = 1.25^x has the unknown in the exponent. Explain the method used to solve it and what role the choice of logarithm base plays.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet name any of the key steps: taking the logarithm of both sides, using the log rules to bring the exponent down as a factor, and the role of the base. Take another look at how logarithms solve equations with the unknown in the exponent, and at why the choice of base doesn't change the result.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:30.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the unknown appears in the exponent, one takes the logarithm of both sides of the equation (logarithmizing). Using the logarithmic identities, the exponent can then be written as a factor, e.g.",
+      "syntea_feedback": "You correctly named the method: because the unknown is in the exponent, you take the logarithm of both sides and use the logarithm rules to bring the exponent down as a factor. Your answer stops mid-sentence, though, so you're still missing a few important points: the concrete step log 2 = x · log 1.25 and dividing by log 1.25 to get x = log 2 / log 1.25, and the answer to the second part of the question, that the choice of base doesn't change the result as long as you use the same base on both sides. Take another look at how to isolate x after logarithmizing and why any base works.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the unknown appears in the exponent, one takes the logarithm of both sides of the equation (logarithmizing). Using the logarithmic identities, the exponent can then be written as a factor, e.g. log 2 = x · log 1.25, and dividing by log 1.25 isolates x = log 2 / log 1.25. The particular base of the logarithm does not matter for the result; it only has to be the same base on both sides of the equation.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

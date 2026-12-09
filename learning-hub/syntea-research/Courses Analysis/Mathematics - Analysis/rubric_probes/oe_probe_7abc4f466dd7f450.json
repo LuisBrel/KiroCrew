@@ -1,0 +1,81 @@
+{
+  "question_id": "7abc4f466dd7f450",
+  "syntea_id": "6af1e4bcfb55c0f74589d5e4",
+  "stem": "A surface is described by f: (x, y) → ℝ, f(x, y) = (x²y)/(x + y). Compare the slopes of this surface at the point (1, 1) in the x-direction and in the y-direction and decide in which of the two directions the surface rises more steeply.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet contain any of the key steps: the two partial derivatives, their values at (1, 1), or a comparison of the two slopes. Take another look at partial derivatives and the quotient rule, and try holding one variable constant at a time.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:33.369000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0). Slope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)². At (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75. Slope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².",
+      "syntea_feedback": "You set up both partial derivatives correctly, applied the quotient rule properly, and evaluated the x-direction slope as 0.75. Your answer stops before the y-direction slope at (1, 1), which should be 1/4 = 0.25. It also has no comparison of the two slopes and no decision about which direction is steeper, which is exactly what the question asks. Plug (1, 1) into ∂f/∂y, then compare both values to state the steeper direction.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:24.692000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0). Slope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)². At (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75. Slope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².",
+      "syntea_feedback": "You set up the method well: two partial derivatives, the quotient rule, and the check that (1, 1) is admissible. Your x-direction result of 0.75 and the general formula for ∂f/∂y are also correct. Your answer stops there, though. You still need to evaluate ∂f/∂y at (1, 1) to get 0.25, compare the two slopes, and state that the surface rises more steeply in the x-direction. Revisit how to finish a comparison: plug in the point, compare the values, and answer the question that was asked.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0). Slope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)². At (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75. Slope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².",
+      "syntea_feedback": "You set up the method well: you fix a direction, use the quotient rule, and correctly compute the x-direction slope of 0.75 and the y-derivative x³/(x+y)². Your answer stops there, so you're still missing a few points: the y-direction slope at (1, 1) is never evaluated (it is 1/4), and there's no comparison of the two slopes or a conclusion about which direction is steeper. Take another look at plugging the point into the second partial derivative and then comparing the two values to answer the actual question.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0). Slope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)². At (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75. Slope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².",
+      "syntea_feedback": "You set up the method well: two partial derivatives, the quotient rule, and the correct x-derivative with the value 0.75 at (1, 1). You also derived ∂f/∂y = x³/(x + y)² correctly. Your answer stops there, though, so three things are missing: the value of the y-slope at (1, 1), which is 1/4, the statement that both slopes are positive, and the final comparison saying the surface rises more steeply in the x-direction (0.75 vs. 0.25). Next time, finish by evaluating the y-derivative at the point and answering the question that was actually asked, which direction is steeper.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0).\n\nSlope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)².\nAt (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75.\n\nSlope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².\nAt (1, 1): 1/4 = 0.25.\n\nBoth slopes are positive, i.e. the surface rises in both directions, but the slope in the x-direction (0.75) is three times as large as the slope in the y-direction (0.25). The surface therefore rises considerably more steeply in the x-direction at the point (1, 1).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0).\n\nSlope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)².\nAt (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75.\n\nSlope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².\nAt (1, 1): 1/4 = 0.25.\n\nBoth slopes are positive, i.e. the surface rises in both directions, but the slope in the x-direction (0.75) is three times as large as the slope in the y-direction (0.25). The surface therefore rises considerably more steeply in the x-direction at the point (1, 1).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The slope of a surface only has a unique value once a direction is fixed, so two partial derivatives have to be formed; in each case the other variable is held constant and the quotient rule is applied (the point (1, 1) is admissible because x + y = 2 ≠ 0).\n\nSlope in x-direction (y constant): numerator x²y with derivative 2xy, denominator x + y with derivative 1:\n∂f/∂x = [(x + y)·2xy – x²y·1]/(x + y)².\nAt (1, 1): [(2·2) – 1]/2² = 3/4 = 0.75.\n\nSlope in y-direction (x constant): numerator x²y with derivative x², denominator x + y with derivative 1:\n∂f/∂y = [(x + y)·x² – x²y·1]/(x + y)² = x³/(x + y)².\nAt (1, 1): 1/4 = 0.25.\n\nBoth slopes are positive, i.e. the surface rises in both directions, but the slope in the x-direction (0.75) is three times as large as the slope in the y-direction (0.25). The surface therefore rises considerably more steeply in the x-direction at the point (1, 1).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:31.019000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

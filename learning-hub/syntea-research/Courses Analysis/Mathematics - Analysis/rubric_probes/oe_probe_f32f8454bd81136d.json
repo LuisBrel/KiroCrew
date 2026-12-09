@@ -1,0 +1,36 @@
+{
+  "question_id": "f32f8454bd81136d",
+  "syntea_id": "6af1e30b869a90aeb96e3d36",
+  "stem": "In the well-drilling model the cost per drilled meter forms a geometric sequence. What does the associated geometric series describe in this situation?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet say what the geometric series describes, namely the accumulated total cost of all meters drilled, with the nth partial sum giving the cost of n meters. Take another look at the difference between a sequence (individual terms) and a series (sums of terms), and how partial sums work.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:17.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "While the geometric sequence gives the cost of each individual meter, the associated geometric series gives the accumulated (total) cost of all meters drilled, because each partial sum adds up the costs of the meters drilled so far.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:59.340000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "While the geometric sequence gives the cost of each individual meter, the associated geometric series gives the accumulated (total) cost of all meters drilled, because each partial sum adds up the costs of the meters drilled so far. The nth partial sum s_n is therefore the total cost of drilling n meters — for a planned depth of 12 m, s_12 = 80 · (1.08^12 − 1)/0.08 ≈ 1,518.17 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "question_id": "8e07dee409e660fc",
+  "syntea_id": "6af1e4bcfb55c0f74589d5e3",
+  "stem": "A function f: ℝ → ℝ that can be differentiated three times is point symmetric to the origin and has a local maximum at x₀ = 3. Derive, using the symmetry properties of its derivatives, what kind of behaviour the graph of f shows at x = –3.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about being unsure, and it's fine to say so. Your answer doesn't yet state a conclusion about x = –3 or use the symmetry of the derivatives, so none of the key ideas are covered. Take another look at how the symmetry of f carries over to f' and f'', and at the criteria for a local maximum and minimum.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "At x = –3 the graph has a local minimum. Reasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value. Applying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x).",
+      "syntea_feedback": "You state the correct result (local minimum at x = –3) and correctly derive that f' is symmetric to the y-axis, so f'(–3) = 0, and that f'' is symmetric to the origin. Your derivation stops there, though: you still need to use f''(3) < 0 to show f''(–3) = –f''(3) > 0, and then apply the second-derivative criterion (f' = 0 and f'' > 0) to conclude a minimum. Take another look at how the sign of f'' at the extremum decides between a maximum and a minimum.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "At x = –3 the graph has a local minimum. Reasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value. Applying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x).",
+      "syntea_feedback": "You state the correct conclusion (local minimum at x = –3) and correctly use the symmetry of f' to show f'(–3) = 0, so x = –3 is a candidate for an extreme value. You also correctly note that f'' is point symmetric, so f''(–x) = –f''(x). Your answer stops before the last step: you still need to use f''(3) < 0 to get f''(–3) > 0, and then conclude from f'(–3) = 0 and f''(–3) > 0 that this is a local minimum. Revisit how the second-derivative criterion turns the sign of f'' into the type of extremum.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:42.021000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "At x = –3 the graph has a local minimum. Reasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value. Applying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x).",
+      "syntea_feedback": "You gave the correct conclusion (local minimum at x = –3) and correctly derived that f'(–3) = 0 from the symmetry of f' and the maximum at x = 3. You also stated that f'' is symmetric to the origin. Still missing: the last step, where you use f''(3) < 0 to get f''(–3) = –f''(3) > 0, and the conclusion that f'(–3) = 0 together with f''(–3) > 0 gives a local minimum. Revisit the second-derivative test and how it combines with the symmetry of f'' to finish the derivation.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:56.084000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "At x = –3 the graph has a local minimum. Reasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value. Applying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x).",
+      "syntea_feedback": "You state the correct result (local minimum at x = –3) and correctly show that f' is symmetric to the y-axis, so f'(–3) = 0, and that f'' is symmetric to the origin. Your derivation stops before the last step, though: you still need to use f''(3) < 0 at the maximum to get f''(–3) = –f''(3) > 0, and then conclude that f'(–3) = 0 together with f''(–3) > 0 gives a local minimum. Take another look at how the second-derivative criterion links the sign of f'' to the type of extremum.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "At x = –3 the graph has a local minimum. Reasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value. Applying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x).",
+      "syntea_feedback": "You state the correct result (local minimum at x = –3), and your first step is sound: f' is symmetric to the y-axis, so f'(–3) = f'(3) = 0 and x = –3 is a candidate for an extremum. You also correctly note that f'' is symmetric to the origin. Your derivation stops there, though. You still need to use f''(3) < 0 together with f''(–3) = –f''(3) > 0, and then name the criterion (f' = 0 and f'' > 0) that confirms a minimum. Take another look at how the second-derivative test turns the symmetry of f'' into the type of extremum.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:57.471000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:53.793000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:09.235000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:52.485000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:20.217000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "At x = –3 the graph has a local minimum.\n\nReasoning: Because f is symmetric to the origin, its first derivative f' is symmetric to the y-axis, so f'(–3) = f'(3). Since f has a local maximum at x = 3, the necessary condition f'(3) = 0 holds, hence f'(–3) = 0 as well: x = –3 is a candidate for an extreme value.\n\nApplying the symmetry rule a second time: f' is symmetric to the y-axis, therefore its derivative f'' is symmetric to the origin, i.e. f''(–x) = –f''(x). For the maximum at x = 3 we have f''(3) < 0, so f''(–3) = –f''(3) > 0.\n\nWith f'(–3) = 0 and f''(–3) > 0 the criterion for a local minimum (low point) is satisfied. This matches the intuitive meaning of point symmetry: a high point at x = 3 is mirrored through the origin into a low point at x = –3. (As a side remark, the origin symmetry of f'' also forces f''(0) = 0, so x = 0 is a candidate for a turning point.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:09.097000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ DEFAULT_COURSE_NAMES = {
     "python": "Introduction to Programming with Python",
     "oop-functional-python": "Object Oriented and Functional Programming with Python",
     "cloud-computing": "Cloud Computing",
+    "math-analysis": "Mathematics - Analysis",
 }
 
 

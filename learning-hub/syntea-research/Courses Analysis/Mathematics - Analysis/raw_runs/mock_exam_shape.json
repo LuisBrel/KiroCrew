@@ -1,0 +1,19 @@
+{
+ "graded_attempts": 163,
+ "questions_per_exam": 20,
+ "max_points_total": [
+  90
+ ],
+ "per_exam_type_counts": {
+  "single_choice": 14,
+  "open_question": 6
+ },
+ "per_exam_type_difficulty_points": {
+  "single_choice/easy/3": 6,
+  "open_question/easy/6": 2,
+  "single_choice/medium/3": 4,
+  "open_question/medium/8": 2,
+  "single_choice/hard/3": 4,
+  "open_question/hard/10": 2
+ }
+}

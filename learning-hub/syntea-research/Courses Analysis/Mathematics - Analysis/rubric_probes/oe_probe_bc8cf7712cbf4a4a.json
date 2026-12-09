@@ -1,0 +1,63 @@
+{
+  "question_id": "bc8cf7712cbf4a4a",
+  "syntea_id": "6af1e4fc7f5ccbdbf0a7dd00",
+  "stem": "A wind-farm operator records the average monthly wind speed over several years. The values rise and fall repeatedly in the same yearly rhythm, always between roughly the same minimum and maximum. Explain why neither a polynomial function nor an exponential function is suitable for modelling these data, while a function of the form f(x) = a · sin(b · x) + d is.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and that's a fine starting point. Your answer doesn't yet cover any of the key ideas: why polynomials and exponentials don't fit repeating, bounded data, and why a sine function does. Take another look at periodicity, boundedness and monotonicity, and at how a, b and d in a · sin(b · x) + d adapt to the data.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:05.332000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The data show a bounded pattern that repeats itself with a fixed cycle length of 12 months. Polynomial functions cannot do this. A quadratic function has only one vertex, i.e. only a single high or low point, so it can describe at most one rise and one fall. Higher-degree polynomials can have several \"valleys\" and \"mountains\", but a polynomial comes from infinity for very small input values and disappears again into infinity for very large input values; it is therefore unbounded and the pattern never repeats itself identically over and over again. Exponential functions are also unsuitable: they are strictly monotone (strictly monotonically increasing for a base greater than 1, strictly monotonically decreasing for a base between 0 and 1) and describe continuous growth or decay processes.",
+      "syntea_feedback": "You described the data well (bounded, repeating every 12 months) and gave solid reasons why polynomials fail, plus the monotonicity of exponential functions. Your answer is still missing a few important points: why wind speeds going up and down are not a growth or decay process and why exponentials are unbounded, and, most importantly, why the sine function fits. That means explaining that it is periodic and bounded, and what a, b and d do (d is the mean level, a the amplitude, b = 2π/12 sets the 12-month period). Take another look at how the parameters of a·sin(b·x)+d adapt the sine curve to data.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:20.750000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The data show a bounded pattern that repeats itself with a fixed cycle length of 12 months. Polynomial functions cannot do this. A quadratic function has only one vertex, i.e. only a single high or low point, so it can describe at most one rise and one fall. Higher-degree polynomials can have several \"valleys\" and \"mountains\", but a polynomial comes from infinity for very small input values and disappears again into infinity for very large input values; it is therefore unbounded and the pattern never repeats itself identically over and over again. Exponential functions are also unsuitable: they are strictly monotone (strictly monotonically increasing for a base greater than 1, strictly monotonically decreasing for a base between 0 and 1) and describe continuous growth or decay processes.",
+      "syntea_feedback": "You describe the data well (bounded, repeating every 12 months) and explain clearly why polynomials fail, plus the strict monotonicity of exponential functions. Your answer stops before it covers a few key points: you don't say that wind speeds going up and down are neither increasing nor decreasing, nor a growth or decay process, and that exponential values grow without bound. You also leave out why the sine function fits: it is periodic and bounded, and a, b and d adapt it (d = midline, a = amplitude, b = 2π/12). Revisit the role of each parameter in a · sin(b · x) + d and how it matches the data.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The data show a bounded pattern that repeats itself with a fixed cycle length of 12 months. Polynomial functions cannot do this. A quadratic function has only one vertex, i.e. only a single high or low point, so it can describe at most one rise and one fall. Higher-degree polynomials can have several \"valleys\" and \"mountains\", but a polynomial comes from infinity for very small input values and disappears again into infinity for very large input values; it is therefore unbounded and the pattern never repeats itself identically over and over again. Exponential functions are also unsuitable: they are strictly monotone (strictly monotonically increasing for a base greater than 1, strictly monotonically decreasing for a base between 0 and 1) and describe continuous growth or decay processes.",
+      "syntea_feedback": "You described the data well (bounded, repeating every 12 months) and gave a clear argument for why polynomials don't fit, plus the strict monotonicity of exponentials. Your answer is still missing a few important points: the wind speeds go up and down, so they are neither increasing nor decreasing, and they are not a growth or decay process, and exponential values grow without bound in one direction. You also haven't explained why f(x) = a · sin(b · x) + d does fit: the sine is periodic and bounded, d is the mean level, a the amplitude, and b = 2π/12 sets the 12-month cycle. Take another look at how each parameter of the sine function adapts to the data.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:40.456000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The data show a bounded pattern that repeats itself with a fixed cycle length of 12 months.\n\nPolynomial functions cannot do this. A quadratic function has only one vertex, i.e. only a single high or low point, so it can describe at most one rise and one fall. Higher-degree polynomials can have several \"valleys\" and \"mountains\", but a polynomial comes from infinity for very small input values and disappears again into infinity for very large input values; it is therefore unbounded and the pattern never repeats itself identically over and over again.\n\nExponential functions are also unsuitable: they are strictly monotone (strictly monotonically increasing for a base greater than 1, strictly monotonically decreasing for a base between 0 and 1) and describe continuous growth or decay processes. Wind speeds that go up and down again and again are neither monotonically increasing nor monotonically decreasing and are not a growth or decay process; in addition, exponential values grow without bound in one direction.\n\nThe sine function, by contrast, is periodic: its function values repeat regularly and each value occurs infinitely often, and all values lie between −1 and 1, i.e. they are bounded. With f(x) = a · sin(b · x) + d these properties can be adapted to the data: d = (y_max + y_min)/2 fixes the average level around which the values oscillate, a = (y_max − y_min)/2 is the amplitude, i.e. the maximum deviation up and down from that level, and b = 2π/p adjusts the length of one cycle, here p = 12 months, so that the pattern repeats exactly once a year. Hence an oscillation reproduces both the recurrence and the boundedness of the data.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The data show a bounded pattern that repeats itself with a fixed cycle length of 12 months.\n\nPolynomial functions cannot do this. A quadratic function has only one vertex, i.e. only a single high or low point, so it can describe at most one rise and one fall. Higher-degree polynomials can have several \"valleys\" and \"mountains\", but a polynomial comes from infinity for very small input values and disappears again into infinity for very large input values; it is therefore unbounded and the pattern never repeats itself identically over and over again.\n\nExponential functions are also unsuitable: they are strictly monotone (strictly monotonically increasing for a base greater than 1, strictly monotonically decreasing for a base between 0 and 1) and describe continuous growth or decay processes. Wind speeds that go up and down again and again are neither monotonically increasing nor monotonically decreasing and are not a growth or decay process; in addition, exponential values grow without bound in one direction.\n\nThe sine function, by contrast, is periodic: its function values repeat regularly and each value occurs infinitely often, and all values lie between −1 and 1, i.e. they are bounded. With f(x) = a · sin(b · x) + d these properties can be adapted to the data: d = (y_max + y_min)/2 fixes the average level around which the values oscillate, a = (y_max − y_min)/2 is the amplitude, i.e. the maximum deviation up and down from that level, and b = 2π/p adjusts the length of one cycle, here p = 12 months, so that the pattern repeats exactly once a year. Hence an oscillation reproduces both the recurrence and the boundedness of the data.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

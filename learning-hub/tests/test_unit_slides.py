@@ -28,10 +28,14 @@ def ingested(monkeypatch, tmp_path):
         "cloud-computing": "Cloud Computing",
         "python": "Introduction to Programming with Python",
         "statistics": "Statistics - Probability and Descriptive Statistics",
+        "math-analysis": "Mathematics - Analysis",
     }
     root = tmp_path / "tutor" / "exam_prep_materials"
     for course, folder in courses.items():
-        shutil.copytree(source / folder / "materials" / "sessions", root / course / "sessions")
+        decks = source / folder / "materials" / "sessions"
+        if course == "math-analysis" and not decks.is_dir():
+            continue  # the Math decks are IU files kept out of git; a local harvest brings them back
+        shutil.copytree(decks, root / course / "sessions")
     return root
 
 
@@ -43,8 +47,11 @@ def test_study_units_use_deck_topics_instead_of_session_numbers(ingested):
         "python": {"u2": ["session-1"], "u3": ["session-2", "session-3"], "u4": ["session-2", "session-3"],
                    "u5": ["session-4"], "u6": ["session-2", "session-5"], "u7": ["session-6"],
                    "u11": ["session-6"], "u12": ["session-6"], "u15": ["session-6"]},
+        "math-analysis": {f"u{i}": [f"session-{i}", "course-recap", f"q4-2024-session-{i}"] for i in range(1, 6)},
     }
     for course, units in expected.items():
+        if not (ingested / course / "sessions").is_dir():
+            continue
         for index in range(1, 17):
             unit = f"u{index}"
             result = server.dispatch(None, "GET", f"/api/courses/{course}/exam-prep/unit-slides/{unit}", {})

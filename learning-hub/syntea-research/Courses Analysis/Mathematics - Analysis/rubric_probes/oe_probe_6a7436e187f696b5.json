@@ -1,0 +1,36 @@
+{
+  "question_id": "6a7436e187f696b5",
+  "syntea_id": "6af1e303dd032ad86e3632cc",
+  "stem": "Define the identity function and illustrate it with an example on the real numbers.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet state a definition or give an example on the real numbers, so there is nothing to credit here. Take another look at the identity function and how it treats each input, then try an example with real numbers.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:04.841000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The identity function (abbreviated id) is the function whose domain and co-domain are the same set A and which maps each element to itself: id: A → A, id(x) := x.",
+      "syntea_feedback": "You define the identity function correctly: same domain and co-domain A, and each element maps to itself with id(x) := x. The question also asks for an example on the real numbers, and that part is missing. Add a concrete case with A = ℝ, such as a few specific values and their images. Practice pairing each definition with a worked example.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The identity function (abbreviated id) is the function whose domain and co-domain are the same set A and which maps each element to itself: id: A → A, id(x) := x. For example with A = ℝ, id(1) = 1, id(5) = 5 or id(–8.13872) = –8.13872.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

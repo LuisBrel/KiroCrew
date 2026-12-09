@@ -1,0 +1,36 @@
+{
+  "question_id": "60e740b590847f4e",
+  "syntea_id": "6af1e368cebc6ca8ea195db6",
+  "stem": "What does the graph of a real function of two variables look like geometrically?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say how a function of two variables is drawn or what its graph looks like in space. Take another look at how the graph of a function of two variables is shown in a three-dimensional coordinate system, and how that differs from the graph of a one-variable function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:11.561000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function of two variables is represented in a three-dimensional coordinate system (with the axes x1, x2, y or x, y, z).",
+      "syntea_feedback": "You correctly place the function in a three-dimensional coordinate system with the axes x1, x2, y (or x, y, z). The question asks what the graph looks like, and your answer doesn't yet say this: the graph is not a curve as in the one-dimensional case, but a surface in space. Take another look at how the graph's shape changes when you move from one to two input variables.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function of two variables is represented in a three-dimensional coordinate system (with the axes x1, x2, y or x, y, z). Its graph is therefore not a curve as in the one-dimensional case, but rather a functional surface in space.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:09.235000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

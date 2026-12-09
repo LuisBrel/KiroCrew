@@ -1,0 +1,45 @@
+{
+  "question_id": "6490be360fbabf23",
+  "syntea_id": "6af1e48dcebc6ca8ea195e27",
+  "stem": "The average cost of a production process is modelled by f(x) = x · ln x for x > 0. Determine the position and the type of the extreme value of this function.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet include any of the solution steps: the first derivative, the critical point, and the second-derivative test that identifies the type of extremum. Take another look at the product rule and at how the first and second derivatives locate and classify extreme values.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:24:33.568000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "f is a product of f1(x) = x and f2(x) = ln x, so the product rule applies: f'(x) = 1 · ln x + x · (1/x) = ln x + 1. Setting the first derivative to zero gives the candidate: ln x + 1 = 0 ⟺ ln x = −1 ⟺ x = e^(−1) = 1/e ≈ 0.368 (this lies in the domain x > 0). The second derivative is f''(x) = 1/x, and f''(1/e) = e > 0.",
+      "syntea_feedback": "You applied the product rule correctly, found f'(x) = ln x + 1, solved for the candidate x = 1/e, and computed f''(1/e) = e > 0. You're still missing the conclusion, though. You don't state that this means a local minimum at x = 1/e, and you don't give the function value f(1/e) = −1/e (the point (1/e | −1/e)). Take another look at how the second derivative test turns its sign into a statement about the type of extremum, and at how to finish with the full extreme point.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "f is a product of f1(x) = x and f2(x) = ln x, so the product rule applies: f'(x) = 1 · ln x + x · (1/x) = ln x + 1. Setting the first derivative to zero gives the candidate: ln x + 1 = 0 ⟺ ln x = −1 ⟺ x = e^(−1) = 1/e ≈ 0.368 (this lies in the domain x > 0). The second derivative is f''(x) = 1/x, and f''(1/e) = e > 0.",
+      "syntea_feedback": "You applied the product rule correctly, found f'(x) = ln x + 1, solved for the candidate x = 1/e, and computed f''(1/e) = e > 0. Your answer stops there, though. You're still missing the conclusion that this is a local minimum, and the function value or point (1/e | −1/e). Take another look at how the second derivative test turns f''(x0) > 0 into a statement about the type of extremum, and how to give the full extreme point.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:06.535000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "f is a product of f1(x) = x and f2(x) = ln x, so the product rule applies: f'(x) = 1 · ln x + x · (1/x) = ln x + 1. Setting the first derivative to zero gives the candidate: ln x + 1 = 0 ⟺ ln x = −1 ⟺ x = e^(−1) = 1/e ≈ 0.368 (this lies in the domain x > 0). The second derivative is f''(x) = 1/x, and f''(1/e) = e > 0. Since f'(1/e) = 0 and f''(1/e) > 0, the function has a local minimum at x = 1/e, with function value f(1/e) = (1/e) · ln(1/e) = −1/e ≈ −0.368. So the only extreme value is a minimum at the point (1/e | −1/e).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

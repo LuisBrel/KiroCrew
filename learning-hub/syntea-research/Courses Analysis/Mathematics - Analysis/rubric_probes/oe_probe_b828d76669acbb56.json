@@ -1,0 +1,81 @@
+{
+  "question_id": "b828d76669acbb56",
+  "syntea_id": "6af1e3b8487505745084a99f",
+  "stem": "The surface between f(x) = x − 2 and the x-axis on the interval [0, 4] is rotated about the x-axis. The function has a zero at x = 2, so the usual precondition for the volume formula of a solid of revolution is violated. Judge whether a volume can nevertheless be determined for this solid, and determine it, confirming your result geometrically.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet address any of the key points: whether a volume can be determined, splitting the interval at x = 2 and computing V = 16π/3, and the geometric check with two cones. Take another look at the volume formula for solids of revolution and at why a zero in the interval means the solid forms two pieces.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:49.160000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx. With (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3. Total V = 16π/3 ≈ 16.76 volume units.",
+      "syntea_feedback": "You split the integral at the zero, set up both volume integrals correctly, and reach the right total of 16π/3 ≈ 16.76. Two parts of the reference are still missing: the note that the direct integral over [0,4] gives the same value because (f(x))² is never negative, so the splitting is conceptually necessary but numerically harmless, and the geometric check that each half is a cone with r = 2 and h = 2, giving (1/3)·4·π·2 = 8π/3 each. The task explicitly asked you to confirm the result geometrically, so take another look at how solids of revolution from linear functions form cones.",
+      "score_pct": 80,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:27.782000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx. With (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3. Total V = 16π/3 ≈ 16.76 volume units.",
+      "syntea_feedback": "You correctly judged that a volume exists, explained why the zero point matters, split the integral at x = 2, and reached the correct total of 16π/3 ≈ 16.76. Two points from the reference are still missing: the remark that the direct integral over [0,4] gives the same value because (f(x))² is never negative, and the geometric confirmation with two cones, each with r = 2 and h = 2, using V = (1/3)r²πh. The task explicitly asked you to confirm the result geometrically, so take another look at how the two pieces form cones.",
+      "score_pct": 80,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx. With (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3. Total V = 16π/3 ≈ 16.76 volume units.",
+      "syntea_feedback": "Your answer is right on the main points: a volume can be determined, you split at the zero x = 2, and the integrals and the total of 16π/3 ≈ 16.76 are correct. Two parts are still missing: the note that the direct integral over [0,4] gives the same value because (f(x))² is never negative, and the geometric check. The task asked for that check, which uses the two cones, each with radius 2 and height 2. Take another look at the cone volume formula V = (1/3)r²πh and how it confirms an integral result.",
+      "score_pct": 80,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx.\n\nWith (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3.\n\nTotal V = 16π/3 ≈ 16.76 volume units.\n\nNote that here the direct integral over [0,4] gives the same value, because the integrand is the squared function (f(x))², which is never negative — so unlike an area calculation with a sign change, no cancellation and no absolute values occur. The splitting is therefore conceptually necessary (two separate bodies) but numerically harmless.\n\nGeometric check: each half is a cone. On [2,4] the radius at x = 4 is f(4) = 2 and the height is 2; on [0,2] the radius at x = 0 is |f(0)| = 2 with height 2. Using V = (1/3)r²πh each cone has (1/3)·4·π·2 = 8π/3, so together 16π/3 ≈ 16.76 — identical to the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:28.168000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx.\n\nWith (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3.\n\nTotal V = 16π/3 ≈ 16.76 volume units.\n\nNote that here the direct integral over [0,4] gives the same value, because the integrand is the squared function (f(x))², which is never negative — so unlike an area calculation with a sign change, no cancellation and no absolute values occur. The splitting is therefore conceptually necessary (two separate bodies) but numerically harmless.\n\nGeometric check: each half is a cone. On [2,4] the radius at x = 4 is f(4) = 2 and the height is 2; on [0,2] the radius at x = 0 is |f(0)| = 2 with height 2. Using V = (1/3)r²πh each cone has (1/3)·4·π·2 = 8π/3, so together 16π/3 ≈ 16.76 — identical to the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:31.757000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx.\n\nWith (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3.\n\nTotal V = 16π/3 ≈ 16.76 volume units.\n\nNote that here the direct integral over [0,4] gives the same value, because the integrand is the squared function (f(x))², which is never negative — so unlike an area calculation with a sign change, no cancellation and no absolute values occur. The splitting is therefore conceptually necessary (two separate bodies) but numerically harmless.\n\nGeometric check: each half is a cone. On [2,4] the radius at x = 4 is f(4) = 2 and the height is 2; on [0,2] the radius at x = 0 is |f(0)| = 2 with height 2. Using V = (1/3)r²πh each cone has (1/3)·4·π·2 = 8π/3, so together 16π/3 ≈ 16.76 — identical to the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Yes, a volume can be determined. The condition \"no zero point in [a, b]\" is there because at a zero the rotating surface switches from above to below the x-axis, so the solid is not one single piece but two pieces joined at x = 2. The clean way is to split the interval at the zero point using the decomposition rule and compute each piece separately:\n\nV = π∫₀²(x−2)²dx + π∫₂⁴(x−2)²dx.\n\nWith (x−2)² = x² − 4x + 4 and anti-derivative x³/3 − 2x² + 4x:\n- on [0,2]: (8/3 − 8 + 8) − 0 = 8/3, so π·8/3,\n- on [2,4]: (64/3 − 32 + 16) − 8/3 = 16 − 8/3 = 8/3·… precisely 64/3 − 16 − 8/3 = 8/3, so π·8/3.\n\nTotal V = 16π/3 ≈ 16.76 volume units.\n\nNote that here the direct integral over [0,4] gives the same value, because the integrand is the squared function (f(x))², which is never negative — so unlike an area calculation with a sign change, no cancellation and no absolute values occur. The splitting is therefore conceptually necessary (two separate bodies) but numerically harmless.\n\nGeometric check: each half is a cone. On [2,4] the radius at x = 4 is f(4) = 2 and the height is 2; on [0,2] the radius at x = 0 is |f(0)| = 2 with height 2. Using V = (1/3)r²πh each cone has (1/3)·4·π·2 = 8π/3, so together 16π/3 ≈ 16.76 — identical to the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:28.335000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

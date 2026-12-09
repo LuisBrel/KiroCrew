@@ -1,0 +1,36 @@
+{
+  "question_id": "a8e4ab37aab90bd4",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4cb",
+  "stem": "Give the partial sums of the series built from the sequence b_n = 1/n! and state the limit value of this series.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the partial sums or the limit of the series, so there's nothing to award points for. Take another look at how partial sums of a series are built from its terms, and at which well-known constant the series of 1/n! converges to.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:52.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The partial sums are s_n = sum over k from 0 to n of 1/k! = 1 + 1/1! + 1/2! + … + 1/n!.",
+      "syntea_feedback": "You wrote the partial sums s_n correctly, including the sum from k = 0 to n of 1/k! and its expanded form. The limit is still missing: the question also asks what value the series converges to as n goes to infinity. Take another look at this series and its limit, Euler's number e.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The partial sums are s_n = sum over k from 0 to n of 1/k! = 1 + 1/1! + 1/2! + … + 1/n!. As n tends to infinity these partial sums converge to Euler's number e, i.e. sum over k from 0 to infinity of 1/k! = e.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:17.003000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

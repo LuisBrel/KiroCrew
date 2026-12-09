@@ -1,0 +1,76 @@
+## Episode 9 (§3.3 Taylor Series and Taylor Polynomial): How Your Calculator Secretly Uses Infinite Polynomials
+- **Duration**: 13m 29s · **Turns**: 73
+
+- **[00:00] Host**: You know what your pocket calculator is doing when you ask it for the sine of some angle? It is not doing geometry. It is doing something way more clever, and today we are getting into exactly that. I am talking about Taylor series and Taylor polynomials, and Clara is here with us again. Let us just dive right in.
+- **[00:18] Guest**: Yeah, let us do it. So the whole starting point is actually a really practical one. Polynomials are easy. I mean, truly easy to work with. You can differentiate them, you can calculate them, they are just sums of powers of x. But things like sine or cosine or the exponential function, those are much harder to compute directly.
+- **[00:38] Host**: Right, so the idea is, can we somehow fake those harder functions using polynomials?
+- **[00:43] Guest**: Exactly. And the answer is yes, we can. The trick is to represent those complicated functions as something called a power series. So a power series is basically an infinite sum that looks like a polynomial, but it goes on forever. You have a naught plus a one times x plus a two times x squared plus a three times x cubed, and so on.
+- **[01:05] Host**: Okay so it is like a polynomial but it never stops.
+- **[01:08] Guest**: Precisely. And those a k values, the coefficients, are just real numbers. They are constants. The clever part is figuring out what those constants should be so that the whole thing matches our original function.
+- **[01:21] Host**: Mhm. And the partial sums of that power series, those are just regular polynomials, right?
+- **[01:26] Guest**: Yes, exactly. So if you stop the infinite sum after, say, four terms, you get a polynomial of degree four. That is a perfectly ordinary polynomial. You can differentiate it easily, calculate it easily, all of that.
+- **[01:40] Host**: Okay so I want to understand how we actually find those coefficients. Like, how do we know what a naught or a two or a k should be?
+- **[01:41] Guest**: So this is where it gets really elegant. Let us think about that polynomial of degree four. You know, f of x equals a naught plus a one x plus a two x squared and so on up to a four x to the fourth. If you differentiate that once, you get a one plus two a two x plus three a three x squared plus four a four x cubed.
+- **[02:09] Host**: Right, just standard differentiation.
+- **[02:11] Guest**: Yeah. Now differentiate again, and you get two times one times a two, plus three times two times a three times x, plus four times three times a four times x squared. Differentiate a third time and you get three times two times one times a three, plus four times three times two times a four times x. And the fourth derivative is just four times three times two times one times a four.
+- **[02:38] Host**: Oh interesting. So those numbers that keep multiplying together, those are factorials.
+- **[02:43] Guest**: Exactly right. So the fourth derivative has a factor of four factorial, which is four times three times two times one, equals twenty four. The third derivative has three factorial in front of a three. The second has two factorial in front of a two. And the first derivative just has one factorial, which is just one, in front of a one.
+- **[03:05] Host**: Okay wait, so each coefficient a k is hanging out in the k-th derivative with a factor of k factorial in front of it.
+- **[03:12] Guest**: That is the key pattern, yes. And now here is the really useful move. You set x equal to zero in each of those derivatives.
+- **[03:21] Host**: Oh, because then all the x terms vanish.
+- **[03:23] Guest**: Precisely. When x is zero, every term with an x in it just disappears. So the k-th derivative evaluated at zero gives you k factorial times a k. Nothing else survives.
+- **[03:29] Host**: So you just solve for a k and you get a k equals the k-th derivative of f at zero, divided by k factorial.
+- **[03:43] Guest**: Spot on. That is the formula. And it works for every k. So if you know all the derivatives of your function at the point zero, you can figure out every single coefficient of the power series.
+- **[03:55] Host**: That is kind of beautiful actually. So you are using the function itself to build the polynomial that approximates it.
+- **[04:02] Guest**: Exactly, yeah. And this is exactly how we get to the definition of the Taylor series. For any function that you can differentiate infinitely many times, the Taylor series of f around the point x equals zero is this infinite sum, where the k-th term is the k-th derivative of f at zero, divided by k factorial, all multiplied by x to the k.
+- **[04:03] Host**: And this is named after Brook Taylor, I assume.
+- **[04:28] Guest**: Right, the British mathematician Brook Taylor, from the early eighteenth century. So the Taylor series is the full infinite version. But in practice, you often just take a finite piece of it.
+- **[04:39] Host**: And that finite piece is the Taylor polynomial.
+- **[04:43] Guest**: Exactly. The nth degree Taylor polynomial is just the partial sum up to the nth term. So you stop at k equals n. It is still in that same form, the k-th derivative at zero divided by k factorial times x to the k, but you only sum from k equals zero up to k equals n.
+- **[04:59] Host**: Right. So the Taylor polynomial is like a snapshot of the Taylor series, cut off at some point.
+- **[05:05] Guest**: That is a good way to put it. And the higher the degree, the more terms you include, and generally the better the approximation.
+- **[05:11] Host**: Okay so I want to ask about the approximation quality. Like how good is it really?
+- **[05:12] Guest**: So here is the thing. The Taylor series is expanded around a specific point, in our case x equals zero. And the approximation by the Taylor polynomial is most accurate right at that point. The further you move away from zero, the less accurate the polynomial tends to be.
+- **[05:31] Host**: So it is kind of like the polynomial is hugging the original function near zero but starts drifting away as you go further out.
+- **[05:39] Guest**: That is a really nice image, yeah. Near zero the polynomial and the original function are very close. They match exactly at zero, and their derivatives match too, up to the degree of the polynomial. But further out, that matching breaks down unless you include more and more terms.
+- **[05:56] Host**: Okay so more terms means better approximation over a wider range.
+- **[06:00] Guest**: Generally, yes. Though it depends on the function too. Some functions are perfectly represented by their Taylor series everywhere, for all values of x. Others only match within a certain range of x values.
+- **[06:12] Host**: Interesting. And we said the expansion point is x equals zero here, but does it have to be zero?
+- **[06:19] Guest**: No, not at all. Zero is just the simplest choice and we focus on it for convenience. But you can expand around any point b. In that case the formula changes slightly. Instead of x to the k in each term, you use x minus b to the k. And instead of derivatives at zero, you use derivatives at b.
+- **[06:40] Host**: So the general Taylor series around a point b looks the same in structure, just shifted.
+- **[06:44] Guest**: Exactly. The k-th derivative of f at b, divided by k factorial, times x minus b to the k, summed from k equals zero to infinity. It is the same idea, just centered at b instead of at zero.
+- **[06:58] Host**: Got it. So expanding around a different point can give you a better approximation in a region near that point.
+- **[07:04] Guest**: Right. If your function behaves in a tricky way near some point b and you want to study it there, you expand around b. That way your polynomial is most accurate near b.
+- **[07:15] Host**: Okay so let us zoom in a bit. I want to make sure I really get the mechanics. Can we just walk through a simple example of how this formula plays out?
+- **[07:17] Guest**: Sure. So think about something like the exponential function, e to the x. One of the reasons it is such a favorite example is that every derivative of e to the x is just e to the x again. So the k-th derivative of e to the x is always e to the x.
+- **[07:39] Host**: Oh right, it is its own derivative. That is like the defining property.
+- **[07:44] Guest**: Exactly. So when we evaluate the k-th derivative at zero, we get e to the zero, which is just one. Every single derivative at zero equals one.
+- **[07:45] Host**: So every coefficient a k is just one over k factorial.
+- **[07:57] Guest**: Precisely. So the Taylor series for e to the x around zero is one plus x plus x squared over two factorial plus x cubed over three factorial plus x to the fourth over four factorial, and so on.
+- **[08:12] Host**: That is clean. And you could approximate e to some value by just taking the first few terms.
+- **[08:17] Guest**: Exactly. And this is actually what calculators do. They compute a polynomial approximation, not the true transcendental function, because polynomials are what computers can handle efficiently. They just add and multiply numbers.
+- **[08:32] Host**: So when I punch in sine of thirty degrees on my calculator, it is secretly computing a polynomial.
+- **[08:39] Guest**: Pretty much, yeah. For sine, the Taylor series around zero goes like x minus x cubed over three factorial plus x to the fifth over five factorial minus x to the seventh over seven factorial, and so on. Only odd powers, and the signs alternate.
+- **[08:57] Host**: Oh interesting, why only odd powers?
+- **[08:59] Guest**: Because sine is an odd function. It has that symmetry where sine of negative x equals negative sine of x. When you work out the derivatives of sine at zero, the even derivatives all equal zero. So those coefficients vanish. Only the odd ones survive.
+- **[09:16] Host**: Ah, so the structure of the Taylor series actually reflects the symmetry of the function.
+- **[09:21] Guest**: Yes, that is a great observation. The Taylor series carries a lot of information about the function. Its symmetry, its growth behavior, a lot of things show up in the coefficients.
+- **[09:21] Host**: That is really cool. Okay so let me see if I can summarize the big picture so far. We have complicated functions that are hard to compute directly. Polynomials are easy. So we approximate complicated functions by polynomials. We do that by finding coefficients using derivatives evaluated at a specific point. And the formula for those coefficients is a k equals the k-th derivative at zero divided by k factorial.
+- **[09:58] Guest**: Perfect summary. And then the Taylor series is the full infinite version of that. And the Taylor polynomial is the truncated version, stopped at degree n.
+- **[09:59] Host**: And the accuracy of the approximation is best near the expansion point, and it can improve as you include more terms.
+- **[10:15] Guest**: Exactly. And that trade-off, how many terms do you need for a good enough approximation, is a really practical question that engineers and scientists deal with all the time.
+- **[10:26] Host**: Right, because more terms means more computation. So you want the minimum number of terms that still gives you acceptable accuracy.
+- **[10:31] Guest**: That is the real-world version of this math, yes. In a pocket calculator the designers have chosen specific polynomials of certain degrees that give enough precision for the display, while keeping the computation fast.
+- **[10:46] Host**: That is such a satisfying connection between abstract math and a physical device you hold in your hand.
+- **[10:52] Guest**: It really is. And that is kind of the beauty of Taylor series. They bridge the gap between the theoretical world of infinite sums and the practical world of computation.
+- **[11:02] Host**: I love that. Okay Clara, one more thing I want to touch on. You mentioned that the function needs to be infinitely often differentiable. What does that actually mean, and does every function qualify?
+- **[11:14] Guest**: Great question. So infinitely often differentiable means you can keep taking derivatives forever and each one exists and is well defined. Functions like e to the x, sine, cosine, polynomials themselves, all of those are infinitely differentiable everywhere.
+- **[11:32] Host**: But not every function is like that.
+- **[11:34] Guest**: Right. Some functions have sharp corners or discontinuities where even the first derivative does not exist. Those functions cannot be represented by a Taylor series in the usual way.
+- **[11:46] Host**: Makes sense. So the Taylor series approach only works for smooth, well behaved functions.
+- **[11:49] Guest**: Smooth is exactly the right word. Mathematicians call these smooth functions or analytic functions, depending on the precise conditions. But for the kinds of functions you typically encounter in applied math or physics, this is not usually a problem.
+- **[12:06] Host**: Good to know. So for most practical purposes, Taylor series are a reliable tool.
+- **[12:11] Guest**: Very much so. They are used in physics, engineering, computer science, statistics. They show up everywhere once you start looking.
+- **[12:19] Host**: Alright, I think that is a wonderful place to start wrapping up. Clara, thank you so much, this has been really illuminating as always.
+- **[12:27] Guest**: Happy to be here. Taylor series are one of those topics that just keep revealing more depth the longer you look at them.
+- **[12:33] Host**: Okay so let me do a quick recap for everyone listening. Today we talked about power series, which are infinite sums that look like polynomials. We saw that the partial sums of a power series are actual polynomials, and they are easy to work with. We worked out that the coefficients of those polynomials can be found using derivatives evaluated at zero, with the formula a k equals the k-th derivative at zero over k factorial. That formula gives us the Taylor series, which is the full infinite power series representation of a smooth function. The partial sums of the Taylor series are called Taylor polynomials of degree n. The approximation is best near the expansion point, which is x equals zero in our case, but can be any point b in the more general version. And finally, this whole approach is not just abstract math. It is literally how calculators compute trigonometric and other functions. Thanks for tuning in to Radio Syntea, and we will see you next time.

@@ -1,0 +1,72 @@
+{
+  "question_id": "e197f95f8c2493c7",
+  "syntea_id": "6af1e423dd032ad86e363338",
+  "stem": "A student wants to describe the temperature in a metal rod that is heated at one end and cooled at the other, i.e. a temperature that depends both on the time and on the position along the rod, and proposes the model T'(t) = −k·(T(t) − T_U). Judge whether this model can capture the described situation and explain what kind of differential equation would be needed instead.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet cover any of the key points, such as whether the model can capture the situation, why a function of time alone is not enough, and which type of differential equation is needed. Take another look at the difference between ordinary and partial differential equations, and at what changes when the temperature depends on both time and position.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod.",
+      "syntea_feedback": "You correctly see that the model cannot work: it is an ordinary differential equation, its solutions depend on time only, and so it gives one temperature for the whole rod at each moment. The second part of the question is still open, though. You're missing that the unknown must be a function of several variables, like u(x, t), and that the equation then needs partial derivatives (first and second order for heat conduction), which makes it a partial differential equation (the heat conduction equation). Take another look at partial differential equations and how they differ from ordinary ones.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:50.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod.",
+      "syntea_feedback": "You correctly see that the model cannot work: it is an ordinary differential equation whose solutions depend on time only, so they give one temperature for the whole rod. You're still missing the second half of the question: the unknown must be a function of several variables, such as u(x, t). You also need to say that the equation then has to use partial derivatives, including a second-order one in space, which makes it a partial differential equation like the heat conduction equation. Take another look at partial differential equations and how the order is determined.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:53.837000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod.",
+      "syntea_feedback": "You correctly see that the model cannot work. The equation is an ordinary differential equation with solutions that depend on time only, so it gives one temperature for the whole rod. You're still missing the second half of the question: what kind of equation is needed. The unknown must be a function of several variables, like u(x, t), and the equation needs partial derivatives (first order in time, second order in space). That makes it a partial differential equation, namely the heat conduction equation. Take another look at partial differential equations and how their order is determined.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod. To model a temperature depending on time and position, the unknown must be a function of several variables, e.g. u(x, t). Then the relation between the function and its derivatives has to be expressed with partial derivatives with respect to the different variables (of first and, for heat conduction, also of second order), which makes the equation a partial differential equation — the heat conduction equation; its equilibrium (steady-state) case, where only the spatial second partial derivatives appear and sum to zero, is the Laplace equation, a linear partial differential equation of second order, the order being determined by the highest derivative occurring.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod. To model a temperature depending on time and position, the unknown must be a function of several variables, e.g. u(x, t). Then the relation between the function and its derivatives has to be expressed with partial derivatives with respect to the different variables (of first and, for heat conduction, also of second order), which makes the equation a partial differential equation — the heat conduction equation; its equilibrium (steady-state) case, where only the spatial second partial derivatives appear and sum to zero, is the Laplace equation, a linear partial differential equation of second order, the order being determined by the highest derivative occurring.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:34.785000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The proposed model cannot capture the situation. T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown T is a function of the single variable t, and the only derivative occurring is the ordinary first derivative with respect to time. Its solutions are functions of time alone (of the form T(t) = a·e^(−kt) + T_U), i.e. they assign one single temperature to the whole rod at each moment and therefore cannot represent a temperature that differs from place to place along the rod. To model a temperature depending on time and position, the unknown must be a function of several variables, e.g. u(x, t). Then the relation between the function and its derivatives has to be expressed with partial derivatives with respect to the different variables (of first and, for heat conduction, also of second order), which makes the equation a partial differential equation — the heat conduction equation; its equilibrium (steady-state) case, where only the spatial second partial derivatives appear and sum to zero, is the Laplace equation, a linear partial differential equation of second order, the order being determined by the highest derivative occurring.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:21.541000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

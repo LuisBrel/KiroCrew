@@ -1,0 +1,36 @@
+{
+  "question_id": "7aebcaead2158047",
+  "syntea_id": "6af718396ec7e470093e1a3c",
+  "stem": "The growth of a hop plant is described by a function giving the growth per day. What does the integral of this function describe?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and that's a fine starting point. Your answer doesn't yet say what the integral of a growth-per-day function represents, and that is the key idea here. Take another look at how integrating a rate of change relates to the total amount that builds up.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "If the function gives the growth per day (the growth rate), then its integral (anti-derivative) describes the accumulated, i.e. cumulative, height of the hop plant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "If the function gives the growth per day (the growth rate), then its integral (anti-derivative) describes the accumulated, i.e. cumulative, height of the hop plant. Integrating a rate of change therefore yields the total amount that has built up.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

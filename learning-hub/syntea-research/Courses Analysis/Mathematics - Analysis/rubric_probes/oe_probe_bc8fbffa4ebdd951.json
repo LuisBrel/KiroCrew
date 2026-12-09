@@ -1,0 +1,63 @@
+{
+  "question_id": "bc8fbffa4ebdd951",
+  "syntea_id": "6af1e4d50c6f1f309aa6a59c",
+  "stem": "In a power series of the form P(x) = Σ (from k = 0 to ∞) a_k x^k all coefficients are chosen as a_k = 1, so that P(x) = 1 + x + x² + x³ + ... . Determine for which real values of x this power series converges and which value it then takes, and justify your result with the appropriate convergence criterion.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and noting that a formula is needed is a fair starting point. Your answer doesn't yet state the convergence condition for x, the value the series takes, or a justification with a convergence criterion. Take another look at geometric series and their convergence criterion, and try writing the partial sums.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With all coefficients equal to 1 the summands are simply the powers x^k. The quotient of two consecutive summands is x^(k+1)/x^k = x, i.e. constant, so the underlying sequence (starting with the element x^0 = 1) is a geometric sequence with first element 1 and constant quotient q = x. Consequently P(x) is a geometric series, and its partial sums are s_n = 1 · (x^n – 1)/(x – 1). The criterion for geometric series states that such a series converges if and only if |q| < 1, i.e. here if and only if |x| < 1 (that is, –1 < x < 1).",
+      "syntea_feedback": "You identified the geometric series correctly, gave the partial sums, and stated the convergence criterion |x| < 1 accurately. You're still missing a few important points: the limit value 1/(1 – x), which the question asks for directly, and the justification that the series diverges for |x| ≥ 1 because the summands x^k are not a null sequence (with x = 1 and x = –1 as examples). Take another look at how the limit of a geometric series follows from the partial sums and how divergence is shown at the boundary cases.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:42.021000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With all coefficients equal to 1 the summands are simply the powers x^k. The quotient of two consecutive summands is x^(k+1)/x^k = x, i.e. constant, so the underlying sequence (starting with the element x^0 = 1) is a geometric sequence with first element 1 and constant quotient q = x. Consequently P(x) is a geometric series, and its partial sums are s_n = 1 · (x^n – 1)/(x – 1). The criterion for geometric series states that such a series converges if and only if |q| < 1, i.e. here if and only if |x| < 1 (that is, –1 < x < 1).",
+      "syntea_feedback": "You identified the geometric series correctly, gave the partial sums, and stated the convergence criterion |x| < 1 accurately. Two points are still missing: the limit value 1/(1 – x) that the series takes when it converges, and the argument for why it diverges for |x| ≥ 1 (the summands x^k are not a null sequence, with x = 1 and x = –1 as examples). Take another look at the limit formula for geometric series and at the necessary condition that the terms of a convergent series must tend to zero.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:26.796000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With all coefficients equal to 1 the summands are simply the powers x^k. The quotient of two consecutive summands is x^(k+1)/x^k = x, i.e. constant, so the underlying sequence (starting with the element x^0 = 1) is a geometric sequence with first element 1 and constant quotient q = x. Consequently P(x) is a geometric series, and its partial sums are s_n = 1 · (x^n – 1)/(x – 1).\n\nThe criterion for geometric series states that such a series converges if and only if |q| < 1, i.e. here if and only if |x| < 1 (that is, –1 < x < 1). In that case the limit is 1/(1 – q) = 1/(1 – x). For example, x = 1/2 gives 1 + 1/2 + 1/4 + ... = 1/(1 – 1/2) = 2.\n\nFor |x| ≥ 1 the series diverges: the summands x^k are then not a null sequence (their absolute value stays at least 1), so the necessary condition for convergence of a series is violated. For x = 1 the partial sums grow without bound, and for x = –1 they jump between 1 and 0 and thus have no limit value.\n\nResult: P(x) converges exactly for |x| < 1, with the value P(x) = 1/(1 – x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:00.512000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With all coefficients equal to 1 the summands are simply the powers x^k. The quotient of two consecutive summands is x^(k+1)/x^k = x, i.e. constant, so the underlying sequence (starting with the element x^0 = 1) is a geometric sequence with first element 1 and constant quotient q = x. Consequently P(x) is a geometric series, and its partial sums are s_n = 1 · (x^n – 1)/(x – 1).\n\nThe criterion for geometric series states that such a series converges if and only if |q| < 1, i.e. here if and only if |x| < 1 (that is, –1 < x < 1). In that case the limit is 1/(1 – q) = 1/(1 – x). For example, x = 1/2 gives 1 + 1/2 + 1/4 + ... = 1/(1 – 1/2) = 2.\n\nFor |x| ≥ 1 the series diverges: the summands x^k are then not a null sequence (their absolute value stays at least 1), so the necessary condition for convergence of a series is violated. For x = 1 the partial sums grow without bound, and for x = –1 they jump between 1 and 0 and thus have no limit value.\n\nResult: P(x) converges exactly for |x| < 1, with the value P(x) = 1/(1 – x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:38.055000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With all coefficients equal to 1 the summands are simply the powers x^k. The quotient of two consecutive summands is x^(k+1)/x^k = x, i.e. constant, so the underlying sequence (starting with the element x^0 = 1) is a geometric sequence with first element 1 and constant quotient q = x. Consequently P(x) is a geometric series, and its partial sums are s_n = 1 · (x^n – 1)/(x – 1).\n\nThe criterion for geometric series states that such a series converges if and only if |q| < 1, i.e. here if and only if |x| < 1 (that is, –1 < x < 1). In that case the limit is 1/(1 – q) = 1/(1 – x). For example, x = 1/2 gives 1 + 1/2 + 1/4 + ... = 1/(1 – 1/2) = 2.\n\nFor |x| ≥ 1 the series diverges: the summands x^k are then not a null sequence (their absolute value stays at least 1), so the necessary condition for convergence of a series is violated. For x = 1 the partial sums grow without bound, and for x = –1 they jump between 1 and 0 and thus have no limit value.\n\nResult: P(x) converges exactly for |x| < 1, with the value P(x) = 1/(1 – x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

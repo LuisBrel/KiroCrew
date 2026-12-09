@@ -1,0 +1,90 @@
+{
+  "question_id": "4b329f2eb7ea98bb",
+  "syntea_id": "6af1e38ccd5207c98dd0bda2",
+  "stem": "Determine the anti-derivative of f(x) = x·e^(2x) using partial integration, and explain why the roles of the two factors must be assigned the way you chose them.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet include the choice of f(x) = x and g'(x) = e^(2x), the partial integration steps, the final anti-derivative, or the reason for assigning the roles this way. Take another look at the partial integration formula and at how choosing the factor that simplifies when differentiated helps with the remaining integral.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C. Partial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ. The assignment is in principle free, but it should simplify the remaining integral.",
+      "syntea_feedback": "You chose f(x) = x and g'(x) = e^(2x) well, and your calculation is fully correct, including the final result (1/4)e^(2x)(2x − 1) + C. You're still missing the explanation of why this assignment works: differentiating x gives the constant 1, so the remaining integral contains only the exponential function and is easy to solve. It also helps to mention that the opposite choice would lead to an x²·e^(2x) integral, which is more complicated than the original. Take another look at how the choice of factors affects the complexity of the remaining integral in partial integration.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:38.310000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C. Partial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ. The assignment is in principle free, but it should simplify the remaining integral.",
+      "syntea_feedback": "You chose f(x) = x and g'(x) = e^(2x) correctly, and your calculation up to the final result (1/4)e^(2x)(2x − 1) + C is fully correct. What's still missing is the reason for this choice: you say it should simplify the remaining integral, but you don't show how. Differentiating x gives the constant 1, so the new integral only contains e^(2x), whereas the opposite choice would lead to x²·e^(2x), which is more complicated. Take another look at how each choice changes the remaining integral.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C. Partial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ. The assignment is in principle free, but it should simplify the remaining integral.",
+      "syntea_feedback": "Your computation is spot on: you chose f(x) = x and g'(x) = e^(2x), applied partial integration correctly, and reached the right result (1/4)e^(2x)(2x − 1) + C. You're still missing the reason for this choice: differentiating x gives the constant 1, so the remaining integral only contains the exponential function. You also need to say that the opposite choice would leave a more complicated integral with x²·e^(2x). Take another look at how the choice of f and g' affects the difficulty of the remaining integral.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C. Partial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ. The assignment is in principle free, but it should simplify the remaining integral.",
+      "syntea_feedback": "Your computation is spot on: you chose f(x) = x and g'(x) = e^(2x), applied partial integration correctly, and reached (1/4)e^(2x)(2x − 1) + C. You're still missing the explanation of why this assignment works: differentiating x gives the constant 1, so the remaining integral contains only the exponential and is elementary. You also don't mention that the opposite choice would produce an x²·e^(2x) integral, which is more complicated than the original. Take another look at how the choice of f and g' affects the difficulty of the new integral.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C. Partial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ. The assignment is in principle free, but it should simplify the remaining integral.",
+      "syntea_feedback": "You chose f(x) = x and g'(x) = e^(2x) correctly, and your calculation of the anti-derivative, (1/4)e^(2x)(2x − 1) + C, is spot on. You're still missing the reason for this choice, though: differentiating x gives the constant 1, so the remaining integral only contains the exponential function. You also need to say that the opposite choice (f = e^(2x), g' = x) would lead to an x²·e^(2x) integral, which is more complicated than the original. Your statement that the assignment should simplify the remaining integral is a good start. Take another look at how each choice changes the new integral ∫f'(x)·g(x) dx.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C.\nPartial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ.\nThe assignment is in principle free, but it should simplify the remaining integral. Differentiating x gives the constant 1, so the new integral ∫f'(x)·g(x) dx only contains the exponential function and is elementary. The opposite choice (f(x) = e^(2x), g'(x) = x) would leave an integral with x²·e^(2x), i.e. a more complicated expression than the original one.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C.\nPartial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ.\nThe assignment is in principle free, but it should simplify the remaining integral. Differentiating x gives the constant 1, so the new integral ∫f'(x)·g(x) dx only contains the exponential function and is elementary. The opposite choice (f(x) = e^(2x), g'(x) = x) would leave an integral with x²·e^(2x), i.e. a more complicated expression than the original one.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:16.270000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Choose f(x) = x (so f'(x) = 1) and g'(x) = e^(2x), whose anti-derivative is g(x) = (1/2)e^(2x) according to the rule ∫e^(ax) dx = (1/a)e^(ax) + C.\nPartial integration gives:\n∫ x·e^(2x) dx = x·(1/2)e^(2x) − ∫ 1·(1/2)e^(2x) dx = (1/2)x·e^(2x) − (1/2)·(1/2)e^(2x) + C = (1/2)x·e^(2x) − (1/4)e^(2x) + C = (1/4)e^(2x)(2x − 1) + C, C ∈ ℝ.\nThe assignment is in principle free, but it should simplify the remaining integral. Differentiating x gives the constant 1, so the new integral ∫f'(x)·g(x) dx only contains the exponential function and is elementary. The opposite choice (f(x) = e^(2x), g'(x) = x) would leave an integral with x²·e^(2x), i.e. a more complicated expression than the original one.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:00.113000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

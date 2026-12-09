@@ -1,0 +1,54 @@
+{
+  "question_id": "982c0617f309f5f5",
+  "syntea_id": "6af1e4a5cd5207c98dd0be0f",
+  "stem": "Determine the indefinite integral of f(x) = ln x for x > 0 using partial integration, and explain why the two factors have to be assigned the roles you choose.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and noticing that you would need the formula is a useful first step. Your answer doesn't yet contain the integral result, the choice of f(x) = ln x and g'(x) = 1, or the reason for assigning the roles this way. Take another look at the partial integration formula and at why writing ln x as ln x · 1 makes the method work.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:33.369000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Write the integrand as a product: ln x = ln x · 1. Partial integration states ∫ f(x)·g'(x) dx = f(x)·g(x) − ∫ f'(x)·g(x) dx. Choose f(x) = ln x (with f'(x) = 1/x) and g'(x) = 1 (with g(x) = x). Then\n∫ ln x dx = ln x · x − ∫ (1/x) · x dx = x·ln x − ∫ 1 dx = x·ln x − x + C, C ∈ ℝ. The roles must be assigned this way because the purpose of partial integration is to make the remaining integral easier.",
+      "syntea_feedback": "Your computation is fully correct: you wrote ln x as ln x · 1, chose f and g' sensibly, and reached x·ln x − x + C. You also noted that the purpose of partial integration is to make the remaining integral easier. Your justification is still missing a few points: 1) ln x has no known elementary antiderivative, so it cannot be g' and must be the factor that gets differentiated, giving the simple 1/x; 2) the factor 1 is easy to integrate, and (1/x)·x simplifies to 1; 3) the opposite role assignment would leave an integral at least as hard as the original. The differentiation check is also missing. Take another look at why the choice of roles makes the remaining integral simpler.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:34.464000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write the integrand as a product: ln x = ln x · 1. Partial integration states ∫ f(x)·g'(x) dx = f(x)·g(x) − ∫ f'(x)·g(x) dx.\n\nChoose f(x) = ln x (with f'(x) = 1/x) and g'(x) = 1 (with g(x) = x). Then\n∫ ln x dx = ln x · x − ∫ (1/x) · x dx = x·ln x − ∫ 1 dx = x·ln x − x + C, C ∈ ℝ.\n\nThe roles must be assigned this way because the purpose of partial integration is to make the remaining integral easier. No elementary anti-derivative of ln x is known from the basic integration rules, so ln x cannot be taken as g'(x); it must be the factor that gets differentiated, and differentiating it gives the simple expression 1/x. The factor 1 is easy to integrate (g(x) = x), and the product (1/x)·x simplifies to 1, whose integral is immediate. Choosing the roles the other way round would leave an integral at least as difficult as the original one.\n\nCheck by differentiating: (x·ln x − x)' = ln x + x·(1/x) − 1 = ln x, which confirms the result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:13.207000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write the integrand as a product: ln x = ln x · 1. Partial integration states ∫ f(x)·g'(x) dx = f(x)·g(x) − ∫ f'(x)·g(x) dx.\n\nChoose f(x) = ln x (with f'(x) = 1/x) and g'(x) = 1 (with g(x) = x). Then\n∫ ln x dx = ln x · x − ∫ (1/x) · x dx = x·ln x − ∫ 1 dx = x·ln x − x + C, C ∈ ℝ.\n\nThe roles must be assigned this way because the purpose of partial integration is to make the remaining integral easier. No elementary anti-derivative of ln x is known from the basic integration rules, so ln x cannot be taken as g'(x); it must be the factor that gets differentiated, and differentiating it gives the simple expression 1/x. The factor 1 is easy to integrate (g(x) = x), and the product (1/x)·x simplifies to 1, whose integral is immediate. Choosing the roles the other way round would leave an integral at least as difficult as the original one.\n\nCheck by differentiating: (x·ln x − x)' = ln x + x·(1/x) − 1 = ln x, which confirms the result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:53.035000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write the integrand as a product: ln x = ln x · 1. Partial integration states ∫ f(x)·g'(x) dx = f(x)·g(x) − ∫ f'(x)·g(x) dx.\n\nChoose f(x) = ln x (with f'(x) = 1/x) and g'(x) = 1 (with g(x) = x). Then\n∫ ln x dx = ln x · x − ∫ (1/x) · x dx = x·ln x − ∫ 1 dx = x·ln x − x + C, C ∈ ℝ.\n\nThe roles must be assigned this way because the purpose of partial integration is to make the remaining integral easier. No elementary anti-derivative of ln x is known from the basic integration rules, so ln x cannot be taken as g'(x); it must be the factor that gets differentiated, and differentiating it gives the simple expression 1/x. The factor 1 is easy to integrate (g(x) = x), and the product (1/x)·x simplifies to 1, whose integral is immediate. Choosing the roles the other way round would leave an integral at least as difficult as the original one.\n\nCheck by differentiating: (x·ln x − x)' = ln x + x·(1/x) − 1 = ln x, which confirms the result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:25.147000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

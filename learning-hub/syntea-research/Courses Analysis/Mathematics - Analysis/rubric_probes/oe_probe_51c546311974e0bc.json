@@ -1,0 +1,36 @@
+{
+  "question_id": "51c546311974e0bc",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc50",
+  "stem": "Describe which powers of x occur in the Taylor series of the cosine function at x = 0 and state the resulting compact representation of this series.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure. Your answer doesn't yet say which powers of x appear in the cosine series or give the compact sum formula, so I can't award points here. Take another look at the Taylor series of cosine at x = 0, especially how its terms are built and how the signs behave.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:50.914000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only the even powers of x contribute to the Taylor series of the cosine function, and their signs alternate between plus and minus. The compact representation is T_cos(x) = sum from k = 0 to infinity of (-1)^k x^(2k)/(2k)!, i.e. 1 - x^2/2!",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:37:09.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only the even powers of x contribute to the Taylor series of the cosine function, and their signs alternate between plus and minus. The compact representation is T_cos(x) = sum from k = 0 to infinity of (-1)^k x^(2k)/(2k)!, i.e. 1 - x^2/2! + x^4/4! - ... .",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "question_id": "5a22c2b088e3f65b",
+  "syntea_id": "6af1e3c0cebc6ca8ea195dcf",
+  "stem": "A measured quantity is modelled by a function that is a straight line on one time interval and an exponential curve on another. Explain why the difference quotient calculated over a whole year gives exactly the derivative on the linear piece, but only an approximate value for the slope on the exponential piece.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet address the key ideas, such as what a difference quotient (secant slope) is, or why the slope is constant on a line but changes along a curve. Take another look at the difference between the difference quotient and the derivative as the limit Δx→0.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:33.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing.",
+      "syntea_feedback": "You explained the linear piece well: the secant slope is the same everywhere, so the difference quotient already equals the derivative. The exponential piece is missing, though, and it is the second half of the question. You still need to say that the slope changes from point to point because the graph is curved, and that a one-year secant only gives the average change, so it is just an approximation. You should also say that the approximation improves as Δx gets smaller and becomes exact only in the limit Δx→0. Take another look at how the secant slope relates to the tangent slope on a curved graph.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:32.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing.",
+      "syntea_feedback": "You explained the linear piece well: the secant slope is the same everywhere, so the difference quotient already equals the derivative and the limit changes nothing. Your answer stops there, though, and the exponential piece is missing. You still need to say that the slope varies from point to point because the graph is curved, and that a one-year secant only averages the change, so it is just an approximation. You should also say that only the limit Δx→0 gives the exact derivative. Take another look at how secant slopes relate to tangent slopes on curved graphs.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing.",
+      "syntea_feedback": "You explained the linear piece well: the secant slope is the same everywhere, so the difference quotient already equals the derivative and the limit changes nothing. Your answer stops there, though, and the exponential piece is missing. You're still missing three points: the slope changes at every point because the graph is curved, the secant over a year only gives an average slope that differs from the tangent slope, and the approximation improves as Δx gets smaller, with the exact derivative only coming from the limit Δx→0. Take another look at the difference between the difference quotient and the differential quotient for curved graphs.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing.",
+      "syntea_feedback": "You explained the linear piece well: the secant slope is the same for any two points, so the difference quotient already equals the derivative. The exponential piece is still missing, though, and it is the second half of the question. You still need to say that the slope changes from point to point on a curved graph, and that a one-year secant only averages the change, so it is just an approximation. You should also say that only the limit Δx→0 gives the exact derivative. Take another look at how secant and tangent slopes differ on a curved graph.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:42.842000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing. On the exponential piece the slope is different for every input value because the graph is curved. The secant over a one-year interval only averages the change over that interval, so its slope generally differs from the slope of the tangent at the start (or end) of the interval; it is merely an approximation. The approximation gets better the smaller Δx becomes, and only the limit of these secant slopes as Δx→0 (the differential quotient) gives the exact derivative at a point.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference quotient Δy/Δx is the slope of the straight line (secant) through two points of the graph. On the linear piece the slope is the same at every point, so it makes no difference which two points are chosen and how large Δx is: the difference quotient already equals the slope of the tangent, i.e. the first derivative (for f(x)=ax+b it is always a). Passing to the limit Δx→0 therefore changes nothing. On the exponential piece the slope is different for every input value because the graph is curved. The secant over a one-year interval only averages the change over that interval, so its slope generally differs from the slope of the tangent at the start (or end) of the interval; it is merely an approximation. The approximation gets better the smaller Δx becomes, and only the limit of these secant slopes as Δx→0 (the differential quotient) gives the exact derivative at a point.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:31.019000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

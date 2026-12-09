@@ -1,0 +1,99 @@
+{
+  "question_id": "985e5831a5e22455",
+  "syntea_id": "6af1e66cfb55c0f74589d699",
+  "stem": "The Taylor series of the cosine function at the expansion point x = 0 is T_cos(x) = Σ_{k=0}^∞ (−1)^k · x^(2k)/(2k)!. Differentiate this series term by term and justify, by comparing the result with the Taylor series of the sine function, that term-by-term differentiation reproduces the known first derivative of the cosine function.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and it's fine to say so. Your answer doesn't yet include any of the required steps: differentiating the cosine series term by term, showing the result equals −T_sin(x), or linking this to the known derivative −sin x. Take another look at the power rule applied to each summand of a series and at the Taylor series of sine, then try the first few terms to see the pattern.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:27.484000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!. Hence\nT'_cos(x) = −2x/2! + 4x³/4!",
+      "syntea_feedback": "You set up the differentiation well: you wrote out the series, applied the summation rule and power rule, dropped the constant 1, and correctly simplified the general term using 2k/(2k)! = 1/(2k−1)!. Your answer stops after the first two terms of the derivative, though, so these points are missing: the full derivative series −x + x³/3! − x⁵/5! + … and its rewriting as −Σ(−1)^k x^(2k+1)/(2k+1)! = −T_sin(x) after the index shift; and the conclusion that T_cos = cos and T_sin = sin, so T'_cos(x) = −sin x matches the known derivative of cosine. Take another look at how the index shift turns the even powers into odd ones, and finish by comparing with the sine series.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:00.850000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!. Hence\nT'_cos(x) = −2x/2! + 4x³/4!",
+      "syntea_feedback": "You set up the differentiation well: you wrote out the series, used the summation rule and power rule, dropped the constant 1, and correctly simplified the general term using 2k/(2k)! = 1/(2k−1)!. Your answer stops after the first two terms of T'_cos(x), though, so you're still missing a few important points: the full derived series −x + x³/3! − x⁵/5! + …, including the index shift to odd powers, and the comparison with the sine series showing T'_cos(x) = −T_sin(x). The final conclusion is also missing: since T_cos = cos and T_sin = sin, the result is −sin x, which matches the known derivative of cosine. Take another look at how to rewrite the differentiated series as −Σ(−1)^k x^(2k+1)/(2k+1)! to complete the justification.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!. Hence\nT'_cos(x) = −2x/2! + 4x³/4!",
+      "syntea_feedback": "You set up the differentiation well: you wrote out the series, applied the summation rule and power rule, dropped the constant 1, and correctly simplified the general term using 2k/(2k)! = 1/(2k−1)!. Your answer stops after the first two terms, though, so these points are missing: the full differentiated series −x + x³/3! − x⁵/5! + …, rewritten as −Σ(−1)^k x^(2k+1)/(2k+1)! = −T_sin(x) (with the index shift), and the conclusion that T_cos = cos and T_sin = sin, so T'_cos(x) = −sin x matches the known derivative. Take another look at how to compare the differentiated series with the sine series to finish the justification.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:22.377000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:34.785000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:39.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:15.608000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written out, the cosine series is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + …\n\nBy the summation rule every summand may be differentiated individually, and each summand is a power of x with a constant factor, so the power rule applies. The additive constant 1 drops out (a constant has slope 0). For a general term:\nd/dx [(−1)^k · x^(2k)/(2k)!] = (−1)^k · 2k · x^(2k−1)/(2k)! = (−1)^k · x^(2k−1)/(2k−1)!, because 2k/(2k)! = 1/(2k−1)!.\n\nHence\nT'_cos(x) = −2x/2! + 4x³/4! − 6x⁵/6! + … = −x + x³/3! − x⁵/5! + …\n= −(x − x³/3! + x⁵/5! − …) = − Σ_{k=0}^∞ (−1)^k x^(2k+1)/(2k+1)! = −T_sin(x).\n\n(The index shift is what turns the even powers into odd ones: the term of order 2k in the cosine series produces the term of order 2k−1, with the alternating sign now reversed.)\n\nSince both series represent their functions exactly for all real x, i.e. T_cos(x) = cos x and T_sin(x) = sin x, it follows that term-by-term differentiation gives T'_cos(x) = −sin x. This is precisely the derivative of the cosine listed among the derivatives of the elementary functions, so differentiating the power series term by term is consistent with the known differentiation rule for cos x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

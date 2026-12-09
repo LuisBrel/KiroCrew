@@ -1,0 +1,54 @@
+{
+  "question_id": "8e9c6a663d84212e",
+  "syntea_id": "6af1e417ef1df6c1f00b58e0",
+  "stem": "Compare the long-term behaviour of an arithmetic sequence with d ≠ 0 and a geometric sequence with 0 < q < 1 with respect to the convergence of the infinite series built from them, and explain what the decisive criterion is in each case.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet cover any of the key points: whether each sequence is a null sequence, what that means for convergence, and the criterion |q| < 1 for geometric series. Take another look at the necessary condition for series convergence and at the geometric series criterion.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:36.625000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic sequence with d ≠ 0 is strictly monotone increasing (d > 0) or strictly monotone decreasing (d < 0); its elements grow in absolute value without bound and therefore never form a null sequence. Since an infinite series can only converge if the underlying sequence is a null sequence, the arithmetic series always diverges for d ≠ 0. A geometric sequence with 0 < q < 1 is strictly monotone decreasing and converges to 0, so it is a null sequence; the necessary condition is satisfied.",
+      "syntea_feedback": "You explained the arithmetic case well: the sequence is not a null sequence, so the series always diverges for d ≠ 0. You also correctly showed that the geometric sequence with 0 < q < 1 is a null sequence. Your answer stops there, though, and is still missing: (1) the geometric criterion |q| < 1 and the conclusion that the geometric series converges (with limit 1/(1 – q)); (2) naming the decisive criterion for each case; (3) the note that being a null sequence is only necessary, not sufficient, as the harmonic series shows. Take another look at the difference between the necessary condition and the sufficient criterion for series convergence.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic sequence with d ≠ 0 is strictly monotone increasing (d > 0) or strictly monotone decreasing (d < 0); its elements grow in absolute value without bound and therefore never form a null sequence. Since an infinite series can only converge if the underlying sequence is a null sequence, the arithmetic series always diverges for d ≠ 0. A geometric sequence with 0 < q < 1 is strictly monotone decreasing and converges to 0, so it is a null sequence; the necessary condition is satisfied.",
+      "syntea_feedback": "You explained the arithmetic case well: the sequence is not a null sequence, so the series diverges. You also correctly noted that the geometric sequence with 0 < q < 1 is a null sequence. You're still missing a few important points: you don't state that the geometric series converges because |q| < 1, or give its limit 1/(1 – q). You also don't name the decisive criterion for each case, or note that being a null sequence alone isn't sufficient (e.g. the harmonic series). Take another look at the convergence criterion for geometric series and how it differs from the necessary null-sequence condition.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic sequence with d ≠ 0 is strictly monotone increasing (d > 0) or strictly monotone decreasing (d < 0); its elements grow in absolute value without bound and therefore never form a null sequence. Since an infinite series can only converge if the underlying sequence is a null sequence, the arithmetic series always diverges for d ≠ 0. A geometric sequence with 0 < q < 1 is strictly monotone decreasing and converges to 0, so it is a null sequence; the necessary condition is satisfied.",
+      "syntea_feedback": "You explained the arithmetic case well: the sequence is not a null sequence, so the series diverges. You also correctly noted that the geometric sequence is a null sequence. Still missing: the decisive criterion |q| < 1 for the geometric series, and the conclusion that it converges with limit 1/(1 – q). You also did not say that being a null sequence is only necessary, not sufficient (the harmonic series is a counterexample). Take another look at the convergence criterion for geometric series and the difference between necessary and sufficient conditions.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:59.746000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An arithmetic sequence with d ≠ 0 is strictly monotone increasing (d > 0) or strictly monotone decreasing (d < 0); its elements grow in absolute value without bound and therefore never form a null sequence. Since an infinite series can only converge if the underlying sequence is a null sequence, the arithmetic series always diverges for d ≠ 0. A geometric sequence with 0 < q < 1 is strictly monotone decreasing and converges to 0, so it is a null sequence; the necessary condition is satisfied. Moreover, the specific criterion for geometric series, |q| < 1, is met, so the geometric series converges and has the limit 1/(1 – q). The decisive criterion for the arithmetic case is the failure of the null-sequence condition, and for the geometric case it is the condition |q| < 1 (which is both necessary and sufficient there). Note also that being a null sequence alone is not sufficient in general — the harmonic series is a null sequence whose series still diverges — which is why the extra geometric criterion is needed.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

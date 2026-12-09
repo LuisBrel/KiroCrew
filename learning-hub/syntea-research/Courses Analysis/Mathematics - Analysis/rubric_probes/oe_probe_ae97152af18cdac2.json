@@ -1,0 +1,36 @@
+{
+  "question_id": "ae97152af18cdac2",
+  "syntea_id": "6af1e392b9a1f56c8cca6440",
+  "stem": "Describe what a generatrix of a cone is and how its length can be calculated.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet say what a generatrix is or how to calculate its length, so there's nothing here to award points for. Take another look at the cone's lateral surface and at how the radius and height relate to the slanted side of the cone.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:24:47.184000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A generatrix s is a line lying on the lateral surface of the cone that leads from the edge of the base circle directly to the apex of the cone; a cone has infinitely many such generatrices. Its length corresponds to the arc length of the rotating function and is obtained from the Pythagorean theorem as s = √(r² + h²), where r is the base radius and h the height.",
+      "syntea_feedback": "You describe the generatrix accurately: it lies on the lateral surface, runs from the base edge to the apex, and there are infinitely many. You also give the correct formula s = √(r² + h²) via the Pythagorean theorem. You're still missing the last point: how the generatrix is used in the lateral surface formula M = r · π · s. Take another look at how s connects to the lateral surface area of the cone.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:26.796000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A generatrix s is a line lying on the lateral surface of the cone that leads from the edge of the base circle directly to the apex of the cone; a cone has infinitely many such generatrices. Its length corresponds to the arc length of the rotating function and is obtained from the Pythagorean theorem as s = √(r² + h²), where r is the base radius and h the height. It is used in the lateral surface formula M = r · π · s.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

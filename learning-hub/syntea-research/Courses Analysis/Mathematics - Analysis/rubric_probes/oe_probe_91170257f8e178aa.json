@@ -1,0 +1,36 @@
+{
+  "question_id": "91170257f8e178aa",
+  "syntea_id": "6af1e36fdd032ad86e3632f3",
+  "stem": "Describe the procedure for calculating the area between a function graph and the x-axis when the function changes its sign within the integration interval.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet describe any of the steps, such as finding the zero points, splitting the integral at them, or adding up the absolute values of the partial integrals. Take another look at how to calculate areas when a function changes sign, especially the splitting rule for integrals.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:01.812000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the zero points of the function in the interval must be determined, because the function changes its sign at each zero. Then, using the splitting (decomposition) rule, the integral is divided at these zeros into several partial integrals, so that on each sub-interval the function is either entirely above or entirely below the x-axis.",
+      "syntea_feedback": "You correctly covered the first two steps: finding the zero points in the interval and splitting the integral at these zeros so that each sub-interval lies entirely above or below the x-axis. You're still missing the final step: taking the absolute value of each partial integral and adding them up to get the total area. Take another look at why the absolute values are needed, since integrals below the x-axis come out negative.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:00.850000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the zero points of the function in the interval must be determined, because the function changes its sign at each zero. Then, using the splitting (decomposition) rule, the integral is divided at these zeros into several partial integrals, so that on each sub-interval the function is either entirely above or entirely below the x-axis. The absolute values (amounts) of these partial integrals are finally added up to give the total area.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "question_id": "d1009d7ccde19b92",
+  "syntea_id": "6af1e3c3c75ea670a5d1193f",
+  "stem": "A company models the development of its customer numbers with a first-order linear differential equation and determines its general solution. Explain why this general solution alone does not yet allow a concrete forecast of the customer numbers, and what has to be added.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet address the question, so you're still missing the key ideas: why the general solution isn't unique, and which additional condition is needed to get a specific forecast. Take another look at general solutions with free constants and at initial value problems.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:27.484000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time.",
+      "syntea_feedback": "You explained well that the general solution is a family of functions with a free constant, so the solution is not unique and no concrete value can be predicted. You're still missing the second half of the question: what has to be added. Take another look at the initial condition (e.g. the number of customers at the starting time) and how it fixes the constant and selects one specific function, which gives an initial value problem. Also note that the model constants must be known to calculate concrete future customer numbers.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time.",
+      "syntea_feedback": "You explained well why the general solution is a family of functions with a free constant, and why that leaves the customer numbers ambiguous. Still missing: the additional condition (an initial condition such as y(0) = y0) that is needed, and how inserting it fixes the constant to select one specific function (initial value problem). Also missing: the model constants must be known to calculate concrete customer numbers. Take another look at initial value problems and how they turn a general solution into a particular one.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time.",
+      "syntea_feedback": "You explained well why the general solution is a family of functions with a free constant, and why this makes the forecast ambiguous. Still missing: the additional condition, such as an initial condition y(0) = y0, and how it fixes the constant to select exactly one specific function (an initial value problem). You also don't mention that the model constants must be known to calculate concrete values. Take another look at initial value problems and how they turn a general solution into a specific one.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time. For a forecast the solution must be unambiguous, which requires an additional condition: an initial condition such as y(0) = y0 (the number of customers at the starting time). Inserting it fixes the constant and thus selects exactly one specific function out of the general solution (an initial value problem). Only with this specific solution — and with known values of the model constants — can concrete future customer numbers be calculated.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:03.844000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time. For a forecast the solution must be unambiguous, which requires an additional condition: an initial condition such as y(0) = y0 (the number of customers at the starting time). Inserting it fixes the constant and thus selects exactly one specific function out of the general solution (an initial value problem). Only with this specific solution — and with known values of the model constants — can concrete future customer numbers be calculated.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time. For a forecast the solution must be unambiguous, which requires an additional condition: an initial condition such as y(0) = y0 (the number of customers at the starting time). Inserting it fixes the constant and thus selects exactly one specific function out of the general solution (an initial value problem). Only with this specific solution — and with known values of the model constants — can concrete future customer numbers be calculated.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The solution of a differential equation is not a number but a function, and the general solution is not a single function but a whole set (family) of functions that all satisfy the equation — they differ by a free constant (e.g. y(t) = a · e^(ct) for any a ∈ ℝ). Because of this free constant the solution is not unique, so infinitely many different developments of the customer numbers would be compatible with the equation and no concrete value could be predicted for a given point in time. For a forecast the solution must be unambiguous, which requires an additional condition: an initial condition such as y(0) = y0 (the number of customers at the starting time). Inserting it fixes the constant and thus selects exactly one specific function out of the general solution (an initial value problem). Only with this specific solution — and with known values of the model constants — can concrete future customer numbers be calculated.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:43.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

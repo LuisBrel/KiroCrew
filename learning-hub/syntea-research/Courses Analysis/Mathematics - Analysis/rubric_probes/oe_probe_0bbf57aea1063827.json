@@ -1,0 +1,54 @@
+{
+  "question_id": "0bbf57aea1063827",
+  "syntea_id": "6af1e368cebc6ca8ea195db5",
+  "stem": "Which properties of a function with several variables can be examined with the help of its partial derivatives?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't name any property that partial derivatives can reveal, such as extreme values, saddle points, or monotonicity. Take another look at what partial derivatives tell you about a function's behavior, especially in the context of extrema.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:20.497000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Partial derivatives allow many properties of a function of several variables to be investigated, for example the",
+      "syntea_feedback": "You started by restating the opening of the question's idea, that partial derivatives let us investigate many properties of multivariable functions. Your answer stops before naming any property, though. You're still missing the position and type of extreme values, saddle points, and monotonicity behavior. Take another look at how partial derivatives are used to analyze a function's behavior.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial derivatives allow many properties of a function of several variables to be investigated, for example the position and the type of the extreme values, saddle points, and the monotony (monotonicity) behavior of the function.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial derivatives allow many properties of a function of several variables to be investigated, for example the position and the type of the extreme values, saddle points, and the monotony (monotonicity) behavior of the function.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial derivatives allow many properties of a function of several variables to be investigated, for example the position and the type of the extreme values, saddle points, and the monotony (monotonicity) behavior of the function.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

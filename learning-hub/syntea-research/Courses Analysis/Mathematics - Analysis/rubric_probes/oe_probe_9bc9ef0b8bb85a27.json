@@ -1,0 +1,36 @@
+{
+  "question_id": "9bc9ef0b8bb85a27",
+  "syntea_id": "6af718396ec7e470093e1a37",
+  "stem": "How is a constant factor in front of the integrand treated during integration?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet say how a constant factor is treated in integration, so there's nothing to credit here. Take another look at the constant factor rule (also called the constant multiple rule) for integrals and try to state it in your own words.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:16.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A constant factor is retained and may be pulled out in front of the integral sign: for every real number a, ∫ a·f(x) dx = a·∫ f(x) dx.",
+      "syntea_feedback": "You correctly state that a constant factor stays and can be pulled out in front of the integral, and you give the right formula for every real number a. You're still missing the practical consequence: you only integrate f(x) and then multiply the result by the constant. Take another look at how this rule simplifies the actual calculation.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A constant factor is retained and may be pulled out in front of the integral sign: for every real number a, ∫ a·f(x) dx = a·∫ f(x) dx. So one only has to integrate f(x) and multiply the result by the constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

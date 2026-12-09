@@ -1,0 +1,36 @@
+{
+  "question_id": "43a5ada8b7be0172",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4f",
+  "stem": "Describe which powers of x occur in the Taylor series of the sine function at x = 0 and state the resulting compact representation of this series.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet say which powers of x appear in the sine series, how the signs behave, or what the compact sum looks like. Take another look at the Taylor series of sin(x) at x = 0, especially the derivatives of sine at 0 and the pattern they produce.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:57.252000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only the odd powers of x contribute to the Taylor series of the sine function (all terms with even powers vanish because sin 0 = 0), and the signs of these terms alternate between plus and minus. The compact representation is therefore T_sin(x) = sum from k = 0 to infinity of (-1)^k x^(2k+1)/(2k+1)!, i.e. x - x^3/3!",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only the odd powers of x contribute to the Taylor series of the sine function (all terms with even powers vanish because sin 0 = 0), and the signs of these terms alternate between plus and minus. The compact representation is therefore T_sin(x) = sum from k = 0 to infinity of (-1)^k x^(2k+1)/(2k+1)!, i.e. x - x^3/3! + x^5/5! - ... .",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

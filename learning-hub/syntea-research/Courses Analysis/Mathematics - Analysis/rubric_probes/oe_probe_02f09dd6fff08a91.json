@@ -1,0 +1,36 @@
+{
+  "question_id": "02f09dd6fff08a91",
+  "syntea_id": "6af1e3695d73b0806e517335",
+  "stem": "Explain what makes a first-order differential equation \"linear\" according to the general form y'(x) + c(x)·y(x) = s(x).",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, and that's a fine starting point. Your answer doesn't yet say what makes the equation linear, such as y and y' appearing only to the first power and only multiplied by functions of x. Take another look at the definition of linearity for differential equations and how it shows up in y'(x) + c(x)·y(x) = s(x).",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A differential equation is linear when the unknown function and its derivatives appear only in linear form, i.e. to the first power.",
+      "syntea_feedback": "You correctly state that the unknown function and its derivatives must appear only in linear form, to the first power. You're still missing two points: that they must not appear squared, under a root, or in any other nonlinear way, and how this shows up in y'(x) + c(x)·y(x) = s(x), where y and y' are only multiplied by functions of x or constants. Take another look at how the general form itself shows the linearity.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A differential equation is linear when the unknown function and its derivatives appear only in linear form, i.e. to the first power. They must not occur squared, under a root, or in any other nonlinear way. In the general form y'(x) + c(x)·y(x) = s(x), both y and y' appear only multiplied by functions of x (or constants), which is exactly what makes the equation linear.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

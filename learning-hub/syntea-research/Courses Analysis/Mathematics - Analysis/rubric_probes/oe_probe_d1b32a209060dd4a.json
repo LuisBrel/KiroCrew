@@ -1,0 +1,36 @@
+{
+  "question_id": "d1b32a209060dd4a",
+  "syntea_id": "6af1e36fdd032ad86e3632f4",
+  "stem": "Why is integral calculus needed for area determination at all, even though areas of rectangles, squares and triangles are already easy to compute?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet address why elementary formulas fall short or what integral calculus adds, so there's nothing to credit here. Take another look at how areas with curved boundaries differ from areas with straight edges, and why that matters for integrals.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:30.824000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Elementary formulas only work for linearly bounded surfaces such as rectangles, squares or triangles. As soon as the boundary is curved, this elementary procedure is no longer available.",
+      "syntea_feedback": "You correctly explain that elementary formulas only work for linearly bounded shapes and break down once the boundary is curved. You're still missing the key point that answers the \"why\": integral calculus closes this gap and lets us calculate areas of arbitrarily bounded surfaces, including curved ones. Take another look at the role of integrals as the tool for areas with curved boundaries.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Elementary formulas only work for linearly bounded surfaces such as rectangles, squares or triangles. As soon as the boundary is curved, this elementary procedure is no longer available. Integral calculus closes this gap: with the help of integrals the areas of arbitrarily bounded surfaces – including curved boundaries – can be calculated.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:44.088000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

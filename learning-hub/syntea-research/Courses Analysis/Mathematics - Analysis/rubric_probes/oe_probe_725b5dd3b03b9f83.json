@@ -1,0 +1,117 @@
+{
+  "question_id": "725b5dd3b03b9f83",
+  "syntea_id": "6af1e423dd032ad86e363336",
+  "stem": "A rainwater tank fills up in such a way that the inflow per minute is proportional to the volume still missing before the tank is full. The tank holds a maximum of 500 litres, at the start it contains 100 litres, and 10 minutes later it contains 260 litres. Determine the value of the proportionality constant of this model, making your modelling steps explicit.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and noting that a formula is needed is a sensible first step. Your answer doesn't yet include any modelling steps: the differential equation, its solution with the initial condition, and the value of c are all missing. Revisit limited growth (y' = c·(K − y)) and how to use the two measurements to find c.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:30.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500.",
+      "syntea_feedback": "You set up the model well: you identified limited growth with K = 500, wrote the differential equation y' = c·(500 − y), and found the particular solution y(t) = −400·e^(−ct) + 500. What's still missing is the last step: you haven't used the second measurement y(10) = 260 to solve for c, so the proportionality constant itself is never determined. Take another look at how to plug a second data point into your solution and solve the exponential equation with the natural logarithm to get a numerical value for c.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500.",
+      "syntea_feedback": "You set up the model well: you identified limited growth with K = 500, wrote the differential equation y' = c·(500 − y), and found the solution y(t) = −400·e^(−ct) + 500. What's still missing is the final step: you don't use the second measurement y(10) = 260 to solve for c. As a result, you don't give the value of the proportionality constant (about 0.051 per minute). Take another look at how to plug a second data point into the solution and solve the exponential equation with the natural logarithm.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:49.044000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500.",
+      "syntea_feedback": "You modelled the situation well: you identified limited growth with K = 500, set up y'(t) = c·(500 − y(t)), and derived the particular solution y(t) = −400·e^(−ct) + 500. However, the question asks for the value of the proportionality constant, and your answer stops before that. You still need to use the second measurement y(10) = 260 to solve for c, and to state the resulting value with its unit (about 0.051 per minute). Take another look at how to plug a second data point into the solution and solve the exponential equation with the natural logarithm.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500.",
+      "syntea_feedback": "You set up the model well: you identified limited growth with K = 500, wrote the differential equation y' = c·(500 − y), and found the particular solution y(t) = −400·e^(−ct) + 500. What's still missing is the last step, using the second measurement y(10) = 260 to solve for c. That means setting up −400·e^(−10c) + 500 = 260, solving it with the logarithm, and stating the value c ≈ 0.051 per minute. Take another look at how to plug a second data point into the solution to determine the unknown constant.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500.",
+      "syntea_feedback": "You set up the model well: you recognised limited growth with K = 500, wrote the differential equation y' = c·(500 − y), and found the particular solution y(t) = −400·e^(−ct) + 500. Your answer stops there, though, so the actual question is still open. You still need to use the second measurement y(10) = 260 to solve for c, and to state the final value of c (about 0.051 per minute). Take another look at how to plug a second data point into the solution to find an unknown parameter.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:40.456000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:34.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:44.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:50.257000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a model of limited growth, because the rate of change is proportional to the distance from an upper limit K = 500 litres. The model is therefore the linear, non-homogeneous first-order differential equation y'(t) = c·(500 − y(t)), i.e. y'(t) + c·y(t) = c·500. Its general solution, together with an initial condition y(0) = y0, is the initial value problem solution y(t) = (y0 − K)·e^(−ct) + K. With y0 = 100 and K = 500 this gives y(t) = (100 − 500)·e^(−ct) + 500 = −400·e^(−ct) + 500. The second measurement y(10) = 260 is now used to determine c: −400·e^(−10c) + 500 = 260 ⟺ 400·e^(−10c) = 240 ⟺ e^(−10c) = 0.6 ⟺ −10c = ln(0.6) ⟺ c = −ln(0.6)/10 ≈ 0.0511 per minute. So the constant is roughly c ≈ 0.051/min, i.e. about 5.1 % of the still missing volume flows in per minute. (Check: −400·e^(−0.511) + 500 ≈ 260.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

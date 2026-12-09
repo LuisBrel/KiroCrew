@@ -1,0 +1,36 @@
+{
+  "question_id": "bb75cb8165de1b80",
+  "syntea_id": "6af1e417ef1df6c1f00b58e1",
+  "stem": "A subscription service charges 60 euros in month 1, and each following month 5% less than the previous month. Explain how the sequence of monthly charges and the associated series differ in their long-term behaviour, and give the limit value in each case.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state any of the key points: whether the sequence of monthly charges converges and to what, whether the series converges and to what, and how the two limits differ. Take another look at geometric sequences and geometric series, especially how the ratio q decides convergence, and then try again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The monthly charge is a geometric sequence a_n = 60 · 0.95^(n–1) with q = 0.95. Since 0 < q < 1, the sequence is strictly monotone decreasing and converges to 0: in the long run the individual monthly charge becomes arbitrarily small (a null sequence). The series of these charges adds up the monthly amounts; it is a geometric series.",
+      "syntea_feedback": "You described the sequence correctly: it is geometric with q = 0.95, strictly decreasing, and converges to 0. You also identified the series as a geometric series. Still missing: the series converges because |q| < 1, and its limit value of 1,200 euros (60/(1 – 0.95)). You also still need to contrast the two, since each charge tends to 0 while the total does not. Take another look at the sum formula for the geometric series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:14.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The monthly charge is a geometric sequence a_n = 60 · 0.95^(n–1) with q = 0.95. Since 0 < q < 1, the sequence is strictly monotone decreasing and converges to 0: in the long run the individual monthly charge becomes arbitrarily small (a null sequence). The series of these charges adds up the monthly amounts; it is a geometric series. Because |q| = 0.95 < 1, it converges. Its limit is a_1 · 1/(1 – q) = 60/(1 – 0.95) = 60/0.05 = 1,200 euros. So although each single charge tends to 0, the accumulated total does not tend to 0 but to the finite value 1,200 euros: the sequence limit and the series limit describe different things.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:31.019000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

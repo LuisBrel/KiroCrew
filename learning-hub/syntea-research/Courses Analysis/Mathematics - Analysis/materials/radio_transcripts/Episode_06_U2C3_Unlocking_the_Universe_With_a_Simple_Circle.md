@@ -1,0 +1,74 @@
+## Episode 6 (§2.3 Trigonometric Functions): Unlocking the Universe With a Simple Circle
+- **Duration**: 12m 28s · **Turns**: 71
+
+- **[00:00] Host**: You know what blows my mind every time, the fact that a simple circle with radius one can explain so much of mathematics and physics. That circle is basically the foundation of today's topic, trigonometric functions, and I have Clara here with me to break it all down.
+- **[00:15] Guest**: Yeah, and it really is one of those beautiful ideas in math where something so simple, just a circle, gives you this incredibly rich set of tools.
+- **[00:19] Host**: So let's start right at the beginning. The unit circle. What exactly is it and why does it matter so much here.
+- **[00:25] Guest**: Right, so the unit circle is just a circle with a radius of exactly one, and its center sits right at the coordinate origin, so at the point zero zero. That is it. That is the whole setup.
+- **[00:42] Host**: Okay, that sounds almost too simple. Like, how does something that basic lead to all the trig functions we know.
+- **[00:49] Guest**: So here is the key idea. You take a point P on the unit circle, and that point has what we call a polar angle, let's call it alpha. Now if you drop a vertical line from P down to the x-axis, it hits the x-axis at exactly the value cosine of alpha. And if you draw a horizontal line from P across to the y-axis, it hits the y-axis at exactly sine of alpha.
+- **[01:13] Host**: So sine and cosine are literally just positions on the axes. They are coordinates in a way.
+- **[01:19] Guest**: Exactly. They are axis intercepts. That is the cleanest way to think about it. Cosine gives you the x-coordinate, sine gives you the y-coordinate of that point P on the unit circle.
+- **[01:30] Host**: Okay that is actually really elegant. So instead of thinking about triangles and opposite over hypotenuse, we just think about where a point lands on the axes.
+- **[01:39] Guest**: Yeah, and this definition is much more powerful because it works for any angle, not just the ones you can fit in a right triangle. You can go all the way around the circle, more than once even, and the definition still holds.
+- **[01:52] Host**: Now I want to talk about radians because I know a lot of people, myself included, kind of learned degrees first and then radians feel a bit confusing. Can you walk us through that.
+- **[02:02] Guest**: Sure. So radians are really just a different way of measuring angles, but instead of dividing a full rotation into 360 arbitrary pieces, you measure the actual arc length on the unit circle. Because the radius is one, the arc length and the angle are basically the same number.
+- **[02:20] Host**: Wait so the radian measure is literally the length of the arc on the circle.
+- **[02:24] Guest**: Exactly. If you start at the point one zero on the x-axis and move along the circle to your point P, the length of that arc is your angle in radians. So the full circle has a circumference of two pi, and that corresponds to 360 degrees.
+- **[02:33] Host**: So 360 degrees equals two pi radians. And then 180 degrees would be just pi.
+- **[02:45] Guest**: Right. And 90 degrees is pi over two. And you can convert any angle using the formula: arc length x equals alpha divided by 360, times two pi. Pretty straightforward once you see it.
+- **[02:46] Host**: And from this point on everything is in radians, yeah.
+- **[03:03] Guest**: Yeah, in math and especially in calculus and higher-level work, radians are the standard. They are dimensionless, so they fit cleanly into coordinate systems and formulas without extra conversion factors showing up.
+- **[03:16] Host**: Okay so now let's talk about what values sine and cosine actually take. Like what are some things we can read right off the unit circle.
+- **[03:17] Guest**: So there are some really clean values. At x equals zero, sine is zero and cosine is one. Makes sense because your point P is sitting at one zero on the x-axis.
+- **[03:34] Host**: Right, the starting point.
+- **[03:35] Guest**: Exactly. Then at x equals pi over two, which is 90 degrees, sine is one and cosine is zero. Now P is at the very top of the circle, at zero one.
+- **[03:41] Host**: And at pi, so 180 degrees.
+- **[03:50] Guest**: Sine of pi is zero, cosine of pi is negative one. P is now on the left side of the circle, at negative one zero. And at three pi over two, which is 270 degrees, sine is negative one and cosine is zero.
+- **[04:05] Host**: So cosine can be negative. I think that trips people up sometimes, right, like they expect these functions to always give positive values.
+- **[04:13] Guest**: Yeah, and this is where the unit circle definition really helps. Because you can see visually that for angles between pi over two and pi, so between 90 and 180 degrees, your point P is on the left side of the y-axis. So the x-coordinate is negative, and cosine is the x-coordinate, so of course it is negative.
+- **[04:18] Host**: That visual makes so much sense. Okay, so what are the main properties we can pull from all of this.
+- **[04:25] Guest**: There are three big ones. First, sine and cosine are always between negative one and one. So for any real number x, sine of x and cosine of x both live in the interval from negative one to one. That is because the axis intercepts can never go beyond the radius, which is one.
+- **[04:58] Host**: Right, you can not go further than the edge of the circle.
+- **[05:01] Guest**: Exactly. Second property is periodicity. If you increase x by two pi, your point P travels all the way around the circle and lands back where it started. So sine of x plus two pi equals sine of x, and same for cosine. They repeat every two pi units.
+- **[05:19] Host**: So they are periodic functions. That is where those repeating wave shapes come from.
+- **[05:24] Guest**: Precisely. And the third property comes from the Pythagorean theorem. Since P is on a circle of radius one, and its coordinates are cosine x and sine x, we get the identity: sine squared x plus cosine squared x equals one. Always, for any x.
+- **[05:40] Host**: Oh that is the famous Pythagorean identity. I have seen that everywhere but I never fully connected it back to the unit circle.
+- **[05:48] Guest**: Yeah, it is literally just the Pythagorean theorem applied to the right triangle formed by the point on the circle, the origin, and the x-axis. The radius is the hypotenuse, and it is one, so you get that identity directly.
+- **[06:01] Host**: That is so satisfying. Okay so we have sine and cosine. But there are four trig functions, right. What about tangent and cotangent.
+- **[06:08] Guest**: Right, so tangent and cotangent are built from sine and cosine. Tangent of x is simply sine of x divided by cosine of x. Cotangent of x is cosine of x divided by sine of x, so it is the reciprocal of tangent.
+- **[06:09] Host**: And because we are dividing, there must be places where these are not defined.
+- **[06:28] Guest**: Exactly. Tangent is undefined wherever cosine of x is zero, which happens at pi over two, three pi over two, and so on. And cotangent is undefined wherever sine is zero, so at zero, pi, two pi, etc.
+- **[06:44] Host**: Got it. So those are the four main trig functions. Now I know the lecture also covers inverse trig functions. Can we get into those.
+- **[06:52] Guest**: Yes, and this is where things get a little tricky. So the basic question is: if I know the value of sine, can I find the angle. That is what inverse functions do. But there is a problem.
+- **[07:04] Host**: Because sine and cosine repeat. So a single value of sine could correspond to many different angles.
+- **[07:11] Guest**: Exactly right. Because sine is periodic, there are infinitely many angles that give the same sine value. So to define a proper inverse function, we have to restrict the domain of sine to a range where it is one to one.
+- **[07:25] Host**: And what range do we use.
+- **[07:26] Guest**: For sine, we restrict it to the interval from negative pi over two to pi over two. On that interval, sine is strictly increasing, so it takes each value exactly once, and we can define a proper inverse.
+- **[07:38] Host**: And that inverse is called arcsine.
+- **[07:42] Guest**: Right. Arcsine of a value y gives you the angle x in the interval from negative pi over two to pi over two such that sine of x equals y. It basically asks: what angle in that restricted range has this sine value.
+- **[07:57] Host**: Okay. And for cosine.
+- **[07:58] Guest**: For cosine, the domain is restricted to the interval from zero to pi. On that stretch, cosine goes from one down to negative one, strictly decreasing, so again one to one. The inverse is called arccosine.
+- **[08:09] Host**: So arccosine of y gives you an angle between zero and pi whose cosine is y.
+- **[08:19] Guest**: Exactly. And notice the two restricted intervals are different. For arcsine it is negative pi over two to pi over two, symmetric around zero. For arccosine it is zero to pi. The choices are made so that the functions cover the full range of output values but are still one to one.
+- **[08:36] Host**: That makes sense. What about arctangent.
+- **[08:39] Guest**: Tangent is restricted to the open interval from negative pi over two to pi over two, the same range as arcsine but open, meaning the endpoints are not included, because tangent is not defined at those endpoints. On that interval tangent is strictly increasing, so we get a valid inverse called arctangent.
+- **[08:58] Host**: And arccotangent.
+- **[09:00] Guest**: Cotangent is restricted to the open interval from zero to pi, same range as arccosine but again open at the endpoints. The inverse is called arccotangent. It gives you an angle in that range whose cotangent equals the input value.
+- **[09:14] Host**: So all four inverse functions exist, they just each need their own carefully chosen restricted domain to make them work properly.
+- **[09:21] Guest**: That is exactly it. The whole point of restriction is to make the original function one to one so the inverse is well defined. If you did not restrict, the inverse would not be a function because one input would give multiple outputs.
+- **[09:35] Host**: Right, that would break the definition of a function. Now, um, one thing I want to circle back to, no pun intended, is what the graphs of sine and cosine actually look like when we move from the circle to a regular coordinate system.
+- **[09:49] Guest**: Yeah so when you plot x on the horizontal axis, the arc length, and sine of x or cosine of x on the vertical axis, you get those classic wave shapes. The sine curve starts at zero, rises to one at pi over two, comes back to zero at pi, drops to negative one at three pi over two, and returns to zero at two pi.
+- **[09:50] Host**: The classic S-shaped wave.
+- **[10:10] Guest**: Yeah, it is a smooth, continuous wave that repeats with period two pi. Cosine looks the same but shifted. It starts at one, drops to zero at pi over two, reaches negative one at pi, and so on. Cosine is basically sine shifted to the left by pi over two.
+- **[10:28] Host**: And these waves show up everywhere, right, in sound, in signal processing, in physics.
+- **[10:29] Guest**: Everywhere. Anywhere you have something oscillating or repeating, sine and cosine are the natural mathematical description. They are the building blocks of wave analysis.
+- **[10:44] Host**: Okay, I think we have covered a lot of ground here. Let me try to recap. We started with the unit circle, radius one, centered at the origin. Sine and cosine are defined as axis intercepts when you project a point P on the circle.
+- **[10:58] Guest**: Right, cosine is the x-axis intercept and sine is the y-axis intercept.
+- **[10:59] Host**: Then we talked about radians, which measure arc length on the unit circle, with two pi equaling a full 360 degrees. The four trig functions, sine, cosine, tangent, cotangent, all depend on that arc length.
+- **[11:01] Guest**: And we pulled out the three key properties: values bounded between negative one and one, periodicity with period two pi, and the Pythagorean identity sine squared plus cosine squared equals one.
+- **[11:17] Host**: And then the inverse functions, arcsine, arccosine, arctangent, arccotangent, each defined by restricting the original function to a specific interval so the inverse is well defined.
+- **[11:30] Guest**: Arcsine on negative pi over two to pi over two, arccosine on zero to pi, arctangent on the open interval negative pi over two to pi over two, and arccotangent on the open interval zero to pi. All four give you the unique angle in that range corresponding to a given function value.
+- **[11:59] Host**: Clara, as always, you make the math feel so accessible. I genuinely feel like I understand why these functions exist, not just what they are.
+- **[12:07] Guest**: That is the goal. Once you see it through the unit circle, it all just clicks.
+- **[12:11] Host**: And that is a wrap on trigonometric functions, everyone. A circle with radius one, a point moving around it, and suddenly you have sine, cosine, and a whole family of functions that describe the world. Thanks for listening to Radio Syntea, and we will see you in the next episode.

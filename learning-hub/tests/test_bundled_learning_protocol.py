@@ -18,7 +18,8 @@ COURSES = ('math-analysis', 'computer-vision', 'statistics', 'artificial-intelli
            'interdisciplinary-knowledge', 'communication-business')
 BUNDLED_SKILLS = ('skills/course-tutor', 'skills/learning-protocol', 'skills/study-pack', 'skills/course-factory',
                   'setup/session-folders', 'skills/iu-academic-craft', 'skills/iu-portfolio', 'skills/iu-project-report',
-                  'skills/iu-case-study', 'skills/iu-research-essay', 'skills/iu-oral-assignment')
+                  'skills/iu-case-study', 'skills/iu-research-essay', 'skills/iu-oral-assignment',
+                  'skills/syntea-ingestion')
 
 
 def _load_preparer(monkeypatch):

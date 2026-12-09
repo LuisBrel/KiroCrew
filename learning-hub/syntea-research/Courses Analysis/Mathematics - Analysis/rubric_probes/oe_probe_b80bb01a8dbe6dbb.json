@@ -1,0 +1,72 @@
+{
+  "question_id": "b80bb01a8dbe6dbb",
+  "syntea_id": "6af1e5a5cebc6ca8ea195e7e",
+  "stem": "Show, by writing f(x) = tan x as the quotient sin x / cos x and applying the quotient rule, that its first derivative equals 1/cos²x.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet contain any of the required steps: splitting tan x into sin x and cos x, applying the quotient rule, and simplifying the result. Take another look at the quotient rule and the identity sin²x + cos²x = 1, then try the derivation step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:01.812000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x. The quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.",
+      "syntea_feedback": "You set up the quotient correctly: sin x over cos x, the derivatives cos x and −sin x, the quotient rule, and the step to (cos²x + sin²x)/cos²x. You still need to finish the proof, because the answer stops before the target result 1/cos²x. Use the identity sin²x + cos²x = 1 to simplify the numerator and reach 1/cos²x, and mention that the derivative only exists where cos x ≠ 0. Take another look at how the Pythagorean identity closes a derivation like this.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:46.630000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x. The quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.",
+      "syntea_feedback": "You set up the quotient correctly with sin x and cos x, noted cos x ≠ 0, and applied the quotient rule accurately to get (cos²x + sin²x)/cos²x. The answer stops there, though, so the last step is missing: use sin²x + cos²x = 1 to simplify to 1/cos²x, which is what the task asked you to show. You could also note that the derivative exists only where cos x ≠ 0. Take another look at how the Pythagorean identity closes the proof.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:30.810000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x. The quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.",
+      "syntea_feedback": "You set up the quotient correctly with sin x and cos x, noted cos x ≠ 0, and applied the quotient rule accurately to reach (cos²x + sin²x)/cos²x. The final step is missing: you need to use sin²x + cos²x = 1 to simplify this to 1/cos²x, which is what the question asks you to show. Without it, the result is not yet shown. Review how the Pythagorean identity completes the derivation, and you may also mention that the derivative only exists where cos x ≠ 0.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:24.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x.\n\nThe quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.\n\nBecause sin²x + cos²x = 1, this simplifies to f'(x) = 1/cos²x, which is exactly the derivative of the tangent listed for elementary functions (equivalently 1 + tan²x, since dividing cos²x + sin²x by cos²x also yields 1 + tan²x). Note that the derivative only exists where cos x ≠ 0, i.e. the points where the tangent is not defined must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x.\n\nThe quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.\n\nBecause sin²x + cos²x = 1, this simplifies to f'(x) = 1/cos²x, which is exactly the derivative of the tangent listed for elementary functions (equivalently 1 + tan²x, since dividing cos²x + sin²x by cos²x also yields 1 + tan²x). Note that the derivative only exists where cos x ≠ 0, i.e. the points where the tangent is not defined must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:22.126000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Write tan x = f₁(x)/f₂(x) with f₁(x) = sin x and f₂(x) = cos x (cos x ≠ 0 is required). The elementary derivatives are f₁'(x) = cos x and f₂'(x) = −sin x.\n\nThe quotient rule gives: numerator = denominator times derivative of the numerator minus numerator times derivative of the denominator; denominator = square of the denominator:\n\nf'(x) = [cos x · cos x − sin x · (−sin x)] / (cos x)² = (cos²x + sin²x) / cos²x.\n\nBecause sin²x + cos²x = 1, this simplifies to f'(x) = 1/cos²x, which is exactly the derivative of the tangent listed for elementary functions (equivalently 1 + tan²x, since dividing cos²x + sin²x by cos²x also yields 1 + tan²x). Note that the derivative only exists where cos x ≠ 0, i.e. the points where the tangent is not defined must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:57.012000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

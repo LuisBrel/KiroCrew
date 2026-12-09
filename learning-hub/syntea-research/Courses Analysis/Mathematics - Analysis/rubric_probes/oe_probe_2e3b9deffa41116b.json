@@ -1,0 +1,36 @@
+{
+  "question_id": "2e3b9deffa41116b",
+  "syntea_id": "6af1e38ccd5207c98dd0bd9c",
+  "stem": "Which equations are named as examples of partial differential equations in continuum mechanics and in hydrodynamics?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and checking the exact formulas is a sensible habit. Your answer doesn't name any equations yet, so neither the continuum mechanics example nor the hydrodynamics example is covered. Take another look at the partial differential equations that your course text links to continuum mechanics and to hydrodynamics.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:58.183000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In continuum mechanics the Euler-Lagrange equations and the Hamiltonian equations",
+      "syntea_feedback": "You correctly named the Euler-Lagrange equations and the Hamiltonian equations for continuum mechanics. Your answer is still missing the hydrodynamics part of the question, which asks for the equation named there. Take another look at which equation is the standard example of a partial differential equation in fluid dynamics.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:06.535000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "In continuum mechanics the Euler-Lagrange equations and the Hamiltonian equations are named, and in hydrodynamics the Navier-Stokes equation (among others).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

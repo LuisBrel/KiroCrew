@@ -1,0 +1,45 @@
+{
+  "question_id": "27abd1a81217921f",
+  "syntea_id": "6af1e343c75ea670a5d11917",
+  "stem": "Which quantity is referred to as the difference quotient?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet name the difference quotient or say what it describes, such as the slope of a secant or the average rate of change. Take another look at secant slopes and average rate of change in your differential calculus material.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:20.496000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference quotient is the slope of the secant through two points (x, y) and (x1, y1), i.e. m = ∆y/∆x = (f(x+∆x) – f(x))/∆x.",
+      "syntea_feedback": "You correctly identified the difference quotient as the slope of the secant through two points and gave the right formula. You're still missing the interpretation: it describes the average rate of change between the two points. Take another look at what the secant slope tells you about how the function changes over the interval.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference quotient is the slope of the secant through two points (x, y) and (x1, y1), i.e. m = ∆y/∆x = (f(x+∆x) – f(x))/∆x. It describes the average rate of change between the two points.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:00.512000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference quotient is the slope of the secant through two points (x, y) and (x1, y1), i.e. m = ∆y/∆x = (f(x+∆x) – f(x))/∆x. It describes the average rate of change between the two points.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:54.133000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

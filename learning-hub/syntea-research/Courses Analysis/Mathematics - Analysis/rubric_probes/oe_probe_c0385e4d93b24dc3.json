@@ -1,0 +1,36 @@
+{
+  "question_id": "c0385e4d93b24dc3",
+  "syntea_id": "6af1e30b869a90aeb96e3d32",
+  "stem": "State the formula for the nth partial sum of an arithmetic series and explain which quantities enter it.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and noting that you'd check the formula is a sensible habit. Your answer doesn't yet state the formula for the nth partial sum or name the quantities that go into it. Take another look at how partial sums of arithmetic series are built from the terms of the underlying sequence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:17.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic series arises from the stepwise addition of the elements of an arithmetic sequence, and its nth partial sum is s_n = (n/2)·(a_1 + a_n).",
+      "syntea_feedback": "You described the arithmetic series correctly and gave the right formula s_n = (n/2)·(a_1 + a_n). You're still missing the explanation of which quantities enter it: n as the number of summed terms, a_1 as the first element and a_n as the last (nth) element. Also state how the formula works: add the first and last element, then multiply by half the number of terms. Take another look at what each symbol in the formula stands for.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An arithmetic series arises from the stepwise addition of the elements of an arithmetic sequence, and its nth partial sum is s_n = (n/2)·(a_1 + a_n). The quantities needed are the number of summed elements n, the first sequence element a_1 and the last (nth) sequence element a_n; one adds the first and last element and multiplies by half the number of terms.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

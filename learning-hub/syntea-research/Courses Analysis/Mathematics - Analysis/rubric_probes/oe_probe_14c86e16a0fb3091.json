@@ -1,0 +1,45 @@
+{
+  "question_id": "14c86e16a0fb3091",
+  "syntea_id": "6af1e371ef1df6c1f00b58bc",
+  "stem": "The sequence a_n = 1/(5n) for all n ∈ ℕ is examined with respect to the epsilon neighborhood of 0 for ϵ = 0.01. Determine from which index onwards all sequence elements lie inside this neighborhood and explain what this means for 0 being the limit value of the sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a good starting point for learning. Your answer doesn't yet include the index from which the elements lie in the neighborhood, or what that means for 0 being the limit. Take another look at how the epsilon neighborhood works and how to solve |a_n - 0| < ϵ for n, then try the steps again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The distance of a_n from 0 is |1/(5n) – 0| = 1/(5n). The element lies in the ϵ-neighborhood (–0.01, 0.01) of 0 exactly when 1/(5n) < 0.01, i.e. 5n > 100, i.e. n > 20.",
+      "syntea_feedback": "You set up the distance correctly and solved the inequality 1/(5n) < 0.01 to get n > 20. You're still missing a few important points: you don't state that from n = 21 onwards all elements lie inside, while only a_1 to a_20 lie outside. You also don't explain that only finitely many elements fall outside, so almost all elements are inside, or that the same argument works for every ϵ > 0. Because of that, you never conclude that 0 is the limit and (a_n) is a null sequence. Take another look at how the definition of a limit connects the index threshold to every ϵ.",
+      "score_pct": 43.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:14.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The distance of a_n from 0 is |1/(5n) – 0| = 1/(5n). The element lies in the ϵ-neighborhood (–0.01, 0.01) of 0 exactly when 1/(5n) < 0.01, i.e. 5n > 100, i.e. n > 20.",
+      "syntea_feedback": "You set up the distance correctly and solved the inequality 1/(5n) < 0.01 to get n > 20. You're still missing a few important points: you don't state that from n = 21 onwards all elements lie inside, while only the finitely many a_1 to a_20 lie outside. You also don't explain what this means for the limit: the same argument works for any ϵ > 0, so 0 is the limit and (a_n) is a null sequence. Take another look at how the definition of the limit (almost all elements in every ϵ-neighborhood) connects this single example to the general claim.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The distance of a_n from 0 is |1/(5n) – 0| = 1/(5n). The element lies in the ϵ-neighborhood (–0.01, 0.01) of 0 exactly when 1/(5n) < 0.01, i.e. 5n > 100, i.e. n > 20. So from index n = 21 onwards all elements lie inside the neighborhood, while only the finitely many elements a_1 to a_20 lie outside it. Since only a finite number of elements are outside and infinitely many are inside, 'almost all' elements lie in the ϵ-neighborhood. The same argument works for any ϵ > 0 (one obtains n > 1/(5ϵ)), so no matter how small the neighborhood is chosen, only finitely many elements fall outside. Therefore 0 is the limit value of the sequence and (a_n) is a null sequence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:50.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "0b96333efc2eebbe",
+  "syntea_id": "6af718396ec7e470093e1a33",
+  "stem": "What is the indefinite integral of a function f?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, that helps pinpoint where to focus. Your answer doesn't yet state what the indefinite integral is, so no key concept is covered. Take another look at how the indefinite integral relates to primitive functions (antiderivatives) and the role of the constant C.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:59.087000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The indefinite integral of f is the set of all primitive (anti-derivative / basic) functions of f.",
+      "syntea_feedback": "You correctly identified that the indefinite integral is the set of all primitive functions (antiderivatives) of f. You're still missing a few important points: these functions F are those whose derivative is f, and any real constant C can be added, so the set is written as ∫f(x)dx = F(x) + C with C ∈ ℝ. Take another look at why the set contains infinitely many functions that differ only by a constant.",
+      "score_pct": 41.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:03.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The indefinite integral of f is the set of all primitive (anti-derivative / basic) functions of f. These are all functions F whose derivative is f, and since any real constant C can be added, this set is written as ∫f(x)dx = F(x) + C with C ∈ ℝ.(It therefore contains infinitely many functions that differ only by a constant.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:34.430000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

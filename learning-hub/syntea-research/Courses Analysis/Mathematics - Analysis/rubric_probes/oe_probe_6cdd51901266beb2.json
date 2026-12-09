@@ -1,0 +1,36 @@
+{
+  "question_id": "6cdd51901266beb2",
+  "syntea_id": "6af718586ec7e470093e1a3d",
+  "stem": "Explain why the model of unlimited bacterial growth is not realistic, both for a bacterial culture in a Petri dish and for populations in nature.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure. Your answer doesn't yet address why unlimited growth is unrealistic, either in the Petri dish or in nature. Take another look at the limits on growth in each setting and at how they differ between a closed dish and a natural habitat.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:02.509000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The unlimited growth model assumes the culture keeps growing forever. This is unrealistic because the space in the Petri dish is limited, so the population cannot increase without bound.",
+      "syntea_feedback": "You explained correctly what the unlimited growth model assumes and why the limited space in a Petri dish stops unbounded growth. You're still missing the second part of the question: why the model is unrealistic for populations in nature. There, limited resources such as food and water also restrict growth, in addition to space. Take another look at how limiting factors shape natural populations.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The unlimited growth model assumes the culture keeps growing forever. This is unrealistic because the space in the Petri dish is limited, so the population cannot increase without bound. In nature, besides limited space, scarcity of resources such as food and water shortages also restricts the population, so growth is limited rather than unlimited.ity",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

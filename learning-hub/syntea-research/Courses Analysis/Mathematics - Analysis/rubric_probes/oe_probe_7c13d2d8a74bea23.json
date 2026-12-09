@@ -1,0 +1,54 @@
+{
+  "question_id": "7c13d2d8a74bea23",
+  "syntea_id": "6af1e4177f5ccbdbf0a7dca4",
+  "stem": "Let f: ℝ → ℝ₊, f(x) = |x| and g: ℝ → ℝ, g(x) = 2x − 6. Evaluate both possible compositions of f and g at the input value −4 and state what the comparison demonstrates about composing functions.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet contain any of the key parts: the two composition values at −4, and the conclusion about what the comparison shows. Take another look at how to evaluate compositions from the inside out, and at whether the order of the functions changes the result.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Calculating from the inside to the outside:\n(g ∘ f)(−4) = g(f(−4)) = g(|−4|) = g(4) = 2·4 − 6 = 2. (f ∘ g)(−4) = f(g(−4)) = f(2·(−4) − 6) = f(−14) = |−14| = 14.",
+      "syntea_feedback": "Both compositions are calculated correctly and step by step: (g ∘ f)(−4) = 2 and (f ∘ g)(−4) = 14. You're still missing the second part of the question: you don't state that the two results differ, so the order of composition matters and composition is not commutative. Also explain why they differ: the absolute value removes the sign before g in one case, but is applied after g has already produced a negative value in the other. Take another look at what the comparison of the two results tells you about composing functions.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:00.850000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Calculating from the inside to the outside:\n(g ∘ f)(−4) = g(f(−4)) = g(|−4|) = g(4) = 2·4 − 6 = 2.\n(f ∘ g)(−4) = f(g(−4)) = f(2·(−4) − 6) = f(−14) = |−14| = 14.\nThe two results (2 and 14) are different, which demonstrates that the order of the functions in a composition matters: the composition of functions is not commutative, so g ∘ f and f ∘ g are in general different functions. Here the difference arises because in one case the absolute value is taken first (removing the sign before the linear function is applied) and in the other case the absolute value is taken only after the linear function has produced a negative value.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:12.597000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Calculating from the inside to the outside:\n(g ∘ f)(−4) = g(f(−4)) = g(|−4|) = g(4) = 2·4 − 6 = 2.\n(f ∘ g)(−4) = f(g(−4)) = f(2·(−4) − 6) = f(−14) = |−14| = 14.\nThe two results (2 and 14) are different, which demonstrates that the order of the functions in a composition matters: the composition of functions is not commutative, so g ∘ f and f ∘ g are in general different functions. Here the difference arises because in one case the absolute value is taken first (removing the sign before the linear function is applied) and in the other case the absolute value is taken only after the linear function has produced a negative value.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Calculating from the inside to the outside:\n(g ∘ f)(−4) = g(f(−4)) = g(|−4|) = g(4) = 2·4 − 6 = 2.\n(f ∘ g)(−4) = f(g(−4)) = f(2·(−4) − 6) = f(−14) = |−14| = 14.\nThe two results (2 and 14) are different, which demonstrates that the order of the functions in a composition matters: the composition of functions is not commutative, so g ∘ f and f ∘ g are in general different functions. Here the difference arises because in one case the absolute value is taken first (removing the sign before the linear function is applied) and in the other case the absolute value is taken only after the linear function has produced a negative value.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

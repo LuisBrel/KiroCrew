@@ -1,0 +1,36 @@
+{
+  "question_id": "16ff624990e12f22",
+  "syntea_id": "6af718586ec7e470093e1a41",
+  "stem": "Show that the constant function y(t) = K is a special solution of the equation y'(t) + c·y(t) = c·K.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you are, and that's a fine starting point. The answer doesn't yet work through the problem, so none of the key steps appear: the derivative of a constant function, and substituting into the equation to check that both sides match. Take another look at how to verify a solution by substituting it into a differential equation, then try the steps again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:53.093000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "If y(t) = K is constant, then its derivative is y'(t) = 0. Inserting into the equation gives 0 + c·K = c·K, which is a true statement.",
+      "syntea_feedback": "You correctly noted that a constant function has derivative y'(t) = 0, and you substituted it into the equation to get the true statement 0 + c·K = c·K. You're still missing the concluding step: state that y(t) = K therefore satisfies the equation and is a special solution, y_s(t) = K. Take another look at how a verification ends, by linking the true statement back to what you set out to show.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "If y(t) = K is constant, then its derivative is y'(t) = 0. Inserting into the equation gives 0 + c·K = c·K, which is a true statement. Therefore y(t) = K satisfies the equation and is a special solution: y_s(t) = K.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:02.007000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

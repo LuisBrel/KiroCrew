@@ -1,0 +1,90 @@
+{
+  "question_id": "4593b099e123eaa5",
+  "syntea_id": "6af1e52f0c6f1f309aa6a5d1",
+  "stem": "A municipality budgets its winter road clearing: in the first year the cost is 400 monetary units and in each following year it is 25 units higher than in the preceding year. The treasurer wants to know the total cost over the first 20 years, and also asks whether a single fund of 50,000 units could, in principle, cover the clearing costs for an unlimited number of years. Work out the 20-year total and justify your verdict on the unlimited-time question.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, and looking up the formula is a sensible next step. Your answer doesn't yet give the 20-year total, and it doesn't say whether 50,000 units could cover unlimited years or why. Take another look at arithmetic sequences and series, and at when an infinite series converges.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:04.841000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.",
+      "syntea_feedback": "Your 20-year calculation is correct: you identified the arithmetic sequence, found a_20 = 875 and got s_20 = 12,750. You're still missing the second half of the question, the verdict on unlimited time. You need to state that the series diverges because the annual costs are increasing and unbounded, so they are not a null sequence. You also need to conclude that no finite fund, including 50,000 units, can cover unlimited years. Take another look at the convergence criterion for infinite series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:27.782000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.",
+      "syntea_feedback": "Your 20-year calculation is spot on: identifying the arithmetic sequence, finding a_20 = 875, and getting s_20 = 12,750 are all correct. Your answer stops there, though, and doesn't address the second part of the question. You're still missing a verdict on the unlimited-time case (whether a finite fund can cover it) and the justification: the terms keep growing and are not a null sequence, so the series diverges. Take another look at convergence of infinite series and why the terms must tend to 0 for a series to converge.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.",
+      "syntea_feedback": "You set up the arithmetic sequence correctly and calculated the 20-year total of 12,750 units accurately, including the last term of 875 and the partial sum. Your answer stops there, though, and leaves out the second part of the question: whether a fund of 50,000 units could cover an unlimited number of years. You still need to say that the annual costs increase without bound and are not a null sequence, so the series diverges and no finite fund is enough. Take another look at the convergence criterion for infinite series, which requires the terms to tend to 0.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.",
+      "syntea_feedback": "Your 20-year calculation is spot on: the arithmetic sequence, a_20 = 875 and s_20 = 12,750 are all correct, and you noticed that the fund covers that period. Your answer doesn't address the second part yet, though: whether 50,000 units could cover an unlimited number of years. You're still missing the verdict that no finite fund suffices, and the reason, which is that the annual costs grow without bound (they are not a null sequence), so the series diverges. Take another look at convergence of infinite series and the condition that the terms must tend to 0.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.",
+      "syntea_feedback": "You set up the arithmetic sequence correctly and calculated the 20-year total of 12,750 units, including a_20 = 875 and the partial sum formula. Your answer stops there, though, and the second part of the question is missing: whether 50,000 units could cover the costs for unlimited time. You still need to state that the annual costs keep increasing and do not approach 0, so the series diverges and no finite fund is enough. Take another look at the convergence criterion for infinite series, which says the terms must tend to 0.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:15.056000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.\n\nFor an unlimited number of years, however, no finite fund suffices. Since d = 25 > 0, the sequence of annual costs is strictly monotone increasing and unbounded; in particular it is not a null sequence. An infinite series can only converge if the terms being added converge to 0 themselves, so this series diverges — the sum of ever larger summands grows without bound. Hence the total cost exceeds any fixed amount after sufficiently many years, and the claim that 50,000 units could cover the costs for unlimited time is false.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:00.112000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.\n\nFor an unlimited number of years, however, no finite fund suffices. Since d = 25 > 0, the sequence of annual costs is strictly monotone increasing and unbounded; in particular it is not a null sequence. An infinite series can only converge if the terms being added converge to 0 themselves, so this series diverges — the sum of ever larger summands grows without bound. Hence the total cost exceeds any fixed amount after sufficiently many years, and the claim that 50,000 units could cover the costs for unlimited time is false.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:12.210000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The annual costs form an arithmetic sequence, because the difference of two consecutive elements is constant: a_1 = 400 and d = 25, so a_n = 400 + (n – 1) · 25. For 20 years the last term is a_20 = 400 + 19 · 25 = 875. The total cost is the 20th partial sum of the corresponding arithmetic series: s_20 = (20/2) · (a_1 + a_20) = 10 · (400 + 875) = 12,750 monetary units. So the 20-year total is 12,750 units, which the fund of 50,000 would easily cover for that period.\n\nFor an unlimited number of years, however, no finite fund suffices. Since d = 25 > 0, the sequence of annual costs is strictly monotone increasing and unbounded; in particular it is not a null sequence. An infinite series can only converge if the terms being added converge to 0 themselves, so this series diverges — the sum of ever larger summands grows without bound. Hence the total cost exceeds any fixed amount after sufficiently many years, and the claim that 50,000 units could cover the costs for unlimited time is false.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

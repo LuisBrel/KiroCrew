@@ -1,0 +1,36 @@
+{
+  "question_id": "9bdee19876545f76",
+  "syntea_id": "6af1e351ef1df6c1f00b58ab",
+  "stem": "How often must a function be differentiable for the full curve sketching procedure, and which derivatives are needed?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you spot where to study. Your answer doesn't yet say how many times the function must be differentiable or which derivatives are involved. Take another look at the role of the first, second and third derivatives in curve sketching.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:02.509000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function must be differentiable at least three times, i.e.",
+      "syntea_feedback": "You correctly state that the function must be differentiable at least three times. Your answer breaks off after \"i.e.\", so it never names the derivatives needed: the first, second and third derivatives. Review which derivative is used for which step of curve sketching, such as extrema, inflection points and the check for turning points.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:00.850000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function must be differentiable at least three times, i.e. the first, second and third derivatives f'(x), f''(x) and f'''(x) must exist.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

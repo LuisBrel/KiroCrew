@@ -1,0 +1,36 @@
+{
+  "question_id": "1668bc94a015dd22",
+  "syntea_id": "6af1e392b9a1f56c8cca643c",
+  "stem": "Give the formula for the arc length L of a curve described by f(x) on the interval [a, b].",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, and it's fine to want to check a formula. Your answer doesn't yet give the arc length formula, the use of the first derivative f'(x), or the integral over [a, b]. Take another look at the arc length of a curve in your course material and try writing the formula as an integral.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:59.087000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The arc length is L = ∫ from a to b of √(1 + (f'(x))²) dx.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The arc length is L = ∫ from a to b of √(1 + (f'(x))²) dx. One therefore needs the first derivative f'(x) of the function, squares it, adds 1, takes the square root and integrates this expression over the interval [a, b].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

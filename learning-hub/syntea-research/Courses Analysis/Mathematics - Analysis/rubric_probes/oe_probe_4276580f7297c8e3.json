@@ -1,0 +1,90 @@
+{
+  "question_id": "4276580f7297c8e3",
+  "syntea_id": "6af1e4c6c75ea670a5d11968",
+  "stem": "An analyst discovers that both functions y(x) = 3·e^(0.5x) and y(x) = −7·e^(0.5x) satisfy one and the same first-order differential equation. Determine this differential equation and explain why two different functions can both be called its solutions.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and that honesty helps you target your studying. Your answer doesn't yet state the differential equation or explain why both functions solve it, so there's nothing to award points for here. Revisit first-order linear differential equations, especially how the general solution y = a·e^(cx) contains a free constant, and try differentiating both functions to see what they have in common.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:30.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation).",
+      "syntea_feedback": "You found the differential equation correctly: y' = 0.5y, with a clean derivation and the right classification as linear, homogeneous and first-order. Your answer still leaves out the second part of the question, which asks why two different functions can both be solutions. You still need to say that the equation holds for every value of the factor a, so the solution is a whole family y(x) = a·e^(0.5x) and the two functions are members with a = 3 and a = −7. You also need to say that the solution is only unique once an extra condition such as an initial value y(0) is given. Take another look at general versus particular solutions and initial value problems.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation).",
+      "syntea_feedback": "You found the correct differential equation, y' = 0.5y, and showed clearly how differentiating y = a·e^(0.5x) leads to it. The second part of the question is still missing: you don't explain why two different functions can both be solutions. Two points are open: the equation holds for every value of a, so the solution is a whole family y(x) = a·e^(0.5x) with a ∈ ℝ, and 3 and −7 are just two members of it. Also, the solution is not unique unless an extra condition such as an initial value y(0) is given. Take another look at general versus particular solutions and initial value problems.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation).",
+      "syntea_feedback": "You correctly identified the form a·e^(0.5x), derived y' = 0.5y, and classified it as a linear homogeneous first-order equation. Your answer doesn't yet explain why two different functions can both be solutions: the equation holds for every value of a, so the solutions form a family y(x) = a·e^(0.5x) with a ∈ ℝ, and 3 and −7 are just two members. You also don't mention that the solution is only unique once an extra condition such as an initial value y(0) is given. Take another look at general versus particular solutions and initial value problems.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation).",
+      "syntea_feedback": "You found the differential equation y' = 0.5y correctly, and your derivation from the form a·e^(0.5x) is clear. Your answer doesn't yet explain why two different functions can both be solutions: the equation holds for every value of the factor a, so the solutions form a whole family (the general solution), and a = 3 and a = −7 are two members of it. It also needs to say that the solution is not unique unless an extra condition such as an initial value y(0) is given. Take another look at the difference between the general solution and a particular solution.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:57.471000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation).",
+      "syntea_feedback": "You identified the differential equation correctly: y' = 0.5y, including the derivation and the classification as linear homogeneous first-order. The second part of the question is still missing, though. You don't explain why two different functions can both be solutions: the equation holds for every value of the factor a, so the solutions form a whole family y(x) = a·e^(0.5x) with a ∈ ℝ, and 3 and −7 are just two members. You also don't mention that the solution only becomes unique with an additional condition such as an initial value y(0). Take another look at general versus particular solutions and initial value problems.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:11.939000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation). Any function whose derivative satisfies the equation is a solution, and here the equation is fulfilled for every value of the factor a. The general solution is therefore the whole set of functions y(x) = a·e^(0.5x), a ∈ ℝ; the two given functions are just two members of this family (a = 3 and a = −7). The solution is thus not unique — uniqueness would only follow from an additional condition such as an initial value y(0).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation). Any function whose derivative satisfies the equation is a solution, and here the equation is fulfilled for every value of the factor a. The general solution is therefore the whole set of functions y(x) = a·e^(0.5x), a ∈ ℝ; the two given functions are just two members of this family (a = 3 and a = −7). The solution is thus not unique — uniqueness would only follow from an additional condition such as an initial value y(0).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:09.097000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both functions have the form y(x) = a·e^(cx) with c = 0.5 and a = 3 resp. a = −7. Differentiating gives y'(x) = 0.5·a·e^(0.5x) = 0.5·y(x), so the differential equation is y' = 0.5y (equivalently y' − 0.5y = 0, a linear homogeneous first-order equation). Any function whose derivative satisfies the equation is a solution, and here the equation is fulfilled for every value of the factor a. The general solution is therefore the whole set of functions y(x) = a·e^(0.5x), a ∈ ℝ; the two given functions are just two members of this family (a = 3 and a = −7). The solution is thus not unique — uniqueness would only follow from an additional condition such as an initial value y(0).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:12.593000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

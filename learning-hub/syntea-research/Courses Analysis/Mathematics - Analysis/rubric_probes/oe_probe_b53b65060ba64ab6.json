@@ -1,0 +1,72 @@
+{
+  "question_id": "b53b65060ba64ab6",
+  "syntea_id": "6af1e3b20c6f1f309aa6a506",
+  "stem": "An infinite series is formed from the sequence a_n = (1 + 2/n)^n for all n ∈ ℕ. Determine whether this series can converge, justifying your answer through an analysis of the underlying sequence (a_n).",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you got stuck. Your answer doesn't yet address the key points: the limit of the sequence, whether it is a null sequence, and what that means for the series. Take another look at the necessary condition for series convergence and at the limit theorem for (1 + x/n)^n.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:49.160000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge.",
+      "syntea_feedback": "You analyzed the sequence well: the limit e^2, boundedness, the limit not being 0, and the necessary condition that the summands must form a null sequence are all correct. What's still missing is the explicit conclusion that the series cannot converge and therefore diverges, along with the reason that the partial sums keep growing by roughly 7.389 per step. Also state clearly that convergence or boundedness of the sequence alone says nothing about the series. Take another look at how the divergence (nth-term) test leads to a final answer to the question.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:20.750000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge.",
+      "syntea_feedback": "You analysed the sequence well: the limit e^2, boundedness, the fact that it is not a null sequence, and the necessary condition for series convergence are all correct. What's still missing is the final conclusion: you never state that the series therefore cannot converge and diverges. You also don't explain that the partial sums keep growing by roughly 7.389 per term and so grow without bound. Take another look at how the necessary condition (summands must tend to 0) leads directly to divergence of the series.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:50.623000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge. Since the summands here approach about 7.389, each additional partial sum increases by roughly that amount, so the partial sums grow without bound. Therefore the series cannot converge; it diverges. Note that convergence (and boundedness) of the underlying sequence alone says nothing in favour of the series: what matters is whether its limit is 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:37.831000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge. Since the summands here approach about 7.389, each additional partial sum increases by roughly that amount, so the partial sums grow without bound. Therefore the series cannot converge; it diverges. Note that convergence (and boundedness) of the underlying sequence alone says nothing in favour of the series: what matters is whether its limit is 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge. Since the summands here approach about 7.389, each additional partial sum increases by roughly that amount, so the partial sums grow without bound. Therefore the series cannot converge; it diverges. Note that convergence (and boundedness) of the underlying sequence alone says nothing in favour of the series: what matters is whether its limit is 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:14.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence itself is convergent: by the limit theorem lim (1 + x/n)^n = e^x with x = 2, we get lim a_n = e^2 ≈ 7.389. Being convergent, the sequence is also bounded. However, its limit value is not 0, so (a_n) is not a null sequence. A necessary condition for the convergence of an infinite series is that the sequence whose elements are added is a null sequence — only if the summands themselves tend to 0 can the sum converge. Since the summands here approach about 7.389, each additional partial sum increases by roughly that amount, so the partial sums grow without bound. Therefore the series cannot converge; it diverges. Note that convergence (and boundedness) of the underlying sequence alone says nothing in favour of the series: what matters is whether its limit is 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:54.133000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

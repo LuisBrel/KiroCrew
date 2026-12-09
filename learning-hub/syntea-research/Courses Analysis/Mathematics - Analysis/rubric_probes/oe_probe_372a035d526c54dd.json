@@ -1,0 +1,36 @@
+{
+  "question_id": "372a035d526c54dd",
+  "syntea_id": "6af718396ec7e470093e1a3b",
+  "stem": "Describe illustratively what it means for a function to be continuous.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and it's fine to flag that. Your answer doesn't describe continuity yet, so none of the key ideas are covered: the picture of a graph drawn without lifting the pencil, no jumps, and the restriction to the domain. Take another look at the intuitive meaning of continuity and try describing it as a graph you can draw in one go.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:42.922000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Illustratively, a function is continuous if its graph can be drawn in one go without lifting the pencil, i.e. the graph forms an uninterrupted curve within the domain and has no jumps.",
+      "syntea_feedback": "You described the pencil idea well: the graph can be drawn in one go, forms an uninterrupted curve and has no jumps. You're still missing one important point: continuity only applies to x-values where the function is defined, so points outside the domain are excluded from the start. Take another look at how the domain limits what \"continuous\" means.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:30.810000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Illustratively, a function is continuous if its graph can be drawn in one go without lifting the pencil, i.e. the graph forms an uninterrupted curve within the domain and has no jumps. This applies only to the x-values for which the function is defined; points where the function is undefined must be excluded from the outset.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:31.757000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

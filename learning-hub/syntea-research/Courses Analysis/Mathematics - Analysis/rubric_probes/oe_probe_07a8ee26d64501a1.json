@@ -1,0 +1,63 @@
+{
+  "question_id": "07a8ee26d64501a1",
+  "syntea_id": "6af1e48dcebc6ca8ea195e26",
+  "stem": "A cost function is given by f(x) = x³ − 2x + 5. Determine its Taylor series at the expansion point x = 0 and justify why this expansion reproduces the function exactly for every real x, not just close to x = 0.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps pinpoint where to focus. Your answer doesn't yet give the Taylor coefficients or the series, and it doesn't explain why the expansion is exact for every x. Take another look at how Taylor coefficients come from derivatives at the expansion point, and at what happens to the derivatives of a polynomial.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:14.982000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Taylor coefficients at the expansion point 0 are a_k = f^(k)(0)/k!. The derivatives are f'(x) = 3x² − 2, f''(x) = 6x, f'''(x) = 6, and f^(4)(x) = 0, with all further derivatives also zero (each differentiation of a polynomial lowers the degree of every summand by 1 until only a constant is left). Evaluating at x = 0: f(0) = 5, f'(0) = −2, f''(0) = 0, f'''(0) = 6. Hence a_0 = 5/0! = 5, a_1 = −2/1! = −2, a_2 = 0/2!",
+      "syntea_feedback": "You set up the Taylor coefficient formula correctly, computed all the derivatives, and evaluated them at 0, which is solid work. Your answer stops mid-sentence at a_2, so you're still missing a few important points: the coefficient a_3 = 1 and the vanishing of all coefficients for k ≥ 4, the resulting series 5 − 2x + x³, and the justification that the series terminates and so equals f exactly for every real x. Take another look at how a finite number of nonzero derivatives turns the Taylor series into a polynomial identical to f.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:18.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Taylor coefficients at the expansion point 0 are a_k = f^(k)(0)/k!. The derivatives are f'(x) = 3x² − 2, f''(x) = 6x, f'''(x) = 6, and f^(4)(x) = 0, with all further derivatives also zero (each differentiation of a polynomial lowers the degree of every summand by 1 until only a constant is left). Evaluating at x = 0: f(0) = 5, f'(0) = −2, f''(0) = 0, f'''(0) = 6. Hence a_0 = 5/0! = 5, a_1 = −2/1! = −2, a_2 = 0/2!",
+      "syntea_feedback": "You set up the Taylor coefficient formula correctly, and your derivatives and values at x = 0 are right, including a_0 = 5 and a_1 = −2. Your answer stops mid-way, though, and you're still missing a few important points: the coefficients a_2 = 0 and a_3 = 1 (with a_k = 0 for k ≥ 4), the resulting series 5 − 2x + x³, and the justification that the series terminates, so it equals f(x) exactly for every real x. Take another look at how vanishing higher derivatives make the Taylor series a finite polynomial identical to f.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor coefficients at the expansion point 0 are a_k = f^(k)(0)/k!. The derivatives are f'(x) = 3x² − 2, f''(x) = 6x, f'''(x) = 6, and f^(4)(x) = 0, with all further derivatives also zero (each differentiation of a polynomial lowers the degree of every summand by 1 until only a constant is left). Evaluating at x = 0: f(0) = 5, f'(0) = −2, f''(0) = 0, f'''(0) = 6. Hence a_0 = 5/0! = 5, a_1 = −2/1! = −2, a_2 = 0/2! = 0, a_3 = 6/3! = 1, and a_k = 0 for all k ≥ 4. The Taylor series is therefore 5 − 2x + x³, which is exactly f(x). The expansion is exact everywhere because all derivatives from the fourth on vanish, so every coefficient beyond k = 3 is zero and the series terminates — it is a finite polynomial identical to f. The usual loss of accuracy far away from the expansion point only occurs when infinitely many higher-order terms are truncated, which is not the case here.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:37.831000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor coefficients at the expansion point 0 are a_k = f^(k)(0)/k!. The derivatives are f'(x) = 3x² − 2, f''(x) = 6x, f'''(x) = 6, and f^(4)(x) = 0, with all further derivatives also zero (each differentiation of a polynomial lowers the degree of every summand by 1 until only a constant is left). Evaluating at x = 0: f(0) = 5, f'(0) = −2, f''(0) = 0, f'''(0) = 6. Hence a_0 = 5/0! = 5, a_1 = −2/1! = −2, a_2 = 0/2! = 0, a_3 = 6/3! = 1, and a_k = 0 for all k ≥ 4. The Taylor series is therefore 5 − 2x + x³, which is exactly f(x). The expansion is exact everywhere because all derivatives from the fourth on vanish, so every coefficient beyond k = 3 is zero and the series terminates — it is a finite polynomial identical to f. The usual loss of accuracy far away from the expansion point only occurs when infinitely many higher-order terms are truncated, which is not the case here.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:16.270000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor coefficients at the expansion point 0 are a_k = f^(k)(0)/k!. The derivatives are f'(x) = 3x² − 2, f''(x) = 6x, f'''(x) = 6, and f^(4)(x) = 0, with all further derivatives also zero (each differentiation of a polynomial lowers the degree of every summand by 1 until only a constant is left). Evaluating at x = 0: f(0) = 5, f'(0) = −2, f''(0) = 0, f'''(0) = 6. Hence a_0 = 5/0! = 5, a_1 = −2/1! = −2, a_2 = 0/2! = 0, a_3 = 6/3! = 1, and a_k = 0 for all k ≥ 4. The Taylor series is therefore 5 − 2x + x³, which is exactly f(x). The expansion is exact everywhere because all derivatives from the fourth on vanish, so every coefficient beyond k = 3 is zero and the series terminates — it is a finite polynomial identical to f. The usual loss of accuracy far away from the expansion point only occurs when infinitely many higher-order terms are truncated, which is not the case here.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

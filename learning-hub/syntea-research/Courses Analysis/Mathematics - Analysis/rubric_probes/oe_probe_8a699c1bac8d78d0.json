@@ -1,0 +1,36 @@
+{
+  "question_id": "8a699c1bac8d78d0",
+  "syntea_id": "6af1e30b869a90aeb96e3d31",
+  "stem": "What is the harmonic series, and what does it show about the condition that the underlying sequence must be a null sequence?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet cover what the harmonic series is, whether it converges or diverges, or what it shows about the null-sequence condition. Take another look at the series built from 1/n and at why a null sequence alone is not enough for a series to converge.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:03.079000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The harmonic series is the infinite series formed from the sequence e_n = 1/n, i.e. Σ (i = 1 to ∞) 1/i = 1 + 1/2 + 1/3 + 1/4 + ...",
+      "syntea_feedback": "You described the harmonic series correctly as the series built from e_n = 1/n, including the sum notation. Two key points are still missing: the harmonic series diverges because its partial sums grow without bound, and this shows that being a null sequence is only necessary, not sufficient, for convergence. Take another look at the link between null sequences and convergence of series.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:41.215000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The harmonic series is the infinite series formed from the sequence e_n = 1/n, i.e. Σ (i = 1 to ∞) 1/i = 1 + 1/2 + 1/3 + 1/4 + ... Its partial sums grow without any bound, so the harmonic series diverges (its value is infinite). This shows that the null-sequence condition is only necessary, not sufficient, for convergence: although 1/n is a null sequence, the corresponding series still diverges.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:55.502000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

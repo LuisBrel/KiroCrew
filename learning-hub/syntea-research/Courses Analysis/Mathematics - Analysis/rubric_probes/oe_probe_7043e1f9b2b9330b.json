@@ -1,0 +1,36 @@
+{
+  "question_id": "7043e1f9b2b9330b",
+  "syntea_id": "6af1e36fdd032ad86e3632f2",
+  "stem": "How is the area determined when the function lies completely below the x-axis on the integration interval?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say what happens to the definite integral when the function lies below the x-axis, or how to get the area from it. Take another look at the sign of the definite integral for negative function values and how it relates to area.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:14.982000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "If the function runs below the x-axis (in the negative y-range) over the whole interval, the definite integral computed with the main theorem comes out negative. Since an area content cannot be negative, this contradicts the interpretation as an area; therefore the absolute value (amount) of the calculated definite integral is taken and reported as the area.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "If the function runs below the x-axis (in the negative y-range) over the whole interval, the definite integral computed with the main theorem comes out negative. Since an area content cannot be negative, this contradicts the interpretation as an area; therefore the absolute value (amount) of the calculated definite integral is taken and reported as the area. For example, a definite integral of −20 corresponds to an area of |−20| = 20 area units.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "44cdf37127477e79",
+  "syntea_id": "6af1e30fad1498dbc5adc288",
+  "stem": "What characterizes a geometric sequence, and what is its general formula?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and that's a good starting point for review. Your answer doesn't yet state the constant quotient between consecutive terms or the general formula for a geometric sequence. Take another look at how geometric sequences are defined and how the n-th term is built from the first term.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A geometric sequence is a sequence in which the quotient q of two consecutive elements is constant for all elements, i.e. q = a_{n+1}/a_n gives the same number for every n.",
+      "syntea_feedback": "You describe the defining property of a geometric sequence correctly: the quotient q of consecutive elements stays constant. Your answer is still missing the general formula a_n = a_1 · q^(n–1), which was the second part of the question. Take another look at how the first element and the quotient q give you any element of the sequence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:56.084000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A geometric sequence is a sequence in which the quotient q of two consecutive elements is constant for all elements, i.e. q = a_{n+1}/a_n gives the same number for every n. Its general formula is a_n = a_1 · q^(n–1), where a_1 is the first element and q the constant quotient.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "42a0856e71ae1d6d",
+  "syntea_id": "6af1e303dd032ad86e3632cd",
+  "stem": "State the condition under which a function f: A → B is called surjective and describe what this means in words.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state any part of the surjectivity condition or its meaning in words. Take another look at how surjectivity relates to the co-domain and to the inputs that map onto it.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:07.920000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function f: A → B is surjective if for each y in the co-domain B there exists at least one x in the domain A with y = f(x).",
+      "syntea_feedback": "You stated the formal condition correctly: for every y in B there is at least one x in A with y = f(x). The question also asks you to describe what this means in words, and that part is missing: every element of the co-domain must be hit by at least one input, so no element of B is left without an arrow pointing to it. Take another look at how to explain a formal definition in plain language.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function f: A → B is surjective if for each y in the co-domain B there exists at least one x in the domain A with y = f(x). In words: every element of the co-domain must be hit by at least one input value; there must be no element of B to which no arrow from the domain points.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:19.014000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

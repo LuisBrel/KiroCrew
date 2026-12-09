@@ -1,0 +1,54 @@
+{
+  "question_id": "f5b449fdb7a70db8",
+  "syntea_id": "6af1e39cfb55c0f74589d578",
+  "stem": "Decide whether the function f(x) = x/(x² − 4) possesses local extreme values and justify your conclusion by combining the determination of its domain with the analysis of its first derivative.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and admitting uncertainty is a fine starting point. The answer doesn't yet cover any of the key points: the domain (where the denominator vanishes), the derivative via the quotient rule, and the conclusion about extreme values. Take another look at how to find the domain of a fraction and how to apply the quotient rule, then check whether the derivative can ever equal zero.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x² − 4 becomes zero at x = 2 and x = −2, so these values must be excluded. The domain is ℝ \\ {−2, 2}, and x = ±2 are singularities, i.e. points where the function is not defined and in whose immediate vicinity the function values tend to infinity. Derivative by the quotient rule with f₁(x) = x, f₁'(x) = 1 and f₂(x) = x² − 4, f₂'(x) = 2x:\nf'(x) = [(x² − 4)·1 − x·2x]/(x² − 4)² = (x² − 4 − 2x²)/(x² − 4)² = −(x² + 4)/(x² − 4)². Candidates for extreme values require f'(x) = 0, which means the numerator must vanish.",
+      "syntea_feedback": "You handled the domain and singularities well and applied the quotient rule correctly, reaching f'(x) = −(x² + 4)/(x² − 4)² and the condition that the numerator must vanish. Your answer stops before the conclusion, so you're still missing a few important points: (1) you don't show that −(x² + 4) is never zero, so f' has no zeros; (2) you don't conclude that there is no local maximum or minimum; (3) you don't note that f' < 0 on the domain, so f is strictly decreasing on each interval. Take another look at how to finish a first-derivative analysis by checking whether the candidate condition f'(x) = 0 can actually be met.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x² − 4 becomes zero at x = 2 and x = −2, so these values must be excluded. The domain is ℝ \\ {−2, 2}, and x = ±2 are singularities, i.e. points where the function is not defined and in whose immediate vicinity the function values tend to infinity. Derivative by the quotient rule with f₁(x) = x, f₁'(x) = 1 and f₂(x) = x² − 4, f₂'(x) = 2x:\nf'(x) = [(x² − 4)·1 − x·2x]/(x² − 4)² = (x² − 4 − 2x²)/(x² − 4)² = −(x² + 4)/(x² − 4)². Candidates for extreme values require f'(x) = 0, which means the numerator must vanish.",
+      "syntea_feedback": "You handled the domain, the singularities at x = ±2 and the quotient-rule derivative correctly, and you set up the condition f'(x) = 0 properly. Your answer stops before the conclusion, though. You're still missing these points: (1) the numerator −(x² + 4) is always negative, so f'(x) = 0 has no solution; (2) therefore there is no candidate for an extreme value and no local maximum or minimum; (3) f'(x) < 0 on the whole domain, so f is strictly decreasing on each of the three intervals. Take another look at how to finish the argument once you have set the numerator to zero, and state the final answer to the question.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:22.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x² − 4 becomes zero at x = 2 and x = −2, so these values must be excluded. The domain is ℝ \\ {−2, 2}, and x = ±2 are singularities, i.e. points where the function is not defined and in whose immediate vicinity the function values tend to infinity. Derivative by the quotient rule with f₁(x) = x, f₁'(x) = 1 and f₂(x) = x² − 4, f₂'(x) = 2x:\nf'(x) = [(x² − 4)·1 − x·2x]/(x² − 4)² = (x² − 4 − 2x²)/(x² − 4)² = −(x² + 4)/(x² − 4)². Candidates for extreme values require f'(x) = 0, which means the numerator must vanish.",
+      "syntea_feedback": "You handled the domain and the quotient-rule derivative correctly, including the singularities at x = ±2 and the simplified form f'(x) = −(x² + 4)/(x² − 4)². Your answer stops before the conclusion, though. You're still missing these points: (1) the numerator −(x² + 4) is never zero, so f' has no zeros and there are no extreme value candidates; (2) the final statement that f has no local maximum or minimum; (3) optionally, that f' < 0 on each interval of the domain. Take another look at how to finish the argument after setting f'(x) = 0.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is a fraction, so the domain must be checked: the denominator x² − 4 becomes zero at x = 2 and x = −2, so these values must be excluded. The domain is ℝ \\ {−2, 2}, and x = ±2 are singularities, i.e. points where the function is not defined and in whose immediate vicinity the function values tend to infinity.\n\nDerivative by the quotient rule with f₁(x) = x, f₁'(x) = 1 and f₂(x) = x² − 4, f₂'(x) = 2x:\nf'(x) = [(x² − 4)·1 − x·2x]/(x² − 4)² = (x² − 4 − 2x²)/(x² − 4)² = −(x² + 4)/(x² − 4)².\n\nCandidates for extreme values require f'(x) = 0, which means the numerator must vanish. But −(x² + 4) ≤ −4 < 0 for every real x, so the numerator is never zero and the derivative has no zeros at all. Hence there is no candidate for an extreme value and the function has no local maximum and no local minimum.\n\nIn addition, the denominator (x² − 4)² is positive everywhere on the domain, so f'(x) < 0 throughout: the function is strictly monotonically decreasing on each of the intervals (−∞, −2), (−2, 2) and (2, ∞). The fact that f is not decreasing across the whole real line is caused solely by the two singularities, not by any extreme value.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:15.753000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "2167c2337230835e",
+  "syntea_id": "6af1e368cebc6ca8ea195db3",
+  "stem": "What is meant in a model with several influencing variables by investigating how the result changes when only one of the influencing factors changes?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and it's good that you noticed you need to review this topic. Your answer doesn't yet cover any of the key ideas: varying one factor while holding the others constant, the link to the partial derivative, and the need to also study how the variables interact. Take another look at partial derivatives and how they are used in models with several influencing variables.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:49.160000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It means that one factor is varied while all other influencing factors are kept constant, so that the change of the result (e.g. the temperature) can be attributed to this single factor.",
+      "syntea_feedback": "You correctly describe varying one factor while holding all the others constant, so the change in the result can be attributed to that single factor. You're still missing two points: the link to the partial derivative, and the fact that the interaction of all variables must also be investigated to understand the overall dependencies. Take another look at how partial derivatives relate to this one-factor-at-a-time approach and why it is not enough on its own.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "It means that one factor is varied while all other influencing factors are kept constant, so that the change of the result (e.g. the temperature) can be attributed to this single factor. This corresponds to the idea of the partial derivative. In addition, the interaction of all variables still has to be investigated in order to determine the overall dependencies.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

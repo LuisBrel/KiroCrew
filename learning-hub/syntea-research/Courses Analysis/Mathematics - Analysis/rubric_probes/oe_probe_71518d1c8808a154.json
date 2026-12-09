@@ -1,0 +1,36 @@
+{
+  "question_id": "71518d1c8808a154",
+  "syntea_id": "6af1e346b9a1f56c8cca6421",
+  "stem": "Using the arc length relation on the unit circle, convert an angle of 60° into radian measure.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and noticing that you need the formula is a useful first step. Your answer doesn't yet include the conversion, so there's no formula, calculation or final value in radians to give credit for. Take another look at how an angle's share of the full circle (α/360) relates to the full circumference 2π on the unit circle, then try the calculation for 60°.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:55.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With x = (α/360)·2π and α = 60, we get x = (60/360)·2π = (1/6)·2π = π/3 ≈ 1.047.",
+      "syntea_feedback": "You applied the formula x = (α/360)·2π correctly and got the right value of π/3 ≈ 1.047. The only thing missing is the concluding statement that 60° corresponds to π/3 in radian measure, so the result isn't tied back to the question. Next time, close with that sentence so your answer is complete.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With x = (α/360)·2π and α = 60, we get x = (60/360)·2π = (1/6)·2π = π/3 ≈ 1.047. So 60° corresponds to π/3 in radian measure.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

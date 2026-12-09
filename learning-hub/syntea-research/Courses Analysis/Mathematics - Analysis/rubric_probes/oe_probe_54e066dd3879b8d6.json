@@ -1,0 +1,36 @@
+{
+  "question_id": "54e066dd3879b8d6",
+  "syntea_id": "6af1e38ccd5207c98dd0bd97",
+  "stem": "Classify the Laplace equation u''xx + u''yy = 0 with respect to order and linearity, and justify the order.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up the definitions is a good way to start. Your answer doesn't yet say whether the equation is linear or nonlinear, name its order, or justify the order. Take another look at how order is defined by the highest partial derivative, and at what linearity means for an unknown function and its derivatives.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:05.332000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Laplace equation is a linear partial differential equation of second order.",
+      "syntea_feedback": "You classified the Laplace equation correctly as a linear partial differential equation of second order. The question also asks you to justify the order, and that justification is missing: you need to state that the highest partial derivatives that occur are of second order (u''xx and u''yy). You also don't explain why the equation is linear. Review how the order of a PDE follows from its highest derivative, and how to check linearity.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:13.370000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Laplace equation is a linear partial differential equation of second order. It is of second order because at most partial derivatives of second order (u''xx and u''yy) occur in it, and it is linear because the unknown function and its derivatives appear only linearly.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

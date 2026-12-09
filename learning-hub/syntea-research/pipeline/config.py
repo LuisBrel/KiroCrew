@@ -73,3 +73,36 @@ def classify_and_rename_material(original_name: str, course_code: str = "") -> t
         prefix = f"{course_code}_" if course_code and course_code.lower() not in low else ""
         return "session", f"sessions/Session_{num:02d}_{prefix}{clean_stem}.pdf"
     return "other", f"{clean_stem}.pdf"
+
+
+@dataclass(frozen=True)
+class SynteaCourse:
+    """One Syntea course and where it lives in Learning Hub."""
+    slug: str            # Learning Hub course id (backend/course_catalog.py)
+    code: str            # Syntea / IU course code
+    folder: str          # Courses Analysis/<folder>  (no ':' or '/')
+    syntea_name: str     # the name shown in Syntea's course picker and header
+    study_folder: str    # learning-protocol/input/<study_folder>/study_package.json
+
+
+#: Courses already harvested. Add a new course here (or pass --code/--folder/--syntea-name on the CLI).
+SYNTEA_COURSES: dict[str, SynteaCourse] = {c.slug: c for c in (
+    SynteaCourse("statistics", "DLBDSSPDS01-01", "Statistics - Probability and Descriptive Statistics",
+                 "Statistics - Probability and Descriptive Statistics", "statistics"),
+    SynteaCourse("python", "DLBDSIPWP01", "Introduction to Programming with Python",
+                 "Introduction to Programming with Python", "python_zero_to_ml_ai"),
+    SynteaCourse("cloud-computing", "DLBDSCC01", "Cloud Computing", "Cloud Computing", "cloud_computing"),
+    SynteaCourse("oop-functional-python", "DLBDSOOFPP01", "Object Oriented and Functional Programming with Python",
+                 "Object Oriented and Functional Programming with Python", "oop_functional_python"),
+    SynteaCourse("math-analysis", "DLBDSMFC01", "Mathematics - Analysis", "Mathematics: Analysis", "math_analysis"),
+)}
+
+
+def resolve_course(slug: str, *, code: str = "", folder: str = "", syntea_name: str = "", study_folder: str = "") -> SynteaCourse:
+    """The registered course, with any CLI overrides; a new course needs code, folder and syntea_name."""
+    known = SYNTEA_COURSES.get(slug)
+    if known is None and not (code and folder and syntea_name):
+        raise SystemExit(f"Unknown course {slug!r}: pass --code, --folder and --syntea-name (or add it to SYNTEA_COURSES)")
+    base = known or SynteaCourse(slug, code, folder, syntea_name, study_folder or slug.replace("-", "_"))
+    return SynteaCourse(slug, code or base.code, folder or base.folder, syntea_name or base.syntea_name,
+                        study_folder or base.study_folder)

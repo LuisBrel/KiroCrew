@@ -1,0 +1,54 @@
+{
+  "question_id": "69178d9c7ee15a1c",
+  "syntea_id": "6af1e346b9a1f56c8cca641e",
+  "stem": "On which interval is the cosine function inverted to obtain the arccosine, and what is the monotonic behaviour of the cosine there?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't name the restriction interval or the monotonic behaviour of the cosine on it, so there's nothing to award points for yet. Take another look at how the cosine is restricted so that it becomes invertible, and at what makes a function bijective.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cosine is restricted to the interval [0, π].",
+      "syntea_feedback": "You named the correct interval [0, π], which is the key starting point for defining the arccosine. You're still missing a few important points: the cosine is strictly monotonically decreasing on this interval, and this makes it bijective onto [-1, 1], so the inverse exists with arccos: [-1, 1] → [0, π]. Take another look at why monotonicity and bijectivity are needed for an inverse function.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cosine is restricted to the interval [0, π].",
+      "syntea_feedback": "You correctly named the interval [0, π] on which the cosine is inverted. You're still missing the monotonic behaviour, which the question asks for: the cosine is strictly decreasing there. It also helps to say that this makes it bijective onto [-1, 1], so the inverse arccos: [-1, 1] → [0, π] exists. Take another look at how monotonicity and bijectivity lead to an invertible function.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:26.826000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cosine is restricted to the interval [0, π]. On this interval it is strictly monotonically decreasing and therefore bijective onto [-1, 1], so the inverse function arccosine exists with arccos: [-1, 1] → [0, π].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:19.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cosine is restricted to the interval [0, π]. On this interval it is strictly monotonically decreasing and therefore bijective onto [-1, 1], so the inverse function arccosine exists with arccos: [-1, 1] → [0, π].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:18.846000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

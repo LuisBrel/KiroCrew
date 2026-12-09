@@ -1,0 +1,36 @@
+{
+  "question_id": "96ceb774756fe621",
+  "syntea_id": "6af1e303dd032ad86e3632cf",
+  "stem": "What does it mean for a function to be bijective?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and looking up a definition is a good way to learn it. Your answer doesn't state any of the key ideas yet: it names neither surjectivity nor injectivity, and it doesn't link them to bijectivity. Take another look at the definitions of injective and surjective functions, and at how they combine to make a function bijective.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:08.375000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function f: A → B is bijective if it is both surjective and injective, i.e.",
+      "syntea_feedback": "You correctly named the core idea: a bijective function is both surjective and injective. Your answer stops after \"i.e.\", so it doesn't say what surjective means (every element of the co-domain is reached by at least one argument) or what injective means (different arguments always give different function values). Take another look at the definitions of surjective and injective and try to explain each one in your own words.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function f: A → B is bijective if it is both surjective and injective, i.e. every element of the co-domain is reached by at least one argument (surjective) and different arguments always yield different function values (injective).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:15.608000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

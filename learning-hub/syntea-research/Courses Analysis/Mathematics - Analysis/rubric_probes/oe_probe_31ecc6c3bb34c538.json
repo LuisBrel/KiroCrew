@@ -1,0 +1,36 @@
+{
+  "question_id": "31ecc6c3bb34c538",
+  "syntea_id": "6af1e323cd5207c98dd0bd81",
+  "stem": "Describe the relationship between exponential functions and logarithm functions.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps pinpoint where to focus. Your answer doesn't yet state any link between exponential and logarithm functions, such as how one reverses the other. Take another look at inverse functions and how they relate to bijectivity, then revisit how the logarithm is defined from y = a^x.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:42.064000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Exponential functions (with base a ≠ 1) are bijective, so an inverse function exists in each case. This inverse is the logarithm function to the same base: g(x) = log_a x, which maps from ℝ+\\{0} (the co-domain of the exponential function) to ℝ (its domain).",
+      "syntea_feedback": "You correctly state that exponential functions are bijective, that this gives an inverse, and that the inverse is the logarithm to the same base, including the domain and co-domain mapping. Still missing: how solving y = a^x for x leads to x = log_a y, and the fact that logarithm functions are themselves bijective. Take another look at how the inverse is derived and what it means for the logarithm's own properties.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Exponential functions (with base a ≠ 1) are bijective, so an inverse function exists in each case. This inverse is the logarithm function to the same base: g(x) = log_a x, which maps from ℝ+\\{0} (the co-domain of the exponential function) to ℝ (its domain). Solving y = a^x for x gives x = log_a y. The logarithm functions are themselves bijective as well.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

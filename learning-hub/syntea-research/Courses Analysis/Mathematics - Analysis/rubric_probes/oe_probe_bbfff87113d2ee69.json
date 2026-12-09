@@ -1,0 +1,36 @@
+{
+  "question_id": "bbfff87113d2ee69",
+  "syntea_id": "6af1e3695d73b0806e51733a",
+  "stem": "Explain the role of an initial condition such as y(0) = y₀ in solving a differential equation.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet address the role of an initial condition, so there's nothing to credit here. Take another look at how a general solution contains a free constant and what it means to pin down one specific solution, as in initial value problems.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:31.159000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An initial condition gives a concrete function value, e.g. y(0) = y₀.",
+      "syntea_feedback": "You correctly say that an initial condition gives a concrete function value such as y(0) = y₀. Two key points are still missing: it fixes the free constant in the general solution so that exactly one particular solution is selected, and a problem with such a condition is called an initial value problem. Take another look at how a general solution with a free constant becomes a single particular solution.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An initial condition gives a concrete function value, e.g. y(0) = y₀. It fixes the free constant in the general solution, so that exactly one function out of the whole set of functions is selected — the special (particular) solution that fulfils the condition. Such a task is called an initial value problem.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

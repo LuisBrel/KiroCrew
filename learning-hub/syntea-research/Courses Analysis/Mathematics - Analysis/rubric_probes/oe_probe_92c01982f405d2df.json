@@ -1,0 +1,135 @@
+{
+  "question_id": "92c01982f405d2df",
+  "syntea_id": "6af1e4b7dd032ad86e363375",
+  "stem": "After fish have been moved into it, an aquarium contains 400 fish, although it offers space and food for at most 150 fish. The change in the stock per month is proportional to the difference between this capacity and the current stock, with proportionality constant c = 0.05 per month. Determine after how many months only 200 fish are left and explain why this very differential equation of limited growth is also able to describe a decrease.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet contain any of the key points: the model y' = 0.05·(150 − y) with y₀ = 400, the time of about 32 months, or why the sign of (K − y) lets the equation describe a decrease. Take another look at limited growth and how its solution behaves when the starting value lies above the capacity.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:36.625000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "Your model, the solution of the initial value problem and the calculation of about 32 months are all correct and clearly laid out. The second part of the question is only started: you say the sign of y' depends on K − y, but you don't explain what that means here. You're still missing that 150 − 400 = −250 < 0, so y' is negative and the stock shrinks. You also don't mention that the factor (y₀ − K) is positive and e^{−0.05t} decays, so y falls towards K = 150, which acts as a lower bound. Take another look at how the sign of the difference decides between growth and decrease.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:38.310000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "Your model, the solution of the initial value problem and the result of about 32 months are all correct and clearly worked out. The second part is missing, though: Your answer stops after saying that the sign of y' depends on (K − y). You still need to explain that here 150 − 400 < 0, so y' is negative and the stock shrinks. You should also mention that (y₀ − K) is positive and e^{−0.05t} decays to 0, so y falls towards K = 150, which acts as a lower bound. Take another look at how the sign of the distance to the capacity determines growth or decrease.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "Your model, the solution of the initial value problem and the calculation of about 32 months are all correct and clearly laid out. The second part of the question is only started: you say that the sign of y' depends on (K − y), but you don't finish the argument. You're still missing that 150 − 400 < 0 here, so y' is negative and the stock shrinks. You also haven't said that e^{−0.05t} decays so y(t) falls towards K = 150, which acts as a lower bound. Take another look at how the sign of (K − y) and the factor (y₀ − K) determine whether the solution grows or decreases.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:03.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "You set up the model correctly, solved the initial value problem, and found t ≈ 32 months, so the calculation part is fully right. Your explanation of why the equation also describes a decrease stops after saying that the sign of y' depends on (K − y). You're still missing the key points: here 150 − 400 = −250 is negative, so y' < 0 and the stock shrinks; and K = 150 now acts as a lower bound that y(t) approaches, because the factor (y₀ − K) is positive and e^{−0.05t} decays. Take another look at how the sign of K − y and the limit K determine whether the stock grows or shrinks.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "Your model, the solution of the initial value problem and the calculation of about 32 months are all correct and clearly laid out. The second part of the question is only started: you say the sign of y' depends on (K − y), but you don't finish the thought. You're still missing that here 150 − 400 < 0, so y' is negative and the stock shrinks, and that K = 150 now acts as a lower limit that y(t) approaches because e^{−0.05t} decays to 0. Take another look at how the sign of (K − y) and the factor (y₀ − K) explain decrease as well as growth.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:24.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "You set up the model correctly, solved the initial value problem, and found t ≈ 32 months, which covers the calculation part fully. Your explanation of why the equation also describes a decrease stops after one sentence: the sign of y' depends on (K − y), but you don't apply it to this case. You're still missing a few points: (K − y) = 150 − 400 < 0 here, so y' is negative and the stock shrinks; and K = 150 acts as a lower limit, since e^{−0.05t} decays to 0 and y(t) approaches 150 from above. Take another look at how the sign of (K − y) and the factor (y₀ − K) show the behavior above and below the capacity.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:59.746000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "Your model, the solution of the initial value problem and the calculation of about 32 months are all correct and clearly laid out. The second part of the question is only started, though: you say the sign of y' depends on (K − y), but you don't finish the explanation. You're still missing what that sign means here (150 − 400 < 0, so y' is negative and the stock shrinks) and that y(t) falls towards K = 150, which acts as a lower bound. Take another look at why the factor (y₀ − K) and the decaying exponential make the same equation describe a decrease when the start value lies above the capacity.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150. Setting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2. So after about 32 months (roughly 2 years and 8 months) only 200 fish are left. Why the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y).",
+      "syntea_feedback": "You set up the model correctly, solved the initial value problem, and found that about 32 months pass before only 200 fish are left. The second part is missing most of its explanation, though: you only say that the sign of y' is governed by (K − y). You still need to explain that K − y = 150 − 400 = −250 is negative here, so y' < 0 and the stock shrinks. You should also say that e^{−0.05t} decays to 0, so y falls toward K = 150, which acts as a lower bound. Take another look at how the sign of (K − y) and the factor (y₀ − K) show both growth and decrease in the limited-growth model.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:44.870000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150.\n\nSetting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2.\n\nSo after about 32 months (roughly 2 years and 8 months) only 200 fish are left.\n\nWhy the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y). If the stock lies below the capacity, K − y > 0 and the population grows; if it lies above the capacity, as here (150 − 400 = −250 < 0), y' is negative and the stock shrinks. In the solution this is visible in the factor (y₀ − K): it is positive here, and since the exponential e^{−0.05t} decays to 0, y(t) falls monotonically towards the limit K = 150, which now acts as a lower bound instead of an upper one. The rate of change becomes ever smaller as y approaches K. This is exactly the same structure as in Newton's cooling of a cup of tea, where the \"growth\" is negative and the ambient temperature forms the lower limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150.\n\nSetting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2.\n\nSo after about 32 months (roughly 2 years and 8 months) only 200 fish are left.\n\nWhy the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y). If the stock lies below the capacity, K − y > 0 and the population grows; if it lies above the capacity, as here (150 − 400 = −250 < 0), y' is negative and the stock shrinks. In the solution this is visible in the factor (y₀ − K): it is positive here, and since the exponential e^{−0.05t} decays to 0, y(t) falls monotonically towards the limit K = 150, which now acts as a lower bound instead of an upper one. The rate of change becomes ever smaller as y approaches K. This is exactly the same structure as in Newton's cooling of a cup of tea, where the \"growth\" is negative and the ambient temperature forms the lower limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:00.512000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150.\n\nSetting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2.\n\nSo after about 32 months (roughly 2 years and 8 months) only 200 fish are left.\n\nWhy the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y). If the stock lies below the capacity, K − y > 0 and the population grows; if it lies above the capacity, as here (150 − 400 = −250 < 0), y' is negative and the stock shrinks. In the solution this is visible in the factor (y₀ − K): it is positive here, and since the exponential e^{−0.05t} decays to 0, y(t) falls monotonically towards the limit K = 150, which now acts as a lower bound instead of an upper one. The rate of change becomes ever smaller as y approaches K. This is exactly the same structure as in Newton's cooling of a cup of tea, where the \"growth\" is negative and the ambient temperature forms the lower limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150.\n\nSetting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2.\n\nSo after about 32 months (roughly 2 years and 8 months) only 200 fish are left.\n\nWhy the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y). If the stock lies below the capacity, K − y > 0 and the population grows; if it lies above the capacity, as here (150 − 400 = −250 < 0), y' is negative and the stock shrinks. In the solution this is visible in the factor (y₀ − K): it is positive here, and since the exponential e^{−0.05t} decays to 0, y(t) falls monotonically towards the limit K = 150, which now acts as a lower bound instead of an upper one. The rate of change becomes ever smaller as y approaches K. This is exactly the same structure as in Newton's cooling of a cup of tea, where the \"growth\" is negative and the ambient temperature forms the lower limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Model: y'(t) = 0.05·(150 − y(t)) with K = 150, c = 0.05 and the initial condition y₀ = 400. Rewritten as y'(t) + 0.05·y(t) = 0.05·150 this is a linear non-homogeneous first-order differential equation; its solution of the initial value problem is\n\ny(t) = (y₀ − K)·e^{−ct} + K = (400 − 150)·e^{−0.05t} + 150 = 250·e^{−0.05t} + 150.\n\nSetting y(t) = 200: 250·e^{−0.05t} + 150 = 200 ⟺ 250·e^{−0.05t} = 50 ⟺ e^{−0.05t} = 0.2 ⟺ −0.05t = ln(0.2) ⟺ t = −ln(0.2)/0.05 = ln(5)/0.05 ≈ 1.609/0.05 ≈ 32.2.\n\nSo after about 32 months (roughly 2 years and 8 months) only 200 fish are left.\n\nWhy the limited-growth equation also models a decrease: the sign of y' is governed by the distance (K − y). If the stock lies below the capacity, K − y > 0 and the population grows; if it lies above the capacity, as here (150 − 400 = −250 < 0), y' is negative and the stock shrinks. In the solution this is visible in the factor (y₀ − K): it is positive here, and since the exponential e^{−0.05t} decays to 0, y(t) falls monotonically towards the limit K = 150, which now acts as a lower bound instead of an upper one. The rate of change becomes ever smaller as y approaches K. This is exactly the same structure as in Newton's cooling of a cup of tea, where the \"growth\" is negative and the ambient temperature forms the lower limit.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:05.187000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -456,6 +456,10 @@ def _syntea_section_intelligence(course: str, sec_num: str | None) -> dict | Non
                 "what_to_avoid": (rub.get("what_to_avoid") or [])[:4],
                 "common_fail_traps": (rub.get("common_fail_traps") or [])[:4],
                 "model_answer": rub.get("model_answer"),
+                "probe_evidence": [
+                    {k: p.get(k) for k in ("tier", "score_pct", "syntea_feedback")}
+                    for p in (rub.get("probe_evidence") or [])[:3] if isinstance(p, dict)
+                ],
             }
         return item
 

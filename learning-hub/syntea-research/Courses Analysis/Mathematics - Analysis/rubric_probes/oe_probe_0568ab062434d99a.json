@@ -1,0 +1,72 @@
+{
+  "question_id": "0568ab062434d99a",
+  "syntea_id": "6af1e3e7ef1df6c1f00b58d5",
+  "stem": "A geometric sequence is given by a_n = (–1/2)^(n–1) for all n ∈ ℕ (i.e. 1, –1/2, 1/4, –1/8, ...). Decide whether the infinite series formed from this sequence converges and determine its limit value, justifying your decision with the relevant criterion.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state a decision on convergence, the criterion |q| < 1 with q = –1/2, or the limit value. Take another look at geometric series and the convergence criterion for the quotient q.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:17.080000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met.",
+      "syntea_feedback": "You correctly found q = –1/2, recognised that the sequence alternates, and showed it is a null sequence, so the necessary condition for convergence is met. You're still missing the key part of the question: the criterion |q| < 1 (here |–1/2| = 1/2 < 1) that shows the series converges, and the limit value 1/(1 – q) = 2/3. Take another look at the convergence criterion and the sum formula for geometric series, and note that a null sequence alone does not guarantee that a series converges.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met.",
+      "syntea_feedback": "You correctly found the quotient q = –1/2, recognized that the sequence alternates, and showed it is a null sequence, so the necessary condition for convergence holds. Still missing are the decisive criterion |q| < 1 (here 1/2 < 1) and the conclusion that the series converges, as well as the limit value from the formula 1/(1 – q). Take another look at the convergence criterion for geometric series and the sum formula, since a null sequence alone does not guarantee that the series converges.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met.",
+      "syntea_feedback": "You correctly found the quotient q = –1/2, spotted that the sequence alternates, and showed it is a null sequence, so the necessary condition is met. You're still missing the key steps, though: the criterion |q| < 1 (here 1/2 < 1) that decides convergence of a geometric series, the conclusion that the series converges, and the limit value 1/(1 – q) = 2/3. Take another look at the convergence criterion and the sum formula for geometric series, since a null sequence alone does not guarantee that a series converges.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met. The decisive criterion for a geometric series is |q| < 1; here |–1/2| = 1/2 < 1, so the infinite geometric series converges. Its limit value is 1/(1 – q) = 1/(1 – (–1/2)) = 1/(3/2) = 2/3 ≈ 0.67. Note that the alternating sign does not prevent convergence of the series: only the absolute value of q matters for the criterion (an alternating sequence is simply not monotone, so the theorem 'bounded and monotone implies convergent' cannot be used here).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met. The decisive criterion for a geometric series is |q| < 1; here |–1/2| = 1/2 < 1, so the infinite geometric series converges. Its limit value is 1/(1 – q) = 1/(1 – (–1/2)) = 1/(3/2) = 2/3 ≈ 0.67. Note that the alternating sign does not prevent convergence of the series: only the absolute value of q matters for the criterion (an alternating sequence is simply not monotone, so the theorem 'bounded and monotone implies convergent' cannot be used here).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The constant quotient of two consecutive elements is q = –1/2. Since q < 0, the underlying sequence is alternating (the signs change from element to element), and because its absolute values 1, 1/2, 1/4, ... tend to 0, it is a null sequence, so the necessary condition for convergence of the series is met. The decisive criterion for a geometric series is |q| < 1; here |–1/2| = 1/2 < 1, so the infinite geometric series converges. Its limit value is 1/(1 – q) = 1/(1 – (–1/2)) = 1/(3/2) = 2/3 ≈ 0.67. Note that the alternating sign does not prevent convergence of the series: only the absolute value of q matters for the criterion (an alternating sequence is simply not monotone, so the theorem 'bounded and monotone implies convergent' cannot be used here).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:22.437000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

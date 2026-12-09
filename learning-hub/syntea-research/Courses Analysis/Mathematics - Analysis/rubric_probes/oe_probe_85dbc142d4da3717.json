@@ -1,0 +1,63 @@
+{
+  "question_id": "85dbc142d4da3717",
+  "syntea_id": "6af1e4a5cd5207c98dd0be10",
+  "stem": "The area between the graph of f(x) = x + 2 and the x-axis over the interval [0, 4] is a trapezoid. Calculate this area with the main theorem of differential and integral calculus and confirm the result with the elementary geometric formula for a trapezoid.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and it's fine to ask for help. Your answer doesn't yet include an antiderivative, a definite integral calculation, or the geometric trapezoid check, so there is nothing to award points for yet. Revisit the main theorem of calculus (A = F(b) − F(a)) and the trapezoid area formula, then try both methods on f(x) = x + 2 over [0, 4].",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integration: the integral of a sum can be taken term by term, so an anti-derivative of f(x) = x + 2 is F(x) = ½x² + 2x. With the main theorem,\nA = ∫₀⁴ (x + 2) dx = [½x² + 2x]₀⁴ = (½·16 + 8) − 0 = 8 + 8 = 16 area units. Geometric check: the function is positive on [0, 4], f(0) = 2 and f(4) = 6, so the region is a trapezoid whose two parallel (vertical) sides have lengths 2 and 6 and whose width is 4 − 0 = 4.",
+      "syntea_feedback": "Your integration part is fully correct: you found the antiderivative F(x) = ½x² + 2x and evaluated it to get 16 area units. You also set up the geometric check well by identifying the parallel sides (2 and 6) and the width 4. Still missing: you never apply the trapezoid formula ((2 + 6)/2)·4 = 16, and you don't state that both methods agree. Take another look at how to finish the geometric check and compare it with the integral result.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integration: the integral of a sum can be taken term by term, so an anti-derivative of f(x) = x + 2 is F(x) = ½x² + 2x. With the main theorem,\nA = ∫₀⁴ (x + 2) dx = [½x² + 2x]₀⁴ = (½·16 + 8) − 0 = 8 + 8 = 16 area units. Geometric check: the function is positive on [0, 4], f(0) = 2 and f(4) = 6, so the region is a trapezoid whose two parallel (vertical) sides have lengths 2 and 6 and whose width is 4 − 0 = 4.",
+      "syntea_feedback": "Your integration part is spot on: the anti-derivative, the evaluation from 0 to 4 and the result of 16 area units are all correct, and you set up the trapezoid with parallel sides 2 and 6 and width 4. You're still missing the final step of the geometric check: applying the trapezoid formula ((2 + 6)/2)·4 = 16. You also need to state that both methods give 16, which confirms the result. Take another look at how to complete the confirmation by computing the area with the elementary formula and comparing it to the integral.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:38.792000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration: the integral of a sum can be taken term by term, so an anti-derivative of f(x) = x + 2 is F(x) = ½x² + 2x. With the main theorem,\nA = ∫₀⁴ (x + 2) dx = [½x² + 2x]₀⁴ = (½·16 + 8) − 0 = 8 + 8 = 16 area units.\n\nGeometric check: the function is positive on [0, 4], f(0) = 2 and f(4) = 6, so the region is a trapezoid whose two parallel (vertical) sides have lengths 2 and 6 and whose width is 4 − 0 = 4. Its area is ((2 + 6)/2)·4 = 4·4 = 16 area units.\n\nBoth methods give 16, which confirms that the definite integral reproduces the elementary area formulas for linearly bounded regions. (The integration constant is irrelevant, since it cancels in F(b) − F(a).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration: the integral of a sum can be taken term by term, so an anti-derivative of f(x) = x + 2 is F(x) = ½x² + 2x. With the main theorem,\nA = ∫₀⁴ (x + 2) dx = [½x² + 2x]₀⁴ = (½·16 + 8) − 0 = 8 + 8 = 16 area units.\n\nGeometric check: the function is positive on [0, 4], f(0) = 2 and f(4) = 6, so the region is a trapezoid whose two parallel (vertical) sides have lengths 2 and 6 and whose width is 4 − 0 = 4. Its area is ((2 + 6)/2)·4 = 4·4 = 16 area units.\n\nBoth methods give 16, which confirms that the definite integral reproduces the elementary area formulas for linearly bounded regions. (The integration constant is irrelevant, since it cancels in F(b) − F(a).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration: the integral of a sum can be taken term by term, so an anti-derivative of f(x) = x + 2 is F(x) = ½x² + 2x. With the main theorem,\nA = ∫₀⁴ (x + 2) dx = [½x² + 2x]₀⁴ = (½·16 + 8) − 0 = 8 + 8 = 16 area units.\n\nGeometric check: the function is positive on [0, 4], f(0) = 2 and f(4) = 6, so the region is a trapezoid whose two parallel (vertical) sides have lengths 2 and 6 and whose width is 4 − 0 = 4. Its area is ((2 + 6)/2)·4 = 4·4 = 16 area units.\n\nBoth methods give 16, which confirms that the definite integral reproduces the elementary area formulas for linearly bounded regions. (The integration constant is irrelevant, since it cancels in F(b) − F(a).)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:52.485000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

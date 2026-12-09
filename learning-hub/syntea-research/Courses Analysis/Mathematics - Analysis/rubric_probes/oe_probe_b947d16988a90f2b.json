@@ -1,0 +1,108 @@
+{
+  "question_id": "b947d16988a90f2b",
+  "syntea_id": "6af1e3e50c6f1f309aa6a530",
+  "stem": "A savings plan deposits an amount c_n into an account in year n, where c_n = 50 · (0.9)^(n–1). A bank advisor claims: \"Because the yearly deposits shrink towards zero, the account balance after infinitely many years will also stay finite, and in fact no finite bound exists for a plan whose yearly deposits shrink towards zero only like 1/n.\" Evaluate both parts of this claim, explaining the mathematical reasoning that decides each case.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thank you for being upfront about not being sure, and noting that a formula is involved is a fair starting point. Your answer doesn't yet evaluate either part of the claim: it doesn't mention the geometric series with |q| < 1, the fact that terms tending to zero is only a necessary condition, or the harmonic series 1/n diverging. Take another look at convergence of geometric series and the harmonic series, and then try the evaluation again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient. For c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500. However, \"deposits shrink to zero\" alone is not a sufficient justification.",
+      "syntea_feedback": "You handled the first part very well: the geometric series, q = 0.9, the partial-sum formula, the limit of 500, and the point that \"deposits shrink to zero\" is not a sufficient reason. Your answer stops there, though, so these points are missing: the second part of the claim (deposits of 1/n) is never evaluated, you don't name the harmonic series, which diverges and so has no finite bound, and you don't say that a null sequence is only a necessary condition for convergence, not a sufficient one. Take another look at the harmonic series as the standard counterexample, and at how it shows the limits of the null-sequence criterion.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient. For c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500. However, \"deposits shrink to zero\" alone is not a sufficient justification.",
+      "syntea_feedback": "Good work on the first part: you identified the geometric series, used |q| = 0.9 < 1, computed the sum of 500 correctly, and noted that \"shrinking to zero\" is not a sufficient justification. You're still missing a few important points: the second part of the claim (deposits of 1/n) is not addressed, so the harmonic series and its divergence are absent. You also don't state that a null sequence is only a necessary, not a sufficient, condition for convergence, or that the 1/n case is the counterexample showing this. Take another look at the harmonic series and the necessary-versus-sufficient condition for series convergence.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient. For c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500. However, \"deposits shrink to zero\" alone is not a sufficient justification.",
+      "syntea_feedback": "You handled the first part well: you identified the geometric series, checked |q| = 0.9 < 1, computed the sum 500 correctly, and noted that \"deposits shrink to zero\" alone is not a sufficient reason. Your answer stops there, though, and two points are still missing: you never evaluate the second part of the claim (deposits like 1/n), and you don't name the harmonic series, whose partial sums grow without bound. You also don't state that a null sequence is only a necessary, not a sufficient, condition for convergence, which the 1/n counterexample demonstrates. Take another look at the harmonic series and the null-sequence criterion for series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:20.492000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:46.286000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:49.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:17.003000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:57.012000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first part of the claim is correct, but the stated reason is incomplete; the second part is also correct, but it shows exactly why the reason given is insufficient.\n\nFor c_n = 50·(0.9)^(n–1) the quotient of consecutive terms is constant, q = 0.9, so this is a geometric sequence and the total deposited is a geometric series. Since |q| = 0.9 < 1, the geometric series converges. Its sum can be obtained from the partial-sum formula s_n = a_1 · (q^n – 1)/(q – 1) = 50 · (0.9^n – 1)/(–0.1) = 500 · (1 – 0.9^n), which tends to 500 as n → ∞. So the balance stays finite (500 euros in total deposits). Note that the shortcut formula 1/(1 – q) applies to a series starting with first term 1; here the first term is 50, so the limit is 50/(1 – 0.9) = 500.\n\nHowever, \"deposits shrink to zero\" alone is not a sufficient justification. That the terms form a null sequence is only a necessary condition for convergence of an infinite series — necessary, not sufficient. The decisive argument here is |q| < 1 for a geometric series.\n\nThe second part of the claim is indeed true: deposits of the form 1/n form a null sequence, but the corresponding series is the harmonic series Σ 1/i, whose partial sums grow without bound, i.e. it diverges. Hence there is no finite bound for the total in that case. This counterexample demonstrates precisely that the null-sequence condition is necessary but not sufficient, so the advisor's reasoning in the first case was logically inadequate even though the conclusion happened to be right.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:28.335000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

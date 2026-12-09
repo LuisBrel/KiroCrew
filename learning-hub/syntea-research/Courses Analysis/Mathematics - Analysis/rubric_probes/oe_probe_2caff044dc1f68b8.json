@@ -1,0 +1,36 @@
+{
+  "question_id": "2caff044dc1f68b8",
+  "syntea_id": "6af1e323cd5207c98dd0bd7c",
+  "stem": "Which kinds of real-world processes can be described with functions of the form f(x) = a^x?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and that's a fine starting point. Your answer doesn't yet say which processes these functions describe, such as continuous growth or decay, or the idea of a constant factor per unit of input. Take another look at exponential functions f(x) = a^x and how they model growth and decay.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Exponential functions of the form f(x) = a^x are used to describe continuous growth processes and continuous decay processes, i.e. situations in which a quantity increases or decreases by a constant factor per unit of the input variable (e.g.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Exponential functions of the form f(x) = a^x are used to describe continuous growth processes and continuous decay processes, i.e. situations in which a quantity increases or decreases by a constant factor per unit of the input variable (e.g. per hour or per kilometre).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

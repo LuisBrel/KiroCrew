@@ -1,0 +1,36 @@
+{
+  "question_id": "cb1f2db529dd305a",
+  "syntea_id": "6af1e372dd032ad86e3632fa",
+  "stem": "For which values of the independent variable must a candidate function satisfy a differential equation in order to count as its solution?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't say for which values of the independent variable the equation has to hold, and that is exactly what this question asks. Take another look at what it means for a function to solve a differential equation, and think about whether the equation must hold only at some points or across the whole domain.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:17:28.528000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function can only be the solution of the differential equation if the equation is fulfilled for all values of x, i.e.",
+      "syntea_feedback": "You correctly state that the equation must be fulfilled for all values of x, which is the core of the answer. Your sentence stops after \"i.e.\", so the clarification is missing: the equation has to hold everywhere, not just for single, individual values. Take another look at why a function that satisfies the equation only at a few points does not count as a solution.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function can only be the solution of the differential equation if the equation is fulfilled for all values of x, i.e. it must hold everywhere, not just for single, individual values of the variable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

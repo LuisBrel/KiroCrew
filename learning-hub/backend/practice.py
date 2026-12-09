@@ -1764,6 +1764,38 @@ def _read_exam_prep(course: str) -> dict:
     return data
 
 
+_PROBE_TIERS = ("tier_0_fail", "tier_1_partial", "tier_2_full")
+
+
+def _clean_probe_evidence(raw) -> list[dict]:
+    """Keep Syntea's graded sample answers (one per tier) for an open question, bounded in size."""
+    if not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        tier = str(entry.get("tier") or "")
+        if tier not in _PROBE_TIERS or tier in seen:
+            continue
+        seen.add(tier)
+
+        def _num(key):
+            value = entry.get(key)
+            return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+        out.append({
+            "tier": tier,
+            "submitted_answer": str(entry.get("submitted_answer") or "")[:1500],
+            "syntea_feedback": str(entry.get("syntea_feedback") or "")[:1500],
+            "score_pct": _num("score_pct"),
+            "points_earned": _num("points_earned"),
+            "max_points": _num("max_points"),
+        })
+    return sorted(out, key=lambda e: _PROBE_TIERS.index(e["tier"]))
+
+
 def upsert_syntea_course_bank(course_id: str, items: list[dict], exam_prep_meta: dict, units: list[dict] | None = None, sections: list[dict] | None = None, *, now=None) -> dict:
     """Idempotently upsert Syntea-extracted questions and rubrics into the course exam-prep bank."""
     course = check_course(course_id)
@@ -1800,6 +1832,7 @@ def upsert_syntea_course_bank(course_id: str, items: list[dict], exam_prep_meta:
                     "common_fail_traps": list(rubric.get("common_fail_traps") or [])[:12],
                     "required_keywords": list(rubric.get("required_keywords") or [])[:20],
                     "model_answer": str(rubric.get("model_answer") or "")[:4000],
+                    "probe_evidence": _clean_probe_evidence(rubric.get("probe_evidence")),
                 }
             record = {
                 "id": key,
@@ -2149,4 +2182,5 @@ def get_open_ended_rubric(course_id: str, question_id: str) -> dict | None:
         "common_fail_traps": list(rubric.get("common_fail_traps") or []),
         "required_keywords": list(rubric.get("required_keywords") or []),
         "model_answer": str(rubric.get("model_answer") or ""),
+        "probe_evidence": list(rubric.get("probe_evidence") or []),
     }

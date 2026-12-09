@@ -1,0 +1,36 @@
+{
+  "question_id": "a972eebe31797a78",
+  "syntea_id": "6af1e351ef1df6c1f00b58aa",
+  "stem": "Which conditions characterise a saddle point of f(x) at x = x₀?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't state any of the conditions yet: the first and second derivative at x₀ and the third derivative are all missing. Take another look at how higher-order derivatives are used to classify critical points, especially the case where the second derivative is zero.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:38.779000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A saddle point occurs at x₀ if both the first and the second derivative are zero",
+      "syntea_feedback": "You correctly named the first two conditions: the first and second derivatives both vanish at x₀. You're still missing the third condition, that the third derivative is not zero (f'''(x₀) ≠ 0). Without it, the conditions also fit points that are not saddle points, so take another look at how the higher derivatives decide the type of a stationary point.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:09.834000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A saddle point occurs at x₀ if both the first and the second derivative are zero there and the third derivative is not zero: f'(x₀) = f''(x₀) = 0 and f'''(x₀) ≠ 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:14.141000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

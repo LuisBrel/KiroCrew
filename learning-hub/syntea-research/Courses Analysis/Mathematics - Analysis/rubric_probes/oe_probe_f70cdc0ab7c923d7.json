@@ -1,0 +1,36 @@
+{
+  "question_id": "f70cdc0ab7c923d7",
+  "syntea_id": "6af1e5a5cebc6ca8ea195e7b",
+  "stem": "The concentration of a medication in the blood is modelled by f(x) = x · e^(−2x) for x ≥ 0. Determine the position of the turning point of this function and justify that it really is one.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, that helps to pinpoint what to practise. Your answer doesn't yet contain any of the required steps: the derivatives, the candidate x = 1 from f''(x) = 0, or the check with the third derivative. Take another look at the product rule and chain rule for derivatives, and at the turning point condition f''(x) = 0 with f'''(x) ≠ 0.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:35.987000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is a product of x and e^(−2x), so the product rule is used; the second factor is a composite function whose inner derivative is −2 (chain rule). f'(x) = 1 · e^(−2x) + x · (−2)e^(−2x) = (1 − 2x)e^(−2x)\nf''(x) = (−2)e^(−2x) + (1 − 2x)(−2)e^(−2x) = e^(−2x)(−2 − 2 + 4x) = (4x − 4)e^(−2x) = 4(x − 1)e^(−2x)\n\nCandidate for a turning point: f''(x) = 0. Since e^(−2x) is never zero, 4(x − 1) = 0, i.e. x = 1.",
+      "syntea_feedback": "You applied the product and chain rules correctly, computed f' and f'' without errors, and found the candidate x = 1 from f''(x) = 0. Still missing: the justification that it really is a turning point, i.e. checking f'''(1) ≠ 0 (f'''(x) = (12 − 8x)e^(−2x), so f'''(1) = 4e^(−2) ≈ 0.54), and the concluding statement with the function value f(1) = e^(−2), i.e. the point (1 | e^(−2)). Take another look at the sufficient condition for turning points (f'' = 0 and f''' ≠ 0).",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:38.328000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is a product of x and e^(−2x), so the product rule is used; the second factor is a composite function whose inner derivative is −2 (chain rule).\n\nf'(x) = 1 · e^(−2x) + x · (−2)e^(−2x) = (1 − 2x)e^(−2x)\nf''(x) = (−2)e^(−2x) + (1 − 2x)(−2)e^(−2x) = e^(−2x)(−2 − 2 + 4x) = (4x − 4)e^(−2x) = 4(x − 1)e^(−2x)\n\nCandidate for a turning point: f''(x) = 0. Since e^(−2x) is never zero, 4(x − 1) = 0, i.e. x = 1.\n\nCheck with the third derivative:\nf'''(x) = 4e^(−2x) + 4(x − 1)(−2)e^(−2x) = e^(−2x)(4 − 8x + 8) = (12 − 8x)e^(−2x)\nf'''(1) = 4e^(−2) ≈ 0.54 ≠ 0.\n\nBecause f''(1) = 0 and f'''(1) ≠ 0, there is a turning point at x = 1 with function value f(1) = e^(−2) ≈ 0.135, i.e. the point (1 | e^(−2)).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:18.441000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

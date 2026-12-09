@@ -1,0 +1,108 @@
+{
+  "question_id": "1a7aad8dcd596926",
+  "syntea_id": "6af1e4887f5ccbdbf0a7dcde",
+  "stem": "Consider the functions f: A → ℝ, f(x) = x² – 4 and g: ℝ₊\\{0} → ℝ, g(x) = log₂ x. Determine the largest possible domain A ⊆ ℝ for which the composition g ∘ f is defined, and explain why g ∘ f is nevertheless not invertible on this domain A.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and that honesty helps you find what to practice. Your answer doesn't yet give the domain A or the reason why g ∘ f isn't invertible, so there is nothing to award points for yet. Take another look at the domain of the logarithm (its argument must be positive) and at what injectivity means for a function like x² – 4.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:33.369000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2. Therefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).",
+      "syntea_feedback": "You worked out the domain correctly: the condition x² – 4 > 0, the exclusion of x = ±2, and A = ]–∞, –2[ ∪ ]2, ∞[ are all right. The second part of the question is missing, though: you don't explain why g ∘ f is not invertible on A. Take another look at injectivity, for example by comparing x = 3 and x = –3, and at why only bijective functions have an inverse.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2. Therefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).",
+      "syntea_feedback": "You worked out the domain correctly: the condition x² – 4 > 0, the exclusion of x = ±2, and A = ]–∞, –2[ ∪ ]2, ∞[ are all spot on. The second part of the question is missing, though: you don't explain why g ∘ f is not invertible on A. Take another look at injectivity, for example why x = 3 and x = –3 give the same value, and why only bijective functions have an inverse.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:56.084000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2. Therefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).",
+      "syntea_feedback": "You worked out the domain correctly: the condition x² – 4 > 0 gives A = ]–∞, –2[ ∪ ]2, ∞[, and you rightly excluded x = ±2. The second part of the question is missing, though: you don't explain why g ∘ f is not invertible on A. Take another look at injectivity and bijectivity, and think about whether two different inputs such as x = 3 and x = –3 can give the same output.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2. Therefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).",
+      "syntea_feedback": "You found the largest domain correctly: x² – 4 > 0 gives A = ]–∞, –2[ ∪ ]2, ∞[, and you rightly excluded x = ±2 because log₂ 0 is undefined. The second part of the question is still missing: you don't explain why g ∘ f is not invertible on A. Show that it is not injective, for example f(3) = f(–3) = 5, so both inputs give the same value, and note that only bijective functions have an inverse. Take another look at injectivity and bijectivity as conditions for invertibility.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:22.126000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:00.113000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:12.593000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:19.014000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A composition is evaluated from the inside to the outside: first x is inserted into f, then the value f(x) must be an admissible input value of g. Since the logarithm function is only defined for positive arguments (its domain is the positive real numbers without zero), the condition is\n\nx² – 4 > 0 ⇔ x² > 4 ⇔ |x| > 2.\n\nTherefore the largest possible domain is A = ℝ \\ [–2, 2] = ]–∞, –2[ ∪ ]2, ∞[. The points x = ±2 must also be excluded, because there f(x) = 0 and log₂ 0 is not defined. On this domain the composition reads (g ∘ f)(x) = log₂(x² – 4).\n\nOn A the composition is not invertible because it is not injective: for example x = 3 and x = –3 are different input values, but f(3) = f(–3) = 5, hence (g ∘ f)(3) = (g ∘ f)(–3) = log₂ 5. An injective function must not map different input values to the same function value. Since injectivity fails, the composition is not bijective, and only bijective functions possess an inverse function.\n\n(If one restricts the domain further to ]2, ∞[, the composition becomes strictly monotonically increasing and thus injective; because its values then run through all of ℝ, it is bijective onto ℝ and therefore invertible.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:25.147000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

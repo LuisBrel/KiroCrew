@@ -1,0 +1,45 @@
+{
+  "question_id": "75f0f60a5141785a",
+  "syntea_id": "6af1e346b9a1f56c8cca6423",
+  "stem": "What does the parameter a in the oscillation f(x) = a·sin(b·x) + d describe, and how is it obtained from the largest and smallest observed values?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. The answer doesn't yet say what a represents or how to get it from the largest and smallest values, so there's nothing to credit here. Take another look at the amplitude of a sine curve and how it relates to the highest and lowest points of the oscillation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:35.036000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "a is the amplitude of the oscillation: it describes the maximum upward and downward deviation from the average level of the curve.",
+      "syntea_feedback": "You correctly identified a as the amplitude and described it as the maximum deviation up and down from the average level. You're still missing the second part of the question: how to get a from the observed values, namely half the difference between the largest and smallest value. Take another look at how the maximum and minimum of the curve relate to the amplitude.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "a is the amplitude of the oscillation: it describes the maximum upward and downward deviation from the average level of the curve.",
+      "syntea_feedback": "You correctly identified a as the amplitude and described it as the maximum deviation up and down from the average level. You're still missing the second part of the question: how to get a from the observed values, namely half the difference between the largest and smallest value. Take another look at how the maximum and minimum values of the curve relate to the amplitude.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:38.913000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "a is the amplitude of the oscillation: it describes the maximum upward and downward deviation from the average level of the curve. It is obtained as half the difference between the largest and the smallest value: a = (y_max - y_min)/2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

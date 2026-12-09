@@ -1,0 +1,45 @@
+{
+  "question_id": "f38799236014a0e9",
+  "syntea_id": "6af1e343c75ea670a5d11919",
+  "stem": "What is the slope of the tangent at a point (x, y) of a function graph called?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and looking up a formula is a fine way to start. Your answer doesn't name the concept yet, so there's nothing to award points for. Take another look at how the slope of a tangent relates to derivatives and the limit of secant slopes.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:23.123000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The slope of the tangent at the point (x, y) is the first derivative of the function at that point; it is also called the derivative function and is usually written f'(x). It is obtained as the differential quotient, i.e.",
+      "syntea_feedback": "You correctly identified the slope of the tangent as the first derivative, also called the derivative function and written f'(x). Your answer breaks off after \"differential quotient, i.e.\", so it is missing what the differential quotient is: the limit of the secant slopes as ∆x goes to 0. Take another look at how the derivative is built from secant slopes and the limit process.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:59.746000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The slope of the tangent at the point (x, y) is the first derivative of the function at that point; it is also called the derivative function and is usually written f'(x). It is obtained as the differential quotient, i.e. the limit of the secant slopes as ∆x goes to 0.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The slope of the tangent at the point (x, y) is the first derivative of the function at that point; it is also called the derivative function and is usually written f'(x). It is obtained as the differential quotient, i.e. the limit of the secant slopes as ∆x goes to 0.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:43.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

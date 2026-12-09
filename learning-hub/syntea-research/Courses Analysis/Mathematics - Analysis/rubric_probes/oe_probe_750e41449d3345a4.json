@@ -1,0 +1,63 @@
+{
+  "question_id": "750e41449d3345a4",
+  "syntea_id": "6af1e4a5cd5207c98dd0be11",
+  "stem": "For a function f that is continuous on [1, 5] it is known that ∫₁⁵ f(x) dx = 12 and ∫₁³ f(x) dx = 5. Determine the value of ∫₅³ f(x) dx and name the rules you use.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't give a value for the integral or name any rules, so there's nothing to award points for yet. Take another look at how an integral over [1, 5] can be split at an interior point, and at what happens when you swap the integration limits.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:39.808000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First apply the decomposition rule, splitting [1, 5] at c = 3:\n∫₁⁵ f(x) dx = ∫₁³ f(x) dx + ∫₃⁵ f(x) dx, hence 12 = 5 + ∫₃⁵ f(x) dx, so ∫₃⁵ f(x) dx = 7. Then apply the exchanging rule, since swapping the limits changes the sign:\n∫₅³ f(x) dx = −∫₃⁵ f(x) dx = −7. So the required value is −7.",
+      "syntea_feedback": "You solved the calculation correctly: splitting at c = 3 and then swapping the limits gives −7, and you name the decomposition rule and the exchanging rule. One small point is still missing: you don't say why you may use these rules, namely that f is continuous on [1, 5] and therefore integrable there. Take another look at how continuity guarantees integrability, since it is the condition behind these rules.",
+      "score_pct": 87.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First apply the decomposition rule, splitting [1, 5] at c = 3:\n∫₁⁵ f(x) dx = ∫₁³ f(x) dx + ∫₃⁵ f(x) dx, hence 12 = 5 + ∫₃⁵ f(x) dx, so ∫₃⁵ f(x) dx = 7. Then apply the exchanging rule, since swapping the limits changes the sign:\n∫₅³ f(x) dx = −∫₃⁵ f(x) dx = −7. So the required value is −7.",
+      "syntea_feedback": "Great work: Your calculation is correct. You split the interval at c = 3, found ∫₃⁵ f(x) dx = 7, and used the sign change to get −7. You name the decomposition rule and the exchanging rule. One point is still missing: you don't say why the rules apply, namely that f is continuous on [1, 5] and therefore integrable there. Take another look at the conditions behind the integral rules.",
+      "score_pct": 87.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First apply the decomposition rule, splitting [1, 5] at c = 3:\n∫₁⁵ f(x) dx = ∫₁³ f(x) dx + ∫₃⁵ f(x) dx, hence 12 = 5 + ∫₃⁵ f(x) dx, so ∫₃⁵ f(x) dx = 7.\n\nThen apply the exchanging rule, since swapping the limits changes the sign:\n∫₅³ f(x) dx = −∫₃⁵ f(x) dx = −7.\n\nSo the required value is −7. The rules used are the decomposition (splitting) rule and the exchanging rule; they may be applied because f is continuous on [1, 5] and is therefore integrable there. Note that −7 is a signed integral value, not an area.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First apply the decomposition rule, splitting [1, 5] at c = 3:\n∫₁⁵ f(x) dx = ∫₁³ f(x) dx + ∫₃⁵ f(x) dx, hence 12 = 5 + ∫₃⁵ f(x) dx, so ∫₃⁵ f(x) dx = 7.\n\nThen apply the exchanging rule, since swapping the limits changes the sign:\n∫₅³ f(x) dx = −∫₃⁵ f(x) dx = −7.\n\nSo the required value is −7. The rules used are the decomposition (splitting) rule and the exchanging rule; they may be applied because f is continuous on [1, 5] and is therefore integrable there. Note that −7 is a signed integral value, not an area.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First apply the decomposition rule, splitting [1, 5] at c = 3:\n∫₁⁵ f(x) dx = ∫₁³ f(x) dx + ∫₃⁵ f(x) dx, hence 12 = 5 + ∫₃⁵ f(x) dx, so ∫₃⁵ f(x) dx = 7.\n\nThen apply the exchanging rule, since swapping the limits changes the sign:\n∫₅³ f(x) dx = −∫₃⁵ f(x) dx = −7.\n\nSo the required value is −7. The rules used are the decomposition (splitting) rule and the exchanging rule; they may be applied because f is continuous on [1, 5] and is therefore integrable there. Note that −7 is a signed integral value, not an area.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

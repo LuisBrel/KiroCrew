@@ -1,0 +1,54 @@
+{
+  "question_id": "d3ae722e228f1bce",
+  "syntea_id": "6af1e42ecd5207c98dd0bdc1",
+  "stem": "A fellow student states that F(x) = ½x²·ln x − ¼x² is an anti-derivative of f(x) = x·ln x. Show how you can confirm this claim without performing any integration, and carry the check out.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you're unsure, and that's a fine starting point. Your answer doesn't yet name the idea of checking by differentiation (F'(x) = f(x)), and it doesn't carry out the check with the product rule on F(x). Take another look at how differentiation reverses integration, then try differentiating F step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integration and differentiation are inverse operations: if a function is integrated and the result differentiated again, the original integrand reappears, i.e. F'(x) = f(x) must hold. So the claim can be tested simply by differentiating F. F(x) = ½x²·ln x − ¼x².",
+      "syntea_feedback": "You correctly identified the key idea: differentiation reverses integration, so F'(x) = f(x) must hold and you can test the claim by differentiating F. You haven't carried out the check yet, though. Still missing: applying the product rule to ½x²·ln x, differentiating −¼x², and combining the results to show F'(x) = x·ln x. You also need a concluding statement that F is an anti-derivative (for x > 0). Take another look at how to apply the product rule and finish the verification step by step.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:09.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration and differentiation are inverse operations: if a function is integrated and the result differentiated again, the original integrand reappears, i.e. F'(x) = f(x) must hold. So the claim can be tested simply by differentiating F.\n\nF(x) = ½x²·ln x − ¼x². The first term is a product, so the product rule applies:\n(½x²·ln x)' = x·ln x + ½x²·(1/x) = x·ln x + ½x.\nThe second term gives (−¼x²)' = −½x.\n\nTherefore F'(x) = x·ln x + ½x − ½x = x·ln x = f(x).\n\nSince the derivative of F equals the integrand f, the claim is correct; F is one anti-derivative of x·ln x (for x > 0), and every function F(x) + C with C ∈ ℝ is an anti-derivative as well.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration and differentiation are inverse operations: if a function is integrated and the result differentiated again, the original integrand reappears, i.e. F'(x) = f(x) must hold. So the claim can be tested simply by differentiating F.\n\nF(x) = ½x²·ln x − ¼x². The first term is a product, so the product rule applies:\n(½x²·ln x)' = x·ln x + ½x²·(1/x) = x·ln x + ½x.\nThe second term gives (−¼x²)' = −½x.\n\nTherefore F'(x) = x·ln x + ½x − ½x = x·ln x = f(x).\n\nSince the derivative of F equals the integrand f, the claim is correct; F is one anti-derivative of x·ln x (for x > 0), and every function F(x) + C with C ∈ ℝ is an anti-derivative as well.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integration and differentiation are inverse operations: if a function is integrated and the result differentiated again, the original integrand reappears, i.e. F'(x) = f(x) must hold. So the claim can be tested simply by differentiating F.\n\nF(x) = ½x²·ln x − ¼x². The first term is a product, so the product rule applies:\n(½x²·ln x)' = x·ln x + ½x²·(1/x) = x·ln x + ½x.\nThe second term gives (−¼x²)' = −½x.\n\nTherefore F'(x) = x·ln x + ½x − ½x = x·ln x = f(x).\n\nSince the derivative of F equals the integrand f, the claim is correct; F is one anti-derivative of x·ln x (for x > 0), and every function F(x) + C with C ∈ ℝ is an anti-derivative as well.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:57.012000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

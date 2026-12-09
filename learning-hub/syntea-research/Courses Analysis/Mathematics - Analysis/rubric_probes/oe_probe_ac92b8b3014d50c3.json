@@ -1,0 +1,45 @@
+{
+  "question_id": "ac92b8b3014d50c3",
+  "syntea_id": "6af1e372dd032ad86e3632f8",
+  "stem": "How does the solution of a differential equation differ from the solution of a conventional equation such as a zero search?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you spot what to review. Your answer doesn't yet say what kind of thing the solution is in each case, or what the unknown is in a differential equation. Take another look at the difference between solving for a number and solving for a function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:35.920000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Solutions of conventional equations, for example zero searches, are numbers. For a differential equation the solution is a function, so the unknown quantity to be solved for is itself a function.",
+      "syntea_feedback": "You correctly explained that conventional equations like zero searches have numbers as solutions, and that for a differential equation the unknown is itself a function. You're still missing the last key point: a function counts as a solution of the differential equation if its derivatives satisfy the equation. Take another look at what it means for a function to satisfy a differential equation.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:13.370000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Solutions of conventional equations, for example zero searches, are numbers. For a differential equation the solution is a function, so the unknown quantity to be solved for is itself a function.",
+      "syntea_feedback": "You correctly pointed out that conventional equations such as zero searches have numbers as solutions, while a differential equation has a function as its solution, so the unknown is itself a function. You're still missing the definition of what counts as a solution: any function whose derivatives satisfy the differential equation. Take another look at how a solution of a differential equation is defined.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Solutions of conventional equations, for example zero searches, are numbers. For a differential equation the solution is a function, so the unknown quantity to be solved for is itself a function. Any function whose derivatives satisfy the differential equation is called a solution of that differential equation.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:25.601000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

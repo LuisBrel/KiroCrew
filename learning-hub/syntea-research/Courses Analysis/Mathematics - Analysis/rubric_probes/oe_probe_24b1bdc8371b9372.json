@@ -1,0 +1,36 @@
+{
+  "question_id": "24b1bdc8371b9372",
+  "syntea_id": "6af1e323cd5207c98dd0bd83",
+  "stem": "How can a growth process of the form f(x) = f(0) · a^x be rewritten using the natural exponential function, and what is the resulting constant in the exponent called?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the rewriting of a^x with the natural exponential function or name the constant in the exponent, so there's nothing to award points for. Take another look at how exponential growth is written with the base e and what the constant in the exponent is called.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:16.926000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "One writes a^x = e^{rx} with r = ln a, so that f(x) = f(0) · e^{r·x}.",
+      "syntea_feedback": "You rewrote the growth process correctly as f(x) = f(0) · e^{r·x} with r = ln a. Your answer doesn't yet say what the constant r is called, which was the second part of the question. Take another look at the terminology for r, the exponential (continuous) growth rate.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "One writes a^x = e^{rx} with r = ln a, so that f(x) = f(0) · e^{r·x}. The constant r = ln a in the exponent of the natural exponential function is called the exponential growth rate or the continuous growth rate.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "question_id": "2e542524810c0e99",
+  "syntea_id": "6af1e39cfb55c0f74589d576",
+  "stem": "John models the tree circumference by the composite function that uses u(t) = 0.07 · e^(0.148·t) for 0 < t ≤ 20 and the linear piece u(t) = 0.038t + 0.7 for 20 < t ≤ 25. Evaluate what the model says about the annual growth rate immediately before and immediately after t = 20 and explain what this implies for the differentiability of the composite function at t = 20.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that honesty helps you see where to focus. Your answer doesn't yet cover any of the key points: the growth rate just before t = 20 (derivative of the exponential part), the growth rate just after t = 20 (slope of the linear part), or what the mismatch means for differentiability. Take another look at the chain rule for derivatives of exponential functions and at how left-hand and right-hand derivatives decide differentiability at a junction of a piecewise function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:17.977000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You correctly applied the chain rule, computed u'(20) ≈ 0.20 m per year for the exponential part, and identified the constant slope of 0.038 (3.8 cm per year) for the linear part. Your answer stops before the actual conclusion, though. You're still missing a few important points: the comparison of the two rates (the growth rate drops abruptly by a factor of about five), and the consequence for differentiability (the left and right difference quotients differ, so the function is not differentiable at t = 20). Take another look at how one-sided limits of the difference quotient decide differentiability at a junction between two pieces.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You computed the left-hand growth rate correctly with the chain rule (u'(20) ≈ 0.20 m per year) and read the slope of the linear piece correctly (0.038, i.e. 3.8 cm per year). Your answer stops there, though, and two key points are still missing: the comparison showing the rate drops abruptly by a factor of about five, and the conclusion about differentiability at t = 20. Say that the left and right difference quotients tend to different values (0.20 vs 0.038), so the limit is not unique and the function is not differentiable at t = 20, even though it is differentiable on each piece. Take another look at one-sided derivatives and what they imply at a junction point.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:26.796000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You calculated the growth rate before t = 20 correctly (about 0.20 m per year via the chain rule) and read the slope of 0.038 after t = 20 correctly from the linear piece. Your answer stops there, though, and you're still missing a few important points: you don't say that the growth rate drops abruptly (by a factor of about five) at t = 20, and you don't draw the conclusion about differentiability, namely that the left and right difference quotients tend to different values, so the function is not differentiable at t = 20. Take another look at how one-sided limits of the difference quotient decide differentiability at a junction between two pieces.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:46.158000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You correctly derived the exponential part with the chain rule, got u'(20) ≈ 0.20 m per year, and identified the linear slope of 0.038 (3.8 cm per year) after t = 20. Your answer stops there, though, and is missing the key conclusions: (1) the growth rate drops abruptly, by a factor of about five, at t = 20; (2) the left-hand and right-hand difference quotients (≈0.20 vs. 0.038) differ, so the limit is not unique and the composite function is not differentiable at t = 20. Take another look at how one-sided derivatives decide differentiability at a junction of two pieces, and also compare the function values there (about 1.35 vs. 1.46).",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You differentiated the exponential part correctly with the chain rule, got u'(20) ≈ 0.20 m per year, and read the linear slope of 0.038 (3.8 cm per year) directly. Your answer stops there, though, and you're still missing the key conclusions: 1) the growth rate drops abruptly (about five times lower) at t = 20, 2) the left and right difference quotients tend to different values (0.20 vs. 0.038), so the derivative at t = 20 does not exist and the function is not differentiable there, even though it is differentiable on each piece. Take another look at how one-sided limits of the difference quotient determine differentiability at a junction of a piecewise function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:50.040000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year.",
+      "syntea_feedback": "You computed the growth rate before t = 20 correctly with the chain rule (u'(20) ≈ 0.20 m per year) and read the slope after t = 20 correctly (0.038 m per year). Your answer stops there, though, and you're still missing a few important points: you don't compare the two rates (the growth rate drops abruptly by about a factor of five), and you don't draw the conclusion that the left and right difference quotients differ, so the composite function is not differentiable at t = 20. Take another look at how one-sided limits of the difference quotient decide differentiability at the junction of a piecewise function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:38.792000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For the exponential part the chain rule gives u'(t) = 0.07 · 0.148 · e^(0.148t) = 0.01036 · e^(0.148t). At t = 20 this yields u'(20) = 0.01036 · e^(2.96) ≈ 0.01036 · 19.3 ≈ 0.20 m per year, i.e. roughly 20 cm of circumference growth per year. Immediately after t = 20 the model is linear, and for a linear function the slope can be read off directly and is the same at every point: m = 0.038, i.e. only 3.8 cm per year. The modelled growth rate therefore drops abruptly by a factor of about five at t = 20.\n\nConsequence for differentiability: the difference quotients taken from the left tend to about 0.20, those taken from the right to 0.038. The limit of the difference quotient at t = 20 is thus not unique (the derivative function has a jump, the graph a kink), so the composite function is not differentiable at t = 20, even though it is differentiable on each open piece. (The pieces also do not match in value exactly — 0.07·e^2.96 ≈ 1.35 versus 0.038·20+0.7 = 1.46 — so there is even a small jump in the function value itself.) This is a consequence of the modelling decision that exponential growth is no longer suitable after about 20 years; the switch of model families is what produces the non-smooth junction.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

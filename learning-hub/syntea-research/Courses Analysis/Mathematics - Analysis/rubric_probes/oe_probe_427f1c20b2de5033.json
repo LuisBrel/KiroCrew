@@ -1,0 +1,36 @@
+{
+  "question_id": "427f1c20b2de5033",
+  "syntea_id": "6af1e37afb55c0f74589d56e",
+  "stem": "A student claims that the derivative of a product of two functions can be found by simply multiplying the derivatives of the two factors. Judge this claim and give the correct procedure.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet judge the claim (whether multiplying the derivatives works) or give the correct procedure for differentiating a product. Take another look at the product rule and how it combines the factors and their derivatives.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:11.043000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong: the derivative of a product is not the product of the derivatives of the individual factors. Instead, the product rule must be applied: for f(x) = f₁(x) · f₂(x) the derivative is f'(x) = f₁'(x) · f₂(x) + f₁(x) · f₂'(x), i.e.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong: the derivative of a product is not the product of the derivatives of the individual factors. Instead, the product rule must be applied: for f(x) = f₁(x) · f₂(x) the derivative is f'(x) = f₁'(x) · f₂(x) + f₁(x) · f₂'(x), i.e. the derivative of the first factor times the second factor plus the first factor times the derivative of the second factor.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

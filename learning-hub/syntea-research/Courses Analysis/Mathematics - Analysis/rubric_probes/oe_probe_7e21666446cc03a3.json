@@ -1,0 +1,36 @@
+{
+  "question_id": "7e21666446cc03a3",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4c7",
+  "stem": "State the limit of the sequence a_n = (1 + 1/n)^n as n tends to infinity and name the number it converges to.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet state the limit or name the number it converges to, so there's nothing to award points for. Take another look at the sequence (1 + 1/n)^n and the famous constant it approaches as n grows.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:35.987000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence converges to Euler's number e ≈ 2.71828, i.e. lim(n→∞) (1 + 1/n)^n = e.",
+      "syntea_feedback": "You stated the limit correctly: the sequence converges to Euler's number e ≈ 2.71828, written as lim(n→∞) (1 + 1/n)^n = e. You're still missing the naming part of the question: the number is named after Leonhard Euler (1707–1783). Take another look at where the name of e comes from, so you can include it next time.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence converges to Euler's number e ≈ 2.71828, i.e. lim(n→∞) (1 + 1/n)^n = e. The number is named after Leonhard Euler (1707–1783).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

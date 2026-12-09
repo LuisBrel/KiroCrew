@@ -1,0 +1,36 @@
+{
+  "question_id": "8d27d1c267c6a464",
+  "syntea_id": "6af1e30fad1498dbc5adc284",
+  "stem": "Define the ε-neighborhood of a point a.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, since that shows you know where to focus. Your answer doesn't yet define the ε-neighborhood, so there's nothing to award points for. Take another look at how the ε-neighborhood of a point is defined using distance, and try writing it in your own words.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:43.108000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The ε-neighborhood of a point a is the set of all real numbers x whose distance from a is smaller than a given number ε, i.e. {x ∈ ℝ : |x – a| < ε}.",
+      "syntea_feedback": "You defined the ε-neighborhood correctly as the set of all real x with |x – a| < ε, which is the core of the concept. You're still missing two points: the equivalent form as the open interval (a – ε, a + ε), and the remark that ε is usually chosen very small, so the neighborhood lies tightly around a. Take another look at how the absolute-value condition translates into an interval.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The ε-neighborhood of a point a is the set of all real numbers x whose distance from a is smaller than a given number ε, i.e. {x ∈ ℝ : |x – a| < ε}. Equivalently it can be written as the open interval (a – ε, a + ε). Since ε is usually chosen very small, the ε-neighborhood lies tightly around the point a.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:54.133000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "9841bdb0c039c7d3",
+  "syntea_id": "6af1e48dcebc6ca8ea195e25",
+  "stem": "A savings balance is modelled by K(t) = 200 · e^(0.05·t), where t is measured in years. Determine the second derivative K''(t) and explain what its sign tells you about how the annual growth of the balance develops over time.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up a formula is a fine way to start. Your answer doesn't yet include K''(t) or an interpretation of its sign, so there's nothing to award points for. Take another look at the chain rule for e^(a·t) and at what a positive second derivative says about the growth rate.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:05.332000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first derivative is obtained with the chain rule: the outer function is e^h with derivative e^h, the inner function is h(t) = 0.05t with h'(t) = 0.05, and the constant factor 200 stays unchanged. So K'(t) = 200 · 0.05 · e^(0.05t) = 10 · e^(0.05t). Differentiating this first derivative again (same chain rule, constant factor 10 unchanged) gives K''(t) = 10 · 0.05 · e^(0.05t) = 0.5 · e^(0.05t). Since e^(0.05t) > 0 for all t, K''(t) > 0 everywhere.",
+      "syntea_feedback": "You applied the chain rule correctly and found K'(t) = 10·e^(0.05t) and K''(t) = 0.5·e^(0.05t), and you noted that K''(t) > 0 for all t. The interpretation is still missing: the question asks what the sign tells you about how the annual growth develops. Say that K'' is the rate of change of K', so a positive K'' means the annual increase itself keeps growing and the balance grows faster and faster. Take another look at what the second derivative means for the first derivative.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first derivative is obtained with the chain rule: the outer function is e^h with derivative e^h, the inner function is h(t) = 0.05t with h'(t) = 0.05, and the constant factor 200 stays unchanged. So K'(t) = 200 · 0.05 · e^(0.05t) = 10 · e^(0.05t). Differentiating this first derivative again (same chain rule, constant factor 10 unchanged) gives K''(t) = 10 · 0.05 · e^(0.05t) = 0.5 · e^(0.05t). Since e^(0.05t) > 0 for all t, K''(t) > 0 everywhere. K'' is the slope of the first derivative, i.e. it describes how the growth rate itself changes. A positive second derivative therefore means that the annual increase of the balance (given by K') is itself strictly increasing: the balance not only grows, it grows faster and faster as time goes on.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

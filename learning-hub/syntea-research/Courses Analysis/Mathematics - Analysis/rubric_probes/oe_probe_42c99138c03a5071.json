@@ -1,0 +1,45 @@
+{
+  "question_id": "42c99138c03a5071",
+  "syntea_id": "6af1e4177f5ccbdbf0a7dca3",
+  "stem": "A town's population grows by 8% per year; at the beginning of the observation it is 20,000 inhabitants. Determine the continuous growth rate of this process and explain how it is related to the annual growth factor.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you weren't sure. Your answer doesn't yet include any of the key points, such as the model f(x) = 20,000 · 1.08^x, the conversion of the growth factor into a continuous rate, or how the two are related. Take another look at how an exponential function with base a can be rewritten with the natural exponential function e and the natural logarithm.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:55.936000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The growth is first described by a general exponential function with the annual growth factor a = 1.08: f(x) = 20,000 · 1.08^x, where x is the number of years. Any power a^x can be rewritten with the natural exponential function as a^x = e^(r·x) with r = ln a. Hence r = ln 1.08 ≈ 0.0770, so f(x) = 20,000 · e^(0.0770·x).",
+      "syntea_feedback": "You set up the model correctly: f(x) = 20,000 · 1.08^x, the rewrite a^x = e^(r·x) with r = ln a, and the result r = ln 1.08 ≈ 0.0770, which is a continuous rate of about 7.7%. You're still missing the explicit conclusion about the relationship: the continuous rate is the natural logarithm of the annual growth factor. You also don't explain why it is a bit smaller than 8%, because with continuous compounding a lower instantaneous rate gives the same 8% increase over a full year. Take another look at how continuous and discrete growth rates relate to each other.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The growth is first described by a general exponential function with the annual growth factor a = 1.08: f(x) = 20,000 · 1.08^x, where x is the number of years. Any power a^x can be rewritten with the natural exponential function as a^x = e^(r·x) with r = ln a. Hence r = ln 1.08 ≈ 0.0770, so f(x) = 20,000 · e^(0.0770·x).",
+      "syntea_feedback": "You set up the model correctly with f(x) = 20,000 · 1.08^x, rewrote it as e^(r·x) with r = ln a, and calculated r ≈ 0.0770. You're still missing a few important points: you never state the continuous growth rate explicitly as about 7.7% per year, and you don't say in words that it equals the natural logarithm of the annual growth factor. You also don't explain why it is smaller than the 8% annual rate (continuous compounding). Take another look at how the continuous rate and the discrete annual rate relate to each other.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The growth is first described by a general exponential function with the annual growth factor a = 1.08: f(x) = 20,000 · 1.08^x, where x is the number of years. Any power a^x can be rewritten with the natural exponential function as a^x = e^(r·x) with r = ln a. Hence r = ln 1.08 ≈ 0.0770, so f(x) = 20,000 · e^(0.0770·x). The continuous (exponential) growth rate is therefore about 7.7% per year. The relation is that the continuous growth rate is exactly the natural logarithm of the annual growth factor; it is somewhat smaller than the 8% discrete annual rate because with continuous growth the increase is itself continuously compounded, so a smaller instantaneous rate produces the same 8% increase over a full year.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:31.757000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

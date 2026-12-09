@@ -1,0 +1,36 @@
+{
+  "question_id": "1b88702d8eddca5b",
+  "syntea_id": "6af1e37afb55c0f74589d56f",
+  "stem": "Describe the structure of the derivative of a function that is a fraction (quotient) of two functions, i.e. how the numerator and the denominator of the derivative are formed.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet say how the numerator of the derivative is built or what the denominator of the derivative is. Take another look at the quotient rule and try writing out the structure in your own words.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "According to the quotient rule, the numerator of the derivative is the denominator of f multiplied by the derivative of the numerator of f, minus the numerator of f multiplied by the derivative of the denominator of f. The denominator of the derivative is the square of the denominator of f.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "According to the quotient rule, the numerator of the derivative is the denominator of f multiplied by the derivative of the numerator of f, minus the numerator of f multiplied by the derivative of the denominator of f. The denominator of the derivative is the square of the denominator of f. In symbols: for f(x) = f₁(x)/f₂(x), f'(x) = [f₂(x)·f₁'(x) − f₁(x)·f₂'(x)] / (f₂(x))².",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

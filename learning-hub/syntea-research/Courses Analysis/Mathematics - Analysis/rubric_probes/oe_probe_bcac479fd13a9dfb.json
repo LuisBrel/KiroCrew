@@ -1,0 +1,36 @@
+{
+  "question_id": "bcac479fd13a9dfb",
+  "syntea_id": "6af1e323cd5207c98dd0bd7d",
+  "stem": "Describe in words what it means for a function to be strictly monotonically decreasing.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a good starting point for focused review. Your answer doesn't yet describe what strictly monotonically decreasing means: it needs the relationship between the inputs and the outputs. Take another look at how the order of function values behaves when the input values increase.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:17.080000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is strictly monotonically decreasing if its function values always become smaller as the input values become larger: whenever one input value is smaller than another (x1 < x2), the corresponding function value is strictly greater (f(x1) > f(x2)).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function is strictly monotonically decreasing if its function values always become smaller as the input values become larger: whenever one input value is smaller than another (x1 < x2), the corresponding function value is strictly greater (f(x1) > f(x2)). So increasing inputs always lead to strictly decreasing outputs.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:09.969000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

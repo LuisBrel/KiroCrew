@@ -1,0 +1,36 @@
+{
+  "question_id": "4292d8c402645818",
+  "syntea_id": "6af1e38ccd5207c98dd0bd9b",
+  "stem": "What is meant by the \"shortened notation\" of a partial differential equation?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, which helps pinpoint where to focus. Your answer doesn't yet say what the shortened notation is, namely writing the function and its derivatives without the variables in brackets. Take another look at how partial derivatives and functions of several variables are written compactly in your course material.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:05.332000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In the shortened notation the function is written without repeating the variables in brackets: instead of writing y(x1, x2) and the derivatives as ∂(x1,",
+      "syntea_feedback": "You've got the core idea right: in the shortened notation, the function is written without repeating the variables in brackets. Your answer cuts off mid-sentence, so a few points are still missing: the shortened forms themselves (y, ∂/∂x1, ∂²/∂x1², ∂²/∂x1∂x2, ...) and the point that the dependence on the variables is understood implicitly, which keeps the equation compact. Take another look at how the notation is applied to partial derivatives, and finish your example next time.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "In the shortened notation the function is written without repeating the variables in brackets: instead of writing y(x1, x2) and the derivatives as ∂(x1, x2)/∂x1 etc., one simply writes y, ∂/∂x1, ∂/∂x2, ∂²/∂x1², ∂²/∂x1∂x2, …  The dependence on the variables is understood implicitly, which keeps the equation compact.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

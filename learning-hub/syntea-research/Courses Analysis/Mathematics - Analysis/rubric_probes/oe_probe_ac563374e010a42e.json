@@ -1,0 +1,72 @@
+{
+  "question_id": "ac563374e010a42e",
+  "syntea_id": "6af1e4c6c75ea670a5d1196b",
+  "stem": "Solve the differential equation y' = 4y + 8 with the initial condition y(0) = 1, describing how you obtain the solution.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, since that shows you know where your gaps are. Your answer doesn't yet cover any of the solution steps, such as classifying the equation, solving the homogeneous part, finding a special solution, or applying y(0) = 1. Take another look at how to solve linear first-order differential equations, including the split into homogeneous and special solutions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:17.977000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓).",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, and you found both the homogeneous solution and the special solution -2 correctly. Your answer stops before the last two steps, though: you don't write the general solution y(x) = a·e^(4x) - 2, and you don't use y(0) = 1 to get a = 3 and the final solution y(x) = 3·e^(4x) - 2. Take another look at how the initial condition fixes the constant in the general solution.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓).",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, and you found the homogeneous solution y_h = a·e^(4x) and the special solution y_s = −2 accurately. Your answer stops before the last two steps: you don't combine the parts into the general solution y(x) = a·e^(4x) − 2, and you don't use y(0) = 1 to determine a, so the final solution of the initial value problem is missing. Take another look at how the initial condition fixes the constant in the general solution.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:56.084000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓).",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, and you found both the homogeneous solution and the special solution -2 correctly. Your answer stops before the last two steps: you don't combine the parts into the general solution y(x) = a·e^(4x) - 2, and you don't use y(0) = 1 to find a. Without that, the initial value problem is not solved yet. Take another look at how an initial condition fixes the constant in the general solution.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:50.040000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓). (3) General solution: y(x) = a·e^(4x) − 2, a ∈ ℝ. (4) Initial condition: y(0) = a·e^0 − 2 = a − 2 = 1, hence a = 3. The solution of the initial value problem is therefore y(x) = 3·e^(4x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:13.207000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓). (3) General solution: y(x) = a·e^(4x) − 2, a ∈ ℝ. (4) Initial condition: y(0) = a·e^0 − 2 = a − 2 = 1, hence a = 3. The solution of the initial value problem is therefore y(x) = 3·e^(4x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in standard form the equation is y' − 4y = 8, so it is linear and non-homogeneous. Its solution is composed additively of the general solution of the homogeneous equation and one special solution of the non-homogeneous equation. (1) Homogeneous part: y' = 4y has the general solution y_h(x) = a·e^(4x), a ∈ ℝ. (2) Special solution: try a constant function y = const with y' = 0; inserting gives 0 − 4·const = 8, hence const = −2, so y_s(x) = −2 (check: y' = 0 and 4·(−2) + 8 = 0 ✓). (3) General solution: y(x) = a·e^(4x) − 2, a ∈ ℝ. (4) Initial condition: y(0) = a·e^0 − 2 = a − 2 = 1, hence a = 3. The solution of the initial value problem is therefore y(x) = 3·e^(4x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

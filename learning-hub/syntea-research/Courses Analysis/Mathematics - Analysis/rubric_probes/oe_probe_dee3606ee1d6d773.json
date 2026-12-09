@@ -1,0 +1,63 @@
+{
+  "question_id": "dee3606ee1d6d773",
+  "syntea_id": "6af1e42ecd5207c98dd0bdc0",
+  "stem": "A student wants to use the main theorem of differential and integral calculus to compute the area between the graph of f(x) = 1/x and the x-axis on the interval [−2, 3]. Assess whether this is permissible and explain the consequence for the calculation.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet address the question, so there's nothing to credit: it doesn't say whether the theorem can be applied, and it doesn't give a reason or a consequence for the calculation. Take another look at the conditions the main theorem of calculus places on the function over the whole interval, and check them against f(x) = 1/x on [−2, 3].",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:36.625000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It is not permissible. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside the interval [−2, 3]. A prerequisite for applying the main theorem is that the function is defined and continuous on the whole interval of integration: the graph must be drawable in one stroke, without jumps. Since the point x = 0 has to be excluded from the outset, the graph of 1/x consists of two separate branches on [−2, 3], so the integral over this interval does not exist in the sense used here.",
+      "syntea_feedback": "You correctly judged that the theorem can't be applied, because 1/x is undefined at x = 0, which lies inside [−2, 3]. You also correctly named the requirement of continuity on the whole interval. You're still missing the consequence for the calculation: the question asks what this means for the area, i.e. that you can only compute it on intervals that exclude 0, and that you can't just split at 0 and add the parts. Take another look at how to handle a function with a gap in its domain, and at the sign of 1/x on each side of 0 when computing an area.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It is not permissible. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside the interval [−2, 3]. A prerequisite for applying the main theorem is that the function is defined and continuous on the whole interval of integration: the graph must be drawable in one stroke, without jumps. Since the point x = 0 has to be excluded from the outset, the graph of 1/x consists of two separate branches on [−2, 3], so the integral over this interval does not exist in the sense used here.",
+      "syntea_feedback": "You correctly say the main theorem can't be applied, because 1/x is undefined at x = 0, which lies inside [−2, 3], and the function must be defined and continuous on the whole interval. The consequence for the calculation is still missing: you don't say that the calculation can only be done on intervals without 0, such as [−2, −1] or [1, 3], or that you can't simply split at 0 and add the parts. Take another look at what the problem at x = 0 means for choosing intervals when you compute the area.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It is not permissible. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside the interval [−2, 3]. A prerequisite for applying the main theorem is that the function is defined and continuous on the whole interval of integration: the graph must be drawable in one stroke, without jumps. Since the point x = 0 has to be excluded from the outset, the graph of 1/x consists of two separate branches on [−2, 3], so the integral over this interval does not exist in the sense used here.",
+      "syntea_feedback": "You correctly judged that the main theorem can't be applied. You also gave the right reason: 1/x is undefined at x = 0, which lies inside [−2, 3], so the graph splits into two branches. You're still missing the consequence for the calculation: you can only compute on intervals that avoid 0, such as [−2, −1] or [1, 3], and you can't just split at 0 and add the parts. Take another look at how to handle a function with a gap in its domain, and at the sign of 1/x on each side of 0 when you calculate an area.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:59.340000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "It is not permissible. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside the interval [−2, 3]. A prerequisite for applying the main theorem is that the function is defined and continuous on the whole interval of integration: the graph must be drawable in one stroke, without jumps. Since the point x = 0 has to be excluded from the outset, the graph of 1/x consists of two separate branches on [−2, 3], so the integral over this interval does not exist in the sense used here.",
+      "syntea_feedback": "You correctly judged that the main theorem cannot be applied, because 1/x is undefined at x = 0 inside [−2, 3] and so the graph splits into two branches. The consequence part is still missing: you don't say how the calculation can proceed, namely only on intervals that exclude 0, and that the interval can't simply be split at 0 and the parts added. You also don't mention that 1/x changes sign, so absolute values of the partial integrals are needed for an area. Take another look at what the question asks about the consequence for the calculation, and at how sign affects area.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "It is not permissible. The function f(x) = 1/x is not defined at x = 0, and x = 0 lies inside the interval [−2, 3]. A prerequisite for applying the main theorem is that the function is defined and continuous on the whole interval of integration: the graph must be drawable in one stroke, without jumps. Since the point x = 0 has to be excluded from the outset, the graph of 1/x consists of two separate branches on [−2, 3], so the integral over this interval does not exist in the sense used here.\n\nConsequence: the calculation can only be carried out on intervals that do not contain 0, e.g. on [−2, −1] or [1, 3]; the interval cannot simply be split at 0 and the parts added, because the function has no value there. (Additionally, 1/x is negative to the left of 0 and positive to the right, so even for admissible subintervals the absolute values of the partial integrals would have to be used for an area.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

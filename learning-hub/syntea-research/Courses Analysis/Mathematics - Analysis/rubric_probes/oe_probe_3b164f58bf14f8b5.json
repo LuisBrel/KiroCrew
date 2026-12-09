@@ -1,0 +1,36 @@
+{
+  "question_id": "3b164f58bf14f8b5",
+  "syntea_id": "6af1e30fad1498dbc5adc285",
+  "stem": "What is a null sequence, and when is a sequence called divergent?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you see where to focus. Your answer doesn't yet define a null sequence or say when a sequence is divergent, so there's nothing to award points for. Take another look at convergence and limits of sequences, and in particular what the limit value 0 means for a null sequence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:23:50.451000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A null sequence is a convergent sequence whose limit value equals 0. A sequence is called divergent if it has no limit value, i.e.",
+      "syntea_feedback": "You defined a null sequence correctly as a convergent sequence with limit 0, and you started the definition of divergence well by saying it has no limit value. Your last sentence stops at \"i.e.\" though, so the clarification that a divergent sequence simply does not converge is missing. Take another look at how divergence relates to convergence, and finish that thought.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:42.842000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A null sequence is a convergent sequence whose limit value equals 0. A sequence is called divergent if it has no limit value, i.e. if it does not converge.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

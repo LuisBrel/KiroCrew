@@ -1,0 +1,45 @@
+{
+  "question_id": "fad79dba0287c346",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4d",
+  "stem": "What is meant by the nth degree Taylor polynomial T_{f,n}(x) of a function f? Give its defining expression.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and looking up the formula is a good way to learn it. Your answer doesn't yet state the definition: the Taylor polynomial as a partial sum up to degree n, the formula with derivatives f^(k) divided by k!, and its role as an approximation near the expansion point. Take another look at Taylor series and how truncating them at the nth term gives the Taylor polynomial.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:27.484000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The nth degree Taylor polynomial is the partial sum of the Taylor series up to the term with x^n, i.e. T_{f,n}(x) = sum from k = 0 to n of [f^(k)(0) / k!] x^k.",
+      "syntea_feedback": "You correctly describe the Taylor polynomial as the partial sum of the Taylor series up to x^n, and your formula with f^(k)(0)/k! x^k is right. You're still missing the statement that it is a polynomial of degree at most n, and that it approximates f near the expansion point x = 0. Take another look at what the Taylor polynomial is used for and how its degree relates to n.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The nth degree Taylor polynomial is the partial sum of the Taylor series up to the term with x^n, i.e. T_{f,n}(x) = sum from k = 0 to n of [f^(k)(0) / k!] x^k.",
+      "syntea_feedback": "You correctly describe the Taylor polynomial as the partial sum of the Taylor series up to x^n and give the right formula, sum from k=0 to n of f^(k)(0)/k! x^k. You're still missing one point: the statement that it is a polynomial of degree at most n that approximates f near the expansion point x = 0. Take another look at what the Taylor polynomial is used for and what its degree can be.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:34.716000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The nth degree Taylor polynomial is the partial sum of the Taylor series up to the term with x^n, i.e. T_{f,n}(x) = sum from k = 0 to n of [f^(k)(0) / k!] x^k. It is thus a polynomial of degree at most n that approximates f near the expansion point x = 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

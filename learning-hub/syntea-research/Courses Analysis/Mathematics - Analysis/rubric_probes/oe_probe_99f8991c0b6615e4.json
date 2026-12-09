@@ -1,0 +1,81 @@
+{
+  "question_id": "99f8991c0b6615e4",
+  "syntea_id": "6af1e52f0c6f1f309aa6a5cf",
+  "stem": "A student studies the sequence of partial sums s_n = 1 + 1/2 + 1/3 + ... + 1/n. He argues: \"The terms 1/n that are added form a null sequence, and the partial sums s_n clearly increase monotonically. Since monotone sequences and sequences built from null sequences converge, the limit of s_n must be a finite real number.\" Evaluate this chain of reasoning and state what really happens to s_n.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty is a good starting point for studying. Your answer doesn't yet address any of the key points: that a null sequence of terms is only necessary, not sufficient, for a series to converge; that monotone sequences converge only if they are also bounded; and that the harmonic series is unbounded and therefore diverges. Take another look at the convergence criteria for series and the theorem on bounded monotone sequences, then try the question again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:11.690000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties.",
+      "syntea_feedback": "You correctly spotted that the null-sequence property is only necessary, not sufficient, and that the harmonic series is a counterexample. You also correctly named the theorem that needs both boundedness and monotonicity. Still missing: (1) the point that monotonicity alone is not enough here because the partial sums s_n are unbounded, and (2) the actual conclusion that s_n diverges to infinity, so there is no finite limit. Take another look at how unboundedness rules out convergence, since every convergent sequence must be bounded.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties.",
+      "syntea_feedback": "You correctly spotted that the null sequence condition is only necessary, not sufficient, and that the theorem needs both boundedness and monotonicity. Still missing: (1) the partial sums s_n of the harmonic series are unbounded, so monotonicity alone does not help here; (2) the conclusion about what really happens to s_n, namely that it diverges and tends to infinity, so there is no finite limit. Take another look at how an unbounded sequence cannot converge, and how that settles the question for the harmonic series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties.",
+      "syntea_feedback": "You correctly spotted that a null sequence is only a necessary, not a sufficient, condition, and that the harmonic series is a counterexample. You also correctly named the theorem that needs both boundedness and monotonicity. Still missing: the point that the partial sums s_n are monotone but unbounded, so the theorem does not apply. You also need to state what really happens: s_n diverges (tends to infinity) because every convergent sequence is bounded. Take another look at how boundedness and divergence of the harmonic series fit together.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:30.810000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties. The partial sums s_n are indeed monotone increasing, but monotonicity alone proves nothing; the sequence must also be bounded. In fact the partial sums of the harmonic series grow without any bound, so (s_n) is unbounded. Since every convergent sequence is bounded, the contraposition \"every unbounded sequence is divergent\" applies, hence (s_n) is divergent: the harmonic series diverges (the partial sums tend to infinity, so there is no finite limit value).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties. The partial sums s_n are indeed monotone increasing, but monotonicity alone proves nothing; the sequence must also be bounded. In fact the partial sums of the harmonic series grow without any bound, so (s_n) is unbounded. Since every convergent sequence is bounded, the contraposition \"every unbounded sequence is divergent\" applies, hence (s_n) is divergent: the harmonic series diverges (the partial sums tend to infinity, so there is no finite limit value).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties. The partial sums s_n are indeed monotone increasing, but monotonicity alone proves nothing; the sequence must also be bounded. In fact the partial sums of the harmonic series grow without any bound, so (s_n) is unbounded. Since every convergent sequence is bounded, the contraposition \"every unbounded sequence is divergent\" applies, hence (s_n) is divergent: the harmonic series diverges (the partial sums tend to infinity, so there is no finite limit value).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is wrong in both of its steps. (1) Being a null sequence is only a *necessary* condition for the convergence of a series, not a sufficient one: a series can only converge if the added terms converge to 0, but there are series whose terms form a null sequence and which nevertheless diverge. The series of the terms 1/n (the harmonic series) is exactly such a case. (2) The theorem that guarantees convergence is \"every bounded and monotone sequence converges\" — it requires *both* properties. The partial sums s_n are indeed monotone increasing, but monotonicity alone proves nothing; the sequence must also be bounded. In fact the partial sums of the harmonic series grow without any bound, so (s_n) is unbounded. Since every convergent sequence is bounded, the contraposition \"every unbounded sequence is divergent\" applies, hence (s_n) is divergent: the harmonic series diverges (the partial sums tend to infinity, so there is no finite limit value).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

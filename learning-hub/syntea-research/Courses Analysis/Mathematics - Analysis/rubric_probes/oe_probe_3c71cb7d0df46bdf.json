@@ -1,0 +1,36 @@
+{
+  "question_id": "3c71cb7d0df46bdf",
+  "syntea_id": "6af1e372dd032ad86e3632f9",
+  "stem": "What property must a differential equation have in order to be called an ordinary differential equation?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, since that shows you know where your gaps are. Your answer doesn't yet state the defining property of an ordinary differential equation, so there's nothing to award points for. Take another look at how ordinary differential equations differ from partial ones, especially in terms of the independent variables of the unknown function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:55.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A differential equation is called an ordinary differential equation if it depends only on one variable (usually x).",
+      "syntea_feedback": "You correctly identified that an ordinary differential equation depends on only one variable, usually x. You're still missing the second key point: the unknown function itself is a function of a single independent variable. Take another look at how the unknown function and its independent variable relate in an ODE.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A differential equation is called an ordinary differential equation if it depends only on one variable (usually x). So the unknown function is a function of a single independent variable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:09.097000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

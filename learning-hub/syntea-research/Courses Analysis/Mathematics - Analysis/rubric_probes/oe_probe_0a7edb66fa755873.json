@@ -1,0 +1,54 @@
+{
+  "question_id": "0a7edb66fa755873",
+  "syntea_id": "6af1e351ef1df6c1f00b58a8",
+  "stem": "What is the general purpose of curve sketching in relation to differential calculus?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, which is a good starting point for learning. Your answer doesn't yet address how curve sketching builds on differential calculus, or how it describes a function's behavior across its whole domain and range rather than at a single point. Take another look at what derivatives were originally used for and how curve sketching extends that idea.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:12.414000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Derivatives were originally introduced to determine the slope of a function at a single point.",
+      "syntea_feedback": "You correctly recall that derivatives were first introduced to find the slope of a function at a single point. You're still missing the actual purpose of curve sketching: it applies the same differential calculus methods more broadly, and it lets you describe how a function behaves over its whole domain and range, not just locally. Take another look at how curve sketching extends the local view of derivatives to the overall behavior of a function.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Derivatives were originally introduced to determine the slope of a function at a single point.",
+      "syntea_feedback": "You correctly recalled that derivatives were originally introduced to find the slope of a function at a single point, which is a good starting point. Your answer doesn't yet say what curve sketching does with this method: it applies differential calculus more broadly to describe a function's behavior over its entire domain and range, not just locally at one point. Take another look at how curve sketching extends the local view of derivatives to the whole function.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Derivatives were originally introduced to determine the slope of a function at a single point. Curve sketching uses the same methodology of differential calculus more broadly: it allows statements to be made about the behavior of a function over its entire domain and co-domain or range, not just locally at one point.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Derivatives were originally introduced to determine the slope of a function at a single point. Curve sketching uses the same methodology of differential calculus more broadly: it allows statements to be made about the behavior of a function over its entire domain and co-domain or range, not just locally at one point.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:15.608000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

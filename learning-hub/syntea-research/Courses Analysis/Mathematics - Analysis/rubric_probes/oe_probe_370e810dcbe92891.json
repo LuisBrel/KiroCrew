@@ -1,0 +1,36 @@
+{
+  "question_id": "370e810dcbe92891",
+  "syntea_id": "6af718396ec7e470093e1a36",
+  "stem": "What is the function that is being integrated called?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, which helps pinpoint where to focus. Your answer doesn't name the function being integrated, and it doesn't mention the integration variable either. Take another look at the basic terminology of an integral, meaning the parts that make up an integral expression.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:33.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function that is integrated is called the integrand (the variable with respect to which it is integrated, e.g.",
+      "syntea_feedback": "You correctly named the function being integrated as the integrand, which is the main point of the question. Your answer cuts off mid-sentence, so it never says that the variable of integration (e.g. x) is called the integration variable. Take another look at how the integration variable is named and defined.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function that is integrated is called the integrand (the variable with respect to which it is integrated, e.g. x, is called the integration variable).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

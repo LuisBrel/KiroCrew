@@ -1,0 +1,90 @@
+{
+  "question_id": "4d8fb0a342a6828c",
+  "syntea_id": "6af1e6a6dd032ad86e36341c",
+  "stem": "In a thriller, a body is found in a forest where the air temperature is constantly 15 °C. At the moment of discovery the body temperature is 28 °C, two hours later it is 26 °C. One may assume that the body temperature at the moment of death was 37 °C and that the cooling obeys the usual thermodynamic law; the cooling constant k of the body is unknown. Determine how long the person had been dead at the moment of discovery, making your modelling and solution steps explicit.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying openly that you're unsure; that helps you see where to focus. The answer doesn't yet set up the model (Newton's law of cooling as a differential equation), solve it with T(0) = 37 °C, or use the two measurements to find k and the time of death. Revisit first-order linear differential equations and Newton's law of cooling, and try setting up the two equations from the measurements.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:08.375000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "You set up the model correctly: the differential equation T' = −k(T − T_U), the initial condition T(0) = 37 °C, and the solution T(t) = 22·e^(−kt) + 15. You also noticed that k and the elapsed time t₁ are both unknown. Your answer stops there, so you're still missing a few important steps: using the two measurements to write two equations (28 °C at t₁, 26 °C at t₁+2), dividing them to eliminate t₁ and find k ≈ 0.0835 per hour, and then solving for t₁ ≈ 6.3 hours. Take another look at how two measurements give you two equations for two unknowns, and finish the calculation to reach the final answer.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "Your modelling is solid: you set up Newton's cooling law, identified the linear first-order ODE, used T(0) = 37 °C, and derived T(t) = 22·e^(−kt) + 15 correctly. Still missing is the second half: you don't set up the two equations from the measurements (28 °C at t₁ and 26 °C at t₁+2), eliminate t₁ to get k ≈ 0.0835 per hour, or solve for t₁ ≈ 6.3 hours. There is also no final answer to the question or explanation of why the second measurement is needed. Take another look at how to use two measurements to determine two unknowns.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "Your modelling is solid: you set up the cooling law T' = −k·(T − T_U), identified it as a linear first-order ODE, chose the initial condition T(0) = 37 °C, and found the general solution T(t) = 22·e^(−kt) + 15. You're still missing the part that answers the question: the two measurement equations (28 °C at t₁ and 26 °C at t₁ + 2), the elimination of t₁ to get k ≈ 0.0835 per hour, and the final time t₁ ≈ 6.3 hours. The reason the second measurement is needed is also missing. Take another look at how to use two data points to determine two unknowns in an exponential model.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:59.579000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "You set up the model well: the proportionality law, the linear first-order ODE, the initial condition T(0) = 37 °C and the general solution T(t) = 22·e^(−kt) + 15 are all correct, and you spot the two unknowns k and t₁. Your answer stops there, though, so these points are still missing: (1) the two equations from the measurements (22·e^(−k·t₁) + 15 = 28 and 22·e^(−k·(t₁+2)) + 15 = 26); (2) solving for k by dividing them, which gives k ≈ 0.0835 per hour; (3) the final result t₁ ≈ 6.3 hours, plus why the second measurement is needed. Take another look at how to use two data points to solve for two unknowns in an exponential model.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "You set up the model well: the proportionality law, the linear first-order ODE, the initial condition T(0) = 37 °C, the solution T(t) = 22·e^(−kt) + 15, and the two unknowns k and t₁. Your answer stops there, though, and the calculation is still missing: you need to turn the two measurements into two equations, divide them to eliminate t₁ and get k ≈ 0.0835 per hour, and then solve for t₁ ≈ 6.3 hours, which is the actual answer. Take another look at how to solve a system of two equations with two unknowns, and at why the second measurement is needed.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:38.792000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours). Two unknowns remain: the constant k and the elapsed time t₁ until discovery.",
+      "syntea_feedback": "You set up the model well: the differential equation T' = −k(T − T_U), the initial condition T(0) = 37 °C, and the solution T(t) = 22·e^(−kt) + 15 are all correct. Your answer stops there, though, so these parts are still missing: the two equations from the measurements (28 °C at t₁ and 26 °C at t₁+2), eliminating t₁ to get k ≈ 0.0835 per hour, and solving for t₁ ≈ 6.3 hours. The final answer to the question, and why the second measurement is needed, are also missing. Take another look at how two measurements give two equations for the two unknowns k and t₁, and continue from there.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:41.807000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours).\n\nTwo unknowns remain: the constant k and the elapsed time t₁ until discovery. The two measurements give two equations:\n\n22·e^(−k·t₁) + 15 = 28  →  22·e^(−k·t₁) = 13\n22·e^(−k·(t₁+2)) + 15 = 26  →  22·e^(−k·(t₁+2)) = 11\n\nDividing the second by the first eliminates t₁: e^(−2k) = 11/13, hence 2k = ln(13/11) ≈ 0.16705, so k ≈ 0.0835 per hour.\n\nNow solve the first equation for t₁: e^(−k·t₁) = 13/22 ⇔ −k·t₁ = ln(13/22) ⇔ t₁ = ln(22/13)/k ≈ 0.5261/0.0835 ≈ 6.3.\n\nSo at the moment of discovery the person had been dead for about 6.3 hours (roughly 6 hours and 20 minutes). The second measurement is indispensable because with an unknown proportionality constant a single temperature value cannot fix both k and the elapsed time.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:00.112000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the change of temperature is proportional to the difference between body and ambient temperature, so T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U — a linear, non-homogeneous first-order differential equation (a limited-growth model in which the \"growth\" is a decrease towards the lower limit T_U = 15 °C). With the time axis starting at the moment of death, the initial condition is T(0) = T_0 = 37 °C, and the solution of this initial value problem is\n\nT(t) = (T_0 − T_U)·e^(−kt) + T_U = 22 °C·e^(−kt) + 15 °C  (t in hours).\n\nTwo unknowns remain: the constant k and the elapsed time t₁ until discovery. The two measurements give two equations:\n\n22·e^(−k·t₁) + 15 = 28  →  22·e^(−k·t₁) = 13\n22·e^(−k·(t₁+2)) + 15 = 26  →  22·e^(−k·(t₁+2)) = 11\n\nDividing the second by the first eliminates t₁: e^(−2k) = 11/13, hence 2k = ln(13/11) ≈ 0.16705, so k ≈ 0.0835 per hour.\n\nNow solve the first equation for t₁: e^(−k·t₁) = 13/22 ⇔ −k·t₁ = ln(13/22) ⇔ t₁ = ln(22/13)/k ≈ 0.5261/0.0835 ≈ 6.3.\n\nSo at the moment of discovery the person had been dead for about 6.3 hours (roughly 6 hours and 20 minutes). The second measurement is indispensable because with an unknown proportionality constant a single temperature value cannot fix both k and the elapsed time.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:18.846000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

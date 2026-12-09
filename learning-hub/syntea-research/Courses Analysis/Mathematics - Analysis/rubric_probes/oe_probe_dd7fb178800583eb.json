@@ -1,0 +1,72 @@
+{
+  "question_id": "dd7fb178800583eb",
+  "syntea_id": "6af1e3e7ef1df6c1f00b58d8",
+  "stem": "Determine the limit of the sequence a_n = (1 + 2/n)^n · (3n)/(n + 4) for n → ∞ and explain the steps used.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying openly that you're unsure, and the question is about limits of sequences, so you know the topic area. Your answer doesn't yet state any of the key points: the limit of the first factor (1 + x/n)^n, the limit of the second factor (3n)/(n + 4), or how the product rule combines them. Take another look at the limit of (1 + x/n)^n, at dividing by the highest power of n for fractions, and at the product rule for limits.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:58.183000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits. 1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389. 2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n).",
+      "syntea_feedback": "You set up the product rule correctly and found the first factor's limit, e^2, using the (1 + x/n)^n form. You also rewrote the second factor as 3/(1 + 4/n) by dividing by n. Your answer stops there, though. You're still missing a few important points: the second factor's limit (4/n → 0, so the factor tends to 3), the final limit 3e^2 ≈ 22.17, and the conclusion that the sequence converges. Take another look at how to finish a limit calculation once the expression is simplified, and how to combine the factor limits.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits. 1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389. 2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n).",
+      "syntea_feedback": "You set up the product rule correctly and found the first factor's limit, e^2, using the (1 + x/n)^n form. You also began the second factor well by dividing by n to get 3/(1 + 4/n). The answer stops there, though. You're still missing the conclusion that 4/n → 0, so the second factor converges to 3. You also don't give the final limit 3e^2 ≈ 22.17, or note that the sequence is convergent and therefore bounded. Take another look at how to finish the limit calculation and combine the factor limits.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:03.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits. 1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389. 2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n).",
+      "syntea_feedback": "You set up the product rule correctly and found the first factor's limit, e^2, using the (1 + x/n)^n form. You also divided the second factor by n correctly to get 3/(1 + 4/n). The answer stops there, though, so you're still missing a few important points: 4/n → 0, so the second factor converges to 3; and the final limit 3e^2 ≈ 22.17, with the conclusion that the sequence converges. Take another look at how to finish the calculation and combine the two limits using the product rule.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits. 1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389. 2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n).",
+      "syntea_feedback": "You set up the product rule correctly and found the first factor's limit, e^2, using the (1 + x/n)^n form. You also rewrote the second factor as 3/(1 + 4/n) by dividing by n. The answer stops there, so a few points are still missing: 1) the limit of the second factor (4/n → 0, so it converges to 3), 2) the final result 3e^2 ≈ 22.17, and 3) the conclusion that the sequence converges. Take another look at how to finish a limit calculation once the terms are rewritten, and at combining the factor limits with the product rule.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:40.456000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits.\n1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389.\n2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n). Since 4/n → 0, the denominator tends to 1 and the factor converges to 3.\nTherefore lim a_n = e^2 · 3 = 3e^2 ≈ 22.17. The sequence is thus convergent (and consequently also bounded).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:57.041000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence is a product of two convergent sequences, so the product rule for limits may be applied: the limit of the product equals the product of the limits.\n1) First factor: (1 + 2/n)^n is of the form (1 + x/n)^n with x = 2, whose limit is e^x, so it converges to e^2 ≈ 7.389.\n2) Second factor: in (3n)/(n + 4) both numerator and denominator tend to infinity, so divide numerator and denominator by the highest power of n, i.e. by n: (3)/(1 + 4/n). Since 4/n → 0, the denominator tends to 1 and the factor converges to 3.\nTherefore lim a_n = e^2 · 3 = 3e^2 ≈ 22.17. The sequence is thus convergent (and consequently also bounded).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:49.902000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

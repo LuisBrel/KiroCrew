@@ -1,0 +1,36 @@
+{
+  "question_id": "44431eeeed7f2f27",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc52",
+  "stem": "How does the quality of the approximation of a function by its Taylor polynomials depend on the position of x relative to the expansion point?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet say how the approximation quality changes with the position of x relative to the expansion point. Take another look at how Taylor polynomials behave near the expansion point compared with points further away.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:23.843000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Taylor polynomials approximate the original function around the chosen expansion point (here x = 0).",
+      "syntea_feedback": "You correctly state that Taylor polynomials approximate the function around the expansion point, here x = 0. The question asks how the quality depends on the position of x, and your answer doesn't address that yet: you're still missing how the approximation behaves close to the expansion point versus further away. Take another look at how the accuracy changes as x moves away from the expansion point.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor polynomials approximate the original function around the chosen expansion point (here x = 0). Close to the expansion point the approximation is good, and the further one moves away from this point, the less accurate the approximation by the Taylor polynomials becomes.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

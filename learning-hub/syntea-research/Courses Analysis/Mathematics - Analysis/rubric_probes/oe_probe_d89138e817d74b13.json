@@ -1,0 +1,63 @@
+{
+  "question_id": "d89138e817d74b13",
+  "syntea_id": "6af1e3737f5ccbdbf0a7dc55",
+  "stem": "A capital of 2,000 € is invested at 4% interest per year with compound interest. Determine after how many years the capital has doubled and explain the solution step that is decisive here.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure how to proceed. Your answer doesn't contain any of the key steps yet, such as setting up the equation or taking the logarithm. Take another look at solving exponential equations where the unknown is in the exponent, and at how compound interest growth is written as a formula.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:03.951000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With compound interest the capital after x years is 2,000 · 1.04^x. Doubling means 4,000 = 2,000 · 1.04^x, i.e. 2 = 1.04^x. The decisive step is that the unknown quantity x stands in the exponent, so the equation is solved by taking the logarithm of both sides (any base may be used, as long as it is the same on both sides): log 2 = log(1.04^x) = x · log 1.04.",
+      "syntea_feedback": "You set up the compound interest equation correctly, reduced it to 2 = 1.04^x, and named the decisive step: x is in the exponent, so you take the logarithm of both sides. You're still missing a few important points: dividing by log 1.04 to isolate x, the numerical result of about 17.7 years, and the note that the 2,000 € cancels out, so the doubling time doesn't depend on the starting capital. Take another look at how to finish the calculation after applying the logarithm and how to state the final answer.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:32.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With compound interest the capital after x years is 2,000 · 1.04^x. Doubling means 4,000 = 2,000 · 1.04^x, i.e. 2 = 1.04^x. The decisive step is that the unknown quantity x stands in the exponent, so the equation is solved by taking the logarithm of both sides (any base may be used, as long as it is the same on both sides): log 2 = log(1.04^x) = x · log 1.04. Dividing by log 1.04 isolates x: x = log 2 / log 1.04 ≈ 0.3010 / 0.01703 ≈ 17.7. The capital has therefore doubled after about 17.7 years. Note that the initial amount of 2,000 € cancels out, so the doubling time does not depend on the starting capital.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:51.530000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With compound interest the capital after x years is 2,000 · 1.04^x. Doubling means 4,000 = 2,000 · 1.04^x, i.e. 2 = 1.04^x. The decisive step is that the unknown quantity x stands in the exponent, so the equation is solved by taking the logarithm of both sides (any base may be used, as long as it is the same on both sides): log 2 = log(1.04^x) = x · log 1.04. Dividing by log 1.04 isolates x: x = log 2 / log 1.04 ≈ 0.3010 / 0.01703 ≈ 17.7. The capital has therefore doubled after about 17.7 years. Note that the initial amount of 2,000 € cancels out, so the doubling time does not depend on the starting capital.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With compound interest the capital after x years is 2,000 · 1.04^x. Doubling means 4,000 = 2,000 · 1.04^x, i.e. 2 = 1.04^x. The decisive step is that the unknown quantity x stands in the exponent, so the equation is solved by taking the logarithm of both sides (any base may be used, as long as it is the same on both sides): log 2 = log(1.04^x) = x · log 1.04. Dividing by log 1.04 isolates x: x = log 2 / log 1.04 ≈ 0.3010 / 0.01703 ≈ 17.7. The capital has therefore doubled after about 17.7 years. Note that the initial amount of 2,000 € cancels out, so the doubling time does not depend on the starting capital.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:54.133000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With compound interest the capital after x years is 2,000 · 1.04^x. Doubling means 4,000 = 2,000 · 1.04^x, i.e. 2 = 1.04^x. The decisive step is that the unknown quantity x stands in the exponent, so the equation is solved by taking the logarithm of both sides (any base may be used, as long as it is the same on both sides): log 2 = log(1.04^x) = x · log 1.04. Dividing by log 1.04 isolates x: x = log 2 / log 1.04 ≈ 0.3010 / 0.01703 ≈ 17.7. The capital has therefore doubled after about 17.7 years. Note that the initial amount of 2,000 € cancels out, so the doubling time does not depend on the starting capital.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:15.608000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

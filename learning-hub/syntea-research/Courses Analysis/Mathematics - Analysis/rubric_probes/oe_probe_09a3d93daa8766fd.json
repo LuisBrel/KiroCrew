@@ -1,0 +1,108 @@
+{
+  "question_id": "09a3d93daa8766fd",
+  "syntea_id": "6af1e631dd032ad86e363404",
+  "stem": "In a lake, pollutant is added at a constant rate while at the same time pollutant is removed proportionally to the amount already present, so that the concentration y(t) in mg/l satisfies y'(t) = 5 − 0.25·y(t) with y(0) = 0 (t in days). Determine the function y(t) and justify from the structure of the equation and of its solution which concentration the lake approaches in the long run.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and noting that you'd need to look up the formula is a fair starting point. Your answer doesn't yet contain the solution y(t), the use of the initial condition y(0) = 0, or the long-term concentration with its justification. Take another look at linear first-order differential equations (limited growth), especially how a homogeneous and a particular solution combine and how the equilibrium shows up in the equation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:20.497000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l. Its solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5).",
+      "syntea_feedback": "You recognised the limited-growth model, rewrote the equation correctly, and identified it as a linear, non-homogeneous first-order equation with c = 0.25 and K = 20. You also found the general solution structure, with the homogeneous part and the constant particular solution. Still missing: (1) the general solution y(t) = a·e^(−0.25t) + 20 and the use of y(0) = 0 to get a = −20, so y(t) = 20·(1 − e^(−0.25t)); (2) the long-term argument that e^(−0.25t) tends to 0, so y approaches 20 mg/l, and that y' becomes smaller as y nears 20. Take another look at how an initial condition picks one solution from the general family, and how the limit follows from the solution.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l. Its solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5).",
+      "syntea_feedback": "You recognised the limited-growth model, rewrote the equation correctly, identified it as a linear non-homogeneous first-order ODE with c = 0.25 and K = 20, and found the homogeneous and particular solutions. Your answer stops before the actual task is finished, though. You're still missing the general solution y(t) = a·e^(−0.25t) + 20 and the use of y(0) = 0 to get a = −20 and y(t) = 20·(1 − e^(−0.25t)). You also haven't given the long-term argument: e^(−0.25t) tends to 0, and y' shrinks as y nears 20, so the concentration approaches 20 mg/l. Take another look at how an initial condition picks one solution from the general solution, and how the limit follows from it.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:46.630000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l. Its solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5).",
+      "syntea_feedback": "You recognised the limited-growth model correctly and rewrote the equation properly, with c = 0.25 and K = 20. You also correctly identified it as a linear, non-homogeneous equation and built the solution from the homogeneous part plus the particular solution y_s = 20. Your answer stops before the final steps: you still need to use y(0) = 0 to find a = −20 and write the final function y(t) = 20·(1 − e^(−0.25t)). The long-term behaviour is also missing, so explain why e^(−0.25t) goes to 0 and why the concentration approaches 20 mg/l from below. Take another look at how an initial condition picks one special solution from the general solution, and how the limit follows from the solution and from the equation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:22.290000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l. Its solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5).",
+      "syntea_feedback": "You recognised the limited-growth model, rewrote the equation correctly, and found the right structure: a homogeneous part a·e^(−0.25t) plus the particular solution 20. Still missing are the general solution y(t) = a·e^(−0.25t) + 20 and the use of y(0) = 0 to get a = −20, which gives y(t) = 20·(1 − e^(−0.25t)). You also need to explain the long-term behaviour: e^(−0.25t) tends to 0, so the lake approaches 20 mg/l, and y' tends to 0 as y nears 20. Take another look at how an initial condition picks one special solution and how to read the limit from the solution.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:34.716000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:19.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:49.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the equation has to be recognised as a limited-growth model. Rewriting gives y'(t) = 0.25·(20 − y(t)), i.e. y'(t) + 0.25·y(t) = 0.25·20 = 5. Because the right-hand side is not zero, this is a linear, non-homogeneous first-order differential equation with proportionality constant c = 0.25 and limit K = 20 mg/l.\n\nIts solution is composed additively of the general solution of the homogeneous equation, y_h(t) = a·e^(−0.25t), and a particular solution of the non-homogeneous equation, namely the constant y_s(t) = K = 20 (inserting y = 20, y' = 0 gives 0 + 0.25·20 = 5). So the general solution is y(t) = a·e^(−0.25t) + 20.\n\nThe initial condition y(0) = 0 selects one special solution from this set of functions: a + 20 = 0, hence a = −20, so\ny(t) = −20·e^(−0.25t) + 20 = 20·(1 − e^(−0.25t)) mg/l,\nwhich is the same as using y(t) = (y₀ − K)·e^(−ct) + K with y₀ = 0.\n\nLong-term behaviour: since c > 0, the term e^(−0.25t) tends to 0 as t grows, so y(t) approaches 20 mg/l from below and never exceeds it. This also follows directly from the equation itself: the change y' is proportional to the remaining distance (20 − y), so the closer the concentration gets to 20, the smaller the change becomes, and the growth rate tends to zero at y = 20 (equilibrium). Hence the lake approaches a concentration of 20 mg/l.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:03.157000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

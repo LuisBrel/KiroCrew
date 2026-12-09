@@ -1,0 +1,72 @@
+{
+  "question_id": "3ba469de88a98b6f",
+  "syntea_id": "6af1e3b20c6f1f309aa6a507",
+  "stem": "For a 10-meter borehole two well builders submit offers. Builder A charges 100 euros for the first meter and, for each further meter, 10 euros more than for the previous meter. Builder B charges 80 euros for the first meter and, for each further meter, 8% more than for the previous meter. Decide which offer is cheaper in total for the 10 meters and support your decision with the appropriate series calculations.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and looking up the formulas is a sensible first step. Your answer doesn't yet include any series calculation or a decision on which builder is cheaper. Take another look at arithmetic series (Builder A) and geometric series (Builder B) and their partial sum formulas, then try computing both totals.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:17.080000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros. Builder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80.",
+      "syntea_feedback": "You handled Builder A fully: you identified the arithmetic sequence, found a_10 = 190 and got the correct total of 1,450 euros. For Builder B you recognised the geometric sequence with q = 1.08 and a_1 = 80, which is a good start. Still missing: the partial sum of the geometric series for B (about 1,158.93 euros) and the final comparison with a decision on which builder is cheaper. Take another look at the formula for the partial sum of a geometric series and how it leads to the final decision.",
+      "score_pct": 45,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros. Builder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80.",
+      "syntea_feedback": "You handled Builder A fully and correctly: the arithmetic sequence, a_10 = 190 and the total of 1,450 euros. For Builder B you identified the geometric sequence with q = 1.08 and a_1 = 80, which is the right start. Still missing: the 10th partial sum of the geometric series for B (about 1,158.93 euros) and the final comparison that names B as cheaper. Take another look at the geometric series formula s_n = a_1 · (q^n – 1)/(q – 1) and how to use it to reach a decision.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:49.044000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros. Builder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80.",
+      "syntea_feedback": "You handled Builder A fully: the arithmetic sequence, a_10 = 190 and the total of 1,450 euros are all correct. You also correctly identified Builder B's costs as a geometric sequence with q = 1.08 and a_1 = 80. Your answer stops there, so you're still missing the partial sum of the geometric series for B (about 1,158.93 euros) and the final comparison that names the cheaper builder. Take another look at the geometric series formula s_n = a_1 · (q^n – 1)/(q – 1) and how to use it to finish the decision.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros. Builder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80.",
+      "syntea_feedback": "You handled Builder A fully: the arithmetic sequence, a_10 = 190 and the total of 1,450 euros are all correct. You also correctly identified Builder B's costs as a geometric sequence with q = 1.08 and a_1 = 80. Your answer stops there, so you're still missing the geometric series sum for B (about 1,158.93 euros) and the final comparison that names the cheaper builder. Take another look at the partial sum formula for geometric series and finish with a clear decision.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:11.939000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros.\n\nBuilder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80. The total cost is the 10th partial sum of the geometric series: s_10 = 80 · (1.08^10 – 1)/(1.08 – 1) = 80 · (2.1589 – 1)/0.08 ≈ 80 · 14.4866 ≈ 1,158.93 euros.\n\nSince 1,158.93 euros < 1,450 euros, Builder B is cheaper for a depth of 10 meters, saving roughly 291 euros, even though B's per-meter price grows multiplicatively while A's grows only by a constant amount.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Builder A's cost per meter forms an arithmetic sequence (constant difference d = 10) with a_1 = 100, so a_10 = a_1 + (10 – 1) · 10 = 100 + 90 = 190 euros for the tenth meter. The total cost is the 10th partial sum of the corresponding arithmetic series: s_10 = (10/2) · (a_1 + a_10) = 5 · (100 + 190) = 1,450 euros.\n\nBuilder B's cost per meter forms a geometric sequence (constant quotient q = 1.08) with a_1 = 80. The total cost is the 10th partial sum of the geometric series: s_10 = 80 · (1.08^10 – 1)/(1.08 – 1) = 80 · (2.1589 – 1)/0.08 ≈ 80 · 14.4866 ≈ 1,158.93 euros.\n\nSince 1,158.93 euros < 1,450 euros, Builder B is cheaper for a depth of 10 meters, saving roughly 291 euros, even though B's per-meter price grows multiplicatively while A's grows only by a constant amount.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:19.014000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

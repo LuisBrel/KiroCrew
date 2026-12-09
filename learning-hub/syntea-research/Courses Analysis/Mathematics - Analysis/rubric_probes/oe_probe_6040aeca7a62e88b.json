@@ -1,0 +1,36 @@
+{
+  "question_id": "6040aeca7a62e88b",
+  "syntea_id": "6af1e371ef1df6c1f00b58b9",
+  "stem": "Two geometric sequences are given: a_n = (1/4)^(n–1) and b_n = 4^(n–1), each for all n ∈ ℕ. Decide which of the two infinite series formed from these sequences converges, give its limit value, and justify why the other one does not converge.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet name which series converges, give its limit, or explain why the other one diverges, so there is nothing to award points for. Take another look at geometric series and the role of the ratio q in deciding convergence, then try again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both sequences are geometric, because the quotient of two consecutive elements is constant: for (a_n) it is q = 1/4, for (b_n) it is q = 4. A geometric series converges if and only if |q| < 1. For (a_n) we have |1/4| < 1, so the associated infinite series converges, and with the first element 1 its limit is 1/(1 – q) = 1/(1 – 1/4) = 4/3.",
+      "syntea_feedback": "You correctly showed that both sequences are geometric, found q = 1/4 and q = 4, stated the convergence criterion |q| < 1, and computed the limit 4/3 for the series built from a_n. The part about (b_n) is missing: you don't say that its series diverges or why (q = 4 means |q| ≥ 1, the terms 1, 4, 16, ... grow without bound and are not a null sequence, so the sums keep growing). Take another look at why a series can only converge if its terms tend to zero, and use it to justify the divergence of the second series.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:46.158000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both sequences are geometric, because the quotient of two consecutive elements is constant: for (a_n) it is q = 1/4, for (b_n) it is q = 4. A geometric series converges if and only if |q| < 1. For (a_n) we have |1/4| < 1, so the associated infinite series converges, and with the first element 1 its limit is 1/(1 – q) = 1/(1 – 1/4) = 4/3. For (b_n) we have q = 4, i.e. |q| ≥ 1; the sequence elements grow without bound (1, 4, 16, 64, ...), they are not a null sequence, and the sum of ever larger summands becomes ever larger, so this series diverges. Hence only the series built from a_n = (1/4)^(n–1) converges, with limit 4/3.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

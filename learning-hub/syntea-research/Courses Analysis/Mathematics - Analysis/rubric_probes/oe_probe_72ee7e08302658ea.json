@@ -1,0 +1,45 @@
+{
+  "question_id": "72ee7e08302658ea",
+  "syntea_id": "6af718396ec7e470093e1a39",
+  "stem": "Which rule of differential calculus is reversed by partial integration?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, and looking up a formula is a fine way to start. Your answer doesn't yet name the differential rule that partial integration reverses, and that is the key point of the question. Take another look at the differentiation rules for products of functions and how they connect to integration by parts.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:07.401000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Partial integration is the reversal of the product rule of differential calculus, (f(x)·g(x))' = f'(x)·g(x) + f(x)·g'(x).",
+      "syntea_feedback": "You correctly identified the product rule as the rule that partial integration reverses, and you wrote it down accurately. You're still missing the second step: integrating both sides of the product rule and rearranging gives the partial integration formula ∫f(x)·g'(x)dx = f(x)·g(x) − ∫f'(x)·g(x)dx. Take another look at how that formula follows from the product rule.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:46.158000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Partial integration is the reversal of the product rule of differential calculus, (f(x)·g(x))' = f'(x)·g(x) + f(x)·g'(x).",
+      "syntea_feedback": "You correctly identified the product rule as the rule that partial integration reverses, and you wrote it down accurately. What's still missing is the step of integrating both sides of the product rule and rearranging, which gives the partial integration formula ∫f(x)·g'(x)dx = f(x)·g(x) − ∫f'(x)·g(x)dx. Take another look at how the formula follows from the product rule to complete the connection.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial integration is the reversal of the product rule of differential calculus, (f(x)·g(x))' = f'(x)·g(x) + f(x)·g'(x). Integrating both sides of this equation and rearranging gives the formula for partial integration: ∫f(x)·g'(x)dx = f(x)·g(x) − ∫f'(x)·g(x)dx.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:06.091000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

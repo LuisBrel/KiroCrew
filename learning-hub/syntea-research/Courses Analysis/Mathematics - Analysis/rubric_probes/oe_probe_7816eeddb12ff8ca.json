@@ -1,0 +1,36 @@
+{
+  "question_id": "7816eeddb12ff8ca",
+  "syntea_id": "6af1e392b9a1f56c8cca643f",
+  "stem": "Which body of revolution arises when the function f(x) = x rotates around the x-axis on the interval [0, 5], and with which elementary geometric formula can its volume be checked?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and looking up a formula is a fine way to work. Your answer doesn't yet name the solid that forms or the geometric formula for checking its volume. Take another look at what shape a straight line through the origin traces out when it rotates around the x-axis, and at the volume formula for that shape.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:01.812000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Rotating the identity function f(x) = x on [0, 5] around the x-axis creates a cone.",
+      "syntea_feedback": "You correctly identified that rotating f(x) = x on [0, 5] around the x-axis creates a cone. You're still missing the second part of the question: the elementary formula for checking the volume, V = (1/3) · r²πh, with r = 5 and h = 5. The resulting value, 125π/3 ≈ 130.9, and its match with the integral π · ∫ x² dx are missing too. Take another look at how the cone's radius and height come from the function and the interval, and how that links to the integral.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:34.464000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Rotating the identity function f(x) = x on [0, 5] around the x-axis creates a cone. Its volume can be checked with the geometric cone formula V = (1/3) · r²πh, here with r = 5 and h = 5: V = (1/3) · 5² · π · 5 = 125π/3 ≈ 130.9 volume units — the same value that the integral π · ∫ from 0 to 5 of x² dx yields.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

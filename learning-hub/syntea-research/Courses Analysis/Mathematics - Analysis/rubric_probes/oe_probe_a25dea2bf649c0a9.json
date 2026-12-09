@@ -1,0 +1,108 @@
+{
+  "question_id": "a25dea2bf649c0a9",
+  "syntea_id": "6af1e3d57f5ccbdbf0a7dc8a",
+  "stem": "A measuring device records a value y. In one setting the quantity follows an exponential decay model p(x) = p(0)·a^x with 0 < a < 1; in another setting it follows an oscillation model f(x) = a·sin(b·x) + d. Explain why the measured value y allows you to reconstruct the input x uniquely in the first case but not in the second, and what has to be changed in the second model to make such a reconstruction possible.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet cover any of the key ideas: why the exponential model is injective and invertible (strictly decreasing), why the sine model is periodic and so not injective, and how restricting the domain makes it invertible. Take another look at bijectivity and inverse functions, and at how restricting the domain of sine leads to arcsine.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:11.285000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explain well why an inverse needs a bijective function, and your treatment of the exponential decay (strictly monotone, injective, bijective on its range, inverse via logarithm) and of the periodic sine (repeating values, not surjective on ℝ) matches what we need. Your answer stops before the second half of the question, though: you don't say what has to change in the oscillation model. You're still missing that the domain must be restricted to an interval where the sine is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and that the co-domain must be restricted to [d – a, d + a]. You also don't mention the arcsine inverse, x = (1/b)·arcsin((y – d)/a), or that the result is then unique only within the chosen interval. Take another look at restricting domain and co-domain to get an invertible function.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:32.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explain the exponential case well: the function is strictly decreasing, so it is injective, bijective on its range, and the inverse is a logarithm. You also correctly show that the sine is periodic, so each value occurs infinitely often and the function is not injective or surjective on ℝ. Your answer stops there, though, and leaves out the second half of the question: what to change in the oscillation model. You still need to restrict the domain to an interval where the sine is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and the co-domain to [d–a, d+a], and name the arcsine as the inverse. Take another look at restricting domain and co-domain to get an invertible function.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explained the exponential case well: inverse needs bijectivity, strict monotonicity gives injectivity, the co-domain restriction gives surjectivity, and the inverse is a logarithm. You also correctly saw that the sine is periodic, so values repeat infinitely often and the function is not surjective on ℝ. Your answer stops there, though, and misses the second half of the question: what to change in the oscillation model. You still need to restrict the domain to an interval where the sine is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and the co-domain to [d – a, d + a], which makes the function bijective with an arcsine inverse. Take another look at restricting domains to build inverse functions, such as arcsin.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explained very well why the exponential decay is invertible: it is strictly decreasing, so injective, and bijective once the co-domain is restricted, with the logarithm as the inverse. You also correctly identified that the sine model is periodic, so each value repeats infinitely often, and that it is not surjective on ℝ. Your answer stops there, though, and the second part of the question is missing: you don't say what has to change in the oscillation model. You still need to restrict the domain to an interval where the sine is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and the co-domain to [d – |a|, d + |a|], and then name the arcsine inverse. You could also add that the reconstructed x is then unique only within that chosen interval. Take another look at restricting domains to make a function bijective.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:26.699000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explain the bijectivity requirement and the exponential decay case well, and you correctly say that the sine is periodic, so each value occurs infinitely often and the function is not surjective on ℝ. The answer stops there, though, and leaves out the second half of the question: what to change in the oscillation model. You still need to say that the domain must be restricted to an interval where the sine is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and the co-domain to [d – a, d + a], and that the inverse is then given by the arcsine. Take another look at restricting domain and co-domain to obtain an invertible function.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:42.842000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explain the exponential case well: inverse needs bijectivity, strict monotonicity gives injectivity, the co-domain restriction gives surjectivity, and the inverse is a logarithm. You also correctly explain that the sine model is periodic, so values repeat and it is not injective or surjective on ℝ. Your answer stops there, though, and is missing the last part of the question: what to change in the oscillation model. You still need to restrict the domain to an interval where the function is strictly monotone (e.g. x ∈ [–π/(2b), π/(2b)]) and the co-domain to [d–|a|, d+|a|], and then name the arcsine inverse. Take another look at restricting domains to get invertible functions.",
+      "score_pct": 65,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:09.834000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective). Exponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides. Oscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|).",
+      "syntea_feedback": "You explained very well why the exponential decay is invertible (strictly monotone, injective, surjective onto its range, logarithm as inverse) and why the oscillation is not (periodic, values repeat infinitely often, not surjective on ℝ). What's still missing is the second half of the question: what has to change in the sine model. You need to restrict the domain to an interval where the sine is strictly monotone (e.g. b·x in [–π/2, π/2]) and the co-domain to [d – a, d + a], and then name the inverse via arcsine. Take another look at restricting domains to make periodic functions invertible.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:26.826000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective).\n\nExponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides.\n\nOscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|). Because of this lack of injectivity the function is not bijective and has no inverse on all of ℝ: one measured value corresponds to infinitely many times, exactly the situation of temperature data where the same temperature is measured at many different times.\n\nTo make reconstruction possible, the domain must be restricted to an interval on which the function is strictly monotone — for the sine this corresponds to restricting the argument b·x to [–π/2, π/2], i.e. x ∈ [–π/(2b), π/(2b)], half a period — and the co-domain restricted to [d – a, d + a] (for a > 0). On this restriction the model is bijective, and the inverse can be written with the arcsine: x = (1/b)·arcsin((y – d)/a). The reconstructed x is then unique only within that chosen interval; all other solutions differ by whole periods.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective).\n\nExponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides.\n\nOscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|). Because of this lack of injectivity the function is not bijective and has no inverse on all of ℝ: one measured value corresponds to infinitely many times, exactly the situation of temperature data where the same temperature is measured at many different times.\n\nTo make reconstruction possible, the domain must be restricted to an interval on which the function is strictly monotone — for the sine this corresponds to restricting the argument b·x to [–π/2, π/2], i.e. x ∈ [–π/(2b), π/(2b)], half a period — and the co-domain restricted to [d – a, d + a] (for a > 0). On this restriction the model is bijective, and the inverse can be written with the arcsine: x = (1/b)·arcsin((y – d)/a). The reconstructed x is then unique only within that chosen interval; all other solutions differ by whole periods.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:52.485000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Reconstructing x from y means applying an inverse function, and an inverse exists only if the function is bijective (injective and surjective).\n\nExponential decay: with 0 < a < 1 the function p(x) = p(0)·a^x is strictly monotonically decreasing on its whole domain — as x grows the values keep getting smaller and never repeat. A strictly monotone function is injective, so no two times give the same measured value. If the co-domain is taken as the set of values actually attained (the positive reals without zero), the function is also surjective, hence bijective and invertible; the inverse is a logarithm function, so y determines exactly one x, which can be computed by taking logarithms on both sides.\n\nOscillation: f(x) = a·sin(b·x) + d is periodic, the pattern repeats after each period. Therefore every attainable function value occurs infinitely often (and the function is also not surjective on ℝ, since all values lie between d – |a| and d + |a|). Because of this lack of injectivity the function is not bijective and has no inverse on all of ℝ: one measured value corresponds to infinitely many times, exactly the situation of temperature data where the same temperature is measured at many different times.\n\nTo make reconstruction possible, the domain must be restricted to an interval on which the function is strictly monotone — for the sine this corresponds to restricting the argument b·x to [–π/2, π/2], i.e. x ∈ [–π/(2b), π/(2b)], half a period — and the co-domain restricted to [d – a, d + a] (for a > 0). On this restriction the model is bijective, and the inverse can be written with the arcsine: x = (1/b)·arcsin((y – d)/a). The reconstructed x is then unique only within that chosen interval; all other solutions differ by whole periods.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "1e51604bb8d478a6",
+  "syntea_id": "6af1e5e57f5ccbdbf0a7dd33",
+  "stem": "A bank account is to be described by f: ℝ → ℝ, f(x) = 2ˣ, i.e. with the whole set of real numbers as co-domain. Explain whether an inverse function exists for this function as stated, and how the co-domain has to be chosen so that the logarithm to base 2 becomes the inverse function.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that makes it easier to see where to start. Your answer doesn't yet address the question, so there's nothing to credit: it doesn't say whether f: ℝ → ℝ is invertible, why (surjectivity and injectivity), or which co-domain makes log₂ the inverse. Revisit bijectivity (injective and surjective) and how the choice of co-domain affects invertibility, then try again with 2ˣ.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:07.401000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With the co-domain ℝ the function is not invertible. The mapping rule x ↦ 2ˣ only produces positive values; zero and all negative numbers of the co-domain have no pre-image at all, so the function is not surjective. Since invertibility requires bijectivity (surjective and injective at the same time), a function that fails surjectivity has no inverse function. Injectivity, on the other hand, is given: 2ˣ is strictly monotonically increasing, and a strictly monotone function can never map two different arguments to the same value.",
+      "syntea_feedback": "You correctly explain that f with co-domain ℝ is not invertible, because 2ˣ only gives positive values, so it is not surjective. You also correctly name injectivity via strict monotonicity. The second half of the question is still missing: you don't say how to choose the co-domain (the positive reals without zero) so that f becomes bijective, and you don't say that log₂ is then the inverse function with domain and co-domain exchanged. Take another look at how restricting the co-domain makes a function surjective and therefore invertible.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:38.913000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With the co-domain ℝ the function is not invertible. The mapping rule x ↦ 2ˣ only produces positive values; zero and all negative numbers of the co-domain have no pre-image at all, so the function is not surjective. Since invertibility requires bijectivity (surjective and injective at the same time), a function that fails surjectivity has no inverse function. Injectivity, on the other hand, is given: 2ˣ is strictly monotonically increasing, and a strictly monotone function can never map two different arguments to the same value. Whether the function is surjective does not depend on the mapping rule but on the choice of domain and co-domain. If the co-domain is restricted to the positive real numbers without zero, ℝ₊\\{0}, every element of the co-domain has a pre-image, so the function f: ℝ → ℝ₊\\{0}, f(x) = 2ˣ is surjective and injective, hence bijective and therefore invertible. Its inverse is the logarithm function log₂: ℝ₊\\{0} → ℝ, i.e. domain and co-domain are exchanged, and it satisfies log₂(2ˣ) = x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With the co-domain ℝ the function is not invertible. The mapping rule x ↦ 2ˣ only produces positive values; zero and all negative numbers of the co-domain have no pre-image at all, so the function is not surjective. Since invertibility requires bijectivity (surjective and injective at the same time), a function that fails surjectivity has no inverse function. Injectivity, on the other hand, is given: 2ˣ is strictly monotonically increasing, and a strictly monotone function can never map two different arguments to the same value. Whether the function is surjective does not depend on the mapping rule but on the choice of domain and co-domain. If the co-domain is restricted to the positive real numbers without zero, ℝ₊\\{0}, every element of the co-domain has a pre-image, so the function f: ℝ → ℝ₊\\{0}, f(x) = 2ˣ is surjective and injective, hence bijective and therefore invertible. Its inverse is the logarithm function log₂: ℝ₊\\{0} → ℝ, i.e. domain and co-domain are exchanged, and it satisfies log₂(2ˣ) = x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

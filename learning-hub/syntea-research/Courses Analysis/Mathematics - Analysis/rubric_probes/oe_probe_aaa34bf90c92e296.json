@@ -1,0 +1,36 @@
+{
+  "question_id": "aaa34bf90c92e296",
+  "syntea_id": "6af1e37afb55c0f74589d56c",
+  "stem": "State the summation rule of differentiation and explain how the first derivative of a function consisting of several summands is obtained.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet state the summation rule or explain how a sum of several summands is differentiated, so there's nothing to award points for here. Take another look at the summation rule in your differentiation rules section, and try writing it out for a function with several summands.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:46.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The summation rule says that a sum of functions is differentiated by differentiating each summand individually. If f(x) = f₁(x) + f₂(x) + … + fₙ(x), then each of the n summands is differentiated on its own and the resulting individual derivatives are again added together: f'(x) = f₁'(x) + f₂'(x) + … + fₙ'(x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:22.290000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The summation rule says that a sum of functions is differentiated by differentiating each summand individually. If f(x) = f₁(x) + f₂(x) + … + fₙ(x), then each of the n summands is differentiated on its own and the resulting individual derivatives are again added together: f'(x) = f₁'(x) + f₂'(x) + … + fₙ'(x). So no additional terms arise; the derivatives of the summands are simply linked additively to give the derivative of the whole sum.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:37.831000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

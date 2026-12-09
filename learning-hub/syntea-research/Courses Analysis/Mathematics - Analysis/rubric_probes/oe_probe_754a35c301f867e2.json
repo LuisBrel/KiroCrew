@@ -1,0 +1,36 @@
+{
+  "question_id": "754a35c301f867e2",
+  "syntea_id": "6af1e368cebc6ca8ea195daf",
+  "stem": "Why are functions of one variable extended to functions of n variables?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure, which is a good starting point for working out what to review. Your answer doesn't address why we extend functions to n variables yet. Take another look at how real-world processes often depend on several influencing quantities at once, and what that means for single-variable functions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:36.057000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Functions are very useful for modeling real-world processes, but a function of only one variable can only model situations that depend on a single influencing variable. This is very restrictive.",
+      "syntea_feedback": "You correctly explain that functions are useful for modeling real-world processes and that a single-variable function is restrictive because it covers only one influencing variable. Still missing is the actual reason for the extension: with n variables, several independent influencing quantities can be considered at the same time. Because of that, far more natural processes can be described mathematically. Take another look at how multivariable functions capture processes with multiple influences.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:44.870000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Functions are very useful for modeling real-world processes, but a function of only one variable can only model situations that depend on a single influencing variable. This is very restrictive. By extending the function concept to n variables, considerably more natural processes can be captured mathematically, because several independent influencing quantities can be taken into account at the same time.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "question_id": "7a80abb833ac6319",
+  "syntea_id": "6af1e2eaef1df6c1f00b588e",
+  "stem": "A savings scheme pays out 200 euros in the first year, and each following year the payout is only 60% of the previous year's payout. Explain whether the total amount paid out over an unlimited number of years stays finite, and determine that total if it does.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and noting that you'd need the formula is a good starting point. Your answer doesn't yet say whether the payouts form a geometric sequence, whether the series converges, or what the total is. Take another look at geometric series and the condition |q| < 1 for convergence, as well as the limit formula for the sum.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite.",
+      "syntea_feedback": "You identified the geometric sequence correctly, with a1 = 200 and q = 0.6, and you showed that the series converges because |0.6| < 1. What's still missing is the actual total: you don't apply the limit formula 1/(1-q) scaled by the first element, and you don't give the final amount. Take another look at how to compute the limit of a convergent geometric series, since the question asks for that value.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite.",
+      "syntea_feedback": "You correctly identified the payouts as a geometric sequence with a1 = 200 and q = 0.6, and you showed that the series converges because |0.6| < 1, so the total stays finite. What's still missing is the actual total, since the question also asks you to determine it. Take another look at the limit formula for a geometric series and apply it with the first element to get the value.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:49.044000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite. Using the limit formula for the geometric series starting with 1 (limit 1/(1-q)) and scaling by the first element 200: total = 200 · 1/(1 - 0.6) = 200/0.4 = 500 euros. So the payouts add up to 500 euros in the long run.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:00.512000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite. Using the limit formula for the geometric series starting with 1 (limit 1/(1-q)) and scaling by the first element 200: total = 200 · 1/(1 - 0.6) = 200/0.4 = 500 euros. So the payouts add up to 500 euros in the long run.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:21.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite. Using the limit formula for the geometric series starting with 1 (limit 1/(1-q)) and scaling by the first element 200: total = 200 · 1/(1 - 0.6) = 200/0.4 = 500 euros. So the payouts add up to 500 euros in the long run.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:06.091000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The payouts form a geometric sequence with first element a1 = 200 and constant quotient q = 0.6, since each element is obtained by multiplying the previous one by the same factor (a_n = 200 · 0.6^(n-1)). The total payout is the associated geometric series. A geometric series converges if and only if |q| < 1; here |0.6| < 1, so the series converges and the total stays finite. Using the limit formula for the geometric series starting with 1 (limit 1/(1-q)) and scaling by the first element 200: total = 200 · 1/(1 - 0.6) = 200/0.4 = 500 euros. So the payouts add up to 500 euros in the long run.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "788547bad6cd276e",
+  "syntea_id": "6af1e371ef1df6c1f00b58bb",
+  "stem": "A sequence is given by c_n = 3 – (1/2)^n for all n ∈ ℕ. Argue, by combining its monotonicity and boundedness, that it converges and determine its limit value.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you spot what to review. This answer doesn't yet cover monotonicity, boundedness, the convergence theorem or the limit, so there are no points to award. Take another look at the theorem that every bounded, monotone sequence converges, and at how limits of sequences like (1/2)^n behave.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:33.369000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The subtracted term (1/2)^n becomes smaller with every index, so 3 – (1/2)^n increases: c_1 = 2.5, c_2 = 2.75, c_3 = 2.875, ... i.e. the sequence is (strictly) monotone increasing. It is also bounded: 2.5 is a lower bound (the smallest element) and 3 is an upper bound, since (1/2)^n is always positive, so c_n is always below 3.",
+      "syntea_feedback": "You showed the monotonicity correctly with the first terms and a clear argument, and you identified both the lower bound 2.5 and the upper bound 3 with a good reason. You're still missing a few important points: the theorem that every bounded and monotone sequence converges, which links the two properties to convergence, and the actual limit calculation (lim 3 – lim (1/2)^n = 3 – 0 = 3). Take another look at the monotone convergence theorem and at the limit rules, including lim x^n = 0 for |x| < 1.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The subtracted term (1/2)^n becomes smaller with every index, so 3 – (1/2)^n increases: c_1 = 2.5, c_2 = 2.75, c_3 = 2.875, ... i.e. the sequence is (strictly) monotone increasing. It is also bounded: 2.5 is a lower bound (the smallest element) and 3 is an upper bound, since (1/2)^n is always positive, so c_n is always below 3. Being bounded from above and below it is bounded, and since it is in addition monotone, the theorem 'every bounded and monotone sequence converges' guarantees convergence. The limit follows from the difference rule together with the limit lim x^n = 0 for |x| < 1: lim c_n = lim 3 – lim (1/2)^n = 3 – 0 = 3. Note that the limit 3 is never attained by any element.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The subtracted term (1/2)^n becomes smaller with every index, so 3 – (1/2)^n increases: c_1 = 2.5, c_2 = 2.75, c_3 = 2.875, ... i.e. the sequence is (strictly) monotone increasing. It is also bounded: 2.5 is a lower bound (the smallest element) and 3 is an upper bound, since (1/2)^n is always positive, so c_n is always below 3. Being bounded from above and below it is bounded, and since it is in addition monotone, the theorem 'every bounded and monotone sequence converges' guarantees convergence. The limit follows from the difference rule together with the limit lim x^n = 0 for |x| < 1: lim c_n = lim 3 – lim (1/2)^n = 3 – 0 = 3. Note that the limit 3 is never attained by any element.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

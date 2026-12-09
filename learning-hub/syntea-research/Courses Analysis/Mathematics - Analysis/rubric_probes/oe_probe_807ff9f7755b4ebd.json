@@ -1,0 +1,117 @@
+{
+  "question_id": "807ff9f7755b4ebd",
+  "syntea_id": "6af1e5a17f5ccbdbf0a7dd0f",
+  "stem": "A researcher records the soil temperature every hour for three weeks. The values run through the same daily rhythm again and again, with a lowest value of 5 °C and a highest value of 17 °C, and the pattern repeats after 24 hours. Justify why the oscillation f(x) = 6·sin((2π/24)·x) + 11, with x in hours, is a more suitable model for these data than a polynomial function of high degree.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet address any of the key points: how the constants 11, 6 and 2π/24 match the data's average level, amplitude and 24-hour period, and why a polynomial can't repeat periodically or stay bounded. Take another look at the sine function's parameters (amplitude, midline, period) and at how polynomials behave for very large and very small inputs.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:39.667000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.",
+      "syntea_feedback": "You matched the oscillation's parameters to the data correctly: the mean level of 11, the amplitude of 6 and the 24-hour period. The second half of the question is still missing, though: you never explain why a high-degree polynomial is a worse model. Show that a polynomial has only finitely many peaks and valleys, is unbounded at the edges and so cannot repeat a pattern periodically or stay within 5–17 °C. Revisit the differences between polynomial and periodic functions, especially boundedness and periodicity.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.",
+      "syntea_feedback": "You matched the oscillation's parameters to the data correctly: the mean level of 11, the amplitude of 6, and the 24-hour period with b = 2π/24. The question also asks why a high-degree polynomial is a worse model, and your answer doesn't address that. You're still missing two points: a polynomial has only finitely many peaks and valleys, so it can't repeat a pattern periodically, and it is unbounded, so it leaves the 5–17 °C range at the edges. Take another look at the behavior of polynomials for very large and very small x compared with the bounded, periodic sine function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.",
+      "syntea_feedback": "You matched the sine model to the data well: the mean level of 11, the amplitude of 6 and the 24-hour period are all justified correctly. Your answer is still missing the second half of the question, which asks why a high-degree polynomial is a worse model. You don't mention that a polynomial has only finitely many peaks and valleys, so it can't repeat periodically. You also don't say that it is unbounded and would leave the 5–17 °C range at the edges of the three weeks. Take another look at the long-term behavior of polynomials compared with periodic, bounded functions like the sine.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.",
+      "syntea_feedback": "You matched all three parameters to the data correctly: the mean level of 11, the amplitude of 6, and the 24-hour period with b = 2π/24. The second half of the justification is missing, though: you never say why a high-degree polynomial is a worse model. A polynomial has only finitely many peaks and valleys, so it cannot repeat periodically over three weeks. It is also unbounded, so it would leave the 5–17 °C range at the edges of the observation period. Take another look at the behavior of polynomials for very large and very small x, and compare it with the bounded, periodic sine function.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:57.471000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:47.279000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:18.441000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given oscillation has exactly the parameters that the data require. The average level is d = (y_max + y_min)/2 = (17 + 5)/2 = 11, which matches the constant term 11. The amplitude is the maximum deviation upwards and downwards from this level: a = (y_max − y_min)/2 = (17 − 5)/2 = 6, which matches the factor 6; the model therefore oscillates exactly between 11 − 6 = 5 °C and 11 + 6 = 17 °C. The parameter b = 2π/p with p = 24 (the number of hours until a new cycle begins) gives b = 2π/24 ≈ 0.2618, so the model repeats itself every 24 hours, just like the measured rhythm.\n\nA polynomial function, no matter how high its degree, cannot do this: it can have several \"valleys\" and \"mountains\", but only finitely many, and it comes from infinity for very small input values and disappears again into infinity for very large input values. It is therefore unbounded and can never repeat the same pattern periodically over three weeks; it would run out of the measured range 5 °C–17 °C at the edges of the observation period and beyond. Because the sine function repeats regularly and stays within a fixed band around the average level, the oscillation reproduces both the periodicity (24 h) and the bounded range of the data, which is why it is the appropriate model.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:22.437000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

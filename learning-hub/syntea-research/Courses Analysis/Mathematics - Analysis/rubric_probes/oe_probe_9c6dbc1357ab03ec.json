@@ -1,0 +1,45 @@
+{
+  "question_id": "9c6dbc1357ab03ec",
+  "syntea_id": "6af1e368cebc6ca8ea195db2",
+  "stem": "Which directions are used as reference directions for the slope of a function of two variables when a coordinate system is taken as a basis?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, that makes it easier to see where to focus. Your answer doesn't yet name the reference directions, so none of the key points are covered (which directions the slope is measured in, and what that leads to). Take another look at how slopes of a function of two variables are defined along a coordinate system, and at partial derivatives.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:50.914000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "When a coordinate system is used as a basis, the coordinate axes are taken as the directions.",
+      "syntea_feedback": "You correctly identified that the coordinate axes serve as the reference directions. You're still missing the application to f(x1, x2): the slope is asked for in the x1 direction and in the x2 direction. You also didn't mention that this leads to the two first-order partial derivatives. Take another look at how partial derivatives link to the directions of the axes.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:29.016000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "When a coordinate system is used as a basis, the coordinate axes are taken as the directions.",
+      "syntea_feedback": "You correctly identified that the coordinate axes serve as the reference directions. You're still missing a few points: for f(x1, x2), the slope is asked for in the x1 direction and in the x2 direction, and these two slopes lead to the two first-order partial derivatives. Take another look at how the axis directions connect to partial derivatives.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "When a coordinate system is used as a basis, the coordinate axes are taken as the directions. For a function f(x1, x2) one therefore asks for the slope at the given position in the x1 direction and for the slope in the x2 direction, which leads to the two first-order partial derivatives.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

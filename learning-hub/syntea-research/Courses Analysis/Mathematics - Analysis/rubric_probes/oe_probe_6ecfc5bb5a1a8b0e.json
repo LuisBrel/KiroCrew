@@ -1,0 +1,45 @@
+{
+  "question_id": "6ecfc5bb5a1a8b0e",
+  "syntea_id": "6af1e343c75ea670a5d1191f",
+  "stem": "Why is the slope of a secant computed as a first step when the slope of a general, non-linear function is to be determined?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet cover the key ideas: why a non-linear function has no single constant slope, and why a secant between two points serves as an approximation. Take another look at how the slope of a curve differs from the slope of a line, and at what the secant and the difference quotient do.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:23.822000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Unlike a linear function, where the slope is the same for every input value, a general curve can have a different slope at every x, so the slope cannot simply be read off. Therefore one first approximates it: two points of the graph are connected by a straight line (the secant) and the slope of this secant is computed with the difference quotient instead of the slope of the actual curve.",
+      "syntea_feedback": "You explain well why a general curve has a different slope at each x, and that the secant connects two points and uses the difference quotient. One point is still missing: you don't say explicitly that the secant slope is only an approximation of the curve's slope. Take another look at how the secant slope relates to the slope of the actual curve.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:42.021000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Unlike a linear function, where the slope is the same for every input value, a general curve can have a different slope at every x, so the slope cannot simply be read off. Therefore one first approximates it: two points of the graph are connected by a straight line (the secant) and the slope of this secant is computed with the difference quotient instead of the slope of the actual curve.",
+      "syntea_feedback": "You explained well why a general curve has no single slope and how the secant slope, computed with the difference quotient, stands in for the curve's slope. You're still missing the explicit conclusion that the secant slope is only an approximation of the curve's slope. Take another look at how the secant relates to the actual slope of the curve.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:57.471000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Unlike a linear function, where the slope is the same for every input value, a general curve can have a different slope at every x, so the slope cannot simply be read off. Therefore one first approximates it: two points of the graph are connected by a straight line (the secant) and the slope of this secant is computed with the difference quotient instead of the slope of the actual curve. The secant slope is thus an approximation of the curve's slope.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

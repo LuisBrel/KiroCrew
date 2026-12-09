@@ -1,0 +1,45 @@
+{
+  "question_id": "687784b821e34b2f",
+  "syntea_id": "6af1e372dd032ad86e3632fd",
+  "stem": "Which two questions are particularly relevant if the solution of a differential equation is meant to provide a forecast of a process, and what follow-up question arises if one of them cannot be answered positively?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure. Your answer doesn't name any of the key points yet: the two questions about the solution, and the follow-up question that arises if one of them can't be answered positively. Take another look at the basic properties a solution of a differential equation should have when it is used for forecasting.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:18:12.431000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The two particularly relevant questions are whether a solution of the equation exists at all, and whether this solution is unique.",
+      "syntea_feedback": "You named both key questions correctly: whether a solution exists at all and whether it is unique. You're still missing the follow-up question that arises if the solution is not unique, namely under which additional conditions it becomes unique. Take another look at how extra conditions, such as initial conditions, make a solution unambiguous.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The two particularly relevant questions are whether a solution of the equation exists at all, and whether this solution is unique.",
+      "syntea_feedback": "You correctly named both key questions: whether a solution exists at all and whether it is unique. You're still missing the follow-up question: if the solution isn't unique, under which additional conditions it becomes unique. Take another look at how extra conditions, such as initial or boundary conditions, relate to uniqueness.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:03.098000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The two particularly relevant questions are whether a solution of the equation exists at all, and whether this solution is unique. If the solution is not unambiguous at first, the follow-up question is under which additional conditions the solution becomes unambiguous (unique).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

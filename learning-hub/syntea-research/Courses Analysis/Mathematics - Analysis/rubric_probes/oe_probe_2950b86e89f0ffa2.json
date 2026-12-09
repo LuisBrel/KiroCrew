@@ -1,0 +1,45 @@
+{
+  "question_id": "2950b86e89f0ffa2",
+  "syntea_id": "6af1e3737f5ccbdbf0a7dc56",
+  "stem": "Measured water levels at a coast fluctuate regularly between a minimum of 0.4 m and a maximum of 2.4 m, and the pattern repeats every 12 hours. Set up an oscillation of the form f(x) = a · sin(b · x) + d that approximates these data and justify each parameter value.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and you're right that this task is about a formula with several parameters. Your answer doesn't yet give a value or justification for d, a or b, so there are no points to award here. Take another look at how the midpoint, the amplitude and the period of a sine curve relate to the minimum, maximum and cycle length, then try setting up the function again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:59.087000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The parameter d is the average level of the curve, i.e. the midpoint between the largest and smallest value: d = (y_max + y_min)/2 = (2.4 + 0.4)/2 = 1.4. The parameter a is the amplitude, i.e.",
+      "syntea_feedback": "You correctly identified d as the midpoint between the maximum and minimum and calculated d = 1.4 with the right formula. Your answer breaks off before giving the value of a, so the amplitude calculation is missing. The parameter b, which comes from the 12-hour cycle, and the final function f(x) are also missing. Take another look at how amplitude and period determine a and b in a sine function.",
+      "score_pct": 25,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:42.021000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The parameter d is the average level of the curve, i.e. the midpoint between the largest and smallest value: d = (y_max + y_min)/2 = (2.4 + 0.4)/2 = 1.4. The parameter a is the amplitude, i.e. the maximum deviation up and down from this average level: a = (y_max − y_min)/2 = (2.4 − 0.4)/2 = 1.0. The parameter b follows from the length of one cycle p (here p = 12 hours) via b = 2π/p = 2π/12 ≈ 0.5236. Altogether the approximating function is f(x) = 1.0 · sin(0.5236 · x) + 1.4, with x measured in hours.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:24.759000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The parameter d is the average level of the curve, i.e. the midpoint between the largest and smallest value: d = (y_max + y_min)/2 = (2.4 + 0.4)/2 = 1.4. The parameter a is the amplitude, i.e. the maximum deviation up and down from this average level: a = (y_max − y_min)/2 = (2.4 − 0.4)/2 = 1.0. The parameter b follows from the length of one cycle p (here p = 12 hours) via b = 2π/p = 2π/12 ≈ 0.5236. Altogether the approximating function is f(x) = 1.0 · sin(0.5236 · x) + 1.4, with x measured in hours.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

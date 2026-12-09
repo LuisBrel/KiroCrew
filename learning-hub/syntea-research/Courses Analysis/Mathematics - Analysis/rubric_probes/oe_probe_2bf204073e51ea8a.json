@@ -1,0 +1,63 @@
+{
+  "question_id": "2bf204073e51ea8a",
+  "syntea_id": "6af1e4d50c6f1f309aa6a59a",
+  "stem": "An infinite series is formed from the sequence a_n = (–1/2)^(n–1) for all n ∈ ℕ, i.e. 1, –1/2, 1/4, –1/8, 1/16, ... . A student argues: \"The elements jump back and forth between positive and negative values, so the sequence is not monotone. Since only bounded and monotone sequences converge, the series cannot converge either.\" Judge this argument and determine the value of the infinite series.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet judge the student's argument or give the value of the series, so there is nothing to award points for yet. Take another look at the difference between sufficient and necessary criteria for convergence, and at the criterion for geometric series with |q| < 1.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:01.812000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The argument is wrong because it turns a sufficient criterion into a necessary one. The theorem \"every bounded and monotone sequence converges\" only guarantees convergence when both properties hold; it does not state that a non-monotone sequence must diverge (just as the reverse conclusion that every bounded sequence converges is also invalid). Monotonicity is therefore not required for convergence. The given sequence is geometric with first element a_1 = 1 and constant quotient q = a_(n+1)/a_n = –1/2.",
+      "syntea_feedback": "You correctly spotted that the argument mistakes a sufficient criterion for a necessary one, and you identified the sequence as geometric with a_1 = 1 and q = –1/2. Your answer stops there, though, so a few key points are still missing: you don't explain that |q| = 1/2 < 1 makes the terms shrink to 0 (a null sequence) even though the sequence alternates, you don't state the convergence criterion for geometric series (|q| < 1), and you don't give the value of the series, 1/(1 – q) = 2/3. Take another look at the geometric series and its limit formula to finish the task.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The argument is wrong because it turns a sufficient criterion into a necessary one. The theorem \"every bounded and monotone sequence converges\" only guarantees convergence when both properties hold; it does not state that a non-monotone sequence must diverge (just as the reverse conclusion that every bounded sequence converges is also invalid). Monotonicity is therefore not required for convergence. The given sequence is geometric with first element a_1 = 1 and constant quotient q = a_(n+1)/a_n = –1/2.",
+      "syntea_feedback": "You correctly spotted that the argument mistakes a sufficient criterion for a necessary one, and you identified the sequence as geometric with a_1 = 1 and q = –1/2. Your answer stops there, though, and a few key points are still missing: it doesn't explain that |q| = 1/2 < 1 makes the terms a null sequence and the geometric series convergent, it doesn't give the series value 1/(1 – q) = 2/3, and it doesn't state that the student's conclusion is false because the series converges. Take another look at the convergence criterion and the limit formula for geometric series.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:20.492000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The argument is wrong because it turns a sufficient criterion into a necessary one. The theorem \"every bounded and monotone sequence converges\" only guarantees convergence when both properties hold; it does not state that a non-monotone sequence must diverge (just as the reverse conclusion that every bounded sequence converges is also invalid). Monotonicity is therefore not required for convergence. The given sequence is geometric with first element a_1 = 1 and constant quotient q = a_(n+1)/a_n = –1/2.",
+      "syntea_feedback": "You correctly spotted that the student's argument turns a sufficient criterion into a necessary one, and you identified the sequence as geometric with a_1 = 1 and q = –1/2. Your answer stops there, though, so a few key points are still missing: you don't explain that |q| = 1/2 < 1 makes the sequence a null sequence, you don't state the convergence criterion for geometric series (|q| < 1), and you don't give the value of the series, 1/(1 – q) = 2/3. Take another look at the geometric series criterion and its limit formula to finish the calculation.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The argument is wrong because it turns a sufficient criterion into a necessary one. The theorem \"every bounded and monotone sequence converges\" only guarantees convergence when both properties hold; it does not state that a non-monotone sequence must diverge (just as the reverse conclusion that every bounded sequence converges is also invalid). Monotonicity is therefore not required for convergence.\n\nThe given sequence is geometric with first element a_1 = 1 and constant quotient q = a_(n+1)/a_n = –1/2. Because q < 0 the sequence is alternating, which is exactly why it is not monotone – but |q| = 1/2 < 1, so the elements shrink in absolute value towards 0 (the sequence is a null sequence), which is the necessary condition for the series to converge. The criterion for geometric series states that such a series converges precisely when |q| < 1, and the limit is 1/(1 – q).\n\nHence the series converges, and its value is 1/(1 – (–1/2)) = 1/(3/2) = 2/3 ≈ 0.667. The student's conclusion is therefore false.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The argument is wrong because it turns a sufficient criterion into a necessary one. The theorem \"every bounded and monotone sequence converges\" only guarantees convergence when both properties hold; it does not state that a non-monotone sequence must diverge (just as the reverse conclusion that every bounded sequence converges is also invalid). Monotonicity is therefore not required for convergence.\n\nThe given sequence is geometric with first element a_1 = 1 and constant quotient q = a_(n+1)/a_n = –1/2. Because q < 0 the sequence is alternating, which is exactly why it is not monotone – but |q| = 1/2 < 1, so the elements shrink in absolute value towards 0 (the sequence is a null sequence), which is the necessary condition for the series to converge. The criterion for geometric series states that such a series converges precisely when |q| < 1, and the limit is 1/(1 – q).\n\nHence the series converges, and its value is 1/(1 – (–1/2)) = 1/(3/2) = 2/3 ≈ 0.667. The student's conclusion is therefore false.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:53.035000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

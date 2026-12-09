@@ -1,0 +1,63 @@
+{
+  "question_id": "eb82fcbf4dfeab8b",
+  "syntea_id": "6af1e3c0cebc6ca8ea195dd2",
+  "stem": "The market share of a product is modelled by f(x) = x² · e^(−x) for x ≥ 0. Determine the positions and the type of its extreme values.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet contain any of the solution steps, such as the first derivative, the critical points, or the classification of the extrema. Take another look at the product rule combined with the chain rule, and at how the second derivative test classifies extreme values.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:23.822000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First derivative with the product rule, where the derivative of e^(−x) follows from the chain rule (outer derivative e^(−x), inner derivative −1): f'(x) = 2x·e^(−x) + x²·(−e^(−x)) = e^(−x)(2x − x²) = x(2 − x)e^(−x). Setting f'(x) = 0: since e^(−x) is never zero, x = 0 or x = 2 are the candidates.",
+      "syntea_feedback": "You differentiated correctly with the product and chain rules, simplified to x(2 − x)e^(−x), and found the candidates x = 0 and x = 2. You're still missing the second part of the task: the second derivative and its evaluation at both candidates. Without that, you haven't classified x = 0 as a local minimum or x = 2 as a local maximum, and you haven't given the function values. Take another look at the second-derivative test to decide the type of each extreme value.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:20.750000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First derivative with the product rule, where the derivative of e^(−x) follows from the chain rule (outer derivative e^(−x), inner derivative −1): f'(x) = 2x·e^(−x) + x²·(−e^(−x)) = e^(−x)(2x − x²) = x(2 − x)e^(−x). Setting f'(x) = 0: since e^(−x) is never zero, x = 0 or x = 2 are the candidates. Second derivative: f''(x) = (2 − 2x)e^(−x) + (2x − x²)(−e^(−x)) = e^(−x)(x² − 4x + 2). Evaluation: f''(0) = 2 > 0, so at x = 0 there is a local minimum (value f(0) = 0); f''(2) = e^(−2)(4 − 8 + 2) = −2e^(−2) < 0, so at x = 2 there is a local maximum with value f(2) = 4e^(−2) ≈ 0.54.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First derivative with the product rule, where the derivative of e^(−x) follows from the chain rule (outer derivative e^(−x), inner derivative −1): f'(x) = 2x·e^(−x) + x²·(−e^(−x)) = e^(−x)(2x − x²) = x(2 − x)e^(−x). Setting f'(x) = 0: since e^(−x) is never zero, x = 0 or x = 2 are the candidates. Second derivative: f''(x) = (2 − 2x)e^(−x) + (2x − x²)(−e^(−x)) = e^(−x)(x² − 4x + 2). Evaluation: f''(0) = 2 > 0, so at x = 0 there is a local minimum (value f(0) = 0); f''(2) = e^(−2)(4 − 8 + 2) = −2e^(−2) < 0, so at x = 2 there is a local maximum with value f(2) = 4e^(−2) ≈ 0.54.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:46.286000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First derivative with the product rule, where the derivative of e^(−x) follows from the chain rule (outer derivative e^(−x), inner derivative −1): f'(x) = 2x·e^(−x) + x²·(−e^(−x)) = e^(−x)(2x − x²) = x(2 − x)e^(−x). Setting f'(x) = 0: since e^(−x) is never zero, x = 0 or x = 2 are the candidates. Second derivative: f''(x) = (2 − 2x)e^(−x) + (2x − x²)(−e^(−x)) = e^(−x)(x² − 4x + 2). Evaluation: f''(0) = 2 > 0, so at x = 0 there is a local minimum (value f(0) = 0); f''(2) = e^(−2)(4 − 8 + 2) = −2e^(−2) < 0, so at x = 2 there is a local maximum with value f(2) = 4e^(−2) ≈ 0.54.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First derivative with the product rule, where the derivative of e^(−x) follows from the chain rule (outer derivative e^(−x), inner derivative −1): f'(x) = 2x·e^(−x) + x²·(−e^(−x)) = e^(−x)(2x − x²) = x(2 − x)e^(−x). Setting f'(x) = 0: since e^(−x) is never zero, x = 0 or x = 2 are the candidates. Second derivative: f''(x) = (2 − 2x)e^(−x) + (2x − x²)(−e^(−x)) = e^(−x)(x² − 4x + 2). Evaluation: f''(0) = 2 > 0, so at x = 0 there is a local minimum (value f(0) = 0); f''(2) = e^(−2)(4 − 8 + 2) = −2e^(−2) < 0, so at x = 2 there is a local maximum with value f(2) = 4e^(−2) ≈ 0.54.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:22.437000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

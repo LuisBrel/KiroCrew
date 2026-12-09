@@ -1,0 +1,36 @@
+{
+  "question_id": "7a3c7fd42ed8cdd8",
+  "syntea_id": "6af1e346b9a1f56c8cca641c",
+  "stem": "Explain why the domain of a trigonometric function has to be restricted before an inverse function can be formed.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't cover any of the key ideas yet: why periodicity makes the function non-injective, and why restricting to a strictly monotonic interval makes it bijective and invertible. Take another look at injectivity, bijectivity and invertibility, and how they apply to periodic functions like sine and cosine.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the trigonometric functions are periodic, every function value occurs infinitely often. This means the functions are not injective and therefore not bijective, so no inverse exists on the full domain.",
+      "syntea_feedback": "You explained well that periodicity makes every value occur infinitely often, so the function is not injective or bijective and has no inverse on the full domain. You're still missing the second half: the domain must be restricted to an interval where the function is strictly monotonically increasing or decreasing, so that it becomes bijective and invertible there. Take another look at how restricting to a monotonic interval solves the problem.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the trigonometric functions are periodic, every function value occurs infinitely often. This means the functions are not injective and therefore not bijective, so no inverse exists on the full domain. The domain must therefore be restricted to an interval on which the function is strictly monotonically increasing or strictly monotonically decreasing; on such an interval the function is bijective and thus invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:34.430000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

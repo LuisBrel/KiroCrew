@@ -1,0 +1,36 @@
+{
+  "question_id": "564a65ae5cef38f2",
+  "syntea_id": "6af1e37afb55c0f74589d56d",
+  "stem": "Describe the product rule for differentiating a function that is the product of two functions, in words.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet describe how the derivative of a product of two functions is built, so none of the key points are covered. Take another look at the product rule for derivatives and try putting it in your own words.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:26:51.952000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The derivative of a product of two functions equals the derivative of the first function times the second function, plus the first function times the derivative of the second function.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The derivative of a product of two functions equals the derivative of the first function times the second function, plus the first function times the derivative of the second function. In symbols: if f(x) = f₁(x) · f₂(x), then f'(x) = f₁'(x) · f₂(x) + f₁(x) · f₂'(x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

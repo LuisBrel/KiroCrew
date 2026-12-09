@@ -1,0 +1,45 @@
+{
+  "question_id": "dc3ef8bffe6f29a1",
+  "syntea_id": "6af1e3737f5ccbdbf0a7dc53",
+  "stem": "A logarithm function has the positive real numbers (without zero) as its domain and the whole set of real numbers as its co-domain. Explain why this must be so.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that makes it easy to see where to focus. The answer doesn't yet address the key ideas, such as the logarithm being the inverse of the exponential function, or how domain and co-domain swap when a function is inverted. Take another look at exponential functions and inverse functions, and think about which values a^x can take and which exponents are allowed.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:27.407000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A logarithm function is the inverse function of an exponential function. An exponential function f(x) = a^x (with a > 0, a ≠ 1) has the real numbers as its domain and the positive real numbers without zero as its co-domain, and it is bijective (injective and surjective), which is exactly the condition for an inverse function to exist. When a function is inverted, domain and co-domain exchange their roles: the inverse of f: A → B is a function g: B → A. Therefore the logarithm function log_a must start in the former co-domain of the exponential function, i.e.",
+      "syntea_feedback": "You started well: you identified the logarithm as the inverse of the exponential function, named the domain and co-domain of a^x, and explained that bijectivity makes inversion possible and swaps domain and co-domain. Your answer breaks off mid-sentence, so you're still missing a few points: the logarithm's domain is the positive reals without zero, its co-domain is all real numbers, and positive numbers are the only values a^x takes, while every real number occurs as an exponent. Take another look at how to finish the argument by applying the swap to the exponential function's specific sets.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A logarithm function is the inverse function of an exponential function. An exponential function f(x) = a^x (with a > 0, a ≠ 1) has the real numbers as its domain and the positive real numbers without zero as its co-domain, and it is bijective (injective and surjective), which is exactly the condition for an inverse function to exist. When a function is inverted, domain and co-domain exchange their roles: the inverse of f: A → B is a function g: B → A. Therefore the logarithm function log_a must start in the former co-domain of the exponential function, i.e. the positive real numbers without zero, and end in the former domain, i.e. all real numbers. In other words, only positive numbers can be arguments of a logarithm because only positive numbers occur as powers a^x, and every real number can be a logarithm value because every real number occurs as an exponent.wenn",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A logarithm function is the inverse function of an exponential function. An exponential function f(x) = a^x (with a > 0, a ≠ 1) has the real numbers as its domain and the positive real numbers without zero as its co-domain, and it is bijective (injective and surjective), which is exactly the condition for an inverse function to exist. When a function is inverted, domain and co-domain exchange their roles: the inverse of f: A → B is a function g: B → A. Therefore the logarithm function log_a must start in the former co-domain of the exponential function, i.e. the positive real numbers without zero, and end in the former domain, i.e. all real numbers. In other words, only positive numbers can be arguments of a logarithm because only positive numbers occur as powers a^x, and every real number can be a logarithm value because every real number occurs as an exponent.wenn",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

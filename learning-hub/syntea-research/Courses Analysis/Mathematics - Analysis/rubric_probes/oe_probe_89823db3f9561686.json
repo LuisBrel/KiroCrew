@@ -1,0 +1,45 @@
+{
+  "question_id": "89823db3f9561686",
+  "syntea_id": "6af1e30b869a90aeb96e3d2f",
+  "stem": "How does a finite series differ from an infinite series?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and looking up the formula is a good next step. Your answer doesn't yet say what separates the two series, such as whether the sum stops at a fixed index n or continues indefinitely. Take another look at how the upper summation limit and the partial sums are defined for finite and infinite series.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:52.495000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In a finite series a fixed natural number n is specified, so the series is formed only up to the nth partial sum; it therefore consists of a finite number of partial sums.",
+      "syntea_feedback": "You describe the finite series correctly: a fixed natural number n is given, so the series stops at the nth partial sum. The question asks for a comparison, though, and you're still missing the infinite series: it has no fixed upper index, the summation continues to infinity, and it is written as Σ (i = 1 to ∞) a_i. Take another look at how the infinite series is defined and notated, so you can contrast it directly with the finite case.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In a finite series a fixed natural number n is specified, so the series is formed only up to the nth partial sum; it therefore consists of a finite number of partial sums.",
+      "syntea_feedback": "You described the finite series correctly: a fixed natural number n is given, so the series stops at the nth partial sum. Your answer doesn't yet cover the infinite series, which is the other half of the comparison. You're still missing that it has no fixed upper index, so the summation continues to infinity, and that it is written as Σ (i = 1 to ∞) a_i. Take another look at how the infinite series is defined and written, so you can contrast it with the finite case.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "In a finite series a fixed natural number n is specified, so the series is formed only up to the nth partial sum; it therefore consists of a finite number of partial sums. In an infinite series there is no such fixed upper index: the summation of the sequence elements continues to infinity, which is written symbolically as Σ (i = 1 to ∞) a_i.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:38.055000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "4253b31b197c9fe7",
+  "syntea_id": "6af1e439c75ea670a5d1195e",
+  "stem": "Unlimited bacterial growth is modelled by y'(t) = c·y(t), while limited growth in a habitat with capacity K is modelled by y'(t) = c·(K - y(t)). Explain how the difference in homogeneity between these two equations determines how their general solutions have to be constructed.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure. Your answer doesn't yet cover any of the key ideas, such as how homogeneous and non-homogeneous equations differ and how that changes the general solution. Take another look at first-order linear differential equations and how the general solution of a non-homogeneous equation is built.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:30.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Writing both equations in the basic form of a first-order linear differential equation shows the difference: y' - c·y = 0 has a zero on the right-hand side, so the unlimited growth model is homogeneous and its general solution can be obtained directly by integration as y(t) = a·e^(ct). The limited growth model rearranges to y'(t) + c·y(t) = c·K, so the right-hand side is not zero and the equation is non-homogeneous. For a non-homogeneous equation the general solution is not obtained by integration alone; it is composed additively of the general solution y_h of the corresponding homogeneous equation and any one special solution y_s of the non-homogeneous equation: y = y_h + y_s.",
+      "syntea_feedback": "You classify the unlimited growth model correctly as homogeneous with solution a·e^(ct). You also correctly identify the limited growth model as non-homogeneous and state that its general solution is y = y_h + y_s. Your answer stops before applying this to the limited growth model: it needs y_h(t) = a·e^(-ct), the special solution y_s(t) = K and the resulting y(t) = a·e^(-ct) + K. It also does not link the inhomogeneity c·K to the additive limit term K, which produces the saturation behaviour, in contrast to unbounded growth. Try working through the limited growth example step by step to see how the additive structure produces the capacity K.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Writing both equations in the basic form of a first-order linear differential equation shows the difference: y' - c·y = 0 has a zero on the right-hand side, so the unlimited growth model is homogeneous and its general solution can be obtained directly by integration as y(t) = a·e^(ct). The limited growth model rearranges to y'(t) + c·y(t) = c·K, so the right-hand side is not zero and the equation is non-homogeneous. For a non-homogeneous equation the general solution is not obtained by integration alone; it is composed additively of the general solution y_h of the corresponding homogeneous equation and any one special solution y_s of the non-homogeneous equation: y = y_h + y_s.",
+      "syntea_feedback": "You classified both models correctly: the unlimited growth equation is homogeneous with solution a·e^(ct), the limited growth equation is non-homogeneous, and you stated the additive structure y = y_h + y_s. You're still missing the application to the limited growth model: y_h(t) = a·e^(-ct) and the special solution y_s(t) = K, which give y(t) = a·e^(-ct) + K. You also don't link the inhomogeneity c·K to the additive limit term K, which produces the saturation behaviour, unlike the unbounded growth of the homogeneous model. Take another look at how to find a special solution and how it determines the long-term behaviour.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:20.492000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Writing both equations in the basic form of a first-order linear differential equation shows the difference: y' - c·y = 0 has a zero on the right-hand side, so the unlimited growth model is homogeneous and its general solution can be obtained directly by integration as y(t) = a·e^(ct). The limited growth model rearranges to y'(t) + c·y(t) = c·K, so the right-hand side is not zero and the equation is non-homogeneous. For a non-homogeneous equation the general solution is not obtained by integration alone; it is composed additively of the general solution y_h of the corresponding homogeneous equation and any one special solution y_s of the non-homogeneous equation: y = y_h + y_s. Here y_h(t) = a·e^(-ct) and the constant function y_s(t) = K solves the non-homogeneous equation (since then y' = 0 and 0 + c·K = c·K), giving y(t) = a·e^(-ct) + K. So the inhomogeneity c·K is exactly what produces the additive limit term K, i.e. the saturation behaviour, while the homogeneous model has no such term and grows without bound.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:21.541000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

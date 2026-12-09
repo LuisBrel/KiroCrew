@@ -1,0 +1,45 @@
+{
+  "question_id": "7063fb9b2129f434",
+  "syntea_id": "6af1e42ecd5207c98dd0bdbd",
+  "stem": "A pump delivers water at the rate r(t), measured in litres per minute, where r(t) = 4t for 0 ≤ t ≤ 5 and r(t) = −2t + 30 for 5 < t ≤ 15. Determine how many litres of water have been pumped in total during the 15 minutes, and justify the approach you use.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet include any of the key steps: no integral of the rate, no split at t = 5, and no final amount in litres. Take another look at how definite integrals turn a rate into a total quantity, and how to handle piecewise-defined functions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The given function is a rate (litres per minute), so the cumulative amount pumped is the integral of this rate, i.e. the area between the rate graph and the t-axis. Because the rate is defined in sections, the interval must be split at t = 5 and the two definite integrals added. First section: ∫₀⁵ 4t dt = [2t²]₀⁵ = 2·25 − 0 = 50.",
+      "syntea_feedback": "You've got a solid start: you correctly see that the rate must be integrated, that the integral is the area under the graph, that the interval has to be split at t = 5, and you computed the first section correctly (50 litres). You're still missing a few important points: the second integral from 5 to 15 of (−2t + 30) and its value, and the final total of 150 litres. The closing remark on why the result is a single number and why the constant cancels is missing too. Take another look at how to evaluate a definite integral on the second piece and add the two parts together.",
+      "score_pct": 43.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:26.796000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given function is a rate (litres per minute), so the cumulative amount pumped is the integral of this rate, i.e. the area between the rate graph and the t-axis. Because the rate is defined in sections, the interval must be split at t = 5 and the two definite integrals added.\n\nFirst section: ∫₀⁵ 4t dt = [2t²]₀⁵ = 2·25 − 0 = 50.\nSecond section: ∫₅¹⁵ (−2t + 30) dt = [−t² + 30t]₅¹⁵ = (−225 + 450) − (−25 + 150) = 225 − 125 = 100.\n\nTotal: 50 + 100 = 150 litres.\n\nThe result is a single real number (not a function), because with fixed limits the indefinite integral becomes a definite integral, which is an area/quantity; the integration constant cancels when F(b) − F(a) is formed.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:34.785000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The given function is a rate (litres per minute), so the cumulative amount pumped is the integral of this rate, i.e. the area between the rate graph and the t-axis. Because the rate is defined in sections, the interval must be split at t = 5 and the two definite integrals added.\n\nFirst section: ∫₀⁵ 4t dt = [2t²]₀⁵ = 2·25 − 0 = 50.\nSecond section: ∫₅¹⁵ (−2t + 30) dt = [−t² + 30t]₅¹⁵ = (−225 + 450) − (−25 + 150) = 225 − 125 = 100.\n\nTotal: 50 + 100 = 150 litres.\n\nThe result is a single real number (not a function), because with fixed limits the indefinite integral becomes a definite integral, which is an area/quantity; the integration constant cancels when F(b) − F(a) is formed.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:05.187000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

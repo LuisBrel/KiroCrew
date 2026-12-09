@@ -185,6 +185,9 @@ def public(record, moment) -> dict:
     """What the client may see. While the paper runs: prompts and choices only, never an answer."""
     view = {key: record[key] for key in ("exam_id", "course_id", "status", "title", "started_at", "deadline_at",
                                          "time_limit_minutes", "grace_seconds", "count")}
+    view["source"] = record.get("source") or "mixed"
+    if view["source"] == "syntea":
+        view["max_points"] = sum(int(row.get("max_points") or 0) for row in record["paper"])
     left = _deadline(record) - moment.timestamp()
     view.update(server_now=practice.iso(moment), hint_policy=HINT_POLICY, permitted_support=[],
                 remaining_seconds=max(0, math.ceil(left)) if record["status"] == "running" else 0)
@@ -197,6 +200,8 @@ def public(record, moment) -> dict:
         for row in record["paper"]:
             entry = rubric[row["card_id"]]
             item = {"card_id": row["card_id"], "number": row["number"], "prompt": entry["prompt"]}
+            if row.get("max_points"):
+                item["points"] = int(row["max_points"])
             if entry["answer_or_rubric"].get("choices"):
                 item["choices"] = list(entry["answer_or_rubric"]["choices"])
             view["items"].append(item)
@@ -235,6 +240,9 @@ def _result(record) -> dict:
                 item["correct"] = entry["correct"]
         if given:
             item["response"] = given["choice"] if "choice" in given else given["text"]
+        if row.get("max_points"):
+            item["points"] = int(row["max_points"])
+            item["points_earned"] = _points_earned(item["verdict"], item["points"])
         items.append(item)
     units, order = {}, []
     for row, item in zip(record["paper"], items):
@@ -247,9 +255,23 @@ def _result(record) -> dict:
     unit_rows = [{**{k: units[key][k] for k in ("unit_id", "number", "title")}, **_tally(units[key]["rows"])}
                  for key in sorted(order, key=lambda k: (units[k]["pos"], order.index(k)))]
     study = record.get("study") or {"counted": False, "seconds": 0.0, "why": "This paper was not handed in."}
+    score = _tally(items)
+    if record.get("source") == "syntea":
+        for unit_row in unit_rows:
+            rows = units[unit_row["unit_id"] or ""]["rows"]
+            unit_row.update(points_max=sum(r.get("points", 0) for r in rows),
+                            points_earned=sum(r.get("points_earned", 0) for r in rows))
+        score.update(points_max=sum(i.get("points", 0) for i in items),
+                     points_earned=sum(i.get("points_earned", 0) for i in items))
     return {"handed_in": handed_in, "late": bool(record.get("late")), "auto": bool(record.get("auto")),
             "submitted_at": record.get("submitted_at"), "closed_at": record.get("closed_at"),
-            "score": _tally(items), "units": unit_rows, "items": items, "study": study}
+            "source": record.get("source") or "mixed",
+            "score": score, "units": unit_rows, "items": items, "study": study}
+
+
+def _points_earned(verdict, points) -> float:
+    """Exam points for one answer: full for right, half for partly (a self-mark), nothing otherwise."""
+    return float(points) if verdict == "right" else (points / 2 if verdict == "partly" else 0.0)
 
 
 # ---------------------------------------------------------------- actions
@@ -286,7 +308,159 @@ def _started_paper(data, running, exam_id, moment):
     return None
 
 
-def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, root=None, handoff=None) -> dict:
+# ------------------------------------------------------- Syntea-format paper
+SOURCES = ("mixed", "syntea")
+SYNTEA_TITLE = "Syntea-format mock exam"
+#: Minutes offered by default for a Syntea-format paper. A default the learner can change, not an official limit.
+SYNTEA_DEFAULT_MINUTES = 90
+#: Paper shape used when the import recorded none: 14 single-choice + 6 open questions (2 per difficulty).
+SYNTEA_DEFAULT_SHAPE = (("mcq", "easy", 6), ("mcq", "medium", 4), ("mcq", "hard", 4),
+                        ("open_ended", "easy", 2), ("open_ended", "medium", 2), ("open_ended", "hard", 2))
+_OPEN_POINTS_TIER = {6: "easy", 8: "medium", 10: "hard"}
+
+
+def _syntea_shape(meta) -> tuple:
+    """(question_type, difficulty, count) slots from the graded attempts the import observed, else the default."""
+    observed = ((meta or {}).get("evaluation_and_portfolio") or {}).get("mock_exam_shape_observed") or {}
+    counts = observed.get("per_exam_type_difficulty_points") if isinstance(observed, dict) else None
+    slots = {}
+    if isinstance(counts, dict):
+        for key, value in counts.items():
+            parts = str(key).split("/")
+            if len(parts) < 2 or not isinstance(value, (int, float)) or value <= 0:
+                continue
+            kind = "mcq" if parts[0] == "single_choice" else "open_ended" if parts[0] == "open_question" else None
+            if kind and parts[1] in ("easy", "medium", "hard"):
+                slots[(kind, parts[1])] = slots.get((kind, parts[1]), 0) + int(round(value))
+    if not slots or not 4 <= sum(slots.values()) <= practice.MIX_MAX:
+        return SYNTEA_DEFAULT_SHAPE
+    order = {"mcq": 0, "open_ended": 1, "easy": 0, "medium": 1, "hard": 2}
+    return tuple((k, d, c) for (k, d), c in sorted(slots.items(), key=lambda kv: (order[kv[0][0]], order[kv[0][1]])))
+
+
+def _syntea_tier(item) -> str:
+    """The Syntea difficulty of a bank item: open questions by their points (6/8/10), the rest by score."""
+    if item.get("question_type") == "open_ended":
+        tier = _OPEN_POINTS_TIER.get(int(item.get("max_points") or 0))
+        if tier:
+            return tier
+        score = float(item.get("difficulty_score") or 0.5) - 0.10
+    else:
+        score = float(item.get("difficulty_score") or 0.5)
+    return "easy" if score < 0.42 else ("medium" if score < 0.70 else "hard")
+
+
+def _syntea_draw(course, data, rng, *, package=None, root=None):
+    """Draw a paper from the course's Syntea exam-prep bank in the recorded shape.
+
+    Questions that were on the course's recent Syntea papers are used last; among the rest, a question is
+    picked with a weight that grows with how often Syntea served it. Returns (items, paper-row extras)."""
+    store = practice._read_exam_prep(course)
+    if not store.get("has_syntea_data"):
+        return None
+    bank = [it for it in (store.get("items") or {}).values() if isinstance(it, dict)
+            and practice.CARD_RE.fullmatch(str(it.get("card_id") or "")) and str(it.get("stem") or "").strip()]
+    recent = {row["card_id"] for rec in data["exams"].values() if rec.get("source") == "syntea"
+              for row in rec.get("paper") or []}
+    index = practice.guide(course, package=package, root=root)
+    by_number = {str(u.get("number")): (pos, u) for pos, u in enumerate(index.get("units") or [])}
+    picked, used = [], set()
+    for kind, tier, count in _syntea_shape(store.get("meta")):
+        pool = [it for it in bank if it.get("question_type") == kind and _syntea_tier(it) == tier
+                and it["card_id"] not in used]
+        if kind == "mcq":
+            pool = [it for it in pool if isinstance(it.get("options"), list) and len(it["options"]) >= 2
+                    and it.get("correct_answer") in it["options"]]
+        for _ in range(min(count, len(pool))):
+            fresh = [it for it in pool if it["card_id"] not in recent] or pool
+            weights = [1.0 + math.log1p(max(0, int(it.get("appearance_count") or 0))) for it in fresh]
+            choice = rng.choices(fresh, weights=weights, k=1)[0]
+            pool.remove(choice)
+            used.add(choice["card_id"])
+            picked.append(choice)
+    if len(picked) < 4:
+        return None
+    items, extras = [], []
+    for it in picked:
+        unit_number = str(it.get("unit_id") or "").replace("Unit", "").strip()
+        pos, unit = by_number.get(unit_number, (999, None))
+        mcq = it.get("question_type") == "mcq"
+        model = (it.get("open_ended_rubric") or {}).get("model_answer") if not mcq else None
+        items.append({"card_id": it["card_id"], "item_id": it["id"], "topic_id": None, "prompt": it["stem"],
+                      "choices": list(it["options"]) if mcq else None,
+                      "correct": it["options"].index(it["correct_answer"]) if mcq else None,
+                      "answer": (it.get("correct_answer") if mcq else (model or it.get("correct_answer"))) or ""})
+        extras.append({"unit_id": unit["id"] if unit else None, "unit_pos": pos,
+                       "unit_number": unit["number"] if unit else None, "unit_title": unit["title"] if unit else "",
+                       "section_id": f"s-{str(it.get('cycle_id') or '').replace('.', '-')}" if it.get("cycle_id") else None,
+                       "topic_title": str(it.get("guide_section_title") or it.get("coursebook_section") or ""),
+                       "max_points": int(it.get("max_points") or (3 if mcq else 6)),
+                       "difficulty": _syntea_tier(it)})
+    return items, extras
+
+
+def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, root=None, handoff=None,
+          source="mixed", rng=None) -> dict:
+    """Start a timed paper. ``source="mixed"`` (default): *n* questions (4..30) from the mixed practice draw.
+    ``source="syntea"``: a paper in the course's recorded Syntea mock-exam shape, drawn from its exam-prep
+    bank; *n* is ignored, answers are never filed as reviews, and the result also counts exam points."""
+    if source not in SOURCES:
+        raise ValueError(f"source must be one of {', '.join(SOURCES)}")
+    if source == "syntea":
+        if handoff:
+            raise ValueError("A Tutor activity starts a mixed-practice paper, not a Syntea-format one")
+        return _start_syntea(course_id, minutes, now=now, package=package, root=root, rng=rng)
+    return _start_mixed(course_id, n, minutes, now=now, hub=hub, package=package, root=root, handoff=handoff)
+
+
+def _start_syntea(course_id, minutes, *, now=None, package=None, root=None, rng=None) -> dict:
+    import random
+    course = practice.check_course(course_id)
+    minutes = _minutes(SYNTEA_DEFAULT_MINUTES if minutes is None else minutes, 1)
+    moment = practice.as_datetime(now)
+    with practice.STORE_LOCK:
+        data = _read(course)
+        running, changed = _running(data, moment)
+        if changed:
+            _write(course, data)
+        existing = _started_paper(data, running, None, moment)
+        if existing:
+            return existing
+        drawn = _syntea_draw(course, data, rng or random.SystemRandom(), package=package, root=root)
+    if drawn is None:
+        return {"status": "no-syntea-bank", "exam": None}
+    items, extras = drawn
+    exposures = {}
+    for event in practice.card_events(course):
+        exposures[event["card_id"]] = exposures.get(event["card_id"], 0) + 1
+    paper = [{"card_id": item["card_id"], "item_id": item["item_id"], "number": number, "topic_id": None, **extra}
+             for number, (item, extra) in enumerate(zip(items, extras), 1)]
+    exam_id = "ex-" + uuid.uuid4().hex[:20]
+    record = {"schema": EXAM_SCHEMA, "exam_id": exam_id, "course_id": course, "set_id": None, "source": "syntea",
+              "title": SYNTEA_TITLE, "status": "running", "started_at": practice.iso(moment),
+              "deadline_at": practice.iso(moment + timedelta(minutes=minutes)), "time_limit_minutes": minutes,
+              "grace_seconds": GRACE_SECONDS, "count": len(paper), "paper": paper,
+              "blueprint": _blueprint(blueprint_template(root), exam_id, items, minutes, exposures),
+              "responses": {}, "flagged": [], "marks": {}, "submitted_at": None, "closed_at": None,
+              "late": False, "auto": False, "study": None}
+    with practice.STORE_LOCK:  # read-modify-write; a paper started meanwhile wins
+        data = _read(course)
+        running, changed = _running(data, moment)
+        existing = _started_paper(data, running, None, moment)
+        if existing:
+            if changed:
+                _write(course, data)
+            return existing
+        old = sorted((r for r in data["exams"].values() if r.get("status") != "running"),
+                     key=lambda r: (r.get("started_at") or "", r.get("exam_id") or ""))
+        for stale in old[:max(0, len(old) - KEEP + 1)]:
+            del data["exams"][stale["exam_id"]]
+        data["exams"][exam_id] = record
+        _write(course, data)
+    return {"status": "started", "exam": public(record, moment)}
+
+
+def _start_mixed(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, root=None, handoff=None) -> dict:
     """Start a timed paper of *n* questions (4..30) for *minutes* (default 2 per question).
 
     Answers ``{"status": "started", "exam": <view>}``; ``"running"`` with the running paper when this course
@@ -452,7 +626,10 @@ def save_answers(exam_id, answers=None, flagged=None, *, now=None) -> dict:
 
 
 def _file(record, card, grade, moment) -> str:
-    """One quiz review under the paper's mix set (K5 B8); the first saved set if that round was pruned."""
+    """One quiz review under the paper's mix set (K5 B8); the first saved set if that round was pruned.
+    A Syntea-format paper's questions belong to the exam-prep bank, not a practice set: nothing is filed."""
+    if record.get("source") == "syntea":
+        return None
     try:
         out = practice.review(card, grade, set_id=record["set_id"], now=moment)
     except KeyError:

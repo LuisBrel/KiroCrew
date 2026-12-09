@@ -1,0 +1,36 @@
+{
+  "question_id": "91f63831e7dd82c5",
+  "syntea_id": "6af1e343c75ea670a5d11918",
+  "stem": "Explain why, for a straight line, it makes no difference which two points are chosen to compute the slope.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state any of the key ideas, such as why a straight line gives the same slope for any two points or what the slope of a linear function is. Take another look at the slope of a straight line and the difference quotient, and try again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:14.966000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because a straight line has the same slope at every point, any pair of points on it yields the same value of the difference quotient ∆y/∆x.",
+      "syntea_feedback": "You've got the core idea: a straight line has the same slope everywhere, so any two points give the same value of ∆y/∆x. You're still missing the second point: for a linear function f(x) = a·x + b, the slope is constant and equals the coefficient a, so you can read it directly from the equation without choosing points. Take another look at how the slope appears in the linear function equation.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:55.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because a straight line has the same slope at every point, any pair of points on it yields the same value of the difference quotient ∆y/∆x. For a linear function f(x) = a·x + b the slope is constant and equal to the coefficient a, so it can even be read off directly from the function equation without choosing points.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "question_id": "09468575831e569d",
+  "syntea_id": "6af1e52bc75ea670a5d1199b",
+  "stem": "A bacterial culture grows unlimited, so that its rate of increase is proportional to the number of bacteria present. A measurement gives 200 bacteria at the start and 400 bacteria after 5 hours. Determine the proportionality constant c of the model.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet contain any of the key steps: the model y'(t) = c·y(t) with solution y(t) = a·e^(ct), using y(0) = 200 to find a, and using y(5) = 400 to solve for c. Take another look at exponential growth models and how to use two measurements to fix the constants in the solution.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:39.667000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct).",
+      "syntea_feedback": "You set up the model y'(t) = c·y(t) correctly, gave the general solution, and used the initial condition to find a = 200, so y(t) = 200·e^(ct). Your answer stops there, though, so you're still missing the key step: using the second measurement y(5) = 400 to solve 200·e^(5c) = 400, and the resulting value c = ln(2)/5 ≈ 0.139 per hour. Take another look at how a second data point fixes the remaining unknown constant in an exponential growth model.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:46.158000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct).",
+      "syntea_feedback": "You set up the model correctly with y'(t) = c·y(t), wrote down the general solution, and used the initial condition to get a = 200. You're still missing the final step: using the second measurement y(5) = 400 to set up the equation for c, and then solving it for the value of c. Take another look at how a second data point fixes the remaining unknown constant in an exponential growth model.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:41.215000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct).",
+      "syntea_feedback": "You set up the model y'(t) = c·y(t) correctly, gave the general solution y(t) = a·e^(ct), and used y(0) = 200 to find a = 200. You're still missing the last step: using the second measurement y(5) = 400 to get 200·e^(5c) = 400, and then solving for c = ln(2)/5 ≈ 0.139 per hour. Take another look at how a second data point fixes the remaining unknown constant, since the question asks for c.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:41.807000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct). The second measurement y(5) = 400 then determines the still unknown constant: 200·e^(5c) = 400, hence e^(5c) = 2, so 5c = ln(2) and c = ln(2)/5 ≈ 0.139 per hour. The model is therefore y(t) = 200·e^(0.139t), which corresponds to a growth of about 15 % per hour (and a doubling every 5 hours).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:56.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct). The second measurement y(5) = 400 then determines the still unknown constant: 200·e^(5c) = 400, hence e^(5c) = 2, so 5c = ln(2) and c = ln(2)/5 ≈ 0.139 per hour. The model is therefore y(t) = 200·e^(0.139t), which corresponds to a growth of about 15 % per hour (and a doubling every 5 hours).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:49.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct). The second measurement y(5) = 400 then determines the still unknown constant: 200·e^(5c) = 400, hence e^(5c) = 2, so 5c = ln(2) and c = ln(2)/5 ≈ 0.139 per hour. The model is therefore y(t) = 200·e^(0.139t), which corresponds to a growth of about 15 % per hour (and a doubling every 5 hours).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:10.973000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is modelled by y'(t) = c·y(t), whose general solution is the set of functions y(t) = a·e^(ct). The initial condition y(0) = 200 gives a·e^0 = 200, so a = 200 and y(t) = 200·e^(ct). The second measurement y(5) = 400 then determines the still unknown constant: 200·e^(5c) = 400, hence e^(5c) = 2, so 5c = ln(2) and c = ln(2)/5 ≈ 0.139 per hour. The model is therefore y(t) = 200·e^(0.139t), which corresponds to a growth of about 15 % per hour (and a doubling every 5 hours).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:12.593000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

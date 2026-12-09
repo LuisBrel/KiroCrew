@@ -1,0 +1,36 @@
+{
+  "question_id": "b6aefe788669e6fd",
+  "syntea_id": "6af718396ec7e470093e1a35",
+  "stem": "What is the name of the process of searching for all original functions belonging to a given derivative?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and it's fine to look things up when you study. Your answer doesn't name the process yet, and it doesn't say how the process relates to differentiation. Take another look at how finding anti-derivatives connects to derivatives in your course material.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:26:15.883000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "This process is called integration.",
+      "syntea_feedback": "You named the process correctly: it is integration. You're still missing the explanation that it reverses differentiation, and that it finds all functions (anti-derivatives) whose derivative is the given function. Take another look at how integration relates to differentiation and what an anti-derivative is.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:22.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "This process is called integration. It reverses differentiation: instead of computing the derivative of a known function, one looks for all functions (anti-derivatives) whose derivative is the given function.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

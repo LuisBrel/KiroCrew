@@ -1,0 +1,36 @@
+{
+  "question_id": "bb7a06d5c990e489",
+  "syntea_id": "6af1e30fad1498dbc5adc281",
+  "stem": "Describe what it means to specify a sequence by a recursive formula.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet describe what a recursive specification is, so the key ideas are still missing: later terms are computed from earlier terms by a rule, and the starting value(s) must be given explicitly. Take another look at how recursive and explicit formulas for sequences differ.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:35.987000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A recursive specification means that the following sequence elements are not given by a direct (explicit) formula in n, but are calculated from the preceding, already determined elements according to a recursion rule.",
+      "syntea_feedback": "You described the core idea well: later elements come from the preceding, already determined elements via a recursion rule, not from an explicit formula in n. You're still missing one important point: the starting value(s) must be given explicitly, as many as the rule needs, so the computation has a place to begin. Take another look at why initial values are needed to compute the sequence step by step.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:26.699000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A recursive specification means that the following sequence elements are not given by a direct (explicit) formula in n, but are calculated from the preceding, already determined elements according to a recursion rule. For this to work, at least the first sequence element (or as many starting elements as the rule needs) must be given explicitly; from these starting values all further elements can then be computed step by step.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

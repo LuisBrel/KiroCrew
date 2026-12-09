@@ -1,0 +1,63 @@
+{
+  "question_id": "0cc2bcba7c4f52aa",
+  "syntea_id": "6af1e2eaef1df6c1f00b5890",
+  "stem": "A machine's maintenance cost in year 1 is 400 euros and increases by exactly 50 euros each year. Explain whether the infinite series of these yearly costs can converge, and how the total cost over the first 10 years is obtained.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and it's fine to look up formulas while studying. Your answer doesn't yet say whether the infinite series converges, why (the yearly costs keep growing instead of approaching zero), or how the 10-year total is calculated. Take another look at arithmetic sequences and series, especially the convergence condition and the partial sum formula.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The yearly costs form an arithmetic sequence with a1 = 400 and constant difference d = 50, i.e. a_n = 400 + (n-1)·50.",
+      "syntea_feedback": "You correctly identified the yearly costs as an arithmetic sequence with a1 = 400, d = 50 and the formula a_n = 400 + (n-1)·50. Two key parts are still missing: you don't say whether the infinite series can converge (it can't, because the terms grow without bound and are not a null sequence), and you don't calculate the 10-year total using the partial sum of the arithmetic series. Take another look at the necessary condition for convergence and at the formula for the partial sum of an arithmetic series.",
+      "score_pct": 25,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:24.692000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form an arithmetic sequence with a1 = 400 and constant difference d = 50, i.e. a_n = 400 + (n-1)·50. The infinite series cannot converge: a necessary condition for convergence of an infinite series is that the underlying sequence be a null sequence, but here the elements grow without bound (they tend to infinity), so the series diverges. The total over 10 years is a finite partial sum of the arithmetic series: a_10 = 400 + 9·50 = 850, and s_10 = (10/2)·(400 + 850) = 5·1250 = 6,250 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:53.793000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form an arithmetic sequence with a1 = 400 and constant difference d = 50, i.e. a_n = 400 + (n-1)·50. The infinite series cannot converge: a necessary condition for convergence of an infinite series is that the underlying sequence be a null sequence, but here the elements grow without bound (they tend to infinity), so the series diverges. The total over 10 years is a finite partial sum of the arithmetic series: a_10 = 400 + 9·50 = 850, and s_10 = (10/2)·(400 + 850) = 5·1250 = 6,250 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:50.257000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form an arithmetic sequence with a1 = 400 and constant difference d = 50, i.e. a_n = 400 + (n-1)·50. The infinite series cannot converge: a necessary condition for convergence of an infinite series is that the underlying sequence be a null sequence, but here the elements grow without bound (they tend to infinity), so the series diverges. The total over 10 years is a finite partial sum of the arithmetic series: a_10 = 400 + 9·50 = 850, and s_10 = (10/2)·(400 + 850) = 5·1250 = 6,250 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:39.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The yearly costs form an arithmetic sequence with a1 = 400 and constant difference d = 50, i.e. a_n = 400 + (n-1)·50. The infinite series cannot converge: a necessary condition for convergence of an infinite series is that the underlying sequence be a null sequence, but here the elements grow without bound (they tend to infinity), so the series diverges. The total over 10 years is a finite partial sum of the arithmetic series: a_10 = 400 + 9·50 = 850, and s_10 = (10/2)·(400 + 850) = 5·1250 = 6,250 euros.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

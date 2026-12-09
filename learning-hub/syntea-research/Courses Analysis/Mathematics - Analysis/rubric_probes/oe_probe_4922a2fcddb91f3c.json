@@ -1,0 +1,45 @@
+{
+  "question_id": "4922a2fcddb91f3c",
+  "syntea_id": "6af1e2eaef1df6c1f00b588f",
+  "stem": "A student claims: \"The sequence a_n = 3 + (-1)^n/n² is bounded, therefore it must converge.\" Assess this chain of reasoning and state what can and cannot be concluded about convergence here.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet say whether the reasoning is valid, and it doesn't address what can be concluded about convergence. Take another look at the relationship between boundedness, monotonicity and convergence, and at the rules for sums of convergent sequences.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:14.607000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is invalid. Boundedness alone does not imply convergence: the inverse of \"every convergent sequence is bounded\" is false. Only a sequence that is both bounded and monotone is guaranteed to converge, and this sequence is not monotone because the term (-1)^n/n² alternates in sign, so the elements jump above and below 3.",
+      "syntea_feedback": "You correctly spotted that the reasoning is invalid, that boundedness alone doesn't give convergence, and that the sequence isn't monotone because (-1)^n/n² alternates in sign. The second half of the question is still open: you don't say what can be concluded about convergence here. The sequence does converge, to 3, but you need a different argument, such as the sum rule with the constant sequence 3 and the null sequence (-1)^n/n². Take another look at the limit rules for sums and null sequences, and at why a correct conclusion can still rest on a flawed argument.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The reasoning is invalid. Boundedness alone does not imply convergence: the inverse of \"every convergent sequence is bounded\" is false. Only a sequence that is both bounded and monotone is guaranteed to converge, and this sequence is not monotone because the term (-1)^n/n² alternates in sign, so the elements jump above and below 3.",
+      "syntea_feedback": "You correctly identified the reasoning as invalid, explained that boundedness does not imply convergence, and noted that the sequence is not monotone because the term alternates in sign. You're still missing the second half of the question: what can be concluded about convergence. The sequence does converge, and you need to show this another way, e.g. as the sum of the constant sequence 3 and the null sequence (-1)^n/n², giving the limit 3. You should also say that the conclusion is right but the argument is wrong. Take another look at the limit rules for sums and null sequences.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:46.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The reasoning is invalid. Boundedness alone does not imply convergence: the inverse of \"every convergent sequence is bounded\" is false. Only a sequence that is both bounded and monotone is guaranteed to converge, and this sequence is not monotone because the term (-1)^n/n² alternates in sign, so the elements jump above and below 3. Nevertheless the sequence does converge, but this must be shown differently — e.g. by the rules of convergence for sums: it is the sum of the constant sequence 1 → 3 and the null sequence (-1)^n/n², so the limit is 3 + 0 = 3. Hence the conclusion is right by accident, but the argument (bounded ⇒ convergent) is wrong.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:31.757000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

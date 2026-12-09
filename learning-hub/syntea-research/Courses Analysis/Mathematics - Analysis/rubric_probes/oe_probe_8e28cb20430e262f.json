@@ -1,0 +1,54 @@
+{
+  "question_id": "8e28cb20430e262f",
+  "syntea_id": "6af1e4177f5ccbdbf0a7dca1",
+  "stem": "Given the functions f: ℝ → ℝ, f(x) = x² − 5 and g: ℝ₊\\{0} → ℝ, g(x) = log₂ x. Decide whether the composition g ∘ f is defined and justify your decision.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and that's a fine starting point. Your answer doesn't yet say whether g ∘ f is defined, and it gives no reasoning about the domain of g or the values of f. Take another look at how a composition works: the values of the inner function f have to lie in the domain of the outer function g.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition g ∘ f is not defined. In a composition the calculation runs from the inside to the outside: the input value is first put into the inner function f, and the resulting function values of f then have to be inserted into the outer function g. Therefore all function values of f must lie in the domain of g. The domain of the logarithm function g is ℝ₊\\{0}, i.e. only strictly positive real numbers may be inserted.",
+      "syntea_feedback": "You state correctly that g ∘ f is not defined, and you explain well that the calculation runs from the inside out and that all values of f must lie in the domain of g. You also name the domain of the logarithm correctly. You're still missing the key step that shows the condition fails: f(x) = x² − 5 also takes non-positive values, for example f(1) = −4 or f(√5) = 0, which cannot be put into log₂. A remark that restricting f's domain (e.g. to x > √5) would make the composition defined is also missing. Take another look at how to check the condition by finding concrete values of f that fall outside the domain of g.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:38.310000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The composition g ∘ f is not defined. In a composition the calculation runs from the inside to the outside: the input value is first put into the inner function f, and the resulting function values of f then have to be inserted into the outer function g. Therefore all function values of f must lie in the domain of g. The domain of the logarithm function g is ℝ₊\\{0}, i.e. only strictly positive real numbers may be inserted.",
+      "syntea_feedback": "You correctly conclude that g ∘ f is not defined, and you explain well that the values of f must lie in the domain of g, which is only the strictly positive reals. What's still missing is the step that shows the condition fails: f(x) = x² − 5 also takes values that are not positive, for example f(1) = −4 or f(√5) = 0, so these can't be put into log₂. You also haven't mentioned that the composition would only be defined if the domain of f were restricted so that f(x) > 0, for example x > √5. Take another look at how to justify a conclusion with a concrete counterexample.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:26.699000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition g ∘ f is not defined. In a composition the calculation runs from the inside to the outside: the input value is first put into the inner function f, and the resulting function values of f then have to be inserted into the outer function g. Therefore all function values of f must lie in the domain of g. The domain of the logarithm function g is ℝ₊\\{0}, i.e. only strictly positive real numbers may be inserted. But f(x) = x² − 5 also produces values that are not positive, for example f(1) = 1 − 5 = −4 or f(√5) = 0. These values cannot be inserted into log₂, so the required condition is violated and g ∘ f is not defined on all of ℝ. Only if the domain of f were restricted so that f(x) > 0 for all admissible x (e.g. to x > √5) would the composition be defined.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The composition g ∘ f is not defined. In a composition the calculation runs from the inside to the outside: the input value is first put into the inner function f, and the resulting function values of f then have to be inserted into the outer function g. Therefore all function values of f must lie in the domain of g. The domain of the logarithm function g is ℝ₊\\{0}, i.e. only strictly positive real numbers may be inserted. But f(x) = x² − 5 also produces values that are not positive, for example f(1) = 1 − 5 = −4 or f(√5) = 0. These values cannot be inserted into log₂, so the required condition is violated and g ∘ f is not defined on all of ℝ. Only if the domain of f were restricted so that f(x) > 0 for all admissible x (e.g. to x > √5) would the composition be defined.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

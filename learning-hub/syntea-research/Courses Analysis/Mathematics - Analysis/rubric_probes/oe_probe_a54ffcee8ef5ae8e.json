@@ -1,0 +1,54 @@
+{
+  "question_id": "a54ffcee8ef5ae8e",
+  "syntea_id": "6af1e52bc75ea670a5d11999",
+  "stem": "The motion of a braking vehicle is modelled by the equation y''(t) = −0.5·y'(t). State the order of this differential equation and explain what the quantities appearing in it mean for the described motion.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a fine starting point. Your answer doesn't yet state the order of the equation or say what y, y' and y'' mean for the braking vehicle. Take another look at which derivatives appear in the equation and how position, speed and acceleration relate to each other.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:36.718000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Since the highest derivative occurring is the second one, it is a differential equation of second order (if only y' appeared it would be of first order). The function y(t) itself describes the location of the vehicle at time t, y'(t) is the rate of change of the location, i.e. its speed, and y''(t) describes the change of the rate of change, i.e.",
+      "syntea_feedback": "You correctly identified the order as second order and explained what y(t), y'(t) and y''(t) mean (position, speed, acceleration). Your answer breaks off mid-sentence, so you're still missing a few important points: the interpretation of the whole equation (acceleration is proportional to speed with a negative factor, so a faster vehicle is decelerated more and the deceleration fades as speed approaches zero), and the remark that the solution is a function (position over time), not a number. Take another look at how to read the equation as a whole in the context of braking.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Since the highest derivative occurring is the second one, it is a differential equation of second order (if only y' appeared it would be of first order). The function y(t) itself describes the location of the vehicle at time t, y'(t) is the rate of change of the location, i.e. its speed, and y''(t) describes the change of the rate of change, i.e.",
+      "syntea_feedback": "You correctly identified the order as second order and explained what y(t), y'(t) and y''(t) mean: location, speed and the change of speed. Your answer cuts off mid-sentence, so two points are still missing: y'' is the acceleration, and the equation says acceleration is proportional to speed with a negative factor (the faster the vehicle moves, the stronger it decelerates, and the deceleration fades as the speed approaches zero). The solution is also a function (position over time), not a number. Take another look at how to interpret the equation as a whole for the braking motion.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:34.716000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Since the highest derivative occurring is the second one, it is a differential equation of second order (if only y' appeared it would be of first order). The function y(t) itself describes the location of the vehicle at time t, y'(t) is the rate of change of the location, i.e. its speed, and y''(t) describes the change of the rate of change, i.e. the acceleration. The equation therefore states that the acceleration is proportional to the speed with a negative factor: the faster the vehicle still moves, the stronger it is decelerated, and as the speed approaches zero the deceleration also approaches zero. The sought solution is again a function (the position as a function of time), not a number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Since the highest derivative occurring is the second one, it is a differential equation of second order (if only y' appeared it would be of first order). The function y(t) itself describes the location of the vehicle at time t, y'(t) is the rate of change of the location, i.e. its speed, and y''(t) describes the change of the rate of change, i.e. the acceleration. The equation therefore states that the acceleration is proportional to the speed with a negative factor: the faster the vehicle still moves, the stronger it is decelerated, and as the speed approaches zero the deceleration also approaches zero. The sought solution is again a function (the position as a function of time), not a number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:56.183000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

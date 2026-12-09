@@ -1,0 +1,36 @@
+{
+  "question_id": "f571a97a5da72abb",
+  "syntea_id": "6af1e368cebc6ca8ea195db1",
+  "stem": "Why can the slope of a function of two variables at a given point not be stated unambiguously without further information?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, which makes it easier to see where to focus. Your answer doesn't yet address the key idea: why the slope at a point depends on the direction you move in. Take another look at directional slopes (partial derivatives and the gradient) for functions of two variables, and think about how a surface can be steeper in one direction than another.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:11.043000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because at a point on a surface one can move away in many different directions, and each possible path has a different steepness. Depending on the direction chosen, a different gradient results.",
+      "syntea_feedback": "You've correctly explained why the slope is ambiguous: a surface can be left in many directions, each with its own steepness, so the gradient depends on the direction. What's still missing is the conclusion that follows from this: the slope at a point can only be stated unambiguously if a specific direction is given. Take another look at how this leads to the idea of a directional slope, such as partial derivatives or the directional derivative.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:09.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because at a point on a surface one can move away in many different directions, and each possible path has a different steepness. Depending on the direction chosen, a different gradient results. Therefore the question of the slope at a point on a surface can only be answered unambiguously if a certain direction is specified.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

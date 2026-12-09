@@ -1,0 +1,54 @@
+{
+  "question_id": "662b5c4eb80bff76",
+  "syntea_id": "6af1e371ef1df6c1f00b58ba",
+  "stem": "For the sequence b_n = n/(2n + 1) for all n ∈ ℕ, determine the limit value and use this result to judge whether the infinite series formed from this sequence can converge.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give a limit value or say whether the series can converge, so there's nothing to credit here. Take another look at limits of rational sequences (dividing by the highest power of n) and at the necessary condition for series convergence, that the terms must form a null sequence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:17.080000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Numerator and denominator both tend to infinity, so we divide both by the highest power of n, i.e. by n: b_n = 1/(2 + 1/n). Since lim(1/n) = 0, the denominator tends to 2 and the numerator to 1, so by the quotient rule of convergence lim b_n = 1/2.",
+      "syntea_feedback": "Your limit calculation is correct: dividing by n, using lim(1/n) = 0 and applying the quotient rule gives lim b_n = 1/2. You're still missing the second half of the task, which is judging the series. Take another look at these points: the sequence is convergent but not a null sequence, because its limit is 1/2 and not 0; and a series can only converge if its summands form a null sequence, so this series diverges. Revisit the necessary condition for series convergence (the divergence test) to complete the argument.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Numerator and denominator both tend to infinity, so we divide both by the highest power of n, i.e. by n: b_n = 1/(2 + 1/n). Since lim(1/n) = 0, the denominator tends to 2 and the numerator to 1, so by the quotient rule of convergence lim b_n = 1/2. The sequence is therefore convergent, but its limit is 1/2 and not 0, so it is not a null sequence. An infinite series can only converge if the underlying sequence is a null sequence; this necessary condition is violated here. Consequently the series formed from (b_n) diverges — the summands approach 1/2, so the partial sums grow without bound.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Numerator and denominator both tend to infinity, so we divide both by the highest power of n, i.e. by n: b_n = 1/(2 + 1/n). Since lim(1/n) = 0, the denominator tends to 2 and the numerator to 1, so by the quotient rule of convergence lim b_n = 1/2. The sequence is therefore convergent, but its limit is 1/2 and not 0, so it is not a null sequence. An infinite series can only converge if the underlying sequence is a null sequence; this necessary condition is violated here. Consequently the series formed from (b_n) diverges — the summands approach 1/2, so the partial sums grow without bound.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:03.157000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Numerator and denominator both tend to infinity, so we divide both by the highest power of n, i.e. by n: b_n = 1/(2 + 1/n). Since lim(1/n) = 0, the denominator tends to 2 and the numerator to 1, so by the quotient rule of convergence lim b_n = 1/2. The sequence is therefore convergent, but its limit is 1/2 and not 0, so it is not a null sequence. An infinite series can only converge if the underlying sequence is a null sequence; this necessary condition is violated here. Consequently the series formed from (b_n) diverges — the summands approach 1/2, so the partial sums grow without bound.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:31.307000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

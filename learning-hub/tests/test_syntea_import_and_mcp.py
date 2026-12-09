@@ -197,3 +197,38 @@ def test_syntea_import_idempotent_and_mcp(tmp_path: Path, monkeypatch):
     assert enriched["key_insights"][0] == long_turn  # zero mid-word truncation
     assert enriched["highlights"][0]["is_key"] if "is_key" in enriched["highlights"][0] else enriched["turns"][1]["is_key"]
     assert "Bayes theorem" in enriched["highlights"][0]["matched_terms"]
+
+
+def test_probe_evidence_survives_import_one_per_tier(tmp_path: Path, monkeypatch):
+    """Graded sample answers (fail / partial / full) reach the rubric API, one per tier, bounded."""
+    monkeypatch.setenv("LEARNING_HUB_DATA_DIR", str(tmp_path / "app_data"))
+    monkeypatch.setattr(practice.study_timer, "_app_data", lambda: tmp_path / "app_data")
+    analysis_dir = _make_sample_analysis(tmp_path / "research")
+    qb_path = analysis_dir / "analytics" / "question_bank.json"
+    qb = json.loads(qb_path.read_text(encoding="utf-8"))
+    qb["questions"][1]["open_ended_rubric"]["probe_evidence"] = [
+        {"tier": "tier_2_full", "submitted_answer": "full", "syntea_feedback": "", "score_pct": 100.0,
+         "points_earned": 6, "max_points": 6},
+        {"tier": "tier_0_fail", "submitted_answer": "idk", "syntea_feedback": "Nothing to award.", "score_pct": 0.0,
+         "points_earned": 0, "max_points": 6},
+        {"tier": "tier_0_fail", "submitted_answer": "dup", "syntea_feedback": "duplicate tier is dropped"},
+        {"tier": "bogus", "syntea_feedback": "unknown tier is dropped"},
+        {"tier": "tier_1_partial", "submitted_answer": "half", "syntea_feedback": "x" * 5000, "score_pct": 50.0,
+         "points_earned": 3, "max_points": 6},
+    ]
+    qb_path.write_text(json.dumps(qb), encoding="utf-8")
+    fake_repo = tmp_path / "repo"
+    (fake_repo / "learning-protocol" / "input" / "statistics" / "sources").mkdir(parents=True)
+    syntea_import.import_course_analysis(analysis_dir, "statistics", fake_repo)
+
+    rub = mcp_course.invoke(None, "statistics", "get_open_ended_rubric", {"question_id": "cccc3333dddd4444"})
+    ev = rub["probe_evidence"]
+    assert [e["tier"] for e in ev] == ["tier_0_fail", "tier_1_partial", "tier_2_full"]
+    assert ev[0]["syntea_feedback"] == "Nothing to award."
+    assert len(ev[1]["syntea_feedback"]) <= 1500
+    assert ev[2]["points_earned"] == 6.0 and ev[2]["syntea_feedback"] == ""
+
+    import service
+    intel = service._syntea_section_intelligence("statistics", "1.4")
+    card = intel["top_high_frequency_questions"][0]["open_ended_rubric"]
+    assert [p["tier"] for p in card["probe_evidence"]] == ["tier_0_fail", "tier_1_partial", "tier_2_full"]

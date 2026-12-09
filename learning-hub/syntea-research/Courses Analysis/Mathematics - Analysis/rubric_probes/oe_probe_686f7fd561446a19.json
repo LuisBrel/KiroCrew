@@ -1,0 +1,45 @@
+{
+  "question_id": "686f7fd561446a19",
+  "syntea_id": "6af1e372dd032ad86e3632f7",
+  "stem": "Explain how the order of a differential equation is determined and state the order of an equation in which only the first derivative appears.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and that's a fine starting point. Your answer doesn't yet say how the order is determined (by the highest derivative in the equation) or what order an equation with only a first derivative has. Take another look at the definition of the order of a differential equation and how it relates to the highest derivative.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:47.897000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The order of a differential equation is determined by the highest derivative occurring in it.",
+      "syntea_feedback": "You correctly said that the order is set by the highest derivative in the equation. The question also asks for the order of an equation with only the first derivative, and you haven't stated that yet. Try applying your rule to that case to complete the answer.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:18.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The order of a differential equation is determined by the highest derivative occurring in it. If only the first derivative occurs and all higher derivatives are missing, the equation is a differential equation of first order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:00.112000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The order of a differential equation is determined by the highest derivative occurring in it. If only the first derivative occurs and all higher derivatives are missing, the equation is a differential equation of first order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:49.298000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "question_id": "a5d55df9dcee7e34",
+  "syntea_id": "6af1e439c75ea670a5d11960",
+  "stem": "A fish population is modelled by y'(t) = 0.4·(50 - y(t)) with y(0) = 30. Show that the function y(t) = 50 - 20·e^(-0.4t) is the solution of this initial value problem and state which part of it is the homogeneous and which the special solution.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you spot where to focus. Your answer doesn't yet contain any of the required steps: differentiating y(t), checking it against the right-hand side and the initial condition, and naming the homogeneous and special parts. Take another look at how to verify a solution of a first-order linear differential equation and how the solution splits into y_h and y_s.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:02.509000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is a solution if it fulfils the equation for all t. Differentiating gives y'(t) = -20·(-0.4)·e^(-0.4t) = 8·e^(-0.4t). The right-hand side gives 0.4·(50 - y(t)) = 0.4·(50 - 50 + 20·e^(-0.4t)) = 0.4·20·e^(-0.4t) = 8·e^(-0.4t). Both sides agree for every t, so the differential equation is satisfied.",
+      "syntea_feedback": "Your derivative and the check of the right-hand side are correct, so you showed that the differential equation is satisfied. You're still missing a few important points: the initial condition y(0) = 50 - 20·e^0 = 30 is not checked, and you don't say which part is the homogeneous solution (-20·e^(-0.4t)) and which is the special solution (the constant 50). Take another look at the structure y = y_h + y_s and at what an initial value problem requires.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is a solution if it fulfils the equation for all t. Differentiating gives y'(t) = -20·(-0.4)·e^(-0.4t) = 8·e^(-0.4t). The right-hand side gives 0.4·(50 - y(t)) = 0.4·(50 - 50 + 20·e^(-0.4t)) = 0.4·20·e^(-0.4t) = 8·e^(-0.4t). Both sides agree for every t, so the differential equation is satisfied.",
+      "syntea_feedback": "Your verification that the differential equation holds is correct and clear: both sides equal 8·e^(-0.4t) for every t. Two parts of the task are still missing: you don't check the initial condition y(0) = 50 - 20·e^0 = 30, and you don't say which part is the homogeneous solution (-20·e^(-0.4t)) and which is the special solution (the constant 50). Take another look at how an initial value problem has two parts (equation and starting value) and at how a solution splits into y_h + y_s.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is a solution if it fulfils the equation for all t. Differentiating gives y'(t) = -20·(-0.4)·e^(-0.4t) = 8·e^(-0.4t). The right-hand side gives 0.4·(50 - y(t)) = 0.4·(50 - 50 + 20·e^(-0.4t)) = 0.4·20·e^(-0.4t) = 8·e^(-0.4t). Both sides agree for every t, so the differential equation is satisfied.",
+      "syntea_feedback": "Your verification that the differential equation holds is correct and clearly laid out: both sides give 8·e^(-0.4t). You're still missing a few important points: you don't check the initial condition y(0) = 50 - 20·e^0 = 30, and you don't say which part is the homogeneous solution (-20·e^(-0.4t)) and which the special solution (the constant 50). Take another look at how an initial value problem needs both the equation and the starting value, and at the split y = y_h + y_s.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function is a solution if it fulfils the equation for all t. Differentiating gives y'(t) = -20·(-0.4)·e^(-0.4t) = 8·e^(-0.4t). The right-hand side gives 0.4·(50 - y(t)) = 0.4·(50 - 50 + 20·e^(-0.4t)) = 0.4·20·e^(-0.4t) = 8·e^(-0.4t). Both sides agree for every t, so the differential equation is satisfied.",
+      "syntea_feedback": "Your verification that the differential equation holds is correct: you differentiated properly and showed that both sides equal 8·e^(-0.4t). You're still missing a few important points: the initial condition y(0) = 30 is not checked, and you don't say which part is the homogeneous solution and which is the special solution. Take another look at how the solution splits into y_h and y_s, and at how the initial condition fixes the constant.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:09.834000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function is a solution if it fulfils the equation for all t. Differentiating gives y'(t) = -20·(-0.4)·e^(-0.4t) = 8·e^(-0.4t). The right-hand side gives 0.4·(50 - y(t)) = 0.4·(50 - 50 + 20·e^(-0.4t)) = 0.4·20·e^(-0.4t) = 8·e^(-0.4t). Both sides agree for every t, so the differential equation is satisfied. The initial condition also holds: y(0) = 50 - 20·e^0 = 30. The function has exactly the form (y_0 - K)·e^(-ct) + K with y_0 = 30, K = 50 and c = 0.4. The term -20·e^(-0.4t) is the solution y_h of the corresponding homogeneous equation y' + 0.4y = 0 (with the constant fixed to -20 by the initial condition), and the constant term 50 = K is the special solution y_s of the non-homogeneous equation; together they form y = y_h + y_s.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:47.279000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+## Episode 17 (§5.3 Solution of First-Order Linear Non-homogeneous Differential Equations): When Bacteria Meet Math Unlocking Growth's Hidden Limits
+- **Duration**: 12m 04s · **Turns**: 73
+
+- **[00:00] Host**: You know what blows my mind, bacteria in a petri dish will just keep multiplying until something stops them. And that something, well, that is exactly what today's episode is all about. We are diving into limited growth models and the first-order linear non-homogeneous differential equations that power them. Clara, great to have you back.
+- **[00:19] Guest**: Yeah, always good to be here. And honestly this is one of my favourite topics because it is where pure math meets something really tangible, like actual populations, actual resources, actual limits.
+- **[00:34] Host**: Right, so let's start from the very beginning. Because last time we talked about unlimited growth, bacteria just doubling and doubling forever. But that is not really how the world works, is it.
+- **[00:44] Guest**: Exactly. The unlimited growth model is a useful starting point but it has a big flaw. It assumes growth goes on forever. In reality, space runs out, food runs out, water runs out. A petri dish only has so much room. A pond only supports so many fish.
+- **[00:57] Host**: So how do mathematicians deal with that. How do you build a limit into the model.
+- **[01:00] Guest**: So you introduce what is called a carrying capacity, usually written as K, and K is always greater than zero. It represents the maximum size the population can ever reach. And the key idea is this: as the population gets closer and closer to K, the growth rate slows down.
+- **[01:22] Host**: Oh interesting. So the closer you are to the limit, the slower you grow.
+- **[01:27] Guest**: Exactly right. And mathematically we capture that by looking at the distance between K and the current population, which is K minus y of t. As y of t approaches K, that distance shrinks, and so does the growth rate y prime of t.
+- **[01:42] Host**: Okay so the growth rate is somehow proportional to that distance.
+- **[01:46] Guest**: Precisely. The differential equation looks like this: y prime of t equals c times K minus y of t, where c and K are both greater than zero. The constant c controls how fast the population moves toward the limit.
+- **[02:01] Host**: And what kind of differential equation is that. I mean is that one of those non-homogeneous ones.
+- **[02:06] Guest**: Yeah, it is. Let me walk you through how you can see that. You expand the right side: c times K minus y of t gives you c times K minus c times y of t. Then you move the y term to the left side and you get y prime of t plus c times y of t equals c times K.
+- **[02:25] Host**: Oh right, so that c times K on the right side, that is the non-homogeneous part.
+- **[02:31] Guest**: Exactly. If that right side were zero, it would be homogeneous. But because it is c times K, a nonzero constant, it is a first-order linear non-homogeneous differential equation.
+- **[02:43] Host**: Okay so now we have this equation. How do we actually solve it.
+- **[02:44] Guest**: So this is where a really elegant principle comes in. The general solution of a non-homogeneous differential equation is the sum of two parts. First, the general solution of the corresponding homogeneous equation, which we call y sub h. Second, any one special solution of the non-homogeneous equation, which we call y sub s. You just add them together.
+- **[03:10] Host**: Wait so you are saying you solve a simpler version first, and then you find just one particular answer to the harder version, and then you add them up.
+- **[03:18] Guest**: Yeah that is a great way to put it. So y of x equals y sub h of x plus y sub s of x. That is the fundamental structure.
+- **[03:26] Host**: Okay I love that. Can you show me this with an example before we get to the bacteria and fish stuff.
+- **[03:32] Guest**: Sure. Take the equation y prime equals 2y plus 1. Rearranging gives y prime minus 2y equals 1. That right-hand side of 1 makes it non-homogeneous.
+- **[03:42] Host**: Right. And then you first solve the homogeneous version.
+- **[03:46] Guest**: Correct. The homogeneous version is y prime minus 2y equals zero. We know from earlier work that the general solution is y sub h of x equals a times e to the power 2x, where a is any real number.
+- **[04:00] Host**: Okay so that is the first part done. Now you need a special solution.
+- **[04:04] Guest**: Right, and this is where trial and error can actually work. You try a constant function, so you guess y equals some constant. If y is constant then y prime is zero. Plugging in: zero minus 2 times y equals 1, so y equals negative one half.
+- **[04:08] Host**: So just by guessing a constant you found a special solution. That seems almost too easy.
+- **[04:26] Guest**: Yeah it does feel a bit like cheating, right. But it is completely valid. You just need any one special solution, and y sub s equals negative one half works perfectly.
+- **[04:38] Host**: So you plug it in and check.
+- **[04:39] Guest**: Exactly. y prime is zero, and zero minus 2 times negative one half gives 1, which equals the right-hand side. So it checks out.
+- **[04:41] Host**: And then the full solution is just the two parts added together.
+- **[04:46] Guest**: Right. y of x equals a times e to the 2x minus one half, where a is any real number. Beautiful and clean.
+- **[05:00] Host**: Okay so now let's bring this back to the limited growth model. The bacteria, the fish, the real-world stuff.
+- **[05:07] Guest**: Yes. So going back to y prime of t plus c times y of t equals c times K, we need both parts: y sub h and y sub s.
+- **[05:15] Host**: And y sub h, that comes from the homogeneous version of this equation.
+- **[05:21] Guest**: Right. The homogeneous version is y prime of t plus c times y of t equals zero. The solution to that is y sub h of t equals a times e to the power of negative ct.
+- **[05:34] Host**: So the exponential is decaying this time, not growing. Because of that negative c in the exponent.
+- **[05:40] Guest**: Exactly. And that makes intuitive sense. As time goes on, that homogeneous part fades away.
+- **[05:47] Host**: Okay and then the special solution.
+- **[05:49] Guest**: So here is a nice observation. If you try y of t equals K, a constant equal to the carrying capacity, then y prime of t is zero. Plugging into the equation: zero plus c times K equals c times K. That is true.
+- **[06:05] Host**: Oh wow so the carrying capacity itself is a special solution.
+- **[06:08] Guest**: Yep. y sub s of t equals K. And now you add the two parts together: y of t equals a times e to the negative ct plus K.
+- **[06:19] Host**: That is the general solution for limited growth. And what happens as t gets really large.
+- **[06:25] Guest**: Well as t goes to infinity, e to the negative ct goes to zero, assuming c is positive. So a times e to the negative ct disappears, and you are left with y of t approaching K. The population approaches the carrying capacity.
+- **[06:41] Host**: That is so satisfying. The math literally shows you that the population levels off at the limit.
+- **[06:46] Guest**: Exactly. And if you are given an initial condition, say the population at time zero is y naught, you can solve for a. You get a equals y naught minus K.
+- **[06:57] Host**: So the final formula becomes y of t equals y naught minus K times e to the negative ct plus K.
+- **[07:04] Guest**: That is it. That is your complete solution with an initial value built in.
+- **[07:09] Host**: Okay let's make this super concrete. The fish pond example from the lecture. Can you walk me through that.
+- **[07:15] Guest**: Yeah, this is a lovely example. So you have a small pond. It can support a maximum of 200 fish. That is your K equals 200. Right now there are 30 fish in the pond. So y naught equals 30.
+- **[07:29] Host**: And the growth rate.
+- **[07:29] Guest**: The fish reproduce at an annual rate of 10 percent of the difference between the maximum and the current population. So c equals 0.1.
+- **[07:39] Host**: So the differential equation is y prime of t equals 0.1 times 200 minus y of t.
+- **[07:45] Guest**: Exactly. And using our formula, the solution is y of t equals 30 minus 200 times e to the negative 0.1t plus 200.
+- **[07:57] Host**: So y naught minus K is 30 minus 200, which is negative 170.
+- **[08:02] Guest**: Right. So y of t equals negative 170 times e to the negative 0.1t plus 200.
+- **[08:10] Host**: And the question is, how many years until there are 120 fish.
+- **[08:15] Guest**: Right. So you set y of t equal to 120 and solve for t. You get 120 equals negative 170 times e to the negative 0.1t plus 200.
+- **[08:27] Host**: Okay so you rearrange. 120 minus 200 is negative 80. So negative 80 equals negative 170 times e to the negative 0.1t.
+- **[08:38] Guest**: Good. Divide both sides by negative 170 and you get e to the negative 0.1t equals 80 over 170, which simplifies to 8 over 17.
+- **[08:42] Host**: And then you take the natural log of both sides.
+- **[08:54] Guest**: Exactly. Negative 0.1t equals the natural log of 8 over 17. So t equals negative 1 over 0.1 times the natural log of 8 over 17, which is the same as negative 10 times the natural log of 8 over 17.
+- **[09:12] Host**: And what does that give you numerically.
+- **[09:14] Guest**: The natural log of 8 over 17 is negative, since 8 over 17 is less than 1. So the negatives cancel and you get a positive t. It works out to roughly 7.5 years.
+- **[09:19] Host**: So after about 7 and a half years, the fish population grows from 30 to 120. That feels very real and very reasonable.
+- **[09:33] Guest**: Right, and notice the population will never actually exceed 200. The model enforces that naturally through the math.
+- **[09:39] Host**: That is one of those moments where math just feels elegant, you know. The equation knows about the limit without you having to force it.
+- **[09:47] Guest**: Yeah, that is the beauty of it. The structure of the differential equation encodes the biological reality of the system.
+- **[09:55] Host**: Let me make sure I have the big picture. So the whole method really has three steps. Identify the homogeneous part, find its general solution. Then find any one special solution of the non-homogeneous equation. Then add them together.
+- **[10:10] Guest**: That is it. Three steps. And for finding that special solution, trial and error is totally legitimate. You try a constant, you try a polynomial, you try whatever fits the structure of your right-hand side.
+- **[10:12] Host**: And if you have an initial condition, you use that to pin down the constant a.
+- **[10:28] Guest**: Exactly. The initial condition turns the general solution into a specific, unique answer for your particular situation.
+- **[10:36] Host**: Alright, I think we have covered a lot of ground today. Let me try to pull it all together. We started with the problem of unlimited growth being unrealistic. Introduced carrying capacity K as an upper bound on population. Showed how that leads to a first-order linear non-homogeneous differential equation. Then we talked about the solution structure: y equals y sub h plus y sub s. We worked through the example of y prime equals 2y plus 1 to see the method in action. Then we solved the limited growth equation and got y of t equals a times e to the negative ct plus K, or with an initial condition, y naught minus K times e to the negative ct plus K. And we finished with the fish pond problem, finding it takes about 7 and a half years for the population to reach 120. Does that cover it, Clara.
+- **[11:21] Guest**: Yeah that is a perfect summary. I would just add: the key insight is that non-homogeneous equations are not scary. You break them into pieces, solve each piece, and combine. The fish and the bacteria and any other limited growth system all follow the same pattern.
+- **[11:43] Host**: Brilliantly put. Thanks so much, Clara. And to everyone listening on Radio Syntea, I hope this made first-order non-homogeneous differential equations feel a lot less intimidating. These equations really are everywhere in the natural world. Keep exploring, keep asking questions, and we will see you in the next episode.

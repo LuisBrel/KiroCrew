@@ -1,0 +1,90 @@
+{
+  "question_id": "64f0b090729dd660",
+  "syntea_id": "6af1e4d50c6f1f309aa6a59b",
+  "stem": "A forest covers 1,200 hectares and its stock grows by 4% per year. Every year exactly 60 hectares are cleared, so that the stock in year n is described by v_n = 1.04 · v_(n–1) – 60 for n ≥ 2 with v_1 = 1,200. Assess whether this management plan is sustainable, basing your judgement on the monotonicity and boundedness of the resulting sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure. Your answer doesn't yet say whether the plan is sustainable, and it doesn't cover monotonicity or boundedness of the sequence. Take another look at how to compute the first few terms of a recursive sequence and how to compare growth with harvest, then revisit monotonicity, boundedness and their link to convergence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.",
+      "syntea_feedback": "You reached the right verdict and backed it up well: growth of 48 ha is below the 60 ha harvest, you computed the first terms, and you correctly identified the sequence as strictly decreasing with an accelerating decline. The question also asks about boundedness, and that part is missing: the sequence has no lower bound (it eventually becomes negative), so it is unbounded and therefore divergent. You're also missing the sustainability threshold, where a harvest of h = 48 would give a constant sequence at 1,200, which is bounded, monotone and convergent. Take another look at the link between boundedness and convergence, and at fixed points of recursive sequences.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:13.370000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.",
+      "syntea_feedback": "You correctly concluded that the plan is not sustainable, and your reasoning is solid: growth of 48 hectares against 60 harvested, the first terms, strict monotone decrease, and the accelerating decline. Still missing are the points on boundedness, which the question explicitly asks for: the sequence has no lower bound, so it is unbounded and therefore divergent (a convergent sequence must be bounded). You also left out the sustainability condition, where a harvest of h = 48 would make the sequence constant at 1,200. Take another look at the link between boundedness and convergence, and at how fixed points describe a steady state.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.",
+      "syntea_feedback": "You correctly concluded that the plan is not sustainable, and Your reasoning is solid: growth of 48 ha is less than the 60 ha harvested, the first terms are right, and the sequence is strictly monotone decreasing at an accelerating rate. Still missing is the boundedness part of the question: the sequence has no lower bound, so it is unbounded and therefore divergent (a convergent sequence must be bounded), and 0 ha is only a practical limit. You also don't mention the critical harvest of h = 48 ha, where the sequence would be constant and convergent. Take another look at how boundedness and convergence relate, and at fixed points of recursive sequences.",
+      "score_pct": 55,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.",
+      "syntea_feedback": "You reached the right verdict and backed it up well: growth of 48 ha is below the 60 ha harvest, you computed the first terms, and you correctly saw that the sequence is strictly decreasing with an accelerating decline. Still missing are the points on boundedness, which the question asks for explicitly: the sequence has no lower bound and becomes negative, so it is unbounded and therefore divergent (0 ha is only a practical limit). You also left out the sustainability threshold: a harvest of h = 48 would give a constant sequence at 1,200, so 60 exceeds the critical value. Take another look at the link between boundedness and convergence, and at how to find the equilibrium (fixed point) of a recursive sequence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:08.265000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.\n\nMathematically the sequence has no lower bound: the terms keep falling and eventually become negative, so the sequence is unbounded (from below). Since every unbounded sequence is divergent (the contraposition of \"every convergent sequence is bounded\"), the sequence does not converge to a positive steady stock – in reality the forest is used up completely in finite time, with 0 hectares acting only as a natural, factual lower bound.\n\nSustainability would require that the stock stays at least constant, i.e. v_n = v_(n–1): with 1.04 · v – h = v the harvest would have to satisfy h = 0.04 · 1,200 = 48 hectares. For h = 48 the sequence would be constant (all elements equal 1,200, hence bounded and monotone, and convergent to 1,200); harvesting 60 hectares exceeds this critical value and is therefore not sustainable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:03.844000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.\n\nMathematically the sequence has no lower bound: the terms keep falling and eventually become negative, so the sequence is unbounded (from below). Since every unbounded sequence is divergent (the contraposition of \"every convergent sequence is bounded\"), the sequence does not converge to a positive steady stock – in reality the forest is used up completely in finite time, with 0 hectares acting only as a natural, factual lower bound.\n\nSustainability would require that the stock stays at least constant, i.e. v_n = v_(n–1): with 1.04 · v – h = v the harvest would have to satisfy h = 0.04 · 1,200 = 48 hectares. For h = 48 the sequence would be constant (all elements equal 1,200, hence bounded and monotone, and convergent to 1,200); harvesting 60 hectares exceeds this critical value and is therefore not sustainable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:10.973000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.\n\nMathematically the sequence has no lower bound: the terms keep falling and eventually become negative, so the sequence is unbounded (from below). Since every unbounded sequence is divergent (the contraposition of \"every convergent sequence is bounded\"), the sequence does not converge to a positive steady stock – in reality the forest is used up completely in finite time, with 0 hectares acting only as a natural, factual lower bound.\n\nSustainability would require that the stock stays at least constant, i.e. v_n = v_(n–1): with 1.04 · v – h = v the harvest would have to satisfy h = 0.04 · 1,200 = 48 hectares. For h = 48 the sequence would be constant (all elements equal 1,200, hence bounded and monotone, and convergent to 1,200); harvesting 60 hectares exceeds this critical value and is therefore not sustainable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The plan is not sustainable. The annual growth of the initial stock is only 0.04 · 1,200 = 48 hectares, which is less than the 60 hectares harvested, so each year more wood is removed than grows: v_2 = 1.04 · 1,200 – 60 = 1,188, v_3 = 1.04 · 1,188 – 60 ≈ 1,175.52, v_4 ≈ 1,162.54, ... . Each element is smaller than its predecessor, so the sequence is (strictly) monotone decreasing. Moreover the decline accelerates, because the smaller the stock, the smaller the absolute 4% growth, while the deduction of 60 hectares stays the same.\n\nMathematically the sequence has no lower bound: the terms keep falling and eventually become negative, so the sequence is unbounded (from below). Since every unbounded sequence is divergent (the contraposition of \"every convergent sequence is bounded\"), the sequence does not converge to a positive steady stock – in reality the forest is used up completely in finite time, with 0 hectares acting only as a natural, factual lower bound.\n\nSustainability would require that the stock stays at least constant, i.e. v_n = v_(n–1): with 1.04 · v – h = v the harvest would have to satisfy h = 0.04 · 1,200 = 48 hectares. For h = 48 the sequence would be constant (all elements equal 1,200, hence bounded and monotone, and convergent to 1,200); harvesting 60 hectares exceeds this critical value and is therefore not sustainable.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

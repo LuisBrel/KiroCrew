@@ -1,0 +1,36 @@
+{
+  "question_id": "3dbc2ac5e0ebf82b",
+  "syntea_id": "6af1e392b9a1f56c8cca643a",
+  "stem": "State the formula with which the volume V of a body of revolution of the function f(x) over the interval [a, b] is calculated and explain the meaning of its parts.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, and the question is about a formula worth knowing. Your answer doesn't state the volume formula or explain what its parts mean, so there's nothing to award points for yet. Take another look at how rotating a function around the x-axis creates circular cross-sections, and how integrating over [a, b] adds them up.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:48.900000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The volume is V = π · ∫ from a to b of (f(x))² dx. One integrates the squared function over the interval [a, b] (the definite integral of the squared function) and multiplies the result by π.",
+      "syntea_feedback": "You state the formula V = π · ∫ from a to b of (f(x))² dx correctly, and you describe the integration of the squared function and the multiplication by π well. Still missing is the meaning of the other parts: what a and b stand for (the boundaries of the rotated interval), the role of f(x) as the radius of the circular cross-section, and where π comes from (the circular area). Take another look at how the disc method builds the volume from circular cross-sections.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:40.456000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The volume is V = π · ∫ from a to b of (f(x))² dx. One integrates the squared function over the interval [a, b] (the definite integral of the squared function) and multiplies the result by π. The limits a and b are the boundaries of the interval over which the surface rotates, f(x) acts as the radius of the circular cross-section at position x, and the factor π comes from the circular area of these cross-sections.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:03.157000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

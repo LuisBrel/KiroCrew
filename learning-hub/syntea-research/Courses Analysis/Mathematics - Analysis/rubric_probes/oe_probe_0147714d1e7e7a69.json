@@ -1,0 +1,54 @@
+{
+  "question_id": "0147714d1e7e7a69",
+  "syntea_id": "6af1e48dcebc6ca8ea195e28",
+  "stem": "The kinetic energy of a body is W(m, v) = m·v²/2, with mass m and speed v. Determine the partial derivative of W with respect to v and explain why it is this quantity, rather than \"the\" slope of W at a point (m, v), that can be stated unambiguously.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and that honesty is a good starting point for studying. Your answer doesn't yet give the derivative of W with respect to v, and it doesn't explain why a single slope at a point isn't well defined for a function of two variables. Take another look at partial derivatives (holding one variable constant) and at how a surface has different slopes in different directions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "To differentiate partially with respect to v, the other variable m is held constant, so m/2 is just a multiplicative constant and the power rule is applied to v²: ∂W/∂v = (m/2) · 2v = m·v. (For comparison, holding v constant gives ∂W/∂m = v²/2, a different value — which is exactly the point.) For a function of two variables the graph is a surface, and at a given point one can move away in infinitely many directions, each with a different steepness; therefore a single slope at the point (m, v) is not well defined.",
+      "syntea_feedback": "You computed ∂W/∂v = m·v correctly, held m constant, and explained that a surface has infinitely many directions, so a single slope at (m, v) is not well defined. One key point is still missing: you don't say that fixing a direction (here the v-direction, with m constant) makes the slope unique, or that the partial derivative is that directional slope, i.e. the change in kinetic energy per unit increase in speed at fixed mass. Take another look at how the partial derivative connects to a chosen direction on the surface.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "To differentiate partially with respect to v, the other variable m is held constant, so m/2 is just a multiplicative constant and the power rule is applied to v²: ∂W/∂v = (m/2) · 2v = m·v. (For comparison, holding v constant gives ∂W/∂m = v²/2, a different value — which is exactly the point.) For a function of two variables the graph is a surface, and at a given point one can move away in infinitely many directions, each with a different steepness; therefore a single slope at the point (m, v) is not well defined.",
+      "syntea_feedback": "You computed ∂W/∂v = m·v correctly, explained that m is held constant, and noted that a surface has infinitely many directions, so a single slope at the point isn't well defined. One key idea is still missing: fixing a direction (here the v-direction, with m constant) makes the slope unique, and that directional slope is the partial derivative. It also helps to say what m·v means, namely the change in kinetic energy per unit increase in speed at constant mass. Take another look at how partial derivatives act as slopes along a chosen coordinate direction.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "To differentiate partially with respect to v, the other variable m is held constant, so m/2 is just a multiplicative constant and the power rule is applied to v²: ∂W/∂v = (m/2) · 2v = m·v. (For comparison, holding v constant gives ∂W/∂m = v²/2, a different value — which is exactly the point.) For a function of two variables the graph is a surface, and at a given point one can move away in infinitely many directions, each with a different steepness; therefore a single slope at the point (m, v) is not well defined. Only after fixing a direction — here the coordinate direction v, obtained by keeping m constant — does the slope become unique. That directional slope is the first-order partial derivative ∂W/∂v = m·v, which states how the kinetic energy changes per unit increase in speed at unchanged mass.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:44.017000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "To differentiate partially with respect to v, the other variable m is held constant, so m/2 is just a multiplicative constant and the power rule is applied to v²: ∂W/∂v = (m/2) · 2v = m·v. (For comparison, holding v constant gives ∂W/∂m = v²/2, a different value — which is exactly the point.) For a function of two variables the graph is a surface, and at a given point one can move away in infinitely many directions, each with a different steepness; therefore a single slope at the point (m, v) is not well defined. Only after fixing a direction — here the coordinate direction v, obtained by keeping m constant — does the slope become unique. That directional slope is the first-order partial derivative ∂W/∂v = m·v, which states how the kinetic energy changes per unit increase in speed at unchanged mass.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:28.248000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

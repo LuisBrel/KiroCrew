@@ -1,0 +1,90 @@
+{
+  "question_id": "3021b625c6cc30e1",
+  "syntea_id": "6af1e4d9487505745084aa26",
+  "stem": "A container shape is produced by rotating about the x-axis the region between the x-axis and the piecewise defined function f(x) = x for 0 ≤ x ≤ 2 and f(x) = 2 for 2 < x ≤ 5. Determine the volume of this solid by integration and confirm your result using elementary geometric volume formulas.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet contain any of the required content: splitting the integral at x = 2, computing both volume parts, the total, and the geometric check with a cone and a cylinder. Take another look at the rotation volume formula V = π·∫(f(x))² dx and at how to handle piecewise functions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units. Part 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units. Total volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.",
+      "syntea_feedback": "You split the integral at x = 2 correctly and calculated both parts and the total volume of 44π/3 ≈ 46.08 correctly. The second part of the task is still missing, though: you don't confirm the result with elementary geometric formulas, meaning the cone (r = 2, h = 2) and the cylinder (r = 2, h = 3) with their volumes added together. Take another look at the volume formulas for cones and cylinders and how they can check an integral result.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:09.566000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units. Part 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units. Total volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.",
+      "syntea_feedback": "You split the integral at x = 2 correctly, and your calculations for both parts and the total of 44π/3 ≈ 46.08 are right. You're still missing the second part of the task: confirming the result with elementary geometric formulas. That means identifying the cone (r = 2, h = 2) and the cylinder (r = 2, h = 3), calculating their volumes, and checking that the sum matches. Take another look at the volume formulas for cones and cylinders and how they connect to rotation solids.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:59.579000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units. Part 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units. Total volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.",
+      "syntea_feedback": "You split the interval at x = 2 correctly and carried out both integrals accurately, which gives the right total volume of 44π/3 ≈ 46.08. However, the task also asked you to confirm the result with elementary geometric volume formulas, and that part is missing. Identify the cone (r = 2, h = 2) and the cylinder (r = 2, h = 3), calculate their volumes, and compare the sum with your integral result.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:17.071000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units. Part 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units. Total volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.",
+      "syntea_feedback": "You split the integral correctly at x = 2 and calculated both parts and the total (8π/3 + 12π = 44π/3 ≈ 46.08) without errors. You're still missing the second task: confirming the result with elementary geometric volume formulas. Treat the first part as a cone (r = 2, h = 2) and the second as a cylinder (r = 2, h = 3), then compare their volumes with your integral results. Take another look at the cone and cylinder volume formulas and how they check an integral result.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units.\nPart 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units.\n\nTotal volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.\n\nGeometric check: the first section produces a cone with radius r = f(2) = 2 and height h = 2, hence V_cone = (1/3)r²πh = (1/3)·4·π·2 = 8π/3. The second section produces a cylinder with radius r = 2 and height h = 5 − 2 = 3, hence V_cylinder = r²πh = 4π·3 = 12π. The sum is again 44π/3 ≈ 46.08, which confirms the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units.\nPart 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units.\n\nTotal volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.\n\nGeometric check: the first section produces a cone with radius r = f(2) = 2 and height h = 2, hence V_cone = (1/3)r²πh = (1/3)·4·π·2 = 8π/3. The second section produces a cylinder with radius r = 2 and height h = 5 − 2 = 3, hence V_cylinder = r²πh = 4π·3 = 12π. The sum is again 44π/3 ≈ 46.08, which confirms the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:24.759000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units.\nPart 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units.\n\nTotal volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.\n\nGeometric check: the first section produces a cone with radius r = f(2) = 2 and height h = 2, hence V_cone = (1/3)r²πh = (1/3)·4·π·2 = 8π/3. The second section produces a cylinder with radius r = 2 and height h = 5 − 2 = 3, hence V_cylinder = r²πh = 4π·3 = 12π. The sum is again 44π/3 ≈ 46.08, which confirms the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:34.119000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the function is defined in two sections, the integral is split at x = 2 (decomposition of the integration interval) and the volume formula V = π·∫(f(x))² dx is applied on each part:\n\nPart 1 (cone part), 0 ≤ x ≤ 2: V₁ = π∫₀² x² dx = π[x³/3]₀² = π·8/3 ≈ 8.38 volume units.\nPart 2 (cylinder part), 2 ≤ x ≤ 5: V₂ = π∫₂⁵ 2² dx = π∫₂⁵ 4 dx = π[4x]₂⁵ = π(20 − 8) = 12π ≈ 37.70 volume units.\n\nTotal volume: V = 8π/3 + 12π = 44π/3 ≈ 46.08 volume units.\n\nGeometric check: the first section produces a cone with radius r = f(2) = 2 and height h = 2, hence V_cone = (1/3)r²πh = (1/3)·4·π·2 = 8π/3. The second section produces a cylinder with radius r = 2 and height h = 5 − 2 = 3, hence V_cylinder = r²πh = 4π·3 = 12π. The sum is again 44π/3 ≈ 46.08, which confirms the integral result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:26.691000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

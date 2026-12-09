@@ -1,0 +1,54 @@
+{
+  "question_id": "0a303144a0b15532",
+  "syntea_id": "6af1e30fad1498dbc5adc283",
+  "stem": "Explain what is meant by an upper bound and a lower bound of a sequence, and when a sequence is called bounded or unbounded.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up the definitions is a good way to start. Your answer doesn't yet cover upper and lower bounds, or when a sequence counts as bounded or unbounded. Take another look at how bounds relate to the sequence terms, and at what it means for a sequence to be bounded from above, from below, or both.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An upper bound is a real number S such that no sequence element becomes larger than S (a_n ≤ S for all n); then the sequence is bounded from above. A lower bound is a real number s such that no sequence element is smaller than s (a_n ≥ s for all n); then the sequence is bounded from below.",
+      "syntea_feedback": "You defined upper and lower bounds correctly, including the inequalities a_n ≤ S and a_n ≥ s, and you linked them to being bounded from above and from below. You're still missing the definition of a bounded sequence, which needs both an upper and a lower bound. You also don't say when a sequence is unbounded: when it has no upper bound, no lower bound, or neither. Take another look at how boundedness and unboundedness build on the two one-sided bounds.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:26.699000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An upper bound is a real number S such that no sequence element becomes larger than S (a_n ≤ S for all n); then the sequence is bounded from above. A lower bound is a real number s such that no sequence element is smaller than s (a_n ≥ s for all n); then the sequence is bounded from below.",
+      "syntea_feedback": "You defined upper and lower bounds correctly, including the link to being bounded from above and from below. You're still missing the definition of a bounded sequence, which needs both an upper and a lower bound. You also don't say when a sequence is unbounded: it has no upper bound, no lower bound, or neither. Take another look at how boundedness combines the two bounds.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:15.056000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An upper bound is a real number S such that no sequence element becomes larger than S (a_n ≤ S for all n); then the sequence is bounded from above. A lower bound is a real number s such that no sequence element is smaller than s (a_n ≥ s for all n); then the sequence is bounded from below.",
+      "syntea_feedback": "You defined upper and lower bounds correctly, including the link to being bounded from above and from below. You're still missing the definition of a bounded sequence, which needs both an upper and a lower bound. You also don't say when a sequence is unbounded: it has no upper bound, no lower bound, or neither. Take another look at how boundedness combines the two one-sided bounds.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:30.450000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An upper bound is a real number S such that no sequence element becomes larger than S (a_n ≤ S for all n); then the sequence is bounded from above. A lower bound is a real number s such that no sequence element is smaller than s (a_n ≥ s for all n); then the sequence is bounded from below. A sequence is called bounded only if it is bounded both from above and from below. It is unbounded if it has no upper bound (but possibly a lower bound), no lower bound (but possibly an upper bound), or neither an upper nor a lower bound.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

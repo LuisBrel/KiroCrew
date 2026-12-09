@@ -1,0 +1,90 @@
+{
+  "question_id": "2042127d0bdf8dad",
+  "syntea_id": "6af1e38ccd5207c98dd0bda1",
+  "stem": "The straight line f(x) = 2x is rotated about the x-axis over the interval [0, 3]. Calculate the volume of the resulting solid of revolution with integral calculus and show that the elementary geometric formula for this solid gives the same value.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't contain any calculation yet, so neither the integral volume nor the cone comparison is covered. Take another look at the disk method formula V = π·∫(f(x))² dx and at the volume formula for a cone.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:49.160000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units. Rotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6.",
+      "syntea_feedback": "Your integral calculation is correct: V = 36π ≈ 113.1, and you correctly identified the solid as a cone with h = 3 and r = 6. Two parts are still missing: you don't apply the cone formula V = (1/3)r²πh to get 36π, and you don't state that both methods give the same value. Take another look at the second half of the task, where you show that the geometric formula confirms the integral result.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:31.313000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units. Rotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6.",
+      "syntea_feedback": "Your integral calculation is correct (V = 36π ≈ 113.1), and you correctly identified the solid as a cone with h = 3 and r = 6. You're still missing a few important points: you don't apply the cone formula V = (1/3)·r²·π·h to get 36π, and you don't state that both methods agree. Take another look at how to complete the comparison between the integral result and the geometric formula, since that was the second part of the task.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:59.340000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units. Rotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6.",
+      "syntea_feedback": "Your integral calculation is correct and gives 36π ≈ 113.1, and you correctly identified the solid as a cone with h = 3 and r = 6. Two points are still missing: you never apply the cone formula V = (1/3)r²πh to get 36π, and you don't state that both methods agree. Take another look at how to complete the comparison between the integral result and the geometric formula.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units. Rotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6.",
+      "syntea_feedback": "Your integral calculation is correct and gives 36π ≈ 113.1, and you correctly identified the solid as a cone with h = 3 and r = 6. You're still missing a few important points: you never apply the cone formula V = (1/3)r²πh to get 36π, and you don't state that both methods agree. Take another look at the second part of the task, which asks you to show that the geometric formula gives the same value as the integral.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:50.040000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units. Rotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6.",
+      "syntea_feedback": "Your integral calculation is correct (V = 36π ≈ 113.1), and you correctly identified the solid as a cone with h = 3 and r = f(3) = 6. You're still missing a few important points: you never apply the cone formula V = (1/3)r²πh to get 36π, and you don't state that both methods agree. Take another look at the second part of the task, where you have to show that the geometric formula gives the same value as the integral.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units.\nRotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6. The cone formula gives V = (1/3)r²πh = (1/3)·36·π·3 = 36π ≈ 113.1 volume units.\nBoth methods agree, which confirms that the integral formula for solids of revolution reproduces the known geometric volume formulas.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:06.927000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units.\nRotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6. The cone formula gives V = (1/3)r²πh = (1/3)·36·π·3 = 36π ≈ 113.1 volume units.\nBoth methods agree, which confirms that the integral formula for solids of revolution reproduces the known geometric volume formulas.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:39.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Using V = π·∫ from a to b of (f(x))² dx with f(x) = 2x:\nV = π∫ from 0 to 3 of (2x)² dx = π∫ from 0 to 3 of 4x² dx = π·[(4/3)x³] from 0 to 3 = π·((4/3)·27 − 0) = 36π ≈ 113.1 volume units.\nRotating a straight line through the origin produces a cone. Its height is h = 3 (the length of the interval) and its base radius is r = f(3) = 6. The cone formula gives V = (1/3)r²πh = (1/3)·36·π·3 = 36π ≈ 113.1 volume units.\nBoth methods agree, which confirms that the integral formula for solids of revolution reproduces the known geometric volume formulas.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

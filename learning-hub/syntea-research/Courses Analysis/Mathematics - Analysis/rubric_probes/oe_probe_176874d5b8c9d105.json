@@ -1,0 +1,90 @@
+{
+  "question_id": "176874d5b8c9d105",
+  "syntea_id": "6af1e3b8487505745084a9a0",
+  "stem": "Rotating f(x) = 2x on the interval [0, 3] about the x-axis produces a cone. Verify that the integral formula for the lateral surface of a solid of revolution and the geometric cone formula M = r·π·s give the same value, and explain in your reasoning what role the arc length plays in this agreement.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet contain any of the required parts: the cone's radius, height and generatrix, the integral calculation, or the role of the arc length factor. Take another look at the surface-of-revolution formula and at how √(1 + (f'(x))²) relates to arc length, then try the calculation step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:58.626000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units. Integral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.",
+      "syntea_feedback": "Your geometric calculation and your integral calculation are both correct, and you show that they give the same value of about 126.4. You're still missing a few important points: you don't state explicitly that the two results agree, and you don't explain the role of the arc length. In particular, the factor √(1 + (f'(x))²) is the arc-length integrand, and for this line its integral gives 3√5, which equals the generatrix s. Take another look at how the arc length links the integral formula to r·π·s.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:20.750000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units. Integral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.",
+      "syntea_feedback": "Your geometric calculation (r = 6, h = 3, s = √45, M ≈ 126.4) and your integral calculation (√5 factor, 18π√5 ≈ 126.4) are both correct and complete. What's still missing is the second part of the task: you don't state explicitly that both results agree, and you don't explain the role of the arc length. In particular, the factor √(1 + (f'(x))²) is the arc-length integrand, and for this line it gives 3√5 = s, the generatrix. Take another look at how the arc-length formula links the surface integral to the slant length in M = r·π·s.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units. Integral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.",
+      "syntea_feedback": "Your geometric calculation (r = 6, h = 3, s = √45, M ≈ 126.4) and your integral calculation (√5 factor, 18π√5 ≈ 126.4) are both correct and match. You're still missing the last part of the task: an explicit statement that the two values agree, and the explanation of the arc length's role. Take another look at how the factor √(1 + (f'(x))²) is the arc-length integrand, and how the arc length of this line, 3√5, equals the generatrix s. Revisit the link between arc length and the lateral-surface formula.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units. Integral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.",
+      "syntea_feedback": "Your geometric calculation (r = 6, h = 3, s = √45, M ≈ 126.4) and your integral calculation (√5 factor, 18π√5 ≈ 126.4) are both correct and match. What's still missing is the explanation: you don't say explicitly that both results agree, and you don't discuss the role of the arc length. Take another look at how the factor √(1 + (f'(x))²) is the arc-length integrand, how ∫₀³√5 dx = 3√5 gives the generatrix s, and why this makes the integral reproduce r·π·s.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:09.834000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units.\n\nIntegral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.\n\nBoth methods agree (differences only from rounding).\n\nRole of the arc length: the factor √(1 + (f'(x))²) inside the lateral-surface integral is exactly the integrand of the arc-length formula, i.e. it measures the length of the generating curve rather than the horizontal extent. For this straight line the arc length is L = ∫₀³√5 dx = 3√5 ≈ 6.708, which is precisely the generatrix s obtained from the Pythagorean theorem. So in the integral formula, 2π·f(x) supplies the circumference of each circle traced by the rotating point and the root factor converts the horizontal element dx into the slanted length element along the generatrix — which is why the integral reproduces r·π·s and not, for example, 2πr·h.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units.\n\nIntegral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.\n\nBoth methods agree (differences only from rounding).\n\nRole of the arc length: the factor √(1 + (f'(x))²) inside the lateral-surface integral is exactly the integrand of the arc-length formula, i.e. it measures the length of the generating curve rather than the horizontal extent. For this straight line the arc length is L = ∫₀³√5 dx = 3√5 ≈ 6.708, which is precisely the generatrix s obtained from the Pythagorean theorem. So in the integral formula, 2π·f(x) supplies the circumference of each circle traced by the rotating point and the root factor converts the horizontal element dx into the slanted length element along the generatrix — which is why the integral reproduces r·π·s and not, for example, 2πr·h.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:05.187000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units.\n\nIntegral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.\n\nBoth methods agree (differences only from rounding).\n\nRole of the arc length: the factor √(1 + (f'(x))²) inside the lateral-surface integral is exactly the integrand of the arc-length formula, i.e. it measures the length of the generating curve rather than the horizontal extent. For this straight line the arc length is L = ∫₀³√5 dx = 3√5 ≈ 6.708, which is precisely the generatrix s obtained from the Pythagorean theorem. So in the integral formula, 2π·f(x) supplies the circumference of each circle traced by the rotating point and the root factor converts the horizontal element dx into the slanted length element along the generatrix — which is why the integral reproduces r·π·s and not, for example, 2πr·h.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:18.846000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Geometry of the cone: at x = 3 the radius is r = f(3) = 6, and the height (the extent along the x-axis) is h = 3. The generatrix is s = √(r² + h²) = √(36 + 9) = √45 ≈ 6.708. Hence M = r·π·s = 6π·6.708 ≈ 126.4 area units.\n\nIntegral calculation: f'(x) = 2, so √(1 + (f'(x))²) = √(1 + 4) = √5. Then\nM = 2π∫₀³ 2x·√5 dx = 2π√5 ∫₀³ 2x dx = 2π√5 [x²]₀³ = 2π√5·9 = 18π√5 ≈ 126.4 area units.\n\nBoth methods agree (differences only from rounding).\n\nRole of the arc length: the factor √(1 + (f'(x))²) inside the lateral-surface integral is exactly the integrand of the arc-length formula, i.e. it measures the length of the generating curve rather than the horizontal extent. For this straight line the arc length is L = ∫₀³√5 dx = 3√5 ≈ 6.708, which is precisely the generatrix s obtained from the Pythagorean theorem. So in the integral formula, 2π·f(x) supplies the circumference of each circle traced by the rotating point and the root factor converts the horizontal element dx into the slanted length element along the generatrix — which is why the integral reproduces r·π·s and not, for example, 2πr·h.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:22.437000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

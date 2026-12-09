@@ -1,0 +1,36 @@
+{
+  "question_id": "06a13f5f03cdd221",
+  "syntea_id": "6af718586ec7e470093e1a3e",
+  "stem": "In a model of limited growth with an upper limit K > 0, what happens to the growth rate y'(t) as the population y(t) approaches this limit, and why?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet say what happens to the growth rate near the limit K, or why it behaves that way. Take another look at limited growth and how the growth rate depends on the remaining distance to the upper limit.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:18:02.256000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "As y(t) approaches the upper limit K, the growth rate y'(t) approaches 0.",
+      "syntea_feedback": "You correctly state that the growth rate y'(t) approaches 0 as y(t) nears K. The \"why\" is still missing: you don't mention that the remaining distance K − y(t) shrinks, nor that the growth rate is proportional to this distance. Take another look at the model y'(t) = c(K − y(t)) and how it explains why the population cannot exceed K.",
+      "score_pct": 33.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "As y(t) approaches the upper limit K, the growth rate y'(t) approaches 0. The reason is that the remaining distance to the limit, K − y(t), becomes smaller and smaller, and since the growth rate is proportional to this distance (y'(t) = c(K − y(t))), it tends to zero; the population cannot grow beyond K.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

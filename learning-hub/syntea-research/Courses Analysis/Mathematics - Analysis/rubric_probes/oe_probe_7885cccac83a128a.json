@@ -1,0 +1,126 @@
+{
+  "question_id": "7885cccac83a128a",
+  "syntea_id": "6af1e52f0c6f1f309aa6a5d0",
+  "stem": "A student needs Euler's number e correct to five decimal places but may only evaluate roughly ten terms of a formula by hand. He can either compute elements of the sequence a_n = (1 + 1/n)^n or partial sums of the series s_n = 1 + 1/1! + 1/2! + ... + 1/n!. Decide which of the two representations fulfils his requirement with so few terms, and explain which property of the added terms causes this difference.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you see where to focus. The answer doesn't yet say which representation to use, and it doesn't name the property of the added terms that explains the difference in speed. Take another look at how fast the terms 1/k! shrink compared with the convergence of (1 + 1/n)^n, and at what that means for the number of terms you need.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:04.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You chose the right representation: the factorial series, with the 8th partial sum giving 2.71828. You also showed correctly that (1 + 1/n)^n converges far too slowly, and that both have the same limit e. Your answer breaks off, though. It says that factorials grow extremely quickly and the terms are 1/k!, but it never says that these terms form a null sequence that shrinks very fast, so each new partial sum changes only a distant decimal place. It also doesn't contrast this with the sequence, whose error shrinks only like 1/n. Take another look at how fast the terms being added decay, and how that determines the speed of convergence.",
+      "score_pct": 80,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You chose the factorial series correctly, backed it up with the right numbers (8th partial sum gives 2.71828, the sequence is still at about 2.718 for n = 10,000), and noted that both share the same limit e. Your answer breaks off after \"factorials grow extremely quickly, so the terms 1/k!\", so the key explanation is unfinished. You're still missing the statement that the terms 1/k! form a null sequence that shrinks extremely fast, so each new partial sum changes only a far-off decimal place, and the contrast that the error of (1 + 1/n)^n shrinks only about like 1/n. Take another look at how the speed at which added terms shrink determines how fast a series converges.",
+      "score_pct": 80,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You identified the right representation (the factorial series), gave the 8th partial sum as 2.71828..., and showed with numbers how slowly (1 + 1/n)^n converges. Your answer stops mid-sentence at \"the terms 1/k!\", so the key reason is incomplete: you say factorials grow extremely quickly, but you don't state that the terms 1/k! form a null sequence shrinking very fast, so each new partial sum changes only a far-off decimal place. You also don't contrast this with the sequence, whose error shrinks only roughly like 1/n, and you don't give a final conclusion. Take another look at how the size of the added terms controls convergence speed.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You chose the right representation, the factorial series, and backed it up well: both have the same limit e, the 8th partial sum gives 2.71828, and (1 + 1/n)^n needs thousands of steps. Your answer stops mid-sentence at \"the terms 1/k!\", so the explanation of why the series converges so fast is missing. You still need to say that the terms 1/k! form a null sequence that shrinks extremely fast because factorials grow so quickly. Also contrast this with the sequence, whose error shrinks only roughly like 1/n. Revisit how the size of the added terms controls the speed of convergence.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You chose the right representation, the factorial series, and backed it up well: same limit e, the 8th partial sum gives 2.71828, and the sequence (1 + 1/n)^n converges too slowly, with good numerical examples. Your answer breaks off mid-sentence, though, so the key reason is still missing: the terms 1/k! form a null sequence that shrinks extremely fast. Because of this, each new partial sum changes the value only in a very distant decimal place, while the deviation of (1 + 1/n)^n from e shrinks only roughly like 1/n. Take another look at how fast the added terms shrink and how that determines the speed of convergence.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You picked the right representation (the factorial series), and your numbers are right: the 8th partial sum already gives five decimals, while (1 + 1/n)^n needs thousands of steps. Your answer breaks off after \"factorials grow extremely quickly, so the terms 1/k!\", so the key property is missing: the terms 1/k! form a null sequence that shrinks extremely fast, so each new partial sum changes the value only in a very distant decimal place. You also don't contrast this with the sequence, whose error shrinks only about like 1/n. Finish that explanation of why the series converges faster, and revisit the link between how fast the added terms shrink and how fast the partial sums converge.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k!",
+      "syntea_feedback": "You picked the right representation, the factorial series, and backed it up well with the 8th partial sum and the slow numerical values for (1 + 1/n)^n. Your answer breaks off mid-sentence, though, so the key explanation is missing: the terms 1/k! form a null sequence that shrinks extremely fast, so each new partial sum changes only a very distant decimal place. You also don't contrast this with the sequence, whose error shrinks only roughly like 1/n. Take another look at why rapidly decreasing terms make a series converge quickly.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:41.807000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k! form a null sequence that shrinks dramatically fast (1/8! is already smaller than 1/40,000). Each additional partial sum therefore changes the value only in a very distant decimal place, whereas in the sequence (1 + 1/n)^n the deviation from e shrinks only roughly like 1/n. Hence the student should use the factorial series.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k! form a null sequence that shrinks dramatically fast (1/8! is already smaller than 1/40,000). Each additional partial sum therefore changes the value only in a very distant decimal place, whereas in the sequence (1 + 1/n)^n the deviation from e shrinks only roughly like 1/n. Hence the student should use the factorial series.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k! form a null sequence that shrinks dramatically fast (1/8! is already smaller than 1/40,000). Each additional partial sum therefore changes the value only in a very distant decimal place, whereas in the sequence (1 + 1/n)^n the deviation from e shrinks only roughly like 1/n. Hence the student should use the factorial series.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:37.048000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k! form a null sequence that shrinks dramatically fast (1/8! is already smaller than 1/40,000). Each additional partial sum therefore changes the value only in a very distant decimal place, whereas in the sequence (1 + 1/n)^n the deviation from e shrinks only roughly like 1/n. Hence the student should use the factorial series.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:28.248000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both representations have the same limit value, namely Euler's number e = 2.71828..., so either is correct in principle; the difference lies only in how fast they approach it. The series of reciprocal factorials fulfils the requirement: already its 8th partial sum gives 2.71828..., i.e. five decimals of e, which is well within the student's budget of about ten terms. The sequence (1 + 1/n)^n approaches e far too slowly: its first elements are only about 2, 2.25, 2.37, 2.44, 2.49, 2.52, and even for n = 100 one gets about 2.705, for n = 1,000 about 2.717 and for n = 10,000 only about 2.718 — so thousands of steps are needed for an accuracy that the series reaches after a handful of terms. The reason is the behaviour of the terms being added in the series: factorials grow extremely quickly, so the terms 1/k! form a null sequence that shrinks dramatically fast (1/8! is already smaller than 1/40,000). Each additional partial sum therefore changes the value only in a very distant decimal place, whereas in the sequence (1 + 1/n)^n the deviation from e shrinks only roughly like 1/n. Hence the student should use the factorial series.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:03.157000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

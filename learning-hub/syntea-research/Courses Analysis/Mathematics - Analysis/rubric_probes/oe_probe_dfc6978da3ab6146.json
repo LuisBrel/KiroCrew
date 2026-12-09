@@ -1,0 +1,135 @@
+{
+  "question_id": "dfc6978da3ab6146",
+  "syntea_id": "6af1e4550c6f1f309aa6a58a",
+  "stem": "A sequence is defined recursively by x_n = x_(n–1) + x_(n–2) for n > 2 with x_1 = 2 and x_2 = 3. Decide whether the infinite series formed from this sequence can converge, and justify your decision by analysing the properties of the sequence itself.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand. Your answer doesn't yet state whether the series converges, and it gives no reasoning about the sequence, such as whether it is increasing or unbounded, or whether it is a null sequence. Take another look at the necessary condition for series convergence and at the link between bounded and convergent sequences.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:04.841000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You correctly state that the series diverges, and your analysis of the sequence is solid: you list the terms, show it is strictly increasing, and conclude it is unbounded and therefore divergent. Your answer stops after Step 2, so you're still missing a few important points: the sequence is not a null sequence, because it tends to infinity; and the necessary condition for series convergence (the summands must form a null sequence) is violated, so the partial sums grow without bound. Take another look at the link between the sequence and the series, namely the necessary criterion for convergence of a series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:53.697000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the conclusion correctly (the series diverges) and your analysis of the sequence is solid: you list the terms, show it is strictly increasing, and explain that it is unbounded and therefore divergent. Your answer stops after Step 2, though, so two points are missing: you never state that the sequence is not a null sequence, and you never use the necessary condition that a series can only converge if its terms form a null sequence. Take another look at the divergence (nth-term) criterion for series, which links the behavior of the sequence to the series and gives the justification for your conclusion.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the right conclusion (the series diverges), and Steps 1 and 2 are solid: you compute the terms, show the sequence is strictly increasing and unbounded, and conclude it is divergent. Your answer stops before Step 3, though, so these points are still missing: the sequence is not a null sequence, the necessary condition for series convergence (the summands must tend to 0) is violated, and the partial sums grow without bound. Take another look at how the null-sequence condition links the behaviour of the sequence to the convergence of its series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "Your conclusion that the series diverges is right, and your analysis of the sequence is solid: you listed the terms, showed it is strictly increasing and unbounded, and used the fact that convergent sequences are bounded. Your answer stops after Step 2, so two points are still missing: 1) the sequence is not a null sequence, because it tends to infinity; 2) the necessary condition for series convergence (the summands must form a null sequence) is violated, so the partial sums grow without bound. Revisit the divergence (nth-term) test for series, which links the behavior of the sequence to the convergence of the series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You correctly state that the series diverges, and your analysis of the sequence is solid: you list the terms, show it is strictly increasing, and show it is unbounded, so it diverges because every convergent sequence is bounded. Your answer stops before the last part, though. You don't state that the sequence is therefore not a null sequence, and you don't use the necessary condition that a series can only converge if its terms form a null sequence. You also don't mention that the partial sums grow without bound. Take another look at the divergence criterion (the nth-term test) for series, since it links the sequence's behavior to the series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the conclusion correctly (the series diverges) and your analysis of the sequence is solid: the terms are strictly increasing, unbounded, and therefore the sequence itself diverges. Still missing: the link that the sequence is therefore not a null sequence, and the step that a series can only converge if its terms form a null sequence (the necessary condition), which is violated here. Your answer also stops before concluding that the partial sums grow without bound. Take another look at the necessary condition for series convergence, and how it leads from the sequence to the series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:07.427000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the conclusion correctly (the series diverges), and your sequence analysis is solid: the terms are listed, the sequence is strictly increasing, and it is unbounded, so it is divergent. Your answer stops after Step 2, so two points are still missing: the sequence is not a null sequence (its terms tend to infinity, not 0), and the necessary condition for series convergence (the terms must form a null sequence) is violated, so the partial sums grow without bound. Take another look at how the null-sequence criterion links the behaviour of the sequence to the convergence of the series.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:45.780000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the right conclusion (the series diverges), and your Step 1 is solid: you listed the terms, showed the sequence is strictly increasing, and explained why it is unbounded. Step 2 is only partly there: you say unbounded sequences are divergent, but you never conclude that (x_n) diverges or that it is not a null sequence. Step 3 is missing too: the series can only converge if the terms form a null sequence, so the series cannot converge and the partial sums grow without bound. Take another look at the necessary condition for series convergence (the terms must tend to 0).",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:59.746000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The series cannot converge; it diverges. Step 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded. Step 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\".",
+      "syntea_feedback": "You state the right conclusion (the series diverges) and give a solid analysis of the sequence: the first terms, strict monotone increase, and unboundedness, plus the link that unbounded sequences are divergent. Your answer stops after Step 2, so two points are missing: (1) that the sequence is not a null sequence, since its terms tend to infinity, and (2) the necessary condition that a series can only converge if its terms form a null sequence, which this sequence violates, so the series cannot converge. Take another look at the divergence criterion (the null sequence test) for series to complete the argument.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The series cannot converge; it diverges.\n\nStep 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded.\n\nStep 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\". Hence (x_n) is divergent; its elements tend to infinity, so in particular it is not a null sequence (a null sequence would have to converge to 0).\n\nStep 3 – the series: an infinite series can only converge if the underlying sequence is a null sequence. This necessary condition is violated here, so the series cannot converge. Intuitively, ever larger summands are added, so the partial sums grow without bound: lim s_n = ∞.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:51.530000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The series cannot converge; it diverges.\n\nStep 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded.\n\nStep 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\". Hence (x_n) is divergent; its elements tend to infinity, so in particular it is not a null sequence (a null sequence would have to converge to 0).\n\nStep 3 – the series: an infinite series can only converge if the underlying sequence is a null sequence. This necessary condition is violated here, so the series cannot converge. Intuitively, ever larger summands are added, so the partial sums grow without bound: lim s_n = ∞.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:53.035000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The series cannot converge; it diverges.\n\nStep 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded.\n\nStep 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\". Hence (x_n) is divergent; its elements tend to infinity, so in particular it is not a null sequence (a null sequence would have to converge to 0).\n\nStep 3 – the series: an infinite series can only converge if the underlying sequence is a null sequence. This necessary condition is violated here, so the series cannot converge. Intuitively, ever larger summands are added, so the partial sums grow without bound: lim s_n = ∞.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The series cannot converge; it diverges.\n\nStep 1 – the sequence: evaluating the recursion gives x_1 = 2, x_2 = 3, x_3 = 5, x_4 = 8, x_5 = 13, x_6 = 21, … . Since each element is the sum of the two positive predecessors, each element is strictly greater than its predecessor, so the sequence is strictly monotone increasing. It is bounded from below (by 2), but the repeated addition of the two previous, ever larger elements makes the elements grow beyond every real number, so there is no upper bound; the sequence is unbounded.\n\nStep 2 – convergence of the sequence: every convergent sequence is bounded, which is logically equivalent to the contraposition \"every unbounded sequence is divergent\". Hence (x_n) is divergent; its elements tend to infinity, so in particular it is not a null sequence (a null sequence would have to converge to 0).\n\nStep 3 – the series: an infinite series can only converge if the underlying sequence is a null sequence. This necessary condition is violated here, so the series cannot converge. Intuitively, ever larger summands are added, so the partial sums grow without bound: lim s_n = ∞.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:12.593000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

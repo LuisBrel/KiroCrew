@@ -1,0 +1,45 @@
+{
+  "question_id": "466d913e5bb13c1e",
+  "syntea_id": "6af1e372dd032ad86e3632f6",
+  "stem": "Define what a differential equation is and name the condition under which an equation containing a function becomes one.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and it's fine to flag what you're unsure of. Your answer doesn't yet define a differential equation or name the condition under which an equation containing a function becomes one. Take another look at how differential equations relate a function to its derivatives.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:03.951000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A differential equation is an equation that establishes a relationship between a function and its derivatives.",
+      "syntea_feedback": "You defined a differential equation correctly as an equation that relates a function to its derivatives. You're still missing the condition the question asks for: the equation only becomes a differential equation once the function and at least one of its derivatives appear together in the same equation. If the function, its derivatives or anti-derivatives only appear separately, it is not one. Take another look at when exactly an equation containing a function turns into a differential equation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A differential equation is an equation that establishes a relationship between a function and its derivatives. It arises as soon as a function is related to at least one of its derivatives within the same equation; as long as functions, derivatives and anti-derivatives appear only separately, no differential equation is present.0",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:52.485000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A differential equation is an equation that establishes a relationship between a function and its derivatives. It arises as soon as a function is related to at least one of its derivatives within the same equation; as long as functions, derivatives and anti-derivatives appear only separately, no differential equation is present.0",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

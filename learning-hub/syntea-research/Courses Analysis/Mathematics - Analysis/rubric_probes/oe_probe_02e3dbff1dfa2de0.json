@@ -1,0 +1,36 @@
+{
+  "question_id": "02e3dbff1dfa2de0",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4c9",
+  "stem": "Explain what a power series P(x) is and what role the quantities a_0, a_1, a_2, … play in it.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, that helps you see where to focus. Your answer doesn't yet say what a power series is or what the quantities a_0, a_1, a_2, … represent, so there's nothing to award points for. Take another look at power series and their coefficients, and try writing out the general form before your next attempt.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:17:57.012000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A power series is an infinite sum of the form P(x) = sum over k from 0 to infinity of a_k x^k = a_0 + a_1x + a_2x² + a_3x³ + … , in which exactly one real variable x occurs with different natural exponents.",
+      "syntea_feedback": "You describe the form of a power series correctly, including the sum from k = 0 to infinity and the single real variable x with natural exponents. You're still missing the second part of the question: what a_0, a_1, a_2, … are. They are the coefficients, which are real numbers that are usually given, known and constant. Take another look at the role of the coefficients versus the variable x.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A power series is an infinite sum of the form P(x) = sum over k from 0 to infinity of a_k x^k = a_0 + a_1x + a_2x² + a_3x³ + … , in which exactly one real variable x occurs with different natural exponents. The quantities a_0, a_1, a_2, … are the coefficients; they are real numbers that are usually given and must be known and constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:46.286000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

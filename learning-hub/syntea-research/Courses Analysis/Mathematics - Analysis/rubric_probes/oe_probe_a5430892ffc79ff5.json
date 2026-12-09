@@ -1,0 +1,126 @@
+{
+  "question_id": "a5430892ffc79ff5",
+  "syntea_id": "6af1e631dd032ad86e363405",
+  "stem": "An engineer needs two forecasts: (a) the temperature of a well-stirred kettle of water cooling in a room of constant temperature, and (b) the stationary temperature distribution inside a thin metal plate, which is heated on one edge and cooled on another and therefore depends on both space coordinates. Judge which of the two tasks can be handled with the methods for first-order linear differential equations of this unit, and explain what distinguishes the two required equations.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest that you're unsure; that makes it easier to see where to focus. Your answer doesn't yet say which task fits the unit, and it doesn't explain what separates the two equations (one variable vs. several, ordinary vs. partial derivatives, first vs. second order). Take another look at the difference between ordinary and partial differential equations and at how a cooling process is modeled with a first-order linear equation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You identified task (a) correctly, and your treatment of it is complete: a first-order, linear, non-homogeneous ordinary equation with the right solution and initial condition. You also correctly said that task (b) depends on two variables and so involves partial derivatives. You're still missing a few points for (b): the equation type is a partial differential equation, for example the Laplace equation u''xx + u''yy = 0, which is linear and of second order. You also haven't named the second distinction, the order of the highest derivative (first vs. second), or explained why the first-order integration methods don't apply. Take another look at how ordinary and partial differential equations differ in the number of variables and the order of the derivatives.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:46.221000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You identified task (a) correctly and described its equation in full: ordinary, linear, non-homogeneous, first order, with the solution and the initial-value case. You also correctly said that task (b) depends on two variables and therefore involves partial derivatives. Still missing for task (b): the name of the equation type (a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0), and the fact that it is second order. Also missing: the explicit contrast that ordinary vs. partial and first vs. second order are the deciding differences, and that its solutions can only be checked by inserting them rather than by the simple integration technique. Take another look at how partial differential equations are classified and how they differ from first-order linear ODEs.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:18.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You judged correctly that only task (a) fits this unit, and your treatment of (a) is complete: ordinary, linear, non-homogeneous, first order, with the full solution and initial condition. For task (b) you still need to name the equation type: a partial differential equation such as the Laplace equation u''xx + u''yy = 0. You also need to say that it is second order, because second-order partial derivatives occur, so the order (first vs. second) is the second distinguishing feature besides ordinary vs. partial. Finally, explain why the first-order integration technique doesn't carry over, since solutions are functions of two variables that you check by inserting them into the equation. Take another look at how partial differential equations are classified by type and order.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You judged task (a) correctly and covered it in full: the ordinary, linear, non-homogeneous first-order equation, its solution structure and the initial-value solution. You also correctly noted that task (b) depends on two variables and therefore involves partial derivatives. Still missing for task (b): that the modelling equation is a partial differential equation, such as the Laplace equation u''xx + u''yy = 0, which is of second order; and that the distinguishing criteria are the number of variables and the order of the highest derivative (first vs. second). Also explain why such solutions cannot be found with the integration technique for first-order linear ODEs. Take another look at the differences between ordinary and partial differential equations, and at how order is defined.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:50.623000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You identified task (a) correctly and described its equation fully: ordinary, linear, non-homogeneous, first order, with the solution and the initial-value case. For task (b) you correctly noted that two variables lead to partial derivatives. You're still missing a few important points: the modelling equation for (b) is a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, and it is a linear PDE of second order. You also don't state the second distinguishing feature, the order of the highest derivative (first vs. second), or that such solutions are checked by inserting them rather than by the integration technique of this unit. Take another look at how ordinary and partial differential equations differ in variables and order.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:33.109000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Task (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives.",
+      "syntea_feedback": "You identified task (a) correctly and covered it thoroughly: the ODE T'+kT=kT_U, its type (ordinary, linear, non-homogeneous, first order), the limited-growth structure and the solution with the initial condition. For task (b) you correctly noted that two variables lead to partial derivatives, but you're still missing a few points: naming the equation as a partial differential equation (e.g. the Laplace equation u''xx + u''yy = 0), stating that it is linear and of second order, and saying that the differences are the number of variables and the order of the highest derivative, so the first-order integration method doesn't apply. Take another look at how ordinary and partial differential equations differ and how to classify them by order.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:18.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:37.831000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:56.637000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:24.759000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:28.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:34.519000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Only task (a) can be treated with the methods of this unit. There the unknown quantity is a temperature that depends on a single variable, the time, so T(t) is a function of one variable and only ordinary derivatives occur. The physical law gives T'(t) = −k·(T(t) − T_U), i.e. T'(t) + k·T(t) = k·T_U: an ordinary, linear, non-homogeneous differential equation of first order, structurally a limited-growth model in which the 'growth' is negative and the ambient temperature acts as the lower limit. It is solved by adding the general homogeneous solution a·e^(−kt) and the constant particular solution T_U, which gives T(t) = a·e^(−kt) + T_U, and an initial temperature T_0 then picks out the single special solution T(t) = (T_0 − T_U)·e^(−kt) + T_U.\n\nTask (b) is different in kind: the temperature depends on two variables (the two space coordinates), so the unknown is a function of several variables and its derivatives are partial derivatives. The modelling equation is therefore a partial differential equation, e.g. the Laplace equation u''xx + u''yy = 0, which describes exactly such a stationary temperature distribution (equilibrium gradient between a heated and a cooled side). Because second-order partial derivatives occur, it is a linear partial differential equation of second order, and its solutions are functions of two variables; they can only be checked or constructed by inserting them and verifying the equation for all values of both variables, not by the simple integration technique used for first-order linear ordinary equations. So the decisive differences are the number of independent variables (ordinary vs. partial) and the order of the highest occurring derivative (first vs. second).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:39.180000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

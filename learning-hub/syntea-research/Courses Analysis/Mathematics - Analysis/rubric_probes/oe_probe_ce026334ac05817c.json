@@ -1,0 +1,63 @@
+{
+  "question_id": "ce026334ac05817c",
+  "syntea_id": "6af1e4c6c75ea670a5d1196c",
+  "stem": "Check whether the function u(x, y) = x² − y² is a solution of the Laplace equation u''_xx + u''_yy = 0, and explain in which fundamental respect this kind of \"solution\" differs from the solution of an ordinary equation such as 2x + 4 = 0.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't yet include the partial derivatives, the check that they sum to zero, or the point that the solution of a differential equation is a function rather than a number. Take another look at partial derivatives and at the difference between solving an ordinary equation and a differential equation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:39.808000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2x, hence u''_xx = 2; u'_y = −2y, hence u''_yy = −2. Adding them gives u''_xx + u''_yy = 2 + (−2) = 0, and this holds for all values of x and y. So u(x, y) = x² − y² is indeed a solution of the Laplace equation.",
+      "syntea_feedback": "Your check is spot on: you computed both second partial derivatives correctly, summed them to 0, and concluded that u solves the Laplace equation. The second part of the question is still missing: you don't explain how this kind of solution differs from 2x + 4 = 0, where the solution is a single number (x = −2), whereas here the solution is a whole function whose derivatives must satisfy the equation at every point. You could also mention that this is a partial differential equation of second order. Take another look at the difference between solving an algebraic equation and a differential equation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2x, hence u''_xx = 2; u'_y = −2y, hence u''_yy = −2. Adding them gives u''_xx + u''_yy = 2 + (−2) = 0, and this holds for all values of x and y. So u(x, y) = x² − y² is indeed a solution of the Laplace equation.",
+      "syntea_feedback": "Your verification is correct: you computed u''_xx = 2 and u''_yy = −2, and showed the sum is 0 for all x and y. The second part of the question is still missing: you didn't explain how this kind of solution differs from solving 2x + 4 = 0, where the solution is a single number. Here the solution is a whole function whose partial derivatives satisfy the equation at every point of the domain. Take another look at the difference between solving an algebraic equation and a (partial) differential equation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2x, hence u''_xx = 2; u'_y = −2y, hence u''_yy = −2. Adding them gives u''_xx + u''_yy = 2 + (−2) = 0, and this holds for all values of x and y. So u(x, y) = x² − y² is indeed a solution of the Laplace equation.",
+      "syntea_feedback": "Your verification is correct: you computed u''_xx = 2 and u''_yy = −2, and showed the sum is 0 for all x and y. You're still missing the second part of the question, which asks how this kind of solution differs from the solution of an equation like 2x + 4 = 0. Take another look at what the unknown is in each case (a number versus a function) and why the equation must hold at every point of the domain. Reviewing the difference between ordinary equations and (partial) differential equations will help here.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2x, hence u''_xx = 2; u'_y = −2y, hence u''_yy = −2. Adding them gives u''_xx + u''_yy = 2 + (−2) = 0, and this holds for all values of x and y. So u(x, y) = x² − y² is indeed a solution of the Laplace equation. The difference to an equation like 2x + 4 = 0 is that there the solution is a number (x = −2), whereas the solution of a differential equation is a function: the unknown object is a whole function whose (here partial) derivatives must satisfy the equation identically, i.e. at every point of the domain, not just for one particular value. Because the Laplace equation involves partial derivatives with respect to two variables, it is a partial differential equation (of second order).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2x, hence u''_xx = 2; u'_y = −2y, hence u''_yy = −2. Adding them gives u''_xx + u''_yy = 2 + (−2) = 0, and this holds for all values of x and y. So u(x, y) = x² − y² is indeed a solution of the Laplace equation. The difference to an equation like 2x + 4 = 0 is that there the solution is a number (x = −2), whereas the solution of a differential equation is a function: the unknown object is a whole function whose (here partial) derivatives must satisfy the equation identically, i.e. at every point of the domain, not just for one particular value. Because the Laplace equation involves partial derivatives with respect to two variables, it is a partial differential equation (of second order).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:59.824000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

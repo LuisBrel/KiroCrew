@@ -1,0 +1,63 @@
+{
+  "question_id": "71d8fa3ad82ccfbb",
+  "syntea_id": "6af1e4fc7f5ccbdbf0a7dcfe",
+  "stem": "A function f: ℝ → ℝ is given by the mapping rule f(x) = a · x + b with a, b ∈ ℝ. Determine for which values of the parameters this function is invertible and justify your decision.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that honesty helps you see where to focus. The answer doesn't yet state the condition on a, give a justification, or discuss injectivity and surjectivity, so there is nothing to award points for yet. Revisit what makes a function bijective and why that guarantees an inverse, then check what happens to a linear function for different values of a.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is invertible exactly for a ≠ 0; the value of b is irrelevant. For a ≠ 0 the function is injective: from a·x₁ + b = a·x₂ + b it follows that a·x₁ = a·x₂ and, because a ≠ 0, x₁ = x₂. So different input values always give different function values. It is also surjective: for an arbitrary y ∈ ℝ the value x = (y − b)/a lies in the domain ℝ and satisfies f(x) = y, so every element of the co-domain has at least one pre-image. Being both injective and surjective, the function is bijective and therefore invertible; the inverse function is f⁻¹: ℝ → ℝ, f⁻¹(y) = (y − b)/a. For a = 0 the rule reduces to f(x) = b, i.e.",
+      "syntea_feedback": "You correctly identified that the function is invertible exactly for a ≠ 0, and you gave a clear proof of injectivity and surjectivity together with the inverse function. Your answer stops after \"f(x) = b, i.e.\", so the case a = 0 is missing: you still need to show that the constant function is not injective (e.g. f(0) = f(1)) and not surjective (values y ≠ b have no pre-image), so it is not bijective. Take another look at why only bijectivity guarantees an inverse, so you can justify excluding a = 0.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function is invertible exactly for a ≠ 0; the value of b is irrelevant. For a ≠ 0 the function is injective: from a·x₁ + b = a·x₂ + b it follows that a·x₁ = a·x₂ and, because a ≠ 0, x₁ = x₂. So different input values always give different function values. It is also surjective: for an arbitrary y ∈ ℝ the value x = (y − b)/a lies in the domain ℝ and satisfies f(x) = y, so every element of the co-domain has at least one pre-image. Being both injective and surjective, the function is bijective and therefore invertible; the inverse function is f⁻¹: ℝ → ℝ, f⁻¹(y) = (y − b)/a. For a = 0 the rule reduces to f(x) = b, i.e.",
+      "syntea_feedback": "You correctly identified that the function is invertible exactly for a ≠ 0 with b irrelevant, and your injectivity, surjectivity, bijectivity and inverse function f⁻¹(y) = (y − b)/a are all spot on. Your answer breaks off at \"f(x) = b, i.e.\", so the a = 0 case is missing: you still need to show it is not injective (e.g. f(0) = f(1)) and not surjective (y ≠ b has no pre-image), so there is no inverse. Take another look at why failing bijectivity rules out an inverse, and finish that case next time.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is invertible exactly for a ≠ 0; the value of b is irrelevant.\n\nFor a ≠ 0 the function is injective: from a·x₁ + b = a·x₂ + b it follows that a·x₁ = a·x₂ and, because a ≠ 0, x₁ = x₂. So different input values always give different function values. It is also surjective: for an arbitrary y ∈ ℝ the value x = (y − b)/a lies in the domain ℝ and satisfies f(x) = y, so every element of the co-domain has at least one pre-image. Being both injective and surjective, the function is bijective and therefore invertible; the inverse function is f⁻¹: ℝ → ℝ, f⁻¹(y) = (y − b)/a.\n\nFor a = 0 the rule reduces to f(x) = b, i.e. a constant function that maps all arguments to the single element b. It is not injective (e.g. f(0) = f(1) = b although 0 ≠ 1) and not surjective (any y ≠ b in the co-domain ℝ has no pre-image). Since it is not bijective, it has no inverse function.\n\nOnly bijectivity guarantees the existence of an inverse, which is why a = 0 must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is invertible exactly for a ≠ 0; the value of b is irrelevant.\n\nFor a ≠ 0 the function is injective: from a·x₁ + b = a·x₂ + b it follows that a·x₁ = a·x₂ and, because a ≠ 0, x₁ = x₂. So different input values always give different function values. It is also surjective: for an arbitrary y ∈ ℝ the value x = (y − b)/a lies in the domain ℝ and satisfies f(x) = y, so every element of the co-domain has at least one pre-image. Being both injective and surjective, the function is bijective and therefore invertible; the inverse function is f⁻¹: ℝ → ℝ, f⁻¹(y) = (y − b)/a.\n\nFor a = 0 the rule reduces to f(x) = b, i.e. a constant function that maps all arguments to the single element b. It is not injective (e.g. f(0) = f(1) = b although 0 ≠ 1) and not surjective (any y ≠ b in the co-domain ℝ has no pre-image). Since it is not bijective, it has no inverse function.\n\nOnly bijectivity guarantees the existence of an inverse, which is why a = 0 must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function is invertible exactly for a ≠ 0; the value of b is irrelevant.\n\nFor a ≠ 0 the function is injective: from a·x₁ + b = a·x₂ + b it follows that a·x₁ = a·x₂ and, because a ≠ 0, x₁ = x₂. So different input values always give different function values. It is also surjective: for an arbitrary y ∈ ℝ the value x = (y − b)/a lies in the domain ℝ and satisfies f(x) = y, so every element of the co-domain has at least one pre-image. Being both injective and surjective, the function is bijective and therefore invertible; the inverse function is f⁻¹: ℝ → ℝ, f⁻¹(y) = (y − b)/a.\n\nFor a = 0 the rule reduces to f(x) = b, i.e. a constant function that maps all arguments to the single element b. It is not injective (e.g. f(0) = f(1) = b although 0 ≠ 1) and not surjective (any y ≠ b in the co-domain ℝ has no pre-image). Since it is not bijective, it has no inverse function.\n\nOnly bijectivity guarantees the existence of an inverse, which is why a = 0 must be excluded.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:40.268000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

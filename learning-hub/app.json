@@ -1,6 +1,6 @@
 {
   "name": "learning-hub",
-  "version": "0.28.3",
+  "version": "0.28.4",
   "displayName": "Learning",
   "description": "Course workspaces, saved learning progress and reusable interactive lessons powered by Learning Protocol.",
   "author": "luisbrel",
@@ -40,7 +40,8 @@
     "skills/iu-project-report",
     "skills/iu-case-study",
     "skills/iu-research-essay",
-    "skills/iu-oral-assignment"
+    "skills/iu-oral-assignment",
+    "skills/syntea-ingestion"
   ],
   "ui": {
     "entry": "index.mjs",

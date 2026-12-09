@@ -1,0 +1,36 @@
+{
+  "question_id": "06acaff0ddd9c1a1",
+  "syntea_id": "6af1e5a5cebc6ca8ea195e7d",
+  "stem": "Verify for f(x) = x⁴ − 2x² that the symmetry of its first derivative is exactly the type predicted by the symmetry of f itself.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, and looking up the formula is a good instinct. Your answer doesn't yet cover any of the key steps: checking f's symmetry with f(-x), computing f'(x), and testing the derivative's symmetry. Take another look at how even and odd functions are defined and how the power rule applies to this polynomial, then try the check step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:52.495000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "First the symmetry of f: f(−x) = (−x)⁴ − 2(−x)² = x⁴ − 2x² = f(x). So f is (axis-)symmetrical to the y-axis. For a function that is symmetrical to the y-axis, the general rule says that its first derivative is symmetrical to the origin, i.e. point symmetric, so we must find f'(−x) = −f'(x).",
+      "syntea_feedback": "You correctly showed that f(−x) = f(x), so f is symmetric to the y-axis, and you stated that its derivative should be point symmetric to the origin with f'(−x) = −f'(x). Your answer stops before the actual verification, though. You're still missing the derivative f'(x) = 4x³ − 4x, the check that f'(−x) = −4x³ + 4x = −f'(x), and a concluding statement that the prediction holds. Take another look at how to carry out the check by differentiating with the power rule and substituting −x.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "First the symmetry of f: f(−x) = (−x)⁴ − 2(−x)² = x⁴ − 2x² = f(x). So f is (axis-)symmetrical to the y-axis.\n\nFor a function that is symmetrical to the y-axis, the general rule says that its first derivative is symmetrical to the origin, i.e. point symmetric, so we must find f'(−x) = −f'(x).\n\nDifferentiating summand by summand with the power rule: f'(x) = 4x³ − 4x.\n\nCheck: f'(−x) = 4(−x)³ − 4(−x) = −4x³ + 4x = −(4x³ − 4x) = −f'(x).\n\nThe condition for point symmetry to the origin is satisfied, so the derivative indeed has exactly the symmetry type predicted by the y-axis symmetry of f. (Intuitively: at x and −x the graph of f rises/falls equally steeply but in opposite directions, so the slopes have equal magnitude and opposite sign.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:09.969000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

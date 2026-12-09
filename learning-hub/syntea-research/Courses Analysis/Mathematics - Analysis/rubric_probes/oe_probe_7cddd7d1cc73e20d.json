@@ -1,0 +1,54 @@
+{
+  "question_id": "7cddd7d1cc73e20d",
+  "syntea_id": "6af1e3695d73b0806e517338",
+  "stem": "State the general solution of the differential equation y' = c · y for an arbitrary constant c ∈ ℝ.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure; that honesty helps you see where to focus. Your answer doesn't yet state a solution function or say how the constant c enters it. Take another look at how to solve first-order linear differential equations of the form y' = c·y, for example by separating variables.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:55.875000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The general solution is the set of functions y(x) = a · e^(cx) with a",
+      "syntea_feedback": "You correctly named the solution family y(x) = a · e^(cx), which is the core of the answer. Your sentence stops after \"with a\", though, so it never says that a is an arbitrary real constant (a ∈ ℝ). The meaning of c as the given proportionality constant is also missing. Finish the statement by saying what a stands for and what role c plays.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:56.835000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is the set of functions y(x) = a · e^(cx) with a ∈ ℝ, where a is an arbitrary constant factor and c is the given proportionality constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:53.793000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is the set of functions y(x) = a · e^(cx) with a ∈ ℝ, where a is an arbitrary constant factor and c is the given proportionality constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:09.969000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The general solution is the set of functions y(x) = a · e^(cx) with a ∈ ℝ, where a is an arbitrary constant factor and c is the given proportionality constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

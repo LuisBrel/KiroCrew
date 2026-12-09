@@ -1,0 +1,45 @@
+{
+  "question_id": "b95dbc51abcf4749",
+  "syntea_id": "6af1e42ecd5207c98dd0bdbf",
+  "stem": "A plant's growth rate is f(x) = 0.5x centimetres per day, and at the start of the observation (x = 0) the plant is already 10 cm tall. Determine the function that gives the plant's height at day x and state how much the plant grows between day 2 and day 6.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you spot where to focus. Your answer doesn't yet contain the height function or the growth between day 2 and day 6, so there's nothing to award points for. Take another look at anti-derivatives and how an initial value fixes the constant, plus how definite integrals give the change over an interval.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integrating the rate gives the whole family of anti-derivatives: ∫0.5x dx = 0.25x² + C, C ∈ ℝ. Since anti-derivatives differ only by this real constant, the known starting height fixes C: F(0) = 0.25·0² + C = 10, hence C = 10. The height function is therefore F(x) = 0.25x² + 10 (height in cm after x days).",
+      "syntea_feedback": "You correctly integrated the rate, kept the constant C, and used the starting height of 10 cm to get F(x) = 0.25x² + 10. Your answer stops there, though, so the second part of the question is missing: you don't state how much the plant grows between day 2 and day 6. Take another look at how the definite integral from 2 to 6 (or F(6) − F(2)) gives growth over an interval, and at what happens to the constant C in that subtraction.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:59.579000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integrating the rate gives the whole family of anti-derivatives: ∫0.5x dx = 0.25x² + C, C ∈ ℝ. Since anti-derivatives differ only by this real constant, the known starting height fixes C: F(0) = 0.25·0² + C = 10, hence C = 10. The height function is therefore F(x) = 0.25x² + 10 (height in cm after x days).",
+      "syntea_feedback": "You integrated the rate correctly, used the starting height of 10 cm to fix C, and arrived at the height function F(x) = 0.25x² + 10. That covers the first half of the task. Your answer is still missing the second part: the growth between day 2 and day 6, which comes from the definite integral ∫₂⁶ 0.5x dx = F(6) − F(2), and the result of 8 cm. Take another look at how definite integrals use the anti-derivative, and at why the constant C cancels in that subtraction.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integrating the rate gives the whole family of anti-derivatives: ∫0.5x dx = 0.25x² + C, C ∈ ℝ. Since anti-derivatives differ only by this real constant, the known starting height fixes C: F(0) = 0.25·0² + C = 10, hence C = 10. The height function is therefore F(x) = 0.25x² + 10 (height in cm after x days).\n\nThe growth between day 2 and day 6 is the definite integral of the rate: ∫₂⁶ 0.5x dx = F(6) − F(2) = (0.25·36 + 10) − (0.25·4 + 10) = 19 − 11 = 8 cm. Note that the constant cancels in this subtraction, so the growth would be 8 cm regardless of C; only the absolute heights need the initial value.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "db5e5d31f0f1850a",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4e",
+  "stem": "Determine the Taylor series of the e-function at the expansion point x = 0 and justify the form of its coefficients.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and looking up the formula is a sensible way to start. Your answer doesn't yet state the Taylor series of the e-function or explain why its coefficients take that form, so there is nothing to award points for. Take another look at how the derivatives of e^x behave at x = 0 and how they feed into the Taylor series formula.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:45.412000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Since the derivative of the e-function is again the e-function, all derivatives satisfy f^(k)(x) = e^x and hence f^(k)(0) = e^0 = 1 for every k. Inserting this into the Taylor series formula gives T_exp(x) = sum from k = 0 to infinity of (1/k!) x^k = 1 + x + x^2/2! + x^3/3!",
+      "syntea_feedback": "You correctly explained that every derivative of e^x is e^x, so f^(k)(0) = 1, and you derived the series sum of x^k/k! with its first terms. You're still missing the final point: the series actually equals e^x for every real x, which is the reason the Taylor series represents the function. Take another look at convergence of Taylor series and when the series equals the function.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:54.020000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Since the derivative of the e-function is again the e-function, all derivatives satisfy f^(k)(x) = e^x and hence f^(k)(0) = e^0 = 1 for every k. Inserting this into the Taylor series formula gives T_exp(x) = sum from k = 0 to infinity of (1/k!) x^k = 1 + x + x^2/2! + x^3/3! + ... . It can be proven that for arbitrary real x this series is indeed equal to e^x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:50.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

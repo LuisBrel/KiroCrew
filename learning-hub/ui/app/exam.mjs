@@ -7,7 +7,7 @@
  * other written answers against the model answer. Text reaches the page through textContent or
  * ctx.render (the app's escape-first renderer), never as raw markup. */
 import {h, replace, button, uid} from './dom.mjs';
-import {API_BASE, seg, friendlyError} from './api.mjs';
+import {API_BASE, seg, friendlyError, paths} from './api.mjs';
 import {ensureC2Styles, richInto, modelNumber, parseNumber, numbersMatch} from './quiz.mjs';
 import {createCustomSelect} from './select-menu.mjs';
 
@@ -66,6 +66,8 @@ export const examPaths = Object.freeze({
 
 export const SIZES = Object.freeze([10, 15, 20, 30]);
 export const MINUTES_PER_QUESTION = 2;
+/** The default time offered for a Syntea-format paper (backend exam.SYNTEA_DEFAULT_MINUTES); the learner can change it. */
+export const SYNTEA_MINUTES = 90;
 const EXAM_ID = /^ex-[0-9a-f]{20}$/;
 const CARD_ID = /^c-[0-9a-f]{20}$/;
 const text = v => (typeof v === 'string' ? v : '');
@@ -83,8 +85,13 @@ export function fmtClock(seconds) {
 function normalizeTally(raw) {
   const t = raw && typeof raw === 'object' ? raw : {};
   return {total: count(t.total), right: count(t.right), partly: count(t.partly), wrong: count(t.wrong), blank: count(t.blank),
-    toMark: count(t.to_mark), percent: Number.isFinite(t.percent) ? t.percent : null};
+    toMark: count(t.to_mark), percent: Number.isFinite(t.percent) ? t.percent : null,
+    pointsEarned: Number.isFinite(t.points_earned) ? t.points_earned : null,
+    pointsMax: Number.isFinite(t.points_max) && t.points_max > 0 ? t.points_max : null};
 }
+
+/** 24 -> "24", 24.5 -> "24.5" (exam points are whole or half). */
+const fmtPoints = n => (Math.round(Number(n) * 10) / 10).toString();
 
 /** The server's result -> {handedIn, late, auto, score, units, items, study}. */
 export function normalizeResult(raw) {
@@ -95,12 +102,14 @@ export function normalizeResult(raw) {
       correct: Number.isInteger(i.correct) && i.correct < choices.length ? i.correct : null,
       response: Number.isInteger(i.response) || typeof i.response === 'string' ? i.response : null,
       verdict: text(i.verdict) || 'blank', markedBy: text(i.marked_by), flagged: i.flagged === true,
-      unit: text(i.unit_title), topic: text(i.topic_title)};
+      unit: text(i.unit_title), topic: text(i.topic_title),
+      points: count(i.points) || null, pointsEarned: Number.isFinite(i.points_earned) ? i.points_earned : null};
   });
   const units = (Array.isArray(raw.units) ? raw.units : []).filter(u => u && typeof u === 'object')
     .map(u => ({id: text(u.unit_id), number: text(u.number), title: text(u.title) || 'Other questions', ...normalizeTally(u)}));
   const study = raw.study && typeof raw.study === 'object' ? raw.study : {};
   return {handedIn: raw.handed_in === true, late: raw.late === true, auto: raw.auto === true, score: normalizeTally(raw.score),
+    source: raw.source === 'syntea' ? 'syntea' : 'mixed',
     units, items, study: {counted: study.counted === true, seconds: count(study.seconds), why: text(study.why)}};
 }
 
@@ -109,7 +118,7 @@ export function normalizeResult(raw) {
 export function normalizeExam(raw) {
   if (!raw || typeof raw !== 'object' || !EXAM_ID.test(String(raw.exam_id || ''))) return null;
   const items = (Array.isArray(raw.items) ? raw.items : []).filter(i => i && CARD_ID.test(String(i.card_id || '')))
-    .map(i => ({cardId: i.card_id, number: count(i.number), prompt: text(i.prompt),
+    .map(i => ({cardId: i.card_id, number: count(i.number), prompt: text(i.prompt), points: count(i.points) || null,
       choices: Array.isArray(i.choices) ? i.choices.filter(c => typeof c === 'string') : []}));
   const savedAnswers = {};
   for (const [card, value] of Object.entries(raw.saved_answers && typeof raw.saved_answers === 'object' ? raw.saved_answers : {})) {
@@ -120,7 +129,8 @@ export function normalizeExam(raw) {
   const savedFlagged = (Array.isArray(raw.saved_flagged) ? raw.saved_flagged : []).filter(card => CARD_ID.test(String(card)));
   return {id: raw.exam_id, courseId: text(raw.course_id), status: text(raw.status), title: text(raw.title) || 'Mock exam',
     remaining: Math.max(0, count(raw.remaining_seconds)), limitMinutes: count(raw.time_limit_minutes), grace: count(raw.grace_seconds),
-    count: count(raw.count) || items.length, items, result: normalizeResult(raw.result), savedAnswers, savedFlagged};
+    count: count(raw.count) || items.length, items, result: normalizeResult(raw.result), savedAnswers, savedFlagged,
+    source: raw.source === 'syntea' ? 'syntea' : 'mixed', maxPoints: count(raw.max_points) || null};
 }
 
 /** Written answers whose model answer is a number and whose response reads as one: checked with quiz.mjs's
@@ -286,7 +296,8 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
       onClick: () => { if (flagged.has(item.cardId)) flagged.delete(item.cardId); else flagged.add(item.cardId); render(); queueDraft(0); }});
     flag.dataset.part = 'exam-flag';
     return h('section', {class: 'lh-exam-q', dataset: {part: 'exam-question', card: item.cardId}, attrs: {'aria-labelledby': promptId}},
-      h('div', {class: 'lh-exam-row-head'}, h('p', {class: 'lh-kicker', text: `Question ${s.index + 1} of ${s.exam.items.length}`}), flag),
+      h('div', {class: 'lh-exam-row-head'}, h('p', {class: 'lh-kicker',
+        text: `Question ${s.index + 1} of ${s.exam.items.length}${item.points ? ` · ${plural(item.points, 'point')}` : ''}`}), flag),
       prompt, field);
   }
 
@@ -335,7 +346,10 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
     const [label, tone] = VERDICT_WORDS[item.verdict] || VERDICT_WORDS.blank;
     const parts = [
       h('div', {class: 'lh-exam-row-head'}, h('p', {class: 'lh-kicker', text: `Question ${item.number}${item.unit ? ` · ${item.unit}` : ''}`}),
-        h('span', {class: `lh-badge ${tone}`, text: label, dataset: {verdict: item.verdict}})),
+        h('span', {class: 'lh-row'},
+          item.points ? h('span', {class: 'lh-badge lh-mono-num', dataset: {part: 'exam-item-points'},
+            text: item.pointsEarned === null ? `– / ${item.points} pts` : `${fmtPoints(item.pointsEarned)} / ${item.points} pts`}) : null,
+          h('span', {class: `lh-badge ${tone}`, text: label, dataset: {verdict: item.verdict}}))),
       richInto(ctx, h('div', {class: 'lh-quiz-prompt'}), item.prompt),
       h('p', {class: 'lh-small', dataset: {part: 'exam-response'}}, h('strong', {text: 'Your answer: '}), yourAnswer(item)),
     ];
@@ -357,15 +371,20 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
 
   function resultView() {
     const r = s.result, sc = r.score;
+    const withPoints = sc.pointsMax !== null;
     const head = h('h3', {dataset: {part: 'exam-score'}, attrs: {tabindex: '-1'},
-      text: `${sc.right} of ${sc.total} right${sc.partly ? `, ${sc.partly} partly` : ''}${sc.percent === null ? '' : ` · ${sc.percent}%`}`});
+      text: `${withPoints ? `${fmtPoints(sc.pointsEarned || 0)} of ${sc.pointsMax} points · ` : ''}`
+        + `${sc.right} of ${sc.total} right${sc.partly ? `, ${sc.partly} partly` : ''}${sc.percent === null || withPoints ? '' : ` · ${sc.percent}%`}`});
     const why = !r.handedIn ? 'Time ran out before the paper reached the server, so nothing was marked or saved.'
       : r.auto ? 'Time is up. Your paper was handed in automatically.' : 'Your paper is in.';
     const table = h('table', {class: 'lh-table', dataset: {part: 'exam-units'}},
       h('caption', {class: 'lh-exam-sr', text: 'Score per unit'}),
-      h('thead', null, h('tr', null, ['Unit', 'Score', 'Missed', 'To mark', '%'].map(t => h('th', {attrs: {scope: 'col'}, text: t})))),
+      h('thead', null, h('tr', null, ['Unit', ...(withPoints ? ['Points'] : []), 'Score', 'Missed', 'To mark', '%']
+        .map(t => h('th', {attrs: {scope: 'col'}, text: t})))),
       h('tbody', null, r.units.map(u => h('tr', {dataset: {unit: u.id || 'other'}},
         h('th', {attrs: {scope: 'row'}, text: u.number ? `Unit ${u.number}: ${u.title}` : u.title}),
+        withPoints ? h('td', {class: 'lh-num', dataset: {part: 'unit-points'},
+          text: `${fmtPoints(u.pointsEarned || 0)} / ${u.pointsMax || 0}`}) : null,
         h('td', {class: 'lh-num', dataset: {part: 'unit-score'}, text: `${u.right} of ${u.total}`}),
         h('td', {class: 'lh-num', text: String(u.wrong + u.blank)}),
         h('td', {class: 'lh-num', text: String(u.toMark)}),
@@ -376,7 +395,9 @@ export function createExamSession(ctx, exam, {now = () => Date.now(), onChange =
       head, h('p', {text: why}),
       sc.toMark ? h('p', {class: 'lh-small', dataset: {part: 'exam-to-mark'}, text: `${plural(sc.toMark, 'written answer')} to mark: compare each with the model answer below.`}) : null,
       table,
-      r.handedIn ? h('p', {class: 'lh-small', text: 'Missed questions come back sooner in your reviews and count toward your weak spots.'}) : null,
+      r.handedIn ? h('p', {class: 'lh-small', text: r.source === 'syntea'
+        ? 'Points follow the Syntea paper: single-choice questions score in full or not at all; a written answer you mark "Partly" earns half its points. This paper does not change your review schedule.'
+        : 'Missed questions come back sooner in your reviews and count toward your weak spots.'}) : null,
       study ? h('p', {class: 'lh-small', dataset: {part: 'exam-study'}, text: study}) : null,
       h('h4', {text: 'Your paper'}),
       h('ol', {class: 'lh-exam-items', attrs: {'aria-label': 'Your paper, question by question'}}, r.items.map(resultItem)));
@@ -452,6 +473,44 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
   const minutes = h('input', {class: 'lh-input', id: minutesId, type: 'number', value: String(10 * MINUTES_PER_QUESTION),
     dataset: {part: 'exam-minutes'}, attrs: {min: '1', max: '180', step: '1', inputmode: 'numeric'}});
   size.addEventListener('change', () => { minutes.value = String(Math.min(180, Number(size.value) * MINUTES_PER_QUESTION)); });
+  // Paper: the mixed practice draw, or (when the course has an imported Syntea bank) a Syntea-format paper.
+  const sourceId = uid('lh-exam-source');
+  const source = h('select', {class: 'lh-select', id: sourceId, dataset: {part: 'exam-source'}},
+    h('option', {value: 'mixed', text: 'Mixed practice', selected: true}),
+    h('option', {value: 'syntea', text: 'Syntea exam format'}));
+  const sourceControl = createCustomSelect(source, {label: 'Paper', part: 'exam-source'});
+  const sourceField = h('div', {hidden: true, dataset: {part: 'exam-source-field'}},
+    h('label', {class: 'lh-label', attrs: {for: sourceId}, text: 'Paper'}), sourceControl.el);
+  const sizeField = h('div', null, h('label', {class: 'lh-label', attrs: {for: sizeId}, text: 'Questions'}), sizeControl.el);
+  const sourceNote = h('p', {class: 'lh-small', hidden: true, dataset: {part: 'exam-source-note'}});
+  const synteaShape = new Map(); // course id -> {count, points} once the overview says it has a Syntea bank
+  function syncSource() {
+    const syntea = source.value === 'syntea';
+    sizeField.hidden = syntea;
+    const shape = synteaShape.get(id());
+    sourceNote.hidden = !syntea;
+    sourceNote.textContent = syntea
+      ? `A paper in the course's Syntea mock-exam shape${shape?.count ? ` (${plural(shape.count, 'question')}${shape.points ? `, ${shape.points} points` : ''})` : ''}, drawn from the imported Syntea questions. The time limit is your choice.`
+      : '';
+    minutes.value = String(syntea ? SYNTEA_MINUTES : Math.min(180, Number(size.value) * MINUTES_PER_QUESTION));
+  }
+  source.addEventListener('change', syncSource);
+  async function loadSynteaAvailability(course) {
+    if (!course) return;
+    let shape = null;
+    try {
+      const ov = await ctx.api.get(paths.examPrepOverview(course));
+      if (ov?.has_syntea_data) {
+        const observed = ov?.meta?.evaluation_and_portfolio?.mock_exam_shape_observed || {};
+        shape = {count: count(observed.questions_per_exam) || 0, points: (observed.max_points_total || [])[0] || 0};
+      }
+    } catch { /* no exam-prep data: the paper choice stays hidden */ }
+    if (course !== id()) return;
+    if (shape) synteaShape.set(course, shape); else synteaShape.delete(course);
+    sourceField.hidden = !shape;
+    if (!shape && source.value === 'syntea') sourceControl.setValue('mixed');
+    syncSource();
+  }
   const startBtn = button('Start mock exam', {icon: 'target', primary: true, onClick: () => start()});
   const status = h('div', {class: 'lh-exam-card-status', dataset: {part: 'exam-status'}, attrs: {'aria-live': 'polite'}});
   const card = h('section', {class: 'lh-card', attrs: {'aria-labelledby': headId}, dataset: {part: 'exam-card'}},
@@ -460,8 +519,9 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
       + 'No feedback until you hand in, and it hands itself in when the time is up. Then you get a score for each unit, '
       + 'and missed questions feed your weak spots and reviews.'}),
     h('div', {class: 'lh-field-row'},
-      h('div', null, h('label', {class: 'lh-label', attrs: {for: sizeId}, text: 'Questions'}), sizeControl.el),
+      sourceField, sizeField,
       h('div', null, h('label', {class: 'lh-label', attrs: {for: minutesId}, text: 'Minutes'}), minutes)),
+    sourceNote,
     h('div', {class: 'lh-row lh-exam-start'}, startBtn), status);
   let ticker = null;
   let restoreSeq = 0;
@@ -501,6 +561,11 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     const intent = state?.practiceIntent;
     if (state?.route?.view !== 'practice' || (intent !== 'exam' && intent?.view !== 'exam')) return;
     awaitingStart = intent?.courseId === id() && intent.handoff ? intent : null;
+    if (intent?.source === 'syntea' && !awaitingStart) {
+      sourceField.hidden = false;
+      sourceControl.setValue('syntea');
+      syncSource();
+    }
     ctx.store.set({practiceIntent: null});
     setTimeout(() => {
       card.scrollIntoView({block: 'center', behavior: 'smooth'});
@@ -536,16 +601,22 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     }
     startBtn.disabled = true;
     const handoff = awaitingStart?.courseId === course ? awaitingStart.handoff : null;
+    const syntea = !handoff && source.value === 'syntea';
     let out;
-    try { out = await ctx.api.post(examPaths.start(), {course_id: course, n: Number(size.value), minutes: minutesValue,
-      ...(handoff ? {handoff} : {})}); }
+    try {
+      out = await ctx.api.post(examPaths.start(), syntea
+        ? {course_id: course, minutes: minutesValue, source: 'syntea'}
+        : {course_id: course, n: Number(size.value), minutes: minutesValue, ...(handoff ? {handoff} : {})});
+    }
     catch (err) { startBtn.disabled = false; ctx.toast?.(`The mock exam could not start. ${friendlyError(err)}`); return null; }
     const exam = normalizeExam(out?.exam);
     if (!exam) {
       startBtn.disabled = false;
       ctx.toast?.(out?.status === 'not-enough-practice'
         ? 'A mock exam mixes topics you have already practised on their own. Do a quiz in at least two topics first.'
-        : 'There are no questions for a mock exam yet.');
+        : out?.status === 'no-syntea-bank'
+          ? 'This course has no imported Syntea questions yet, so a Syntea-format paper cannot be drawn.'
+          : 'There are no questions for a mock exam yet.');
       return null;
     }
     sessions.get(course)?.stop();
@@ -559,9 +630,10 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
 
   ctx.store?.subscribe?.((s, prev) => {
     if (prev.route?.view === 'practice' && s.route?.view !== 'practice') awaitingStart = null;
-    if (s.course?.id !== prev?.course?.id) { awaitingStart = null; restore(); }
+    if (s.course?.id !== prev?.course?.id) { awaitingStart = null; loadSynteaAvailability(id()); restore(); }
     else { drawStatus(); consumeIntent(); }
   });
+  loadSynteaAvailability(id());
   restore();
   return {el: card, start, sessions, drawStatus};
 }

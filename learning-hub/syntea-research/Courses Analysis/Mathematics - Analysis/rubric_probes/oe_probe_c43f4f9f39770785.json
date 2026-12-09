@@ -1,0 +1,36 @@
+{
+  "question_id": "c43f4f9f39770785",
+  "syntea_id": "6af1e323cd5207c98dd0bd80",
+  "stem": "How is Euler's constant e defined by means of a sequence?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that's a good starting point for studying. Your answer doesn't yet state the sequence or the limit that defines e, so there's nothing to award points for here. Take another look at how e arises as the limit of a sequence with terms of the form (1 + 1/n)^n as n grows.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:46.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Euler's constant e is the limit value of the sequence (1 + 1/n)^n for natural numbers n, i.e. e = lim_{n→∞} (1 + 1/n)^n ≈ 2.71828.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:37:42.021000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Euler's constant e is the limit value of the sequence (1 + 1/n)^n for natural numbers n, i.e. e = lim_{n→∞} (1 + 1/n)^n ≈ 2.71828. As n grows beyond all bounds, the terms of this sequence approach e.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:56.637000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

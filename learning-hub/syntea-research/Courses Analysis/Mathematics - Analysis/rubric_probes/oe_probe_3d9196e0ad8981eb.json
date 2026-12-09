@@ -1,0 +1,36 @@
+{
+  "question_id": "3d9196e0ad8981eb",
+  "syntea_id": "6af718586ec7e470093e1a44",
+  "stem": "Using the fish pond model y(t) = −170·e^(−0.1t) + 200, determine after approximately how many years 120 fish live in the pond.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, that helps pinpoint what to practice. Your answer doesn't yet contain any of the solution steps: setting y(t) = 120, isolating the exponential term, and solving for t with a logarithm, or a final value for the number of years. Take another look at how to solve exponential equations using the natural logarithm, then try the fish pond example again.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:30.347000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Set −170·e^(−0.1t) + 200 = 120, so −170·e^(−0.1t) = −80 and e^(−0.1t) = 8/17. Taking logarithms gives −0.1t = ln(8/17), hence t = −10·ln(8/17) ≈ 7.54.",
+      "syntea_feedback": "Your calculation is spot on: you set up the equation, isolated the exponential, took the logarithm and got t ≈ 7.54. What's still missing is the concluding sentence that puts the result back into context, i.e. that after roughly 7.5 years there are about 120 fish in the pond. Make a habit of answering the question in words at the end, since that is part of a complete solution.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:50.623000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Set −170·e^(−0.1t) + 200 = 120, so −170·e^(−0.1t) = −80 and e^(−0.1t) = 8/17. Taking logarithms gives −0.1t = ln(8/17), hence t = −10·ln(8/17) ≈ 7.54. So after roughly 7.5 years there will be about 120 fish in the pond.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

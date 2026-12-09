@@ -1,0 +1,63 @@
+{
+  "question_id": "30c964ebcec2462e",
+  "syntea_id": "6af1e4fc7f5ccbdbf0a7dd02",
+  "stem": "The function h(x) = ln(x² + 2) can be understood as a composition of two elementary functions. Explain how h arises as such a composition and why this composition is defined for every real input value.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure; that helps you see where to focus. Your answer doesn't yet name the inner and outer functions, and it doesn't explain why x² + 2 is always a valid input for the logarithm. Take another look at function composition and at the domain of the natural logarithm.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:46.393000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "h is the composition g ∘ f of an inner quadratic function and an outer logarithm function:\n- inner function f: ℝ → ℝ, f(x) = x² + 2 (a quadratic function with a = 1, b = 0, c = 2),\n- outer function g: ℝ₊\\{0} → ℝ, g(x) = ln x (the natural logarithm, i.e. the logarithm function with base e). Then h(x) = (g ∘ f)(x) = g(f(x)) = ln(x² + 2). The calculation is always carried out from the inside to the outside: first the input value is inserted into f, and the resulting function value is then used as the input value of g. The composition is defined for every real x because the function values of the inner function must lie in the domain of the outer function.",
+      "syntea_feedback": "You identified the composition g ∘ f correctly, with the quadratic inner function x² + 2 and the outer natural logarithm, and you described the inside-to-outside evaluation well. Your argument for why h is defined on all of ℝ is still incomplete: you state that the inner values must lie in the domain of ln, but you never show that this holds. You're still missing that x² ≥ 0, so x² + 2 ≥ 2 > 0, which means every value of f is a permissible input for the logarithm. Take another look at how to check the inner function's range against the outer function's domain.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:30.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "h is the composition g ∘ f of an inner quadratic function and an outer logarithm function:\n- inner function f: ℝ → ℝ, f(x) = x² + 2 (a quadratic function with a = 1, b = 0, c = 2),\n- outer function g: ℝ₊\\{0} → ℝ, g(x) = ln x (the natural logarithm, i.e. the logarithm function with base e). Then h(x) = (g ∘ f)(x) = g(f(x)) = ln(x² + 2). The calculation is always carried out from the inside to the outside: first the input value is inserted into f, and the resulting function value is then used as the input value of g. The composition is defined for every real x because the function values of the inner function must lie in the domain of the outer function.",
+      "syntea_feedback": "You identified the composition correctly: f(x) = x² + 2 as the inner function, g(x) = ln x as the outer function, h = g ∘ f, and the inside-to-outside order of evaluation. You also stated the general condition that the values of f must lie in the domain of g. Still missing is the actual justification for why h is defined for every real x: the domain of ln is only the positive reals, and x² ≥ 0 gives x² + 2 ≥ 2 > 0, so every value of f is a permissible input for ln. Take another look at how to check the inner function's range against the outer function's domain.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:36.505000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "h is the composition g ∘ f of an inner quadratic function and an outer logarithm function:\n- inner function f: ℝ → ℝ, f(x) = x² + 2 (a quadratic function with a = 1, b = 0, c = 2),\n- outer function g: ℝ₊\\{0} → ℝ, g(x) = ln x (the natural logarithm, i.e. the logarithm function with base e). Then h(x) = (g ∘ f)(x) = g(f(x)) = ln(x² + 2). The calculation is always carried out from the inside to the outside: first the input value is inserted into f, and the resulting function value is then used as the input value of g. The composition is defined for every real x because the function values of the inner function must lie in the domain of the outer function.",
+      "syntea_feedback": "You identified the composition correctly: f(x) = x² + 2 as the inner function, g(x) = ln x as the outer function, h = g ∘ f, and the inside-to-outside order of evaluation. You also named the general condition that the inner function's values must lie in the domain of the outer one. Still missing is the actual argument for why h is defined on all of ℝ: the domain of ln is only the positive reals, and since x² ≥ 0, we get x² + 2 ≥ 2 > 0 for every real x. Take another look at how to apply the domain condition to this specific inner function.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:50.623000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "h is the composition g ∘ f of an inner quadratic function and an outer logarithm function:\n- inner function f: ℝ → ℝ, f(x) = x² + 2 (a quadratic function with a = 1, b = 0, c = 2),\n- outer function g: ℝ₊\\{0} → ℝ, g(x) = ln x (the natural logarithm, i.e. the logarithm function with base e). Then h(x) = (g ∘ f)(x) = g(f(x)) = ln(x² + 2). The calculation is always carried out from the inside to the outside: first the input value is inserted into f, and the resulting function value is then used as the input value of g. The composition is defined for every real x because the function values of the inner function must lie in the domain of the outer function.",
+      "syntea_feedback": "You identified the composition correctly: f(x) = x² + 2 as the inner function, g(x) = ln x as the outer function, h = g ∘ f, and the inside-to-outside order of evaluation. You also stated the general principle that the inner function's values must lie in the domain of the outer function. Your answer is still missing the actual argument for why h is defined on all of ℝ: that the domain of ln is only the positive reals, and that x² ≥ 0 gives x² + 2 ≥ 2 > 0 for every real x. Take another look at how to show that every value of the inner function is a permissible input for the logarithm.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:29.574000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "h is the composition g ∘ f of an inner quadratic function and an outer logarithm function:\n- inner function f: ℝ → ℝ, f(x) = x² + 2 (a quadratic function with a = 1, b = 0, c = 2),\n- outer function g: ℝ₊\\{0} → ℝ, g(x) = ln x (the natural logarithm, i.e. the logarithm function with base e).\n\nThen h(x) = (g ∘ f)(x) = g(f(x)) = ln(x² + 2). The calculation is always carried out from the inside to the outside: first the input value is inserted into f, and the resulting function value is then used as the input value of g.\n\nThe composition is defined for every real x because the function values of the inner function must lie in the domain of the outer function. The domain of a logarithm function consists only of the positive real numbers (without zero). Since x² ≥ 0 for every real x, we have x² + 2 ≥ 2 > 0, so every function value of f is a positive real number and thus a permissible input value for ln. Therefore h is defined on all of ℝ.\n\n(By contrast, with the inner function x² − 2 the composition would not be defined on all of ℝ, because for example for x = 0 the inner value −2 is not in the domain of the logarithm.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:53.793000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

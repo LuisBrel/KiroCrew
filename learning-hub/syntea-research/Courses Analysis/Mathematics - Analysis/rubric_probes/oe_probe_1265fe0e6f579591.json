@@ -1,0 +1,45 @@
+{
+  "question_id": "1265fe0e6f579591",
+  "syntea_id": "6af1e303dd032ad86e3632ce",
+  "stem": "Define injectivity of a function f: A → B and explain what it rules out.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, that helps pinpoint what to review. Your answer doesn't yet include a definition of injectivity or what it rules out, so there's nothing to award points for. Take another look at how injectivity is defined for two elements of the domain and what that means for their function values.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function f: A → B is injective if for any two elements x₁, x₂ of the domain: f(x₁) = f(x₂) implies x₁ = x₂, equivalently x₁ ≠ x₂ implies f(x₁) ≠ f(x₂).",
+      "syntea_feedback": "You state the formal definition correctly, including the equivalent contrapositive form, which is the core of injectivity. You're still missing the second part of the question: what injectivity rules out. Say in words that two different inputs can never be mapped to the same function value. Take another look at how the definition translates into this \"no shared outputs\" idea.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:05.338000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function f: A → B is injective if for any two elements x₁, x₂ of the domain: f(x₁) = f(x₂) implies x₁ = x₂, equivalently x₁ ≠ x₂ implies f(x₁) ≠ f(x₂).",
+      "syntea_feedback": "You state the definition of injectivity correctly, including the equivalent contrapositive form. The question also asks what injectivity rules out, and that part is missing: you still need to say that two different inputs can never be mapped to the same function value. Take another look at how the definition translates into this consequence.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:38.792000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function f: A → B is injective if for any two elements x₁, x₂ of the domain: f(x₁) = f(x₂) implies x₁ = x₂, equivalently x₁ ≠ x₂ implies f(x₁) ≠ f(x₂). This rules out that two different input values are mapped to the same function value: different arguments must always have different function values.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:31.616000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "question_id": "547b8fbd7f73fc12",
+  "syntea_id": "6af1e2eaef1df6c1f00b5891",
+  "stem": "For the sequence a_n = (4n² + 3n)/(2n² + n + 5), determine the limit and explain why, once this limit is known, one can immediately make a statement about the boundedness of the sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet include the limit, the steps to find it, or the link between convergence and boundedness, so there's nothing to award points for. Revisit limits of rational sequences (dividing by the highest power of n) and the theorem that every convergent sequence is bounded.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Divide numerator and denominator by the highest power n²: a_n = (4 + 3/n)/(2 + 1/n + 5/n²). Since all terms of the form x/n and x/n² tend to 0, the numerator tends to 4 and the denominator tends to 2.",
+      "syntea_feedback": "Your division by n² and your observation that the numerator tends to 4 and the denominator tends to 2 are correct. You're still missing a few important points: you never state the limit itself (4/2 = 2) or mention the quotient rule, which needs a denominator limit ≠ 0. You also don't answer the second part, that a convergent sequence is bounded. Take another look at the theorem \"every convergent sequence is bounded\" and how it follows from the limit.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:13.370000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Divide numerator and denominator by the highest power n²: a_n = (4 + 3/n)/(2 + 1/n + 5/n²). Since all terms of the form x/n and x/n² tend to 0, the numerator tends to 4 and the denominator tends to 2.",
+      "syntea_feedback": "You started well: dividing by n² and seeing that the numerator tends to 4 and the denominator tends to 2 is correct. You're still missing a few important points: you never state the limit itself (4/2 = 2) or name the quotient rule that justifies it, and you don't say that a convergent sequence is bounded, which was the second half of the question. Take another look at the theorem that every convergent sequence is bounded and how it follows from the limit.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:49.044000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Divide numerator and denominator by the highest power n²: a_n = (4 + 3/n)/(2 + 1/n + 5/n²). Since all terms of the form x/n and x/n² tend to 0, the numerator tends to 4 and the denominator tends to 2.",
+      "syntea_feedback": "You start well: dividing by n² and showing that the numerator tends to 4 and the denominator tends to 2 is correct. Your answer stops there, though, so a few key points are missing: you never state the limit 4/2 = 2 via the quotient rule (denominator limit ≠ 0), and you don't address boundedness through the theorem that every convergent sequence is bounded. Take another look at how limit laws combine the parts and how convergence leads to boundedness.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:34.716000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Divide numerator and denominator by the highest power n²: a_n = (4 + 3/n)/(2 + 1/n + 5/n²). Since all terms of the form x/n and x/n² tend to 0, the numerator tends to 4 and the denominator tends to 2. By the quotient rule of convergence (denominator limit ≠ 0) the limit is 4/2 = 2. Because the sequence is convergent, the theorem \"every convergent sequence is bounded\" applies, so the sequence is bounded — bounds can be taken as the limit ± ε together with the finitely many elements outside that ε-neighbourhood.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Divide numerator and denominator by the highest power n²: a_n = (4 + 3/n)/(2 + 1/n + 5/n²). Since all terms of the form x/n and x/n² tend to 0, the numerator tends to 4 and the denominator tends to 2. By the quotient rule of convergence (denominator limit ≠ 0) the limit is 4/2 = 2. Because the sequence is convergent, the theorem \"every convergent sequence is bounded\" applies, so the sequence is bounded — bounds can be taken as the limit ± ε together with the finitely many elements outside that ε-neighbourhood.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:17.003000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

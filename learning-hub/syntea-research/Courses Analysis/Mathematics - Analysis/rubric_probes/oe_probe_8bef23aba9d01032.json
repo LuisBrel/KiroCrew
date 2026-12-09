@@ -1,0 +1,45 @@
+{
+  "question_id": "8bef23aba9d01032",
+  "syntea_id": "6af1e37afb55c0f74589d574",
+  "stem": "Describe what happens to the degree of a polynomial function when it is differentiated repeatedly.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet say anything about how the degree changes or what happens once a constant is reached. Take another look at how differentiation affects each term of a polynomial and what happens when you differentiate repeatedly.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For polynomial functions, every further differentiation lowers the degree of each summand by 1.",
+      "syntea_feedback": "You correctly noted that each differentiation lowers the degree of every summand by 1. You're still missing two points: the process ends when a derivative is only a constant, and differentiating that constant gives zero, so all later derivatives are zero. Take another look at what happens at the end of repeated differentiation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:49.044000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For polynomial functions, every further differentiation lowers the degree of each summand by 1. This continues until one derivative consists only of a constant; differentiating that constant gives zero, so all higher derivatives after that point are zero.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:47.279000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For polynomial functions, every further differentiation lowers the degree of each summand by 1. This continues until one derivative consists only of a constant; differentiating that constant gives zero, so all higher derivatives after that point are zero.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:00.113000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "da00715832def399",
+  "syntea_id": "6af1e392b9a1f56c8cca643e",
+  "stem": "The constant function f(x) = 3 rotates around the x-axis on the interval [1, 4]. Name the body of revolution that arises and calculate its volume using the integral formula.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet name the solid (a cylinder) or set up and calculate the volume with the integral. Take another look at the disk method formula V = π · ∫ f(x)² dx and try it with f(x) = 3 on [1, 4].",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:24:37.631000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Rotating a constant function around the x-axis creates a cylinder (here with radius r = 3 and height h = 4 − 1 = 3). With the integral formula: V = π · ∫ from 1 to 4 of 3² dx = π · ∫ from 1 to 4 of 9 dx = π · [9x] from 1 to 4 = π · (36 − 9) = 27π ≈ 84.8 volume units.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Rotating a constant function around the x-axis creates a cylinder (here with radius r = 3 and height h = 4 − 1 = 3). With the integral formula: V = π · ∫ from 1 to 4 of 3² dx = π · ∫ from 1 to 4 of 9 dx = π · [9x] from 1 to 4 = π · (36 − 9) = 27π ≈ 84.8 volume units. The geometric cylinder formula V = r²πh = 3² · π · 3 = 27π gives the same result.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "question_id": "cb1201e5648b3025",
+  "syntea_id": "6af1e42ecd5207c98dd0bdbe",
+  "stem": "The straight line f(x) = x is rotated about the x-axis over the interval [0, 3], producing a cone. Determine the lateral surface of this solid with the integral formula and confirm the value with the geometric formula for the lateral surface of a cone.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure about the formula. Your answer doesn't yet contain any of the required steps: the integral setup with f'(x), its evaluation, or the geometric cone check. Take another look at the surface-of-revolution integral formula and the lateral surface formula for a cone, then try both steps.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:31.159000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integral formula: with f(x) = x we have f'(x) = 1, so\nM = 2π∫₀³ x·√(1 + 1²) dx = 2π√2 ∫₀³ x dx = 2π√2 · [½x²]₀³ = 2π√2 · 4.5 = 9√2·π ≈ 39.99 area units. Geometric check: the rotation gives a cone with radius r = f(3) = 3 and height h = 3. Its generatrix (which equals the arc length of the rotated curve) is s = √(r² + h²) = √(9 + 9) = √18 ≈ 4.243.",
+      "syntea_feedback": "Your integral calculation is spot on, and you set up the geometric check correctly with r = 3, h = 3 and the generatrix s = √18 ≈ 4.243. What's still missing is the last step of the geometric check: computing M = r·π·s ≈ 39.99. You also need to state that both methods give the same value. Take another look at the cone's lateral surface formula and how it confirms the integral result.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral formula: with f(x) = x we have f'(x) = 1, so\nM = 2π∫₀³ x·√(1 + 1²) dx = 2π√2 ∫₀³ x dx = 2π√2 · [½x²]₀³ = 2π√2 · 4.5 = 9√2·π ≈ 39.99 area units.\n\nGeometric check: the rotation gives a cone with radius r = f(3) = 3 and height h = 3. Its generatrix (which equals the arc length of the rotated curve) is s = √(r² + h²) = √(9 + 9) = √18 ≈ 4.243. Hence M_Cone = r·π·s = 3·π·4.243 ≈ 39.99 area units.\n\nBoth methods give the same value (about 40 area units); any tiny deviation is only due to rounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:34.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral formula: with f(x) = x we have f'(x) = 1, so\nM = 2π∫₀³ x·√(1 + 1²) dx = 2π√2 ∫₀³ x dx = 2π√2 · [½x²]₀³ = 2π√2 · 4.5 = 9√2·π ≈ 39.99 area units.\n\nGeometric check: the rotation gives a cone with radius r = f(3) = 3 and height h = 3. Its generatrix (which equals the arc length of the rotated curve) is s = √(r² + h²) = √(9 + 9) = √18 ≈ 4.243. Hence M_Cone = r·π·s = 3·π·4.243 ≈ 39.99 area units.\n\nBoth methods give the same value (about 40 area units); any tiny deviation is only due to rounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral formula: with f(x) = x we have f'(x) = 1, so\nM = 2π∫₀³ x·√(1 + 1²) dx = 2π√2 ∫₀³ x dx = 2π√2 · [½x²]₀³ = 2π√2 · 4.5 = 9√2·π ≈ 39.99 area units.\n\nGeometric check: the rotation gives a cone with radius r = f(3) = 3 and height h = 3. Its generatrix (which equals the arc length of the rotated curve) is s = √(r² + h²) = √(9 + 9) = √18 ≈ 4.243. Hence M_Cone = r·π·s = 3·π·4.243 ≈ 39.99 area units.\n\nBoth methods give the same value (about 40 area units); any tiny deviation is only due to rounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral formula: with f(x) = x we have f'(x) = 1, so\nM = 2π∫₀³ x·√(1 + 1²) dx = 2π√2 ∫₀³ x dx = 2π√2 · [½x²]₀³ = 2π√2 · 4.5 = 9√2·π ≈ 39.99 area units.\n\nGeometric check: the rotation gives a cone with radius r = f(3) = 3 and height h = 3. Its generatrix (which equals the arc length of the rotated curve) is s = √(r² + h²) = √(9 + 9) = √18 ≈ 4.243. Hence M_Cone = r·π·s = 3·π·4.243 ≈ 39.99 area units.\n\nBoth methods give the same value (about 40 area units); any tiny deviation is only due to rounding.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:28.335000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

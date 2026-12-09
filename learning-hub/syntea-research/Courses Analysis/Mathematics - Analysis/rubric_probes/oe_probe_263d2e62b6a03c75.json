@@ -1,0 +1,36 @@
+{
+  "question_id": "263d2e62b6a03c75",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4cd",
+  "stem": "What does the constant π describe geometrically, and in which way can it be obtained as a limit value?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state what π describes geometrically or how it arises as a limit value, so there's nothing to award points for here. Take another look at how π relates to a circle, and at the series representations that converge to it.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:55.936000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "π is the ratio of a circle's circumference to its diameter. It is a non-terminating real number that can be determined as the limit value of a series: four times the Leibniz series, i.e.",
+      "syntea_feedback": "You correctly describe π as the ratio of a circle's circumference to its diameter, and you correctly note that it is a non-terminating real number obtained as the limit of a series using four times the Leibniz series. Your answer stops mid-sentence, so the actual series is missing: the sum over k from 0 to infinity of (−1)^k/(2k+1), including the alternating sign and the odd denominators. Take another look at how to write the Leibniz series as a formula and state that the limit equals π.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:59.746000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "π is the ratio of a circle's circumference to its diameter. It is a non-terminating real number that can be determined as the limit value of a series: four times the Leibniz series, i.e. 4 · sum over k from 0 to infinity of (−1)^k/(2k+1), equals π.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:53.397000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

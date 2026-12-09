@@ -1,0 +1,36 @@
+{
+  "question_id": "7b3844e875403edf",
+  "syntea_id": "6af1e37afb55c0f74589d573",
+  "stem": "What can be said about the higher derivatives of the natural exponential function?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't state any of the key points yet: that e^x can be differentiated infinitely often, and what its higher derivatives look like compared to the function itself. Take another look at the derivative of e^x and what happens when you differentiate it repeatedly.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:41.201000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The natural exponential function e^x is infinitely often differentiable, and all of its higher derivatives are identical to the function",
+      "syntea_feedback": "You correctly noted that e^x is infinitely often differentiable and that its higher derivatives are all identical to one another's source function. Your sentence stops mid-way, though, so it never says which function the derivatives equal, namely e^x itself (and so also the first derivative). Take another look at how the derivative of e^x relates to e^x, and finish the statement with that result.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The natural exponential function e^x is infinitely often differentiable, and all of its higher derivatives are identical to the function itself (and thus to the first derivative): f(x) = f'(x) = f''(x) = f'''(x) = … = f⁽ⁿ⁾(x) = e^x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

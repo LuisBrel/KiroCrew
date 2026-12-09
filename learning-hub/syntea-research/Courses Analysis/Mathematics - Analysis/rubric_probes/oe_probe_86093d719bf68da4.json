@@ -1,0 +1,36 @@
+{
+  "question_id": "86093d719bf68da4",
+  "syntea_id": "6af1e372dd032ad86e3632ff",
+  "stem": "What practical benefit do differential equations offer for processes that have been modelled with them?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say what solving differential equations gives us, namely forecasts of how a modelled process will develop, or where they are applied. Take another look at the role of differential equations in modelling processes and predicting their future behaviour.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:52.108000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By solving differential equations, forecasts can be made about the development of the modelled processes.",
+      "syntea_feedback": "You correctly noted that solving differential equations lets you make forecasts about how the modelled processes will develop. You're still missing the point that this shows how the system will behave in the future, and that this is why differential equations are used across many fields such as physics, chemistry, biology, technology, engineering and economics. Take another look at where differential equations are applied and what they reveal about future system behaviour.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:37.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "By solving differential equations, forecasts can be made about the development of the modelled processes. They make it possible to investigate how the modelled system will behave in the future, which is why they are used in physics, chemistry, biology, technology and engineering as well as in economics.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:05.187000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

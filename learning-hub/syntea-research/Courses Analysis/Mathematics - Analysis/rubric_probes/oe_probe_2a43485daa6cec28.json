@@ -1,0 +1,36 @@
+{
+  "question_id": "2a43485daa6cec28",
+  "syntea_id": "6af1e303dd032ad86e3632d2",
+  "stem": "Which property must a function have in order to be invertible, and why is this property necessary?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you spot what to review. The answer doesn't yet name the required property of an invertible function or say why it is needed. Take another look at the conditions a function must meet for its inverse to assign exactly one output to each input, and revisit invertibility and bijective functions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:46.280000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A function must be bijective (i.e. both injective and surjective) to be invertible; if it is not bijective it has no inverse function.",
+      "syntea_feedback": "You correctly named bijectivity (injective and surjective) as the required property, and you noted that without it there is no inverse function. You're still missing the reason why: the reflected graph (the inverse relation) only counts as a function if it assigns exactly one element of the co-domain to each element of the domain. Take another look at how the definition of a function connects to the inverse, and why injectivity and surjectivity are each needed for that.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:32.727000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A function must be bijective (i.e. both injective and surjective) to be invertible; if it is not bijective it has no inverse function. Bijectivity is necessary because only then does the object obtained by reflecting the graph across the identity function again satisfy the definition of a function, i.e. it uniquely assigns exactly one element of the co-domain to each element of the domain.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:31.121000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

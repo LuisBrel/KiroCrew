@@ -1,0 +1,108 @@
+{
+  "question_id": "2474dc67f0fb6407",
+  "syntea_id": "6af1e4887f5ccbdbf0a7dcdd",
+  "stem": "A weather station stores four measurements: at 09:00 an air pressure of 1008 hPa, at 10:00 of 1011 hPa, at 11:00 of 1014 hPa and at 12:00 again of 1011 hPa. The assignment \"measuring time → air pressure\" is given with the domain A = {09:00, 10:00, 11:00, 12:00} and the co-domain B = [1008 hPa, 1014 hPa]. Decide whether this assignment possesses an inverse function and justify your decision.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet address the question: it doesn't decide whether an inverse function exists, and it gives no reasons about injectivity or surjectivity. Take another look at the conditions a function must meet to be invertible (bijectivity), and check them against the measurement data.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:17.080000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values. 2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it.",
+      "syntea_feedback": "You correctly identified that the assignment is a function and showed that it fails both injectivity (10:00 and 12:00 both map to 1011 hPa) and surjectivity (e.g. 1009 hPa has no pre-image). Your answer is still missing a few important points: the explicit conclusion that only bijective functions have an inverse, so no inverse (pressure → time) exists, and why the reverse assignment would not work (1011 hPa would need two times, 1009 hPa gets none). You also don't mention how domain and co-domain could be changed to make the assignment invertible. Take another look at the link between bijectivity and invertibility, and at how restricting domain and co-domain can fix it.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values. 2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it.",
+      "syntea_feedback": "You correctly identified that the assignment is a function, and you gave solid reasons why injectivity and surjectivity both fail, using 10:00 and 12:00 and the value 1009 hPa as examples. Still missing is the final conclusion: only bijective functions have an inverse, so no inverse function (pressure → time) exists, and the reverse assignment would not be unique. You also did not say how domain and co-domain could be changed to make it invertible. Take another look at the link between bijectivity and invertibility.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:14.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values. 2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it.",
+      "syntea_feedback": "You correctly identified that the assignment is a function and showed that it is neither injective (10:00 and 12:00 both map to 1011 hPa) nor surjective (e.g. 1009 hPa has no pre-image), and you justified both points well. Still missing: the explicit conclusion that the assignment is therefore not bijective and that only bijective functions have an inverse, so no inverse function exists. You also did not describe how the reverse assignment would fail (1011 hPa would need two times) or how to fix domain and co-domain to get an invertible function. Take another look at the link between bijectivity and invertibility.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:06.769000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:13.207000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:19.325000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The assignment itself is a function, because each of the four measuring times is assigned exactly one air pressure value. However, it is not invertible, because it is neither injective nor surjective:\n\n1. Injectivity fails: the two different input values 10:00 and 12:00 are mapped to the same function value 1011 hPa. For an injective function, different input values must have different function values.\n2. Surjectivity fails: the co-domain B = [1008 hPa, 1014 hPa] contains values such as 1009 hPa, for which there is no measuring time in the domain that is mapped onto it. For surjectivity, every element of the co-domain would need at least one pre-image.\n\nSince a function is bijective only if it is both injective and surjective, this assignment is not bijective, and only bijective functions have an inverse function. Hence no inverse function (pressure → time) exists; the \"reverse\" assignment would not be unique (1011 hPa would have to be sent to two times) and would leave values such as 1009 hPa without any image.\n\nTo obtain an inverse one would have to change domain and co-domain: restrict the co-domain to the values actually attained, i.e. {1008, 1011, 1014} hPa (this gives surjectivity), and remove one of the two times 10:00/12:00 from the domain (this gives injectivity). Only then is the assignment bijective and therefore invertible.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

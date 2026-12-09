@@ -565,6 +565,26 @@ export function createSynteaQuestionCard(q, {
         h('strong', {text: 'Official Model Answer:'}),
         modelEl));
     }
+    const probes = Array.isArray(rub.probe_evidence) ? rub.probe_evidence : [];
+    if (probes.length) {
+      const tierLabel = {tier_0_fail: 'No real answer', tier_1_partial: 'Half the model answer', tier_2_full: 'Full model answer'};
+      const fmt = n => (Number.isFinite(n) ? (Math.round(n * 10) / 10).toString() : '');
+      rubricBox.appendChild(h('div', {class: 'lh-syntea-rubric-sec'},
+        h('strong', {text: 'How Syntea Graded Sample Answers:'}),
+        ...probes.map(p => {
+          const pts = Number.isFinite(p.points_earned) && Number.isFinite(p.max_points)
+            ? `${fmt(p.points_earned)} / ${fmt(p.max_points)} pts`
+            : (Number.isFinite(p.score_pct) ? `${fmt(p.score_pct)}%` : '');
+          const fb = h('div');
+          if (p.syntea_feedback) renderRichInto(ctx, fb, p.syntea_feedback);
+          else fb.appendChild(h('p', {class: 'lh-small', text: 'Full marks; Syntea gave no further feedback.'}));
+          return h('div', {class: 'lh-syntea-model-ans'},
+            h('div', {class: 'lh-row lh-between'},
+              h('span', {class: 'lh-small', text: tierLabel[p.tier] || p.tier || ''}),
+              pts ? h('span', {class: 'lh-badge', text: pts}) : null),
+            fb);
+        })));
+    }
     rubricBox.appendChild(h('div', {class: 'lh-row lh-syntea-selfgrade'},
       h('span', {class: 'lh-small', text: 'Self-grade for Deck stats:'}),
       ...gradeBtns));

@@ -1,0 +1,36 @@
+{
+  "question_id": "71618a2d0ebd3973",
+  "syntea_id": "6af1e38ccd5207c98dd0bd9e",
+  "stem": "Explain why u = e^(-πy)·sin(πx) is a solution of the Laplace equation.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and that makes it easy to see what to work on. Your answer doesn't yet include the second derivatives in x and y, or the check that they add up to zero. Take another look at how the Laplace equation u_xx + u_yy = 0 works, and practise differentiating sine and exponential functions twice.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:26.004000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because inserting the function into the Laplace equation u''xx + u''yy = 0 yields zero. The second derivative with respect to x is u''xx = -π²·e^(-πy)·sin(πx) and the second derivative with respect to y is u''yy = +π²·e^(-πy)·sin(πx).",
+      "syntea_feedback": "You set up the Laplace equation correctly and computed both second derivatives accurately, which is the core of the work. What's still missing is the final step: adding u''xx and u''yy to show the sum is zero, and concluding that the function therefore satisfies the equation. Take another look at how the two terms cancel, since that cancellation is what actually proves the claim.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:18.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because inserting the function into the Laplace equation u''xx + u''yy = 0 yields zero. The second derivative with respect to x is u''xx = -π²·e^(-πy)·sin(πx) and the second derivative with respect to y is u''yy = +π²·e^(-πy)·sin(πx). Adding them gives -π²e^(-πy)sin(πx) + π²e^(-πy)sin(πx) = 0, so the equation is satisfied and the function is indeed a solution.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:55.502000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

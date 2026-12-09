@@ -1,0 +1,72 @@
+{
+  "question_id": "0e0d6eafd3e46247",
+  "syntea_id": "6af1e3e7ef1df6c1f00b58d9",
+  "stem": "A well builder charges 80 euros for the first metre of a borehole and for each further metre exactly 8 euros more than for the previous metre. Determine the total cost of a borehole 12 metres deep and justify which type of series you used.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and noting that a formula is needed is a fair starting point. Your answer doesn't yet name the type of series, give the total cost, or justify the choice. Revisit arithmetic sequences and series, especially how a constant difference leads to the partial sum formula.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:27.144000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros.",
+      "syntea_feedback": "You correctly identified the sequence as arithmetic with a constant difference of d = 8 (not geometric), and you correctly calculated the 12th metre as 168 euros. Your answer stops there, though, so you're still missing the actual total cost: the 12th partial sum s_12 = (12/2)(80 + 168) = 1,488 euros. You also don't distinguish between the sequence (cost per metre) and the series (accumulated total cost). Take another look at partial sums of arithmetic series and how they answer a question about total cost.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:27.782000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros.",
+      "syntea_feedback": "You correctly identified the sequence as arithmetic with a constant difference of d = 8, explained why it is not geometric, and calculated the 12th metre's cost as 168 euros. Your answer stops there, though, so it is missing the main result: the total cost of the 12 metres, which is the 12th partial sum s_12 = (12/2)(80 + 168) = 1,488 euros. You also don't say that the sequence gives the cost per metre while the series gives the accumulated total. Take another look at partial sums of arithmetic series and how they differ from the individual terms.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros. The total cost of all 12 metres is the 12th partial sum of the associated arithmetic series: s_n = (n/2)(a_1 + a_n), hence s_12 = (12/2)(80 + 168) = 6 · 248 = 1,488 euros. Note that the sequence gives the cost per metre while the series gives the accumulated total cost.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:40.882000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros. The total cost of all 12 metres is the 12th partial sum of the associated arithmetic series: s_n = (n/2)(a_1 + a_n), hence s_12 = (12/2)(80 + 168) = 6 · 248 = 1,488 euros. Note that the sequence gives the cost per metre while the series gives the accumulated total cost.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:58.896000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros. The total cost of all 12 metres is the 12th partial sum of the associated arithmetic series: s_n = (n/2)(a_1 + a_n), hence s_12 = (12/2)(80 + 168) = 6 · 248 = 1,488 euros. Note that the sequence gives the cost per metre while the series gives the accumulated total cost.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:18.846000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cost per metre increases by a constant difference of d = 8 euros (not by a constant factor), so the cost sequence is arithmetic, not geometric; a geometric sequence would require a constant quotient of consecutive elements. With a_1 = 80 the general element is a_n = a_1 + (n – 1) · d = 80 + (n – 1) · 8, so the 12th metre costs a_12 = 80 + 11 · 8 = 168 euros. The total cost of all 12 metres is the 12th partial sum of the associated arithmetic series: s_n = (n/2)(a_1 + a_n), hence s_12 = (12/2)(80 + 168) = 6 · 248 = 1,488 euros. Note that the sequence gives the cost per metre while the series gives the accumulated total cost.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:09.097000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

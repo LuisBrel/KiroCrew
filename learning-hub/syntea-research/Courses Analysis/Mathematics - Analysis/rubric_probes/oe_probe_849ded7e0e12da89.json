@@ -1,0 +1,54 @@
+{
+  "question_id": "849ded7e0e12da89",
+  "syntea_id": "6af1e2eaef1df6c1f00b5892",
+  "stem": "The number of hectares of a forest in year 1 is 1,000 and shrinks each year according to w_n = w_(n-1) - 60. Explain why this sequence is divergent even though every single forest size is a real number, and what role a natural lower bound of 0 plays in the real-world interpretation.",
+  "unit_id": "Unit 1",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and that makes it easier to point you to what to review. Your answer doesn't yet address any of the key ideas, such as why the sequence is unbounded and therefore divergent, or what the lower bound of 0 means for the real-world model. Take another look at arithmetic sequences with a negative difference, and at the link between boundedness and convergence.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:52.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is arithmetic with constant difference d = -60, so w_n = 1,000 - (n-1)·60 and, since d < 0, it is strictly monotone decreasing. Mathematically the values decrease without any lower limit (they become arbitrarily negative), so the sequence has an upper bound (1,000) but no lower bound and is therefore unbounded. Using the contraposition of \"every convergent sequence is bounded\" — i.e.",
+      "syntea_feedback": "You have the arithmetic structure right (d = -60, w_n = 1,000 - (n-1)·60), you see that the sequence is strictly decreasing, and you correctly note that it has no lower bound and is therefore unbounded. Your answer cuts off in the middle of the contraposition, so you never conclude that an unbounded sequence must be divergent and that no real number can be a limit. You also don't cover the real-world part: 0 as a natural lower bound, the model only making sense until the forest is used up (around the 18th year), and the formula no longer describing reality after that. Revisit the link between boundedness and convergence, and how a model's domain limits the math.",
+      "score_pct": 43.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:49.707000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is arithmetic with constant difference d = -60, so w_n = 1,000 - (n-1)·60 and, since d < 0, it is strictly monotone decreasing. Mathematically the values decrease without any lower limit (they become arbitrarily negative), so the sequence has an upper bound (1,000) but no lower bound and is therefore unbounded. Using the contraposition of \"every convergent sequence is bounded\" — i.e.",
+      "syntea_feedback": "You correctly identified the arithmetic sequence with d = -60, gave the formula w_n = 1,000 - (n-1)·60, and showed that it decreases strictly and is unbounded below. Your answer breaks off mid-sentence, so you're still missing a few important points: the conclusion that an unbounded sequence must be divergent (so no real number can be a limit), and the real-world role of 0 as a natural lower bound, including that the model only holds until the forest is used up around the 18th year. Take another look at how convergence and boundedness are linked, and how a model's real-world limits differ from the pure math.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sequence is arithmetic with constant difference d = -60, so w_n = 1,000 - (n-1)·60 and, since d < 0, it is strictly monotone decreasing. Mathematically the values decrease without any lower limit (they become arbitrarily negative), so the sequence has an upper bound (1,000) but no lower bound and is therefore unbounded. Using the contraposition of \"every convergent sequence is bounded\" — i.e.",
+      "syntea_feedback": "You correctly identified the arithmetic sequence with d = -60, gave the formula w_n = 1,000 - (n-1)·60, and explained that it decreases strictly and has no lower bound, so it is unbounded. Your answer breaks off in the middle of the contraposition sentence, so you never conclude that an unbounded sequence must be divergent and that no real number can be a limit. You also don't cover the real-world role of 0 as a natural lower bound, including when the forest is exhausted (around the 18th year) and why the formula stops being meaningful after that. Take another look at how boundedness and convergence connect, and at how a mathematical model relates to its real-world limits.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:41.807000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sequence is arithmetic with constant difference d = -60, so w_n = 1,000 - (n-1)·60 and, since d < 0, it is strictly monotone decreasing. Mathematically the values decrease without any lower limit (they become arbitrarily negative), so the sequence has an upper bound (1,000) but no lower bound and is therefore unbounded. Using the contraposition of \"every convergent sequence is bounded\" — i.e. \"every unbounded sequence is divergent\" — the sequence must be divergent; no real number can be a limit. In the real-world interpretation, however, a forest cannot have negative area, so 0 is a natural lower bound: the model is only meaningful until w_n reaches 0 (here 1,000 - (n-1)·60 = 0 gives n ≈ 17.7, so the forest is exhausted during the 18th year), after which the mathematical formula no longer describes reality.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:12.210000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -223,10 +223,19 @@ export function mount(el, ctx) {
             pill(`MCQs: ${overview?.counts?.mcq ?? 0}`),
             pill(`Open-Ended: ${overview?.counts?.open_ended ?? 0}`),
             pill(`Hard: ${overview?.counts?.hard ?? 0}`)),
-          button('Launch Course Card Deck', {
-            icon: 'sparkle', primary: true,
-            onClick: () => launchExamDeck({titleLabel: 'Exam Prep · Full Course Deck'}),
-          })),
+          h('div', {class: 'lh-row', style: {gap: '8px'}},
+            button('Start Syntea-format mock exam', {
+              icon: 'target',
+              title: 'A timed paper in the Syntea mock-exam shape, drawn from these questions',
+              onClick: () => {
+                store.set({practiceIntent: {view: 'exam', source: 'syntea', courseId: currentCourse()}});
+                navigate({view: 'practice'});
+              },
+            }),
+            button('Launch Course Card Deck', {
+              icon: 'sparkle', primary: true,
+              onClick: () => launchExamDeck({titleLabel: 'Exam Prep · Full Course Deck'}),
+            }))),
         h('p', {class: 'lh-small', style: {margin: '0'}, text: `Exam Admission (PZ): ${pz}`})),
       h('section', {class: 'lh-card'},
         h('h3', {style: {fontFamily: 'var(--lh-serif)', marginTop: '0', marginBottom: '12px'}, text: 'Unit Importance & Exam Weight'}),

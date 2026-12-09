@@ -1,0 +1,54 @@
+{
+  "question_id": "5d6890e9a7aadf98",
+  "syntea_id": "6af718586ec7e470093e1a43",
+  "stem": "A pond offers space and food for a maximum of 200 fish, currently 200 fish are not reached but 30 fish live there, and the population grows annually by 10% of the difference between the maximum and the current number of fish. Give the explicit solution function y(t) for the fish population.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying openly that you're unsure; that's a good starting point for finding what to review. Your answer doesn't yet give the model type, the parameters (y₀, c, K), or the explicit function y(t). Take another look at the limited growth model and its solution formula y(t) = (y₀ − K)·e^(−ct) + K.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:52.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a limited growth model with y₀ = 30, c = 0.1 and K = 200, i.e. y'(t) = 0.1(200 − y(t)).",
+      "syntea_feedback": "You correctly identified the limited growth model and set up the differential equation y'(t) = 0.1(200 − y(t)) with y₀ = 30, c = 0.1 and K = 200. The question asks for the explicit solution function y(t), and that final step is missing: you still need to turn the model into a formula for y(t) with t in years. Take another look at the solution formula for limited growth and how to insert your values.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:06.954000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is a limited growth model with y₀ = 30, c = 0.1 and K = 200, i.e. y'(t) = 0.1(200 − y(t)).",
+      "syntea_feedback": "You correctly identified the limited growth model and set up the differential equation y'(t) = 0.1(200 − y(t)) with y₀ = 30, c = 0.1 and K = 200. The question asks for the explicit solution function y(t), and that part is still missing: you haven't applied the solution formula for limited growth or written the final function. Take another look at the formula y(t) = (y₀ − K)·e^(−ct) + K and substitute your values to finish the task.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:11.939000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a limited growth model with y₀ = 30, c = 0.1 and K = 200, i.e. y'(t) = 0.1(200 − y(t)). Using y(t) = (y₀ − K)·e^(−ct) + K, the explicit solution is y(t) = (30 − 200)·e^(−0.1t) + 200 = −170·e^(−0.1t) + 200, with t in years.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:39.968000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is a limited growth model with y₀ = 30, c = 0.1 and K = 200, i.e. y'(t) = 0.1(200 − y(t)). Using y(t) = (y₀ − K)·e^(−ct) + K, the explicit solution is y(t) = (30 − 200)·e^(−0.1t) + 200 = −170·e^(−0.1t) + 200, with t in years.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:19.014000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "7e760ca936192c85",
+  "syntea_id": "6af1e346b9a1f56c8cca6424",
+  "stem": "Explain the meaning of the parameter b in f(x) = a·sin(b·x) + d and compute its value for data that repeat every 12 months.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet explain what b means for the oscillation or give a value for data that repeat every 12 months. Take another look at how b relates to the period of a sine function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:53.093000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "b expresses the length of the oscillation and is computed as b = 2π/p, where p is the number of units until a new cycle begins (the period).",
+      "syntea_feedback": "You explained correctly that b describes the length of the oscillation and that b = 2π/p, with p as the number of units until a new cycle begins. The second part of the question is still missing: you didn't apply the formula to data that repeat every 12 months (p = 12, so b = 2π/12 ≈ 0.5236). Try plugging the given period into your formula to finish the calculation.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:38.310000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "b expresses the length of the oscillation and is computed as b = 2π/p, where p is the number of units until a new cycle begins (the period). For data repeating every 12 months, p = 12 and therefore b = 2π/12 ≈ 0.5236.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

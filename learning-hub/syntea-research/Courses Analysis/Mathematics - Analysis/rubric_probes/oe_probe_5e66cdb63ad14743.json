@@ -1,0 +1,36 @@
+{
+  "question_id": "5e66cdb63ad14743",
+  "syntea_id": "6af1e368cebc6ca8ea195db0",
+  "stem": "Give an example that shows why modeling a real situation with only one influencing variable can be too simple.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.5",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about being unsure, and that's a fine starting point. Your answer doesn't yet give an example or name any influencing variables, so there's nothing to credit here. Take another look at how real situations usually depend on several factors at once, and try to think of an everyday case like the temperature inside a car.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:03.951000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An example is the temperature inside a moving car. It would be too simple a model to assume that this temperature depends only on the outside temperature, because there are further influencing variables such as solar radiation, engine temperature, air conditioning performance or the type of insulation.",
+      "syntea_feedback": "You chose a fitting example, the temperature inside a moving car, and you named several other influencing variables: solar radiation, engine temperature, air conditioning and insulation. One key point is still missing: the conclusion that a realistic model needs a function of several variables. Take another look at how this example leads to multivariable functions.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An example is the temperature inside a moving car. It would be too simple a model to assume that this temperature depends only on the outside temperature, because there are further influencing variables such as solar radiation, engine temperature, air conditioning performance or the type of insulation. A realistic model therefore needs a function of several variables.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:03.844000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "de21ec1aa57f3654",
+  "syntea_id": "6af1e3c3c75ea670a5d1193c",
+  "stem": "A yeast culture grows so that its rate of increase is proportional to the number of cells present, with proportionality constant c = 0.2 per hour. At the beginning 50 cells are present. Determine how many cells are present after 12 hours, explaining how you obtain the function you use.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet include the model y'(t) = c · y(t), its solution, the use of the initial condition, or the number of cells after 12 hours. Take another look at exponential growth and how first-order linear differential equations are solved with an initial condition.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:39.076000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is modelled by the linear homogeneous first-order differential equation y'(t) = c · y(t) with c = 0.2/h, because the rate of change is proportional to the quantity itself. Its general solution is the set of functions y(t) = a · e^(ct) = a · e^(0.2t) with a ∈ ℝ.",
+      "syntea_feedback": "You set up the model correctly: y'(t) = c · y(t) with c = 0.2/h, and the general solution y(t) = a · e^(0.2t). You're still missing the last steps: using the initial condition y(0) = 50 to fix the constant a, and calculating the number of cells after 12 hours. Take another look at how an initial condition selects one function from the general solution, then evaluate it at t = 12.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:34.635000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The situation is modelled by the linear homogeneous first-order differential equation y'(t) = c · y(t) with c = 0.2/h, because the rate of change is proportional to the quantity itself. Its general solution is the set of functions y(t) = a · e^(ct) = a · e^(0.2t) with a ∈ ℝ.",
+      "syntea_feedback": "You set up the model correctly: the differential equation y'(t) = c · y(t) with c = 0.2/h and its general solution y(t) = a · e^(0.2t) are right, and you justified the model well. Still missing: you don't use the initial condition of 50 cells to determine a, so you never get the specific function, and you don't compute the number of cells after 12 hours. Take another look at how an initial condition picks one function out of the general solution, and then evaluate that function at the requested time.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The situation is modelled by the linear homogeneous first-order differential equation y'(t) = c · y(t) with c = 0.2/h, because the rate of change is proportional to the quantity itself. Its general solution is the set of functions y(t) = a · e^(ct) = a · e^(0.2t) with a ∈ ℝ. The initial condition y(0) = 50 selects one specific function from this set: y(0) = a · e^0 = a = 50, hence y(t) = 50 · e^(0.2t). After 12 hours: y(12) = 50 · e^(0.2·12) = 50 · e^(2.4) ≈ 50 · 11.02 ≈ 551 cells.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:53.035000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

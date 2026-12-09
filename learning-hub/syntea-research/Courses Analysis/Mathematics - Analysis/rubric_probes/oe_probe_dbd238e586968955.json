@@ -1,0 +1,36 @@
+{
+  "question_id": "dbd238e586968955",
+  "syntea_id": "6af1e30fad1498dbc5adc27f",
+  "stem": "Explain what is meant by a sequence of real numbers and what role the index plays.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say what a sequence is or what the index does, so there's nothing to credit here. Take another look at the definition of a sequence of real numbers and at how the index numbers each element.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:20.497000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A sequence is an enumerated collection of real numbers a1, a2, a3, ... , written as (an). Each single number of the collection is called a sequence element (or member).",
+      "syntea_feedback": "You described correctly that a sequence is an enumerated collection of real numbers (an) and that each number is called a sequence element. Still missing is the second half of the question, the role of the index: that each element is numbered by a natural number n, and that this index assigns each n to exactly one element an and so fixes its position in the sequence. Take another look at what the index n does in the notation an.",
+      "score_pct": 41.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:24.104000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A sequence is an enumerated collection of real numbers a1, a2, a3, ... , written as (an). Each single number of the collection is called a sequence element (or member). Every element is numbered by a natural number n from ℕ = {1, 2, 3, ...}; this number is called the index. The index therefore creates a clear (unique) assignment of each natural number n to the real sequence element an, i.e. it fixes the position of each element in the sequence.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:34.167000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

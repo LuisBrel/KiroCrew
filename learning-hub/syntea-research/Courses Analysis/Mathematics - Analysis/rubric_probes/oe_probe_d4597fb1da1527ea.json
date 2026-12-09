@@ -1,0 +1,45 @@
+{
+  "question_id": "d4597fb1da1527ea",
+  "syntea_id": "6af718586ec7e470093e1a3f",
+  "stem": "Classify the differential equation y'(t) = c(K − y(t)) with c, K > 0 after rewriting it in the basic form of linear differential equations, and state that basic form.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state the rewritten basic form or classify the equation, so there is nothing to award points for. Take another look at how to bring y'(t) = c(K − y(t)) into the form y' + a·y = b, and at what the terms 'order' and 'homogeneous/non-homogeneous' mean for linear differential equations.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:23.228000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Multiplying out gives y'(t) = c·K − c·y(t), i.e. the basic form y'(t) + c·y(t) = c·K.",
+      "syntea_feedback": "You rewrote the equation correctly and reached the right basic form y'(t) + c·y(t) = c·K. The question also asks you to classify the equation, and that part is missing: you don't say it is a first-order, linear, non-homogeneous differential equation, or why (the right-hand side c·K is not zero). Take another look at how to classify differential equations by order, linearity and homogeneity.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:22.663000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Multiplying out gives y'(t) = c·K − c·y(t), i.e. the basic form y'(t) + c·y(t) = c·K. Because the right-hand side c·K is not zero and only the first derivative occurs with y appearing linearly, it is a linear non-homogeneous differential equation of first order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Multiplying out gives y'(t) = c·K − c·y(t), i.e. the basic form y'(t) + c·y(t) = c·K. Because the right-hand side c·K is not zero and only the first derivative occurs with y appearing linearly, it is a linear non-homogeneous differential equation of first order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:34.519000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

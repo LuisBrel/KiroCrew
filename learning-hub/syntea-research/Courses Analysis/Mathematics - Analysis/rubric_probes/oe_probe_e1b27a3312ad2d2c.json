@@ -1,0 +1,36 @@
+{
+  "question_id": "e1b27a3312ad2d2c",
+  "syntea_id": "6af1e30b869a90aeb96e3d2d",
+  "stem": "Explain what is meant by a “series” in the context of sequences.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you pinpoint what to study. Your answer doesn't yet say what a series is, so none of the key ideas are covered. Take another look at how a series relates to a given sequence, and at what its terms are built from.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:27.365000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A series is itself a sequence, namely a special sequence that arises from the stepwise addition of the elements of a given sequence. Starting from a sequence (a_n), one forms s_1 = a_1, s_2 = a_1 + a_2, s_3 = a_1 + a_2 + a_3, and so on; the resulting new sequence (s_n) of these sums is called the series belonging to (a_n).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:37:46.630000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A series is itself a sequence, namely a special sequence that arises from the stepwise addition of the elements of a given sequence. Starting from a sequence (a_n), one forms s_1 = a_1, s_2 = a_1 + a_2, s_3 = a_1 + a_2 + a_3, and so on; the resulting new sequence (s_n) of these sums is called the series belonging to (a_n). So the series consists of the sums of the individual sequence elements rather than of the elements themselves.\n\n(Easy recall: a series = sequence of sums of the elements of another sequence.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:57.012000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

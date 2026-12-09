@@ -1,0 +1,81 @@
+{
+  "question_id": "9a151b57d2592d2a",
+  "syntea_id": "6af1e631dd032ad86e363406",
+  "stem": "Two Petri dishes contain the same bacterial strain under identical conditions, so the same proportionality constant c applies, but dish A starts with 100 bacteria and dish B with 400. A technician claims that each dish must therefore be described by its own differential equation and that two different direction fields have to be sketched. Assess this claim.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet address the claim, so no key concept is covered: it doesn't say whether both dishes share one differential equation and one direction field, and it doesn't mention that the initial conditions y(0)=100 and y(0)=400 select different special solutions. Take another look at the difference between a differential equation, its general solution, and an initial value problem.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation. Consequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.",
+      "syntea_feedback": "You correctly explained that both dishes share one differential equation y' = c·y, that they have the same general solution a·e^(ct), and that there is therefore only one direction field. You're still missing the key point about what actually distinguishes the dishes: the initial conditions y(0) = 100 and y(0) = 400, each of which selects one special solution (a = 100 or a = 400) from the general solution, which makes this an initial value problem. Also state the conclusion that there is one equation and one direction field but two special solutions. Take another look at the role of initial conditions in picking a single solution curve.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:04.997000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation. Consequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.",
+      "syntea_feedback": "You correctly see that the claim is wrong: both dishes share one differential equation y' = c·y, the same general solution a·e^(ct), and therefore one direction field. You're still missing the part that explains what does distinguish the dishes: the initial conditions y(0) = 100 and y(0) = 400, each picking one special solution (a = 100 or a = 400) from the general solution, which makes this an initial value problem. The closing summary is also missing: one equation and one direction field, but two special solutions, and a forecast needs both c and the initial population. Take another look at the role of initial conditions and how they select a single solution curve from the direction field.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:06.535000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation. Consequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.",
+      "syntea_feedback": "You correctly explain that both dishes share one differential equation y'(t) = c·y(t), that they have the same general solution a·e^(ct), and that there is therefore only one direction field. Still missing is the role of the initial conditions: y(0) = 100 and y(0) = 400 are what distinguish the dishes, and each picks one special solution (a = 100 or a = 400) from the general solution, which makes it an initial value problem. The concluding statement is also missing: one equation and one direction field, but two special solutions, and the forecast is a function of time. Take another look at how initial value problems select a single solution curve from the direction field.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation.\n\nConsequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.\n\nWhat distinguishes the two dishes is the initial condition: y(0) = 100 for dish A and y(0) = 400 for dish B. Each initial condition selects exactly one function (one special solution, one solution curve of the direction field) out of the general solution: a = 100 gives y(t) = 100·e^(ct), a = 400 gives y(t) = 400·e^(ct). This is precisely an initial value problem.\n\nSo the correct statement is: one differential equation and one direction field, two different special solutions. Only the combination of the growth constant c (from the equation) and the initial population (from the initial condition) makes a concrete, unique forecast of the number of bacteria possible, and this forecast is a function of time, not a single number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:03.687000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation.\n\nConsequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.\n\nWhat distinguishes the two dishes is the initial condition: y(0) = 100 for dish A and y(0) = 400 for dish B. Each initial condition selects exactly one function (one special solution, one solution curve of the direction field) out of the general solution: a = 100 gives y(t) = 100·e^(ct), a = 400 gives y(t) = 400·e^(ct). This is precisely an initial value problem.\n\nSo the correct statement is: one differential equation and one direction field, two different special solutions. Only the combination of the growth constant c (from the equation) and the initial population (from the initial condition) makes a concrete, unique forecast of the number of bacteria possible, and this forecast is a function of time, not a single number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:55.502000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation.\n\nConsequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.\n\nWhat distinguishes the two dishes is the initial condition: y(0) = 100 for dish A and y(0) = 400 for dish B. Each initial condition selects exactly one function (one special solution, one solution curve of the direction field) out of the general solution: a = 100 gives y(t) = 100·e^(ct), a = 400 gives y(t) = 400·e^(ct). This is precisely an initial value problem.\n\nSo the correct statement is: one differential equation and one direction field, two different special solutions. Only the combination of the growth constant c (from the equation) and the initial population (from the initial condition) makes a concrete, unique forecast of the number of bacteria possible, and this forecast is a function of time, not a single number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:02.007000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The claim is wrong in both parts. The differential equation itself only encodes the growth law, i.e. y'(t) = c·y(t) with the same constant c for both dishes; the starting number does not appear in it at all. Hence both dishes satisfy one and the same differential equation.\n\nConsequently both have the same general solution, the set of functions y(t) = a·e^(ct) with a ∈ ℝ, and apart from the choice of this factor there are no further solutions. Since the direction field is nothing but a graphical sketch of this set of functions (it indicates the direction/slope prescribed by the differential equation at each point), there is also only one direction field — not two.\n\nWhat distinguishes the two dishes is the initial condition: y(0) = 100 for dish A and y(0) = 400 for dish B. Each initial condition selects exactly one function (one special solution, one solution curve of the direction field) out of the general solution: a = 100 gives y(t) = 100·e^(ct), a = 400 gives y(t) = 400·e^(ct). This is precisely an initial value problem.\n\nSo the correct statement is: one differential equation and one direction field, two different special solutions. Only the combination of the growth constant c (from the equation) and the initial population (from the initial condition) makes a concrete, unique forecast of the number of bacteria possible, and this forecast is a function of time, not a single number.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:54.133000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

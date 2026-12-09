@@ -1,0 +1,36 @@
+{
+  "question_id": "b08a760201b329fb",
+  "syntea_id": "6af1e392b9a1f56c8cca643b",
+  "stem": "Which condition must the function f(x) satisfy on the interval [a, b] when the volume formula for a body of revolution is used?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure, and it's fine to flag that. Your answer doesn't yet state the condition on f(x) over [a, b], so there is nothing to credit here. Take another look at the volume-of-revolution formula and think about what happens to f(x) relative to the x-axis within the interval.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:06:41.559000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The function must not intersect the x-axis within the interval [a, b]; that is, it must have no zero points (roots) inside this interval.",
+      "syntea_feedback": "You correctly named the key condition: f(x) must not cross the x-axis, so it has no roots inside [a, b]. You're still missing the link to the formula, namely that only under this condition can the volume be found with V = π · ∫ from a to b of (f(x))². Take another look at how this condition connects to the volume formula for bodies of revolution.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:06.535000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The function must not intersect the x-axis within the interval [a, b]; that is, it must have no zero points (roots) inside this interval. Only then can the volume of the corresponding body of revolution be determined with the formula V = π · ∫ from a to b of (f(x))² dx.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:34.785000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

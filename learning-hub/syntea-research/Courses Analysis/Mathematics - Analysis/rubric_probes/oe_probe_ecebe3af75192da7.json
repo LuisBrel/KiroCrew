@@ -1,0 +1,36 @@
+{
+  "question_id": "ecebe3af75192da7",
+  "syntea_id": "6af1e343c75ea670a5d1191d",
+  "stem": "For which exponents n is the power rule valid?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you see where to focus. Your answer doesn't yet say which exponents the power rule covers, so there's nothing to award points for here. Take another look at the power rule and the kinds of exponents it works for, such as whole numbers, negative numbers and fractions.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:00.224000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The exponent does not have to be a natural number: the power rule holds for any real n except 0 (n ∈ ℝ \\ {0}).",
+      "syntea_feedback": "You correctly stated that the exponent doesn't have to be a natural number and that the power rule holds for all real n except 0. You're still missing the explicit mention that this includes fractional exponents (root functions) and negative exponents. Take another look at what special cases the set of real numbers covers, such as roots and reciprocal powers.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:30.810000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The exponent does not have to be a natural number: the power rule holds for any real n except 0 (n ∈ ℝ \\ {0}). In particular it also applies to fractional exponents, which correspond to root functions, as well as to negative exponents.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

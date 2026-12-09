@@ -1,3 +1,7 @@
+// SUPERSEDED (2026-12-09) by pipeline/syntea_harvest.mjs + pipeline/syntea_course.py: the v1 mock-exam
+// endpoint used below returns a small subset of the pool (12 of 1,032 questions for DLBDSMFC01). Kept for
+// the record of how statistics / python / cloud-computing were first harvested.
+//
 // Reusable Ego Lite workflow helpers for Syntea Courses Analysis.
 // Usage: run via `ego-browser nodejs` after 2FA is completed.
 //

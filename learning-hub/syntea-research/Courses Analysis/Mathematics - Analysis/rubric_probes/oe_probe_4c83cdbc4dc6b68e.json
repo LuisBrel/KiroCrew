@@ -1,0 +1,36 @@
+{
+  "question_id": "4c83cdbc4dc6b68e",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4a",
+  "stem": "State the general form of a power series P(x) and describe what the quantities a_0, a_1, a_2, ... are.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet state the general form of a power series or say what the a_k are, so there's nothing to award points for here. Take another look at power series in your course material, especially how a sum of powers of x is written and what the numbers in front of those powers are called.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:11.972000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A power series has the form P(x) = sum from k = 0 to infinity of a_k x^k = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + ... .",
+      "syntea_feedback": "You wrote the general form of the power series correctly, both in sum notation and expanded. You're still missing the second part of the question: what a_0, a_1, a_2, ... actually are (the coefficients, i.e. real numbers that multiply the powers of x). Take another look at the role of the coefficients in a power series.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:57.471000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A power series has the form P(x) = sum from k = 0 to infinity of a_k x^k = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + ... . The quantities a_0, a_1, a_2, ..., a_k, ... are real coefficients (real numbers) multiplying the respective powers of x.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:34.119000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

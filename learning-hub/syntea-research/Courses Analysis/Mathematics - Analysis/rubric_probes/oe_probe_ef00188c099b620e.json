@@ -1,0 +1,36 @@
+{
+  "question_id": "ef00188c099b620e",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4ca",
+  "stem": "What is meant by a polynomial in connection with a power series?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty helps you spot where to study next. Your answer doesn't yet address the question, so there is nothing to credit. Take another look at how polynomials relate to power series, especially the idea of partial sums.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A polynomial is a partial sum of a power series, i.e. a finite sum of products of coefficients with powers of a real variable x having natural exponents, such as a_0 + a_1x or a_0 + a_1x + a_2x² + a_3x³.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A polynomial is a partial sum of a power series, i.e. a finite sum of products of coefficients with powers of a real variable x having natural exponents, such as a_0 + a_1x or a_0 + a_1x + a_2x² + a_3x³. Polynomials are functions with a particularly simple structure and are relevant for many applications.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:28.168000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -2,6 +2,15 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.28.4 — 2026-12-09 · Mathematics: Analysis from Syntea, Syntea-Format Mock Exam & Reusable Ingestion
+- **Math Analysis exam prep (`data/tutor/exam_prep/math-analysis.json`).** 1,033 Syntea questions (718 single-choice, 315 open) with official answer keys for all of them, from a cycle-quiz sweep (895 questions, 18 cycles) and a mock-exam saturation (1,032 questions, 558 papers, last 200 with nothing new). All 18 Radio Syntea episodes with transcripts attach to their sections; the course book, formulary, review book (converted from .docx), practice exam, master solution and 11 session decks are synced.
+- **Graded sample answers on open questions (`backend/practice.py`, `backend/service.py`, `ui/app/syntea-deck.mjs`).** `probe_evidence` keeps one Syntea-graded non-answer, half answer and full answer per question (points and feedback), exposed by `get_open_ended_rubric` and section intelligence and shown on the open-question card.
+- **Syntea-format mock exam (`backend/exam.py`, `backend/tutor_routes.py`, `ui/app/exam.mjs`, `ui/app/views/exam-prep.mjs`).** `POST /practice/exam {source: "syntea"}` draws a timed paper in the course's recorded Syntea shape (Math: 14 single-choice + 6 open, 90 points) from the exam-prep bank, holds no answer before the hand-in, scores in exam points (a written answer marked "partly" earns half) and files no practice review. The Mock exam card gets a Paper choice when the course has a Syntea bank; Exam prep gets "Start Syntea-format mock exam".
+- **University slides for Math units (`backend/unit_slides.py`).** 11 sha256-pinned decks: 2023 sessions 1–5, the session-6 recap (pp. 6–10) and the Q4-2024 slides 1–5.
+- **Math tutor (`agents/math-analysis.json`).** Adds the Syntea exam-prep block the other course tutors carry, with the Math point scheme and what partial answers lost.
+- **Reusable Syntea ingestion (`skills/syntea-ingestion`, `syntea-research/pipeline/syntea_course.py`, `syntea_harvest.mjs`, `build_course_bank.py`, `derive.py`).** One CLI with `status` and modes `from-zero`, `refresh-all`, `documents`, `assessments`, `radio`; grading needs `--yes`. The conductor maps the new skill (`prepare_install.py` allowlist updated).
+- **Tests.** `tests/test_syntea_mock_exam.py`, `tests/ui/test_syntea_mock_exam_ui.py`, `tests/test_syntea_pipeline.py`, a probe-evidence import test, and Math in `tests/test_unit_slides.py`.
+
 ## 0.28.3 — 2026-12-08 · Unclipped SVG Diagrams, Channel-Routed Edges, Bullet Requirements & 4-Column Stages
 
 - Fix SVG text clipping in `roadmap-diagram.mjs` by removing `objectBoundingBox` `clipPath` and widening diagram nodes (`220px`/`224px`), plus unobstructed channel routing for long/cyclic edges across mixed-parity rows.

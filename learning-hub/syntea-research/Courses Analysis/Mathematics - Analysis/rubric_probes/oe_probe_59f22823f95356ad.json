@@ -1,0 +1,36 @@
+{
+  "question_id": "59f22823f95356ad",
+  "syntea_id": "6af718396ec7e470093e1a3a",
+  "stem": "What is the purpose of using partial integration, given that it expresses one integral by means of another integral?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty is a good starting point for learning. Your answer doesn't yet address the purpose of partial integration, which is why swapping one integral for another can still help. Take another look at how partial integration can turn a hard integral into an easier one, and how the choice of f and g affects this.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:59.898000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The purpose is to simplify the calculation: although an integral is replaced by another integral, in many cases the new integral ∫f'(x)·g(x)dx is easier to compute than the original one ∫f(x)·g'(x)dx.",
+      "syntea_feedback": "You explained the main idea well: partial integration swaps an integral for another one that is often easier to compute. You're still missing the second key point: f and g can be chosen freely, and you should choose them so the remaining integral becomes simpler. Take another look at how the choice of f and g affects the integral you end up with.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:22.533000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The purpose is to simplify the calculation: although an integral is replaced by another integral, in many cases the new integral ∫f'(x)·g(x)dx is easier to compute than the original one ∫f(x)·g'(x)dx. The roles of f and g can be chosen freely, and the choice should be made so that the remaining integral becomes easier.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:28.335000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

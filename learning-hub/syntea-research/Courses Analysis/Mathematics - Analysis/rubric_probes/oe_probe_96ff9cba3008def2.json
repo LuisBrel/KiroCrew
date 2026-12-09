@@ -1,0 +1,45 @@
+{
+  "question_id": "96ff9cba3008def2",
+  "syntea_id": "6af1e351ef1df6c1f00b58a9",
+  "stem": "Which conditions must be fulfilled at a point x = x₀ so that the graph of f(x) has a local maximum there?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that helps you see where to focus. Your answer doesn't yet name either condition for a local maximum, neither the first derivative at x₀ nor the second derivative at x₀. Take another look at how the first and second derivatives are used to find and classify extreme points.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:08.459000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first derivative must vanish and the second derivative must be negative at that point: f'(x₀) = 0 and f''(x₀) < 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:38:55.141000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first derivative must vanish and the second derivative must be negative at that point: f'(x₀) = 0 and f''(x₀) < 0. Then the graph has an extreme value at x₀, namely a local maximum (high point).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:13.207000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first derivative must vanish and the second derivative must be negative at that point: f'(x₀) = 0 and f''(x₀) < 0. Then the graph has an extreme value at x₀, namely a local maximum (high point).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:34.119000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "93187fe358475ef6",
+  "syntea_id": "6af1e30fad1498dbc5adc287",
+  "stem": "What characterizes an arithmetic sequence, and what is its general formula?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that's a fine starting point. Your answer doesn't yet say what makes a sequence arithmetic (the constant difference between consecutive elements) or give the general formula for a_n. Take another look at arithmetic sequences in your course material, focusing on the constant difference d and how it links the first element to the n-th element.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:14.607000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic sequence is a sequence in which the difference d of two consecutive elements is constant for all elements, i.e. d = a_{n+1} – a_n gives the same number for every n.",
+      "syntea_feedback": "You described the defining property correctly: the difference d between consecutive elements is constant for every n. You're still missing the general formula a_n = a_1 + (n – 1) · d, including what a_1 and d stand for. Take another look at how the first element and the constant difference let you calculate any element of the sequence directly.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "An arithmetic sequence is a sequence in which the difference d of two consecutive elements is constant for all elements, i.e. d = a_{n+1} – a_n gives the same number for every n.",
+      "syntea_feedback": "You described the defining property of an arithmetic sequence correctly: the difference d between consecutive elements is constant. You're still missing the second part of the question, the general formula for the n-th element, which uses the first element a_1, the position n and the difference d. Take another look at how you can reach any element directly from a_1 by adding d a certain number of times.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:48.629000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "An arithmetic sequence is a sequence in which the difference d of two consecutive elements is constant for all elements, i.e. d = a_{n+1} – a_n gives the same number for every n. Its general formula is a_n = a_1 + (n – 1) · d, where a_1 is the first element and d the constant difference.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:15.093000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

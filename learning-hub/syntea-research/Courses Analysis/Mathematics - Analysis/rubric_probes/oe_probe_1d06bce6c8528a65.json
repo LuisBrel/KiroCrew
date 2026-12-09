@@ -1,0 +1,45 @@
+{
+  "question_id": "1d06bce6c8528a65",
+  "syntea_id": "6af1e346b9a1f56c8cca641d",
+  "stem": "State the interval to which the sine function is restricted in order to define the arcsine, and give the domain and range of the arcsine function.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's good that you know which details you'd still need to check. Your answer doesn't yet name the restricted interval for the sine, or the domain and range of the arcsine. Take another look at why the sine must be restricted to a monotonic piece before it can be inverted, and how the domain and range of the arcsine follow from that.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:07.035000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sine is restricted to the interval [-π/2, π/2], where it is strictly monotonically increasing and therefore bijective onto [-1, 1]. Its inverse, the arcsine, has domain [-1, 1] and range [-π/2, π/2], i.e.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:37:27.782000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sine is restricted to the interval [-π/2, π/2], where it is strictly monotonically increasing and therefore bijective onto [-1, 1]. Its inverse, the arcsine, has domain [-1, 1] and range [-π/2, π/2], i.e. arcsin: [-1, 1] → [-π/2, π/2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:56.637000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The sine is restricted to the interval [-π/2, π/2], where it is strictly monotonically increasing and therefore bijective onto [-1, 1]. Its inverse, the arcsine, has domain [-1, 1] and range [-π/2, π/2], i.e. arcsin: [-1, 1] → [-π/2, π/2].",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:22.126000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

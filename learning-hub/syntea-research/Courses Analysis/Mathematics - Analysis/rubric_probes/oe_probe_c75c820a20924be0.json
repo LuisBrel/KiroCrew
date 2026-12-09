@@ -1,0 +1,45 @@
+{
+  "question_id": "c75c820a20924be0",
+  "syntea_id": "6af1e52bc75ea670a5d11997",
+  "stem": "A body is found in a forest where the air temperature is a constant 5 °C. At the moment of death the body temperature was 37 °C, and the cooling constant is k = 0.02 per hour. The investigators measure a body temperature of 25 °C. Determine how many hours ago the person died, explaining which model you use.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure; that makes it clear where to start. Your answer doesn't yet include the model (Newton's law of cooling as a differential equation), its solution, or the calculation of the time. Take another look at first-order linear differential equations for cooling and limited growth, then try solving for t step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:46.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cooling is described by the first-order linear non-homogeneous differential equation T'(t) = −k·(T(t) − T_U), i.e. a model of limited growth in which the ambient temperature is the lower limit. Its solution for the initial value problem is T(t) = (T_0 − T_U)·e^(−kt) + T_U.",
+      "syntea_feedback": "You picked the right model: the first-order linear differential equation with the ambient temperature as the limit, and you gave the correct general solution T(t) = (T_0 − T_U)·e^(−kt) + T_U. Your answer stops there, so the actual calculation is missing: you still need to insert T_0 = 37, T_U = 5 and k = 0.02, set T(t) = 25 and solve for t. The final result of about 23.5 hours is also missing. Practice solving the exponential equation with the natural logarithm to finish the task.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:42.842000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cooling is described by the first-order linear non-homogeneous differential equation T'(t) = −k·(T(t) − T_U), i.e. a model of limited growth in which the ambient temperature is the lower limit. Its solution for the initial value problem is T(t) = (T_0 − T_U)·e^(−kt) + T_U. With T_0 = 37 °C, T_U = 5 °C and k = 0.02/h this gives T(t) = 32·e^(−0.02t) + 5. Setting T(t) = 25: 32·e^(−0.02t) = 20, so e^(−0.02t) = 0.625, hence −0.02t = ln(0.625) ≈ −0.470, and t ≈ 23.5 hours. The death therefore occurred roughly 23.5 hours (about one day) before the measurement.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:22.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cooling is described by the first-order linear non-homogeneous differential equation T'(t) = −k·(T(t) − T_U), i.e. a model of limited growth in which the ambient temperature is the lower limit. Its solution for the initial value problem is T(t) = (T_0 − T_U)·e^(−kt) + T_U. With T_0 = 37 °C, T_U = 5 °C and k = 0.02/h this gives T(t) = 32·e^(−0.02t) + 5. Setting T(t) = 25: 32·e^(−0.02t) = 20, so e^(−0.02t) = 0.625, hence −0.02t = ln(0.625) ≈ −0.470, and t ≈ 23.5 hours. The death therefore occurred roughly 23.5 hours (about one day) before the measurement.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:06.091000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

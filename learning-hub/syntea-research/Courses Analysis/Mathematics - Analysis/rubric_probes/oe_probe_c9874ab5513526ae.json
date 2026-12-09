@@ -1,0 +1,36 @@
+{
+  "question_id": "c9874ab5513526ae",
+  "syntea_id": "6af718586ec7e470093e1a42",
+  "stem": "State the solution of the initial value problem for limited growth y'(t) = c(K − y(t)) with the initial condition y(0) = y₀, and verify that it satisfies the initial condition.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet give the solution formula or the check of the initial condition at t = 0, so there's nothing to award points for yet. Take another look at solving first-order linear differential equations of limited growth, including how to choose the constant from y(0) = y₀.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:21.196000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The solution is y(t) = (y₀ − K)·e^(−ct) + K. It follows from the general solution y(t) = a·e^(−ct) + K by choosing a = y₀ − K.",
+      "syntea_feedback": "You state the correct solution y(t) = (y₀ − K)·e^(−ct) + K and correctly choose a = y₀ − K from the general solution. What's still missing is the verification step: the question asks you to check the initial condition at t = 0 (e^0 = 1, so y(0) = y₀). Take another look at how to substitute t = 0 into the solution to confirm it matches y(0) = y₀.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:56.084000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The solution is y(t) = (y₀ − K)·e^(−ct) + K. It follows from the general solution y(t) = a·e^(−ct) + K by choosing a = y₀ − K. Checking t = 0: e^0 = 1, so y(0) = (y₀ − K)·1 + K = y₀, which is exactly the required initial condition.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:20.217000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

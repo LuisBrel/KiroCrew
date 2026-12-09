@@ -1,0 +1,117 @@
+{
+  "question_id": "d9d096886fd582ea",
+  "syntea_id": "6af1e5c2dd032ad86e3633bc",
+  "stem": "A metal workpiece cools in a room whose temperature stays constant at 20 °C; the change of its temperature is proportional to the difference between the temperature of the workpiece and the room temperature. A technician only measures 50 °C after 10 minutes and 35 °C after 30 minutes, and neither the cooling constant nor the starting temperature is known. Determine the temperature of the workpiece at time t = 0, making the modelling and solution steps explicit.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand. Your answer doesn't contain any modelling or solution steps yet, so there is nothing to credit: the differential equation, its general solution, using the two measurements, and the starting temperature are all still open. Take another look at Newton's law of cooling and how it connects to first-order linear differential equations with limited growth, then try setting up the equation first.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:42.730000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit). General solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.",
+      "syntea_feedback": "You set up the model well: the differential equation T'(t) = −k·(T − 20), its classification as a linear first-order equation of limited-growth type, and the general solution T(t) = a·e^(−kt) + 20 are all correct. Your answer stops there, though, so these points are missing: using the two measurements to get a·e^(−10k) = 30 and a·e^(−30k) = 15, dividing to find k = ln 2 / 20, and calculating a = 30√2 and the final value T_0 = 20 + 30√2 ≈ 62.4 °C. Take another look at how to use given data points to determine the unknown constants in a general solution.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:34.464000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit). General solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.",
+      "syntea_feedback": "You set up the model well: the differential equation T'(t) = −k·(T − T_U), its type, and the general solution T(t) = a·e^(−kt) + 20 are all correct. You're still missing the part that answers the question: using the two measurements to get a·e^(−10k) = 30 and a·e^(−30k) = 15, dividing them to find k = ln 2 / 20, and then computing a = 30√2. The final result T_0 = 20 + 30√2 ≈ 62.4 °C is also missing. Take another look at how to use two data points to determine both unknowns, k and a, in the general solution.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:38.179000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit). General solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.",
+      "syntea_feedback": "You set up the model well: the differential equation T'(t) = −k·(T − 20), its type, and the general solution T(t) = a·e^(−kt) + 20 with a = T_0 − 20 are all correct. Your answer stops there, though, so these points are still missing: using the two measurements to get e^(−10k)·a = 30 and e^(−30k)·a = 15, dividing them to find k = ln 2 / 20, and then calculating a = 30√2 and the final T_0 = 20 + 30√2 ≈ 62.4 °C. Take another look at how to use measured data points to determine the unknown constants in a general solution.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit). General solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.",
+      "syntea_feedback": "Your modelling is solid: you set up T'(t) = −k·(T − T_U), recognised it as a linear first-order equation of limited-growth type, and found the general solution T(t) = a·e^(−kt) + 20 with a = T_0 − 20. The solution stops there, though, so you're still missing the main part of the task: using the two measurements (50 °C at 10 min, 35 °C at 30 min) to set up two equations, dividing them to eliminate a and find k = ln 2 / 20, and then calculating a = 30√2 and the starting temperature T_0 ≈ 62.4 °C. Take another look at how to determine unknown constants from given data points in a general solution.",
+      "score_pct": 40,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:25.745000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:06.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:18.441000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:31.019000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:43.312000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:20.217000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Modelling: the proportionality of the temperature change to the difference to the ambient temperature gives the differential equation T'(t) = −k·(T(t) − T_U) with T_U = 20 °C, i.e. T'(t) + k·T(t) = k·T_U. This is a linear, non-homogeneous first-order differential equation of the limited-growth type (here the 'growth' is negative, i.e. a decrease, with 20 °C as the lower limit).\n\nGeneral solution: the homogeneous part gives T_h(t) = a·e^(−kt), the constant function T_s(t) = T_U = 20 °C is a particular solution, so\nT(t) = a·e^(−kt) + 20 °C, where a = T_0 − 20 °C.\n\nUsing the two measurements:\n(1) a·e^(−10k) + 20 = 50 → a·e^(−10k) = 30\n(2) a·e^(−30k) + 20 = 35 → a·e^(−30k) = 15\n\nDividing (1) by (2) eliminates a:\ne^(20k) = 30/15 = 2 → 20k = ln 2 → k = ln 2 / 20 ≈ 0.0347 per minute.\n\nInsert into (1):\na = 30·e^(10k) = 30·e^(ln2/2) = 30·√2 ≈ 42.43.\n\nTherefore T_0 = a + 20 °C = 20 + 30√2 ≈ 62.4 °C.\n\nSo the workpiece had a temperature of about 62.4 °C at t = 0, and its cooling is described by the special solution T(t) = 30√2·e^(−0.0347·t) + 20 °C, which approaches the ambient temperature of 20 °C as t grows.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

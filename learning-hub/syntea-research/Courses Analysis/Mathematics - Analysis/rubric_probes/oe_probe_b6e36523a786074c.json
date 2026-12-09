@@ -1,0 +1,45 @@
+{
+  "question_id": "b6e36523a786074c",
+  "syntea_id": "6af1e4c6c75ea670a5d1196a",
+  "stem": "The cooling of tea is modelled by T'(t) = −k·(T(t) − T_U) with ambient temperature T_U, and the growth of a fish population in a pond with capacity K by y'(t) = c·(K − y(t)). Explain why both models lead to a general solution with the same structure \"constant · e^(−ct) + limiting value\", although one describes a decrease and the other an increase.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet cover any of the key ideas, such as rewriting both equations as linear first-order equations, the homogeneous solution a·e^(−ct) plus the constant limiting value as a special solution, or the sign of the constant deciding between rise and fall. Take another look at how first-order linear differential equations are solved (homogeneous part plus a special solution) and at limited growth.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:20.497000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both equations are mathematically of the same type: rewriting them gives T'(t) + k·T(t) = k·T_U and y'(t) + c·y(t) = c·K, i.e. in both cases a linear, non-homogeneous first-order differential equation whose rate of change is proportional to the distance from a fixed limiting value. The solution of such an equation is built additively from the general solution of the corresponding homogeneous equation and one special solution of the non-homogeneous equation. The homogeneous part is always a·e^(−ct) (resp. a·e^(−kt)), and the constant function equal to the limiting value (y = K resp. T = T_U) is a special solution, because then the derivative is zero and the equation is satisfied. Hence the general solution is a·e^(−ct) + K resp.",
+      "syntea_feedback": "You set up the structure well: both equations are linear, non-homogeneous first-order ODEs, the solution is homogeneous part plus a special solution, and the limiting value is a constant solution. Your answer stops mid-sentence, though, so you're still missing a few important points: the initial condition giving a = y_0 − K resp. a = T_0 − T_U, and the role of the sign of this constant, which is the only difference (below the limit the quantity rises, above it the quantity falls). The final remarks are also missing: the exponential term decays to zero, so the solution approaches the limit without crossing it, and cooling is limited growth with the ambient temperature as a lower limit. Take another look at how the initial value determines the constant and what its sign means for the direction of change.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:42.507000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both equations are mathematically of the same type: rewriting them gives T'(t) + k·T(t) = k·T_U and y'(t) + c·y(t) = c·K, i.e. in both cases a linear, non-homogeneous first-order differential equation whose rate of change is proportional to the distance from a fixed limiting value. The solution of such an equation is built additively from the general solution of the corresponding homogeneous equation and one special solution of the non-homogeneous equation. The homogeneous part is always a·e^(−ct) (resp. a·e^(−kt)), and the constant function equal to the limiting value (y = K resp. T = T_U) is a special solution, because then the derivative is zero and the equation is satisfied. Hence the general solution is a·e^(−ct) + K resp. a·e^(−kt) + T_U. With the initial condition the constant becomes a = y_0 − K resp. a = T_0 − T_U. The only difference between the two situations is the sign of this constant: if the starting value lies below the limit (fish population), the exponential term is negative and the quantity rises towards the limit; if it lies above the limit (hot tea), the term is positive and the quantity falls towards the limit. Cooling is therefore just limited growth with a negative growth, where the ambient temperature acts as a lower limit instead of an upper one. In both cases the exponential term decays to zero, so the solution approaches the limiting value without crossing it.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:25.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both equations are mathematically of the same type: rewriting them gives T'(t) + k·T(t) = k·T_U and y'(t) + c·y(t) = c·K, i.e. in both cases a linear, non-homogeneous first-order differential equation whose rate of change is proportional to the distance from a fixed limiting value. The solution of such an equation is built additively from the general solution of the corresponding homogeneous equation and one special solution of the non-homogeneous equation. The homogeneous part is always a·e^(−ct) (resp. a·e^(−kt)), and the constant function equal to the limiting value (y = K resp. T = T_U) is a special solution, because then the derivative is zero and the equation is satisfied. Hence the general solution is a·e^(−ct) + K resp. a·e^(−kt) + T_U. With the initial condition the constant becomes a = y_0 − K resp. a = T_0 − T_U. The only difference between the two situations is the sign of this constant: if the starting value lies below the limit (fish population), the exponential term is negative and the quantity rises towards the limit; if it lies above the limit (hot tea), the term is positive and the quantity falls towards the limit. Cooling is therefore just limited growth with a negative growth, where the ambient temperature acts as a lower limit instead of an upper one. In both cases the exponential term decays to zero, so the solution approaches the limiting value without crossing it.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:15.608000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

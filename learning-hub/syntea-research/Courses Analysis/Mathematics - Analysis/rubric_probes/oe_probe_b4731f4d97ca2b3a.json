@@ -1,0 +1,45 @@
+{
+  "question_id": "b4731f4d97ca2b3a",
+  "syntea_id": "6af1e36fdd032ad86e3632f1",
+  "stem": "Explain the factor rule for definite integrals.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for saying honestly that you're unsure, and looking up a formula you don't remember is a good habit. Your answer doesn't yet state any part of the factor rule, so there's nothing to award points for. Take another look at how a constant factor behaves inside a definite integral, and revisit the linearity rules for integrals.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:16:05.114000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The factor rule states that a constant real factor c can be pulled out in front of the integral sign: the integral from a to b of c · f(x) dx equals c times the integral from a to b of f(x) dx.",
+      "syntea_feedback": "You stated the factor rule correctly: a constant c can be pulled out in front of the integral, and the formula for the integral from a to b is right. You're still missing the practical meaning of the rule, which is that you integrate only the function itself and then multiply the resulting value by the constant afterwards. Take another look at how the rule shapes the order of the calculation.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:52.564000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The factor rule states that a constant real factor c can be pulled out in front of the integral sign: the integral from a to b of c · f(x) dx equals c times the integral from a to b of f(x) dx. One therefore integrates only the function itself and multiplies the resulting value by the constant afterwards.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:22.377000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The factor rule states that a constant real factor c can be pulled out in front of the integral sign: the integral from a to b of c · f(x) dx equals c times the integral from a to b of f(x) dx. One therefore integrates only the function itself and multiplies the resulting value by the constant afterwards.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:57.012000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

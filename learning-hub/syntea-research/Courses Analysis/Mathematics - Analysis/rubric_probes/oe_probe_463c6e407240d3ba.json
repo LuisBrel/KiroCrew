@@ -1,0 +1,45 @@
+{
+  "question_id": "463c6e407240d3ba",
+  "syntea_id": "6af1e303dd032ad86e3632d3",
+  "stem": "Define the absolute value function with its domain, co-domain and mapping rule.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of; that helps you see where to focus. Your answer doesn't yet state the domain, the co-domain or the mapping rule of the absolute value function, so there's nothing to award points for. Take another look at how |x| is defined for x ≥ 0 and for x < 0, and at which sets the function maps between.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:07.035000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The absolute value function maps negative input values to positive function values. Its domain is ℝ (the real numbers) and its co-domain is ℝ₊ = [0, ∞[ (the positive real numbers including zero).",
+      "syntea_feedback": "You described the idea correctly: negative inputs map to positive values, the domain is ℝ, and the co-domain is ℝ₊ = [0, ∞[. You're still missing the formal notation |·|: ℝ → ℝ₊ and the case-by-case mapping rule (|x| = x if x ≥ 0, |x| = –x if x < 0). The examples such as |–3| = 3 and |0| = 0 are also missing. Take another look at how to write the function with its piecewise definition.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The absolute value function maps negative input values to positive function values. Its domain is ℝ (the real numbers) and its co-domain is ℝ₊ = [0, ∞[ (the positive real numbers including zero). It is written ||: ℝ → ℝ₊ with |x| := x if x ≥ 0 and |x| := –x if x < 0. For example |2| = 2, |–3| = 3 and |0| = 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:28.648000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The absolute value function maps negative input values to positive function values. Its domain is ℝ (the real numbers) and its co-domain is ℝ₊ = [0, ∞[ (the positive real numbers including zero). It is written ||: ℝ → ℝ₊ with |x| := x if x ≥ 0 and |x| := –x if x < 0. For example |2| = 2, |–3| = 3 and |0| = 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:25.566000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

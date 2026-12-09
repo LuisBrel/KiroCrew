@@ -1,0 +1,45 @@
+{
+  "question_id": "988c125d8aa2796c",
+  "syntea_id": "6af1e3c3c75ea670a5d11940",
+  "stem": "Tim models the cooling of his tea with T'(t) = −k·(T(t) − T_U), where the temperature depends only on time. Now he wants to describe the temperature inside a metal rod that is heated at one end and cooled at the other, so that the temperature depends on both the time and the position along the rod. Explain what type of differential equation he now needs and how it differs from his cooling model.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet address the question, so there are no key concepts to credit. Take another look at the difference between ordinary and partial differential equations, and at how the number of independent variables decides which type Tim needs.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:55.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cooling model T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown function depends on a single variable (time), so only ordinary derivatives with respect to t occur, and it can be solved as a linear non-homogeneous first-order equation. For the rod, the temperature is a function of several variables (time and position), so the unknown is a function of more than one variable and its rates of change must be expressed by partial derivatives with respect to each variable (possibly of first and higher order).",
+      "syntea_feedback": "You explained the cooling model well: it is an ordinary differential equation with one variable, and you correctly said that the rod needs partial derivatives because the temperature depends on time and position. You're still missing a few important points: you never name the type of equation Tim needs (a partial differential equation, PDE), and you don't mention that the rod is described by the heat conduction equation (with the Laplace equation as its steady-state case). Take another look at how multivariable unknowns lead to partial differential equations and how they are used to model physical laws like heat conduction.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:57.813000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The cooling model T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown function depends on a single variable (time), so only ordinary derivatives with respect to t occur, and it can be solved as a linear non-homogeneous first-order equation. For the rod, the temperature is a function of several variables (time and position), so the unknown is a function of more than one variable and its rates of change must be expressed by partial derivatives with respect to each variable (possibly of first and higher order).",
+      "syntea_feedback": "You explain the cooling model well: it is an ordinary differential equation with one variable, and you correctly say the rod needs partial derivatives because the temperature depends on time and position. You're still missing a few important points: you never name the type of equation Tim needs (a partial differential equation, e.g. the heat conduction equation with the Laplace equation as its steady-state case), and you don't state the key difference explicitly (the number of independent variables, so ordinary versus partial derivatives). Take another look at how partial differential equations are defined and why they are the standard tool for physical laws like heat conduction.",
+      "score_pct": 68.8,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:18.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The cooling model T'(t) = −k·(T(t) − T_U) is an ordinary differential equation: the unknown function depends on a single variable (time), so only ordinary derivatives with respect to t occur, and it can be solved as a linear non-homogeneous first-order equation. For the rod, the temperature is a function of several variables (time and position), so the unknown is a function of more than one variable and its rates of change must be expressed by partial derivatives with respect to each variable (possibly of first and higher order). An equation relating such a multivariable function to its partial derivatives is a partial differential equation — the heat conduction equation, whose equilibrium (steady-state) case is the Laplace equation u''_xx + u''_yy = 0. So the difference is the number of independent variables and, consequently, ordinary versus partial derivatives; such partial differential equations are the typical tools for modelling physical laws like heat conduction.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:47.279000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

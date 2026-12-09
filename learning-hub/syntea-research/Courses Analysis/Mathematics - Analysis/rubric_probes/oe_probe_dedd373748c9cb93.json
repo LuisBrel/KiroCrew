@@ -1,0 +1,36 @@
+{
+  "question_id": "dedd373748c9cb93",
+  "syntea_id": "6af1e323cd5207c98dd0bd7f",
+  "stem": "What distinguishes the natural exponential function from other exponential functions, and what is its functional form?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you don't know yet, and that honesty helps you spot where to study. Your answer doesn't state any of the key points yet, such as the special base, the functional form, or how it differs from a general exponential function. Take another look at the natural exponential function and what makes its base special.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The natural exponential function has the special base e, Euler's constant, with e = 2.71828. Its form is f: ℝ → ℝ+\\{0}, f(x) = e^x, with the real exponent x ∈ ℝ.",
+      "syntea_feedback": "You described the natural exponential function well: the base e (Euler's constant, about 2.71828), the form f(x) = e^x, the domain and codomain, and the real exponent. You're still missing the explicit contrast with other exponential functions: it differs from a general a^x only because its base is fixed at e. You could also mention that it is called the exp-function or e-function. Take another look at how the natural exponential function relates to the general form a^x.",
+      "score_pct": 83.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:13.367000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The natural exponential function has the special base e, Euler's constant, with e = 2.71828. Its form is f: ℝ → ℝ+\\{0}, f(x) = e^x, with the real exponent x ∈ ℝ. It is also called the exp-function or e-function; what distinguishes it from a general exponential function a^x is simply that the base is fixed at e.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:18.441000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

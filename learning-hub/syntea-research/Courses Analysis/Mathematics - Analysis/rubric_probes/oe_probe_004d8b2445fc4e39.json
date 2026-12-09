@@ -1,0 +1,63 @@
+{
+  "question_id": "004d8b2445fc4e39",
+  "syntea_id": "6af1e5a5cebc6ca8ea195e7c",
+  "stem": "What do you obtain when you differentiate the Taylor series of the cosine function (expansion point x = 0) term by term, and how does this result fit the known derivative of the cosine function?",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and that honesty is a good starting point for studying. Your answer doesn't yet state the Taylor series of the cosine, the term-by-term derivative, or how that result matches (cos x)' = −sin x. Take another look at the cosine Taylor series at x = 0 and at differentiating it term by term with the power rule.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:24:59.597000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Taylor series of the cosine at x = 0 is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + … , i.e. only even powers with alternating signs.",
+      "syntea_feedback": "You wrote the Taylor series of the cosine correctly, with only even powers and alternating signs. The question also asks for the term-by-term derivative, and you haven't given it yet: −x + x³/6 − x⁵/120 + … is missing. You also haven't linked this result to the sine series, so it isn't clear how it matches (cos x)' = −sin x. Try differentiating each term with the power rule, then compare the result with the Taylor series of the sine.",
+      "score_pct": 25,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The Taylor series of the cosine at x = 0 is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + … , i.e. only even powers with alternating signs.",
+      "syntea_feedback": "You wrote the Taylor series of the cosine correctly, with only even powers and alternating signs. You're still missing the main part of the question: the term-by-term derivative itself, which is −x + x³/6 − x⁵/120 + …. You also need to link this result to the sine series, so that it equals −T_sin(x) and matches (cos x)' = −sin x. Take another look at differentiating each power with the power rule and recognizing the resulting odd-power series.",
+      "score_pct": 25,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:15.056000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor series of the cosine at x = 0 is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + … , i.e. only even powers with alternating signs.\n\nSince a sum is differentiated summand by summand (and each summand is a power that is differentiated with the power rule), one gets:\nd/dx[1] = 0,\nd/dx[−x²/2!] = −2x/2 = −x,\nd/dx[x⁴/4!] = 4x³/24 = x³/6,\nd/dx[−x⁶/6!] = −6x⁵/720 = −x⁵/120, …\n\nSo the term-by-term derivative is −x + x³/6 − x⁵/120 + … = −(x − x³/6 + x⁵/120 − …).\n\nThe bracket is exactly the Taylor series of the sine function (only odd powers with alternating signs; its 3rd degree Taylor polynomial is x − x³/6). Hence the termwise derivative of the cosine series equals −T_sin(x), which is precisely consistent with the known derivative (cos x)' = −sin x. Differentiating the even-power series therefore shifts every power down by one and turns it into the odd-power series of the sine, with an overall minus sign.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:16.136000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor series of the cosine at x = 0 is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + … , i.e. only even powers with alternating signs.\n\nSince a sum is differentiated summand by summand (and each summand is a power that is differentiated with the power rule), one gets:\nd/dx[1] = 0,\nd/dx[−x²/2!] = −2x/2 = −x,\nd/dx[x⁴/4!] = 4x³/24 = x³/6,\nd/dx[−x⁶/6!] = −6x⁵/720 = −x⁵/120, …\n\nSo the term-by-term derivative is −x + x³/6 − x⁵/120 + … = −(x − x³/6 + x⁵/120 − …).\n\nThe bracket is exactly the Taylor series of the sine function (only odd powers with alternating signs; its 3rd degree Taylor polynomial is x − x³/6). Hence the termwise derivative of the cosine series equals −T_sin(x), which is precisely consistent with the known derivative (cos x)' = −sin x. Differentiating the even-power series therefore shifts every power down by one and turns it into the odd-power series of the sine, with an overall minus sign.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:47.074000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The Taylor series of the cosine at x = 0 is T_cos(x) = 1 − x²/2! + x⁴/4! − x⁶/6! + … , i.e. only even powers with alternating signs.\n\nSince a sum is differentiated summand by summand (and each summand is a power that is differentiated with the power rule), one gets:\nd/dx[1] = 0,\nd/dx[−x²/2!] = −2x/2 = −x,\nd/dx[x⁴/4!] = 4x³/24 = x³/6,\nd/dx[−x⁶/6!] = −6x⁵/720 = −x⁵/120, …\n\nSo the term-by-term derivative is −x + x³/6 − x⁵/120 + … = −(x − x³/6 + x⁵/120 − …).\n\nThe bracket is exactly the Taylor series of the sine function (only odd powers with alternating signs; its 3rd degree Taylor polynomial is x − x³/6). Hence the termwise derivative of the cosine series equals −T_sin(x), which is precisely consistent with the known derivative (cos x)' = −sin x. Differentiating the even-power series therefore shifts every power down by one and turns it into the odd-power series of the sine, with an overall minus sign.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:34.119000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "70e63b9bf25cc640",
+  "syntea_id": "6af1e30fad1498dbc5adc286",
+  "stem": "Describe the relationships that hold between boundedness, monotonicity and convergence of a sequence.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't state any of the relationships yet: convergent implies bounded, bounded doesn't imply convergent, and bounded plus monotone implies convergent. Take another look at the link between boundedness, monotonicity and convergence of sequences, and try writing down each relationship in words.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:28:23.599000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Every convergent sequence is bounded. Logically equivalent to this (its contraposition) is the statement that every unbounded sequence is divergent, so unboundedness alone already proves divergence.",
+      "syntea_feedback": "You correctly stated that every convergent sequence is bounded, and that its contraposition means every unbounded sequence is divergent. You're still missing two important points: a bounded sequence need not converge, so the reverse does not hold, and a sequence that is both bounded and monotone always converges. Take another look at how monotonicity combined with boundedness guarantees convergence.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Every convergent sequence is bounded. Logically equivalent to this (its contraposition) is the statement that every unbounded sequence is divergent, so unboundedness alone already proves divergence. The reverse conclusion does not hold: a bounded sequence need not be convergent. However, if boundedness is combined with monotonicity, convergence follows: every bounded and monotone sequence converges.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:53.035000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

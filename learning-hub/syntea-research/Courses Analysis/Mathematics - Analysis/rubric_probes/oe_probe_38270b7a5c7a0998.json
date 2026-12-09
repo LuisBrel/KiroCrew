@@ -1,0 +1,36 @@
+{
+  "question_id": "38270b7a5c7a0998",
+  "syntea_id": "6af1e3695d73b0806e517339",
+  "stem": "Explain what a direction field (slope field) illustrates about a differential equation.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet say what a direction field shows, so no key concept is covered: it displays the slope of the solution curves at points in the plane, and it visualises the whole family of solutions. Take another look at direction (slope) fields and how they relate to the general solution of a differential equation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:18:17.342000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "A direction field is a graphical sketch of the general solution: it shows the direction (slope) of the solution functions at",
+      "syntea_feedback": "You correctly describe a direction field as a graphical sketch of the general solution and note that it shows the direction (slope) of the solution functions. Your answer stops mid-sentence, so you're still missing a few points: where the slopes are shown (at points of the plane), and that the field lets you visualise the course of the whole family of solution functions. Take another look at how a direction field represents all solutions of the differential equation at once.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:24.654000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "A direction field is a graphical sketch of the general solution: it shows the direction (slope) of the solution functions at points of the plane, so that the course of the whole family of functions that solve the differential equation can be visualised.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:16.270000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

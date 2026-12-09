@@ -1,0 +1,108 @@
+{
+  "question_id": "ecf82aa46a0ec67e",
+  "syntea_id": "6af1e4d9487505745084aa27",
+  "stem": "Rotating the region between the graph of f(x) = 0.75x and the x-axis on the interval [4, 8] about the x-axis produces a truncated cone. Determine its lateral surface area with the integral formula for solids of revolution and justify the value obtained by a purely geometric argument that uses no integration.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and looking up the formula is a sensible first step. Your answer doesn't yet include the integral calculation or the geometric argument, so there's nothing to award points for. Take another look at the lateral surface formula for solids of revolution, M = 2π∫ f(x)·√(1+(f'(x))²) dx, and at the cone lateral surface formula M = r·π·s.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:24.180000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line). M = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units. Geometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s. • Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.",
+      "syntea_feedback": "Your integral calculation is complete and correct: the root factor 1.25, the antiderivative, and the result 45π ≈ 141.4 all match. Your geometric argument starts well, with the full cone minus the cut-off tip and the large cone M = 60π. You're still missing a few points: the small cone (r = 3, h = 4, s = 5, M = 15π), the difference 60π − 15π = 45π that confirms the integral result, and the explanation of why the two methods agree (the root factor is the arc-length element, which equals the slant length for a straight line). Take another look at how to finish the subtraction step to complete the geometric justification.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:13.370000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line). M = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units. Geometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s. • Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.",
+      "syntea_feedback": "Your integral calculation is fully correct, including the constant root factor 1.25 and the result 45π ≈ 141.4. You also set up the geometric idea well and worked out the large cone correctly (r = 6, s = 10, M = 60π). Your answer is still missing a few points: the small cone cut off at x = 4 (r = 3, h = 4, s = 5, M = 15π), the subtraction 60π − 15π = 45π that confirms the integral result, and the explanation of why both methods agree (the root factor is the arc-length element, which for a straight line equals the slant length). Take another look at how the lateral surface of a truncated cone is the difference of two cones, and how it connects to the integral formula.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:10.756000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line). M = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units. Geometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s. • Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.",
+      "syntea_feedback": "Your integral calculation is complete and correct: you found the constant root factor 1.25 and got 45π ≈ 141.4, and your large cone (s = 10, M = 60π) is right too. Your geometric justification stops early, though. You're still missing the cut-off small cone (r = 3, h = 4, s = 5, M = 15π) and the subtraction 60π − 15π = 45π that shows it matches the integral. A short note on why they agree is also missing: the root factor is the arc-length element, which for a straight line equals the slant length. Take another look at how the lateral surface of a truncated cone is the difference of two cones.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:21.513000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line). M = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units. Geometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s. • Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.",
+      "syntea_feedback": "Your integral calculation is complete and correct: the root factor of 1.25, the integral from 4 to 8 and the result 45π ≈ 141.4 all match. You also set up the geometric idea well (full cone minus cut-off tip) and got the large cone right with M = 60π. You're still missing the small cone at x = 4 (r = 3, h = 4, s = 5, M = 15π), the difference 60π − 15π = 45π, and the remark that this agrees with the integral because the root factor is the arc-length element. Take another look at how to finish the subtraction step to complete the geometric justification.",
+      "score_pct": 70,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:08.873000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:34.430000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:03.844000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:09.969000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:21.541000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:08.106000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Integral calculation: f'(x) = 0.75, so √(1 + (f'(x))²) = √(1 + 0.5625) = √1.5625 = 1.25 (constant, since the graph is a straight line).\nM = 2π∫₄⁸ 0.75x · 1.25 dx = 2π · 0.9375 · ∫₄⁸ x dx = 2π · 0.9375 · [x²/2]₄⁸ = 2π · 0.9375 · (32 − 8) = 2π · 0.9375 · 24 = 45π ≈ 141.4 area units.\n\nGeometric justification: the straight line through the origin generates a full cone; cutting off the tip (integration starting at x = 4 instead of 0) gives the truncated cone, so its lateral surface is the difference of the lateral surfaces of two cones with M = r·π·s.\n• Large cone: at x = 8 the radius is r = 0.75·8 = 6 and the height (from the apex at x = 0) is h = 8; the generatrix is s = √(6² + 8²) = √100 = 10, hence M_large = 6π·10 = 60π.\n• Cut-off tip: at x = 4 the radius is r = 3 and the height is h = 4; s = √(3² + 4²) = 5, hence M_small = 3π·5 = 15π.\nDifference: 60π − 15π = 45π ≈ 141.4 area units, which agrees exactly with the integral result.\n\nThe agreement arises because the root factor in the integral formula is exactly the arc-length element, and for a straight line the arc length (here √1.5625 · (8 − 4) = 5) is just the slant length of the truncated cone.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:49.902000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

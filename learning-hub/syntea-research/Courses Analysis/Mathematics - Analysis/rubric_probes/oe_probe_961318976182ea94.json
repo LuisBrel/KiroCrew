@@ -1,0 +1,99 @@
+{
+  "question_id": "961318976182ea94",
+  "syntea_id": "6af1e423dd032ad86e363337",
+  "stem": "A student claims that the differential equation y' = 3y + 6 must have exactly one solution, because — unlike y' = 3y — it contains a fixed constant term that pins the solution down. Determine all solutions of y' = 3y + 6 and use this result to assess the student's claim.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and it's fine to say when you're unsure. Your answer doesn't yet cover any of the key points: the general solution of the equation, a special solution of the non-homogeneous part, and a verdict on the student's claim. Revisit linear first-order differential equations, in particular how homogeneous and special solutions combine and what role initial conditions play.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:14.607000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2.",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, found y_h(x) = a·e^(3x), and checked the special solution y_s = −2 properly. You're still missing a few important points: you never state the full general solution y(x) = a·e^(3x) − 2, a ∈ ℝ, and you never assess the student's claim (it is wrong, because the free parameter a still gives infinitely many solutions). You also don't mention that uniqueness needs an additional condition such as an initial value. Take another look at how the general solution and initial conditions work together to select one solution.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:24.692000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2.",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, found the homogeneous solution a·e^(3x), and found the particular solution y = −2. Your answer stops there, so you're still missing a few important points: the final general solution y(x) = a·e^(3x) − 2, a ∈ ℝ, and a clear assessment of the claim (it is wrong, because the free parameter a still gives infinitely many solutions). You also don't mention that uniqueness comes only from an additional condition such as an initial condition. Take another look at how the general solution and initial value problems relate.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:09.448000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2.",
+      "syntea_feedback": "You classified the equation correctly as linear, non-homogeneous, and you found both the homogeneous solution a·e^(3x) and the special solution y_s = −2. You're still missing a few important points: you never write the final general solution y(x) = a·e^(3x) − 2, and you never assess the student's claim, so the conclusion that infinitely many solutions remain is absent. The role of an initial condition in singling out one solution is also missing. Take another look at how the free parameter a determines the number of solutions, and when an initial condition is needed.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:59.340000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2.",
+      "syntea_feedback": "You classified the equation correctly as linear and non-homogeneous, found the homogeneous solution y_h = a·e^(3x), and found the special solution y_s = −2 by trial. Your answer stops there, so you're still missing a few important points: the final general solution y(x) = a·e^(3x) − 2 with a ∈ ℝ, and the assessment of the student's claim, namely that it is wrong because the free parameter a still gives infinitely many solutions. You also don't mention that uniqueness needs an additional condition such as an initial condition. Take another look at how the general solution and initial conditions relate to uniqueness.",
+      "score_pct": 60,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:12.854000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2.",
+      "syntea_feedback": "You classified the equation correctly as linear, non-homogeneous, found the homogeneous solution a·e^(3x), and checked the special solution y_s = -2 well. Your answer stops there, though, so a few key points are still missing: you never state the general solution y(x) = a·e^(3x) - 2, and you never assess the student's claim, i.e. that the free parameter a remains and there are infinitely many solutions. You also don't mention that uniqueness needs an additional condition such as an initial value. Take another look at how to combine y_h and y_s and what an initial condition does to the constant a.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:41.215000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2. Hence the set of all solutions is y(x) = a·e^(3x) − 2, a ∈ ℝ. The claim is therefore wrong: the constant term only shifts the whole family of solutions downwards by 2; the free parameter a remains, so there are still infinitely many solutions. Uniqueness is not created by the constant term but only by an additional condition, e.g. an initial condition such as y(0) = 4, which fixes a − 2 = 4, i.e. a = 6, and thus selects the single special solution y(x) = 6·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:09.905000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2. Hence the set of all solutions is y(x) = a·e^(3x) − 2, a ∈ ℝ. The claim is therefore wrong: the constant term only shifts the whole family of solutions downwards by 2; the free parameter a remains, so there are still infinitely many solutions. Uniqueness is not created by the constant term but only by an additional condition, e.g. an initial condition such as y(0) = 4, which fixes a − 2 = 4, i.e. a = 6, and thus selects the single special solution y(x) = 6·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:47.279000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2. Hence the set of all solutions is y(x) = a·e^(3x) − 2, a ∈ ℝ. The claim is therefore wrong: the constant term only shifts the whole family of solutions downwards by 2; the free parameter a remains, so there are still infinitely many solutions. Uniqueness is not created by the constant term but only by an additional condition, e.g. an initial condition such as y(0) = 4, which fixes a − 2 = 4, i.e. a = 6, and thus selects the single special solution y(x) = 6·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:49:43.791000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Written in the basic form, y' = 3y + 6 becomes y' − 3y = 6, so the right-hand side is not zero: it is a linear, non-homogeneous first-order differential equation. Its solution is composed additively of the general solution of the corresponding homogeneous equation and any special solution of the non-homogeneous equation: y(x) = y_h(x) + y_s(x). The homogeneous equation y' − 3y = 0, i.e. y' = 3y, has the general solution y_h(x) = a·e^(3x), a ∈ ℝ. A special solution can be found by trial: the constant function y = −2 has y' = 0 and gives 0 − 3·(−2) = 6, which is correct, so y_s(x) = −2. Hence the set of all solutions is y(x) = a·e^(3x) − 2, a ∈ ℝ. The claim is therefore wrong: the constant term only shifts the whole family of solutions downwards by 2; the free parameter a remains, so there are still infinitely many solutions. Uniqueness is not created by the constant term but only by an additional condition, e.g. an initial condition such as y(0) = 4, which fixes a − 2 = 4, i.e. a = 6, and thus selects the single special solution y(x) = 6·e^(3x) − 2.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:06.091000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

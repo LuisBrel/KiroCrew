@@ -18,6 +18,8 @@ Implementation stance: clean-room functional reconstruction, not copying proprie
 - `08-audio-analysis/` - local ASR transcripts, aggregate metrics, and style analysis for all 16
   downloaded Computer Vision radio episodes.
 - `evidence/` - screenshots, manifests, frontend files, course source copy, and REA outputs.
+- `Courses Analysis/` and `pipeline/` - per-course harvests and the ingestion pipeline. Start with
+  `../skills/syntea-ingestion/SKILL.md` and `python3 pipeline/syntea_course.py status --course <slug>`.
 - `prototype/` - an original interactive quiz/trivia/exam renderer using a separate visual identity.
 
 ## Key conclusion

@@ -1,0 +1,81 @@
+{
+  "question_id": "59394a9244669c2a",
+  "syntea_id": "6af1e4d9487505745084aa25",
+  "stem": "The region enclosed between the graph of f(x) = x · cos x and the x-axis on the interval [0, π] is considered. Determine the size of this area, making the necessary case distinction clear in your reasoning.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about where you stand, and that honesty makes it easier to find what to practice. Your answer doesn't yet contain any of the key steps: an antiderivative of x·cos x, the sign change of the function on [0, π], or the split of the integral with absolute values. Take another look at integration by parts and at how to compute areas when a function crosses the x-axis.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C. Step 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.",
+      "syntea_feedback": "Your partial integration and antiderivative F(x) = x·sin x + cos x are correct, and you spotted the sign change at x = π/2 and the need to split the integral and take the absolute value below the axis. Your answer stops before the calculation, though. You're still missing the evaluation of F at 0, π/2 and π, which gives the two partial areas (π/2 − 1) and (π/2 + 1), and the final total area A = π. Take another look at how to carry the split integrals through to a final number.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:00.871000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C. Step 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.",
+      "syntea_feedback": "Your antiderivative via partial integration is correct, and you spotted the sign change at x = π/2 and explained why the integral has to be split and the negative part taken in absolute value. You're still missing the evaluation in Step 3: F(0), F(π/2) and F(π) and the two partial areas (π/2 − 1 and π/2 + 1). The final result, A = π, is also missing. Take another look at how to evaluate the split integrals and add up the absolute values to get the total area.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:03.752000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C. Step 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.",
+      "syntea_feedback": "You got the first two steps right: the partial integration gives the correct antiderivative x·sin x + cos x, and you correctly found the sign change at x = π/2 and the need to split the integral and take the absolute value below the axis. Still missing is the evaluation: F(0) = 1, F(π/2) = π/2 and F(π) = −1, and the two partial areas (π/2 − 1 and π/2 + 1). You also don't give the total area A = π. Take another look at how to evaluate the split integrals and add them to reach the final result.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:13.241000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C. Step 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.",
+      "syntea_feedback": "You set up the partial integration correctly, found the antiderivative x·sin x + cos x, and spotted the sign change at x = π/2, including the need to split the integral and take the absolute value below the axis. Your answer stops before the actual calculation, though, so these points are missing: evaluating F at 0, π/2 and π, getting the two partial areas (π/2 − 1 and π/2 + 1), and adding them to reach the total area π. Take another look at how to carry the split integral through to a final number, and finish the computation.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:03.098000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C. Step 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.",
+      "syntea_feedback": "You set up the partial integration correctly and found the antiderivative x·sin x + cos x. You also identified the sign change at x = π/2 and saw that the integral must be split and the negative part taken in absolute value. Your answer stops before the calculation, though, so you're still missing: (1) evaluating F at 0, π/2 and π to get the two partial areas, π/2 − 1 and π/2 + 1; (2) adding the absolute values to reach the total area π. Take another look at how to finish an area calculation once the integral is split at the zero.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:15.056000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C.\n\nStep 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.\n\nStep 3 – evaluation with F(x) = x·sin x + cos x:\nF(0) = 0 + 1 = 1; F(π/2) = π/2 · 1 + 0 = π/2; F(π) = 0 + (−1) = −1.\nFirst part: F(π/2) − F(0) = π/2 − 1 ≈ 0.571 (positive).\nSecond part: F(π) − F(π/2) = −1 − π/2 ≈ −2.571, absolute value π/2 + 1 ≈ 2.571.\n\nStep 4 – total area: A = (π/2 − 1) + (π/2 + 1) = π ≈ 3.14 area units.\n\n(Note: simply computing the integral from 0 to π would give F(π) − F(0) = −2, which is neither the area nor its magnitude.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:53.263000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Step 1 – anti-derivative by partial integration: choose f(x) = x and g'(x) = cos x, so g(x) = sin x. Then ∫x·cos x dx = x·sin x − ∫1·sin x dx = x·sin x + cos x + C.\n\nStep 2 – sign change: on [0, π] the factor x is positive (except at x = 0) and cos x changes sign at x = π/2. So f is positive on [0, π/2) and negative on (π/2, π]. The integral must therefore be split at the zero x = π/2 and the partial integral below the x-axis must be taken in absolute value, because an area cannot be negative.\n\nStep 3 – evaluation with F(x) = x·sin x + cos x:\nF(0) = 0 + 1 = 1; F(π/2) = π/2 · 1 + 0 = π/2; F(π) = 0 + (−1) = −1.\nFirst part: F(π/2) − F(0) = π/2 − 1 ≈ 0.571 (positive).\nSecond part: F(π) − F(π/2) = −1 − π/2 ≈ −2.571, absolute value π/2 + 1 ≈ 2.571.\n\nStep 4 – total area: A = (π/2 − 1) + (π/2 + 1) = π ≈ 3.14 area units.\n\n(Note: simply computing the integral from 0 to π would give F(π) − F(0) = −2, which is neither the area nor its magnitude.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:06.091000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

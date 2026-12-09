@@ -1,0 +1,36 @@
+{
+  "question_id": "cfa7c709f78862f0",
+  "syntea_id": "6af1e3677f5ccbdbf0a7dc4b",
+  "stem": "Give the formula that expresses the coefficient a_k of a power series through the derivatives of the function, and explain the role played by setting x = 0.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the formula for a_k or explain why setting x = 0 matters, so there's nothing to award points for here. Take another look at Taylor coefficients and what happens to the terms of a power series after differentiating k times and evaluating at x = 0.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:43.108000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The coefficient is given by a_k = f^(k)(0) / k!. The reason is that in the k-th derivative of the polynomial the term k! a_k appears as the constant term; if one then sets x = 0, all other terms (those still containing powers of x) drop out, so that f^(k)(0) = k!",
+      "syntea_feedback": "You have the formula a_k = f^(k)(0) / k! right, and you explained well why x = 0 makes all terms with powers of x vanish, leaving k! a_k as the constant term. Your answer stops at \"f^(k)(0) = k!\" though, so the factor a_k is missing there, and you don't say that you solve this equation for a_k. Take another look at the last step: f^(k)(0) = k! a_k, then divide by k! to isolate a_k.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The coefficient is given by a_k = f^(k)(0) / k!. The reason is that in the k-th derivative of the polynomial the term k! a_k appears as the constant term; if one then sets x = 0, all other terms (those still containing powers of x) drop out, so that f^(k)(0) = k! a_k remains. Solving this for a_k gives a_k = f^(k)(0)/k!.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:44:51.530000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

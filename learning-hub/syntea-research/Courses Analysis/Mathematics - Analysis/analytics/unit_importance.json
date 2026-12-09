@@ -1,0 +1,2696 @@
+{
+  "schema_version": "1.0.0",
+  "course_slug": "math-analysis",
+  "units": [
+    {
+      "unit_id": "Unit 1",
+      "question_count": 187,
+      "mock_exam_questions": 187,
+      "cycle_quiz_questions": 153,
+      "total_appearances": 2111,
+      "exam_weight_pct": 18.9,
+      "avg_difficulty": 0.504,
+      "mcq_count": 123,
+      "open_ended_count": 64,
+      "top_sections": [
+        {
+          "section": "1.1 Sequences: Convergence and Monotony",
+          "appearances": 799
+        },
+        {
+          "section": "1.2 Series: Definition and Convergence",
+          "appearances": 692
+        },
+        {
+          "section": "1.3 Specific Sequences and Series",
+          "appearances": 620
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 2",
+      "question_count": 181,
+      "mock_exam_questions": 181,
+      "cycle_quiz_questions": 156,
+      "total_appearances": 1869,
+      "exam_weight_pct": 16.8,
+      "avg_difficulty": 0.488,
+      "mcq_count": 126,
+      "open_ended_count": 55,
+      "top_sections": [
+        {
+          "section": "2.1 Functions and Their Properties",
+          "appearances": 717
+        },
+        {
+          "section": "2.3 Trigonometric Functions",
+          "appearances": 588
+        },
+        {
+          "section": "2.2 Exponential and Logarithmic Functions",
+          "appearances": 564
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 3",
+      "question_count": 263,
+      "mock_exam_questions": 263,
+      "cycle_quiz_questions": 244,
+      "total_appearances": 2767,
+      "exam_weight_pct": 24.8,
+      "avg_difficulty": 0.474,
+      "mcq_count": 197,
+      "open_ended_count": 66,
+      "top_sections": [
+        {
+          "section": "3.1 First Derivative and Power Rule",
+          "appearances": 844
+        },
+        {
+          "section": "3.3 Taylor Series and Taylor Polynomial",
+          "appearances": 536
+        },
+        {
+          "section": "3.4 Curve Sketching",
+          "appearances": 528
+        },
+        {
+          "section": "3.2 Differentiation Rules and Higher Derivatives",
+          "appearances": 445
+        },
+        {
+          "section": "3.5 Outlook: Partial Derivatives",
+          "appearances": 414
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 4",
+      "question_count": 194,
+      "mock_exam_questions": 194,
+      "cycle_quiz_questions": 162,
+      "total_appearances": 2170,
+      "exam_weight_pct": 19.5,
+      "avg_difficulty": 0.516,
+      "mcq_count": 133,
+      "open_ended_count": 61,
+      "top_sections": [
+        {
+          "section": "4.3 Volume and Lateral Surface of Solids of Revolution and Arc Length",
+          "appearances": 816
+        },
+        {
+          "section": "4.2 The Definite Integral and the Fundamental Theorem of Calculus",
+          "appearances": 744
+        },
+        {
+          "section": "4.1 The Indefinite Integral and Integration Rules",
+          "appearances": 610
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 5",
+      "question_count": 208,
+      "mock_exam_questions": 208,
+      "cycle_quiz_questions": 179,
+      "total_appearances": 2239,
+      "exam_weight_pct": 20.1,
+      "avg_difficulty": 0.481,
+      "mcq_count": 139,
+      "open_ended_count": 69,
+      "top_sections": [
+        {
+          "section": "5.3 Solution of First-Order Linear Non-homogeneous Differential Equations",
+          "appearances": 701
+        },
+        {
+          "section": "5.4 Outlook: Partial Differential Equations",
+          "appearances": 590
+        },
+        {
+          "section": "5.2 Solution of First-Order Linear Homogeneous Differential Equations",
+          "appearances": 495
+        },
+        {
+          "section": "5.1 Introduction and Basic Terms",
+          "appearances": 453
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "guide_section_number": "1.1",
+      "guide_section_id": "section-1.1",
+      "guide_section_title": "Sequences: Convergence and Monotony",
+      "coursebook_section": "1.1 Sequences: Convergence and Monotony",
+      "page_refs": [
+        14,
+        30
+      ],
+      "question_count": 67,
+      "mock_exam_count": 67,
+      "cycle_quiz_count": 46,
+      "mcq_count": 36,
+      "open_ended_count": 31,
+      "total_appearances": 799,
+      "top_formulas": [
+        {
+          "name": "Monotone Convergence Theorem (Monotoniekriterium)",
+          "count": 27
+        },
+        {
+          "name": "Squeeze (sandwich) theorem",
+          "count": 17
+        },
+        {
+          "name": "Explicit vs. recursive sequence rule",
+          "count": 14
+        },
+        {
+          "name": "Fixed-point limit for convergent recurrences",
+          "count": 3
+        },
+        {
+          "name": "Boundedness inequalities",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 7.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 1,
+          "unit_number": 1,
+          "cycle_number": 1,
+          "coursebook_cycle": "1.1",
+          "cycle_title": "Sequences: Convergence and Monotony",
+          "title": "When Numbers Find Their Way Home Convergence Explained",
+          "duration_seconds": 922,
+          "file_id": "1e4073a5-998f-4ccd-8d72-8d5f95d67181",
+          "turn_count": 77,
+          "guide_section_number": "1.1",
+          "coursebook_cycle_title": "Sequences: Convergence and Monotony",
+          "key_insights": [
+            "Hi everyone, I am really happy to be here. Sequences: Convergence and Monotony is something I care about a lot. It is one of those topics that sounds a bit dry at first, but once you see what sequences can actually do, it gets really exciting really fast.",
+            "Yes, exactly. With a recursive formula, you define each element based on the ones that came before it. So instead of giving a direct formula for the nth element, you say something like, the next element equals some combination of the previous elements. You do need at least one starting value given explicitly though.",
+            "No, not at all. Those are called finite sequences. If you put a maximum value on the index, you get a sequence with a limited number of elements. So for example, e sub n equals one over n, but only for n between one and ten. That gives you a finite sequence: one, one half, one third, one fourth, all the way down to one tenth. Just ten elements.",
+            "Absolutely. Think about tracking how a forest grows over time. You start with a known number of trees, say one thousand in year one. Each year the forest grows by five percent, but you also remove seventy trees. So you can write a recursive formula: w sub n equals one point zero five times w sub n minus one, minus seventy. And that gives you the sequence of forest sizes year by year.",
+            "Oh yes, definitely. Think about the sequence we defined as d sub n equals negative one to the power of n. That gives you negative one, one, negative one, one, alternating back and forth. That sequence is not monotone at all. It goes up, then down, then up, then down. No consistent direction.",
+            "Sure. The sequence one over n is a great example. So you have one, one half, one third, one fourth, one fifth, and so on. Each element is getting smaller and smaller. As n goes to infinity, one over n gets closer and closer to zero. So the limit is zero. The sequence converges to zero.",
+            "A sequence is bounded if there is some value M such that all the sequence elements stay within a certain range. So bounded above means there is a ceiling that no element exceeds. Bounded below means there is a floor no element goes below. And a sequence is bounded if it is both.",
+            "Wow, I love that. Okay Clara, this has been such a rich conversation. Let me try to recap what we covered today. So we started with what a sequence is, an ordered collection of real numbers where each element has an index. We talked about how to define sequences, either by listing elements, using an explicit formula, or using a recursive formula. We saw the Fibonacci sequence as a beautiful recursive example. We covered finite versus infinite sequences. Then we got into monotony, which is about whether a sequence consistently increases or decreases. And finally convergence, which is about whether a sequence approaches a limit. And we learned that a monotone, bounded sequence always converges. Plus we saw how this all connects to real-world models like forest growth. Did I get that all."
+          ],
+          "highlights": [
+            {
+              "turn_index": 1,
+              "speaker": "Guest",
+              "time_sec": 21,
+              "text": "Hi everyone, I am really happy to be here. Sequences: Convergence and Monotony is something I care about a lot. It is one of those topics that sounds a bit dry at first, but once you see what sequences can actually do, it gets really exciting really fast.",
+              "matched_terms": [
+                "Sequences: Convergence and Monotony"
+              ]
+            },
+            {
+              "turn_index": 17,
+              "speaker": "Guest",
+              "time_sec": 211,
+              "text": "Yes, exactly. With a recursive formula, you define each element based on the ones that came before it. So instead of giving a direct formula for the nth element, you say something like, the next element equals some combination of the previous elements. You do need at least one starting value given explicitly though.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 27,
+              "speaker": "Guest",
+              "time_sec": 338,
+              "text": "No, not at all. Those are called finite sequences. If you put a maximum value on the index, you get a sequence with a limited number of elements. So for example, e sub n equals one over n, but only for n between one and ten. That gives you a finite sequence: one, one half, one third, one fourth, all the way down to one tenth. Just ten elements.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 31,
+              "speaker": "Guest",
+              "time_sec": 376,
+              "text": "Absolutely. Think about tracking how a forest grows over time. You start with a known number of trees, say one thousand in year one. Each year the forest grows by five percent, but you also remove seventy trees. So you can write a recursive formula: w sub n equals one point zero five times w sub n minus one, minus seventy. And that gives you the sequence of forest sizes year by year.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 43,
+              "speaker": "Guest",
+              "time_sec": 514,
+              "text": "Oh yes, definitely. Think about the sequence we defined as d sub n equals negative one to the power of n. That gives you negative one, one, negative one, one, alternating back and forth. That sequence is not monotone at all. It goes up, then down, then up, then down. No consistent direction.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 619,
+              "text": "Sure. The sequence one over n is a great example. So you have one, one half, one third, one fourth, one fifth, and so on. Each element is getting smaller and smaller. As n goes to infinity, one over n gets closer and closer to zero. So the limit is zero. The sequence converges to zero.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 63,
+              "speaker": "Guest",
+              "time_sec": 701,
+              "text": "A sequence is bounded if there is some value M such that all the sequence elements stay within a certain range. So bounded above means there is a ceiling that no element exceeds. Bounded below means there is a floor no element goes below. And a sequence is bounded if it is both.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 74,
+              "speaker": "Host",
+              "time_sec": 847,
+              "text": "Wow, I love that. Okay Clara, this has been such a rich conversation. Let me try to recap what we covered today. So we started with what a sequence is, an ordered collection of real numbers where each element has an index. We talked about how to define sequences, either by listing elements, using an explicit formula, or using a recursive formula. We saw the Fibonacci sequence as a beautiful recursive example. We covered finite versus infinite sequences. Then we got into monotony, which is about whether a sequence consistently increases or decreases. And finally convergence, which is about whether a sequence approaches a limit. And we learned that a monotone, bounded sequence always converges. Plus we saw how this all connects to real-world models like forest growth. Did I get that all.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into a topic that shows up all over mathematics and even in nature. I am talking about sequences, convergence, and monotony. Today I have Clara with me, who will guide us through Sequences: Convergence and Monotony. Clara, so glad you could join us."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.57,
+              "text": "Hi everyone, I am really happy to be here. Sequences: Convergence and Monotony is something I care about a lot. It is one of those topics that sounds a bit dry at first, but once you see what sequences can actually do, it gets really exciting really fast."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 37.02,
+              "text": "Yeah, I love that. So let us start from the very beginning. What even is a sequence, you know, in plain terms."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.72,
+              "text": "Right, so a sequence is basically an enumerated collection of real numbers. You have numbers lined up in a specific order, and each one gets a label, which we call the index. That index is a natural number, so it goes one, two, three, and so on."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.2",
+      "guide_section_id": "section-1.2",
+      "guide_section_title": "Series: Definition and Convergence",
+      "coursebook_section": "1.2 Series: Definition and Convergence",
+      "page_refs": [
+        31,
+        35
+      ],
+      "question_count": 62,
+      "mock_exam_count": 62,
+      "cycle_quiz_count": 52,
+      "mcq_count": 42,
+      "open_ended_count": 20,
+      "total_appearances": 692,
+      "top_formulas": [
+        {
+          "name": "Partial sum",
+          "count": 39
+        },
+        {
+          "name": "Necessary term (divergence) test",
+          "count": 8
+        },
+        {
+          "name": "Finite geometric series sum",
+          "count": 4
+        },
+        {
+          "name": "Infinite geometric series",
+          "count": 3
+        },
+        {
+          "name": "Telescoping partial-fraction cancellation",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 6.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 2,
+          "unit_number": 1,
+          "cycle_number": 2,
+          "coursebook_cycle": "1.2",
+          "cycle_title": "Series: Definition and Convergence",
+          "title": "When Does an Infinite Sum Finally Settle Down",
+          "duration_seconds": 679,
+          "file_id": "2a3e5762-5d8f-453e-9190-64f62b1a050a",
+          "turn_count": 67,
+          "guide_section_number": "1.2",
+          "coursebook_cycle_title": "Series: Definition and Convergence",
+          "key_insights": [
+            "Exactly. You take the first element, that is your first partial sum. Then you add the second element to get the second partial sum. Then the third, and so on. Each of those totals is called the nth partial sum, written as s sub n.",
+            "Exactly. Recursively you can write s sub n plus one equals s sub n plus a sub n plus one. Which just means the next partial sum is the current one plus the next term in the sequence. Simple but powerful.",
+            "Yes, exactly. Carl Friedrich Gauss, back in the late 1700s, figured out a closed form formula for this. The nth partial sum is n divided by two, times n plus one. So instead of adding everything up step by step, you just plug in n and get the answer directly.",
+            "Yes, this is really important. For an infinite series to even have a chance of converging, the individual terms a sub n must themselves converge to zero. We call such a sequence a null sequence.",
+            "Yeah, they are the two most classic types. An arithmetic series comes from adding up the terms of an arithmetic sequence. Remember, an arithmetic sequence has a constant difference between consecutive terms. So you get something like one, three, five, seven, and the series is the running sum of that.",
+            "Exactly. If the common ratio r has an absolute value less than one, so the terms are shrinking, then the infinite geometric series converges. If the ratio is greater than or equal to one in absolute value, it diverges.",
+            "Love that framing. Okay so let us do a quick recap for everyone listening. Today we covered what a series is, which is a sequence of partial sums formed by stepwise addition of sequence elements. We talked about sigma notation and the running index. We distinguished between finite and infinite series. We explored the Gauss formula for the sum of the first n natural numbers. We discussed convergence and divergence of infinite series. And we learned the necessary condition for convergence, that the terms must form a null sequence. We also touched on arithmetic and geometric series and their convergence behavior."
+          ],
+          "highlights": [
+            {
+              "turn_index": 5,
+              "speaker": "Guest",
+              "time_sec": 47,
+              "text": "Exactly. You take the first element, that is your first partial sum. Then you add the second element to get the second partial sum. Then the third, and so on. Each of those totals is called the nth partial sum, written as s sub n.",
+              "matched_terms": [
+                "Partial sum"
+              ]
+            },
+            {
+              "turn_index": 13,
+              "speaker": "Guest",
+              "time_sec": 127,
+              "text": "Exactly. Recursively you can write s sub n plus one equals s sub n plus a sub n plus one. Which just means the next partial sum is the current one plus the next term in the sequence. Simple but powerful.",
+              "matched_terms": [
+                "Partial sum"
+              ]
+            },
+            {
+              "turn_index": 21,
+              "speaker": "Guest",
+              "time_sec": 209,
+              "text": "Yes, exactly. Carl Friedrich Gauss, back in the late 1700s, figured out a closed form formula for this. The nth partial sum is n divided by two, times n plus one. So instead of adding everything up step by step, you just plug in n and get the answer directly.",
+              "matched_terms": [
+                "Partial sum"
+              ]
+            },
+            {
+              "turn_index": 31,
+              "speaker": "Guest",
+              "time_sec": 303,
+              "text": "Yes, this is really important. For an infinite series to even have a chance of converging, the individual terms a sub n must themselves converge to zero. We call such a sequence a null sequence.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 45,
+              "speaker": "Guest",
+              "time_sec": 443,
+              "text": "Yeah, they are the two most classic types. An arithmetic series comes from adding up the terms of an arithmetic sequence. Remember, an arithmetic sequence has a constant difference between consecutive terms. So you get something like one, three, five, seven, and the series is the running sum of that.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 496,
+              "text": "Exactly. If the common ratio r has an absolute value less than one, so the terms are shrinking, then the infinite geometric series converges. If the ratio is greater than or equal to one in absolute value, it diverges.",
+              "matched_terms": [
+                "Infinite geometric series"
+              ]
+            },
+            {
+              "turn_index": 64,
+              "speaker": "Host",
+              "time_sec": 622,
+              "text": "Love that framing. Okay so let us do a quick recap for everyone listening. Today we covered what a series is, which is a sequence of partial sums formed by stepwise addition of sequence elements. We talked about sigma notation and the running index. We distinguished between finite and infinite series. We explored the Gauss formula for the sum of the first n natural numbers. We discussed convergence and divergence of infinite series. And we learned the necessary condition for convergence, that the terms must form a null sequence. We also touched on arithmetic and geometric series and their convergence behavior.",
+              "matched_terms": [
+                "divergence"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you keep adding things up and wonder if it ever ends? That is basically what today is all about. We are diving into series, convergence, and some surprisingly elegant math. Clara, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.02,
+              "text": "Always happy to be here. And yeah, series are one of those topics that sound intimidating at first but once you get the core idea, it really clicks."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 22.47,
+              "text": "Okay so let us start from the very beginning. We have been talking about sequences in previous episodes. How does a series connect to that?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 30.12,
+              "text": "Right, so a sequence is just an ordered list of numbers. Think of it like a row of values, a one, a two, a three, and so on. A series takes that sequence and does something extra. It adds the elements up, step by step."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.3",
+      "guide_section_id": "section-1.3",
+      "guide_section_title": "Specific Sequences and Series",
+      "coursebook_section": "1.3 Specific Sequences and Series",
+      "page_refs": [
+        36,
+        40
+      ],
+      "question_count": 58,
+      "mock_exam_count": 58,
+      "cycle_quiz_count": 55,
+      "mcq_count": 45,
+      "open_ended_count": 13,
+      "total_appearances": 620,
+      "top_formulas": [
+        {
+          "name": "Ordinary annuity (nachschüssig), present value, and continuous compounding",
+          "count": 17
+        },
+        {
+          "name": "Arithmetic term (1-indexed, 0-indexed, and general anchor)",
+          "count": 14
+        },
+        {
+          "name": "Arithmetic sum (both forms) and Gauss sum",
+          "count": 6
+        },
+        {
+          "name": "Arithmetic sum",
+          "count": 5
+        },
+        {
+          "name": "Finite geometric series sum",
+          "count": 5
+        }
+      ],
+      "exam_weight_pct": 5.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 3,
+          "unit_number": 1,
+          "cycle_number": 3,
+          "coursebook_cycle": "1.3",
+          "cycle_title": "Specific Sequences and Series",
+          "title": "The Secret Numbers That Secretly Run All of Mathematics",
+          "duration_seconds": 823,
+          "file_id": "c66510dd-3eea-4dfe-8023-f8510132cd7d",
+          "turn_count": 67,
+          "guide_section_number": "1.3",
+          "coursebook_cycle_title": "Specific Sequences and Series",
+          "key_insights": [
+            "Right, so one of the most elegant ways it shows up is through a very specific sequence. You take the expression one plus one over n, raise it to the power of n, and then let n grow toward infinity. That's it. That simple-looking formula gives you e.",
+            "Exactly right. So for any natural number n, n factorial, written as n with an exclamation mark, means you multiply all the natural numbers from one up to n together. So one factorial is one, two factorial is two, three factorial is six, and it grows really fast. Seven factorial is already 5,040, and ten factorial is over three and a half million.",
+            "Next is x to the power n, as n goes to infinity. But this one has a condition: the absolute value of x must be less than one. So if x is, say, 0.5, then 0.5 to the power n gets smaller and smaller and approaches zero.",
+            "Right, it diverges. So the condition absolute value of x less than one is crucial. Moving on, the nth root of n, as n goes to infinity, equals one. That's a less obvious one.",
+            "Right. And that's an important practical consideration in mathematics and computing. Some series are elegant but slow. The Leibniz series is historically significant but not what you'd use if you needed to compute pi to a billion digits.",
+            "Exactly. A power series has infinitely many terms in general, whereas a polynomial stops at some finite degree. Power series are incredibly powerful tools in analysis because you can use them to represent and approximate all sorts of functions.",
+            "Deep connections, yes. For example, the factorial series for e is actually a special case of a power series, where you evaluate it at x equals one. There's a famous power series called the exponential series, and when you plug in x equals one, you get exactly that sum of one over k factorial. So all these things are woven together."
+          ],
+          "highlights": [
+            {
+              "turn_index": 3,
+              "speaker": "Guest",
+              "time_sec": 27,
+              "text": "Right, so one of the most elegant ways it shows up is through a very specific sequence. You take the expression one plus one over n, raise it to the power of n, and then let n grow toward infinity. That's it. That simple-looking formula gives you e.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 11,
+              "speaker": "Guest",
+              "time_sec": 141,
+              "text": "Exactly right. So for any natural number n, n factorial, written as n with an exclamation mark, means you multiply all the natural numbers from one up to n together. So one factorial is one, two factorial is two, three factorial is six, and it grows really fast. Seven factorial is already 5,040, and ten factorial is over three and a half million.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 27,
+              "speaker": "Guest",
+              "time_sec": 319,
+              "text": "Next is x to the power n, as n goes to infinity. But this one has a condition: the absolute value of x must be less than one. So if x is, say, 0.5, then 0.5 to the power n gets smaller and smaller and approaches zero.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 339,
+              "text": "Right, it diverges. So the condition absolute value of x less than one is crucial. Moving on, the nth root of n, as n goes to infinity, equals one. That's a less obvious one.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 45,
+              "speaker": "Guest",
+              "time_sec": 530,
+              "text": "Right. And that's an important practical consideration in mathematics and computing. Some series are elegant but slow. The Leibniz series is historically significant but not what you'd use if you needed to compute pi to a billion digits.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 633,
+              "text": "Exactly. A power series has infinitely many terms in general, whereas a polynomial stops at some finite degree. Power series are incredibly powerful tools in analysis because you can use them to represent and approximate all sorts of functions.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 59,
+              "speaker": "Guest",
+              "time_sec": 679,
+              "text": "Deep connections, yes. For example, the factorial series for e is actually a special case of a power series, where you evaluate it at x equals one. There's a famous power series called the exponential series, and when you plug in x equals one, you get exactly that sum of one over k factorial. So all these things are woven together.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the number 2.71828 keeps showing up everywhere in math, and most people have never even heard of it. I'm Syntea, this is Radio Syntea, and today we're diving into some of the most fascinating specific sequences and series in all of mathematics. Clara, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.59,
+              "text": "Great to be back. And yeah, that number, Euler's number e, it really is everywhere once you start looking for it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.42,
+              "text": "So let's start right there. Euler's number. I know it's approximately 2.71828, but where does it actually come from. Like what's the story."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 26.98,
+              "text": "Right, so one of the most elegant ways it shows up is through a very specific sequence. You take the expression one plus one over n, raise it to the power of n, and then let n grow toward infinity. That's it. That simple-looking formula gives you e."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.1",
+      "guide_section_id": "section-2.1",
+      "guide_section_title": "Functions and Their Properties",
+      "coursebook_section": "2.1 Functions and Their Properties",
+      "page_refs": [
+        43,
+        65
+      ],
+      "question_count": 70,
+      "mock_exam_count": 70,
+      "cycle_quiz_count": 49,
+      "mcq_count": 39,
+      "open_ended_count": 31,
+      "total_appearances": 717,
+      "top_formulas": [
+        {
+          "name": "Even and odd symmetry tests",
+          "count": 25
+        },
+        {
+          "name": "Natural domain restrictions",
+          "count": 17
+        },
+        {
+          "name": "Composition",
+          "count": 15
+        },
+        {
+          "name": "Intermediate Value Theorem (IVT / Nullstellensatz) and Bisection",
+          "count": 7
+        },
+        {
+          "name": "Injectivity, surjectivity, and domain/range swap",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 6.4,
+      "radio_podcasts": [
+        {
+          "episode_number": 4,
+          "unit_number": 2,
+          "cycle_number": 1,
+          "coursebook_cycle": "2.1",
+          "cycle_title": "Functions and Their Properties",
+          "title": "Math Is Everywhere Functions Hidden in Daily Life",
+          "duration_seconds": 679,
+          "file_id": "7acfa994-f74f-4de1-88f8-02622ad60e93",
+          "turn_count": 71,
+          "guide_section_number": "2.1",
+          "coursebook_cycle_title": "Functions and Their Properties",
+          "key_insights": [
+            "Okay so a function is basically a rule. A mapping rule, to be precise. It takes elements from one set and assigns them to elements in another set. And the key thing, the really important thing, is that this assignment has to be unique. One input, one output. Always.",
+            "Yes, that is totally fine. So if you have inputs 3 and 4, both can map to the same output. That does not break the function rule. What breaks it is if one input maps to two different outputs at the same time.",
+            "Yes, good catch. The co-domain is the broader set where outputs could land. The image is only the outputs that actually do get produced. So the image is always a subset of the co-domain, but it might be smaller.",
+            "Because the behavior of a function can change depending on what sets you are working with. The same formula can have very different properties if the domain or co-domain changes. So you need all three things. The domain, the co-domain, and the rule.",
+            "That is a lovely way to think about it. It is mathematically the simplest function you can have. But it is incredibly important in theory.",
+            "Yes, and this is a great real-world example. So imagine someone is measuring the temperature outside every hour for a week. The times of measurement form the domain. So the domain would be something like day 1 at midnight, day 1 at 1am, day 1 at 2am, all the way through day 7 at 11pm.",
+            "Alright, let us do a quick recap for everyone listening. So a function is a mapping rule that assigns each element from the domain exactly one element from the co-domain. The input is called the argument or pre-image, and the output is the function value or image. The domain and the co-domain must both be specified for a function to be fully defined. The image of f is the set of all actual outputs, which can be smaller than the co-domain. Multiple inputs can share the same output, but one input cannot produce two different outputs. And we looked at three special functions. The identity function which maps everything to itself, the constant function which always gives the same output, and the absolute value function which turns negatives into positives."
+          ],
+          "highlights": [
+            {
+              "turn_index": 3,
+              "speaker": "Guest",
+              "time_sec": 35,
+              "text": "Okay so a function is basically a rule. A mapping rule, to be precise. It takes elements from one set and assigns them to elements in another set. And the key thing, the really important thing, is that this assignment has to be unique. One input, one output. Always.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 148,
+              "text": "Yes, that is totally fine. So if you have inputs 3 and 4, both can map to the same output. That does not break the function rule. What breaks it is if one input maps to two different outputs at the same time.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 23,
+              "speaker": "Guest",
+              "time_sec": 211,
+              "text": "Yes, good catch. The co-domain is the broader set where outputs could land. The image is only the outputs that actually do get produced. So the image is always a subset of the co-domain, but it might be smaller.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 35,
+              "speaker": "Guest",
+              "time_sec": 312,
+              "text": "Because the behavior of a function can change depending on what sets you are working with. The same formula can have very different properties if the domain or co-domain changes. So you need all three things. The domain, the co-domain, and the rule.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 367,
+              "text": "That is a lovely way to think about it. It is mathematically the simplest function you can have. But it is incredibly important in theory.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 452,
+              "text": "Yes, and this is a great real-world example. So imagine someone is measuring the temperature outside every hour for a week. The times of measurement form the domain. So the domain would be something like day 1 at midnight, day 1 at 1am, day 1 at 2am, all the way through day 7 at 11pm.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 68,
+              "speaker": "Host",
+              "time_sec": 615,
+              "text": "Alright, let us do a quick recap for everyone listening. So a function is a mapping rule that assigns each element from the domain exactly one element from the co-domain. The input is called the argument or pre-image, and the output is the function value or image. The domain and the co-domain must both be specified for a function to be fully defined. The image of f is the set of all actual outputs, which can be smaller than the co-domain. Multiple inputs can share the same output, but one input cannot produce two different outputs. And we looked at three special functions. The identity function which maps everything to itself, the constant function which always gives the same output, and the absolute value function which turns negatives into positives.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might sound simple but really is not. Every time you check the temperature outside, are you actually doing math. That is what we are digging into today on Radio Syntea, and the answer, spoiler alert, is yes. We are talking about functions, their properties, and all the vocabulary that comes with them. Clara, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.72,
+              "text": "Always happy to be here. And I love that opening because it is so true. Functions are everywhere, and most people just do not realize it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.87,
+              "text": "Right, so let us start from the very beginning. What even is a function, in plain terms."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.57,
+              "text": "Okay so a function is basically a rule. A mapping rule, to be precise. It takes elements from one set and assigns them to elements in another set. And the key thing, the really important thing, is that this assignment has to be unique. One input, one output. Always."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.2",
+      "guide_section_id": "section-2.2",
+      "guide_section_title": "Exponential and Logarithmic Functions",
+      "coursebook_section": "2.2 Exponential and Logarithmic Functions",
+      "page_refs": [
+        66,
+        75
+      ],
+      "question_count": 57,
+      "mock_exam_count": 57,
+      "cycle_quiz_count": 54,
+      "mcq_count": 44,
+      "open_ended_count": 13,
+      "total_appearances": 564,
+      "top_formulas": [
+        {
+          "name": "Exponential base recovery from two points",
+          "count": 23
+        },
+        {
+          "name": "Solve exponential time",
+          "count": 21
+        },
+        {
+          "name": "Discrete-continuous growth equivalence",
+          "count": 4
+        },
+        {
+          "name": "Change-of-base formula",
+          "count": 3
+        },
+        {
+          "name": "Discrete exponential model",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 5.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 5,
+          "unit_number": 2,
+          "cycle_number": 2,
+          "coursebook_cycle": "2.2",
+          "cycle_title": "Exponential and Logarithmic Functions",
+          "title": "The Hidden Math Behind Viruses Money and Population Growth",
+          "duration_seconds": 779,
+          "file_id": "287fea9c-c9c1-458e-b573-0c6b6190d948",
+          "turn_count": 73,
+          "guide_section_number": "2.2",
+          "coursebook_cycle_title": "Exponential and Logarithmic Functions",
+          "key_insights": [
+            "Yeah, actually there is one very important case to watch out for. If a equals one, then a to the x is just one to the x, which is always one no matter what x is. So you just get the constant function f of x equals one.",
+            "Yes, so in the example the companion function is g of x equals three to the negative x, which is the same as one divided by three to the x. That one goes in the opposite direction. As x increases, the output shrinks. So it is strictly monotonically decreasing.",
+            "Exactly right. Strictly monotonically increasing means if x one is less than x two, then f of x one is strictly less than f of x two. No ties allowed.",
+            "Yeah, this is one of those things that is really cool to think about. No matter how large x gets, three to the x in the denominator just keeps growing, making the whole fraction smaller and smaller. But it never reaches zero because three to the x is always finite and positive, so one divided by it is always a tiny but positive number.",
+            "So since the exponential function maps all real numbers to the positive reals, the inverse, the logarithm, maps the positive reals back to all real numbers. So the domain of the logarithm is strictly positive real numbers, not zero, not negative. And the range is all of the real numbers.",
+            "So because the logarithm is the inverse of the exponential, its graph is a reflection of the exponential graph across the line y equals x. So where the exponential starts very flat near the x-axis and then shoots up, the logarithm starts growing quickly near x equals zero and then slows down. It increases, but more and more gradually.",
+            "So e comes up naturally, no pun intended, in so many areas of mathematics and science. Continuous growth processes, differential equations, probability, finance. When you describe something growing at a rate proportional to its current size, e just appears automatically in the solution.",
+            "That is a great summary. And monotonicity itself comes with four flavors, increasing, strictly increasing, decreasing, strictly decreasing, each defined by comparing outputs for pairs of inputs x one and x two in an interval."
+          ],
+          "highlights": [
+            {
+              "turn_index": 7,
+              "speaker": "Guest",
+              "time_sec": 80,
+              "text": "Yeah, actually there is one very important case to watch out for. If a equals one, then a to the x is just one to the x, which is always one no matter what x is. So you just get the constant function f of x equals one.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 162,
+              "text": "Yes, so in the example the companion function is g of x equals three to the negative x, which is the same as one divided by three to the x. That one goes in the opposite direction. As x increases, the output shrinks. So it is strictly monotonically decreasing.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 21,
+              "speaker": "Guest",
+              "time_sec": 222,
+              "text": "Exactly right. Strictly monotonically increasing means if x one is less than x two, then f of x one is strictly less than f of x two. No ties allowed.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 31,
+              "speaker": "Guest",
+              "time_sec": 325,
+              "text": "Yeah, this is one of those things that is really cool to think about. No matter how large x gets, three to the x in the denominator just keeps growing, making the whole fraction smaller and smaller. But it never reaches zero because three to the x is always finite and positive, so one divided by it is always a tiny but positive number.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 45,
+              "speaker": "Guest",
+              "time_sec": 466,
+              "text": "So since the exponential function maps all real numbers to the positive reals, the inverse, the logarithm, maps the positive reals back to all real numbers. So the domain of the logarithm is strictly positive real numbers, not zero, not negative. And the range is all of the real numbers.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 49,
+              "speaker": "Guest",
+              "time_sec": 498,
+              "text": "So because the logarithm is the inverse of the exponential, its graph is a reflection of the exponential graph across the line y equals x. So where the exponential starts very flat near the x-axis and then shoots up, the logarithm starts growing quickly near x equals zero and then slows down. It increases, but more and more gradually.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 566,
+              "text": "So e comes up naturally, no pun intended, in so many areas of mathematics and science. Continuous growth processes, differential equations, probability, finance. When you describe something growing at a rate proportional to its current size, e just appears automatically in the solution.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 67,
+              "speaker": "Guest",
+              "time_sec": 679,
+              "text": "That is a great summary. And monotonicity itself comes with four flavors, increasing, strictly increasing, decreasing, strictly decreasing, each defined by comparing outputs for pairs of inputs x one and x two in an interval.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the fact that something as simple as a constant raised to a power can describe how viruses spread, how money grows, how populations boom and crash. Today on Radio Syntea we are diving into exponential and logarithmic functions, and Clara is here to break it all down for us."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.97,
+              "text": "Yeah, and I love that you started with that, because I think a lot of people hear the word exponential and just think, oh, that sounds complicated. But really, the core idea is so clean and elegant."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.92,
+              "text": "Right, so let's start from the very beginning. What exactly is an exponential function, like in formal terms."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 30.16,
+              "text": "So a general exponential function has the form f of x equals a to the power of x, where a is a constant positive base, so a is a positive real number, and x is the exponent, which can be any real number. The output is always a positive real number, never zero, never negative."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.3",
+      "guide_section_id": "section-2.3",
+      "guide_section_title": "Trigonometric Functions",
+      "coursebook_section": "2.3 Trigonometric Functions",
+      "page_refs": [
+        76,
+        86
+      ],
+      "question_count": 54,
+      "mock_exam_count": 54,
+      "cycle_quiz_count": 53,
+      "mcq_count": 43,
+      "open_ended_count": 11,
+      "total_appearances": 588,
+      "top_formulas": [
+        {
+          "name": "Pythagorean identity",
+          "count": 19
+        },
+        {
+          "name": "General cosine and tangent equation solutions",
+          "count": 15
+        },
+        {
+          "name": "Degree-radian conversion and exact unit-circle values",
+          "count": 10
+        },
+        {
+          "name": "Quotient and Pythagorean secant/cosecant identities",
+          "count": 5
+        },
+        {
+          "name": "General sine solutions",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 5.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 6,
+          "unit_number": 2,
+          "cycle_number": 3,
+          "coursebook_cycle": "2.3",
+          "cycle_title": "Trigonometric Functions",
+          "title": "Unlocking the Universe With a Simple Circle",
+          "duration_seconds": 748,
+          "file_id": "670d7b3c-24d7-4ca3-8661-7da03b099d61",
+          "turn_count": 71,
+          "guide_section_number": "2.3",
+          "coursebook_cycle_title": "Trigonometric Functions",
+          "key_insights": [
+            "Yeah, and this definition is much more powerful because it works for any angle, not just the ones you can fit in a right triangle. You can go all the way around the circle, more than once even, and the definition still holds.",
+            "Sure. So radians are really just a different way of measuring angles, but instead of dividing a full rotation into 360 arbitrary pieces, you measure the actual arc length on the unit circle. Because the radius is one, the arc length and the angle are basically the same number.",
+            "Yeah, and this is where the unit circle definition really helps. Because you can see visually that for angles between pi over two and pi, so between 90 and 180 degrees, your point P is on the left side of the y-axis. So the x-coordinate is negative, and cosine is the x-coordinate, so of course it is negative.",
+            "Precisely. And the third property comes from the Pythagorean theorem. Since P is on a circle of radius one, and its coordinates are cosine x and sine x, we get the identity: sine squared x plus cosine squared x equals one. Always, for any x.",
+            "Exactly right. Because sine is periodic, there are infinitely many angles that give the same sine value. So to define a proper inverse function, we have to restrict the domain of sine to a range where it is one to one.",
+            "Tangent is restricted to the open interval from negative pi over two to pi over two, the same range as arcsine but open, meaning the endpoints are not included, because tangent is not defined at those endpoints. On that interval tangent is strictly increasing, so we get a valid inverse called arctangent.",
+            "And we pulled out the three key properties: values bounded between negative one and one, periodicity with period two pi, and the Pythagorean identity sine squared plus cosine squared equals one."
+          ],
+          "highlights": [
+            {
+              "turn_index": 9,
+              "speaker": "Guest",
+              "time_sec": 99,
+              "text": "Yeah, and this definition is much more powerful because it works for any angle, not just the ones you can fit in a right triangle. You can go all the way around the circle, more than once even, and the definition still holds.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 11,
+              "speaker": "Guest",
+              "time_sec": 123,
+              "text": "Sure. So radians are really just a different way of measuring angles, but instead of dividing a full rotation into 360 arbitrary pieces, you measure the actual arc length on the unit circle. Because the radius is one, the arc length and the angle are basically the same number.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 25,
+              "speaker": "Guest",
+              "time_sec": 254,
+              "text": "Yeah, and this is where the unit circle definition really helps. Because you can see visually that for angles between pi over two and pi, so between 90 and 180 degrees, your point P is on the left side of the y-axis. So the x-coordinate is negative, and cosine is the x-coordinate, so of course it is negative.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 31,
+              "speaker": "Guest",
+              "time_sec": 324,
+              "text": "Precisely. And the third property comes from the Pythagorean theorem. Since P is on a circle of radius one, and its coordinates are cosine x and sine x, we get the identity: sine squared x plus cosine squared x equals one. Always, for any x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 431,
+              "text": "Exactly right. Because sine is periodic, there are infinitely many angles that give the same sine value. So to define a proper inverse function, we have to restrict the domain of sine to a range where it is one to one.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 520,
+              "text": "Tangent is restricted to the open interval from negative pi over two to pi over two, the same range as arcsine but open, meaning the endpoints are not included, because tangent is not defined at those endpoints. On that interval tangent is strictly increasing, so we get a valid inverse called arctangent.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 65,
+              "speaker": "Guest",
+              "time_sec": 661,
+              "text": "And we pulled out the three key properties: values bounded between negative one and one, periodicity with period two pi, and the Pythagorean identity sine squared plus cosine squared equals one.",
+              "matched_terms": [
+                "Pythagorean identity"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind every time, the fact that a simple circle with radius one can explain so much of mathematics and physics. That circle is basically the foundation of today's topic, trigonometric functions, and I have Clara here with me to break it all down."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.32,
+              "text": "Yeah, and it really is one of those beautiful ideas in math where something so simple, just a circle, gives you this incredibly rich set of tools."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 19.52,
+              "text": "So let's start right at the beginning. The unit circle. What exactly is it and why does it matter so much here."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 25.59,
+              "text": "Right, so the unit circle is just a circle with a radius of exactly one, and its center sits right at the coordinate origin, so at the point zero zero. That is it. That is the whole setup."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.1",
+      "guide_section_id": "section-3.1",
+      "guide_section_title": "First Derivative and Power Rule",
+      "coursebook_section": "3.1 First Derivative and Power Rule",
+      "page_refs": [
+        90,
+        94
+      ],
+      "question_count": 69,
+      "mock_exam_count": 69,
+      "cycle_quiz_count": 55,
+      "mcq_count": 46,
+      "open_ended_count": 23,
+      "total_appearances": 844,
+      "top_formulas": [
+        {
+          "name": "Derivative definition",
+          "count": 25
+        },
+        {
+          "name": "Tangent line and normal line at $x_0$",
+          "count": 20
+        },
+        {
+          "name": "Trigonometric and inverse-trig (arc) derivatives",
+          "count": 8
+        },
+        {
+          "name": "Power rule",
+          "count": 8
+        },
+        {
+          "name": "One-sided derivatives and piecewise differentiability test",
+          "count": 4
+        }
+      ],
+      "exam_weight_pct": 7.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 7,
+          "unit_number": 3,
+          "cycle_number": 1,
+          "coursebook_cycle": "3.1",
+          "cycle_title": "First Derivative and Power Rule",
+          "title": "Zoom In The Secret Power of First Derivatives Revealed",
+          "duration_seconds": 693,
+          "file_id": "99bd178c-4666-4ed6-ba1c-6230e08eaa2e",
+          "turn_count": 89,
+          "guide_section_number": "3.1",
+          "coursebook_cycle_title": "First Derivative and Power Rule",
+          "key_insights": [
+            "You know that moment when you zoom in so close on something that it completely changes what you see? That is basically what calculus does to curves, and today we are talking about exactly that. First derivatives, the power rule, secants, tangents — Clara, let's get into it.",
+            "Right, and there the slope is negative one third. So for every unit you go to the right, the function actually decreases by one third of a unit. Same process with the difference quotient, and you get negative one third again.",
+            "Yes, and this is where students sometimes get confused, so it is worth being clear. The difference quotient is delta y over delta x, that is your approximation. The differential quotient is the limit of that as delta x goes to zero. Written as dy over dx.",
+            "Yeah, there is, and it is one of the most useful tools in calculus. It is called the power rule.",
+            "Right, that is the whole point. The power rule is derived from the limit definition, but once you have it, you do not need to go through that process every single time.",
+            "Mhm. And one more handy thing — if you have a constant multiplied by a function, you just keep the constant and differentiate the function. So the derivative of 3 times x squared is 3 times the derivative of x squared, which is 3 times 2x, so 6x.",
+            "Exactly. And this is valid for trees older than 20 years, based on the model. It is a lovely example of how the slope and the derivative are not just abstract math, they have real meaning.",
+            "Clara, this has been so clear. Honestly every time we talk through these concepts it just gets more intuitive. Alright, so to recap for everyone listening: we covered the difference quotient as a way to measure slope, the secant as a geometric approximation tool, the transition from secant to tangent as delta x approaches zero, the definition of the first derivative via the differential quotient, differentiability conditions, and the power rule as a practical shortcut. A lot in one episode. Thank you so much Clara for breaking it all down so naturally."
+          ],
+          "highlights": [
+            {
+              "turn_index": 0,
+              "speaker": "Host",
+              "time_sec": 0,
+              "text": "You know that moment when you zoom in so close on something that it completely changes what you see? That is basically what calculus does to curves, and today we are talking about exactly that. First derivatives, the power rule, secants, tangents — Clara, let's get into it.",
+              "matched_terms": [
+                "Power rule"
+              ]
+            },
+            {
+              "turn_index": 17,
+              "speaker": "Guest",
+              "time_sec": 156,
+              "text": "Right, and there the slope is negative one third. So for every unit you go to the right, the function actually decreases by one third of a unit. Same process with the difference quotient, and you get negative one third again.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 33,
+              "speaker": "Guest",
+              "time_sec": 266,
+              "text": "Yes, and this is where students sometimes get confused, so it is worth being clear. The difference quotient is delta y over delta x, that is your approximation. The differential quotient is the limit of that as delta x goes to zero. Written as dy over dx.",
+              "matched_terms": [
+                "differential"
+              ]
+            },
+            {
+              "turn_index": 43,
+              "speaker": "Guest",
+              "time_sec": 338,
+              "text": "Yeah, there is, and it is one of the most useful tools in calculus. It is called the power rule.",
+              "matched_terms": [
+                "Power rule"
+              ]
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 389,
+              "text": "Right, that is the whole point. The power rule is derived from the limit definition, but once you have it, you do not need to go through that process every single time.",
+              "matched_terms": [
+                "Power rule"
+              ]
+            },
+            {
+              "turn_index": 59,
+              "speaker": "Guest",
+              "time_sec": 447,
+              "text": "Mhm. And one more handy thing — if you have a constant multiplied by a function, you just keep the constant and differentiate the function. So the derivative of 3 times x squared is 3 times the derivative of x squared, which is 3 times 2x, so 6x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 75,
+              "speaker": "Guest",
+              "time_sec": 585,
+              "text": "Exactly. And this is valid for trees older than 20 years, based on the model. It is a lovely example of how the slope and the derivative are not just abstract math, they have real meaning.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 86,
+              "speaker": "Host",
+              "time_sec": 649,
+              "text": "Clara, this has been so clear. Honestly every time we talk through these concepts it just gets more intuitive. Alright, so to recap for everyone listening: we covered the difference quotient as a way to measure slope, the secant as a geometric approximation tool, the transition from secant to tangent as delta x approaches zero, the definition of the first derivative via the differential quotient, differentiability conditions, and the power rule as a practical shortcut. A lot in one episode. Thank you so much Clara for breaking it all down so naturally.",
+              "matched_terms": [
+                "differential",
+                "Power rule"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that moment when you zoom in so close on something that it completely changes what you see? That is basically what calculus does to curves, and today we are talking about exactly that. First derivatives, the power rule, secants, tangents — Clara, let's get into it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.52,
+              "text": "Yeah, let's do it. This is honestly one of those topics where once it clicks, you see math so differently. So where do you want to start?"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 16.84,
+              "text": "Let's start from the very beginning. So when we talk about the slope of a function, what does that even mean for something that is not a straight line?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.97,
+              "text": "Right, so that is the key question. For a straight line, it is simple. You have a function like f of x equals a times x plus b, and the slope is just a. That is it. You can read it right off."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.2",
+      "guide_section_id": "section-3.2",
+      "guide_section_title": "Differentiation Rules and Higher Derivatives",
+      "coursebook_section": "3.2 Differentiation Rules and Higher Derivatives",
+      "page_refs": [
+        95,
+        105
+      ],
+      "question_count": 45,
+      "mock_exam_count": 45,
+      "cycle_quiz_count": 45,
+      "mcq_count": 36,
+      "open_ended_count": 9,
+      "total_appearances": 445,
+      "top_formulas": [
+        {
+          "name": "Chain rule (Leibniz and multi-layer forms)",
+          "count": 14
+        },
+        {
+          "name": "Derivative of the inverse function",
+          "count": 9
+        },
+        {
+          "name": "Chain rule",
+          "count": 7
+        },
+        {
+          "name": "Quotient rule",
+          "count": 6
+        },
+        {
+          "name": "Higher-order derivatives and polynomial annihilation",
+          "count": 5
+        }
+      ],
+      "exam_weight_pct": 4.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 8,
+          "unit_number": 3,
+          "cycle_number": 2,
+          "coursebook_cycle": "3.2",
+          "cycle_title": "Differentiation Rules and Higher Derivatives",
+          "title": "Math Humbles You Mastering Differentiation Rules and Higher Derivatives",
+          "duration_seconds": 768,
+          "file_id": "de596e91-c1a6-4d58-a384-306433d45ab6",
+          "turn_count": 77,
+          "guide_section_number": "3.2",
+          "coursebook_cycle_title": "Differentiation Rules and Higher Derivatives",
+          "key_insights": [
+            "Right, so that is where the summation rule comes in. And the good news is it is probably the most intuitive of all the rules. If you have a function that is a sum of several smaller functions, you just differentiate each one separately and then add those derivatives back together.",
+            "Yeah, you just rewrite root x as x to the power of one half. Then apply the power rule. Three times one half is one point five, and the exponent becomes negative one half. So you get one point five divided by root x.",
+            "Good one. So f1 is three quarters x to the fourth, and its derivative is three x cubed. f2 is sin x, and its derivative is cos x. So the product rule gives you three x cubed times sin x, plus three quarters x to the fourth times cos x.",
+            "That is the quotient rule, and it is where things get a little more involved. If f of x is f1 of x divided by f2 of x, where f2 is not zero, the derivative is not just the derivative of f1 over the derivative of f2. You need a specific formula.",
+            "The numerator of f prime is f2 times f1 prime, minus f1 times f2 prime. And the denominator is f2 squared. So it is like a structured formula you have to follow carefully.",
+            "Exactly those kinds. So if you have f of x equals g of h of x, the chain rule says f prime is g prime evaluated at h of x, times h prime of x. You differentiate the outer function first, leaving the inner one intact, and then multiply by the derivative of the inner function.",
+            "So to recap these four rules, we have summation, where you just differentiate term by term. Product rule, which is prime second plus first prime. Quotient rule, denominator times numerator prime minus numerator times denominator prime, all over denominator squared. And chain rule, outer prime times inner prime.",
+            "That is such a nice way to connect the math to something tangible. Okay so to wrap up, let me just run through everything we covered today. We started with the summation rule, where you differentiate each term separately and add them up. Then the product rule, where you take derivative of first times second, plus first times derivative of second. The quotient rule, which follows that careful structure of denominator times numerator prime minus numerator times denominator prime, divided by denominator squared. Then the chain rule for composite functions, outer derivative times inner derivative. And finally, higher derivatives, where you just keep differentiating and they give you information about rates of rates of change, concavity, and things like acceleration."
+          ],
+          "highlights": [
+            {
+              "turn_index": 3,
+              "speaker": "Guest",
+              "time_sec": 33,
+              "text": "Right, so that is where the summation rule comes in. And the good news is it is probably the most intuitive of all the rules. If you have a function that is a sum of several smaller functions, you just differentiate each one separately and then add those derivatives back together.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 13,
+              "speaker": "Guest",
+              "time_sec": 120,
+              "text": "Yeah, you just rewrite root x as x to the power of one half. Then apply the power rule. Three times one half is one point five, and the exponent becomes negative one half. So you get one point five divided by root x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 27,
+              "speaker": "Guest",
+              "time_sec": 251,
+              "text": "Good one. So f1 is three quarters x to the fourth, and its derivative is three x cubed. f2 is sin x, and its derivative is cos x. So the product rule gives you three x cubed times sin x, plus three quarters x to the fourth times cos x.",
+              "matched_terms": [
+                "Product rule"
+              ]
+            },
+            {
+              "turn_index": 37,
+              "speaker": "Guest",
+              "time_sec": 344,
+              "text": "That is the quotient rule, and it is where things get a little more involved. If f of x is f1 of x divided by f2 of x, where f2 is not zero, the derivative is not just the derivative of f1 over the derivative of f2. You need a specific formula.",
+              "matched_terms": [
+                "Quotient rule"
+              ]
+            },
+            {
+              "turn_index": 39,
+              "speaker": "Guest",
+              "time_sec": 363,
+              "text": "The numerator of f prime is f2 times f1 prime, minus f1 times f2 prime. And the denominator is f2 squared. So it is like a structured formula you have to follow carefully.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 53,
+              "speaker": "Guest",
+              "time_sec": 500,
+              "text": "Exactly those kinds. So if you have f of x equals g of h of x, the chain rule says f prime is g prime evaluated at h of x, times h prime of x. You differentiate the outer function first, leaving the inner one intact, and then multiply by the derivative of the inner function.",
+              "matched_terms": [
+                "Chain rule"
+              ]
+            },
+            {
+              "turn_index": 62,
+              "speaker": "Host",
+              "time_sec": 582,
+              "text": "So to recap these four rules, we have summation, where you just differentiate term by term. Product rule, which is prime second plus first prime. Quotient rule, denominator times numerator prime minus numerator times denominator prime, all over denominator squared. And chain rule, outer prime times inner prime.",
+              "matched_terms": [
+                "Quotient rule",
+                "Product rule",
+                "Chain rule"
+              ]
+            },
+            {
+              "turn_index": 74,
+              "speaker": "Host",
+              "time_sec": 699,
+              "text": "That is such a nice way to connect the math to something tangible. Okay so to wrap up, let me just run through everything we covered today. We started with the summation rule, where you differentiate each term separately and add them up. Then the product rule, where you take derivative of first times second, plus first times derivative of second. The quotient rule, which follows that careful structure of denominator times numerator prime minus numerator times denominator prime, divided by denominator squared. Then the chain rule for composite functions, outer derivative times inner derivative. And finally, higher derivatives, where you just keep differentiating and they give you information about rates of rates of change, concavity, and things like acceleration.",
+              "matched_terms": [
+                "Quotient rule",
+                "Product rule",
+                "Chain rule"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you think you can just multiply derivatives like you multiply numbers, and then math just completely humbles you. Yeah, that is basically what today is all about. We are diving into differentiation rules and higher derivatives, and Clara is here to make sense of all of it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.67,
+              "text": "Ha, yeah, that humbling moment is real. And honestly, it catches a lot of students off guard. So I am glad we are tackling this properly today."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.02,
+              "text": "Let's start from the top. So, um, we already know how to differentiate basic functions individually, right. But what happens when a function is made up of several pieces added together."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.86,
+              "text": "Right, so that is where the summation rule comes in. And the good news is it is probably the most intuitive of all the rules. If you have a function that is a sum of several smaller functions, you just differentiate each one separately and then add those derivatives back together."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.3",
+      "guide_section_id": "section-3.3",
+      "guide_section_title": "Taylor Series and Taylor Polynomial",
+      "coursebook_section": "3.3 Taylor Series and Taylor Polynomial",
+      "page_refs": [
+        106,
+        110
+      ],
+      "question_count": 52,
+      "mock_exam_count": 52,
+      "cycle_quiz_count": 49,
+      "mcq_count": 39,
+      "open_ended_count": 13,
+      "total_appearances": 536,
+      "top_formulas": [
+        {
+          "name": "Standard Maclaurin series library (a = 0)",
+          "count": 24
+        },
+        {
+          "name": "Taylor polynomial",
+          "count": 16
+        },
+        {
+          "name": "Lagrange remainder theorem and error bound",
+          "count": 9
+        },
+        {
+          "name": "Generalized binomial coefficient and arctan Maclaurin series",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 4.8,
+      "radio_podcasts": [
+        {
+          "episode_number": 9,
+          "unit_number": 3,
+          "cycle_number": 3,
+          "coursebook_cycle": "3.3",
+          "cycle_title": "Taylor Series and Taylor Polynomial",
+          "title": "How Your Calculator Secretly Uses Infinite Polynomials",
+          "duration_seconds": 809,
+          "file_id": "4e2d120f-9de2-47da-9e44-e94ad66a1f81",
+          "turn_count": 73,
+          "guide_section_number": "3.3",
+          "coursebook_cycle_title": "Taylor Series and Taylor Polynomial",
+          "key_insights": [
+            "Exactly. And the answer is yes, we can. The trick is to represent those complicated functions as something called a power series. So a power series is basically an infinite sum that looks like a polynomial, but it goes on forever. You have a naught plus a one times x plus a two times x squared plus a three times x cubed, and so on.",
+            "Yeah. Now differentiate again, and you get two times one times a two, plus three times two times a three times x, plus four times three times a four times x squared. Differentiate a third time and you get three times two times one times a three, plus four times three times two times a four times x. And the fourth derivative is just four times three times two times one times a four.",
+            "Exactly. The nth degree Taylor polynomial is just the partial sum up to the nth term. So you stop at k equals n. It is still in that same form, the k-th derivative at zero divided by k factorial times x to the k, but you only sum from k equals zero up to k equals n.",
+            "So here is the thing. The Taylor series is expanded around a specific point, in our case x equals zero. And the approximation by the Taylor polynomial is most accurate right at that point. The further you move away from zero, the less accurate the polynomial tends to be.",
+            "Sure. So think about something like the exponential function, e to the x. One of the reasons it is such a favorite example is that every derivative of e to the x is just e to the x again. So the k-th derivative of e to the x is always e to the x.",
+            "Because sine is an odd function. It has that symmetry where sine of negative x equals negative sine of x. When you work out the derivatives of sine at zero, the even derivatives all equal zero. So those coefficients vanish. Only the odd ones survive.",
+            "Perfect summary. And then the Taylor series is the full infinite version of that. And the Taylor polynomial is the truncated version, stopped at degree n.",
+            "Smooth is exactly the right word. Mathematicians call these smooth functions or analytic functions, depending on the precise conditions. But for the kinds of functions you typically encounter in applied math or physics, this is not usually a problem."
+          ],
+          "highlights": [
+            {
+              "turn_index": 3,
+              "speaker": "Guest",
+              "time_sec": 44,
+              "text": "Exactly. And the answer is yes, we can. The trick is to represent those complicated functions as something called a power series. So a power series is basically an infinite sum that looks like a polynomial, but it goes on forever. You have a naught plus a one times x plus a two times x squared plus a three times x cubed, and so on.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 11,
+              "speaker": "Guest",
+              "time_sec": 131,
+              "text": "Yeah. Now differentiate again, and you get two times one times a two, plus three times two times a three times x, plus four times three times a four times x squared. Differentiate a third time and you get three times two times one times a three, plus four times three times two times a four times x. And the fourth derivative is just four times three times two times one times a four.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 25,
+              "speaker": "Guest",
+              "time_sec": 283,
+              "text": "Exactly. The nth degree Taylor polynomial is just the partial sum up to the nth term. So you stop at k equals n. It is still in that same form, the k-th derivative at zero divided by k factorial times x to the k, but you only sum from k equals zero up to k equals n.",
+              "matched_terms": [
+                "Taylor polynomial"
+              ]
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 312,
+              "text": "So here is the thing. The Taylor series is expanded around a specific point, in our case x equals zero. And the approximation by the Taylor polynomial is most accurate right at that point. The further you move away from zero, the less accurate the polynomial tends to be.",
+              "matched_terms": [
+                "Taylor polynomial"
+              ]
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 438,
+              "text": "Sure. So think about something like the exponential function, e to the x. One of the reasons it is such a favorite example is that every derivative of e to the x is just e to the x again. So the k-th derivative of e to the x is always e to the x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 540,
+              "text": "Because sine is an odd function. It has that symmetry where sine of negative x equals negative sine of x. When you work out the derivatives of sine at zero, the even derivatives all equal zero. So those coefficients vanish. Only the odd ones survive.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 599,
+              "text": "Perfect summary. And then the Taylor series is the full infinite version of that. And the Taylor polynomial is the truncated version, stopped at degree n.",
+              "matched_terms": [
+                "Taylor polynomial"
+              ]
+            },
+            {
+              "turn_index": 67,
+              "speaker": "Guest",
+              "time_sec": 710,
+              "text": "Smooth is exactly the right word. Mathematicians call these smooth functions or analytic functions, depending on the precise conditions. But for the kinds of functions you typically encounter in applied math or physics, this is not usually a problem.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what your pocket calculator is doing when you ask it for the sine of some angle? It is not doing geometry. It is doing something way more clever, and today we are getting into exactly that. I am talking about Taylor series and Taylor polynomials, and Clara is here with us again. Let us just dive right in."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.47,
+              "text": "Yeah, let us do it. So the whole starting point is actually a really practical one. Polynomials are easy. I mean, truly easy to work with. You can differentiate them, you can calculate them, they are just sums of powers of x. But things like sine or cosine or the exponential function, those are much harder to compute directly."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 38.47,
+              "text": "Right, so the idea is, can we somehow fake those harder functions using polynomials?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 43.77,
+              "text": "Exactly. And the answer is yes, we can. The trick is to represent those complicated functions as something called a power series. So a power series is basically an infinite sum that looks like a polynomial, but it goes on forever. You have a naught plus a one times x plus a two times x squared plus a three times x cubed, and so on."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.4",
+      "guide_section_id": "section-3.4",
+      "guide_section_title": "Curve Sketching",
+      "coursebook_section": "3.4 Curve Sketching",
+      "page_refs": [
+        111,
+        116
+      ],
+      "question_count": 52,
+      "mock_exam_count": 52,
+      "cycle_quiz_count": 52,
+      "mcq_count": 43,
+      "open_ended_count": 9,
+      "total_appearances": 528,
+      "top_formulas": [
+        {
+          "name": "Stationary inflection point (Terrassenpunkt) and higher-order k-test",
+          "count": 23
+        },
+        {
+          "name": "Necessary extremum condition",
+          "count": 16
+        },
+        {
+          "name": "Closed-interval global extrema (Extreme Value Theorem)",
+          "count": 7
+        },
+        {
+          "name": "First-derivative sign-change test (universal extremum test)",
+          "count": 2
+        },
+        {
+          "name": "Poles (vertical asymptotes) and end-behavior asymptotes",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 4.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 10,
+          "unit_number": 3,
+          "cycle_number": 4,
+          "coursebook_cycle": "3.4",
+          "cycle_title": "Curve Sketching",
+          "title": "Drawing the Full Picture Mastering Curve Sketching With Calculus",
+          "duration_seconds": 732,
+          "file_id": "df95670f-50e1-4920-96e7-6420f434ed08",
+          "turn_count": 81,
+          "guide_section_number": "3.4",
+          "coursebook_cycle_title": "Curve Sketching",
+          "key_insights": [
+            "Right, and it is such a powerful idea. Curve sketching is basically a systematic way to understand a function completely, not just at one point but across its whole behavior. And we use differential calculus as our main tool to do that.",
+            "Yeah, great question. So if the function is symmetric about the origin, its first derivative is symmetric about the y-axis. And if the function is symmetric about the y-axis, then its derivative is symmetric about the origin. They sort of swap.",
+            "Right. Actually, for full curve sketching, the function needs to be differentiable at least three times. You need f prime, f double prime, and f triple prime.",
+            "Yes. A saddle point occurs when both f prime and f double prime equal zero at that point, but f triple prime is not zero. So it is a point where the function momentarily flattens out but does not actually switch between increasing and decreasing.",
+            "Absolutely. So a classic example is f of x equals four x squared minus one half x to the fourth.",
+            "You set f of x equal to zero. So four x squared minus one half x to the fourth equals zero. You can factor out x squared, giving you x squared times four minus one half x squared equals zero. So either x squared equals zero, meaning x equals zero, or four minus one half x squared equals zero, meaning x squared equals eight, so x equals plus or minus two times the square root of two.",
+            "Yeah, good catch. Looking at the structure of the function, it actually rises from zero, reaches peaks, and then falls. So x equals zero is indeed a local minimum in that middle region. The function has value zero there.",
+            "So curve sketching is a systematic method to fully analyze a function. You go through domain and co-domain, symmetry, zeros, singularities, asymptotic behavior, monotonicity, extreme values, and turning or saddle points. The first derivative tells you about slopes and monotonicity. The second derivative classifies extreme values. The third derivative helps identify turning points and saddle points. And we worked through the example of f of x equals four x squared minus one half x to the fourth to see how all of this plays out in practice. Does that cover it?"
+          ],
+          "highlights": [
+            {
+              "turn_index": 1,
+              "speaker": "Guest",
+              "time_sec": 17,
+              "text": "Right, and it is such a powerful idea. Curve sketching is basically a systematic way to understand a function completely, not just at one point but across its whole behavior. And we use differential calculus as our main tool to do that.",
+              "matched_terms": [
+                "Curve Sketching"
+              ]
+            },
+            {
+              "turn_index": 17,
+              "speaker": "Guest",
+              "time_sec": 154,
+              "text": "Yeah, great question. So if the function is symmetric about the origin, its first derivative is symmetric about the y-axis. And if the function is symmetric about the y-axis, then its derivative is symmetric about the origin. They sort of swap.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 270,
+              "text": "Right. Actually, for full curve sketching, the function needs to be differentiable at least three times. You need f prime, f double prime, and f triple prime.",
+              "matched_terms": [
+                "Curve Sketching"
+              ]
+            },
+            {
+              "turn_index": 39,
+              "speaker": "Guest",
+              "time_sec": 341,
+              "text": "Yes. A saddle point occurs when both f prime and f double prime equal zero at that point, but f triple prime is not zero. So it is a point where the function momentarily flattens out but does not actually switch between increasing and decreasing.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 45,
+              "speaker": "Guest",
+              "time_sec": 404,
+              "text": "Absolutely. So a classic example is f of x equals four x squared minus one half x to the fourth.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 444,
+              "text": "You set f of x equal to zero. So four x squared minus one half x to the fourth equals zero. You can factor out x squared, giving you x squared times four minus one half x squared equals zero. So either x squared equals zero, meaning x equals zero, or four minus one half x squared equals zero, meaning x squared equals eight, so x equals plus or minus two times the square root of two.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 61,
+              "speaker": "Guest",
+              "time_sec": 543,
+              "text": "Yeah, good catch. Looking at the structure of the function, it actually rises from zero, reaches peaks, and then falls. So x equals zero is indeed a local minimum in that middle region. The function has value zero there.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 78,
+              "speaker": "Host",
+              "time_sec": 685,
+              "text": "So curve sketching is a systematic method to fully analyze a function. You go through domain and co-domain, symmetry, zeros, singularities, asymptotic behavior, monotonicity, extreme values, and turning or saddle points. The first derivative tells you about slopes and monotonicity. The second derivative classifies extreme values. The third derivative helps identify turning points and saddle points. And we worked through the example of f of x equals four x squared minus one half x to the fourth to see how all of this plays out in practice. Does that cover it?",
+              "matched_terms": [
+                "Curve Sketching"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what fascinates me, Clara? The idea that a single function can tell you an entire story, peaks, valleys, twists, all of it, if you just know how to read it. That is exactly what curve sketching is all about, and today we are diving deep into it here on Radio Syntea."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.62,
+              "text": "Right, and it is such a powerful idea. Curve sketching is basically a systematic way to understand a function completely, not just at one point but across its whole behavior. And we use differential calculus as our main tool to do that."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 31.12,
+              "text": "So it is more than just finding a slope at a single point, yeah?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.32,
+              "text": "Exactly. Derivatives were introduced to find slopes, sure, but curve sketching uses that machinery for something much bigger. We are making statements about the entire domain, the range, the shape, everything."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.5",
+      "guide_section_id": "section-3.5",
+      "guide_section_title": "Outlook: Partial Derivatives",
+      "coursebook_section": "3.5 Outlook: Partial Derivatives",
+      "page_refs": [
+        117,
+        124
+      ],
+      "question_count": 45,
+      "mock_exam_count": 45,
+      "cycle_quiz_count": 43,
+      "mcq_count": 33,
+      "open_ended_count": 12,
+      "total_appearances": 414,
+      "top_formulas": [
+        {
+          "name": "Partial derivatives and Schwarz's mixed-partials theorem",
+          "count": 32
+        },
+        {
+          "name": "Directional derivative and unit normalization",
+          "count": 9
+        },
+        {
+          "name": "Gradient",
+          "count": 3
+        },
+        {
+          "name": "Multivariable chain rule and 2D tangent plane linearization",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 3.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 11,
+          "unit_number": 3,
+          "cycle_number": 5,
+          "coursebook_cycle": "3.5",
+          "cycle_title": "Outlook: Partial Derivatives",
+          "title": "Unlocking the Power of Partial Derivatives in Real Life",
+          "duration_seconds": 656,
+          "file_id": "79853b63-5fcd-42ff-8ffe-3e14d2bc50f9",
+          "turn_count": 59,
+          "guide_section_number": "3.5",
+          "coursebook_cycle_title": "Outlook: Partial Derivatives",
+          "key_insights": [
+            "A really classic one is kinetic energy. You know, the energy of a moving body. The formula is W kin equals one half times mass times velocity squared. So the kinetic energy depends on two things, mass and velocity. They are independent of each other. Any combination of mass and speed is possible. And together they determine the energy.",
+            "Exactly right. And that pair lives in what we call R squared, which is the two-dimensional plane. If you have three variables, you are in R three, the three-dimensional space. And in general, n variables means you are working in R n.",
+            "Right, so just like in the one-variable case, you can combine elementary functions in all kinds of ways. A fun example is f of x one, x two equals cosine of the square root of x one squared plus x two squared. That one creates a ripple pattern, like waves expanding outward from the origin. Really striking visually.",
+            "Right. One with respect to x one and one with respect to x two. Each one tells you the rate of change in its respective direction, holding the other variable fixed.",
+            "That is a perfect summary. You have nailed it. And I would add that this is just the beginning. Partial derivatives open the door to things like gradient vectors, which tell you the direction of steepest ascent on a surface, and optimization of multivariable functions, which is huge in fields like machine learning, economics, and engineering.",
+            "Yeah, I think the main thing is this. When you encounter a multivariable function, do not be intimidated. Ask yourself, how does the output change when I wiggle just one input at a time. That is all a partial derivative is. It is a focused question about one direction of change. And once you can ask that question cleanly, a huge amount of math and its applications open up to you."
+          ],
+          "highlights": [
+            {
+              "turn_index": 9,
+              "speaker": "Guest",
+              "time_sec": 87,
+              "text": "A really classic one is kinetic energy. You know, the energy of a moving body. The formula is W kin equals one half times mass times velocity squared. So the kinetic energy depends on two things, mass and velocity. They are independent of each other. Any combination of mass and speed is possible. And together they determine the energy.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 159,
+              "text": "Exactly right. And that pair lives in what we call R squared, which is the two-dimensional plane. If you have three variables, you are in R three, the three-dimensional space. And in general, n variables means you are working in R n.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 301,
+              "text": "Right, so just like in the one-variable case, you can combine elementary functions in all kinds of ways. A fun example is f of x one, x two equals cosine of the square root of x one squared plus x two squared. That one creates a ripple pattern, like waves expanding outward from the origin. Really striking visually.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 39,
+              "speaker": "Guest",
+              "time_sec": 408,
+              "text": "Right. One with respect to x one and one with respect to x two. Each one tells you the rate of change in its respective direction, holding the other variable fixed.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 47,
+              "speaker": "Guest",
+              "time_sec": 506,
+              "text": "That is a perfect summary. You have nailed it. And I would add that this is just the beginning. Partial derivatives open the door to things like gradient vectors, which tell you the direction of steepest ascent on a surface, and optimization of multivariable functions, which is huge in fields like machine learning, economics, and engineering.",
+              "matched_terms": [
+                "Gradient"
+              ]
+            },
+            {
+              "turn_index": 53,
+              "speaker": "Guest",
+              "time_sec": 570,
+              "text": "Yeah, I think the main thing is this. When you encounter a multivariable function, do not be intimidated. Ask yourself, how does the output change when I wiggle just one input at a time. That is all a partial derivative is. It is a focused question about one direction of change. And once you can ask that question cleanly, a huge amount of math and its applications open up to you.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that moment when you realize one variable just is not enough to explain what is going on in the world? That is exactly where we are headed today on Radio Syntea. We are diving into partial derivatives and multivariable functions, and I have got Clara with me, as always."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.37,
+              "text": "Yeah, great topic. And it is one of those things that sounds intimidating at first but actually makes a lot of intuitive sense once you see why we need it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 25.67,
+              "text": "So let us start right there. Why do we even need more than one variable? Like, what is wrong with the good old single-variable functions we already know?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 26.35,
+              "text": "Right, so the functions we are used to, they map from the real numbers to the real numbers. One input, one output. And that works fine for simple situations. But the real world is almost never that simple."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.1",
+      "guide_section_id": "section-4.1",
+      "guide_section_title": "The Indefinite Integral and Integration Rules",
+      "coursebook_section": "4.1 The Indefinite Integral and Integration Rules",
+      "page_refs": [
+        127,
+        134
+      ],
+      "question_count": 59,
+      "mock_exam_count": 59,
+      "cycle_quiz_count": 55,
+      "mcq_count": 45,
+      "open_ended_count": 14,
+      "total_appearances": 610,
+      "top_formulas": [
+        {
+          "name": "General u-substitution (reverse chain rule)",
+          "count": 14
+        },
+        {
+          "name": "Logarithm antiderivative via parts",
+          "count": 13
+        },
+        {
+          "name": "Linear inner-function substitution shortcut",
+          "count": 12
+        },
+        {
+          "name": "Power integration",
+          "count": 8
+        },
+        {
+          "name": "Scaled inverse-trig, tangent integral, and cyclic (boomerang) IBP closed forms",
+          "count": 4
+        }
+      ],
+      "exam_weight_pct": 5.5,
+      "radio_podcasts": [
+        {
+          "episode_number": 12,
+          "unit_number": 4,
+          "cycle_number": 1,
+          "coursebook_cycle": "4.1",
+          "cycle_title": "The Indefinite Integral and Integration Rules",
+          "title": "Undoing Derivatives The Magic of Indefinite Integration",
+          "duration_seconds": 640,
+          "file_id": "efe253b7-36cb-4752-b66c-13c2f767765f",
+          "turn_count": 73,
+          "guide_section_number": "4.1",
+          "coursebook_cycle_title": "The Indefinite Integral and Integration Rules",
+          "key_insights": [
+            "Right, exactly. Let's use a simple example. Suppose someone tells you the derivative is 3x. So f prime of x equals 3x. The question is, what function f of x has that as its derivative.",
+            "Yes. C is called the integration constant. It represents the fact that we cannot pin down a unique original function just from the derivative alone. We only know the family of functions, not a specific one.",
+            "Exactly. The indefinite integral is the entire set of antiderivatives, not just one. That is why the constant is so important. You should never forget to write plus C.",
+            "Another great rule. The integral of a sum is the sum of the integrals. So if you have f of x plus g of x inside the integral, you can split it into the integral of f of x dx plus the integral of g of x dx.",
+            "Let's do f of x equals x squared minus 1. Using the sum rule, we split it into the integral of x squared dx minus the integral of 1 dx.",
+            "Exactly. And again, you can verify by differentiating. Derivative of one third x cubed is x squared. Derivative of negative x is negative 1. So you get x squared minus 1. Back to the original. It checks out.",
+            "Great question. For now, think of dx as indicating which variable we are integrating with respect to. So if we write integral of f of x dx, we are saying x is the integration variable. This becomes really important later when you have functions of multiple variables.",
+            "So integration is the reverse of differentiation. Given a derivative, we look for the original function, which we call the antiderivative. Because constants vanish under differentiation, there are infinitely many antiderivatives for any function, all differing by a constant C. The full set of antiderivatives is the indefinite integral, written with the integral sign. The key rules are pulling constants out front, splitting sums term by term, and reversing the power rule. And we always add plus C to our answer."
+          ],
+          "highlights": [
+            {
+              "turn_index": 5,
+              "speaker": "Guest",
+              "time_sec": 54,
+              "text": "Right, exactly. Let's use a simple example. Suppose someone tells you the derivative is 3x. So f prime of x equals 3x. The question is, what function f of x has that as its derivative.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 138,
+              "text": "Yes. C is called the integration constant. It represents the fact that we cannot pin down a unique original function just from the derivative alone. We only know the family of functions, not a specific one.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 23,
+              "speaker": "Guest",
+              "time_sec": 211,
+              "text": "Exactly. The indefinite integral is the entire set of antiderivatives, not just one. That is why the constant is so important. You should never forget to write plus C.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 35,
+              "speaker": "Guest",
+              "time_sec": 320,
+              "text": "Another great rule. The integral of a sum is the sum of the integrals. So if you have f of x plus g of x inside the integral, you can split it into the integral of f of x dx plus the integral of g of x dx.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 45,
+              "speaker": "Guest",
+              "time_sec": 385,
+              "text": "Let's do f of x equals x squared minus 1. Using the sum rule, we split it into the integral of x squared dx minus the integral of 1 dx.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 49,
+              "speaker": "Guest",
+              "time_sec": 418,
+              "text": "Exactly. And again, you can verify by differentiating. Derivative of one third x cubed is x squared. Derivative of negative x is negative 1. So you get x squared minus 1. Back to the original. It checks out.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 61,
+              "speaker": "Guest",
+              "time_sec": 514,
+              "text": "Great question. For now, think of dx as indicating which variable we are integrating with respect to. So if we write integral of f of x dx, we are saying x is the integration variable. This becomes really important later when you have functions of multiple variables.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 68,
+              "speaker": "Host",
+              "time_sec": 574,
+              "text": "So integration is the reverse of differentiation. Given a derivative, we look for the original function, which we call the antiderivative. Because constants vanish under differentiation, there are infinitely many antiderivatives for any function, all differing by a constant C. The full set of antiderivatives is the indefinite integral, written with the integral sign. The key rules are pulling constants out front, splitting sums term by term, and reversing the power rule. And we always add plus C to our answer.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you undo something and suddenly everything makes sense. That is basically what today's topic is all about. We are talking about the indefinite integral and integration rules, and Clara is here to walk us through it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 13.82,
+              "text": "Yeah, great topic to dig into. Integration is one of those things that sounds intimidating at first but once you see the core idea, it really clicks."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.47,
+              "text": "So let's start from the very beginning. We have spent a lot of time talking about derivatives. Like, we know how to find the slope of a function at a given point. But now we are kind of flipping that around, right."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.62,
+              "text": "Exactly. So differentiation gives us the derivative of a function. Integration asks the reverse question. If I give you the derivative, can you find the original function. That reverse process is what we call integration."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.2",
+      "guide_section_id": "section-4.2",
+      "guide_section_title": "The Definite Integral and the Fundamental Theorem of Calculus",
+      "coursebook_section": "4.2 The Definite Integral and the Fundamental Theorem of Calculus",
+      "page_refs": [
+        135,
+        140
+      ],
+      "question_count": 69,
+      "mock_exam_count": 69,
+      "cycle_quiz_count": 51,
+      "mcq_count": 41,
+      "open_ended_count": 28,
+      "total_appearances": 744,
+      "top_formulas": [
+        {
+          "name": "Average value of a function on [a, b]",
+          "count": 35
+        },
+        {
+          "name": "Area between two curves",
+          "count": 15
+        },
+        {
+          "name": "Core definite integral properties",
+          "count": 9
+        },
+        {
+          "name": "Definite substitution limit-change rule",
+          "count": 7
+        },
+        {
+          "name": "Area with sign changes",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 6.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 13,
+          "unit_number": 4,
+          "cycle_number": 2,
+          "coursebook_cycle": "4.2",
+          "cycle_title": "The Definite Integral and the Fundamental Theorem of Calculus",
+          "title": "Unlocking the Secrets of Area Under Any Curve",
+          "duration_seconds": 715,
+          "file_id": "abcf62ee-a6fd-45ef-a297-fbd0e67f67ee",
+          "turn_count": 75,
+          "guide_section_number": "4.2",
+          "coursebook_cycle_title": "The Definite Integral and the Fundamental Theorem of Calculus",
+          "key_insights": [
+            "You know what blows my mind every time I think about it? The idea that you can calculate the exact area under any curve, no matter how weird or twisted it looks, just by using integration. That is what we are diving into today on Radio Syntea. The definite integral and the Fundamental Theorem of Calculus. Clara, let us get into it.",
+            "Great question. And the answer is no, it does not. Because when you subtract F of a from F of b, the constant C cancels out. Both terms have the same C, so they just disappear.",
+            "Exactly. Then there is the summation rule. If your integrand is a sum of functions, you can split it into separate integrals, one for each function in the sum. Each piece gets its own integral with the same limits.",
+            "That is the decomposition rule. If you have an interval from a to b and you pick some point c in between, so a is less than or equal to c, which is less than or equal to b, then you can split the integral into two. The integral from a to c plus the integral from c to b equals the integral from a to b.",
+            "Exactly. So the first example is a constant function, f of x equals 2, over the interval from 1 to 4. Now if you picture this, the area under that horizontal line and above the x-axis is just a rectangle.",
+            "That is a great summary. And I would say the most conceptually interesting ones are the last two. Because they are unique to definite integrals. The exchanging rule tells you that direction matters. And the decomposition rule tells you that you can break a complex problem into smaller, manageable pieces.",
+            "Yes, and that is actually a really important point about signed areas. The definite integral can give you a negative value if the function is below the x-axis. So if you want the total geometric area, including regions below, you need to handle those parts carefully, often by splitting and taking absolute values.",
+            "Then we have four rules. Factor rule: pull constants out front. Summation rule: split sums into separate integrals. Exchanging rule: swap limits and the sign flips. Decomposition rule: split an interval at any interior point and add the sub-integrals."
+          ],
+          "highlights": [
+            {
+              "turn_index": 0,
+              "speaker": "Host",
+              "time_sec": 0,
+              "text": "You know what blows my mind every time I think about it? The idea that you can calculate the exact area under any curve, no matter how weird or twisted it looks, just by using integration. That is what we are diving into today on Radio Syntea. The definite integral and the Fundamental Theorem of Calculus. Clara, let us get into it.",
+              "matched_terms": [
+                "The Definite Integral and the Fundamental Theorem of Calculus"
+              ]
+            },
+            {
+              "turn_index": 17,
+              "speaker": "Guest",
+              "time_sec": 173,
+              "text": "Great question. And the answer is no, it does not. Because when you subtract F of a from F of b, the constant C cancels out. Both terms have the same C, so they just disappear.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 27,
+              "speaker": "Guest",
+              "time_sec": 247,
+              "text": "Exactly. Then there is the summation rule. If your integrand is a sum of functions, you can split it into separate integrals, one for each function in the sum. Each piece gets its own integral with the same limits.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 35,
+              "speaker": "Guest",
+              "time_sec": 302,
+              "text": "That is the decomposition rule. If you have an interval from a to b and you pick some point c in between, so a is less than or equal to c, which is less than or equal to b, then you can split the integral into two. The integral from a to c plus the integral from c to b equals the integral from a to b.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 363,
+              "text": "Exactly. So the first example is a constant function, f of x equals 2, over the interval from 1 to 4. Now if you picture this, the area under that horizontal line and above the x-axis is just a rectangle.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 495,
+              "text": "That is a great summary. And I would say the most conceptually interesting ones are the last two. Because they are unique to definite integrals. The exchanging rule tells you that direction matters. And the decomposition rule tells you that you can break a complex problem into smaller, manageable pieces.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 57,
+              "speaker": "Guest",
+              "time_sec": 523,
+              "text": "Yes, and that is actually a really important point about signed areas. The definite integral can give you a negative value if the function is below the x-axis. So if you want the total geometric area, including regions below, you need to handle those parts carefully, often by splitting and taking absolute values.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 69,
+              "speaker": "Guest",
+              "time_sec": 640,
+              "text": "Then we have four rules. Factor rule: pull constants out front. Summation rule: split sums into separate integrals. Exchanging rule: swap limits and the sign flips. Decomposition rule: split an interval at any interior point and add the sub-integrals.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind every time I think about it? The idea that you can calculate the exact area under any curve, no matter how weird or twisted it looks, just by using integration. That is what we are diving into today on Radio Syntea. The definite integral and the Fundamental Theorem of Calculus. Clara, let us get into it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.27,
+              "text": "Yeah, absolutely. And I think this is one of those topics where things really click once you see the big picture. So let us start from the top. When we talk about a definite integral, we are talking about integrating a function over a specific interval, from some value a to some value b."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 39.12,
+              "text": "Right, and that is what makes it definite, right? Those limits, a and b."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 43.07,
+              "text": "Exactly. That is the key distinction. With an indefinite integral, you get a function back, or really a whole family of functions, the antiderivatives. But with a definite integral, once you plug in those limits, you get a real number. A concrete value."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.3",
+      "guide_section_id": "section-4.3",
+      "guide_section_title": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+      "coursebook_section": "4.3 Volume and Lateral Surface of Solids of Revolution and Arc Length",
+      "page_refs": [
+        141,
+        150
+      ],
+      "question_count": 66,
+      "mock_exam_count": 66,
+      "cycle_quiz_count": 56,
+      "mcq_count": 47,
+      "open_ended_count": 19,
+      "total_appearances": 816,
+      "top_formulas": [
+        {
+          "name": "Washer volume about x-axis (region between two curves)",
+          "count": 19
+        },
+        {
+          "name": "Rotation around a shifted axis y = c or around the y-axis",
+          "count": 11
+        },
+        {
+          "name": "Lateral surface area about y-axis, y-arc length, and shifted-axis washer volume",
+          "count": 10
+        },
+        {
+          "name": "Arc length",
+          "count": 10
+        },
+        {
+          "name": "Cylindrical shells volume about the y-axis",
+          "count": 9
+        }
+      ],
+      "exam_weight_pct": 7.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 14,
+          "unit_number": 4,
+          "cycle_number": 3,
+          "coursebook_cycle": "4.3",
+          "cycle_title": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+          "title": "Spin It to Win It Calculus Shapes Go 3D",
+          "duration_seconds": 733,
+          "file_id": "19bfdb13-5ca4-4648-9f68-34c65452b56d",
+          "turn_count": 65,
+          "guide_section_number": "4.3",
+          "coursebook_cycle_title": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+          "key_insights": [
+            "So the formula is V equals pi times the integral from a to b of f of x squared dx. You are basically squaring the function, integrating it over the interval, and multiplying by pi.",
+            "Exactly, the disc method. And there is one important condition too. The function must not cross the x-axis on the interval. So no zero points in the middle of your interval, because that would mess up the geometry of the solid.",
+            "Correct, yeah. Arc length is just asking, if I travel along the curve of f of x from x equals a to x equals b, how far have I gone. And the formula is L equals the integral from a to b of the square root of 1 plus f prime of x squared dx.",
+            "So think of tiny little segments of the curve. Each tiny piece has a horizontal run of dx and a vertical rise of f prime of x times dx. By Pythagoras, the length of that tiny piece is the square root of dx squared plus f prime dx squared. You factor out dx and you get the square root of 1 plus f prime of x squared, times dx. Integrate all those tiny pieces and you have your total arc length.",
+            "Exactly. You are basically taking the arc length element, the square root of 1 plus f prime squared dx, and wrapping a circle of circumference 2 pi f of x around it. Because at each point x, the radius of the solid is f of x, so the circumference of that ring is 2 pi times f of x.",
+            "Oh, a few. One big one is forgetting to square f of x in the volume formula. You need to square the function because the cross-sections are circles with area pi r squared. Another mistake is forgetting the condition that f of x should not cross the x-axis. If it does, the formula breaks down geometrically.",
+            "Alright, let me do a quick recap for our listeners. So today we talked about solids of revolution, what you get when you spin a curve around the x-axis. The volume formula uses pi times the integral of f of x squared. The arc length formula uses the square root of 1 plus f prime squared inside the integral. And the lateral surface formula combines those two ideas with a factor of 2 pi times f of x. We saw all three confirmed with the cylinder and cone examples, where the integral results matched the classical geometry formulas perfectly. Thanks so much, Clara, this was a great one."
+          ],
+          "highlights": [
+            {
+              "turn_index": 7,
+              "speaker": "Guest",
+              "time_sec": 76,
+              "text": "So the formula is V equals pi times the integral from a to b of f of x squared dx. You are basically squaring the function, integrating it over the interval, and multiplying by pi.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 11,
+              "speaker": "Guest",
+              "time_sec": 125,
+              "text": "Exactly, the disc method. And there is one important condition too. The function must not cross the x-axis on the interval. So no zero points in the middle of your interval, because that would mess up the geometry of the solid.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 27,
+              "speaker": "Guest",
+              "time_sec": 277,
+              "text": "Correct, yeah. Arc length is just asking, if I travel along the curve of f of x from x equals a to x equals b, how far have I gone. And the formula is L equals the integral from a to b of the square root of 1 plus f prime of x squared dx.",
+              "matched_terms": [
+                "Arc length"
+              ]
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 298,
+              "text": "So think of tiny little segments of the curve. Each tiny piece has a horizontal run of dx and a vertical rise of f prime of x times dx. By Pythagoras, the length of that tiny piece is the square root of dx squared plus f prime dx squared. You factor out dx and you get the square root of 1 plus f prime of x squared, times dx. Integrate all those tiny pieces and you have your total arc length.",
+              "matched_terms": [
+                "Arc length"
+              ]
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 451,
+              "text": "Exactly. You are basically taking the arc length element, the square root of 1 plus f prime squared dx, and wrapping a circle of circumference 2 pi f of x around it. Because at each point x, the radius of the solid is f of x, so the circumference of that ring is 2 pi times f of x.",
+              "matched_terms": [
+                "Arc length"
+              ]
+            },
+            {
+              "turn_index": 55,
+              "speaker": "Guest",
+              "time_sec": 607,
+              "text": "Oh, a few. One big one is forgetting to square f of x in the volume formula. You need to square the function because the cross-sections are circles with area pi r squared. Another mistake is forgetting the condition that f of x should not cross the x-axis. If it does, the formula breaks down geometrically.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 62,
+              "speaker": "Host",
+              "time_sec": 683,
+              "text": "Alright, let me do a quick recap for our listeners. So today we talked about solids of revolution, what you get when you spin a curve around the x-axis. The volume formula uses pi times the integral of f of x squared. The arc length formula uses the square root of 1 plus f prime squared inside the integral. And the lateral surface formula combines those two ideas with a factor of 2 pi times f of x. We saw all three confirmed with the cylinder and cone examples, where the integral results matched the classical geometry formulas perfectly. Thanks so much, Clara, this was a great one.",
+              "matched_terms": [
+                "Arc length"
+              ]
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, if you spin a flat shape around an axis, you suddenly get a three-dimensional solid. Today on Radio Syntea we are diving into solids of revolution, arc length, and lateral surfaces, and how integral calculus ties it all together."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.87,
+              "text": "Yeah, and it is one of those topics where the geometry and the calculus just click together so beautifully. I love it every time."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 20.55,
+              "text": "So let us start from the very beginning. What exactly is a solid of revolution, or a rotational body as some textbooks call it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 31.17,
+              "text": "Right, so imagine you have a two-dimensional region. It sits between some continuous function f of x and the x-axis, on some interval from a to b. Now you add a third dimension and you literally spin that region around the x-axis. What you get is a three-dimensional solid. That is your solid of revolution."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.1",
+      "guide_section_id": "section-5.1",
+      "guide_section_title": "Introduction and Basic Terms",
+      "coursebook_section": "5.1 Introduction and Basic Terms",
+      "page_refs": [
+        153,
+        153
+      ],
+      "question_count": 48,
+      "mock_exam_count": 48,
+      "cycle_quiz_count": 46,
+      "mcq_count": 36,
+      "open_ended_count": 12,
+      "total_appearances": 453,
+      "top_formulas": [
+        {
+          "name": "Classification of differential equation order and type",
+          "count": 42
+        },
+        {
+          "name": "Superposition principle (linear non-homogeneous structure)",
+          "count": 3
+        },
+        {
+          "name": "Direct candidate verification & constant-count rule",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 4.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 15,
+          "unit_number": 5,
+          "cycle_number": 1,
+          "coursebook_cycle": "5.1",
+          "cycle_title": "Introduction and Basic Terms",
+          "title": "From Tea to Equations: Unlocking Differential Equations Basics",
+          "duration_seconds": 693,
+          "file_id": "3994f998-635e-4074-b587-e57176c2e300",
+          "turn_count": 65,
+          "guide_section_number": "5.1",
+          "coursebook_cycle_title": "Introduction and Basic Terms",
+          "key_insights": [
+            "Yeah, and it is such a rich topic. I love that we are starting from the very foundations because honestly differential equations can sound intimidating at first but once you see what they are actually doing, it clicks really fast.",
+            "So something like 2 plus 3y equals one half y prime plus y double prime, that is second order because y double prime is in there. Or even something like sine of y double prime equals cosine of y prime. Still second order.",
+            "So many people. Okay think about population growth. If y is the number of bacteria in a culture, then y prime is the rate at which they are growing. A differential equation like y prime equals c times y captures that perfectly. The growth rate is proportional to how many bacteria you already have.",
+            "Sure. So Tim sets down his hot tea and he wants to know how the temperature changes over time. He sets up the equation T prime of t equals negative k times the quantity T of t minus T sub U. Where T of t is the temperature of the tea at time t, T sub U is the surrounding room temperature, and k is a proportionality constant.",
+            "Good question. The negative sign is there because the tea is cooling down, right. The temperature is decreasing over time. So the rate of change is negative. The hotter the tea compared to the room, the faster it cools.",
+            "Exactly. And once you know a solution exists and is unique, the next question is how do you actually calculate it. Is there a nice exact formula, what we call an explicit solution. Or do you need to use numerical methods to approximate it.",
+            "Of course. So y is your function, the thing you are solving for. It is a function of x even though we just write y. y prime is the first derivative of y with respect to x. y double prime is the second derivative. And you can keep going from there. It is just a shorthand to keep the equations readable."
+          ],
+          "highlights": [
+            {
+              "turn_index": 1,
+              "speaker": "Guest",
+              "time_sec": 21,
+              "text": "Yeah, and it is such a rich topic. I love that we are starting from the very foundations because honestly differential equations can sound intimidating at first but once you see what they are actually doing, it clicks really fast.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 17,
+              "speaker": "Guest",
+              "time_sec": 175,
+              "text": "So something like 2 plus 3y equals one half y prime plus y double prime, that is second order because y double prime is in there. Or even something like sine of y double prime equals cosine of y prime. Still second order.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 25,
+              "speaker": "Guest",
+              "time_sec": 257,
+              "text": "So many people. Okay think about population growth. If y is the number of bacteria in a culture, then y prime is the rate at which they are growing. A differential equation like y prime equals c times y captures that perfectly. The growth rate is proportional to how many bacteria you already have.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 37,
+              "speaker": "Guest",
+              "time_sec": 383,
+              "text": "Sure. So Tim sets down his hot tea and he wants to know how the temperature changes over time. He sets up the equation T prime of t equals negative k times the quantity T of t minus T sub U. Where T of t is the temperature of the tea at time t, T sub U is the surrounding room temperature, and k is a proportionality constant.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 39,
+              "speaker": "Guest",
+              "time_sec": 408,
+              "text": "Good question. The negative sign is there because the tea is cooling down, right. The temperature is decreasing over time. So the rate of change is negative. The hotter the tea compared to the room, the faster it cools.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 49,
+              "speaker": "Guest",
+              "time_sec": 494,
+              "text": "Exactly. And once you know a solution exists and is unique, the next question is how do you actually calculate it. Is there a nice exact formula, what we call an explicit solution. Or do you need to use numerical methods to approximate it.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 57,
+              "speaker": "Guest",
+              "time_sec": 581,
+              "text": "Of course. So y is your function, the thing you are solving for. It is a function of x even though we just write y. y prime is the first derivative of y with respect to x. y double prime is the second derivative. And you can keep going from there. It is just a shorthand to keep the equations readable.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So, picture this — you make a cup of tea, set it down, and then start wondering exactly how fast it is going to cool. That moment, right there, is where differential equations come in. Today on Radio Syntea we are diving into the basics of differential equations, what they are, how they work, and why they pop up everywhere from biology to finance."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 21.17,
+              "text": "Yeah, and it is such a rich topic. I love that we are starting from the very foundations because honestly differential equations can sound intimidating at first but once you see what they are actually doing, it clicks really fast."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 35.42,
+              "text": "Okay so let us start from the top. What exactly is a differential equation, you know, in plain terms."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 41.12,
+              "text": "Right, so a differential equation is basically an equation that connects a function to at least one of its derivatives. So instead of just describing what a function looks like at a single point, it describes a relationship between the function and how it is changing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.2",
+      "guide_section_id": "section-5.2",
+      "guide_section_title": "Solution of First-Order Linear Homogeneous Differential Equations",
+      "coursebook_section": "5.2 Solution of First-Order Linear Homogeneous Differential Equations",
+      "page_refs": [
+        154,
+        157
+      ],
+      "question_count": 48,
+      "mock_exam_count": 48,
+      "cycle_quiz_count": 39,
+      "mcq_count": 29,
+      "open_ended_count": 19,
+      "total_appearances": 495,
+      "top_formulas": [
+        {
+          "name": "Proportional growth/decay",
+          "count": 21
+        },
+        {
+          "name": "General homogeneous linear solution (variable coefficient)",
+          "count": 12
+        },
+        {
+          "name": "Half-life and doubling-time from decay/growth constant",
+          "count": 8
+        },
+        {
+          "name": "Step 0 separable equilibrium check and definite-integral IVP solution",
+          "count": 5
+        },
+        {
+          "name": "Initial-value solution",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 4.4,
+      "radio_podcasts": [
+        {
+          "episode_number": 16,
+          "unit_number": 5,
+          "cycle_number": 2,
+          "coursebook_cycle": "5.2",
+          "cycle_title": "Solution of First-Order Linear Homogeneous Differential Equations",
+          "title": "The Secret Hidden Inside the Equation Itself",
+          "duration_seconds": 663,
+          "file_id": "b50a3bed-875b-46cf-a9af-d33381347bd9",
+          "turn_count": 69,
+          "guide_section_number": "5.2",
+          "coursebook_cycle_title": "Solution of First-Order Linear Homogeneous Differential Equations",
+          "key_insights": [
+            "So if you write the equation in its general form, you have y-prime of x plus c times y of x equals s of x. The right-hand side is that s of x. If that right-hand side is zero, the equation is called homogeneous. If it is anything else, anything nonzero, it is non-homogeneous.",
+            "So the simplest and most classic example is y-prime equals y. That is it. The derivative of the function equals the function itself.",
+            "So in integration, there is a rule that says the integral of f-prime over f dx equals the natural log of the absolute value of f, plus a constant C. The left side, y-prime over y, fits exactly that pattern where f is just y.",
+            "Right, because y can be positive or negative, you write y equals plus or minus e to the C times e to the x. And since e to the C is just some positive constant, you absorb the plus or minus into a single constant a. So y of x equals a times e to the x, with a being any real number.",
+            "Great example. So the same method applies. You divide both sides by y to get y-prime over y equals four. Then you integrate both sides.",
+            "It is. And it turns out this formula describes a huge range of real-world phenomena. The most classic example is bacterial growth.",
+            "Alright, so here is what we covered today. First-order linear homogeneous differential equations have zero on the right-hand side. We solve them by dividing by y, using the log integration rule on both sides, and exponentiating to find the general solution, which is y of x equals a times e to the cx. That general solution is a whole family of functions, and we can visualize it with a direction field. If we have an initial condition, we get a specific solution, which is called solving an initial value problem. And all of this connects to real-world models like population growth. Thanks for tuning in to Radio Syntea, we will catch you in the next episode."
+          ],
+          "highlights": [
+            {
+              "turn_index": 5,
+              "speaker": "Guest",
+              "time_sec": 50,
+              "text": "So if you write the equation in its general form, you have y-prime of x plus c times y of x equals s of x. The right-hand side is that s of x. If that right-hand side is zero, the equation is called homogeneous. If it is anything else, anything nonzero, it is non-homogeneous.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 134,
+              "text": "So the simplest and most classic example is y-prime equals y. That is it. The derivative of the function equals the function itself.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 25,
+              "speaker": "Guest",
+              "time_sec": 229,
+              "text": "So in integration, there is a rule that says the integral of f-prime over f dx equals the natural log of the absolute value of f, plus a constant C. The left side, y-prime over y, fits exactly that pattern where f is just y.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 31,
+              "speaker": "Guest",
+              "time_sec": 283,
+              "text": "Right, because y can be positive or negative, you write y equals plus or minus e to the C times e to the x. And since e to the C is just some positive constant, you absorb the plus or minus into a single constant a. So y of x equals a times e to the x, with a being any real number.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 43,
+              "speaker": "Guest",
+              "time_sec": 400,
+              "text": "Great example. So the same method applies. You divide both sides by y to get y-prime over y equals four. Then you integrate both sides.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 51,
+              "speaker": "Guest",
+              "time_sec": 466,
+              "text": "It is. And it turns out this formula describes a huge range of real-world phenomena. The most classic example is bacterial growth.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 68,
+              "speaker": "Host",
+              "time_sec": 624,
+              "text": "Alright, so here is what we covered today. First-order linear homogeneous differential equations have zero on the right-hand side. We solve them by dividing by y, using the log integration rule on both sides, and exponentiating to find the general solution, which is y of x equals a times e to the cx. That general solution is a whole family of functions, and we can visualize it with a direction field. If we have an initial condition, we get a specific solution, which is called solving an initial value problem. And all of this connects to real-world models like population growth. Thanks for tuning in to Radio Syntea, we will catch you in the next episode.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know, there is a type of equation out there where the answer is hiding inside the equation itself. Kind of like a secret that unlocks itself. Today on Radio Syntea we are digging into first-order linear homogeneous differential equations, and Clara is here to walk us through the whole thing."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.52,
+              "text": "Yeah, and it is honestly one of those topics that sounds way more intimidating than it actually is once you see the logic behind it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.97,
+              "text": "Okay so let us start from the very beginning. What even is a linear differential equation, like in plain terms."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 30.67,
+              "text": "Right, so a linear differential equation is one where the function and its derivatives appear only in a linear way. So no squares, no square roots, no y times y-prime or anything like that. Just the function and its derivative, kept simple and linear."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.3",
+      "guide_section_id": "section-5.3",
+      "guide_section_title": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+      "coursebook_section": "5.3 Solution of First-Order Linear Non-homogeneous Differential Equations",
+      "page_refs": [
+        158,
+        163
+      ],
+      "question_count": 57,
+      "mock_exam_count": 57,
+      "cycle_quiz_count": 45,
+      "mcq_count": 35,
+      "open_ended_count": 22,
+      "total_appearances": 701,
+      "top_formulas": [
+        {
+          "name": "Variation of parameters (homogeneous -> non-homogeneous)",
+          "count": 14
+        },
+        {
+          "name": "Newton's Law of Cooling / Heating (shifted limit equilibrium)",
+          "count": 11
+        },
+        {
+          "name": "Limited-growth solution",
+          "count": 9
+        },
+        {
+          "name": "Limited-growth equation",
+          "count": 9
+        },
+        {
+          "name": "Integrating factor method (exact product-rule collapse)",
+          "count": 9
+        }
+      ],
+      "exam_weight_pct": 6.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 17,
+          "unit_number": 5,
+          "cycle_number": 3,
+          "coursebook_cycle": "5.3",
+          "cycle_title": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+          "title": "When Bacteria Meet Math Unlocking Growth's Hidden Limits",
+          "duration_seconds": 724,
+          "file_id": "b01c36e1-dab3-45a4-b9ea-3e4a1a8f8cb8",
+          "turn_count": 73,
+          "guide_section_number": "5.3",
+          "coursebook_cycle_title": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+          "key_insights": [
+            "So you introduce what is called a carrying capacity, usually written as K, and K is always greater than zero. It represents the maximum size the population can ever reach. And the key idea is this: as the population gets closer and closer to K, the growth rate slows down.",
+            "Exactly. If that right side were zero, it would be homogeneous. But because it is c times K, a nonzero constant, it is a first-order linear non-homogeneous differential equation.",
+            "Right, and this is where trial and error can actually work. You try a constant function, so you guess y equals some constant. If y is constant then y prime is zero. Plugging in: zero minus 2 times y equals 1, so y equals negative one half.",
+            "Right. The homogeneous version is y prime of t plus c times y of t equals zero. The solution to that is y sub h of t equals a times e to the power of negative ct.",
+            "Well as t goes to infinity, e to the negative ct goes to zero, assuming c is positive. So a times e to the negative ct disappears, and you are left with y of t approaching K. The population approaches the carrying capacity.",
+            "The fish reproduce at an annual rate of 10 percent of the difference between the maximum and the current population. So c equals 0.1.",
+            "Exactly. Negative 0.1t equals the natural log of 8 over 17. So t equals negative 1 over 0.1 times the natural log of 8 over 17, which is the same as negative 10 times the natural log of 8 over 17.",
+            "Alright, I think we have covered a lot of ground today. Let me try to pull it all together. We started with the problem of unlimited growth being unrealistic. Introduced carrying capacity K as an upper bound on population. Showed how that leads to a first-order linear non-homogeneous differential equation. Then we talked about the solution structure: y equals y sub h plus y sub s. We worked through the example of y prime equals 2y plus 1 to see the method in action. Then we solved the limited growth equation and got y of t equals a times e to the negative ct plus K, or with an initial condition, y naught minus K times e to the negative ct plus K. And we finished with the fish pond problem, finding it takes about 7 and a half years for the population to reach 120. Does that cover it, Clara."
+          ],
+          "highlights": [
+            {
+              "turn_index": 5,
+              "speaker": "Guest",
+              "time_sec": 60,
+              "text": "So you introduce what is called a carrying capacity, usually written as K, and K is always greater than zero. It represents the maximum size the population can ever reach. And the key idea is this: as the population gets closer and closer to K, the growth rate slows down.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 13,
+              "speaker": "Guest",
+              "time_sec": 152,
+              "text": "Exactly. If that right side were zero, it would be homogeneous. But because it is c times K, a nonzero constant, it is a first-order linear non-homogeneous differential equation.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 23,
+              "speaker": "Guest",
+              "time_sec": 244,
+              "text": "Right, and this is where trial and error can actually work. You try a constant function, so you guess y equals some constant. If y is constant then y prime is zero. Plugging in: zero minus 2 times y equals 1, so y equals negative one half.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 33,
+              "speaker": "Guest",
+              "time_sec": 321,
+              "text": "Right. The homogeneous version is y prime of t plus c times y of t equals zero. The solution to that is y sub h of t equals a times e to the power of negative ct.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 41,
+              "speaker": "Guest",
+              "time_sec": 386,
+              "text": "Well as t goes to infinity, e to the negative ct goes to zero, assuming c is positive. So a times e to the negative ct disappears, and you are left with y of t approaching K. The population approaches the carrying capacity.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 49,
+              "speaker": "Guest",
+              "time_sec": 450,
+              "text": "The fish reproduce at an annual rate of 10 percent of the difference between the maximum and the current population. So c equals 0.1.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 59,
+              "speaker": "Guest",
+              "time_sec": 535,
+              "text": "Exactly. Negative 0.1t equals the natural log of 8 over 17. So t equals negative 1 over 0.1 times the natural log of 8 over 17, which is the same as negative 10 times the natural log of 8 over 17.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 70,
+              "speaker": "Host",
+              "time_sec": 636,
+              "text": "Alright, I think we have covered a lot of ground today. Let me try to pull it all together. We started with the problem of unlimited growth being unrealistic. Introduced carrying capacity K as an upper bound on population. Showed how that leads to a first-order linear non-homogeneous differential equation. Then we talked about the solution structure: y equals y sub h plus y sub s. We worked through the example of y prime equals 2y plus 1 to see the method in action. Then we solved the limited growth equation and got y of t equals a times e to the negative ct plus K, or with an initial condition, y naught minus K times e to the negative ct plus K. And we finished with the fish pond problem, finding it takes about 7 and a half years for the population to reach 120. Does that cover it, Clara.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, bacteria in a petri dish will just keep multiplying until something stops them. And that something, well, that is exactly what today's episode is all about. We are diving into limited growth models and the first-order linear non-homogeneous differential equations that power them. Clara, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.62,
+              "text": "Yeah, always good to be here. And honestly this is one of my favourite topics because it is where pure math meets something really tangible, like actual populations, actual resources, actual limits."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 34.82,
+              "text": "Right, so let's start from the very beginning. Because last time we talked about unlimited growth, bacteria just doubling and doubling forever. But that is not really how the world works, is it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 44.47,
+              "text": "Exactly. The unlimited growth model is a useful starting point but it has a big flaw. It assumes growth goes on forever. In reality, space runs out, food runs out, water runs out. A petri dish only has so much room. A pond only supports so many fish."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.4",
+      "guide_section_id": "section-5.4",
+      "guide_section_title": "Outlook: Partial Differential Equations",
+      "coursebook_section": "5.4 Outlook: Partial Differential Equations",
+      "page_refs": [
+        164,
+        166
+      ],
+      "question_count": 55,
+      "mock_exam_count": 55,
+      "cycle_quiz_count": 49,
+      "mcq_count": 39,
+      "open_ended_count": 16,
+      "total_appearances": 590,
+      "top_formulas": [
+        {
+          "name": "One-dimensional wave equation (d'Alembert / separation)",
+          "count": 21
+        },
+        {
+          "name": "One-dimensional heat (diffusion) equation",
+          "count": 14
+        },
+        {
+          "name": "2nd-order homogeneous linear ODE bridge (characteristic equation)",
+          "count": 13
+        },
+        {
+          "name": "Harmonic conjugate / Laplace balance check",
+          "count": 5
+        },
+        {
+          "name": "Two-dimensional Laplace equation",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 5.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 18,
+          "unit_number": 5,
+          "cycle_number": 4,
+          "coursebook_cycle": "5.4",
+          "cycle_title": "Outlook: Partial Differential Equations",
+          "title": "The Equations That Secretly Govern Our Entire World",
+          "duration_seconds": 765,
+          "file_id": "20a17e0e-47d5-4be9-b671-5b897ff38aa8",
+          "turn_count": 59,
+          "guide_section_number": "5.4",
+          "coursebook_cycle_title": "Outlook: Partial Differential Equations",
+          "key_insights": [
+            "Yeah, so imagine you have a function y that depends on two variables, x1 and x2. A partial differential equation for that function is basically a relationship that involves the function itself, those two variables, and then partial derivatives of y with respect to x1, with respect to x2, and potentially higher order ones too, like the second partial derivative with respect to x1, or a mixed derivative where you differentiate once with respect to x1 and once with respect to x2. All of that set equal to zero.",
+            "Oh, it goes incredibly far. I mean the list is honestly impressive. In continuum mechanics you have the Euler-Lagrange equations and Hamiltonian equations. In electrodynamics, Maxwell's equations and the wave equation. In quantum mechanics, the Schrodinger equation, the Klein-Gordon equation, the Dirac equation. In statistical physics, the Boltzmann equation. In fluid dynamics, the Navier-Stokes equations.",
+            "Right. So we take u equals e to the negative pi y times sine of pi x. When we differentiate with respect to x, the exponential part e to the negative pi y is just a constant from x's perspective. So the derivative of sine of pi x with respect to x gives us cosine of pi x times pi, from the chain rule. So the first partial derivative of u with respect to x is pi times e to the negative pi y times cosine of pi x.",
+            "Right, exactly. Now we do the same thing in the y direction. We take u and differentiate with respect to y. Now the sine of pi x is the constant, and we differentiate e to the negative pi y. Using the chain rule, we get negative pi times e to the negative pi y. So the first partial derivative of u with respect to y is negative pi times e to the negative pi y times sine of pi x.",
+            "Yeah, and in practice many PDE solutions are found analytically for simple cases and then verified like this. For more complex geometries or boundary conditions, numerical methods are used. But the Laplace example here is a wonderful introduction because the math stays clean and the physical interpretation is very intuitive.",
+            "So we started by making the move from ordinary differential equations, which depend on one variable, to partial differential equations, which depend on several variables and involve partial derivatives. We saw that PDEs show up everywhere in physics, from Maxwell's equations to the Navier-Stokes equations, and beyond that in biology, economics, you name it. Then we zoomed in on the Laplace equation as a concrete second order linear PDE, understood it physically through the metal rod example, and actually verified step by step that a specific function is a solution by computing all the relevant partial derivatives and showing everything cancels to zero. And we ended with this important idea that the domain and boundary conditions are just as important as the PDE itself."
+          ],
+          "highlights": [
+            {
+              "turn_index": 7,
+              "speaker": "Guest",
+              "time_sec": 91,
+              "text": "Yeah, so imagine you have a function y that depends on two variables, x1 and x2. A partial differential equation for that function is basically a relationship that involves the function itself, those two variables, and then partial derivatives of y with respect to x1, with respect to x2, and potentially higher order ones too, like the second partial derivative with respect to x1, or a mixed derivative where you differentiate once with respect to x1 and once with respect to x2. All of that set equal to zero.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 15,
+              "speaker": "Guest",
+              "time_sec": 182,
+              "text": "Oh, it goes incredibly far. I mean the list is honestly impressive. In continuum mechanics you have the Euler-Lagrange equations and Hamiltonian equations. In electrodynamics, Maxwell's equations and the wave equation. In quantum mechanics, the Schrodinger equation, the Klein-Gordon equation, the Dirac equation. In statistical physics, the Boltzmann equation. In fluid dynamics, the Navier-Stokes equations.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 29,
+              "speaker": "Guest",
+              "time_sec": 348,
+              "text": "Right. So we take u equals e to the negative pi y times sine of pi x. When we differentiate with respect to x, the exponential part e to the negative pi y is just a constant from x's perspective. So the derivative of sine of pi x with respect to x gives us cosine of pi x times pi, from the chain rule. So the first partial derivative of u with respect to x is pi times e to the negative pi y times cosine of pi x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 33,
+              "speaker": "Guest",
+              "time_sec": 400,
+              "text": "Right, exactly. Now we do the same thing in the y direction. We take u and differentiate with respect to y. Now the sine of pi x is the constant, and we differentiate e to the negative pi y. Using the chain rule, we get negative pi times e to the negative pi y. So the first partial derivative of u with respect to y is negative pi times e to the negative pi y times sine of pi x.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 43,
+              "speaker": "Guest",
+              "time_sec": 540,
+              "text": "Yeah, and in practice many PDE solutions are found analytically for simple cases and then verified like this. For more complex geometries or boundary conditions, numerical methods are used. But the Laplace example here is a wonderful introduction because the math stays clean and the physical interpretation is very intuitive.",
+              "matched_terms": []
+            },
+            {
+              "turn_index": 56,
+              "speaker": "Host",
+              "time_sec": 687,
+              "text": "So we started by making the move from ordinary differential equations, which depend on one variable, to partial differential equations, which depend on several variables and involve partial derivatives. We saw that PDEs show up everywhere in physics, from Maxwell's equations to the Navier-Stokes equations, and beyond that in biology, economics, you name it. Then we zoomed in on the Laplace equation as a concrete second order linear PDE, understood it physically through the metal rod example, and actually verified step by step that a specific function is a solution by computing all the relevant partial derivatives and showing everything cancels to zero. And we ended with this important idea that the domain and boundary conditions are just as important as the PDE itself.",
+              "matched_terms": []
+            }
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the fact that most of the physics equations that run our world, from heat flowing through metal to quantum particles, all come down to something called a partial differential equation. That is what we are diving into today on Radio Syntea, and Clara is here to help us make sense of it all."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.32,
+              "text": "Yeah, and it is such a rich topic. Partial differential equations, or PDEs as people usually call them, are honestly one of those things where once you see how they work, you start spotting them everywhere."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.92,
+              "text": "Okay so let me just set the scene a little. So far in the course we have been working with ordinary differential equations, right. Things that depend on just one variable, usually time. But now we are moving into something more complex."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.67,
+              "text": "Exactly. So ordinary differential equations, they track how something changes with respect to one single variable. But a lot of real processes depend on more than one variable at the same time. Think about temperature in a metal rod. It changes over time, sure, but it also changes depending on where you are along the rod. That is two variables right there, time and position."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "cc87f43ba566b73e",
+  "syntea_id": "6af1e303dd032ad86e3632d1",
+  "stem": "Define the composition g ∘ f of two functions and explain in which order the functions are evaluated.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet define the composition or say which function is evaluated first, so there is nothing to award points for. Take another look at how composing functions works, especially the notation g ∘ f and the order of evaluation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:47.897000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For functions f: A → B and g: C → D (with A, B, C, D non-empty) the composition is defined provided that f(x) ∈ C for all x ∈ A. Then g ∘ f: A → D with (g ∘ f)(x) := g(f(x)).",
+      "syntea_feedback": "You stated the definition correctly, including the condition f(x) ∈ C, the resulting map g ∘ f: A → D and the formula (g ∘ f)(x) := g(f(x)). You're still missing the second part of the question, the order of evaluation: say that you work from the inside to the outside, inserting x into f first, then using f(x) as the input of g (\"g after f\"). Take another look at how the notation g(f(x)) tells you which function is applied first.",
+      "score_pct": 58.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:41:03.390000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For functions f: A → B and g: C → D (with A, B, C, D non-empty) the composition is defined provided that f(x) ∈ C for all x ∈ A. Then g ∘ f: A → D with (g ∘ f)(x) := g(f(x)). The calculation goes from the inside to the outside: the argument x is first inserted into the inner function f, and the resulting function value f(x) is then used as the input value of the outer function g; the values of g form the result of the composition (\"g after f\").",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:46.286000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

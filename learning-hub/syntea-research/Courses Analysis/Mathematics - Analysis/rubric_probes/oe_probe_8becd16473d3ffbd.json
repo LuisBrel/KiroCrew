@@ -1,0 +1,45 @@
+{
+  "question_id": "8becd16473d3ffbd",
+  "syntea_id": "6af1e52bc75ea670a5d1199a",
+  "stem": "The concentration of a pollutant in a river depends both on the time t and on the position x along the river, and is modelled by an equation that relates ∂u/∂t to ∂²u/∂x². Explain what type and order of differential equation this is and what this means for the solution being sought.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and it's fine to say so. Your answer doesn't yet say what type or order of equation this is, or what kind of solution we are looking for. Take another look at how the number of independent variables decides between ordinary and partial differential equations, and at what the highest derivative tells you about the order.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:05:02.563000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the modelled quantity depends on two variables (time and position), the unknown u is a function of several variables and its derivatives are partial derivatives. The equation is therefore a partial differential equation, not an ordinary one (an ordinary differential equation depends on only one variable, e.g. time alone).",
+      "syntea_feedback": "You correctly explained that the concentration depends on both time and position, so the unknown is a function of several variables and the equation is a partial differential equation. Still missing are the order (second order, since the highest derivative is the second partial derivative in x) and the linearity of the equation. You also haven't said what this means for the solution: it is a function u(x, t) of two variables that must satisfy the equation at every position and time. Take another look at how to classify a differential equation by order and linearity, and how that shapes the solution.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:36:53.697000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Because the modelled quantity depends on two variables (time and position), the unknown u is a function of several variables and its derivatives are partial derivatives. The equation is therefore a partial differential equation, not an ordinary one (an ordinary differential equation depends on only one variable, e.g. time alone).",
+      "syntea_feedback": "You correctly explained that the concentration depends on time and position, so the derivatives are partial and the equation is a partial differential equation, not an ordinary one. Still missing: (1) the order, which is second order because the highest derivative is the second partial derivative with respect to x, and (2) what this means for the solution, which is a function u(x, t) of two variables that satisfies the equation at every position and time. You could also mention that the equation is linear. Take another look at how to determine the order of a differential equation and what kind of object its solution is.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:53.837000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Because the modelled quantity depends on two variables (time and position), the unknown u is a function of several variables and its derivatives are partial derivatives. The equation is therefore a partial differential equation, not an ordinary one (an ordinary differential equation depends on only one variable, e.g. time alone). Since the highest derivative occurring is the second partial derivative with respect to x, it is of second order; as u and its derivatives appear only linearly it is moreover linear. The solution sought is consequently not a number but a function u(x, t) of two variables, which must satisfy the equation at every position and at every point in time; it describes the concentration simultaneously as a function of place and time.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

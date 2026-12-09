@@ -1,0 +1,36 @@
+{
+  "question_id": "fdcf06ed0df74cfa",
+  "syntea_id": "6af1e38ccd5207c98dd0bd96",
+  "stem": "What property must the unknown function y have if a process that depends on the change of several quantities, such as time and place, is to be modelled by a differential equation?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, which helps you see where to focus. Your answer doesn't yet say what kind of function y must be, or which kind of derivatives and equation follow from that. Take another look at differential equations for functions of several variables, and at how they differ from those with a single variable.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "y must be a function of several variables (e.g. of time and place) rather than of a single variable.",
+      "syntea_feedback": "You correctly identified that y must be a function of several variables, such as time and place, rather than of a single variable. You're still missing the consequence: the derivatives in the equation are then partial derivatives, and the equation is a partial differential equation. Take another look at how ordinary and partial differential equations differ.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:16.573000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "y must be a function of several variables (e.g. of time and place) rather than of a single variable. As a consequence, the derivatives appearing in the equation are partial derivatives of first and higher order with respect to those variables, so the resulting equation is a partial differential equation.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:40.778000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

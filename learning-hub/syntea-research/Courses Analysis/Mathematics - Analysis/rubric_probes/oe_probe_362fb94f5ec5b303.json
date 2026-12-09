@@ -1,0 +1,36 @@
+{
+  "question_id": "362fb94f5ec5b303",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4cf",
+  "stem": "Explain what is special about the index at which the series of the partial sums s_n = sum from k=0 to n of 1/k! starts, compared with the series considered before it.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure, and noting that you'd check the formula is a sensible habit. Your answer doesn't yet say anything about the start index of the series, which is what the question asks about. Take another look at the lower limit of the sum in the series and compare it with the start index of the series you saw before.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:42.731000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "This series starts at index 0 rather than at index 1, as was the case with the series considered before.",
+      "syntea_feedback": "You correctly spotted that this series starts at index 0 instead of index 1, as in the earlier series. You're still missing the second point: a start index of 0 is allowed for series, so you need to watch for it when defining a series, and nothing else about the series changes apart from the starting index. Take another look at how the start index is part of a series' definition.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:18.567000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "This series starts at index 0 rather than at index 1, as was the case with the series considered before. Such a start index of 0 can occur with series, so one has to pay attention to it when defining a series; apart from the starting index, everything else about the series stays the same.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:18.770000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

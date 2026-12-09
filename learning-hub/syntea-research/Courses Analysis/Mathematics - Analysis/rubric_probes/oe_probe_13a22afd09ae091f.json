@@ -1,0 +1,54 @@
+{
+  "question_id": "13a22afd09ae091f",
+  "syntea_id": "6af1e30fad1498dbc5adc280",
+  "stem": "What distinguishes a finite sequence from an infinite sequence?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about not being sure, and that's a fine starting point for studying. Your answer doesn't address the question yet, so none of the key ideas are covered. Take another look at how the index of a sequence works and what it means for a sequence to have, or not have, a final index value.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:08.145000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference lies in whether the index has a final (maximum) value. If no maximum value for the index is specified, the sequence consists of an infinite number of elements and is infinite.",
+      "syntea_feedback": "You correctly identified that the difference lies in whether the index has a final value, and that a sequence with no maximum index is infinite. You're still missing the other half: a sequence whose index does have a final value has only finitely many terms and is called a finite sequence. Take another look at how the two cases contrast so your answer covers both.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The difference lies in whether the index has a final (maximum) value. If no maximum value for the index is specified, the sequence consists of an infinite number of elements and is infinite.",
+      "syntea_feedback": "You correctly identified that the index decides the difference, and that a sequence with no maximum index value has infinitely many elements and is infinite. You're still missing the other half: a sequence whose index has a final value has only finitely many terms and is called a finite sequence. Take another look at how the two cases contrast, so your answer covers both.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:18.330000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference lies in whether the index has a final (maximum) value. If no maximum value for the index is specified, the sequence consists of an infinite number of elements and is infinite. If there is a final value for the index, the sequence has only finitely many terms and is called a finite sequence; it consists of a finite number of elements, not of an infinite number of elements.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:02.840000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The difference lies in whether the index has a final (maximum) value. If no maximum value for the index is specified, the sequence consists of an infinite number of elements and is infinite. If there is a final value for the index, the sequence has only finitely many terms and is called a finite sequence; it consists of a finite number of elements, not of an infinite number of elements.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:37.551000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

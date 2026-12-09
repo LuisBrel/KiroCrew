@@ -1,0 +1,45 @@
+{
+  "question_id": "ac43ccb532aaaabb",
+  "syntea_id": "6af1e4177f5ccbdbf0a7dca2",
+  "stem": "In a course, each of 30 students is awarded exactly one grade from the set {1, 2, 3, 4, 5}, and every one of these five grades is actually awarded at least once. Decide whether this mapping from students to grades possesses an inverse function and justify your answer.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and you're right that this question needs a clear justification. Your answer doesn't yet state whether the mapping has an inverse, and it doesn't cover the key points: whether it is a function, whether it is surjective, whether it is injective (30 students vs. 5 grades), and what bijectivity means for invertibility. Take another look at injectivity, surjectivity and bijectivity, and at when a function has an inverse.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:15:46.280000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The mapping has no inverse function. It is a function, since each student (domain) is assigned exactly one grade (co-domain). It is surjective, because every element of the co-domain {1, 2, 3, 4, 5} is actually awarded, i.e. for each grade there is at least one student mapped onto it.",
+      "syntea_feedback": "You correctly concluded that there is no inverse function, and you explained well why the mapping is a function and why it is surjective. You're still missing the key reason, though: the mapping is not injective, because 30 students share only 5 grades, so at least two students must get the same grade. You also need to link this to invertibility, which requires bijectivity (both surjective and injective). Take another look at how injectivity and bijectivity determine whether an inverse exists.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:50.921000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The mapping has no inverse function. It is a function, since each student (domain) is assigned exactly one grade (co-domain). It is surjective, because every element of the co-domain {1, 2, 3, 4, 5} is actually awarded, i.e. for each grade there is at least one student mapped onto it.",
+      "syntea_feedback": "You correctly concluded that there is no inverse function, and you explained well why the mapping is a function and why it is surjective. Still missing is the key reason: you don't show that the mapping is not injective (30 students but only 5 grades, so at least two students share a grade). You also don't link this to invertibility requiring bijectivity, so your conclusion isn't justified yet. Take another look at how injectivity and bijectivity determine whether an inverse function exists.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The mapping has no inverse function. It is a function, since each student (domain) is assigned exactly one grade (co-domain). It is surjective, because every element of the co-domain {1, 2, 3, 4, 5} is actually awarded, i.e. for each grade there is at least one student mapped onto it. However, it is not injective: there are 30 students but only 5 possible grades, so necessarily at least two different students receive the same grade — different input values are mapped to the same function value, which contradicts injectivity. Since invertibility requires bijectivity (surjectivity and injectivity together), and injectivity fails here, the mapping is not bijective and therefore has no inverse function. Knowing a grade does not uniquely determine the student.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:52:34.519000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

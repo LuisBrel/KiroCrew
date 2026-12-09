@@ -1,0 +1,36 @@
+{
+  "question_id": "32dfa8c7adb8127e",
+  "syntea_id": "6af1e36fdd032ad86e3632ee",
+  "stem": "Justify why, when evaluating a definite integral, one may simply set the integration constant C = 0.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure; that helps pinpoint where to focus. Your answer doesn't yet address the key ideas: how the antiderivative is evaluated at both limits as F(b) − F(a), and what happens to the constant C in that subtraction. Take another look at the Fundamental Theorem of Calculus and how it evaluates definite integrals.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:13:18.072000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "In the main theorem the anti-derivative is evaluated at both limits and the two values are subtracted, F(b) − F(a). Since every anti-derivative contains the same constant C, this constant cancels out in the subtraction.",
+      "syntea_feedback": "You correctly explained that the antiderivative is evaluated at both limits, that F(b) − F(a) is formed, and that the shared constant C cancels out. You're still missing the final conclusion: because C cancels, every antiderivative gives exactly the same value for the area, so setting C = 0 loses no generality. Take another look at how this conclusion turns the cancellation into a justification for choosing C = 0.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "In the main theorem the anti-derivative is evaluated at both limits and the two values are subtracted, F(b) − F(a). Since every anti-derivative contains the same constant C, this constant cancels out in the subtraction. Consequently all possible anti-derivatives lead to exactly the same area, so without any restriction of generality one can calculate with C = 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:49.338000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

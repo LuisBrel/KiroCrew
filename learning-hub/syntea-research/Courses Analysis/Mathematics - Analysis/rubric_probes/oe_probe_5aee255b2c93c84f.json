@@ -1,0 +1,36 @@
+{
+  "question_id": "5aee255b2c93c84f",
+  "syntea_id": "6af1e351ef1df6c1f00b58ad",
+  "stem": "Which derivative has to be set to zero in order to obtain candidates for a turning point?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't say which derivative to set to zero, and it doesn't mention that the solutions are only candidates that still need confirming. Take another look at how turning points relate to the derivatives of a function, and what condition confirms them.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:36.625000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The second derivative must be set to zero, i.e. one solves f''(x) = 0; the solutions are the candidates for turning points (which then still have to be confirmed, e.g.",
+      "syntea_feedback": "You correctly name the second derivative and state that solving f''(x) = 0 gives the candidates for turning points. You also see that these candidates still need to be confirmed. Your answer breaks off after \"e.g.\", so the confirmation step is missing: how do you check that a candidate really is a turning point? Take another look at the sufficient condition for turning points involving the third derivative.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:44:06.049000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The second derivative must be set to zero, i.e. one solves f''(x) = 0; the solutions are the candidates for turning points (which then still have to be confirmed, e.g. by checking that the third derivative is not zero there).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

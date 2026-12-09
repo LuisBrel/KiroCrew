@@ -1,0 +1,36 @@
+{
+  "question_id": "3086ce15df6e1a37",
+  "syntea_id": "6af1e3695d73b0806e517336",
+  "stem": "Describe the condition under which a first-order linear differential equation of the form y'(x) + c(x)·y(x) = s(x) is called homogeneous, and what it is called otherwise.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus. Your answer doesn't yet say when the equation is homogeneous or what it is called otherwise. Take another look at the role of the right-hand side s(x) in a first-order linear differential equation, and at how homogeneous and non-homogeneous equations differ.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:21.196000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The equation is homogeneous when the right-hand side is zero, i.e. s(x) = 0.",
+      "syntea_feedback": "You correctly identified that the equation is homogeneous when the right-hand side is zero, s(x) = 0. You're still missing the second part of the question: what the equation is called otherwise. Take another look at the terminology for the case where s(x) is not identically zero.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:46.474000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The equation is homogeneous when the right-hand side is zero, i.e. s(x) = 0. If s(x) is not identically zero, the differential equation is called non-homogeneous.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:12.210000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

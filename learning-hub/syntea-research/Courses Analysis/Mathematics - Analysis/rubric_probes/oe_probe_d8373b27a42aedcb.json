@@ -1,0 +1,54 @@
+{
+  "question_id": "d8373b27a42aedcb",
+  "syntea_id": "6af1e48dcebc6ca8ea195e29",
+  "stem": "A population is modelled by P(t) = 5 · e^(0.1·t) (t in years). Compute the average rate of change of P over the interval from t = 0 to t = 2 and explain why it differs from the instantaneous rate of change at t = 0 in the direction it does.",
+  "unit_id": "Unit 3",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't contain any calculation or reasoning yet, so none of the key points are covered: the average rate of change from t = 0 to t = 2, the instantaneous rate at t = 0, and the explanation of why they differ. Take another look at the difference quotient (secant slope) versus the derivative (tangent slope), and at how the sign of the second derivative shows whether the slope is growing.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:11.690000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The average rate of change is the difference quotient (the slope of the secant): (P(2) − P(0))/(2 − 0) = (5·e^0.2 − 5)/2 = (6.107 − 5)/2 ≈ 0.554 per year. The instantaneous rate is the derivative, obtained with the chain rule: P'(t) = 5 · 0.1 · e^(0.1t) = 0.5·e^(0.1t), so P'(0) = 0.5 per year (and P'(2) = 0.5·e^0.2 ≈ 0.611). The secant slope ≈ 0.554 is larger than the tangent slope at t = 0 and lies between P'(0) and P'(2).",
+      "syntea_feedback": "You computed the average rate of change (≈ 0.554 per year) and the derivative with P'(0) = 0.5 and P'(2) ≈ 0.611 correctly, and you noted that the secant slope is larger than the tangent slope at t = 0. You're still missing the explanation of why it is larger: the derivative is increasing, which you can show with P''(t) = 0.05·e^(0.1t) > 0, so the secant averages growing tangent slopes. It would also help to say that the difference quotient only approximates the tangent slope and approaches P'(0) as Δt → 0. Take another look at how the second derivative and the curve's growing slope explain the direction of the difference.",
+      "score_pct": 62.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:49.610000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The average rate of change is the difference quotient (the slope of the secant): (P(2) − P(0))/(2 − 0) = (5·e^0.2 − 5)/2 = (6.107 − 5)/2 ≈ 0.554 per year. The instantaneous rate is the derivative, obtained with the chain rule: P'(t) = 5 · 0.1 · e^(0.1t) = 0.5·e^(0.1t), so P'(0) = 0.5 per year (and P'(2) = 0.5·e^0.2 ≈ 0.611). The secant slope ≈ 0.554 is larger than the tangent slope at t = 0 and lies between P'(0) and P'(2). The reason is that the derivative itself is increasing: differentiating again gives P''(t) = 0.05·e^(0.1t) > 0, so the slope of the curve grows over the interval. The difference quotient averages these growing tangent slopes over the whole interval and therefore overestimates the slope at the left endpoint. It is only an approximation of the tangent slope, and it approaches P'(0) as the interval length Δt tends to 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:50.096000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The average rate of change is the difference quotient (the slope of the secant): (P(2) − P(0))/(2 − 0) = (5·e^0.2 − 5)/2 = (6.107 − 5)/2 ≈ 0.554 per year. The instantaneous rate is the derivative, obtained with the chain rule: P'(t) = 5 · 0.1 · e^(0.1t) = 0.5·e^(0.1t), so P'(0) = 0.5 per year (and P'(2) = 0.5·e^0.2 ≈ 0.611). The secant slope ≈ 0.554 is larger than the tangent slope at t = 0 and lies between P'(0) and P'(2). The reason is that the derivative itself is increasing: differentiating again gives P''(t) = 0.05·e^(0.1t) > 0, so the slope of the curve grows over the interval. The difference quotient averages these growing tangent slopes over the whole interval and therefore overestimates the slope at the left endpoint. It is only an approximation of the tangent slope, and it approaches P'(0) as the interval length Δt tends to 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:48:01.851000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The average rate of change is the difference quotient (the slope of the secant): (P(2) − P(0))/(2 − 0) = (5·e^0.2 − 5)/2 = (6.107 − 5)/2 ≈ 0.554 per year. The instantaneous rate is the derivative, obtained with the chain rule: P'(t) = 5 · 0.1 · e^(0.1t) = 0.5·e^(0.1t), so P'(0) = 0.5 per year (and P'(2) = 0.5·e^0.2 ≈ 0.611). The secant slope ≈ 0.554 is larger than the tangent slope at t = 0 and lies between P'(0) and P'(2). The reason is that the derivative itself is increasing: differentiating again gives P''(t) = 0.05·e^(0.1t) > 0, so the slope of the curve grows over the interval. The difference quotient averages these growing tangent slopes over the whole interval and therefore overestimates the slope at the left endpoint. It is only an approximation of the tangent slope, and it approaches P'(0) as the interval length Δt tends to 0.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:00.113000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

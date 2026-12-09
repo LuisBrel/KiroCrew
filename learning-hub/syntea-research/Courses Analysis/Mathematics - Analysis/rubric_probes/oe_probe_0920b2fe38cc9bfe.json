@@ -1,0 +1,54 @@
+{
+  "question_id": "0920b2fe38cc9bfe",
+  "syntea_id": "6af1e439c75ea670a5d11961",
+  "stem": "Check whether the function u(x, y) = e^(-2y)·sin(2x) is a solution of the Laplace equation u''_xx + u''_yy = 0, and explain what kind of differential equation and of which order the Laplace equation is.",
+  "unit_id": "Unit 5",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about where you stand, and that makes it easy to see what to work on. Your answer doesn't yet include the second derivatives, the check that they sum to zero, or the classification of the Laplace equation by type and order. Revisit partial derivatives and how to classify differential equations (ordinary vs. partial, linear, order), then try the calculation step by step.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:46.393000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2·e^(-2y)·cos(2x), hence u''_xx = -4·e^(-2y)·sin(2x). In the y-direction: u'_y = -2·e^(-2y)·sin(2x), hence u''_yy = 4·e^(-2y)·sin(2x). Adding them: u''_xx + u''_yy = -4·e^(-2y)·sin(2x) + 4·e^(-2y)·sin(2x) = 0.",
+      "syntea_feedback": "Your derivatives are correct, and so is your sum, which equals 0 for the function u. You're still missing a few important points: you never state the conclusion that u is a solution of the Laplace equation for all x and y, and you don't classify the equation as a linear partial differential equation of second order. Take another look at how to classify differential equations by the number of variables (partial vs. ordinary), linearity and the highest derivative.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:54.350000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2·e^(-2y)·cos(2x), hence u''_xx = -4·e^(-2y)·sin(2x). In the y-direction: u'_y = -2·e^(-2y)·sin(2x), hence u''_yy = 4·e^(-2y)·sin(2x). Adding them: u''_xx + u''_yy = -4·e^(-2y)·sin(2x) + 4·e^(-2y)·sin(2x) = 0.",
+      "syntea_feedback": "Your derivatives are correct, and so is the sum that comes out to 0. That covers the verification part well. You're still missing a few important points: an explicit conclusion that u is a solution for all x and y, the classification of the Laplace equation as a partial differential equation (two variables, partial derivatives), and its classification as linear and of second order. Take another look at how differential equations are classified by type, linearity and order.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:35.326000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2·e^(-2y)·cos(2x), hence u''_xx = -4·e^(-2y)·sin(2x). In the y-direction: u'_y = -2·e^(-2y)·sin(2x), hence u''_yy = 4·e^(-2y)·sin(2x). Adding them: u''_xx + u''_yy = -4·e^(-2y)·sin(2x) + 4·e^(-2y)·sin(2x) = 0.",
+      "syntea_feedback": "Your derivatives are correct, and you showed clearly that the sum u''_xx + u''_yy equals 0. You're still missing a few important points: a explicit conclusion that u is therefore a solution for all x and y, and the classification of the Laplace equation as a linear partial differential equation of second order, with a reason for each part (two variables with partial derivatives, only linear terms, highest derivative of order two). Take another look at how differential equations are classified by type, linearity and order.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:09.828000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Forming the partial derivatives: u'_x = 2·e^(-2y)·cos(2x), hence u''_xx = -4·e^(-2y)·sin(2x). In the y-direction: u'_y = -2·e^(-2y)·sin(2x), hence u''_yy = 4·e^(-2y)·sin(2x). Adding them: u''_xx + u''_yy = -4·e^(-2y)·sin(2x) + 4·e^(-2y)·sin(2x) = 0. The equation is fulfilled for all x and y, so the function is indeed a solution (the solution of a differential equation is a function, not a number). The Laplace equation involves a function of two variables and its partial derivatives, so it is a partial differential equation; since the function and its derivatives appear only linearly and the highest derivatives occurring are of second order, it is a linear partial differential equation of second order.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:38.055000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

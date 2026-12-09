@@ -1,0 +1,36 @@
+{
+  "question_id": "82bbf541303a113e",
+  "syntea_id": "6af718396ec7e470093e1a34",
+  "stem": "Explain why adding an arbitrary constant to an anti-derivative does not change which function it is an anti-derivative of.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet cover the key ideas: constants disappear when you differentiate, and a constant only shifts the graph vertically, so the slope stays the same. Take another look at how differentiation treats constant terms and what the derivative means geometrically.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:12:14.747000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Constant terms disappear when differentiating, so all functions that differ only by a constant have the same derivative. Geometrically, adding a constant only shifts the graph up or down in the coordinate system, while the slope at every point stays the same, and the first derivative describes exactly this slope.",
+      "syntea_feedback": "You explained well that constants vanish when differentiating, and you gave a clear geometric picture of the graph shifting up or down while the slope stays the same. You're still missing the conclusion: the anti-derivative is unique only up to an additive real constant, so every such function is an equally valid anti-derivative. Take another look at how this leads to the general form F(x) + C.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:59.579000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Constant terms disappear when differentiating, so all functions that differ only by a constant have the same derivative. Geometrically, adding a constant only shifts the graph up or down in the coordinate system, while the slope at every point stays the same, and the first derivative describes exactly this slope. Hence the anti-derivative is unique only up to this real additive constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:58.745000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "question_id": "2a38fd7330cd044d",
+  "syntea_id": "6af1e36fdd032ad86e3632ec",
+  "stem": "State the formula given by the Main Theorem of Differential and Integral Calculus for the area A between the graph of a function f(x) and the x-axis over the interval [a, b], and explain what each symbol in it stands for.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of. Your answer doesn't yet state the formula or explain any of its symbols, so there's nothing to award points for. Take another look at the Main Theorem of Differential and Integral Calculus, especially how definite integrals, integration limits and anti-derivatives are connected.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:14.311000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The area is A = ∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a). Here f(x) is the integrand (the function whose graph bounds the area), a is the lower (left) and b the upper (right) interval limit, and F(x) is an anti-derivative (primitive function) of f(x).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:36:42.460000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The area is A = ∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a). Here f(x) is the integrand (the function whose graph bounds the area), a is the lower (left) and b the upper (right) interval limit, and F(x) is an anti-derivative (primitive function) of f(x). The area is obtained by evaluating the anti-derivative at the upper limit and subtracting its value at the lower limit.\n\n(Grading note: credit for the formula F(b) − F(a) as the value of the definite integral, plus correct identification of a, b as integration limits and F as anti-derivative of f.)",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:46.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

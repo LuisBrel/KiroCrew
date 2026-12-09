@@ -1,0 +1,36 @@
+{
+  "question_id": "cce153401b436822",
+  "syntea_id": "6af1e2e50c6f1f309aa6a4ce",
+  "stem": "State the limit of the sequence x^n for n to infinity, including the condition on x under which this limit holds.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of; that helps you see where to focus your review. Your answer doesn't yet state the limit of x^n or the condition on x, so there's nothing to award points for. Take another look at the limit of geometric sequences and for which values of |x| they converge.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:27.144000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "For all x with |x| < 1 the sequence x^n converges to 0, i.e.",
+      "syntea_feedback": "You correctly named the condition |x| < 1 and said that the sequence x^n converges to 0. Your answer breaks off after \"i.e.\", so the formal limit statement lim(n→∞) x^n = 0 is missing. Take another look at how to write a limit in full notation and finish your sentence.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:40:44.762000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "For all x with |x| < 1 the sequence x^n converges to 0, i.e. lim(n→∞) x^n = 0 provided the absolute value of x is smaller than 1.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:24.759000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

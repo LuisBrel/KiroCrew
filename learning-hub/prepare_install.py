@@ -59,7 +59,7 @@ _CONDUCTOR_TOOLS = ("@learning-hub:conductor", "@kirocrew-dashboard/chat_folder_
 APP_AGENTS = {
     "learning-hub-conductor": {
         "tools": _CONDUCTOR_TOOLS, "allowedTools": _CONDUCTOR_TOOLS,
-        "skills": ("session-folders", "learning-protocol", "study-pack", "course-factory")},
+        "skills": ("session-folders", "learning-protocol", "study-pack", "course-factory", "syntea-ingestion")},
     "learning-hub-study-coach": {
         "tools": ("@learning-hub:conductor",),
         "allowedTools": tuple("@learning-hub:conductor/" + tool for tool in (

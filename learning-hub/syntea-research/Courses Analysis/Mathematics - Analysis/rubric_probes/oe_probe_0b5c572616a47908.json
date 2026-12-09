@@ -1,0 +1,45 @@
+{
+  "question_id": "0b5c572616a47908",
+  "syntea_id": "6af1e351ef1df6c1f00b58ae",
+  "stem": "Why can a function that has three zeros not be monotonic over its entire domain?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure, and that honesty helps you spot what to review. Your answer doesn't yet address why three zeros affect monotonicity, so there's nothing to credit here. Take another look at how the sign of the derivative relates to increasing and decreasing behavior, and what that means for a graph that crosses the x-axis several times.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:17:46.053000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With three zeros the graph has to cross or touch the x-axis several times, so it must change direction repeatedly from increasing to decreasing and back again.",
+      "syntea_feedback": "You correctly noted that a function with three zeros has to cross or touch the x-axis several times and therefore changes direction between increasing and decreasing. You're still missing the link to the definition of monotonicity: it requires the derivative to keep one sign over the whole domain. You also haven't stated the conclusion that such a function is only monotonic on sub-intervals. Take another look at how monotonicity relates to the sign of the derivative.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:38:14.321000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "With three zeros the graph has to cross or touch the x-axis several times, so it must change direction repeatedly from increasing to decreasing and back again.",
+      "syntea_feedback": "You correctly noticed that the graph has to cross or touch the x-axis several times, so it must change direction between increasing and decreasing. You're still missing the link to monotonicity itself: a monotonic function needs one consistent direction (the derivative keeps one sign) across the whole domain. You also need to state the conclusion that the function can only be monotonic on sub-intervals. Take another look at the definition of monotonicity and how it relates to the sign of the derivative.",
+      "score_pct": 66.7,
+      "passed": false,
+      "captured_at": "2026-12-09T21:43:53.837000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "With three zeros the graph has to cross or touch the x-axis several times, so it must change direction repeatedly from increasing to decreasing and back again. Since monotonicity requires the derivative to keep one sign throughout, such a function cannot be monotonic over the whole domain; it is only monotonic on sub-intervals.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:22.377000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

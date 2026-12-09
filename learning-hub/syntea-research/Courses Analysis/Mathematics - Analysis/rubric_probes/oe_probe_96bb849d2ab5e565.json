@@ -1,0 +1,36 @@
+{
+  "question_id": "96bb849d2ab5e565",
+  "syntea_id": "6af1e37afb55c0f74589d572",
+  "stem": "Explain what the second derivative of a function describes and how it is obtained.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being honest about what you're unsure of, which helps you see where to focus. Your answer doesn't yet say how the second derivative is obtained (differentiating the first derivative again) or what it describes (how the first derivative changes). Take another look at derivatives of derivatives and what f'(x) and f''(x) each tell you about a function.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:14:45.412000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The second derivative is obtained by differentiating the first derivative again, i.e. by applying the differentiation rules to f'(x).",
+      "syntea_feedback": "You describe correctly how to get the second derivative: differentiate the first derivative again using the differentiation rules. You're still missing what f''(x) describes: it gives the slope of the first derivative at each input value, so it shows how the first derivative itself changes. Take another look at the meaning of the second derivative, not just how to compute it.",
+      "score_pct": 50,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:38.328000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The second derivative is obtained by differentiating the first derivative again, i.e. by applying the differentiation rules to f'(x). The resulting function f''(x) describes the slope of the first derivative for each input value, i.e. it tells us how the first derivative itself changes.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:50.257000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

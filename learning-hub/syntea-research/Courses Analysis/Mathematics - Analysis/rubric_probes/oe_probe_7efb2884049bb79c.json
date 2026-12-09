@@ -1,0 +1,36 @@
+{
+  "question_id": "7efb2884049bb79c",
+  "syntea_id": "6af1e38ccd5207c98dd0bd9d",
+  "stem": "State the second partial derivative with respect to x of the function u = e^(-πy)·sin(πx) and explain briefly how it is obtained.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and that honesty is a good starting point. Your answer doesn't yet give the second derivative or describe how to get it, so there's nothing to award points for. Take another look at partial differentiation, where you treat y as a constant, and at the chain rule for sin(πx), then try the two differentiation steps with respect to x.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:30.380000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Differentiating once with respect to x (treating y as constant) gives u'x = π·e^(-πy)·cos(πx). Differentiating again with respect to x gives u''xx = π·e^(-πy)·(-sin(πx))·π = -π²·e^(-πy)·sin(πx).",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:36:28.050000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Differentiating once with respect to x (treating y as constant) gives u'x = π·e^(-πy)·cos(πx). Differentiating again with respect to x gives u''xx = π·e^(-πy)·(-sin(πx))·π = -π²·e^(-πy)·sin(πx). Each differentiation produces a factor π from the chain rule, and the exponential factor e^(-πy) remains unchanged because y is held constant.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:47.088000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

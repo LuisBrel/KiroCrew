@@ -1,0 +1,36 @@
+{
+  "question_id": "dff1810f5b9890b3",
+  "syntea_id": "6af1e4177f5ccbdbf0a7dca5",
+  "stem": "The cosine function cos: ℝ → [−1, 1] and the quadratic function f: ℝ → ℝ₊, f(x) = x² are both not invertible. Explain which property both of them lack and how a restriction in each case leads to an invertible function.",
+  "unit_id": "Unit 2",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about being unsure. Your answer doesn't yet name the missing property (injectivity) or explain how restricting the domain, for example cosine to [0, π] and x² to non-negative numbers, gives an invertible function. Take another look at injectivity, bijectivity and strictly monotone restrictions to build the full explanation.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:11.690000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Both functions lack injectivity: different input values are mapped to the same function value. For the cosine this is caused by its periodicity — every function value occurs infinitely often (e.g. cos 0 = cos 2π = 1). For f(x) = x², the arguments x and −x give the same value (e.g. +2 and −2 both give 4).",
+      "syntea_feedback": "You correctly identified the missing property, injectivity, and gave clear examples for both functions: periodicity for cosine (cos 0 = cos 2π) and x and −x for the square. Your answer still leaves out the second half of the question: how restricting the domain fixes this. You're still missing the idea of restricting to an interval where the function is strictly monotone, and the specific restrictions for each function, plus the note that the co-domain must match the actual range so the function is also surjective. Take another look at how injectivity, surjectivity and bijectivity connect to invertibility, and at how restricting the domain produces an inverse such as arccos or the square root.",
+      "score_pct": 37.5,
+      "passed": false,
+      "captured_at": "2026-12-09T21:37:46.630000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Both functions lack injectivity: different input values are mapped to the same function value. For the cosine this is caused by its periodicity — every function value occurs infinitely often (e.g. cos 0 = cos 2π = 1). For f(x) = x², the arguments x and −x give the same value (e.g. +2 and −2 both give 4). Since a function must be bijective (injective and surjective) to be invertible, neither function has an inverse function as given.\nThe remedy is the same in both cases: restrict the domain to an interval on which the function is strictly monotone, because a strictly monotone function cannot map two different arguments to the same value and is therefore injective. Restricting the cosine to [0, π], where it is strictly monotonically decreasing, makes cos: [0, π] → [−1, 1] bijective; its inverse function is the arccosine. Restricting the parabola to the non-negative numbers gives f: ℝ₊ → ℝ₊, f(x) = x², which is strictly monotone and bijective; its inverse function is the root function. In both cases the co-domain must additionally be chosen as the actual set of function values so that surjectivity also holds.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:46:38.055000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

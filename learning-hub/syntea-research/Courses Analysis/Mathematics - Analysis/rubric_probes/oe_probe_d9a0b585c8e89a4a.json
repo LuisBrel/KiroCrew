@@ -1,0 +1,45 @@
+{
+  "question_id": "d9a0b585c8e89a4a",
+  "syntea_id": "6af1e54dcd5207c98dd0be51",
+  "stem": "Determine the value of the definite integral of f(x) = x · sin x from 0 to π, and explain how you assign the roles of the two factors.",
+  "unit_id": "Unit 4",
+  "cycle_id": null,
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront that you're unsure; that's a good starting point for looking closer. Your answer doesn't yet give the value of the integral, the choice of roles for x and sin x, or any of the integration steps. Take another look at integration by parts and at how to pick the factor that gets simpler when you differentiate it.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:11:08.375000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Partial integration is used: ∫f(x)·g'(x) dx = f(x)·g(x) − ∫f'(x)·g(x) dx. The roles are chosen so that the remaining integral becomes simpler: take f(x) = x (its derivative is 1, so the factor x disappears) and g'(x) = sin x with g(x) = −cos x. The opposite choice would lead to a more complicated integral containing x²/2, so it would not facilitate the calculation.",
+      "syntea_feedback": "You chose the roles correctly: f(x) = x, so its derivative is 1, and g'(x) = sin x with g(x) = −cos x. You also explained well why the opposite choice would give a more complicated integral with x²/2. Two key parts are still missing: you never carried out the integration to get the antiderivative −x·cos x + sin x, and you never evaluated it from 0 to π, so the final value π is not stated. Revisit how to apply the fundamental theorem, F(b) − F(a), to finish a definite integral after partial integration.",
+      "score_pct": 56.3,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:38.913000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial integration is used: ∫f(x)·g'(x) dx = f(x)·g(x) − ∫f'(x)·g(x) dx. The roles are chosen so that the remaining integral becomes simpler: take f(x) = x (its derivative is 1, so the factor x disappears) and g'(x) = sin x with g(x) = −cos x. The opposite choice would lead to a more complicated integral containing x²/2, so it would not facilitate the calculation.\n\nIndefinite integral:\n∫x·sin x dx = x·(−cos x) − ∫1·(−cos x) dx = −x·cos x + ∫cos x dx = −x·cos x + sin x + C.\n\nDefinite integral with the main theorem F(b) − F(a):\n∫₀^π x·sin x dx = [−x·cos x + sin x]₀^π = (−π·cos π + sin π) − (−0·cos 0 + sin 0) = (−π·(−1) + 0) − 0 = π ≈ 3.14.\n\nSince sin x ≥ 0 and x ≥ 0 on [0, π], the integrand is non-negative there, so this number π is also the area between the graph and the x-axis; no splitting is required.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:47:09.235000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "Partial integration is used: ∫f(x)·g'(x) dx = f(x)·g(x) − ∫f'(x)·g(x) dx. The roles are chosen so that the remaining integral becomes simpler: take f(x) = x (its derivative is 1, so the factor x disappears) and g'(x) = sin x with g(x) = −cos x. The opposite choice would lead to a more complicated integral containing x²/2, so it would not facilitate the calculation.\n\nIndefinite integral:\n∫x·sin x dx = x·(−cos x) − ∫1·(−cos x) dx = −x·cos x + ∫cos x dx = −x·cos x + sin x + C.\n\nDefinite integral with the main theorem F(b) − F(a):\n∫₀^π x·sin x dx = [−x·cos x + sin x]₀^π = (−π·cos π + sin π) − (−0·cos 0 + sin 0) = (−π·(−1) + 0) − 0 = π ≈ 3.14.\n\nSince sin x ≥ 0 and x ≥ 0 on [0, π], the integrand is non-negative there, so this number π is also the area between the graph and the x-axis; no splitting is required.",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:50:12.954000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "question_id": "7fa1f29a2a6ca698",
+  "syntea_id": "6af1e343c75ea670a5d1191e",
+  "stem": "What is the first derivative of the exponential function f(x) = a^x?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure; I would need to look up the exact formula and I am omitting the steps.",
+      "syntea_feedback": "Thanks for being upfront about not being sure, since that helps pinpoint where to focus. Your answer doesn't state the derivative of a^x or the role of the natural logarithm of the base, so there's nothing to award points for yet. Take another look at derivatives of exponential functions, including the special case with base e.",
+      "score_pct": 0,
+      "passed": false,
+      "captured_at": "2026-12-09T21:10:52.495000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The first derivative is f'(x) = (ln a) · a^x, i.e. the function itself multiplied by the natural logarithm of the base a.",
+      "syntea_feedback": "You correctly gave the derivative f'(x) = (ln a) · a^x and described it as the function times the natural logarithm of the base. You're still missing the special case a = e, where f'(x) = e^x because ln e = 1. Take another look at how the general formula simplifies for the base e.",
+      "score_pct": 75,
+      "passed": false,
+      "captured_at": "2026-12-09T21:39:14.115000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first derivative is f'(x) = (ln a) · a^x, i.e. the function itself multiplied by the natural logarithm of the base a. For the special case a = e this gives f'(x) = e^x, since ln e = 1.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:45:12.597000Z",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_2_full",
+      "submitted_answer": "The first derivative is f'(x) = (ln a) · a^x, i.e. the function itself multiplied by the natural logarithm of the base a. For the special case a = e this gives f'(x) = e^x, since ln e = 1.\n",
+      "syntea_feedback": "",
+      "score_pct": 100,
+      "passed": true,
+      "captured_at": "2026-12-09T21:51:09.097000Z",
+      "mode": "mock_exam"
+    }
+  ]
+}
