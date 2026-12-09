@@ -169,6 +169,9 @@
    "read-messages": "T0",
    "sign-in": "T2"
   },
+  "gemini-web": {
+   "download-generated-files": "T0"
+  },
   "generic-site": {
    "open": "T0",
    "read-extract": "T0",

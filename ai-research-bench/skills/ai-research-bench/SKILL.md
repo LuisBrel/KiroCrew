@@ -139,9 +139,10 @@ outputs/<model_name>/
   ```bash
   ai-research-bench radar scan
   ```
-* **Run Autonomous Gemini Deep Research via Ego Lite (Argon High)**:
+* **Run Autonomous Gemini Deep Research via Ego Lite (Hydrogen High default, or Neon High)**:
   ```bash
-  ai-research-bench radar deep-research --action run
+  ai-research-bench radar deep-research --action run                     # 4 Hydrogen -> Thinking level High
+  ai-research-bench radar deep-research --action run --web-model neon    # 4 Neon -> Thinking level High
   # or check status:
   ai-research-bench radar deep-research --action status
   # or fetch latest completed report:
@@ -369,8 +370,8 @@ Applying raw weight deltas risks catastrophic forgetting. Nullspace shielding mo
 - `[DISPUTED — RE-RUN REQUIRED]` any legacy ungrounded `97.5%` / `83.1%` / `87.1%` comparison; verified static Pelican showcase `reports/pelican_benchmark_showcase/jimmy_4b_progressive_gen14.json` @ `ba206f1` (`M4 Max 128GB MLX`) records `structural_score: 100`, `perceptual_score: 80`, and `visual_rigor_score: 55` (`"Solid Disc Wheels"`).
 - **Root Cause**: Evaluating XML tag presence alone missed spatial flaws; perceptual and rigor scoring (`pelican_benchmark.py`) catches geometry regressions.
 
-### Discovery 6: Autonomous Deep Research Engine with Ego Lite & Argon High (Day 4)
-- Automated literature and gap discovery on Google Gemini (`gemini.google.com`) via Ego Lite Chromium browser (`ego-browser`), strictly enforcing **Argon High** per `AGENTS.md`.
+### Discovery 6: Autonomous Deep Research Engine with Ego Lite (Hydrogen High / Neon High)
+- Automated literature and gap discovery on Google Gemini (`gemini.google.com`) via Ego Lite Chromium browser (`ego-browser`), running at **High** thinking on **4 Hydrogen** (default, conserves Neon quota) or **4 Neon** (`--web-model neon`). Argon is retired for Deep Research.
 - Accessible directly via `ai-research-bench radar deep-research` and `ai-research-bench workflow deep-research`.
 
 ---
@@ -443,7 +444,7 @@ AI Research Bench provides closed-form linear-algebraic MLX compilers (`DenseSki
 
 ### Clean Directory Layout:
 - `scripts/benchmarks/`: Preregistered and standardized benchmark runners (`run_whitened_paraphrase_transfer.py` @ `86c5cf0`, `run_whitened_8bit_and_router.py` @ `0b118c3`, `run_pareto_powered_gate_audit.py` @ `353dfb8`, `run_multitenant_aligned_scale.py`, etc.).
-- `scripts/consultation/`: Gemini 4 Argon High & Ego Lite browser automations.
+- `scripts/consultation/`: legacy Gemini 4 Argon High consultation scripts (historical; new work uses `gemini-consultant/scripts/run_web_lane.sh` on Neon/Hydrogen High).
 - `scripts/archive_rsi/`: Historical generational flight runners.
 - `export/zenodo_v42/` & `export/weight_skills_hf_v42/`: Staged manuscripts, model cards, and release bundles (local gitignored staging; canonical tracked evidence lives in `reports/`).
 
@@ -492,7 +493,7 @@ Aligned compiled KV caching is bit-exact (`1000/1000` rows, `Δlogit = 0.0`, `re
 
 This section governs how AI Research Bench documentation stays canonical and how the Gemini
 AI Research + Harness Notebook hubs is kept in sync without duplicating sources. It applies to every
-MLX run, every publication step, and every harness (Antigravity Hydrogen/Argon, Local Occamy).
+MLX run, every publication step, and every harness (Antigravity Hydrogen/Neon, Local Qwen 4).
 
 ### 13.1 Canonical document set (the only files to update)
 
@@ -529,7 +530,7 @@ their protocol sections.
     in the Notebook. Account evidence on this Mac: Chrome profile `Default`
     ("Luis" / "Luis Brel", `gaia_id: 107006915072783316303`).
   - `luisbrel35@gmail.com` — **OVERFLOW / QUOTA-ROTATION**. Used only for Gemini Web
-    (`Argon`/`Hydrogen`) chats and Antigravity planning. It must **never** push to Drive,
+    (`Neon`/`Hydrogen`) chats and Antigravity planning. It must **never** push to Drive,
     upload/replace Notebook sources, or click Notebook source sync.
 - Before any push, confirm the `gdrive` CLI is signed into the primary owner account
   (`luismachadoesp@gmail.com`); if it is not, stop and hand the sync to the primary account
@@ -587,11 +588,11 @@ The script:
 
 ### 13.5 Zero double-work boundary (mandatory)
 
-Gemini Web (`Argon`/`Hydrogen`) owns direct NotebookLM ingestion for web research, architecture
+Gemini Web (`Neon`/`Hydrogen`) owns direct NotebookLM ingestion for web research, architecture
 plans, and chat syntheses; it writes natively into `AI Research Hub`.
 
 - Local agents (`dsh`, Antigravity) MUST NOT scrape or re-upload Gemini Web chat transcripts,
-  synthesized plans, or Argon/Hydrogen outputs to NotebookLM.
+  synthesized plans, or Neon/Hydrogen outputs to NotebookLM.
 - `sync_notebook_drive.py --push` (primary owner `luismachadoesp@gmail.com` only) covers local
   repo files and MLX experiment reports: `01_`–`35_` plus new `37_+` local benchmark dossiers.
   It skips source 36 (`gemini-web-managed`) by design — never duplicate or overwrite it.
@@ -611,7 +612,7 @@ python3 $AGENTS_SKILLS_DIR/adversarial-verifier/scripts/audit_claim.py \
 ```
 
 - Exit 0 required (or the claim is tagged `[DISPUTED — RE-RUN REQUIRED]` and not cited).
-- Cross-model red-team: `dsh` output audited by Antigravity (Hydrogen/Argon); Gemini
+- Cross-model red-team: `dsh` output audited by Antigravity (Hydrogen/Neon); Gemini
   plans/math/paper prose red-teamed by Local Occamy (`local_offload.py`) against raw repo code, with Gemini Web Neon High and authorized Codex lanes as independent auditors
   and `reports/` artifacts.
 - Every number cites commit SHA + raw artifact path + command/seed + `M4 Max 128GB MLX`.

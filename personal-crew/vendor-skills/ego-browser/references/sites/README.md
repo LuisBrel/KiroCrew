@@ -22,6 +22,7 @@ skill's `gapi` CLI is the fallback, or the path when he asks for the API.
 | Booking.com | `references/sites/booking.md` | none offered: no public API without a partner contract |
 | Airbnb | `references/sites/airbnb.md` | none offered: read the page |
 | Pepe Energy | `references/sites/pepe-energy.md` | private API responses observed in the signed-in page; no public API |
+| Gemini Web (generated-file / zip downloads) | `references/sites/gemini-web.md` | `gemini-consultant/scripts/gemini_download_files.sh` |
 | Any other site | `references/sites/generic-site.md` | the site's own API, RSS or a plain fetch |
 
 Tools, all offline:
