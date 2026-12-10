@@ -9,8 +9,8 @@
 - **Installed:** 0.28.5 via `kirocrew app update` (candidate `~/.kiro/crew/app-candidates/learning-hub-0.28.5-src/data/install-candidate`, built from commit `8fda1f62`). 35 agents, 12 skills, 33 courses; provenance diff vs 0.28.4: 2,098 files each, none removed or added. Learner state (2,006 files), `data` (5,547) and app `learner-state` (350) counts identical to the backup `~/.kiro/crew/app-backups/learning-hub-0.28.4-20261210T011712`. Live in Ego Lite: the course picker lists the roadmap courses and the Career paths stage map expands and collapses. The gateway was not running; it was started with `kirocrew gateway --no-open` (the launchd service `dev.kirocrew.gateway` is disabled and was left disabled).
 - **Open / known:**
   - (resolved) Root `tests/test_session_folders.py` learning-hub failures were fixed by the 37-folder flat tree above.
-  - `local-models/runtime/qwen/qwen_supervisor.py` edits (owner `flint-oq6e`, thinklite route, Bolt/Lightning wording) are NOT committed: they make 20 `local-models/tests/test_qwen_supervisor.py` tests fail (76 pass on HEAD). The installed copy already equals that edited file. Needs the local-models owner.
-  - `personal-crew/.../laya_driver.py.bak-20261208` left untracked.
+  - (resolved, commit `8e17c103`) The uncommitted `qwen_supervisor.py` edit was reverted (it undid the committed flint/qwen3.8 retirements and failed 20 tests); a copy is kept in the 0.28.4 backup folder. `supervisor_entry.py` now also retires `tiel-coder`; `local-models/tests`: 79 passed. Installed runtime files synced and the local-models supervisor restarted: `:8199/v1/models` serves Qwen4 q8/q4, Inkling, Nanbeige and GLM-OCR (131072 context).
+  - (resolved) `laya_driver.py.bak-20261208` was byte-identical to the committed pre-edit file (HEAD~4) and was deleted.
   - The Syntea mock-exam attempts (~370) cannot be deleted (no delete call or control).
 ## 2026-12-10T00:40+01:00 — Learning Hub 0.28.4 installed: Math Analysis Syntea integration, Syntea-format mock exam, reusable ingestion
 - **Summary:**
