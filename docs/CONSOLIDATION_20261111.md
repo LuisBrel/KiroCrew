@@ -96,7 +96,7 @@ browser action as done on the strength of a click.
 ## 7. How to check any of this
 
 ```sh
-cd ~/Desktop/kirocrew_apps/personal-crew
+cd personal-crew  # from the kirocrew_apps checkout root
 python3 skills/personal-crew/scripts/doctor.py  # every capability, with the exact next step
 python3 -m pytest tests -q                     # 1,143 pass; panel/browser need aiohttp+Playwright
 python3 skills/personal-crew/scripts/mailctl.py capabilities

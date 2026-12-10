@@ -3,9 +3,12 @@
 2) Bidirectional Lesson concept highlight <-> Syntea MCQ + Open-Ended Card Deck.
 3) Pop-up 4-zone Card Deck ergonomics on Desktop (1440x900) and iPhone 17e (390x844).
 """
+import os
+import tempfile
 from pathlib import Path
 
-SCRATCH = Path("/Users/luisbrel/.gemini/antigravity/brain/6f2b1399-9713-466f-8c72-7f21693c1daa/scratch")
+# Optional screenshot folder: set LH_UI_SCRATCH to an existing directory to keep the verification shots.
+SCRATCH = Path(os.environ.get("LH_UI_SCRATCH") or Path(tempfile.gettempdir()) / "lh-ui-scratch-unset")
 
 
 def test_reveal_answer_zero_scroll_jump_and_search_focus(harness):

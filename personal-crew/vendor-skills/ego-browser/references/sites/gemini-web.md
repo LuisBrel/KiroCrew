@@ -80,4 +80,4 @@ URL out of logs and reports. Add `--all` to the script to take cards from every 
 
 ## Research
 
-- https://gemini.google.com/u/1/app (observed 2026-12-09: `generated-file` card DOM, the `window.open` signed URL, the self-closing popup, the GUID orphan, the CORS failure of `page.fetch`, and the working download-event recipe).
+- https://gemini.google.com/u/1/app (`obs`) (observed 2026-12-09: `generated-file` card DOM, the `window.open` signed URL, the self-closing popup, the GUID orphan, the CORS failure of `page.fetch`, and the working download-event recipe).

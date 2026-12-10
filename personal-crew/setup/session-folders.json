@@ -8,6 +8,7 @@
     {"path": "Personal/travel-agent", "default_agent": "travel-agent"},
     {"path": "Personal/travel-agent/Unsorted", "default_agent": "travel-agent"},
     {"path": "Personal/finance-analyst", "default_agent": "finance-analyst"},
+    {"path": "Personal/life-os", "default_agent": "life-os"},
     {"path": "Personal/Archive", "default_agent": null},
     {"path": "Personal/Archive/Assistant runs", "default_agent": null}
   ]

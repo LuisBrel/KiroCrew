@@ -31,6 +31,9 @@ learning-hub/learning-protocol/output/
 # Playwright CLI page snapshots are disposable test/debug output.
 .playwright-cli/
 
+# Kiro IDE steering packs are operator-local (machine paths by design), never shipped source.
+.kiro/
+
 # Vendored video-engine checkout: it carries its OWN git history (it is the
 # video-pipeline repository, bundled for Pipeline Studio). A nested checkout is
 # never committed here — a gitlink without a remote would be unresolvable.

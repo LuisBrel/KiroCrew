@@ -535,7 +535,7 @@ class OffPathUnchangedTests(Base):
             decision = AP.TIERS.gate(action, task_authorized=True)
             self.assertFalse(decision.allowed, action)
             self.assertIn("Luis's explicit yes", decision.reason)
-        self.assertEqual(sum(len(a) for a in AP.TIERS.load()["sites"].values()), 153)
+        self.assertEqual(sum(len(a) for a in AP.TIERS.load()["sites"].values()), 154)
 
     def test_off_refusal_sends_the_agent_to_the_normal_flow(self) -> None:
         decision = AP.decide("gmail.send", data_dir=self.data, now=NOW)

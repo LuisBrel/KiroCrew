@@ -1,0 +1,6 @@
+# Test-only dependency. The KiroCrew host already provides aiohttp at runtime; a plain
+# interpreter needs it to import backend/routes.py.
+# Install once into a folder of your choice, then put it on PYTHONPATH:
+#   python3 -m pip install --target <folder> -r tests/requirements.txt
+#   PYTHONPATH=<folder> python3 -B -m pytest tests -q
+aiohttp==3.14.5

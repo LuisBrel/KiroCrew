@@ -38,9 +38,8 @@ import argparse
 import json
 import re
 import sys
-from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterable
 
 SCHEMA = 1
 MAX_FOLDERS = 40
@@ -215,14 +214,13 @@ def plan(decl: dict[str, Any], existing: Iterable[str], budget: int = DEFAULT_BU
     existing = list(existing)
     present = set(existing)
     ambiguous = {p for p in present if existing.count(p) > 1}
-    missing: list[dict[str, Any]] = []
-    skipped: list[str] = []
+    missing, skipped = [], []
     for entry in decl["folders"]:
         path = entry["path"]
         parts = path.split("/")
         prefixes = {"/".join(parts[: i + 1]) for i in range(len(parts))}
         if prefixes & ambiguous:
-            clash = min(prefixes & ambiguous)
+            clash = sorted(prefixes & ambiguous)[0]
             return {"status": "refused", "calls": [], "skipped": skipped, "remaining": 0,
                     "error": f"more than one existing folder has the path {clash!r}; "
                              "the person must rename one before this app's folders are created"}
