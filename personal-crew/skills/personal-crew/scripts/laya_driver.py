@@ -465,6 +465,7 @@ SITE_PACKS: list[dict[str, Any]] = [
     {"id": "booking", "pack": "references/sites/booking.md", "desc": "Booking.com hotels stays ryokan rooms cancellation", "keywords": ("booking.com",)},
     {"id": "airbnb", "pack": "references/sites/airbnb.md", "desc": "Airbnb apartments homes stays", "keywords": ("airbnb",)},
     {"id": "pepe-energy", "pack": "references/sites/pepe-energy.md", "desc": "Pepe Energy electricity bills usage invoices", "keywords": ("pepeenergy", "pepe energy")},
+    {"id": "whatsapp-self", "pack": "~/.agents/skills/whatsapp-self/SKILL.md", "desc": "WhatsApp Web self-chat messages links files via Ego Lite", "keywords": ("web.whatsapp.com", "whatsapp")},
     {"id": "generic-site", "pack": "references/sites/generic-site.md", "desc": "Any other general website or unknown web page", "keywords": ()},
 ]
 
@@ -516,6 +517,8 @@ def _explicit_site_pack(url: str) -> dict[str, Any] | None:
         pack_id = "sj"
     elif host == "pepeenergy.es" or host.endswith(".pepeenergy.es") or host == "pepeenergy.com" or host.endswith(".pepeenergy.com"):
         pack_id = "pepe-energy"
+    elif host == "web.whatsapp.com" or domain("whatsapp.com"):
+        pack_id = "whatsapp-self"
     elif host in {"google.com", "www.google.com"} and (path.startswith("/travel/flights") or path.startswith("/travel/explore")):
         pack_id = "google-flights"
     elif host in {"google.com", "www.google.com"}:

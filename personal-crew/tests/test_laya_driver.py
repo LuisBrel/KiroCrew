@@ -205,7 +205,7 @@ class LayaDriverTests(unittest.TestCase):
         self.assertEqual(summary["action_trace"][0]["action"], "stop_and_ask_human")
 
     def test_route_site_pack_covers_all_saved_sites(self) -> None:
-        self.assertEqual(len(ld.SITE_PACKS), 16)
+        self.assertEqual(len(ld.SITE_PACKS), 17)
         r1 = ld.route_site_pack("Check Kanazawa private bathroom hotels", url="https://www.booking.com/", agent=_FakeAgent())
         self.assertEqual(r1["site_pack"], "booking")
         r2 = ld.route_site_pack("Download my Pepe Energy invoice", agent=_FakeAgent())
@@ -215,6 +215,9 @@ class LayaDriverTests(unittest.TestCase):
         self.assertEqual(ld.route_site_pack("Check flights", "https://www.google.com/travel/flights")["site_pack"], "google-flights")
         self.assertEqual(ld.route_site_pack("Check energy", "https://www.pepeenergy.com/")["site_pack"], "pepe-energy")
         self.assertEqual(ld.route_site_pack("Check energy", "https://notpepeenergy.example/")["site_pack"], "generic-site")
+        whatsapp = ld.route_site_pack("Send myself a note", "https://web.whatsapp.com/")
+        self.assertEqual(whatsapp["site_pack"], "whatsapp-self")
+        self.assertTrue(whatsapp["pack_path"].startswith("~/") and not whatsapp["pack_path"].startswith("/Users"))
 
     def test_site_keywords_do_not_treat_generic_words_or_substrings_as_brands(self) -> None:
         unavailable = _FakeAgent(choice="not a valid model choice")
