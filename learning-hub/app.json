@@ -26,6 +26,25 @@
     "agents/german-c1.json",
     "agents/spanish.json",
     "agents/research-methods.json",
+    "agents/git-github-from-zero.json",
+    "agents/linux-from-zero.json",
+    "agents/docker-from-zero.json",
+    "agents/aws-cloud-foundations.json",
+    "agents/ai-engineer-from-zero.json",
+    "agents/data-analyst-from-zero.json",
+    "agents/machine-learning-from-zero.json",
+    "agents/ai-data-scientist-from-zero.json",
+    "agents/full-stack-from-zero.json",
+    "agents/rust-from-zero.json",
+    "agents/ios-swift-from-zero.json",
+    "agents/ux-design-from-zero.json",
+    "agents/system-design-from-zero.json",
+    "agents/oncall-incident-response.json",
+    "agents/aws-cdk-cloudformation.json",
+    "agents/typescript-from-zero.json",
+    "agents/algorithms-timed-drills.json",
+    "agents/behavioral-interviews-star.json",
+    "agents/product-management-craft.json",
     "agents/interdisciplinary-knowledge.json",
     "agents/communication-business.json"
   ],
@@ -194,6 +213,158 @@
         "mcp/course.py",
         "--course",
         "research-methods"
+      ]
+    },
+    "git-github-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "git-github-from-zero"
+      ]
+    },
+    "linux-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "linux-from-zero"
+      ]
+    },
+    "docker-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "docker-from-zero"
+      ]
+    },
+    "aws-cloud-foundations": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "aws-cloud-foundations"
+      ]
+    },
+    "ai-engineer-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "ai-engineer-from-zero"
+      ]
+    },
+    "data-analyst-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "data-analyst-from-zero"
+      ]
+    },
+    "machine-learning-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "machine-learning-from-zero"
+      ]
+    },
+    "ai-data-scientist-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "ai-data-scientist-from-zero"
+      ]
+    },
+    "full-stack-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "full-stack-from-zero"
+      ]
+    },
+    "rust-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "rust-from-zero"
+      ]
+    },
+    "ios-swift-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "ios-swift-from-zero"
+      ]
+    },
+    "ux-design-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "ux-design-from-zero"
+      ]
+    },
+    "system-design-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "system-design-from-zero"
+      ]
+    },
+    "oncall-incident-response": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "oncall-incident-response"
+      ]
+    },
+    "aws-cdk-cloudformation": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "aws-cdk-cloudformation"
+      ]
+    },
+    "typescript-from-zero": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "typescript-from-zero"
+      ]
+    },
+    "algorithms-timed-drills": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "algorithms-timed-drills"
+      ]
+    },
+    "behavioral-interviews-star": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "behavioral-interviews-star"
+      ]
+    },
+    "product-management-craft": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "product-management-craft"
       ]
     },
     "interdisciplinary-knowledge": {

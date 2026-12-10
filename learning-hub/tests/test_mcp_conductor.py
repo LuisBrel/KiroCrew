@@ -111,11 +111,17 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
     result = conductor.invoke("list_courses", {}, load=never_load)
     declared = {f["path"]: f["default_agent"] for f in
                 json.loads((ROOT / "setup/session-folders.json").read_text(encoding="utf-8"))["folders"]}
-    assert len(result["courses"]) == 14
+    assert len(result["courses"]) == 33
     for row in result["courses"]:
-        assert declared[row["folder"]] == row["tutor"] == row["id"]
-        assert declared[row["tutor_folder"]] == row["tutor"]
-        assert declared[row["guided_folder"]] == row["tutor"]
+        assert row["tutor"] == row["id"]
+        if row["declared"]:
+            assert declared[row["folder"]] == row["id"]
+            assert declared[row["tutor_folder"]] == row["tutor"]
+            assert declared[row["guided_folder"]] == row["tutor"]
+        else:  # roadmap course: folders are created on the first tutor session
+            assert row["folder"] not in declared and row["tutor_folder"] not in declared
+    assert sum(row["declared"] for row in result["courses"]) == 14
+    assert not next(row for row in result["courses"] if row["id"] == "rust-from-zero")["declared"]
     german = next(row for row in result["courses"] if row["id"] == "german")
     assert german["title"] == "German A1 to C1"
     assert german["folder"] == "Learning Hub/Courses/German"

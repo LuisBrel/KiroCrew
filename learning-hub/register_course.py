@@ -66,7 +66,7 @@ def _catalog_literals(root: Path) -> dict:
     values = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS", "SESSION_FOLDER_LABELS"):
+            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS", "SESSION_FOLDER_LABELS", "ROADMAP_IDS"):
                 values[node.targets[0].id] = ast.literal_eval(node.value)
     return values
 
@@ -215,7 +215,8 @@ def check(root: Path) -> list[str]:
             errors.append(f"hub catalog.json {course} title {hub[course].get('title')!r} != {titles[course]!r}")
     rows = _json(root, FOLDERS).get("folders", [])
     paths = {f.get("path"): f.get("default_agent") for f in rows}
-    for course in sorted(courses):
+    roadmaps = set(values.get("ROADMAP_IDS", ()))
+    for course in sorted(courses - roadmaps):  # roadmap folders are created on first use, not declared
         folder = f"Learning Hub/Courses/{stable_labels.get(course, titles[course])}"
         for path in (folder, f"{folder}/Tutor chats"):
             if paths.get(path) != course:

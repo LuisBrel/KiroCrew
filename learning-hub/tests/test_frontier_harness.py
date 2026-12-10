@@ -293,23 +293,25 @@ def test_mro_rejects_cycles_and_inconsistent_c3():
 
 def test_thirteen_course_frontier_parity():
     import re
-    assert len(coaching_engine.COURSES) == 14
+    assert len(coaching_engine.COURSES) == 33
     agents_dir = ROOT / "agents"
     conductor_prompt = json.loads((agents_dir / "learning-hub-conductor.json").read_text(encoding="utf-8"))["prompt"]
-    assert "fourteen courses" in conductor_prompt.lower()
+    assert "thirty-three courses" in conductor_prompt.lower()
     assert "nine courses" not in conductor_prompt.lower()
 
+    from course_catalog import ROADMAP_IDS
     for cid in coaching_engine.COURSES:
         assert cid in conductor_prompt, f"conductor missing course id {cid}"
         outline = {"source": "study-package", "units": []}
         unit, section = {"id": "u1"}, {"id": "s-1-1"}
         feats = coaching_engine._course_features(cid, outline=outline, section=section, unit=unit,
                                                   history=False, tool_grants=(f"@learning-hub:{cid}",))
-        assert feats["simulators"], f"{cid} missing simulator"
+        if cid not in ROADMAP_IDS:  # the career roadmap courses ship no simulators yet
+            assert feats["simulators"], f"{cid} missing simulator"
         actions = set(feats["allowlisted_actions"])
         assert actions < set(tutor_modes.ACTION_KINDS)
         assert not {"switch_mode", "open_voice_import", "copy_gemini_prompt"} & actions
-        if cid in coaching_engine.SCRATCHPAD_WORKSHEET_COURSES:
+        if cid in coaching_engine.SCRATCHPAD_WORKSHEET_COURSES or cid in ROADMAP_IDS:
             assert feats["worksheet_language"] == "scratchpad"
         elif cid == "sql-databases":
             assert feats["worksheet_language"] == "sql"
