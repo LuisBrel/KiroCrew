@@ -49,6 +49,7 @@ _RETIRED = frozenset({
     "qwen3.8-27b-solstice-oq6e",
     "qwen3.6-35b-a3b-oq4e-mtp",
     "occamy-1.0-oq6e-mtp",
+    "tiel-coder-35b-a3b-oq6e-mtp",
     "lfm2.5-2.6b",
     "thinklite-27b-mlx-mtp",
     "qwen3.8-flash-next-v31-mtp",

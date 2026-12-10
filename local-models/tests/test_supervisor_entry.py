@@ -57,3 +57,19 @@ def test_entry_prunes_retired_routes_but_keeps_the_owner_and_required_routes():
     assert set(entry._REQUIRED) <= routes and set(entry._REQUIRED) <= set(model.ADVERTISED_MODELS)
 def test_no_required_route_is_retired():
     assert not entry._RETIRED & set(entry._REQUIRED)
+def test_entry_with_the_committed_supervisor_serves_exactly_the_models_on_disk():
+    """The real supervisor plus the entry advertises only models that still exist (Qwen4, Inkling, Nanbeige, GLM-OCR)."""
+    path = ENTRY.parent / 'qwen_supervisor.py'
+    spec_ = importlib.util.spec_from_file_location('qwen_supervisor_under_test', path)
+    supervisor = importlib.util.module_from_spec(spec_)
+    import sys
+    sys.modules[spec_.name] = supervisor
+    spec_.loader.exec_module(supervisor)
+    entry.register_required_routes(supervisor)
+    entry.prune_retired_routes(supervisor)
+    assert sorted(supervisor.ADVERTISED_MODELS) == sorted([
+        'Nanbeige4.3-3B-oQ8e', 'glm-ocr-mlx-8bit', 'inkling-2-mini-oq4e-mtp',
+        'qwen4-35b-a3b-oq4e-mtp', 'qwen4-35b-a3b-oq8e-mtp'])
+    assert supervisor.OMLX_OWNER in supervisor.MODEL_TABLE
+    assert supervisor.OMLX_OWNER in supervisor.EXCLUSIVE_ROUTES_BY_OWNER[supervisor.OMLX_OWNER]
+    assert not any(name.startswith(('tiel', 'solstice', 'flint')) for name in supervisor.ALIASES)
