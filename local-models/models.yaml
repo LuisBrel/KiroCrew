@@ -25,8 +25,23 @@ models:
     engine: omlx
     target: qwen4-35b-a3b-oq8e-mtp
     context: 1048576
+  - id: qwen4-q4[1m]
+    provider: local
+    engine: omlx
+    target: qwen4-35b-a3b-oq4e-mtp
+    context: 1048576
   - id: inkling[1m]
     provider: local
     engine: omlx
     target: inkling-2-mini-oq4e-mtp
     context: 1048576
+  - id: nanbeige[64k]
+    provider: local
+    engine: omlx
+    target: Nanbeige4.3-3B-oQ8e
+    context: 65536
+  - id: lfm25[128k]
+    provider: local
+    engine: omlx
+    target: LFM2.5-24B-A2B-MLX-4bit
+    context: 131072

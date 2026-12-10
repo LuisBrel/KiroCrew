@@ -4,7 +4,7 @@
 # edit ~/.kiro/crew/apps/local-models directly.
 set -uo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
-CK="$HOME/Desktop/kirocrew_apps/.build/sessions/qwen38-v31-mtp-local-models-20261106/checkout/local-models"
+CK="$SRC/../.build/sessions/qwen38-v31-mtp-local-models-20261106/checkout/local-models"
 APP="$HOME/.kiro/crew/apps/local-models"
 n=0
 for D in "$CK" "$APP"; do

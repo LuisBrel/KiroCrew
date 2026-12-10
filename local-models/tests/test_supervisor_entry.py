@@ -68,8 +68,8 @@ def test_entry_with_the_committed_supervisor_serves_exactly_the_models_on_disk()
     entry.register_required_routes(supervisor)
     entry.prune_retired_routes(supervisor)
     assert sorted(supervisor.ADVERTISED_MODELS) == sorted([
-        'Nanbeige4.3-3B-oQ8e', 'glm-ocr-mlx-8bit', 'inkling-2-mini-oq4e-mtp',
-        'qwen4-35b-a3b-oq4e-mtp', 'qwen4-35b-a3b-oq8e-mtp'])
+        'LFM2.5-24B-A2B-MLX-4bit', 'Nanbeige4.3-3B-oQ8e', 'glm-ocr-mlx-8bit',
+        'inkling-2-mini-oq4e-mtp', 'qwen4-35b-a3b-oq4e-mtp', 'qwen4-35b-a3b-oq8e-mtp'])
     assert supervisor.OMLX_OWNER in supervisor.MODEL_TABLE
     assert supervisor.OMLX_OWNER in supervisor.EXCLUSIVE_ROUTES_BY_OWNER[supervisor.OMLX_OWNER]
     assert not any(name.startswith(('tiel', 'solstice', 'flint')) for name in supervisor.ALIASES)
