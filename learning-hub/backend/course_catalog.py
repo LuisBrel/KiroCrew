@@ -36,9 +36,7 @@ COURSE_TITLES = {
 }
 COURSES = tuple(COURSE_TITLES)
 FAMILY_IDS = ("interdisciplinary-knowledge", "communication-business")
-# Career and skill roadmap courses. Their sidebar folders are not declared in setup/session-folders.json:
-# the shared session-folders planner caps one app at 40 folders and the other courses already use 32.
-# The gateway creates "Learning Hub/Courses/<title>/Tutor chats" on the first tutor session instead.
+# Career and skill roadmap courses (added after the core 14; built by the v13 pilot).
 ROADMAP_IDS = (
     "git-github-from-zero", "linux-from-zero", "docker-from-zero", "aws-cloud-foundations",
     "ai-engineer-from-zero", "data-analyst-from-zero", "machine-learning-from-zero",
@@ -46,7 +44,6 @@ ROADMAP_IDS = (
     "ux-design-from-zero", "system-design-from-zero", "oncall-incident-response", "aws-cdk-cloudformation",
     "typescript-from-zero", "algorithms-timed-drills", "behavioral-interviews-star", "product-management-craft",
 )
-DECLARED_FOLDER_IDS = tuple(c for c in COURSES if c not in ROADMAP_IDS)
 
 # Keep a previously installed folder label here when its course title changes.
 SESSION_FOLDER_LABELS = {

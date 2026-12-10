@@ -66,7 +66,7 @@ def _catalog_literals(root: Path) -> dict:
     values = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS", "SESSION_FOLDER_LABELS", "ROADMAP_IDS"):
+            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS", "SESSION_FOLDER_LABELS"):
                 values[node.targets[0].id] = ast.literal_eval(node.value)
     return values
 
@@ -174,7 +174,6 @@ def add(root: Path, course: str, title: str, source_folder: str, template_id: st
     at = (course_rows[-1] + 1) if course_rows else next(
         i + 1 for i, f in enumerate(rows) if f["path"] == "Learning Hub/Courses")
     rows.insert(at, {"path": f"Learning Hub/Courses/{title}", "default_agent": course})
-    rows.insert(at + 1, {"path": f"Learning Hub/Courses/{title}/Tutor chats", "default_agent": course})
     (root / FOLDERS).write_text(_folders_text(folders), encoding="utf-8", newline="\n")
     return [str(CATALOG_PY), str(HUB_CATALOG), agent_rel, str(APP_JSON), str(FOLDERS)]
 
@@ -215,12 +214,12 @@ def check(root: Path) -> list[str]:
             errors.append(f"hub catalog.json {course} title {hub[course].get('title')!r} != {titles[course]!r}")
     rows = _json(root, FOLDERS).get("folders", [])
     paths = {f.get("path"): f.get("default_agent") for f in rows}
-    roadmaps = set(values.get("ROADMAP_IDS", ()))
-    for course in sorted(courses - roadmaps):  # roadmap folders are created on first use, not declared
-        folder = f"Learning Hub/Courses/{stable_labels.get(course, titles[course])}"
-        for path in (folder, f"{folder}/Tutor chats"):
-            if paths.get(path) != course:
-                errors.append(f"session-folders.json needs {path!r} -> {course}")
+    # One folder per course: the shared planner allows 40 folders per app. The Tutor chats child is created
+    # by the gateway on the first tutor session.
+    for course in sorted(courses):
+        path = f"Learning Hub/Courses/{stable_labels.get(course, titles[course])}"
+        if paths.get(path) != course:
+            errors.append(f"session-folders.json needs {path!r} -> {course}")
     return errors
 
 

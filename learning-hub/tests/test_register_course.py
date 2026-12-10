@@ -70,7 +70,7 @@ def test_add_writes_every_carrier_from_one_record(tree):
     folders = {f["path"]: f["default_agent"] for f in
                json.loads((tree / rc.FOLDERS).read_text(encoding="utf-8"))["folders"]}
     assert folders["Learning Hub/Courses/Demo Course"] == "demo-course"
-    assert folders["Learning Hub/Courses/Demo Course/Tutor chats"] == "demo-course"
+    assert "Learning Hub/Courses/Demo Course/Tutor chats" not in folders  # created on the first tutor session
 
 
 @pytest.mark.parametrize("kwargs, message", [
@@ -93,7 +93,7 @@ def test_add_refuses_bad_records_and_writes_nothing(tree, kwargs, message):
 
 
 @pytest.mark.parametrize("break_it, expected", [
-    ("drop-folder", "session-folders.json needs 'Learning Hub/Courses/Cloud Computing/Tutor chats' -> cloud-computing"),
+    ("drop-folder", "session-folders.json needs 'Learning Hub/Courses/Cloud Computing' -> cloud-computing"),
     ("drop-server", "app.json mcpServers differ: missing ['cloud-computing'], extra []"),
     ("drop-agent-file", "agents/cloud-computing.json is missing"),
     ("drop-catalog-row", "hub catalog.json differs: missing ['cloud-computing'], extra []"),
@@ -104,7 +104,7 @@ def test_check_names_each_carrier_that_drifts(tree, break_it, expected):
     if break_it == "drop-folder":
         decl = json.loads((tree / rc.FOLDERS).read_text(encoding="utf-8"))
         decl["folders"] = [f for f in decl["folders"]
-                           if f["path"] != "Learning Hub/Courses/Cloud Computing/Tutor chats"]
+                           if f["path"] != "Learning Hub/Courses/Cloud Computing"]
         (tree / rc.FOLDERS).write_text(json.dumps(decl), encoding="utf-8")
     elif break_it == "drop-server":
         m = json.loads((tree / "app.json").read_text(encoding="utf-8"))

@@ -99,7 +99,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("0.28.5", "roadmap_ids", "declared: false", "tutor_first_lesson.py", "study_package.json", "roadmap-diagram.mjs"):
+    for needle in ("0.28.5", "roadmap_ids", "37 folders", "tutor_first_lesson.py", "study_package.json", "roadmap-diagram.mjs"):
         assert needle.lower() in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 

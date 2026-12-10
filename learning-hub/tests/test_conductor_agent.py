@@ -19,13 +19,13 @@ MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 COURSES = ("math-analysis", "computer-vision", "statistics", "artificial-intelligence",
            "german", "german-c1", "spanish", "python", "cloud-computing", "oop-functional-python", "sql-databases",
            "research-methods", "interdisciplinary-knowledge", "communication-business",
-           # Career and skill roadmap courses (sidebar folders are created on first use, not declared).
+           # Career and skill roadmap courses (own course folder; Tutor chats created on first use).
            "git-github-from-zero", "linux-from-zero", "docker-from-zero", "aws-cloud-foundations",
            "ai-engineer-from-zero", "data-analyst-from-zero", "machine-learning-from-zero",
            "ai-data-scientist-from-zero", "full-stack-from-zero", "rust-from-zero", "ios-swift-from-zero",
            "ux-design-from-zero", "system-design-from-zero", "oncall-incident-response", "aws-cdk-cloudformation",
            "typescript-from-zero", "algorithms-timed-drills", "behavioral-interviews-star", "product-management-craft")
-ROADMAP = COURSES[14:]
+
 KEYS = {"name", "description", "model", "includeMcpJson", "prompt", "tools", "allowedTools", "resources"}
 WRITE_TOOLS = {"fs_write", "execute_bash", "fs_read", "use_aws", "web_fetch", "web_search", "*"}
 MARKER, END = "<!-- canonical-team-modes:v1 -->", "<!-- /canonical-team-modes:v1 -->"
@@ -106,7 +106,7 @@ def test_conductor_prompt_explains_the_app_modes_tools_and_routing(monkeypatch):
         assert view in prompt, view
     assert "Guided Study Loop appears as an inline card" in prompt
     assert "same transcript" in prompt
-    assert "32 sidebar folders" in prompt and "a Tutor chats child for each of the fourteen core courses" in prompt
+    assert "37 sidebar folders" in prompt and "Tutor chats folder inside it is created when its tutor is first opened" in prompt
     assert "returned tutor_folder" in prompt
     assert "Add content imports a local file" in prompt
     # Round 2 (G7): every view exists, so the prompt no longer promises a "not built yet" card.
@@ -152,23 +152,19 @@ def test_tutors_lost_fastmetal_and_carry_weak_areas_and_team_modes():
 def test_session_folders_declare_the_grouped_course_tree(monkeypatch):
     folders = load_module(monkeypatch, "lh_session_folders", "setup/session-folders/session_folders.py")
     decl, errors = folders.load(ROOT)
-    # The roadmap tutors deliberately have no declared folder (the planner caps an app at 40 folders);
-    # the gateway creates their folders on first use. Nothing else may be wrong.
-    missing = {f"agent {cid!r} needs a folder inside 'Learning Hub' with that default_agent" for cid in ROADMAP}
-    assert set(errors) == missing and len(errors) == 19 and len(decl["folders"]) == 32
+    # 35 agents need a folder each (planner full coverage) and an app may declare 40: 4 + 33 course folders.
+    assert errors == [] and len(decl["folders"]) == 37
     rows = {f["path"]: f["default_agent"] for f in decl["folders"]}
     assert decl["folders"][0] == {"path": "Learning Hub", "default_agent": None}
     assert rows["Learning Hub/Conductor"] == "learning-hub-conductor"
     assert rows["Learning Hub/Study Coach"] == "learning-hub-study-coach"
     assert rows["Learning Hub/Courses"] is None
     catalog = load_module(monkeypatch, "lh_titles", "backend/course_catalog.py")
-    for course in COURSES[:14]:
+    for course in COURSES:
         label = catalog.SESSION_FOLDER_LABELS.get(course, catalog.COURSE_TITLES[course])
         assert rows[f"Learning Hub/Courses/{label}"] == course
-        assert rows[f"Learning Hub/Courses/{label}/Tutor chats"] == course
-        assert not any(path.endswith("/Guided study") for path in rows)
-    for course in ROADMAP:
-        assert course not in rows.values()
+    # Tutor chats children are created by the gateway on the first tutor session, not declared.
+    assert not any(path.endswith(("/Tutor chats", "/Guided study")) for path in rows)
 
 
 @pytest.fixture

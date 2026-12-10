@@ -114,14 +114,9 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
     assert len(result["courses"]) == 33
     for row in result["courses"]:
         assert row["tutor"] == row["id"]
-        if row["declared"]:
-            assert declared[row["folder"]] == row["id"]
-            assert declared[row["tutor_folder"]] == row["tutor"]
-            assert declared[row["guided_folder"]] == row["tutor"]
-        else:  # roadmap course: folders are created on the first tutor session
-            assert row["folder"] not in declared and row["tutor_folder"] not in declared
-    assert sum(row["declared"] for row in result["courses"]) == 14
-    assert not next(row for row in result["courses"] if row["id"] == "rust-from-zero")["declared"]
+        assert declared[row["folder"]] == row["id"]  # one declared folder per course, roadmap courses included
+        assert row["tutor_folder"] == row["guided_folder"] == row["folder"] + "/Tutor chats"
+        assert row["tutor_folder"] not in declared  # created by the gateway on the first tutor session
     german = next(row for row in result["courses"] if row["id"] == "german")
     assert german["title"] == "German A1 to C1"
     assert german["folder"] == "Learning Hub/Courses/German"
@@ -130,16 +125,16 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
 
 def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):
     assert conductor.invoke("session_folders_check", {}, load=never_load) == \
-        {"status": "ok", "app": "learning-hub", "folders": 32}
+        {"status": "ok", "app": "learning-hub", "folders": 37}
     first = conductor.invoke("session_folders_plan", {"existing": "[]"}, load=never_load)
-    assert first["status"] == "pending" and len(first["calls"]) == 10 and first["remaining"] == 22
+    assert first["status"] == "pending" and len(first["calls"]) == 10 and first["remaining"] == 27
     assert first["calls"][0] == {"name": "Learning Hub", "parent": None, "path": "Learning Hub"}
     done = []
-    for expected_remaining in (22, 12, 2, 0):
+    for expected_remaining in (27, 17, 7, 0):
         batch = conductor.invoke("session_folders_plan", {"existing": json.dumps(done)}, load=never_load)
         assert batch["remaining"] == expected_remaining
         done += [c["path"] for c in batch["calls"]]
-    assert len(done) == 32
+    assert len(done) == 37
     everything = done
     assert conductor.invoke("session_folders_plan", {"existing": json.dumps(everything)},
                             load=never_load)["status"] == "complete"
@@ -183,5 +178,5 @@ def test_stdio_server_lists_tools_and_answers_a_call():
     assert [r["id"] for r in replies] == [1, 2, 3, 4]
     assert replies[0]["result"]["serverInfo"]["name"] == "learning-hub-conductor"
     assert [t["name"] for t in replies[1]["result"]["tools"]] == list(F8)
-    assert json.loads(replies[2]["result"]["content"][0]["text"])["folders"] == 32
+    assert json.loads(replies[2]["result"]["content"][0]["text"])["folders"] == 37
     assert replies[3]["result"]["isError"] is True

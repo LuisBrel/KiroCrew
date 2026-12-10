@@ -28,7 +28,7 @@ if str(BACKEND) not in sys.path:
 if str(APP_ROOT) not in sys.path:
     sys.path.append(str(APP_ROOT))
 
-from course_catalog import COURSE_TITLES, COURSES, FAMILY_IDS, ROADMAP_IDS, SESSION_FOLDER_LABELS  # noqa: E402
+from course_catalog import COURSE_TITLES, COURSES, FAMILY_IDS, SESSION_FOLDER_LABELS  # noqa: E402
 
 TEAM = "Learning Hub"
 PLANNER = "setup/session-folders/session_folders.py"
@@ -57,7 +57,7 @@ def schema(properties=None, required=None):
 ID = {"type": "string", "maxLength": 128, "pattern": ID_PATTERN}
 COURSE = {"type": "string", "enum": list(COURSES)}
 TOOLS = [
-    {"name": "list_courses", "description": "List every Learning Hub course with its title, tutor agent and sidebar folders. declared=false folders are created on the first tutor session, not by the session-folders planner.",
+    {"name": "list_courses", "description": "List every Learning Hub course with its title, tutor agent and sidebar folders. The course folder is declared in setup/session-folders.json; its Tutor chats folder is created by the first tutor session.",
      "inputSchema": schema()},
     {"name": "study_summary", "description": "Read the learner's study-time summary: totals, weekly and monthly targets, recent sessions, time per course and study signals. Read only.",
      "inputSchema": schema()},
@@ -154,8 +154,6 @@ def list_courses():
         courses.append({
             "id": cid, "title": title, "tutor": cid, "family": cid in FAMILY_IDS,
             "folder": folder, "tutor_folder": tutor_folder, "guided_folder": tutor_folder,
-            # Roadmap folders are not in setup/session-folders.json; the gateway creates them on first use.
-            "declared": cid not in ROADMAP_IDS,
         })
     return {"team": TEAM, "courses": courses}
 
@@ -174,10 +172,6 @@ def folders(name, arguments, root=None):
     if module is None:
         return not_built(PLANNER, f"{PLANNER} does not exist.")
     decl, errors = module.load(root)
-    # The planner wants one folder per shipped agent. The roadmap tutors have none on purpose (the 40-folder
-    # cap): the gateway creates their folders on first use, so that one complaint is not a refusal.
-    errors = [e for e in errors if not any(e == f"agent {cid!r} needs a folder inside 'Learning Hub' with that default_agent"
-                                           for cid in ROADMAP_IDS)]
     if errors:
         return {"status": "refused", "errors": errors}
     if name == "session_folders_check":
