@@ -169,3 +169,14 @@ The triage job ran daily on the Mac until 2026-10-01 from the agents repository'
 `crons/` copy. That job is to be unregistered (Mac runbook), and nothing in this
 app or in the agents repository registers it. Treat it as source only: it is not
 a pending task and must not be reported as one.
+## OpenRouter free models watch (owner request 2026-12-10)
+On 2026-12-10 Luis explicitly asked for a daily job that reports which OpenRouter models
+are free, with a versioned KiroCrew artifact and an iMessage to his own number.
+`openrouter_free_watch.py` is the source; the installed host copy is
+`~/.kiro/crew/crons/openrouter_free_watch.py` and must stay byte-identical. It is registered
+in KiroCrew Schedules as a script job (08:45 Europe/Madrid, 900-second timeout), not in
+`app.json` (`permissions.cron` stays false). It reads only OpenRouter's public model list (no
+key, no account), asks the local LFM2.5-24B-A2B model for a short commentary that is vetted
+against the real model ids, and sends one owner DM through the native iMessage transport or
+the signed Messages bridge. It never contacts anyone else. State and snapshots live in
+`~/.kiro/crew/workspace/openrouter-free-watch/`. Tests: `tests/test_openrouter_free_watch.py`.
