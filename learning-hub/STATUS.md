@@ -1,3 +1,6 @@
+## 2026-12-10T02:10+01:00 — Learning Hub 0.28.6: session-folder check works on the installed app
+- **Why:** on the installed 0.28.5 the conductor's `session_folders_check` was refused with ~70 errors: the installed tutors are named `learning-hub--<course>` (prepare_install) while the declaration uses plain ids. This also affected 0.28.4 and earlier installs. `mcp/conductor.py` now compares plain course ids; a genuine mismatch is still refused. Test added.
+- **Local-models/laya items closed** in the previous entry; see below.
 ## 2026-12-10T01:40+01:00 — Learning Hub 0.28.5: the 19 roadmap courses are on `main` (33 courses, 35 agents)
 - **Summary:**
   1. `main` now registers all 33 courses and 35 agents (`app.json`, `backend/course_catalog.py` with `ROADMAP_IDS`, hub `catalog.json`, 19 `agents/<roadmap-id>.json`). A build from `main` no longer drops the roadmap courses. The pilot tutor prompts lacked the opening `canonical-team-modes` marker; restored.

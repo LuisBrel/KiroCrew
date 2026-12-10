@@ -31,6 +31,7 @@ if str(APP_ROOT) not in sys.path:
 from course_catalog import COURSE_TITLES, COURSES, FAMILY_IDS, SESSION_FOLDER_LABELS  # noqa: E402
 
 TEAM = "Learning Hub"
+TEAM_PREFIX = "learning-hub"
 PLANNER = "setup/session-folders/session_folders.py"
 # tool key -> (app-relative file that must exist, module name to import)
 PROVIDERS = {
@@ -171,7 +172,12 @@ def folders(name, arguments, root=None):
     module = planner(root)
     if module is None:
         return not_built(PLANNER, f"{PLANNER} does not exist.")
-    decl, errors = module.load(root)
+    # An installed app ships its tutors as "learning-hub--<course>" while the declaration names the plain course
+    # id, so compare plain ids; module.load() would refuse every installed copy.
+    manifest = module.read_json(root / "app.json")
+    decl = module.read_json(module.declaration_path(root))
+    agents = [str(n).removeprefix(f"{TEAM_PREFIX}--") for n in module.shipped_agents(root, manifest)]
+    errors = module.validate(decl, str(manifest.get("name") or ""), agents)
     if errors:
         return {"status": "refused", "errors": errors}
     if name == "session_folders_check":

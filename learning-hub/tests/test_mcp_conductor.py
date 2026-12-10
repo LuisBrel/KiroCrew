@@ -143,6 +143,25 @@ def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):
     assert clash["status"] == "refused" and clash["calls"] == []
 
 
+def test_session_folders_check_accepts_an_installed_copy_with_namespaced_tutors(conductor, tmp_path):
+    """prepare_install renames every course tutor to learning-hub--<course>; the declaration keeps plain ids."""
+    import shutil
+    for rel in ("app.json", "setup", "agents"):
+        src = ROOT / rel
+        (shutil.copytree if src.is_dir() else shutil.copy)(src, tmp_path / rel)
+    manifest = json.loads((tmp_path / "app.json").read_text(encoding="utf-8"))
+    for rel in manifest["agents"]:
+        path = tmp_path / rel
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        if spec["name"] not in ("learning-hub-conductor", "learning-hub-study-coach"):
+            spec["name"] = "learning-hub--" + spec["name"]
+            path.write_text(json.dumps(spec), encoding="utf-8")
+    assert conductor.invoke("session_folders_check", {}, load=never_load, root=tmp_path) == \
+        {"status": "ok", "app": "learning-hub", "folders": 37}
+    (tmp_path / "setup/session-folders.json").write_text(json.dumps(
+        {"schema": 1, "app": "learning-hub", "folders": [{"path": "Learning Hub", "default_agent": None}]}), encoding="utf-8")
+    refused = conductor.invoke("session_folders_check", {}, load=never_load, root=tmp_path)
+    assert refused["status"] == "refused" and any("needs a folder" in e or "Conductor" in e for e in refused["errors"])
 def test_missing_planner_is_not_built(conductor, tmp_path):
     result = conductor.invoke("session_folders_check", {}, load=never_load, root=tmp_path)
     assert result["state"] == "not-built"
