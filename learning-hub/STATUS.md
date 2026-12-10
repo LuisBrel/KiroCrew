@@ -1,5 +1,6 @@
 ## 2026-12-10T02:10+01:00 — Learning Hub 0.28.6: session-folder check works on the installed app
 - **Why:** on the installed 0.28.5 the conductor's `session_folders_check` was refused with ~70 errors: the installed tutors are named `learning-hub--<course>` (prepare_install) while the declaration uses plain ids. This also affected 0.28.4 and earlier installs. `mcp/conductor.py` now compares plain course ids; a genuine mismatch is still refused. Test added.
+- **Installed:** 0.28.6 via `kirocrew app update` (candidate `~/.kiro/crew/app-candidates/learning-hub-0.28.6-src/data/install-candidate`, commit `7855fb43`). Provenance vs 0.28.5: 2,098 files each, none removed or added. Learner state / data / app learner-state counts unchanged (2,006 / 5,547 / 350). Run against the installed app root: `session_folders_check` -> ok (37 folders), `list_courses` -> 33. Page loads in Ego Lite.
 - **Local-models/laya items closed** in the previous entry; see below.
 ## 2026-12-10T01:40+01:00 — Learning Hub 0.28.5: the 19 roadmap courses are on `main` (33 courses, 35 agents)
 - **Summary:**
