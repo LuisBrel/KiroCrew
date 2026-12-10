@@ -13,8 +13,10 @@ import sys
 from pathlib import Path
 
 _REQUIRED = {
+    "qwen4-35b-a3b-oq8e-mtp": {"context": 1048576, "name": "Qwen4 35B A3B oQ8e MTP"},
+    "qwen4-35b-a3b-oq4e-mtp": {"context": 1048576, "name": "Qwen4 35B A3B oQ4e MTP"},
     "inkling-2-mini-oq4e-mtp": {"context": 1048576, "name": "Inkling 2 Mini 26B A5.4B oQ4e MTP"},
-    "tiel-coder-35b-a3b-oq6e-mtp": {"context": 262144, "name": "Tiel-Coder 35B A3B oQ6e MTP"},
+    "Nanbeige4.3-3B-oQ8e": {"context": 65536, "name": "Nanbeige4.3-3B oQ8e (64K)"},
 }
 
 
@@ -32,6 +34,38 @@ def register_required_routes(supervisor) -> None:
     supervisor.EXCLUSIVE_ROUTES_BY_OWNER[owner] = frozenset(existing_routes) | frozenset(_REQUIRED)
 
 
+# Routes whose model files were removed from disk (cleanup 2026-12-09). They stay
+# out of the advertised catalogue and the alias table so clients never see a model
+# that answers "Model not found". ``OMLX_OWNER`` (flint-oq6e) is NOT removed from
+# MODEL_TABLE or the exclusive-route set: it is the shared oMLX server's owner key
+# and the supervisor refuses to start without it.
+_RETIRED = frozenset({
+    "flint-oq6e",
+    "nemotron-3.5-lightning-30b-a3b",
+    "nemotron-3.5-lightning-30b-a3b-mtp",
+    "solstice-27b-oQ4e",
+    "solstice-27b-oQ6e",
+    "qwen3.8-27b-solstice-oq4e",
+    "qwen3.8-27b-solstice-oq6e",
+    "qwen3.6-35b-a3b-oq4e-mtp",
+    "occamy-1.0-oq6e-mtp",
+    "lfm2.5-2.6b",
+    "thinklite-27b-mlx-mtp",
+    "qwen3.8-flash-next-v31-mtp",
+    "qwen3.8-flash-next-v31-ngram",
+})
+def prune_retired_routes(supervisor) -> None:
+    if _RETIRED & set(_REQUIRED):
+        raise RuntimeError("a required route is listed as retired")
+    owner = supervisor.OMLX_OWNER
+    for name in _RETIRED:
+        supervisor.ADVERTISED_MODELS.pop(name, None)
+        if name != owner:
+            supervisor.ALIASES.pop(name, None)
+            supervisor.WIRE_IDS.pop(name, None)
+    kept = {n for n in supervisor.EXCLUSIVE_ROUTES_BY_OWNER[owner] if n not in _RETIRED or n == owner}
+    supervisor.EXCLUSIVE_ROUTES_BY_OWNER[owner] = frozenset(kept)
+
 def main() -> int:
     home = Path(os.environ.get("KIROCREW_HOME") or (Path.home() / ".kiro/crew"))
     runtime = Path(os.environ.get("QWEN_WORKSPACE") or (home / "apps/local-models/data/runtime"))
@@ -43,6 +77,7 @@ def main() -> int:
     sys.modules[spec.name] = supervisor
     spec.loader.exec_module(supervisor)
     register_required_routes(supervisor)
+    prune_retired_routes(supervisor)
     return supervisor.main()
 
 

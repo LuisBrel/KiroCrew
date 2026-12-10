@@ -39,3 +39,21 @@ def test_entry_refuses_conflicting_routes_and_missing_owner():
         if mutation == 'wire': model.WIRE_IDS[name] = 'other'
         if mutation == 'owner': model.MODEL_TABLE.clear()
         with pytest.raises(RuntimeError): entry.register_required_routes(model)
+def test_entry_prunes_retired_routes_but_keeps_the_owner_and_required_routes():
+    model = _supervisor()
+    model.OMLX_OWNER = 'flint-oq6e'
+    model.MODEL_TABLE = {'flint-oq6e': {}}
+    retired_alias = 'occamy-1.0-oq6e-mtp'
+    model.ALIASES.update({retired_alias: 'flint-oq6e', 'flint-oq6e': 'flint-oq6e'})
+    model.WIRE_IDS[retired_alias] = 'wire'
+    model.ADVERTISED_MODELS.update({retired_alias: {'context': 1}, 'flint-oq6e': {'context': 1}})
+    model.EXCLUSIVE_ROUTES_BY_OWNER = {'flint-oq6e': frozenset({'existing', retired_alias, 'flint-oq6e'})}
+    entry.register_required_routes(model)
+    entry.prune_retired_routes(model)
+    assert retired_alias not in model.ADVERTISED_MODELS and retired_alias not in model.ALIASES
+    assert retired_alias not in model.WIRE_IDS and 'flint-oq6e' not in model.ADVERTISED_MODELS
+    routes = model.EXCLUSIVE_ROUTES_BY_OWNER['flint-oq6e']
+    assert 'flint-oq6e' in routes and 'existing' in routes and retired_alias not in routes
+    assert set(entry._REQUIRED) <= routes and set(entry._REQUIRED) <= set(model.ADVERTISED_MODELS)
+def test_no_required_route_is_retired():
+    assert not entry._RETIRED & set(entry._REQUIRED)
