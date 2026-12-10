@@ -50,6 +50,12 @@ def test_reader_css_ports_the_guide_fragment_layout(run_node):
     assert has_rule(parsed, '.lh-app .lh-reader .trap .fix .k', 'color: var(--lh-success)')
     assert has_rule(parsed, '.lh-app .lh-reader .trap-cards .mistake::before', 'content: none')
     assert has_rule(parsed, '.lh-app .lh-reader .trap-cards .fix::before', 'content: none')
+    assert has_rule(parsed, '.lh-app .lh-reader .argmap .arg', 'display: grid', 'border-top: 1px solid var(--lh-border)')
+    assert has_rule(parsed, '.lh-app .lh-reader .argmap .mistake::before', 'content: none')
+    assert has_rule(parsed, '.lh-app .lh-reader .argmap .fix::before', 'content: none')
+    assert has_rule(parsed, '.lh-app .lh-reader .arg .mistake .k::before', 'content: "\\2717 "')
+    assert has_rule(parsed, '.lh-app .lh-reader .arg .fix .k::before', 'content: "\\2713 "')
+    assert has_rule(parsed, '.lh-app .lh-reader .argmap .arrow', 'color: var(--lh-accent)')
 
     # A plain caution block keeps its single mark; the trap override must come after it.
     plain = css.find('.lh-app .lh-reader .caution .mistake::before')
@@ -201,6 +207,6 @@ def test_reader_css_parses_in_chromium(harness):
         try { for (const r of sheet.cssRules) rules.push(r.cssText); } catch (e) { /* cross-origin */ }
       }
       const css = rules.join('\\n');
-      return ['.trap-cards .trap', '.symrow', '.symbols', '.tags .tag', '.formula.fcard'].map(sel => css.includes(sel));
+      return ['.trap-cards .trap', '.argmap .arg', '.symrow', '.symbols', '.tags .tag', '.formula.fcard'].map(sel => css.includes(sel));
     }""")
-    assert found == [True] * 5
+    assert found == [True] * 6

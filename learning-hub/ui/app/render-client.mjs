@@ -463,13 +463,23 @@ const CSS_RICH = `
    line unless a fragment (trap cards, symbol facts) deliberately makes the label a heading. */
 .lh-app .lh-reader p.kv, .lh-app .lh-reader div.kv { display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .lh-app .lh-reader .kv > .k, .lh-app .lh-reader .kv > .v { display: inline; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-.lh-app .lh-reader .trap-cards .trap { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--lh-border); }
-.lh-app .lh-reader .trap-cards > .trap:first-of-type { border-top: none; }
-.lh-app .lh-reader .trap .kv { margin: 0; }
-.lh-app .lh-reader .trap .k { display: block; margin: 0; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; }
-.lh-app .lh-reader .trap .mistake .k { color: var(--lh-warning); }
-.lh-app .lh-reader .trap .fix .k { color: var(--lh-success); }
-.lh-app .lh-reader .trap-cards .mistake::before, .lh-app .lh-reader .trap-cards .fix::before { content: none; }
+.lh-app .lh-reader .trap-cards .trap, .lh-app .lh-reader .argmap .arg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 14px; padding: 10px 0; border-top: 1px solid var(--lh-border); }
+.lh-app .lh-reader .trap-cards > .trap:first-of-type, .lh-app .lh-reader .argmap > .arg:first-of-type { border-top: none; }
+.lh-app .lh-reader .trap .kv, .lh-app .lh-reader .arg .kv { margin: 0; }
+.lh-app .lh-reader .trap .k, .lh-app .lh-reader .arg .k { display: block; margin: 0 0 2px; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; }
+.lh-app .lh-reader .trap .mistake .k, .lh-app .lh-reader .arg .mistake .k { color: var(--lh-warning); }
+.lh-app .lh-reader .trap .fix .k, .lh-app .lh-reader .arg .fix .k { color: var(--lh-success); }
+.lh-app .lh-reader .arg .mistake .k::before { content: "\\2717 "; color: var(--lh-danger); font-weight: 700; }
+.lh-app .lh-reader .arg .fix .k::before { content: "\\2713 "; color: var(--lh-success); font-weight: 700; }
+.lh-app .lh-reader .trap-cards .mistake::before, .lh-app .lh-reader .trap-cards .fix::before,
+.lh-app .lh-reader .argmap .mistake::before, .lh-app .lh-reader .argmap .fix::before { content: none; }
+.lh-app .lh-reader .trap .v > :first-child, .lh-app .lh-reader .arg .v > :first-child { margin-top: 0; }
+.lh-app .lh-reader .trap .v > :last-child, .lh-app .lh-reader .arg .v > :last-child { margin-bottom: 0; }
+.lh-app .lh-reader .trap-seen, .lh-app .lh-reader .arg-seen { font-size: 12.5px; color: var(--lh-muted); margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.lh-app .lh-reader .trap-seen p, .lh-app .lh-reader .arg-seen p { margin: 0; }
+.lh-app .lh-reader .argmap { background: var(--lh-soft); border-left-color: var(--lh-accent); }
+.lh-app .lh-reader .argmap .arrow { color: var(--lh-accent); font-weight: 700; font-size: 1.2rem; line-height: 1; align-self: center; }
+@media (min-width: 700px) { .lh-app .lh-reader .argmap .arg { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; } }
 .lh-app .lh-reader .symlegend { margin: 8px 0 2px; font-size: 13.5px; }
 .lh-app .lh-reader .symhead { margin: 2px 0 4px; font-weight: 650; }
 .lh-app .lh-reader .symbols { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; align-items: baseline; }

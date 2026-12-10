@@ -1,7 +1,63 @@
 /** Interactive SVG diagrams for Career Paths and Skill Roadmaps (Luis Machado Design System). */
 import {h, uid} from '../dom.mjs';
+import {icon} from '../icons.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createDiagramCard({part, kicker, subtitle, label, headerExtra = null, svg}) {
+  const scrollId = uid('lh-diagram');
+  const scrollEl = h('div', {class: 'lh-diagram-scroll', id: scrollId}, svg);
+  const expandBtn = h('button', {
+    type: 'button',
+    class: 'lh-chat-expand lh-diagram-expand',
+    attrs: {
+      'aria-controls': scrollId,
+      'aria-expanded': 'false',
+      'aria-pressed': 'false',
+      'aria-label': `Expand ${label} to full view`,
+      title: `Expand ${label} to full view`,
+    },
+  }, icon('expand'));
+  expandBtn.dataset.part = 'expand-diagram-button';
+
+  const card = h('section', {
+    class: 'lh-card lh-paths-diagram-card',
+    dataset: {part, expanded: 'false'},
+  });
+
+  function setExpanded(next, {restoreFocus = false} = {}) {
+    const on = Boolean(next);
+    card.dataset.expanded = on ? 'true' : 'false';
+    const shape = on ? 'collapse' : 'expand';
+    const actionLabel = on ? `Exit full view of ${label}` : `Expand ${label} to full view`;
+    expandBtn.setAttribute('aria-expanded', String(on));
+    expandBtn.setAttribute('aria-pressed', String(on));
+    expandBtn.setAttribute('aria-label', actionLabel);
+    expandBtn.setAttribute('title', actionLabel);
+    if (expandBtn.firstChild?.dataset?.icon !== shape) expandBtn.replaceChildren(icon(shape));
+    if (restoreFocus) expandBtn.focus({preventScroll: true});
+  }
+
+  expandBtn.addEventListener('click', () => setExpanded(card.dataset.expanded !== 'true', {restoreFocus: true}));
+  card.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && card.dataset.expanded === 'true') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setExpanded(false, {restoreFocus: true});
+    }
+  });
+
+  const actions = h('div', {class: 'lh-paths-diagram-actions'}, headerExtra, expandBtn);
+  card.append(
+    h('div', {class: 'lh-paths-diagram-head'},
+      h('div', null,
+        h('div', {class: 'lh-kicker', text: kicker}),
+        h('p', {class: 'lh-small', text: subtitle})),
+      actions),
+    scrollEl);
+
+  return {card, setExpanded};
+}
 
 function svgEl(tag, attrs = {}, children = []) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -362,13 +418,14 @@ export function buildRoadmapDiagram(path, {onSelectNode, selectedId = ''} = {}) 
     h('span', {class: 'lh-diagram-legend-item'},
       h('span', {class: 'lh-diagram-swatch', dataset: {kind: 'todo'}}), 'To study'));
 
-  return h('section', {class: 'lh-card lh-paths-diagram-card', dataset: {part: 'roadmap-diagram'}},
-    h('div', {class: 'lh-paths-diagram-head'},
-      h('div', null,
-        h('div', {class: 'lh-kicker', text: 'Interactive roadmap'}),
-        h('p', {class: 'lh-small', text: 'Click any topic node to inspect its lessons and jump straight to Study.'})),
-      legend),
-    h('div', {class: 'lh-diagram-scroll'}, svg));
+  return createDiagramCard({
+    part: 'roadmap-diagram',
+    kicker: 'Interactive roadmap',
+    subtitle: 'Click any topic node to inspect its lessons and jump straight to Study.',
+    label: 'interactive roadmap',
+    headerExtra: legend,
+    svg,
+  }).card;
 }
 
 export function buildCareerDiagram(path, {onSelectStage} = {}) {
@@ -425,6 +482,7 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     }));
   }
 
+  let diagram = null;
   const nodeLayer = svgEl('g', {class: 'lh-diagram-nodes'});
   pos.forEach(({stage, x, y}, idx) => {
     const steps = (stage.groups || []).flatMap(g => g.steps || []);
@@ -479,7 +537,10 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
       'data-status': complete ? 'done' : 'todo',
     }, [titleEl, rect, kicker, titleText, metaText]);
 
-    const trigger = (viaKeyboard = false) => onSelectStage?.(idx, stage, {viaKeyboard});
+    const trigger = (viaKeyboard = false) => {
+      if (diagram?.card.dataset.expanded === 'true') diagram.setExpanded(false);
+      onSelectStage?.(idx, stage, {viaKeyboard});
+    };
     g.addEventListener('click', () => trigger(false));
     g.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
@@ -499,10 +560,12 @@ export function buildCareerDiagram(path, {onSelectStage} = {}) {
     'aria-label': `${path.title || 'Career'} stage progression diagram`,
   }, [defs, edgeLayer, nodeLayer]);
 
-  return h('section', {class: 'lh-card lh-paths-diagram-card', dataset: {part: 'career-diagram'}},
-    h('div', {class: 'lh-paths-diagram-head'},
-      h('div', null,
-        h('div', {class: 'lh-kicker', text: 'Stage progression map'}),
-        h('p', {class: 'lh-small', text: 'Click any stage to jump to its groups, milestones, and Study lessons.'}))),
-    h('div', {class: 'lh-diagram-scroll'}, svg));
+  diagram = createDiagramCard({
+    part: 'career-diagram',
+    kicker: 'Stage progression map',
+    subtitle: 'Click any stage to jump to its groups, milestones, and Study lessons.',
+    label: 'stage progression map',
+    svg,
+  });
+  return diagram.card;
 }

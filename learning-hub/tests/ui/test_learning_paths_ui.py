@@ -60,3 +60,34 @@ def test_career_paths_tab_after_degree_shows_skills_and_stages(harness):
     panel.get_by_role("button", name="Analysis", exact=False).click()
     panel.get_by_text("Infinite series", exact=False).wait_for()
     assert not browser.app_errors() and not browser.non_file_requests()
+
+
+def test_stage_progression_map_expands_and_collapses(harness):
+    browser = harness(viewport=(1440, 1000))
+    page = browser.open(
+        {"fixtures": ["shell", "reader", "syntea-fixes", "degree", "learning-paths"]},
+        "#/math-analysis/-/-/paths",
+    )
+    diagram = page.locator('#lh-panel-paths [data-part="career-diagram"]')
+    diagram.wait_for()
+    assert diagram.get_attribute("data-expanded") == "false"
+
+    expand_btn = diagram.locator('[data-part="expand-diagram-button"]')
+    assert expand_btn.get_attribute("aria-expanded") == "false"
+    assert expand_btn.locator("svg").get_attribute("data-icon") == "expand"
+
+    expand_btn.click()
+    assert diagram.get_attribute("data-expanded") == "true"
+    assert expand_btn.get_attribute("aria-expanded") == "true"
+    assert expand_btn.locator("svg").get_attribute("data-icon") == "collapse"
+
+    page.keyboard.press("Escape")
+    assert diagram.get_attribute("data-expanded") == "false"
+    assert expand_btn.get_attribute("aria-expanded") == "false"
+    assert expand_btn.locator("svg").get_attribute("data-icon") == "expand"
+
+    expand_btn.click()
+    assert diagram.get_attribute("data-expanded") == "true"
+    diagram.locator('.lh-diagram-node').first.click()
+    assert diagram.get_attribute("data-expanded") == "false"
+    assert not browser.app_errors() and not browser.non_file_requests()

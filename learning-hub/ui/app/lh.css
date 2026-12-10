@@ -2722,6 +2722,33 @@
 .lh-paths-connections { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 6px 0 0; padding: 0; }
 .lh-paths-diagram-card { display: grid; gap: 10px; }
 .lh-paths-diagram-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.lh-paths-diagram-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+.lh-paths-diagram-card[data-expanded="true"] {
+  position: fixed;
+  inset: 16px;
+  z-index: 60;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--lh-ink, #000) 26%, transparent), 0 0 0 9999px color-mix(in srgb, var(--lh-ink, #000) 42%, transparent);
+}
+.lh-paths-diagram-card[data-expanded="true"] .lh-diagram-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.lh-paths-diagram-card[data-expanded="true"] .lh-diagram-svg {
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+}
+@media (max-width: 600px) {
+  .lh-paths-diagram-card[data-expanded="true"] { inset: 8px; }
+}
 .lh-diagram-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; color: var(--lh-muted); }
 .lh-diagram-legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .lh-diagram-swatch { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 1.5px solid var(--lh-border); background: var(--lh-card); }
