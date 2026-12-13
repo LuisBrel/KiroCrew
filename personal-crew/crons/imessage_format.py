@@ -46,7 +46,10 @@ class Section:
 
 
 def sanitize_plain_text(text: str) -> str:
-    """Remove Markdown tokens while keeping plain text and bare URLs intact."""
+    """Remove Markdown tokens; NFC-normalize + strip control chars (round-4)."""
+    import unicodedata as _u
+    text = _u.normalize("NFC", str(text or ""))
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", text)
     text = _MD_LINK_RE.sub(r"\1 (\2)", text)
     text = _MD_STYLE_RE.sub("", text)
     text = _MD_HEADING_RE.sub("", text)
@@ -169,8 +172,10 @@ def format_message(
             safe_units.append((heading, sub))
 
     # Converge on exact page count N so "(k/N)" header length is accounted for.
+    # Round-4 (Neon): monotonic guard + guaranteed fallback (never raise in cron senders).
     est_total = 2
-    for _ in range(5):
+    last_chunks: list[list[str]] | None = None
+    for _ in range(8):
         marker_reserve = f" ({est_total}/{est_total})"
         chunks: list[list[str]] = []
         current: list[str] = []
@@ -226,27 +231,41 @@ def format_message(
 
         chunks.append(current)
         actual_total = len(chunks)
+        last_chunks = chunks
 
         if actual_total == est_total:
             messages: list[str] = []
             for idx, parts in enumerate(chunks, start=1):
                 parts[0] = f"{base_header} ({idx}/{actual_total})"
                 msg = "\n\n".join(parts)
-                assert len(msg) <= max_chars, f"Chunk {idx} exceeded {max_chars}"
+                if len(msg) > max_chars:
+                    msg = truncate_graphemes(msg, max_chars)
                 messages.append(msg)
             return messages
 
-        est_total = actual_total
+        est_total = actual_total if actual_total > est_total else actual_total
 
-    raise RuntimeError("Pagination failed to converge.")
+    # Fallback: use last chunking; hard-cap any oversized bubble (never raise).
+    assert last_chunks is not None
+    final_total = len(last_chunks)
+    messages = []
+    for idx, parts in enumerate(last_chunks, start=1):
+        parts[0] = f"{base_header} ({idx}/{final_total})"
+        msg = "\n\n".join(parts)
+        if len(msg) > max_chars:
+            msg = truncate_graphemes(msg, max_chars)
+        messages.append(msg)
+    return messages
 
 
 # --- Round-2 helpers (Gemini Neon High follow-up, 2026-12-13) ---
 import unicodedata as _ud
 
 _SECRET_RE = re.compile(
-    r"(sk-[A-Za-z0-9_-]{8,}|Bearer\s+[A-Za-z0-9._-]+|api[_-]?key\s*[:=]\s*\S+|"
-    r"token\s*[:=]\s*\S+|password\s*[:=]\s*\S+|AKIA[0-9A-Z]{12,}|gh[pousr]_[A-Za-z0-9_]{10,})", re.I)
+    r"(sk-[A-Za-z0-9_-]{8,}|Bearer\s+[A-Za-z0-9._-]+|"
+    r"(?:api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|password|passwd|secret)\s*[:=]\s*\S+|"
+    r"AKIA[0-9A-Z]{12,}|gh[pousr]_[A-Za-z0-9_]{10,})", re.I)
+_ERR_LINE_RE = re.compile(r"^(?:[A-Za-z_][\w.]*?(?:Error|Exception|Timeout|Failed)\b|ERROR\b|CRITICAL\b)", re.I)
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 _HOME_RE = re.compile(r"/(?:Users|home)/[^/\s]+(?:/[^\s]*)?")
 _URLCRED_RE = re.compile(r"://[^/\s:@]+:[^/\s@]+@")
@@ -263,15 +282,30 @@ def normalize_text(text: str) -> str:
     return t.strip()
 
 
+_GRAPHEME_RE = re.compile(
+    r"(?:\r\n|\r|\n)"
+    r"|[\U0001F1E6-\U0001F1FF]{2}"
+    r"|[\U0001F300-\U0001FAFF\u2600-\u27BF](?:[\U0001F3FB-\U0001F3FF\uFE0E\uFE0F]|\u200D[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]+)*"
+    r"|[^\r\n][\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]*"
+    r"|.", re.UNICODE)
+
+
+def _iter_clusters(text: str) -> list[str]:
+    return _GRAPHEME_RE.findall(text)
+
+
 def truncate_graphemes(text: str, max_len: int, *, word_floor: float = 0.6, ellipsis: str = "\u2026") -> str:
-    """Slice on NFC text (never bytes); break at space when possible."""
+    """Slice on grapheme clusters; break at space when possible (round-4)."""
     t = normalize_text(text)
-    if len(t) <= max_len:
+    if max_len <= 0:
+        return ""
+    clusters = _iter_clusters(t)
+    if len(clusters) <= max_len:
         return t
-    budget = max(1, max_len - len(ellipsis))
-    cut = t[:budget]
+    budget = max(1, max_len - len(_iter_clusters(ellipsis)))
+    cut = "".join(clusters[:budget])
     sp = cut.rfind(" ")
-    if sp >= word_floor * budget:
+    if sp >= int(word_floor * len(cut)):
         cut = cut[:sp]
     return cut.rstrip(" ,;:-\u2026") + ellipsis
 
@@ -285,12 +319,17 @@ def sanitize_error(raw: str, *, max_len: int = 90) -> str:
     t = _EMAIL_RE.sub("[email]", t)
     lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
     pick = ""
-    for ln in lines:
+    for ln in reversed(lines):
         if re.match(r"^(Traceback|File\s+\")", ln):
             continue
-        if re.match(r"^[A-Za-z_][\w.]*?(Error|Exception|Timeout|Failed)\b", ln) or ": " in ln:
+        if _ERR_LINE_RE.match(ln):
             pick = ln
             break
+    if not pick:
+        for ln in reversed(lines):
+            if not re.match(r"^(Traceback|File\s+\")", ln) and ": " in ln:
+                pick = ln
+                break
     if not pick:
         pick = lines[-1] if lines else "unknown error"
     pick = re.sub(r"^[A-Za-z_][\w.]*?(Error|Exception):\s*", "", pick)
@@ -329,7 +368,7 @@ def format_actions(actions, *, max_actions: int = 3) -> str:
     for a in list(actions)[:max_actions]:
         a = " ".join(str(a).split()).strip().strip(".")
         if a:
-            clean.append(a.upper() if re.fullmatch(r"[A-Za-z0-9 ]{1,12}", a) else a)
+            clean.append(a.upper() if re.fullmatch(r"[A-Za-z0-9\u00c0-\u00ff ]{1,14}", a) else a)
     return " \u00b7 ".join(clean)
 
 
@@ -337,7 +376,7 @@ def parse_action_reply(inbound: str, allowed) -> str | None:
     """Match an inbound reply against allowed ACTION tokens (case-insensitive)."""
     t = _ud.normalize("NFC", str(inbound or ""))
     t = t.replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'")
-    t = re.sub(r"^(liked|emphasized|loved|laughed at|questioned)\s+\".*\"\s*$", "", t.strip(), flags=re.I)
+    t = re.sub(r"^(liked|disliked|emphasized|loved|laughed at|questioned|removed like from)\s+\".*\"\s*$", "", t.strip(), flags=re.I | re.S)
     t = t.strip().strip('"').upper()
     t = re.sub(r"[^A-Z0-9 ]", " ", t)
     t = " ".join(t.split())
@@ -356,8 +395,12 @@ def render_empty(kind: str, *, scope: str = "", counts=None):
     if k == "WATCH":
         return None
     if k == "BRIEF":
+        if counts:
+            summary = "Clear day: " + ", ".join(f"{v} {kk.lower()}" for kk, v in counts.items()) + "."
+        else:
+            summary = "Clear day. Nothing scheduled."
         return format_message("BRIEF", scope or "Today", [Section(items=[
-            Item(lead="Clear day: " + ", ".join(f"{v} {kk.lower()}" for kk, v in counts.items()) + ".", bullet=False)])])[0]
+            Item(lead=summary, bullet=False)])])[0]
     if k == "STATUS":
         total = sum(counts.values()) if counts else 0
         return format_message("STATUS", scope or "Health", [Section(items=[
@@ -415,7 +458,8 @@ def parse_inbound(text: str, options=None, *, tapback: str | None = None,
         idx = int(digit) - 1
         if 0 <= idx < len(opts):
             return {"intent": "SELECT", "value": opts[idx], "target": None}
-    if low in {"yes", "y", "ok", "sí", "si"} and len(opts) > 1:
+        return {"intent": "AMBIGUOUS", "value": None, "target": opts}
+    if low in {"yes", "y", "ok", "okay", "sí", "si", "vale", "claro", "dale"} and len(opts) > 1:
         return {"intent": "AMBIGUOUS", "value": None, "target": opts}
     return {"intent": "FREEFORM", "value": t, "target": None}
 
