@@ -73,7 +73,8 @@ def main(ctx: dict | None = None) -> dict:
     new_pdfs = int(sync_res.get("pdf_count") or 0)
     raw_dir = Path(sync_res["raw_dir"])
 
-    # 2. If new bills appeared, run OCR + preview-pepe --with-ocr + promote-import
+    # 2. If new bills appeared, run OCR + preview-pepe --with-ocr (READ-ONLY:
+    #    never auto-promote into the ledger; owner promotes manually).
     promoted = False
     if new_pdfs > prev_pdfs:
         for pdf in sorted((raw_dir / "pdfs").glob("*.pdf")):
@@ -90,12 +91,9 @@ def main(ctx: dict | None = None) -> dict:
         if prev_proc.returncode == 0:
             try:
                 pid = json.loads(prev_proc.stdout)["preview_id"]
-                prom = subprocess.run(
-                    [sys.executable, str(FINANCE_CLI), "--data-dir", str(DATA_DIR),
-                     "promote-import", pid, "--confirm-promote"],
-                    capture_output=True, text=True, check=False,
-                )
-                promoted = prom.returncode == 0
+                # READ-ONLY: preview only. Do NOT promote-import automatically.
+                promoted = False
+                _ = pid
             except (ValueError, KeyError):
                 pass
 

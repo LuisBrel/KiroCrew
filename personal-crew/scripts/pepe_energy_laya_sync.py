@@ -68,6 +68,20 @@ const SNAPS_DIR = {json.dumps(str(snaps_dir))};
 const API_BASE_PATH = {json.dumps(str(api_base_path))};
 const API_EXT_PATH = {json.dumps(str(api_ext_path))};
 const RECEIPT_PATH = {json.dumps(str(receipt_path))};
+// READ-ONLY GUARD (owner 2026-12-13): never modify contract/power/billing.
+// The Ego nodejs context has no window; install the fetch blocker INSIDE the
+// page via page.evaluate on every page before any site interaction.
+const READONLY_FETCH_PATCH = `
+  window.__pepeRoFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {{
+    const m = ((init && init.method) || "GET").toUpperCase();
+    if (m !== "GET" && m !== "HEAD") {{
+      return Promise.reject(new Error("READONLY_BLOCKED: non-GET fetch blocked by pepe sync guard"));
+    }}
+    return window.__pepeRoFetch(input, init);
+  }};
+`;
+const READONLY_BLOCK_RE = /(guardar|save|confirmar|confirm|modificar|modify|cambiar|change|editar|edit|actualizar|update|enviar|send|submit|contratar|potencia.*(cambiar|modificar|save)|solicitar)/i;
 const MAX_MORE_CLICKS = {int(max_more_clicks)};
 
 await fs.mkdir(PDFS_DIR, {{ recursive: true, mode: 0o700 }});
@@ -77,6 +91,7 @@ const task = {f"await takeOverTaskSpace({int(take_over_id)})" if take_over_id el
 const page = task.page("p1");
 
 await page.goto(URL_START, {{ timeout: 30000, waitUntil: "domcontentloaded" }});
+await page.evaluate((src) => {{ eval(src); }}, READONLY_FETCH_PATCH).catch(() => {{}});
 await page.waitForTimeout(5000);
 
 const checkState = async () => {{
@@ -121,6 +136,7 @@ const saveSnap = async (name) => {{
 const sleep = (ms) => page.waitForTimeout(ms);
 
 const clickByExactText = async (exactText) => {{
+  if (READONLY_BLOCK_RE.test(exactText)) {{ throw new Error("READONLY_BLOCKED: refusing click on '" + exactText + "'"); }}
   const clicked = await page.evaluate((target) => {{
     const norm = (s) => (s || "").replace(/\\s+/g, " ").trim().toLowerCase();
     const want = norm(target);
