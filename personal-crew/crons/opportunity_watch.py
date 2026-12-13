@@ -187,6 +187,23 @@ def _error_notice_due(errors: list[dict[str, str]], state_root: pathlib.Path,
     return True
 
 
+def _alert(ctx: Any, title: str, raw: str) -> None:
+    """ALERT bubble via shared formatter; plain fallback."""
+    try:
+        import importlib.util as _ilu
+        import sys as _sys
+        _spec = _ilu.spec_from_file_location(
+            "imessage_format", pathlib.Path(__file__).resolve().with_name("imessage_format.py"))
+        _f = _ilu.module_from_spec(_spec)
+        _sys.modules[_spec.name] = _f
+        _spec.loader.exec_module(_f)
+        for _b in _f.format_message("ALERT", title, [_f.Section(items=[
+            _f.Item(lead=_f.sanitize_error(raw), bullet=False)])]):
+            ctx.notify(_b)
+    except Exception:
+        ctx.notify(f"{title}: {str(raw)[:300]}")
+
+
 def main(ctx: Any) -> None:
     app_root = _app_root()
     try:
@@ -199,10 +216,7 @@ def main(ctx: Any) -> None:
         )
     except Exception as exc:
         try:
-            ctx.notify(
-                "⚠️ Opportunity alerts need attention — the watcher could not load "
-                f"its engine ({_short_error(exc)})."
-            )
+            _alert(ctx, "Opportunity alerts engine failed", str(exc))
         except Exception:
             pass
         print(json.dumps({"ok": False, "error": _short_error(exc)}))
@@ -211,10 +225,8 @@ def main(ctx: Any) -> None:
     if summary.get("errors") and _error_notice_due(summary["errors"], state_root):
         names = ", ".join(item.get("slug") or "unknown" for item in summary["errors"][:4])
         try:
-            ctx.notify(
-                "⚠️ Opportunity alerts need attention — "
-                f"{len(summary['errors'])} watch config(s) could not run: {names}."
-            )
+            _alert(ctx, "Opportunity alerts need attention",
+                   f"{len(summary['errors'])} watch config(s) could not run: {names}.")
         except Exception:
             pass
     if summary.get("results") or summary.get("errors"):

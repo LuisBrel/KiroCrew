@@ -241,3 +241,160 @@ def format_message(
     raise RuntimeError("Pagination failed to converge.")
 
 
+# --- Round-2 helpers (Gemini Neon High follow-up, 2026-12-13) ---
+import unicodedata as _ud
+
+_SECRET_RE = re.compile(
+    r"(sk-[A-Za-z0-9_-]{8,}|Bearer\s+[A-Za-z0-9._-]+|api[_-]?key\s*[:=]\s*\S+|"
+    r"token\s*[:=]\s*\S+|password\s*[:=]\s*\S+|AKIA[0-9A-Z]{12,}|gh[pousr]_[A-Za-z0-9_]{10,})", re.I)
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_HOME_RE = re.compile(r"/(?:Users|home)/[^/\s]+(?:/[^\s]*)?")
+_URLCRED_RE = re.compile(r"://[^/\s:@]+:[^/\s@]+@")
+
+
+def normalize_text(text: str) -> str:
+    """NFC-normalize, strip control chars (keep newline), collapse spaces, strip markdown."""
+    t = _ud.normalize("NFC", str(text or ""))
+    t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", t)
+    t = _MD_LINK_RE.sub(r"\1 (\2)", t)
+    t = _MD_STYLE_RE.sub("", t)
+    t = _MD_HEADING_RE.sub("", t)
+    t = re.sub(r"[ \t]+", " ", t)
+    return t.strip()
+
+
+def truncate_graphemes(text: str, max_len: int, *, word_floor: float = 0.6, ellipsis: str = "\u2026") -> str:
+    """Slice on NFC text (never bytes); break at space when possible."""
+    t = normalize_text(text)
+    if len(t) <= max_len:
+        return t
+    budget = max(1, max_len - len(ellipsis))
+    cut = t[:budget]
+    sp = cut.rfind(" ")
+    if sp >= word_floor * budget:
+        cut = cut[:sp]
+    return cut.rstrip(" ,;:-\u2026") + ellipsis
+
+
+def sanitize_error(raw: str, *, max_len: int = 90) -> str:
+    """Redact secrets/PII/paths first, then keep the root-cause line, capped."""
+    t = str(raw or "")
+    t = _SECRET_RE.sub("[redacted]", t)
+    t = _URLCRED_RE.sub("://[redacted]@", t)
+    t = _HOME_RE.sub("~", t)
+    t = _EMAIL_RE.sub("[email]", t)
+    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+    pick = ""
+    for ln in lines:
+        if re.match(r"^(Traceback|File\s+\")", ln):
+            continue
+        if re.match(r"^[A-Za-z_][\w.]*?(Error|Exception|Timeout|Failed)\b", ln) or ": " in ln:
+            pick = ln
+            break
+    if not pick:
+        pick = lines[-1] if lines else "unknown error"
+    pick = re.sub(r"^[A-Za-z_][\w.]*?(Error|Exception):\s*", "", pick)
+    return truncate_graphemes(pick, max_len)
+
+
+def collapse_list(items, render_item, *, top_n: int = 5, tail_summary=None) -> list[str]:
+    """Render top_n items + one '+N more' line (never fan out long lists)."""
+    items = list(items)
+    out = [render_item(i) for i in items[:top_n]]
+    rest = items[top_n:]
+    if rest:
+        tail = tail_summary(rest) if tail_summary else f"+{len(rest)} more"
+        out.append(tail)
+    return out
+
+
+def format_delta(old, new, *, unit: str = "", show_pct: bool = False, deadband: float = 0.0):
+    """'old -> new (+delta)' or None inside deadband. Numbers or datetimes."""
+    try:
+        d = float(new) - float(old)
+        if abs(d) < deadband:
+            return None
+        sign = "+" if d >= 0 else "\u2212"
+        base = f"{old:g} \u2192 {new:g} ({sign}{abs(d):g}{unit}"
+        if show_pct and float(old):
+            base += f", {sign}{abs(d / float(old) * 100):.0f}%"
+        return base + ")"
+    except (TypeError, ValueError):
+        return f"{old} \u2192 {new}"
+
+
+def format_actions(actions, *, max_actions: int = 3) -> str:
+    """Uppercase reply grammar, max 3, joined by middle dots."""
+    clean = []
+    for a in list(actions)[:max_actions]:
+        a = " ".join(str(a).split()).strip().strip(".")
+        if a:
+            clean.append(a.upper() if re.fullmatch(r"[A-Za-z0-9 ]{1,12}", a) else a)
+    return " \u00b7 ".join(clean)
+
+
+def parse_action_reply(inbound: str, allowed) -> str | None:
+    """Match an inbound reply against allowed ACTION tokens (case-insensitive)."""
+    t = _ud.normalize("NFC", str(inbound or ""))
+    t = t.replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'")
+    t = re.sub(r"^(liked|emphasized|loved|laughed at|questioned)\s+\".*\"\s*$", "", t.strip(), flags=re.I)
+    t = t.strip().strip('"').upper()
+    t = re.sub(r"[^A-Z0-9 ]", " ", t)
+    t = " ".join(t.split())
+    for a in allowed or []:
+        cand = re.sub(r"[^A-Z0-9 ]", " ", str(a).upper())
+        cand = " ".join(cand.split())
+        if t == cand or t.startswith(cand + " "):
+            return str(a)
+    return None
+
+
+def render_empty(kind: str, *, scope: str = "", counts=None):
+    """Empty-state policy: None suppresses passive watches; heartbeats confirm."""
+    k = (kind or "").upper()
+    counts = counts or {}
+    if k == "WATCH":
+        return None
+    if k == "BRIEF":
+        return format_message("BRIEF", scope or "Today", [Section(items=[
+            Item(lead="Clear day: " + ", ".join(f"{v} {kk.lower()}" for kk, v in counts.items()) + ".", bullet=False)])])[0]
+    if k == "STATUS":
+        total = sum(counts.values()) if counts else 0
+        return format_message("STATUS", scope or "Health", [Section(items=[
+            Item(lead=f"All {total} checks PASS. No action needed.", bullet=False)])])[0]
+    if k == "ANSWER":
+        return format_message("ANSWER", scope or "Result", [Section(items=[
+            Item(lead="Nothing found for that filter.", bullet=False)])])[0]
+    return format_message(k or "STATUS", scope or "Update", [Section(items=[
+        Item(lead="Nothing to report.", bullet=False)])])[0]
+
+
+def format_health_digest(checks, *, max_per_sev: int = 5) -> list[str]:
+    """Scorecard header, expand FAIL/WARN (capped), collapse PASS to one line."""
+    fails = [c for c in checks if str(c.get("state", "")).upper() == "FAIL"]
+    warns = [c for c in checks if str(c.get("state", "")).upper() == "WARN"]
+    passes = [c for c in checks if str(c.get("state", "")).upper() == "PASS"]
+    title = f"Health \u00b7 {len(fails)} FAIL / {len(warns)} WARN / {len(passes)} PASS"
+    sections = []
+    if fails:
+        items = [Item(lead=f"{c.get('name','?')}: {truncate_graphemes(str(c.get('detail','')), 70)}")
+                 for c in fails[:max_per_sev]]
+        if len(fails) > max_per_sev:
+            items.append(Item(lead=f"+{len(fails) - max_per_sev} more FAIL"))
+        sections.append(Section(heading="FAIL", items=items))
+    if warns:
+        items = [Item(lead=f"{c.get('name','?')}: {truncate_graphemes(str(c.get('detail','')), 70)}")
+                 for c in warns[:max_per_sev]]
+        if len(warns) > max_per_sev:
+            items.append(Item(lead=f"+{len(warns) - max_per_sev} more WARN"))
+        sections.append(Section(heading="WARN", items=items))
+    if passes:
+        names = ", ".join(str(c.get("name", "?")) for c in passes[:4])
+        extra = f" +{len(passes) - 4} ok" if len(passes) > 4 else ""
+        sections.append(Section(heading=f"PASS ({len(passes)})", items=[
+            Item(lead=f"{names}{extra}", bullet=False)]))
+    if not sections:
+        sections = [Section(items=[Item(lead="No checks reported.", bullet=False)])]
+    return format_message("STATUS", title, sections)
+
+
