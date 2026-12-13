@@ -11,6 +11,7 @@ Behavior:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +38,10 @@ def _latest_manifest_pdf_count() -> int:
 
 
 def main(ctx: dict | None = None) -> dict:
+    _p = os.environ.get("PATH", "")
+    _ego = str(Path.home() / ".local/bin")
+    if _ego not in _p.split(":"):
+        os.environ["PATH"] = _ego + (":" + _p if _p else "")
     prev_pdfs = _latest_manifest_pdf_count()
 
     # 1. Run Laya + Ego Lite sync (value-free receipt)
@@ -112,6 +117,19 @@ def main(ctx: dict | None = None) -> dict:
         except ValueError:
             pass
 
+    # 4. Clean max-2-page electricity report (Gemini layout, real data)
+    rep2_html = None
+    try:
+        rep2_proc = subprocess.run(
+            [sys.executable, str(SCRIPTS_DIR / "pepe_electricity_report.py")],
+            capture_output=True, text=True, timeout=300, check=False,
+        )
+        if rep2_proc.returncode == 0 and rep2_proc.stdout.strip():
+            rep2 = json.loads(rep2_proc.stdout.strip().splitlines()[-1])
+            rep2_html = rep2.get("report_html")
+    except (ValueError, OSError):
+        rep2_html = None
+
     return {
         "ok": True,
         "prev_pdfs": prev_pdfs,
@@ -119,6 +137,7 @@ def main(ctx: dict | None = None) -> dict:
         "bills_promoted": promoted,
         "pattern_report": occ_res.get("report_html"),
         "pattern_sha256": occ_res.get("report_sha256"),
+        "electricity_report_2page": rep2_html,
     }
 
 

@@ -25,7 +25,7 @@ DATA_DIR = APP_ROOT / "data" / "finance"
 ARTIFACTS_DIR = DATA_DIR / "artifacts"
 DASHBOARD_DIR = ARTIFACTS_DIR / "dashboard"
 OMLX_URL = "http://127.0.0.1:8199/v1/chat/completions"
-MODEL_ID = "occamy-1.0-oq6e-mtp"
+MODEL_ID = "LFM2.5-24B-A2B-MLX-4bit"  # was occamy (dead); LFM2.5 always-thinks, needs >=4096 out
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 _WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -77,6 +77,9 @@ def _latest_raw_dir() -> Path:
     dirs = sorted([d for d in raw_root.iterdir() if d.is_dir()], reverse=True)
     if not dirs:
         raise FileNotFoundError("No raw Pepe scan directory found")
+    for d in dirs:
+        if (d / "consumption-all-time.json").is_file() and (d / "api-extended.json").is_file():
+            return d
     return dirs[0]
 
 
@@ -265,7 +268,7 @@ def _call_local_occamy(stats: dict) -> str:
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": 16384,
         "temperature": 0.4,
-        "extra_body": {"thinking_budget_tokens": 4096},
+        "top_k": 50, "repetition_penalty": 1.05,
     }).encode("utf-8")
     req = urllib.request.Request(OMLX_URL, data=req_body, headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=180) as resp:

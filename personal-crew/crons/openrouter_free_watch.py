@@ -52,7 +52,7 @@ SOURCE_URL = "https://openrouter.ai/api/v1/models"
 MAX_BYTES = 30_000_000
 KEEP_SNAPSHOTS = 120
 EXPIRY_WINDOW_DAYS = 7
-IMESSAGE_MAX = 1200
+IMESSAGE_MAX = 2000
 CHAT_MAX = 2400
 COMMENTARY_MAX = 900
 
@@ -464,8 +464,8 @@ def build_chat(today, free, delta, soon, comment, artifact_note) -> str:
             lines.append(f"- {label}: +{len(items) - 6} more")
     for m in soon[:4]:
         lines.append(f"- Expiring: `{m['id']}` on {m['expires']}")
-    if delta["first"]:
-        lines += [f"- Free now: `{m['id']}` ({_fmt_ctx(m['ctx'])} ctx)" for m in _featured(free, 8)]
+    lines += ["", "**Free model IDs (copy-paste)**"]
+    lines += [f"- `{m['id']}`" for m in free]
     if comment:
         lines += ["", comment]
     lines += ["", artifact_note]
@@ -483,30 +483,38 @@ def _change_row(c: dict[str, Any]) -> str:
 
 
 def build_imessage(today, free, delta, soon, artifact_note) -> str:
-    """Plain-text bulleted message (iMessage does not render markdown)."""
+    """Plain-text bulleted message (iMessage does not render markdown).
+
+    The full free-model id list is the centrepiece: bare ids, one per bullet,
+    ready to copy-paste into model pickers and configs. Delta blocks shrink
+    first; only pathological lineups truncate the id list itself.
+    """
     summary = f"{len(free)} free · first report" if delta["first"] else (
         f"{len(free)} free · +{len(delta['added'])} new · −{len(delta['removed'])} gone"
         + (f" · {len(delta['changed'])} changed" if delta["changed"] else ""))
 
-    def block(title: str, rows: list[str], cap: int) -> list[str]:
-        if not rows:
+    def block(title: str, rows: list[str], cap) -> list[str]:
+        if not rows or (cap is not None and cap <= 0):
             return []
-        shown = rows[:cap]
-        return [title] + [f"• {r}" for r in shown] + ([f"• +{len(rows) - cap} more"] if len(rows) > cap else [])
+        shown = rows if cap is None else rows[:cap]
+        out = [title] + [f"• {r}" for r in shown]
+        if cap is not None and len(rows) > cap:
+            out.append(f"• +{len(rows) - cap} more")
+        return out
 
-    def render(cap: int, n_free: int) -> str:
+    def render(delta_cap, id_cap) -> str:
         blocks = [[f"OpenRouter free models · {today.strftime('%d %b')}", summary]]
-        blocks.append(block("New", [_row(m) for m in delta["added"]], cap))
-        blocks.append(block("Gone", [m["id"] for m in delta["removed"]], cap))
-        blocks.append(block("Changed", [_change_row(c) for c in delta["changed"]], min(cap, 3)))
-        blocks.append(block("Expiring soon", [f"{m['id']} · {m['expires']}" for m in soon], min(cap, 3)))
-        blocks.append(block("Free now (tools, text output)",
-                            [f"{m['id']} · {_fmt_ctx(m['ctx'])} ctx" for m in _featured(free, n_free)], n_free))
+        blocks.append(block("Free model IDs", [m["id"] for m in free], id_cap))
+        blocks.append(block("New", [_row(m) for m in delta["added"]], delta_cap))
+        blocks.append(block("Gone", [m["id"] for m in delta["removed"]], delta_cap))
+        blocks.append(block("Changed", [_change_row(c) for c in delta["changed"]], delta_cap and min(delta_cap, 3)))
+        blocks.append(block("Expiring soon", [f"{m['id']} · {m['expires']}" for m in soon], delta_cap and min(delta_cap, 3)))
         blocks.append([artifact_note])
         return "\n\n".join("\n".join(b) for b in blocks if b)
 
-    for cap, n_free in ((5, 6), (5, 4), (3, 3), (3, 0), (2, 0), (1, 0)):
-        text = render(cap, n_free)
+    for delta_cap, id_cap in ((5, None), (3, None), (2, None), (1, None), (0, None),
+                              (0, 60), (0, 30), (0, 15), (0, 8)):
+        text = render(delta_cap, id_cap)
         if len(text) <= IMESSAGE_MAX:
             return text
     return text[:IMESSAGE_MAX - 1].rsplit("\n", 1)[0] + "\n…"

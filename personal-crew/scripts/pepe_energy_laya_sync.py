@@ -408,7 +408,7 @@ def main() -> int:
     )
 
     proc = subprocess.run(
-        ["ego-browser", "nodejs"],
+        ["/Users/luisbrel/.local/bin/ego-browser", "nodejs"],
         input=script_text,
         text=True,
         capture_output=True,

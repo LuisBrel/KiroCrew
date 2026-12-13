@@ -33,6 +33,35 @@ SECURITY_OR_URGENT_RE = re.compile(
 )
 UNSUB_RE = re.compile(r"(unsubscribe|list-unsubscribe)", re.I)
 
+# --- Deterministic automation rules (before Laya encoder) ---
+# Laya noul scores cluster narrowly; automated senders must never reach the
+# encoder tie-break (which defaults to REPLY-SOON/none). Order matters:
+# human > receipt > appointment > notification > promo.
+NOREPLY_ADDR_RE = re.compile(
+    r"(no[-_]?reply|do_not_reply|donotreply|notification|notify|mailer-daemon|postmaster|"
+    r"system@|automated@|auto-confirm|receipts?@|billing@|invoices?@|alerts?@)", re.I)
+RECEIPT_RE = re.compile(
+    r"\b(receipt|invoice|factura|payment\s+(received|confirmation)|order\s+confirm|"
+    r"your\s+order|booking\s+confirm|payment\s+of|charged\b|renew)", re.I)
+APPOINTMENT_AUTO_RE = re.compile(
+    r"\b(recordatorio|reminder|appointment|tu\s+sesion|your\s+(session|appointment)|"
+    r"sesion\s+confirmada|session\s+confirm|cancelacion\s+de\s+(tu|la)|"
+    r"sesion\s+cancelada|appointment\s+(confirmed|cancelled|reminder))", re.I)
+NOTIFICATION_AUTO_RE = re.compile(
+    r"\b(security\s+alert|new\s+sign[- ]?in|verification\s+code|verify\s+your|"
+    r"confirm\s+your\s+email|account\s+created|password\s+(changed|reset)|"
+    r"trip\s+with|your\s+trip|security\s+check)", re.I)
+PROMO_RE = re.compile(
+    r"\b(sale|discount|%\s*off|shop\s+now|limited\s+(time|offer)|newsletter|"
+    r"weihnachts|christmas\s+gift|special\s+offer|unsubscribe\s+anytime|"
+    r"terms\s+and\s+privacy|terms\s+updated|updated\s+our\s+terms)", re.I)
+HUMAN_SENDER_RE = re.compile(r"^[A-Z\u00c0-\u00de][^<]{1,40}<[^>]+>\s*$")
+# Therapy (owner 2026-12-13): Clinica Art / Moodo / Aiora thread -> Therapy folder.
+# Checked BEFORE the human-reply guard so therapy mail files instead of inbox.
+THERAPY_RE = re.compile(
+    r"(moodo\.ai|proyectoart\.com|clinica\s*art|clinicaart|aiora\s*zurutuza|"
+    r"facturacion@moodo|citas@moodo|notificaciones@moodo|formularios@moodo|recordatorios@moodo)", re.I)
+
 EGO_STOP_RE = re.compile(
     r"(captcha|verify you are human|cloudflare|\b2fa\b|6-digit|sms code|enter password|"
     r"did not confirm|without user confirmation|place your order|charge\s*[€$£]|"
@@ -156,6 +185,32 @@ def classify_email(
             "classifier": "rule:bulk_unsub",
         }
 
+    if THERAPY_RE.search(sender) or THERAPY_RE.search(sender_addr):
+        return {"bucket": "READ", "recommended_action": "move", "target_folder": "Therapy",
+                "confidence": 0.97, "reason": "rule:therapy_clinica_art", "classifier": "rule:therapy_clinica_art"}
+    _is_noreply = bool(NOREPLY_ADDR_RE.search(sender_addr) or NOREPLY_ADDR_RE.search(sender))
+    _looks_human = bool(HUMAN_SENDER_RE.match((sender or "").strip())) and not _is_noreply
+    _human_reply = _looks_human and bool(re.search(r"\b(re:|re\s|pago|payment|gracias|thanks)", probe, re.I))
+    if _human_reply:
+        return {"bucket": "REPLY-SOON", "recommended_action": "none", "target_folder": "",
+                "confidence": 0.9, "reason": "rule:human_reply_guard", "classifier": "rule:human_reply_guard"}
+    if not _looks_human or _is_noreply:
+        if RECEIPT_RE.search(probe):
+            return {"bucket": "READ", "recommended_action": "move", "target_folder": "Receipts & Bills",
+                    "confidence": 0.95, "reason": "rule:receipt_auto", "classifier": "rule:receipt_auto"}
+        if APPOINTMENT_AUTO_RE.search(probe):
+            return {"bucket": "READ", "recommended_action": "move", "target_folder": "Notifications",
+                    "confidence": 0.92, "reason": "rule:appointment_auto", "classifier": "rule:appointment_auto"}
+        if NOTIFICATION_AUTO_RE.search(probe) or _is_noreply:
+            return {"bucket": "READ", "recommended_action": "move", "target_folder": "Notifications",
+                    "confidence": 0.9, "reason": "rule:notification_auto", "classifier": "rule:notification_auto"}
+        if PROMO_RE.search(probe) or has_unsub or is_bulk:
+            return {"bucket": "READ", "recommended_action": "move", "target_folder": "Newsletters",
+                    "confidence": 0.9, "reason": "rule:promo_auto", "classifier": "rule:promo_auto"}
+    elif PROMO_RE.search(probe) and (has_unsub or is_bulk) and not is_sensitive:
+        return {"bucket": "READ", "recommended_action": "move", "target_folder": "Newsletters",
+                "confidence": 0.9, "reason": "rule:promo_auto_humanlike", "classifier": "rule:promo_auto"}
+
     enc = agent or get_laya_agent()
     res = enc.predict(
         probe[:1600],
@@ -197,12 +252,15 @@ def classify_email(
         else:
             bucket, target_folder, action = "READ", "Notifications", "move"
         conf = max(0.75, pa)
-    elif (hr - top_non_human) < 0.05 and not is_sensitive:
+    elif (hr - top_non_human) < 0.15 and not is_sensitive:
         bucket, target_folder, action = "READ", "Notifications", "move"
-        conf = 0.55
-    else:
+        conf = 0.6
+    elif hr >= 0.65:
         bucket, target_folder, action = "REPLY-SOON", "", "none"
         conf = max(0.70, hr)
+    else:
+        bucket, target_folder, action = "READ", "Notifications", "move"
+        conf = 0.6
 
     return {
         "bucket": bucket,
@@ -465,7 +523,7 @@ SITE_PACKS: list[dict[str, Any]] = [
     {"id": "booking", "pack": "references/sites/booking.md", "desc": "Booking.com hotels stays ryokan rooms cancellation", "keywords": ("booking.com",)},
     {"id": "airbnb", "pack": "references/sites/airbnb.md", "desc": "Airbnb apartments homes stays", "keywords": ("airbnb",)},
     {"id": "pepe-energy", "pack": "references/sites/pepe-energy.md", "desc": "Pepe Energy electricity bills usage invoices", "keywords": ("pepeenergy", "pepe energy")},
-    {"id": "whatsapp-self", "pack": "~/.agents/skills/whatsapp-self/SKILL.md", "desc": "WhatsApp Web self-chat messages links files via Ego Lite", "keywords": ("web.whatsapp.com", "whatsapp")},
+    {"id": "whatsapp-self", "pack": "/Users/luisbrel/Desktop/.agents/skills/whatsapp-self/SKILL.md", "desc": "WhatsApp Web self-chat messages links files via Ego Lite", "keywords": ("web.whatsapp.com", "whatsapp")},
     {"id": "generic-site", "pack": "references/sites/generic-site.md", "desc": "Any other general website or unknown web page", "keywords": ()},
 ]
 

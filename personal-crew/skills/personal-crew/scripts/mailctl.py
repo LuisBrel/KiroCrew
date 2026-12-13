@@ -658,7 +658,7 @@ const rows = await page.evaluate((maxRows) => {{
 console.log(JSON.stringify({{ ok: true, count: rows.length, rows }}));
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
-    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
+    code, out, err = _run(["/Users/luisbrel/.local/bin/ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
     payload = _tail_json(out) or _tail_json(err)
     if not isinstance(payload, dict) or not payload.get("ok"):
         return {"ok": False, "error": "ego_gmail_fetch_failed", "code": code, "detail": (err or out or "")[:400]}
@@ -731,7 +731,7 @@ console.log(JSON.stringify({{ ok: true, action: {json.dumps(action)}, label: {js
 await task.finish({{ keep: [] }});
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
-    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
+    code, out, err = _run(["/Users/luisbrel/.local/bin/ego-browser", "nodejs", "-e", wrapped], timeout=60.0)
     payload = _tail_json(out) or _tail_json(err)
     if not isinstance(payload, dict) or not payload.get("ok"):
         return {"ok": False, "error": "ego_gmail_mutate_failed", "code": code, "detail": (err or out or "")[:400]}
@@ -842,7 +842,7 @@ const after = await page.evaluate(() => ({{
 console.log(JSON.stringify({{ ok: true, action: {json.dumps(eff_action)}, folder, movedToFolder, matched: prep.matched, beforeRows: prep.totalRows, beforeTotal: prep.totalLabel, ...after }}));
 """
     wrapped = f"(async () => {{\n{script}\n}})().catch((e) => {{ console.error(e); process.exit(1); }});"
-    code, out, err = _run(["ego-browser", "nodejs", "-e", wrapped], timeout=75.0)
+    code, out, err = _run(["/Users/luisbrel/.local/bin/ego-browser", "nodejs", "-e", wrapped], timeout=75.0)
     payload = _tail_json(out) or _tail_json(err)
     if not isinstance(payload, dict) or not payload.get("ok"):
         return {"ok": False, "error": "ego_gmail_batch_failed", "code": code, "detail": (err or out or "")[:400]}
@@ -889,27 +889,9 @@ def cmd_fetch_triage(args) -> dict:
             sources["apple"] = {"ok": False, "error": res.get("error"), "detail": res.get("detail", "")}
 
     if "google" in providers:
+        # Ego Lite ONLY (owner decision 2026-12-13): gapi/OAuth disabled entirely.
         g_query = args.query or ("is:unread in:inbox" if unread else "in:inbox")
-        g_args = argparse.Namespace(limit=google_limit, query=g_query)
-        res = _google(g_args, "search", [])
-        if res.get("ok") and isinstance(res.get("messages"), list):
-            sources["google"] = {"ok": True, "transport": "gapi", "count": len(res["messages"])}
-            for m in res["messages"]:
-                mid = str(m.get("id") or "")
-                eid = hashlib.sha256(f"google:{mid}".encode("utf-8")).hexdigest()[:16]
-                envelopes.append({
-                    "envelope_id": eid,
-                    "provider": "google",
-                    "uid_or_id": mid,
-                    "mailbox": "INBOX",
-                    "rfc822_msgid": "",
-                    "sender": m.get("from") or m.get("sender") or "",
-                    "subject": m.get("subject") or "(no subject)",
-                    "date": m.get("date") or "",
-                    "headers": {},
-                    "snippet": (m.get("snippet") or "")[:400],
-                })
-        else:
+        if True:
             ego_res = _ego_gmail_fetch(g_query, google_limit)
             if ego_res.get("ok"):
                 rows = ego_res.get("rows") or []
@@ -1180,12 +1162,7 @@ def cmd_apply_plan(args) -> dict:
         uid = str(it.get("uid_or_id") or "")
         act = it["recommended_action"]
         folder = str(it.get("target_folder") or "") if act == "move" else ""
-        if GMAIL_ID.match(uid):
-            g_args = argparse.Namespace(add="", remove="", label="", confirm=True)
-            res = _google(g_args, "archive" if act == "move" else act, [uid])
-            if res.get("ok"):
-                results.append(res)
-                continue
+        # Ego Lite only: batch by subject (gapi/OAuth disabled 2026-12-13).
         batch_subjects.setdefault((act, folder), []).append(it.get("subject") or "")
 
     for (action, folder), subs in batch_subjects.items():
