@@ -8,7 +8,9 @@ model only writes the per-email line). Bridge fallback like other crons.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
+import sys
 import re
 import urllib.request
 from pathlib import Path
@@ -62,35 +64,52 @@ def _line_for(item: dict) -> str:
         txt = ((rep.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
         txt = " ".join(txt.split()).strip(" -•\n")
         # LFM sometimes wraps the line in JSON despite the prompt; unwrap it.
-        m = re.search(r'"(?:line|summary|text)"\s*:\s*"([^"]+)"', txt)
+        m = re.search(r'"(?:line|summary|text|description)"\s*:\s*"([^"]+)"', txt)
         if m:
             txt = m.group(1).strip()
         txt = re.sub(r"^(needs reply|suspicious|worth a look)[:\-]\s*", "", txt, flags=re.I)
+        txt = txt.strip()
+        # LFM sometimes returns a JSON list/string; unwrap to plain sentence.
+        if txt.startswith("[") and txt.endswith("]"):
+            txt = txt.strip("[]").strip().strip('"')
         txt = txt.strip('"{} ')
         return txt[:180] if txt else subj
     except Exception:
         return subj
 
 
-def build_text(att: list[dict]) -> str:
+def _formatter():
+    path = Path(__file__).resolve().with_name("imessage_format.py")
+    spec = importlib.util.spec_from_file_location("imessage_format", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def build_texts(att: list[dict]) -> list[str]:
+    """Clean grouped bubbles via the shared formatter (Gemini spec)."""
+    fmt = _formatter()
     if not att:
-        return "📬 Mail digest: nothing needs your attention today."
-    parts = [f"📬 Important mail ({len(att)})", ""]
+        return [fmt.format_message("STATUS", "Mail", [fmt.Section(items=[
+            fmt.Item(lead="Nothing needs your attention today.", bullet=False)])])[0]]
+    sections = []
     for title, buckets in GROUPS:
         group = [i for i in att if (i.get("bucket") or "") in buckets]
         if not group:
             continue
-        parts.append(title.upper())
+        items = []
         for i in group:
             sender = _clean(i.get("sender") or "?", 55)
             subj = _clean(i.get("subject") or "(no subject)", 80)
             line = _line_for(i)
-            parts.append(f"• {sender}")
-            parts.append(f"  {subj}")
+            details = [subj]
             if line and line.lower() not in subj.lower():
-                parts.append(f"  → {line}")
-        parts.append("")
-    return "\n".join(parts).strip()[:IMESSAGE_MAX]
+                details.append(line)
+            items.append(fmt.Item(lead=sender, details=details))
+        sections.append(fmt.Section(heading=title.upper(), items=items))
+    return fmt.format_message("DIGEST", "Mail", sections,
+                              footer=f"{len(att)} item(s) · Reply with a sender name to expand")
 
 
 def _bridge_send(text: str) -> tuple[bool, str]:
@@ -121,12 +140,17 @@ def _send(ctx, text: str) -> tuple[bool, str]:
 
 def main(ctx=None) -> None:
     att = _attention(_load_items())
-    text = build_text(att)
+    texts = build_texts(att)
+    text = "\n\n".join(texts)
     print(text)
     if ctx is None:
         print("mail-digest: dry (no ctx, not sent)")
         return
-    ok, detail = _send(ctx, text)
+    ok, detail = True, "imessage"
+    for bubble in texts:
+        ok, detail = _send(ctx, bubble)
+        if not ok:
+            break
     print(f"mail-digest: sent={ok} detail={detail}")
     if not ok:
         try:

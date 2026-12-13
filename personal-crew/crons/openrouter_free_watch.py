@@ -49,6 +49,20 @@ LLM_MODEL = "LFM2.5-24B-A2B-MLX-4bit"
 ARTIFACT_SLUG = "openrouter-free-models-watch"
 ARTIFACT_NAME = "OpenRouter Free Models Watch"
 SOURCE_URL = "https://openrouter.ai/api/v1/models"
+# Owner-excluded from sent messages (chat + iMessage) only. Snapshots, diffs,
+# markdown/HTML artifact reports still track the full free list.
+MESSAGE_EXCLUDE_IDS = frozenset({
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "scaledown/toolcall:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "google/gemma-4-31b-it:free",
+    "liquid/lfm-3-1.7b:free",
+    "recursive/flint-v1.1:free",
+    "~recursive/flint-latest:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+})
 MAX_BYTES = 30_000_000
 KEEP_SNAPSHOTS = 120
 EXPIRY_WINDOW_DAYS = 7
@@ -453,7 +467,19 @@ def _featured(free: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
     return [m for m in free if m["tools"] and "text" in m["out"]][:limit]
 
 
+def _message_view(free, delta, soon):
+    """Sent-message view: owner-excluded ids removed from list + delta blocks."""
+    vis_free = [m for m in free if m["id"] not in MESSAGE_EXCLUDE_IDS]
+    vis_delta = dict(delta)
+    for key in ("added", "removed"):
+        vis_delta[key] = [m for m in delta.get(key, []) if m["id"] not in MESSAGE_EXCLUDE_IDS]
+    vis_delta["changed"] = [c for c in delta.get("changed", []) if c.get("id") not in MESSAGE_EXCLUDE_IDS]
+    vis_soon = [m for m in soon if m["id"] not in MESSAGE_EXCLUDE_IDS]
+    return vis_free, vis_delta, vis_soon
+
+
 def build_chat(today, free, delta, soon, comment, artifact_note) -> str:
+    free, delta, soon = _message_view(free, delta, soon)
     lines = [f"**OpenRouter free models, {today.isoformat()}**: {len(free)} free"
              + ("" if delta["first"] else f" (+{len(delta['added'])} new, -{len(delta['removed'])} gone, {len(delta['changed'])} changed)")
              + (" · first report" if delta["first"] else "")]
@@ -483,12 +509,40 @@ def _change_row(c: dict[str, Any]) -> str:
 
 
 def build_imessage(today, free, delta, soon, artifact_note) -> str:
+    # Shared formatter (WATCH kind) when available; falls through to legacy below.
+    try:
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location(
+            "imessage_format", pathlib.Path(__file__).resolve().with_name("imessage_format.py"))
+        _fmt = _ilu.module_from_spec(_spec)
+        import sys as _sys
+        _sys.modules[_spec.name] = _fmt
+        _spec.loader.exec_module(_fmt)
+        _free, _delta, _soon = _message_view(free, delta, soon)
+        _sections = []
+        _items = [_fmt.Item(lead=m["id"], details=[f"{_fmt_ctx(m['ctx'])} ctx" + (" · tools" if m["tools"] else "")])
+                  for m in _free]
+        if _items:
+            _sections.append(_fmt.Section(heading="FREE MODELS", items=_items))
+        _new = [_fmt.Item(lead=f"NEW {m['id']}", details=[f"{_fmt_ctx(m['ctx'])} ctx"])
+                for m in _delta.get("added", [])[:5]]
+        if _new:
+            _sections.append(_fmt.Section(heading="NEW", items=_new))
+        _gone = [_fmt.Item(lead=f"GONE {m['id']}") for m in _delta.get("removed", [])[:5]]
+        if _gone:
+            _sections.append(_fmt.Section(heading="GONE", items=_gone))
+        _title = f"Free models · {today.strftime('%d %b')}"
+        _msgs = _fmt.format_message("WATCH", _title, _sections, footer=artifact_note)
+        return "\n\n".join(_msgs)[:IMESSAGE_MAX]
+    except Exception:
+        pass
     """Plain-text bulleted message (iMessage does not render markdown).
 
     The full free-model id list is the centrepiece: bare ids, one per bullet,
     ready to copy-paste into model pickers and configs. Delta blocks shrink
     first; only pathological lineups truncate the id list itself.
     """
+    free, delta, soon = _message_view(free, delta, soon)
     summary = f"{len(free)} free · first report" if delta["first"] else (
         f"{len(free)} free · +{len(delta['added'])} new · −{len(delta['removed'])} gone"
         + (f" · {len(delta['changed'])} changed" if delta["changed"] else ""))
