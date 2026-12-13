@@ -2,15 +2,14 @@
 """Cron: important-mail iMessage digest (local model only, no tools).
 
 Reads the latest mail-triage plan (sender/subject/snippet only, never body),
-keeps attention items (REPLY-SOON/REPLY-NOW/SCHEDULE/SUSPECT + human mail),
-summarises with LOCAL LFM2.5 on :8199 (facts-only prompt, max_tokens>=4096),
-sends ONE clean iMessage via ctx.notify(session="imessage") with the same
-signed bridge fallback as the other crons. Deterministic fallback text if
-the model is unavailable. Never contacts anyone else.
+keeps attention items, asks LOCAL LFM2.5 (:8199) for ONE short line per email,
+then renders a clean grouped iMessage deterministically (code owns layout,
+model only writes the per-email line). Bridge fallback like other crons.
 """
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from pathlib import Path
 
@@ -20,6 +19,10 @@ LLM_URL = "http://127.0.0.1:8199/v1/chat/completions"
 LLM_MODEL = "LFM2.5-24B-A2B-MLX-4bit"
 IMESSAGE_MAX = 1900
 ATTENTION = ("REPLY-NOW", "REPLY-SOON", "SCHEDULE", "SUSPECT", "DELEGATE", "WAITING")
+GROUPS = [
+    ("Needs reply", ("REPLY-NOW", "REPLY-SOON", "SCHEDULE", "DELEGATE", "WAITING")),
+    ("Suspicious", ("SUSPECT",)),
+]
 
 
 def _load_items() -> list[dict]:
@@ -33,56 +36,64 @@ def _load_items() -> list[dict]:
 def _attention(items: list[dict]) -> list[dict]:
     keep = [i for i in items if (i.get("bucket") or "") in ATTENTION
             or i.get("classifier") == "rule:human_reply_guard"]
-    # newest first when dates parse, else keep order; cap for prompt size
     return keep[:25]
 
 
-def _facts(items: list[dict]) -> list[dict]:
-    out = []
-    for i in items:
-        out.append({
-            "from": str(i.get("sender") or "")[:80],
-            "subject": str(i.get("subject") or "")[:120],
-            "snippet": str(i.get("snippet") or "")[:220],
-            "bucket": i.get("bucket") or "",
-            "provider": i.get("provider") or "",
-            "date": str(i.get("date") or "")[:16],
-        })
-    return out
+def _clean(s: str, n: int) -> str:
+    return " ".join(str(s or "").split())[:n]
 
 
-def _summarise(facts: list[dict]) -> str:
-    """Local LFM2.5 only. Returns '' on any failure (caller uses fallback)."""
-    if not facts:
-        return ""
-    system = (
-        "You write a short phone digest of important emails. Use ONLY the JSON facts given. "
-        "Copy sender names and subjects accurately. Group into: Needs reply, Suspicious, "
-        "Worth a look. Max 8 bullets total, each under 18 words. No advice, no invented "
-        "details, no links. If nothing truly needs action, say so in one line."
-    )
+def _line_for(item: dict) -> str:
+    """One short factual line from local LFM2.5; fallback to subject."""
+    subj = _clean(item.get("subject") or "(no subject)", 110)
+    fact = {"from": _clean(item.get("sender"), 70), "subject": subj,
+            "snippet": _clean(item.get("snippet"), 200)}
+    system = ("Write ONE short factual line (max 14 words) saying what this email is "
+              "and whether it needs action. Use only the JSON given. No advice.")
     body = {"model": LLM_MODEL, "temperature": 0.1, "top_k": 50, "repetition_penalty": 1.05,
             "max_tokens": 4096, "stream": False,
             "messages": [{"role": "system", "content": system},
-                         {"role": "user", "content": json.dumps(facts, ensure_ascii=False)}]}
+                         {"role": "user", "content": json.dumps(fact, ensure_ascii=False)}]}
     try:
         req = urllib.request.Request(LLM_URL, data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=240) as r:
+        with urllib.request.urlopen(req, timeout=180) as r:
             rep = json.loads(r.read())
         txt = ((rep.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-        return " ".join(txt.split())[:1500]
+        txt = " ".join(txt.split()).strip(" -•\n")
+        # LFM sometimes wraps the line in JSON despite the prompt; unwrap it.
+        m = re.search(r'"(?:line|summary|text)"\s*:\s*"([^"]+)"', txt)
+        if m:
+            txt = m.group(1).strip()
+        txt = re.sub(r"^(needs reply|suspicious|worth a look)[:\-]\s*", "", txt, flags=re.I)
+        txt = txt.strip('"{} ')
+        return txt[:180] if txt else subj
     except Exception:
-        return ""
+        return subj
 
 
-def _fallback_text(items: list[dict]) -> str:
-    lines = [f"• {i.get('sender','?')[:45]} — {(i.get('subject') or '')[:70]}" for i in items[:8]]
-    return "\n".join(lines)
+def build_text(att: list[dict]) -> str:
+    if not att:
+        return "📬 Mail digest: nothing needs your attention today."
+    parts = [f"📬 Important mail ({len(att)})", ""]
+    for title, buckets in GROUPS:
+        group = [i for i in att if (i.get("bucket") or "") in buckets]
+        if not group:
+            continue
+        parts.append(title.upper())
+        for i in group:
+            sender = _clean(i.get("sender") or "?", 55)
+            subj = _clean(i.get("subject") or "(no subject)", 80)
+            line = _line_for(i)
+            parts.append(f"• {sender}")
+            parts.append(f"  {subj}")
+            if line and line.lower() not in subj.lower():
+                parts.append(f"  → {line}")
+        parts.append("")
+    return "\n".join(parts).strip()[:IMESSAGE_MAX]
 
 
 def _bridge_send(text: str) -> tuple[bool, str]:
-    """Signed Messages bridge fallback (same as opportunity_watch)."""
     import importlib.util
     path = HOME / ".kiro/crew/crons/opportunity_watch.py"
     try:
@@ -109,15 +120,8 @@ def _send(ctx, text: str) -> tuple[bool, str]:
 
 
 def main(ctx=None) -> None:
-    items = _load_items()
-    att = _attention(items)
-    if not att:
-        text = "📬 Mail digest: nothing needs your attention today."
-        print(text)
-        return
-    summary = _summarise(_facts(att))
-    body = summary if summary else _fallback_text(att)
-    text = f"📬 Important mail ({len(att)})\n\n{body}"[:IMESSAGE_MAX]
+    att = _attention(_load_items())
+    text = build_text(att)
     print(text)
     if ctx is None:
         print("mail-digest: dry (no ctx, not sent)")
