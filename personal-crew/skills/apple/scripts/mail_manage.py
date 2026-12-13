@@ -137,7 +137,7 @@ def _present(conn, uid: str, mailbox: str) -> None:
 def _act(conn, mode: str, uid: str, source: str, destination: str, single: bool = False) -> dict:
     if mode in ("move", "trash", "restore"):
         _present(conn, uid, source)
-        message_id = _message_id(conn, uid) if single else ""
+        message_id = _message_id(conn, uid)
         # RFC 6851 UID MOVE: atomic relocate. No destructive fallback.
         try:
             status, _data = conn.uid("MOVE", uid, _quote(destination))
@@ -152,7 +152,7 @@ def _act(conn, mode: str, uid: str, source: str, destination: str, single: bool 
                "action": mode, "recoverable": True}
         # A MOVE assigns a new UID in the destination. Report it so a later
         # restore does not use a UID that no longer exists in that mailbox.
-        new_uid = _uid_in(conn, destination, message_id) if single else ""
+        new_uid = _uid_in(conn, destination, message_id) if message_id else ""
         if new_uid:
             out["new_uid"] = new_uid
         return out

@@ -1152,14 +1152,22 @@ def cmd_apply_plan(args) -> dict:
             google_items.append(it)
 
     for (mailbox, action, to_folder), uids in apple_groups.items():
+        _moved_new_uids: list[str] = []
         for i in range(0, len(uids), APPLE_MAX_BULK):
             chunk = uids[i:i + APPLE_MAX_BULK]
             a_args = argparse.Namespace(mailbox=mailbox, to=to_folder, confirm=True)
-            results.append(_apple(a_args, action, chunk))
-        # Therapy mail is also flagged (owner request 2026-12-13).
-        if to_folder == "Therapy" and action == "move":
-            for i in range(0, len(uids), APPLE_MAX_BULK):
-                chunk = uids[i:i + APPLE_MAX_BULK]
+            _res = _apple(a_args, action, chunk)
+            results.append(_res)
+            if to_folder == "Therapy" and action == "move":
+                # UIDs change on MOVE; flag the NEW destination UIDs only.
+                for _r in (_res.get("results") or []):
+                    if _r.get("ok") and _r.get("new_uid"):
+                        _moved_new_uids.append(str(_r["new_uid"]))
+                if _res.get("new_uid"):
+                    _moved_new_uids.append(str(_res["new_uid"]))
+        if _moved_new_uids:
+            for i in range(0, len(_moved_new_uids), APPLE_MAX_BULK):
+                chunk = _moved_new_uids[i:i + APPLE_MAX_BULK]
                 f_args = argparse.Namespace(mailbox="Therapy", to="", confirm=True)
                 try:
                     _apple(f_args, "flag", chunk)
