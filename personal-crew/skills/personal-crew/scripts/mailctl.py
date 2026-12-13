@@ -303,7 +303,7 @@ def _apple(args, verb: str, ids: list[str]) -> dict:
             argv += ["--mailbox", args.mailbox]
         if args.confirm:
             argv.append("--confirm")
-    elif verb in ("mark-read", "mark-unread"):
+    elif verb in ("mark-read", "mark-unread", "flag"):
         argv = [py, str(APPLE / "mail_manage.py"), verb, "--uids", ",".join(ids)]
         if getattr(args, "mailbox", "") and args.mailbox != "INBOX":
             argv += ["--mailbox", args.mailbox]
@@ -1156,6 +1156,15 @@ def cmd_apply_plan(args) -> dict:
             chunk = uids[i:i + APPLE_MAX_BULK]
             a_args = argparse.Namespace(mailbox=mailbox, to=to_folder, confirm=True)
             results.append(_apple(a_args, action, chunk))
+        # Therapy mail is also flagged (owner request 2026-12-13).
+        if to_folder == "Therapy" and action == "move":
+            for i in range(0, len(uids), APPLE_MAX_BULK):
+                chunk = uids[i:i + APPLE_MAX_BULK]
+                f_args = argparse.Namespace(mailbox="Therapy", to="", confirm=True)
+                try:
+                    _apple(f_args, "flag", chunk)
+                except Exception:
+                    pass
 
     batch_subjects: dict[tuple[str, str], list[str]] = {}
     for it in google_items:

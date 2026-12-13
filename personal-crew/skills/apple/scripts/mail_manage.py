@@ -157,6 +157,11 @@ def _act(conn, mode: str, uid: str, source: str, destination: str, single: bool 
             out["new_uid"] = new_uid
         return out
     _present(conn, uid, source)
+    if mode == "flag":
+        status, _data = conn.uid("STORE", uid, "+FLAGS", "(\\Flagged)")
+        if status != "OK":
+            raise _ItemError("imap_flag_failed")
+        return {"uid": uid, "ok": True, "flagged": uid, "from": source}
     flag = "+FLAGS" if mode == "mark-read" else "-FLAGS"
     status, _data = conn.uid("STORE", uid, flag, "(\\Seen)")
     if status != "OK":
@@ -166,7 +171,7 @@ def _act(conn, mode: str, uid: str, source: str, destination: str, single: bool 
 
 def main(argv: list[str]) -> "None":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=["mark-read", "mark-unread", "move", "trash", "restore", "trash-name"])
+    parser.add_argument("mode", choices=["mark-read", "mark-unread", "move", "trash", "restore", "trash-name", "flag"])
     choose = parser.add_mutually_exclusive_group(required=False)
     choose.add_argument("--uid")
     choose.add_argument("--uids", help="comma or space separated UIDs (max %d)" % MAX_BULK)
