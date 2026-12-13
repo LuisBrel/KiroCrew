@@ -398,3 +398,91 @@ def format_health_digest(checks, *, max_per_sev: int = 5) -> list[str]:
     return format_message("STATUS", title, sections)
 
 
+# --- Round-3 helpers (Gemini Neon High follow-up 2, 2026-12-13) ---
+def parse_inbound(text: str, options=None, *, tapback: str | None = None,
+                  single_action: bool = False, reply_to_options=None) -> dict:
+    """Resolve an inbound iMessage reply: tapback / numeric pick / ambiguous / freeform."""
+    opts = list(reply_to_options or options or [])
+    t = _ud.normalize("NFC", str(text or "")).strip()
+    if tapback:
+        tb = tapback.strip().lower()
+        if tb in ("loved", "liked", "emphasized") and single_action:
+            return {"intent": "CONFIRM", "value": None, "target": None}
+        return {"intent": "NOOP", "value": None, "target": None}
+    low = t.lower().strip()
+    digit = low.lstrip("#").strip()
+    if digit.isdigit() and opts:
+        idx = int(digit) - 1
+        if 0 <= idx < len(opts):
+            return {"intent": "SELECT", "value": opts[idx], "target": None}
+    if low in {"yes", "y", "ok", "sí", "si"} and len(opts) > 1:
+        return {"intent": "AMBIGUOUS", "value": None, "target": opts}
+    return {"intent": "FREEFORM", "value": t, "target": None}
+
+
+def table_to_blocks(headers, rows) -> list[str]:
+    """Flatten table rows to '1. Primary — H2: v2, H3: v3' lines (no pipes)."""
+    blocks = []
+    for i, row in enumerate(rows, 1):
+        primary = str(row[0] if row else "")
+        details = ", ".join(f"{h}: {v}" for h, v in zip(headers[1:], row[1:]) if str(v).strip())
+        blocks.append(f"{i}. {primary} — {details}" if details else f"{i}. {primary}")
+    return blocks
+
+
+def strip_markdown_links(text: str):
+    """Replace [label](url) with label; return (clean, [bare urls])."""
+    urls = re.findall(r"\[([^\]]+)\]\((https?://[^\)]+)\)", str(text or ""))
+    clean = re.sub(r"\[([^\]]+)\]\(https?://[^\)]+\)", r"\1", str(text or ""))
+    return clean, [u for _, u in urls]
+
+
+def format_assumption_note(inferred: str, raw_fragment: str, locale: str = "en") -> str:
+    """One-tap correction line for high-stakes STT fixes (times/dates/amounts)."""
+    if (locale or "en").lower().startswith("es"):
+        return f'(Entendí "{inferred}" de "{raw_fragment}".)'
+    return f'(Assuming "{inferred}" from "{raw_fragment}".)'
+
+
+def format_proactive(kind: str, body: str, action: str | None = None,
+                     timestamp_label: str | None = None) -> str:
+    """REMINDER/DONE/DIGEST proactive bubble: CAPS kind lead, max 2 lines + ACTION."""
+    k = (kind or "STATUS").upper().strip()
+    header = f"{k} \u00b7 {timestamp_label}" if timestamp_label else k
+    parts = [header, normalize_text(body)]
+    if action:
+        parts.append(f"ACTION\n{normalize_text(action)}")
+    return "\n\n".join(p for p in parts if p).strip()
+
+
+def format_recovery(completed, err, failed_step: str, retry_action: str) -> str:
+    """Partial-success bubble: done vs failed separated, sanitized cause, binary ACTION."""
+    reason = sanitize_error(err if isinstance(err, str) else str(err))
+    head = "PARTIAL UPDATE" if completed else "ERROR"
+    lines = [head]
+    if completed:
+        lines.append("\n".join(f"\u2022 {c}" for c in completed))
+    lines.append(f"Could not {failed_step} ({reason}).")
+    lines.append(f"ACTION\n{retry_action}")
+    return "\n\n".join(lines)
+
+
+_EMOJI_RE = re.compile(
+    "[\U0001F300-\U0001FAFF\U00002700-\U000027BF\U00002600-\U000026FF]")
+
+
+def enforce_a11y(text: str, *, max_emojis: int = 1) -> str:
+    """VoiceOver-friendly: strip ASCII rules, emoji bullets -> '-', cap emojis."""
+    t = str(text or "")
+    t = re.sub(r"(?m)^\s*[-=_*~]{3,}\s*$", "", t)
+    t = re.sub(rf"(?m)^\s*{_EMOJI_RE.pattern}+\s*", "- ", t)
+    count = [0]
+
+    def _cap(m: re.Match) -> str:
+        count[0] += 1
+        return m.group(0) if count[0] <= max_emojis else ""
+
+    t = _EMOJI_RE.sub(_cap, t)
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
