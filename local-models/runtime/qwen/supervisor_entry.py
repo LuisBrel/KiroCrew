@@ -16,7 +16,6 @@ _REQUIRED = {
     "qwen4-35b-a3b-oq8e-mtp": {"context": 1048576, "name": "Qwen4 35B A3B oQ8e MTP"},
     "qwen4-35b-a3b-oq4e-mtp": {"context": 1048576, "name": "Qwen4 35B A3B oQ4e MTP"},
     "inkling-2-mini-oq4e-mtp": {"context": 1048576, "name": "Inkling 2 Mini 26B A5.4B oQ4e MTP"},
-    "Nanbeige4.3-3B-oQ8e": {"context": 65536, "name": "Nanbeige4.3-3B oQ8e (64K)"},
     "LFM2.5-24B-A2B-MLX-4bit": {"context": 131072, "name": "LFM2.5 24B A2B MLX 4-bit (128K)"},
 }
 
