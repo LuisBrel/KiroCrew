@@ -316,10 +316,117 @@ var SOMATIC_CSS = `
 }
 .somatic-set-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto minmax(0, 1fr) 54px;
+  grid-template-columns: 28px minmax(0, 1fr) auto minmax(0, 1fr) 50px 28px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 11px;
+}
+.somatic-set-row .somatic-input {
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: center;
+  min-height: 36px;
+}
+.somatic-stepper {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: stretch;
+  min-height: 40px;
+  border: 1px solid var(--s-border);
+  border-radius: 12px;
+  background: var(--s-bg);
+  overflow: hidden;
+}
+.somatic-stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--s-ink);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0;
+  min-height: 38px;
+  cursor: pointer;
+}
+.somatic-stepper-btn:hover {
+  background: var(--s-surface);
+}
+.somatic-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.somatic-stepper-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--s-border);
+  background: transparent;
+  color: var(--s-ink);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 2px;
+  outline: none;
+}
+.somatic-stepper-input:focus {
+  background: rgba(75, 99, 68, 0.08);
+}
+.somatic-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--s-border);
+  overflow: hidden;
+}
+.somatic-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--s-amber);
+  transition: width 220ms ease-out, background-color 220ms ease-out;
+}
+.somatic-progress-fill--complete {
+  background: var(--s-sage);
+}
+.somatic-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--s-border);
+  white-space: nowrap;
+}
+.somatic-status-pill--pending {
+  background: var(--s-bg);
+  color: var(--s-muted);
+}
+.somatic-status-pill--partial {
+  background: rgba(196, 108, 39, 0.14);
+  border-color: rgba(196, 108, 39, 0.45);
+  color: var(--s-amber);
+}
+.somatic-status-pill--complete {
+  background: rgba(75, 99, 68, 0.16);
+  border-color: rgba(75, 99, 68, 0.45);
+  color: var(--s-sage);
+}
+.somatic-recorded-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(75, 99, 68, 0.35);
+  background: rgba(75, 99, 68, 0.07);
+}
+.somatic-day-summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 .somatic-alt-row {
   display: flex;
@@ -1119,11 +1226,81 @@ var SOMATIC_CSS = `
 .somatic-progress-group summary { font-weight: 600; font-size: 15px; cursor: pointer; padding: 16px 0; }
 .somatic-progress-group[open] { padding-bottom: 12px; }
 .somatic-progress-group > div { margin-block: 8px; }
-.somatic-save-notice { position: sticky; top: 4px; z-index: 4; }
+.somatic-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+}
+.somatic-toast-sage { background: #233b2d; }
+.somatic-toast-amber { background: #5c3412; }
+.somatic-toast-rust { background: #61231b; }
+.somatic-toast-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.somatic-toast-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.somatic-toast-detail {
+  font-size: 11px;
+  opacity: 0.9;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.somatic-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.somatic-toast-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.somatic-toast-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+@media (min-width: 768px) {
+  .somatic-toast {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    width: min(410px, calc(100vw - 48px));
+    margin: 0;
+  }
+}
 .somatic-root button, .somatic-portal-root button { cursor: pointer; }
 @media (min-width: 700px) { .somatic-action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: no-preference) {
-  .somatic-enter, .somatic-save-notice, .somatic-journal article, .somatic-modal-sheet { animation: somatic-stage-fadein 160ms ease-out; }
+  .somatic-enter, .somatic-toast, .somatic-journal article, .somatic-modal-sheet { animation: somatic-stage-fadein 160ms ease-out; }
   .somatic-action-grid button:active { transform: translateY(1px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6622,7 +6799,7 @@ function DayJournal({ state, onRemove }) {
       Icon: TrainNavIcon,
       name: w.exercises?.map((e) => e.name).filter(Boolean).join(", ") || EXERCISE_CATALOG.find((e) => e.id === w.exercise_id)?.name || w.modality.replaceAll("_", " "),
       detail: [w.duration_min + " min", ...(w.exercises ?? []).map(
-        (e) => e.sets && e.reps ? e.sets + " \xD7 " + e.reps + (e.weight_kg ? " at " + e.weight_kg + " kg" : "") : ""
+        (e) => e.sets && e.reps ? ((w.exercises?.length ?? 0) > 1 && e.name ? e.name + ": " : "") + e.sets + " \xD7 " + e.reps + (e.weight_kg ? " at " + e.weight_kg + " kg" : "") : ""
       ).filter(Boolean)].join(" \xB7 ")
     }))
   ].sort((a, b) => b.time.localeCompare(a.time));
@@ -8132,25 +8309,98 @@ function formatMMSS(totalSec) {
   const r2 = s % 60;
   return `${String(m).padStart(2, "0")}:${String(r2).padStart(2, "0")}`;
 }
-function buildInitialDraft(ex, lastByEx) {
-  const prev = lastByEx?.[ex.id];
+function formatNum(n) {
+  if (!Number.isFinite(n)) return "0";
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+}
+function parseDecimal(raw) {
+  const normalized = raw.trim().replace(",", ".");
+  if (!normalized || normalized === "." || normalized.endsWith(".")) {
+    if (!normalized || normalized === ".") return null;
+  }
+  const val = Number(normalized);
+  if (!Number.isFinite(val) || val < 0) return null;
+  return Math.round(val * 100) / 100;
+}
+function parsePositiveInt(raw, max) {
+  const normalized = raw.trim();
+  if (!normalized || !/^\d+$/.test(normalized)) return null;
+  const val = Number.parseInt(normalized, 10);
+  if (!Number.isFinite(val) || val < 1) return null;
+  if (max !== void 0 && val > max) return null;
+  return val;
+}
+function summarizeSetRows(rows, fallbackWeight, fallbackReps) {
+  const weight = rows.length ? Math.max(...rows.map((r2) => r2.weight_kg)) : fallbackWeight;
+  const reps = rows.length ? rows[0].reps : fallbackReps;
+  return { weight, reps };
+}
+function buildInitialDraft(ex, refByEx) {
+  const prev = refByEx?.[ex.id];
   const weight = prev ? prev.weight_kg : ex.defaultWeightKg;
   const reps = prev ? prev.reps : ex.defaultReps;
-  const sets = prev ? prev.sets_completed : ex.targetSets;
-  const rpe = prev ? Math.round(prev.rpe) : 8;
-  const setDetails = Array.from({ length: sets }, (_, i) => ({
+  const sets = prev ? Math.max(1, Math.min(8, prev.sets_completed)) : ex.targetSets;
+  const rpe = prev ? Math.max(6, Math.min(10, Math.round(prev.rpe))) : 8;
+  const prevDetails = prev?.set_details?.length ? prev.set_details : null;
+  const setDetails = prevDetails ? prevDetails.slice(0, 8).map((row, i) => ({
     set: i + 1,
+    weightInput: formatNum(row.weight_kg),
+    repsInput: String(Math.max(1, Math.round(row.reps))),
+    weight_kg: row.weight_kg,
+    reps: Math.max(1, Math.round(row.reps)),
+    done: false
+  })) : Array.from({ length: sets }, (_, i) => ({
+    set: i + 1,
+    weightInput: formatNum(weight),
+    repsInput: String(reps),
     weight_kg: weight,
     reps,
     done: false
   }));
   return {
+    weightInput: formatNum(weight),
+    setsInput: String(setDetails.length),
+    repsInput: String(reps),
     weight_kg: weight,
-    sets,
+    sets: setDetails.length,
     reps,
     rpe,
     set_details: setDetails,
-    expanded: false
+    expanded: false,
+    editingEntryId: null,
+    validationError: null
+  };
+}
+function buildDraftFromEntry(ex, entry) {
+  const rawDetails = entry.set_details?.length ? entry.set_details.slice(0, 8) : Array.from({ length: Math.max(1, Math.min(8, entry.sets_completed)) }, (_, i) => ({
+    set: i + 1,
+    weight_kg: entry.weight_kg,
+    reps: entry.reps,
+    done: true
+  }));
+  const setDetails = rawDetails.map((row, i) => ({
+    set: i + 1,
+    weightInput: formatNum(row.weight_kg),
+    repsInput: String(Math.max(1, Math.round(row.reps))),
+    weight_kg: row.weight_kg,
+    reps: Math.max(1, Math.round(row.reps)),
+    done: row.done ?? true
+  }));
+  const hasVariedSets = setDetails.some(
+    (row) => row.weight_kg !== setDetails[0].weight_kg || row.reps !== setDetails[0].reps
+  );
+  return {
+    weightInput: formatNum(entry.weight_kg),
+    setsInput: String(setDetails.length),
+    repsInput: String(entry.reps),
+    weight_kg: entry.weight_kg,
+    sets: setDetails.length,
+    reps: entry.reps,
+    rpe: Math.max(6, Math.min(10, Math.round(entry.rpe))),
+    set_details: setDetails,
+    expanded: hasVariedSets,
+    editingEntryId: entry.id,
+    validationError: null
   };
 }
 var SESSION_SECONDS = 35 * 60;
@@ -8230,9 +8480,19 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
   const [drafts, setDrafts] = useState8({});
   const [loggingExId, setLoggingExId] = useState8(null);
   const [missingArt, setMissingArt] = useState8({});
+  const [confirmDeleteLogId, setConfirmDeleteLogId] = useState8(null);
+  const [deletingLogId, setDeletingLogId] = useState8(null);
+  const [recentlySaved, setRecentlySaved] = useState8({});
+  const savedTimersRef = useRef8({});
+  useEffect5(() => {
+    const timers = savedTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
   const lastMapRef = useRef8({});
   useEffect5(() => {
-    const lastMap = strengthProg?.last_by_exercise ?? {};
+    const refMap = strengthProg?.last_by_exercise ?? {};
     const previousLastMap = lastMapRef.current;
     setDrafts((prev) => {
       const next = { ...prev };
@@ -8240,14 +8500,15 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
         for (const ss of d.supersets) {
           for (const ex of ss.exercises) {
             const key = `${d.id}:${ex.id}`;
-            const changed = !prev[key] || lastMap[ex.id]?.id !== previousLastMap[ex.id]?.id;
-            if (changed) next[key] = buildInitialDraft(ex, lastMap);
+            if (prev[key]?.editingEntryId) continue;
+            const changed = !prev[key] || refMap[ex.id]?.id !== previousLastMap[ex.id]?.id;
+            if (changed) next[key] = buildInitialDraft(ex, refMap);
           }
         }
       }
       return next;
     });
-    lastMapRef.current = lastMap;
+    lastMapRef.current = refMap;
   }, [strengthProg?.last_by_exercise]);
   const sessionTimer = useCountdown(SESSION_SECONDS, () => playChimeSequence([587, 784, 988], 160));
   const restTimer = useCountdown(0, () => playChimeSequence([660, 880], 140));
@@ -8396,25 +8657,94 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
       return { ...prev, [key]: updater(cur) };
     });
   };
-  const syncSetCount = (cur, nextSets) => {
-    if (!Number.isFinite(nextSets) || nextSets < 1) return cur;
-    const count = Math.min(8, Math.round(nextSets));
+  const syncSetCount = (cur, nextSets, setsInputStr) => {
+    const count = Math.max(1, Math.min(8, Math.round(nextSets)));
     const details = Array.from({ length: count }, (_, i) => {
       const existing = cur.set_details[i];
-      return existing ?? { set: i + 1, weight_kg: cur.weight_kg, reps: cur.reps, done: false };
+      if (existing) return { ...existing, set: i + 1 };
+      return {
+        set: i + 1,
+        weightInput: formatNum(cur.weight_kg),
+        repsInput: String(cur.reps),
+        weight_kg: cur.weight_kg,
+        reps: cur.reps,
+        done: false
+      };
     });
-    return { ...cur, sets: count, set_details: details };
+    return {
+      ...cur,
+      sets: count,
+      setsInput: setsInputStr ?? String(count),
+      set_details: details,
+      validationError: null
+    };
+  };
+  const startEditingEntry = (ex, entry) => {
+    setConfirmDeleteLogId(null);
+    const key = `${activeDayPlan.id}:${ex.id}`;
+    setDrafts((prev) => ({
+      ...prev,
+      [key]: buildDraftFromEntry(ex, entry)
+    }));
+  };
+  const cancelEditingEntry = (ex) => {
+    const key = `${activeDayPlan.id}:${ex.id}`;
+    const refMap = strengthProg?.last_by_exercise ?? {};
+    setDrafts((prev) => ({
+      ...prev,
+      [key]: buildInitialDraft(ex, refMap)
+    }));
   };
   const handleLogStrengthExercise = async (ex) => {
-    const draft = drafts[`${activeDayPlan.id}:${ex.id}`];
+    const key = `${activeDayPlan.id}:${ex.id}`;
+    const draft = drafts[key];
     if (!draft || loggingExId !== null) return;
+    const parsedWeight = parseDecimal(draft.weightInput);
+    const parsedSets = parsePositiveInt(draft.setsInput, 8);
+    const parsedReps = parsePositiveInt(draft.repsInput, 1e3);
+    if (parsedWeight === null || parsedSets === null || parsedReps === null) {
+      updateExerciseDraft(ex.id, (cur) => ({
+        ...cur,
+        validationError: "Enter valid weight (\u2265 0), sets (1\u20138), and reps (\u2265 1)."
+      }));
+      return;
+    }
+    const validatedRows = [];
+    for (const row of draft.set_details) {
+      const rowW = parseDecimal(row.weightInput);
+      const rowR = parsePositiveInt(row.repsInput, 1e3);
+      if (rowW === null || rowR === null) {
+        updateExerciseDraft(ex.id, (cur) => ({
+          ...cur,
+          validationError: `Set ${row.set} needs a valid weight and reps.`
+        }));
+        return;
+      }
+      validatedRows.push({
+        ...row,
+        weight_kg: rowW,
+        reps: rowR,
+        weightInput: formatNum(rowW),
+        repsInput: String(rowR)
+      });
+    }
+    const checkedRows = validatedRows.filter((s) => s.done);
+    const useCheckedOnly = draft.expanded && !draft.editingEntryId && checkedRows.length > 0 && checkedRows.length < validatedRows.length;
+    const rowsToSave = (useCheckedOnly ? checkedRows : validatedRows).map((r2, idx) => ({
+      set: idx + 1,
+      weight_kg: r2.weight_kg,
+      reps: r2.reps,
+      done: true
+    }));
+    const payloadWeight = rowsToSave.length ? Math.max(...rowsToSave.map((s) => s.weight_kg)) : parsedWeight;
+    const payloadReps = rowsToSave.length ? rowsToSave[0].reps : parsedReps;
+    const payloadSets = rowsToSave.length || parsedSets;
+    const isUpdate = Boolean(draft.editingEntryId);
     setLoggingExId(ex.id);
-    const useDetails = draft.set_details.length > 0;
-    const payloadWeight = useDetails ? Math.max(...draft.set_details.map((s) => s.weight_kg)) : draft.weight_kg;
-    const payloadReps = useDetails ? draft.set_details[0].reps : draft.reps;
-    const payloadSets = useDetails ? draft.set_details.length : draft.sets;
+    updateExerciseDraft(ex.id, (cur) => ({ ...cur, validationError: null }));
     try {
       await onLogStrength({
+        entry_id: draft.editingEntryId ?? void 0,
         workout_day: activeDayPlan.id,
         exercise_id: ex.id,
         exercise_name: ex.name,
@@ -8423,11 +8753,51 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
         reps: payloadReps,
         weight_kg: payloadWeight,
         rpe: draft.rpe,
-        set_details: draft.set_details,
+        set_details: rowsToSave,
+        is_timed_sec: ex.isTimedSec ? true : void 0,
         duration_min: ex.defaultMin,
         met_value: ex.met
       });
       playTone(880, 150);
+      const unit = ex.isTimedSec ? "s" : "";
+      const weightLabel = payloadWeight > 0 ? `${formatNum(payloadWeight)} kg` : "BW";
+      const summary = `${payloadSets}\xD7${payloadReps}${unit} @ ${weightLabel} \xB7 RPE ${draft.rpe}`;
+      setRecentlySaved((prev) => ({ ...prev, [ex.id]: { mode: isUpdate ? "updated" : "logged", summary } }));
+      if (savedTimersRef.current[ex.id]) window.clearTimeout(savedTimersRef.current[ex.id]);
+      savedTimersRef.current[ex.id] = window.setTimeout(() => {
+        setRecentlySaved((prev) => {
+          const copy = { ...prev };
+          delete copy[ex.id];
+          return copy;
+        });
+      }, 3500);
+      const existingSetsToday = (strengthProg?.today_logs ?? []).filter((l) => l.exercise_id === ex.id && l.workout_day === activeDayPlan.id).reduce((sum, l) => sum + l.sets_completed, 0);
+      const remainingSets = !isUpdate ? Math.max(0, ex.targetSets - (existingSetsToday + payloadSets)) : 0;
+      const nextSetCount = remainingSets > 0 ? remainingSets : Math.max(1, Math.min(8, ex.targetSets));
+      const nextRows = Array.from({ length: nextSetCount }, (_, i) => ({
+        set: i + 1,
+        weightInput: formatNum(payloadWeight),
+        repsInput: String(payloadReps),
+        weight_kg: payloadWeight,
+        reps: payloadReps,
+        done: false
+      }));
+      setDrafts((prev) => ({
+        ...prev,
+        [key]: {
+          weightInput: formatNum(payloadWeight),
+          setsInput: String(nextSetCount),
+          repsInput: String(payloadReps),
+          weight_kg: payloadWeight,
+          sets: nextSetCount,
+          reps: payloadReps,
+          rpe: draft.rpe,
+          set_details: nextRows,
+          expanded: false,
+          editingEntryId: null,
+          validationError: null
+        }
+      }));
     } catch {
     } finally {
       setLoggingExId(null);
@@ -8477,7 +8847,44 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
     pct: 0,
     absolute_pct: 40
   };
-  const todayLoggedIds = new Set(strengthProg?.today_logged_ids ?? []);
+  const todayLogs = strengthProg?.today_logs ?? [];
+  const todayLogsByDayEx = /* @__PURE__ */ new Map();
+  for (const log of todayLogs) {
+    const dayKey = `${log.workout_day}:${log.exercise_id}`;
+    const list = todayLogsByDayEx.get(dayKey);
+    if (list) list.push(log);
+    else todayLogsByDayEx.set(dayKey, [log]);
+  }
+  const getDayStats = (day) => {
+    let targetSets = 0;
+    let loggedSets = 0;
+    let completedEx = 0;
+    let partialEx = 0;
+    let totalEx = 0;
+    for (const ss of day.supersets) {
+      for (const ex of ss.exercises) {
+        totalEx += 1;
+        targetSets += ex.targetSets;
+        const exSets = (todayLogsByDayEx.get(`${day.id}:${ex.id}`) ?? []).reduce((sum, l) => sum + l.sets_completed, 0);
+        loggedSets += Math.min(ex.targetSets, exSets);
+        if (exSets >= ex.targetSets) completedEx += 1;
+        else if (exSets > 0) partialEx += 1;
+      }
+    }
+    const pct = targetSets > 0 ? Math.min(100, Math.round(loggedSets / targetSets * 100)) : 0;
+    return { targetSets, loggedSets, completedEx, partialEx, totalEx, pct };
+  };
+  const activeDayStats = getDayStats(activeDayPlan);
+  const todayWorkouts = state.workouts_14d.filter((w) => w.date === state.today);
+  const tvaDoneToday = Boolean(habitToday?.tva_vacuums_done);
+  const commuteOrStepsDone = commuteToWork && commuteToHome || (habitToday?.steps_count ?? 0) >= 7500;
+  const routineCompletedCount = (morningStretchDone ? 1 : 0) + (tvaDoneToday ? 1 : 0) + (commuteOrStepsDone ? 1 : 0);
+  const routinePct = Math.round(routineCompletedCount / 3 * 100);
+  const stretchStepPct = Math.min(
+    100,
+    Math.round((morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length) / STRETCH_ROUTINE_STEPS.length * 100)
+  );
+  const weeklyMetPct = Math.min(100, Math.round(weeklyMetMin / 1100 * 100));
   const activeStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx] ?? STRETCH_ROUTINE_STEPS[0];
   const nextStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx + 1] ?? null;
   return /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 16 }, children: [
@@ -8588,6 +8995,43 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
             }
           )
         ] })
+      ] }),
+      /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
+        /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+          /* @__PURE__ */ jsxs12("span", { style: { fontSize: 13, fontWeight: 600 }, children: [
+            "Recorded today (",
+            formatDisplayDate(state.today),
+            ")"
+          ] }),
+          /* @__PURE__ */ jsx12("span", { className: `somatic-status-pill somatic-mono ${todayWorkouts.length > 0 ? "somatic-status-pill--complete" : "somatic-status-pill--pending"}`, children: todayWorkouts.length > 0 ? `${todayWorkouts.length} session${todayWorkouts.length === 1 ? "" : "s"}` : "None yet" })
+        ] }),
+        todayWorkouts.length === 0 ? /* @__PURE__ */ jsx12("div", { style: { fontSize: 12, color: "var(--s-muted)" }, children: "No activities recorded yet today. Save an activity above or open the Strength tab." }) : /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: todayWorkouts.map((w) => {
+          const exList = w.exercises ?? [];
+          const label = exList.length > 1 ? `${w.modality.replace("_", " ").toUpperCase()} \xB7 ${exList.length} exercises` : exList[0]?.name ? `${exList[0].name} \xB7 ${exList[0].sets ?? 3}\xD7${exList[0].reps ?? 8}${exList[0].weight_kg ? ` @ ${exList[0].weight_kg} kg` : ""}` : EXERCISE_CATALOG.find((e) => e.id === w.exercise_id)?.name ?? w.modality.replaceAll("_", " ");
+          return /* @__PURE__ */ jsxs12("div", { className: "somatic-alt-row", style: { fontSize: 12 }, children: [
+            /* @__PURE__ */ jsx12("span", { style: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500 }, children: label }),
+            /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }, children: [
+              /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-sage)", fontWeight: 600 }, children: [
+                w.duration_min,
+                " min \xB7 +",
+                Math.round(w.met_minutes),
+                " MET-m"
+              ] }),
+              onDeleteWorkout && /* @__PURE__ */ jsx12(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => void onDeleteWorkout(w.id).catch(() => {
+                  }),
+                  "aria-label": `Remove ${label}`,
+                  className: "somatic-chip",
+                  style: { minHeight: 32, padding: "2px 7px", color: "var(--s-rust)", borderColor: "var(--s-rust)" },
+                  children: /* @__PURE__ */ jsx12(TrashIcon, { size: 12 })
+                }
+              )
+            ] })
+          ] }, w.id);
+        }) })
       ] })
     ] }),
     section === "strength" && /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
@@ -8669,13 +9113,18 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
           children: [
             /* @__PURE__ */ jsx12("div", { className: "somatic-seg-3", children: HOME_STRENGTH_DAYS.map((day) => {
               const active = day.id === activeDayId;
-              return /* @__PURE__ */ jsx12(
+              const dStats = getDayStats(day);
+              const hasWork = dStats.completedEx > 0 || dStats.partialEx > 0;
+              return /* @__PURE__ */ jsxs12(
                 "button",
                 {
                   type: "button",
                   onClick: () => setActiveDayId(day.id),
                   className: `somatic-seg-btn ${active ? "somatic-seg-btn-active" : ""}`,
-                  children: day.shortLabel
+                  children: [
+                    /* @__PURE__ */ jsx12("span", { children: day.shortLabel }),
+                    hasWork && /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 10, opacity: 0.9 }, children: dStats.completedEx === dStats.totalEx ? "\u2713" : `${dStats.completedEx}/${dStats.totalEx}` })
+                  ]
                 },
                 day.id
               );
@@ -8759,285 +9208,837 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
           }
         )
       ] }),
-      /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: activeDayPlan.supersets.map((ss) => /* @__PURE__ */ jsxs12("div", { className: "somatic-superset-box", children: [
-        /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
-          /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 11, fontWeight: 700, color: "var(--s-sage)", textTransform: "uppercase" }, children: ss.label }),
-          /* @__PURE__ */ jsx12("span", { style: { fontSize: 11, color: "var(--s-muted)" }, children: ss.restNote })
-        ] }),
-        /* @__PURE__ */ jsx12("div", { className: "somatic-two-col", style: { gap: 12 }, children: ss.exercises.map((ex, slotIdx) => {
-          const draft = drafts[`${activeDayPlan.id}:${ex.id}`] ?? buildInitialDraft(ex, strengthProg?.last_by_exercise ?? {});
-          const lastEntry = strengthProg?.last_by_exercise?.[ex.id];
-          const loggedToday = todayLoggedIds.has(ex.id);
-          const artMissing = Boolean(missingArt[ex.id]);
-          return /* @__PURE__ */ jsxs12(
+      /* @__PURE__ */ jsxs12(
+        "div",
+        {
+          style: {
+            padding: 12,
+            borderRadius: 14,
+            border: "1px solid var(--s-border)",
+            background: "var(--s-bg)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8
+          },
+          children: [
+            /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
+              /* @__PURE__ */ jsxs12("span", { style: { fontSize: 12, fontWeight: 700 }, children: [
+                "Workout Progress \xB7 ",
+                activeDayStats.completedEx,
+                "/",
+                activeDayStats.totalEx,
+                " exercises complete"
+              ] }),
+              /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 12, fontWeight: 700, color: activeDayStats.pct >= 100 ? "var(--s-sage)" : "var(--s-ink)" }, children: [
+                activeDayStats.loggedSets,
+                "/",
+                activeDayStats.targetSets,
+                " sets (",
+                activeDayStats.pct,
+                "%)"
+              ] })
+            ] }),
+            /* @__PURE__ */ jsx12(
+              "div",
+              {
+                role: "progressbar",
+                "aria-label": `${activeDayPlan.shortLabel} workout progress`,
+                "aria-valuemin": 0,
+                "aria-valuemax": activeDayStats.targetSets,
+                "aria-valuenow": activeDayStats.loggedSets,
+                className: "somatic-progress-track",
+                style: { height: 9 },
+                children: /* @__PURE__ */ jsx12(
+                  "div",
+                  {
+                    className: `somatic-progress-fill ${activeDayStats.pct >= 100 ? "somatic-progress-fill--complete" : ""}`,
+                    style: { width: `${activeDayStats.pct}%` }
+                  }
+                )
+              }
+            ),
+            /* @__PURE__ */ jsx12("div", { className: "somatic-day-summary-chips", children: activeDayPlan.supersets.flatMap(
+              (ss, ssIdx) => ss.exercises.map((ex, slotIdx) => {
+                const exSets = (todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? []).reduce((sum, l) => sum + l.sets_completed, 0);
+                const isDone = exSets >= ex.targetSets;
+                const isPartial = exSets > 0 && !isDone;
+                const shortName = ex.name.split(" ").slice(0, 2).join(" ");
+                return /* @__PURE__ */ jsxs12(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      document.getElementById(`ex-${activeDayPlan.id}-${ex.id}`)?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+                    },
+                    className: `somatic-status-pill somatic-mono ${isDone ? "somatic-status-pill--complete" : isPartial ? "somatic-status-pill--partial" : "somatic-status-pill--pending"}`,
+                    style: { cursor: "pointer" },
+                    children: [
+                      ssIdx + 1,
+                      slotIdx === 0 ? "A" : "B",
+                      " ",
+                      shortName,
+                      " \xB7 ",
+                      exSets,
+                      "/",
+                      ex.targetSets
+                    ]
+                  },
+                  `${ss.id}-${ex.id}`
+                );
+              })
+            ) })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: activeDayPlan.supersets.map((ss) => {
+        const ssTargetSets = ss.exercises.reduce((sum, ex) => sum + ex.targetSets, 0);
+        const ssLoggedSets = ss.exercises.reduce(
+          (sum, ex) => sum + Math.min(ex.targetSets, (todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? []).reduce((s, l) => s + l.sets_completed, 0)),
+          0
+        );
+        const ssPct = ssTargetSets > 0 ? Math.min(100, Math.round(ssLoggedSets / ssTargetSets * 100)) : 0;
+        return /* @__PURE__ */ jsxs12("div", { className: "somatic-superset-box", children: [
+          /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
+            /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 11, fontWeight: 700, color: "var(--s-sage)", textTransform: "uppercase" }, children: ss.label }),
+            /* @__PURE__ */ jsxs12("span", { className: `somatic-status-pill somatic-mono ${ssPct >= 100 ? "somatic-status-pill--complete" : ssLoggedSets > 0 ? "somatic-status-pill--partial" : "somatic-status-pill--pending"}`, children: [
+              ssLoggedSets,
+              "/",
+              ssTargetSets,
+              " sets \xB7 ",
+              ssPct >= 100 ? "Complete \u2713" : ssLoggedSets > 0 ? "In progress" : "Not started"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx12(
             "div",
             {
-              style: {
-                padding: 12,
-                borderRadius: 14,
-                border: `1px solid ${loggedToday ? "rgba(75, 99, 68, 0.55)" : "var(--s-border)"}`,
-                background: loggedToday ? "rgba(75, 99, 68, 0.06)" : "var(--s-surface)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 9
-              },
-              children: [
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
-                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
-                    /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: [
-                      slotIdx === 0 ? "A" : "B",
-                      " \xB7 ",
-                      ex.equipment,
-                      " \xB7 ",
-                      ex.targetSets,
-                      "\xD7",
-                      ex.repRange
-                    ] }),
-                    loggedToday && /* @__PURE__ */ jsxs12("span", { className: "somatic-pill somatic-pill-sage somatic-mono", style: { fontSize: 9, padding: "2px 7px" }, children: [
-                      /* @__PURE__ */ jsx12(CheckIcon, { size: 10 }),
-                      "Logged"
-                    ] })
-                  ] }),
-                  !artMissing ? /* @__PURE__ */ jsx12(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setLightboxImage({ src: ex.imageUrl, title: ex.name }),
-                      style: {
-                        width: "100%",
-                        borderRadius: 12,
-                        border: "1px solid var(--s-border)",
-                        padding: 0,
-                        overflow: "hidden",
-                        cursor: "pointer",
-                        background: "#f7f6f2"
-                      },
-                      "aria-label": `View crocodile illustration for ${ex.name}`,
-                      children: /* @__PURE__ */ jsx12(
-                        "img",
+              role: "progressbar",
+              "aria-label": `${ss.label} progress`,
+              "aria-valuemin": 0,
+              "aria-valuemax": ssTargetSets,
+              "aria-valuenow": ssLoggedSets,
+              className: "somatic-progress-track",
+              style: { height: 5 },
+              children: /* @__PURE__ */ jsx12(
+                "div",
+                {
+                  className: `somatic-progress-fill ${ssPct >= 100 ? "somatic-progress-fill--complete" : ""}`,
+                  style: { width: `${ssPct}%` }
+                }
+              )
+            }
+          ),
+          /* @__PURE__ */ jsx12("span", { style: { fontSize: 11, color: "var(--s-muted)" }, children: ss.restNote }),
+          /* @__PURE__ */ jsx12("div", { className: "somatic-two-col", style: { gap: 12 }, children: ss.exercises.map((ex, slotIdx) => {
+            const refMap = strengthProg?.last_by_exercise ?? {};
+            const draft = drafts[`${activeDayPlan.id}:${ex.id}`] ?? buildInitialDraft(ex, refMap);
+            const prevEntry = strengthProg?.prev_by_exercise?.[ex.id] ?? (strengthProg?.last_by_exercise?.[ex.id]?.date !== state.today ? strengthProg?.last_by_exercise?.[ex.id] : void 0);
+            const exTodayLogs = todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? [];
+            const setsToday = exTodayLogs.reduce((sum, l) => sum + l.sets_completed, 0);
+            const exPct = Math.min(100, Math.round(setsToday / ex.targetSets * 100));
+            const exComplete = setsToday >= ex.targetSets;
+            const exPartial = setsToday > 0 && !exComplete;
+            const artMissing = Boolean(missingArt[ex.id]);
+            const savedBanner = recentlySaved[ex.id];
+            const checkedCount = draft.set_details.filter((s) => s.done).length;
+            const useCheckedOnly = draft.expanded && !draft.editingEntryId && checkedCount > 0 && checkedCount < draft.set_details.length;
+            const ctaSetsCount = useCheckedOnly ? checkedCount : draft.sets;
+            const activeRows = useCheckedOnly ? draft.set_details.filter((s) => s.done) : draft.set_details;
+            const hasVariedReps = activeRows.length > 1 && activeRows.some((r2) => r2.reps !== activeRows[0].reps);
+            const ctaUnit = ex.isTimedSec ? "s" : "";
+            const ctaWeight = draft.weight_kg > 0 ? `${formatNum(draft.weight_kg)}kg` : "BW";
+            const ctaVolume = hasVariedReps ? `${ctaSetsCount} sets (${activeRows.map((r2) => r2.reps).join("/")}${ctaUnit})` : `${ctaSetsCount}\xD7${draft.reps}${ctaUnit}`;
+            return /* @__PURE__ */ jsxs12(
+              "div",
+              {
+                id: `ex-${activeDayPlan.id}-${ex.id}`,
+                style: {
+                  padding: 12,
+                  borderRadius: 14,
+                  border: `1.5px solid ${draft.editingEntryId ? "var(--s-amber)" : exComplete ? "rgba(75, 99, 68, 0.55)" : exPartial ? "rgba(196, 108, 39, 0.45)" : "var(--s-border)"}`,
+                  background: exComplete ? "rgba(75, 99, 68, 0.06)" : "var(--s-surface)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 9
+                },
+                children: [
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
+                    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
+                      /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: [
+                        slotIdx === 0 ? "A" : "B",
+                        " \xB7 ",
+                        ex.equipment,
+                        " \xB7 ",
+                        ex.targetSets,
+                        "\xD7",
+                        ex.repRange
+                      ] }),
+                      /* @__PURE__ */ jsxs12(
+                        "span",
                         {
-                          src: ex.imageUrl,
-                          alt: `Crocodile performing ${ex.name}`,
-                          onError: () => setMissingArt((m) => ({ ...m, [ex.id]: true })),
-                          style: { width: "100%", maxHeight: 205, objectFit: "contain", display: "block", margin: "0 auto" }
+                          className: `somatic-status-pill somatic-mono ${exComplete ? "somatic-status-pill--complete" : exPartial ? "somatic-status-pill--partial" : "somatic-status-pill--pending"}`,
+                          children: [
+                            exComplete && /* @__PURE__ */ jsx12(CheckIcon, { size: 10 }),
+                            exComplete ? `Complete \xB7 ${setsToday}/${ex.targetSets}` : exPartial ? `In progress \xB7 ${setsToday}/${ex.targetSets}` : "Not recorded"
+                          ]
                         }
                       )
-                    }
-                  ) : /* @__PURE__ */ jsxs12(
-                    "div",
-                    {
-                      title: `Add crocodile illustration at assets/exercises/${ex.slotFilename}`,
-                      style: {
-                        width: "100%",
-                        height: 72,
-                        borderRadius: 12,
-                        border: "1px dashed var(--s-border)",
-                        background: "var(--s-bg)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 8,
-                        color: "var(--s-muted)"
-                      },
-                      children: [
-                        /* @__PURE__ */ jsx12(TrainNavIcon, { size: 18 }),
-                        /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10 }, children: [
-                          "Croc slot: ",
-                          ex.slotFilename
+                    ] }),
+                    !artMissing ? /* @__PURE__ */ jsx12(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => setLightboxImage({ src: ex.imageUrl, title: ex.name }),
+                        style: {
+                          width: "100%",
+                          borderRadius: 12,
+                          border: "1px solid var(--s-border)",
+                          padding: 0,
+                          overflow: "hidden",
+                          cursor: "pointer",
+                          background: "#f7f6f2"
+                        },
+                        "aria-label": `View crocodile illustration for ${ex.name}`,
+                        children: /* @__PURE__ */ jsx12(
+                          "img",
+                          {
+                            src: ex.imageUrl,
+                            alt: `Crocodile performing ${ex.name}`,
+                            onError: () => setMissingArt((m) => ({ ...m, [ex.id]: true })),
+                            style: { width: "100%", maxHeight: 205, objectFit: "contain", display: "block", margin: "0 auto" }
+                          }
+                        )
+                      }
+                    ) : /* @__PURE__ */ jsxs12(
+                      "div",
+                      {
+                        title: `Add crocodile illustration at assets/exercises/${ex.slotFilename}`,
+                        style: {
+                          width: "100%",
+                          height: 72,
+                          borderRadius: 12,
+                          border: "1px dashed var(--s-border)",
+                          background: "var(--s-bg)",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 8,
+                          color: "var(--s-muted)"
+                        },
+                        children: [
+                          /* @__PURE__ */ jsx12(TrainNavIcon, { size: 18 }),
+                          /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10 }, children: [
+                            "Croc slot: ",
+                            ex.slotFilename
+                          ] })
+                        ]
+                      }
+                    ),
+                    /* @__PURE__ */ jsxs12("div", { children: [
+                      /* @__PURE__ */ jsx12("div", { style: { fontSize: 14, fontWeight: 700 }, children: ex.name }),
+                      /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2, lineHeight: 1.35 }, children: ex.cue })
+                    ] }),
+                    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
+                      /* @__PURE__ */ jsxs12("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 10 }, children: [
+                        /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Set progress" }),
+                        /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontWeight: 600, color: exComplete ? "var(--s-sage)" : exPartial ? "var(--s-amber)" : "var(--s-muted)" }, children: [
+                          setsToday,
+                          " / ",
+                          ex.targetSets,
+                          " sets (",
+                          exPct,
+                          "%)"
                         ] })
-                      ]
-                    }
-                  ),
-                  /* @__PURE__ */ jsxs12("div", { children: [
-                    /* @__PURE__ */ jsx12("div", { style: { fontSize: 14, fontWeight: 700 }, children: ex.name }),
-                    /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2, lineHeight: 1.35 }, children: ex.cue })
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }, children: [
-                  /* @__PURE__ */ jsx12("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: lastEntry ? `Last: ${lastEntry.weight_kg}kg \xD7 ${lastEntry.reps} @ RPE ${lastEntry.rpe} (${formatDisplayDate(lastEntry.date)})` : `Start target: ${ex.defaultWeightKg > 0 ? `${ex.defaultWeightKg} kg` : "BW"} \xD7 ${ex.defaultReps}${ex.isTimedSec ? "s" : ""}` }),
-                  ex.primary_muscles.slice(0, 3).map((m) => /* @__PURE__ */ jsx12(
-                    "span",
-                    {
-                      className: `somatic-pill ${muscleStatus[m] === "worked_today" ? "somatic-pill-sage" : ""}`,
-                      style: { fontSize: 9, padding: "2px 7px" },
-                      children: MUSCLE_LABELS[m]
-                    },
-                    m
-                  ))
-                ] }),
-                /* @__PURE__ */ jsxs12("div", { className: "somatic-grid-3", style: { gap: 6 }, children: [
-                  /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
-                    /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: "Weight (kg)" }),
-                    /* @__PURE__ */ jsx12(
-                      "input",
-                      {
-                        type: "number",
-                        inputMode: "decimal",
-                        min: 0,
-                        step: 0.5,
-                        value: draft.weight_kg,
-                        onChange: (e) => {
-                          const w = e.target.valueAsNumber;
-                          if (!Number.isFinite(w) || w < 0) return;
-                          updateExerciseDraft(ex.id, (cur) => ({
-                            ...cur,
-                            weight_kg: w,
-                            set_details: cur.set_details.map((s) => ({ ...s, weight_kg: w }))
-                          }));
-                        },
-                        className: "somatic-input somatic-mono"
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
-                    /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: "Sets" }),
-                    /* @__PURE__ */ jsx12(
-                      "input",
-                      {
-                        type: "number",
-                        inputMode: "numeric",
-                        min: 1,
-                        max: 8,
-                        value: draft.sets,
-                        onChange: (e) => updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, e.target.valueAsNumber)),
-                        className: "somatic-input somatic-mono"
-                      }
-                    )
-                  ] }),
-                  /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
-                    /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: ex.isTimedSec ? "Hold (s)" : "Reps" }),
-                    /* @__PURE__ */ jsx12(
-                      "input",
-                      {
-                        type: "number",
-                        inputMode: "numeric",
-                        min: 1,
-                        value: draft.reps,
-                        onChange: (e) => {
-                          const r2 = Math.round(e.target.valueAsNumber);
-                          if (!Number.isFinite(r2) || r2 < 1) return;
-                          updateExerciseDraft(ex.id, (cur) => ({
-                            ...cur,
-                            reps: r2,
-                            set_details: cur.set_details.map((s) => ({ ...s, reps: r2 }))
-                          }));
-                        },
-                        className: "somatic-input somatic-mono"
-                      }
-                    )
-                  ] })
-                ] }),
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
-                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 10 }, children: [
-                    /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Effort (RPE 6\u201310)" }),
-                    /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontWeight: 600, color: draft.rpe >= 9 ? "var(--s-amber)" : "var(--s-sage)" }, children: [
-                      "RPE ",
-                      draft.rpe,
-                      " \xB7 ",
-                      RPE_HINTS[draft.rpe] ?? "Working set"
+                      ] }),
+                      /* @__PURE__ */ jsx12(
+                        "div",
+                        {
+                          role: "progressbar",
+                          "aria-label": `${ex.name} progress`,
+                          "aria-valuemin": 0,
+                          "aria-valuemax": ex.targetSets,
+                          "aria-valuenow": setsToday,
+                          className: "somatic-progress-track",
+                          children: /* @__PURE__ */ jsx12(
+                            "div",
+                            {
+                              className: `somatic-progress-fill ${exComplete ? "somatic-progress-fill--complete" : ""}`,
+                              style: { width: `${exPct}%` }
+                            }
+                          )
+                        }
+                      )
                     ] })
                   ] }),
-                  /* @__PURE__ */ jsx12("div", { style: { display: "flex", gap: 4 }, children: [6, 7, 8, 9, 10].map((val) => /* @__PURE__ */ jsx12(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => updateExerciseDraft(ex.id, (cur) => ({ ...cur, rpe: val })),
-                      className: `somatic-seg-btn somatic-mono ${draft.rpe === val ? "somatic-seg-btn-active" : ""}`,
-                      style: { flex: 1, minHeight: 36 },
-                      children: val
-                    },
-                    val
-                  )) })
-                ] }),
-                draft.expanded && /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 6, paddingTop: 6, borderTop: "1px solid var(--s-border)" }, children: draft.set_details.map((st, idx) => /* @__PURE__ */ jsxs12("div", { className: "somatic-set-row", children: [
-                  /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { color: "var(--s-muted)" }, children: [
-                    "S",
-                    st.set
+                  exTodayLogs.length > 0 && /* @__PURE__ */ jsxs12("div", { className: "somatic-recorded-box", children: [
+                    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
+                      /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 10, fontWeight: 700, color: "var(--s-sage)", textTransform: "uppercase" }, children: "Recorded today" }),
+                      /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-sage)" }, children: [
+                        setsToday,
+                        " set",
+                        setsToday === 1 ? "" : "s"
+                      ] })
+                    ] }),
+                    exTodayLogs.map((entry) => {
+                      const varied = entry.set_details?.length > 1 && entry.set_details.some(
+                        (r2) => r2.weight_kg !== entry.set_details[0].weight_kg || r2.reps !== entry.set_details[0].reps
+                      );
+                      const wText = entry.weight_kg > 0 ? `${formatNum(entry.weight_kg)} kg` : "BW";
+                      const isConfirmingDelete = confirmDeleteLogId === entry.id;
+                      return /* @__PURE__ */ jsxs12(
+                        "div",
+                        {
+                          style: {
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 5,
+                            paddingTop: 5,
+                            borderTop: "1px solid rgba(75, 99, 68, 0.2)"
+                          },
+                          children: [
+                            /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }, children: [
+                              /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 11, fontWeight: 600 }, children: [
+                                entry.sets_completed,
+                                "\xD7",
+                                entry.reps,
+                                ex.isTimedSec ? "s" : "",
+                                " @ ",
+                                wText,
+                                " \xB7 RPE ",
+                                entry.rpe
+                              ] }),
+                              /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [
+                                /* @__PURE__ */ jsx12(
+                                  "button",
+                                  {
+                                    type: "button",
+                                    "aria-label": `Edit ${ex.name} entry`,
+                                    onClick: () => startEditingEntry(ex, entry),
+                                    className: "somatic-chip",
+                                    style: { minHeight: 30, padding: "2px 8px", fontSize: 10, color: "var(--s-ink)" },
+                                    children: "Edit"
+                                  }
+                                ),
+                                onDeleteWorkout && (isConfirmingDelete ? /* @__PURE__ */ jsxs12(Fragment5, { children: [
+                                  /* @__PURE__ */ jsx12(
+                                    "button",
+                                    {
+                                      type: "button",
+                                      disabled: deletingLogId === entry.id,
+                                      onClick: async () => {
+                                        setDeletingLogId(entry.id);
+                                        try {
+                                          await onDeleteWorkout(entry.id);
+                                          setConfirmDeleteLogId(null);
+                                          if (draft.editingEntryId === entry.id) cancelEditingEntry(ex);
+                                        } catch {
+                                        } finally {
+                                          setDeletingLogId(null);
+                                        }
+                                      },
+                                      className: "somatic-chip",
+                                      style: { minHeight: 30, padding: "2px 8px", fontSize: 10, color: "#ffffff", background: "var(--s-rust)", borderColor: "var(--s-rust)" },
+                                      children: "Confirm"
+                                    }
+                                  ),
+                                  /* @__PURE__ */ jsx12(
+                                    "button",
+                                    {
+                                      type: "button",
+                                      onClick: () => setConfirmDeleteLogId(null),
+                                      className: "somatic-chip",
+                                      style: { minHeight: 30, padding: "2px 8px", fontSize: 10 },
+                                      children: "Keep"
+                                    }
+                                  )
+                                ] }) : /* @__PURE__ */ jsx12(
+                                  "button",
+                                  {
+                                    type: "button",
+                                    "aria-label": `Remove ${ex.name} entry`,
+                                    onClick: () => setConfirmDeleteLogId(entry.id),
+                                    className: "somatic-chip",
+                                    style: { minHeight: 30, padding: "2px 7px", fontSize: 10, color: "var(--s-rust)", borderColor: "rgba(163, 68, 53, 0.45)" },
+                                    children: "Remove"
+                                  }
+                                ))
+                              ] })
+                            ] }),
+                            varied && /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexWrap: "wrap", gap: 4 }, children: entry.set_details.map((row, rIdx) => /* @__PURE__ */ jsxs12("span", { className: "somatic-pill somatic-mono", style: { fontSize: 9, padding: "2px 6px" }, children: [
+                              "S",
+                              row.set ?? rIdx + 1,
+                              ": ",
+                              row.weight_kg > 0 ? `${formatNum(row.weight_kg)}kg` : "BW",
+                              "\xD7",
+                              row.reps,
+                              ex.isTimedSec ? "s" : ""
+                            ] }, `${entry.id}-s${rIdx}`)) })
+                          ]
+                        },
+                        entry.id
+                      );
+                    })
                   ] }),
-                  /* @__PURE__ */ jsx12(
-                    "input",
-                    {
-                      type: "number",
-                      inputMode: "decimal",
-                      min: 0,
-                      step: 0.5,
-                      value: st.weight_kg,
-                      onChange: (e) => {
-                        const w = e.target.valueAsNumber;
-                        if (!Number.isFinite(w) || w < 0) return;
-                        updateExerciseDraft(ex.id, (cur) => ({
-                          ...cur,
-                          set_details: cur.set_details.map((row, j) => j === idx ? { ...row, weight_kg: w } : row)
-                        }));
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 5 }, children: [
+                    /* @__PURE__ */ jsx12("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: prevEntry ? `Prev (${formatDisplayDate(prevEntry.date)}): ${prevEntry.sets_completed}\xD7${prevEntry.reps}${ex.isTimedSec ? "s" : ""} @ ${prevEntry.weight_kg > 0 ? `${formatNum(prevEntry.weight_kg)}kg` : "BW"} \xB7 RPE ${prevEntry.rpe}` : `Start target: ${ex.defaultWeightKg > 0 ? `${ex.defaultWeightKg} kg` : "BW"} \xD7 ${ex.defaultReps}${ex.isTimedSec ? "s" : ""}` }),
+                    ex.primary_muscles.slice(0, 3).map((m) => /* @__PURE__ */ jsx12(
+                      "span",
+                      {
+                        className: `somatic-pill ${muscleStatus[m] === "worked_today" ? "somatic-pill-sage" : ""}`,
+                        style: { fontSize: 9, padding: "2px 7px" },
+                        children: MUSCLE_LABELS[m]
                       },
-                      className: "somatic-input somatic-mono"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx12("span", { style: { fontSize: 10, color: "var(--s-muted)" }, children: "kg \xD7" }),
-                  /* @__PURE__ */ jsx12(
-                    "input",
-                    {
-                      type: "number",
-                      inputMode: "numeric",
-                      min: 1,
-                      value: st.reps,
-                      onChange: (e) => {
-                        const r2 = Math.round(e.target.valueAsNumber);
-                        if (!Number.isFinite(r2) || r2 < 1) return;
-                        updateExerciseDraft(ex.id, (cur) => ({
-                          ...cur,
-                          set_details: cur.set_details.map((row, j) => j === idx ? { ...row, reps: r2 } : row)
-                        }));
+                      m
+                    ))
+                  ] }),
+                  draft.editingEntryId && /* @__PURE__ */ jsxs12("div", { className: "somatic-banner-amber", style: { padding: "7px 10px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+                    /* @__PURE__ */ jsx12("span", { style: { fontSize: 11, fontWeight: 600 }, children: "Editing recorded entry" }),
+                    /* @__PURE__ */ jsx12(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => cancelEditingEntry(ex),
+                        className: "somatic-chip",
+                        style: { minHeight: 28, padding: "2px 8px", fontSize: 10 },
+                        children: "Cancel"
+                      }
+                    )
+                  ] }),
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
+                    /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
+                      /* @__PURE__ */ jsxs12("span", { className: "somatic-field-label", children: [
+                        "Weight (kg) \xB7 step \xB1",
+                        ex.weightStepKg,
+                        " kg"
+                      ] }),
+                      /* @__PURE__ */ jsxs12("div", { className: "somatic-stepper", children: [
+                        /* @__PURE__ */ jsx12(
+                          "button",
+                          {
+                            type: "button",
+                            "aria-label": `Decrease ${ex.name} weight`,
+                            className: "somatic-stepper-btn",
+                            onClick: () => {
+                              const nextW = Math.max(0, Math.round((draft.weight_kg - ex.weightStepKg) * 100) / 100);
+                              updateExerciseDraft(ex.id, (cur) => ({
+                                ...cur,
+                                weight_kg: nextW,
+                                weightInput: formatNum(nextW),
+                                validationError: null,
+                                set_details: cur.set_details.map((s) => ({
+                                  ...s,
+                                  weight_kg: nextW,
+                                  weightInput: formatNum(nextW)
+                                }))
+                              }));
+                            },
+                            children: "\u2212"
+                          }
+                        ),
+                        /* @__PURE__ */ jsx12(
+                          "input",
+                          {
+                            type: "text",
+                            inputMode: "decimal",
+                            value: draft.weightInput,
+                            onChange: (e) => {
+                              const raw = e.target.value;
+                              const parsed = parseDecimal(raw);
+                              updateExerciseDraft(ex.id, (cur) => ({
+                                ...cur,
+                                weightInput: raw,
+                                validationError: null,
+                                ...parsed !== null ? {
+                                  weight_kg: parsed,
+                                  set_details: cur.set_details.map((s) => ({
+                                    ...s,
+                                    weight_kg: parsed,
+                                    weightInput: formatNum(parsed)
+                                  }))
+                                } : {}
+                              }));
+                            },
+                            onBlur: () => {
+                              updateExerciseDraft(ex.id, (cur) => {
+                                const parsed = parseDecimal(cur.weightInput);
+                                const nextW = parsed !== null ? parsed : cur.weight_kg;
+                                return { ...cur, weight_kg: nextW, weightInput: formatNum(nextW) };
+                              });
+                            },
+                            className: "somatic-stepper-input somatic-mono"
+                          }
+                        ),
+                        /* @__PURE__ */ jsx12(
+                          "button",
+                          {
+                            type: "button",
+                            "aria-label": `Increase ${ex.name} weight`,
+                            className: "somatic-stepper-btn",
+                            onClick: () => {
+                              const nextW = Math.round((draft.weight_kg + ex.weightStepKg) * 100) / 100;
+                              updateExerciseDraft(ex.id, (cur) => ({
+                                ...cur,
+                                weight_kg: nextW,
+                                weightInput: formatNum(nextW),
+                                validationError: null,
+                                set_details: cur.set_details.map((s) => ({
+                                  ...s,
+                                  weight_kg: nextW,
+                                  weightInput: formatNum(nextW)
+                                }))
+                              }));
+                            },
+                            children: "+"
+                          }
+                        )
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsxs12("div", { className: "somatic-grid-2", style: { gap: 8 }, children: [
+                      /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
+                        /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: "Sets" }),
+                        /* @__PURE__ */ jsxs12("div", { className: "somatic-stepper", children: [
+                          /* @__PURE__ */ jsx12(
+                            "button",
+                            {
+                              type: "button",
+                              "aria-label": `Decrease ${ex.name} sets`,
+                              className: "somatic-stepper-btn",
+                              disabled: draft.sets <= 1,
+                              onClick: () => updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Math.max(1, cur.sets - 1))),
+                              children: "\u2212"
+                            }
+                          ),
+                          /* @__PURE__ */ jsx12(
+                            "input",
+                            {
+                              type: "text",
+                              inputMode: "numeric",
+                              value: draft.setsInput,
+                              onChange: (e) => {
+                                const raw = e.target.value;
+                                const parsed = parsePositiveInt(raw, 8);
+                                updateExerciseDraft(
+                                  ex.id,
+                                  (cur) => parsed !== null ? syncSetCount(cur, parsed, raw) : { ...cur, setsInput: raw, validationError: null }
+                                );
+                              },
+                              onBlur: () => {
+                                updateExerciseDraft(ex.id, (cur) => {
+                                  const parsed = parsePositiveInt(cur.setsInput, 8);
+                                  const count = parsed !== null ? parsed : cur.sets;
+                                  return syncSetCount(cur, count, String(count));
+                                });
+                              },
+                              className: "somatic-stepper-input somatic-mono"
+                            }
+                          ),
+                          /* @__PURE__ */ jsx12(
+                            "button",
+                            {
+                              type: "button",
+                              "aria-label": `Increase ${ex.name} sets`,
+                              className: "somatic-stepper-btn",
+                              disabled: draft.sets >= 8,
+                              onClick: () => updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Math.min(8, cur.sets + 1))),
+                              children: "+"
+                            }
+                          )
+                        ] })
+                      ] }),
+                      /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
+                        /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: ex.isTimedSec ? "Hold (s)" : "Reps" }),
+                        /* @__PURE__ */ jsxs12("div", { className: "somatic-stepper", children: [
+                          /* @__PURE__ */ jsx12(
+                            "button",
+                            {
+                              type: "button",
+                              "aria-label": `Decrease ${ex.name} ${ex.isTimedSec ? "hold seconds" : "reps"}`,
+                              className: "somatic-stepper-btn",
+                              disabled: draft.reps <= 1,
+                              onClick: () => {
+                                const step = ex.isTimedSec ? 5 : 1;
+                                const nextR = Math.max(1, draft.reps - step);
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  reps: nextR,
+                                  repsInput: String(nextR),
+                                  validationError: null,
+                                  set_details: cur.set_details.map((s) => ({
+                                    ...s,
+                                    reps: nextR,
+                                    repsInput: String(nextR)
+                                  }))
+                                }));
+                              },
+                              children: "\u2212"
+                            }
+                          ),
+                          /* @__PURE__ */ jsx12(
+                            "input",
+                            {
+                              type: "text",
+                              inputMode: "numeric",
+                              value: draft.repsInput,
+                              onChange: (e) => {
+                                const raw = e.target.value;
+                                const parsed = parsePositiveInt(raw, 1e3);
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  repsInput: raw,
+                                  validationError: null,
+                                  ...parsed !== null ? {
+                                    reps: parsed,
+                                    set_details: cur.set_details.map((s) => ({
+                                      ...s,
+                                      reps: parsed,
+                                      repsInput: String(parsed)
+                                    }))
+                                  } : {}
+                                }));
+                              },
+                              onBlur: () => {
+                                updateExerciseDraft(ex.id, (cur) => {
+                                  const parsed = parsePositiveInt(cur.repsInput, 1e3);
+                                  const nextR = parsed !== null ? parsed : cur.reps;
+                                  return { ...cur, reps: nextR, repsInput: String(nextR) };
+                                });
+                              },
+                              className: "somatic-stepper-input somatic-mono"
+                            }
+                          ),
+                          /* @__PURE__ */ jsx12(
+                            "button",
+                            {
+                              type: "button",
+                              "aria-label": `Increase ${ex.name} ${ex.isTimedSec ? "hold seconds" : "reps"}`,
+                              className: "somatic-stepper-btn",
+                              onClick: () => {
+                                const step = ex.isTimedSec ? 5 : 1;
+                                const nextR = draft.reps + step;
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  reps: nextR,
+                                  repsInput: String(nextR),
+                                  validationError: null,
+                                  set_details: cur.set_details.map((s) => ({
+                                    ...s,
+                                    reps: nextR,
+                                    repsInput: String(nextR)
+                                  }))
+                                }));
+                              },
+                              children: "+"
+                            }
+                          )
+                        ] })
+                      ] })
+                    ] })
+                  ] }),
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
+                    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 10 }, children: [
+                      /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Effort (RPE 6\u201310)" }),
+                      /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontWeight: 600, color: draft.rpe >= 9 ? "var(--s-amber)" : "var(--s-sage)" }, children: [
+                        "RPE ",
+                        draft.rpe,
+                        " \xB7 ",
+                        RPE_HINTS[draft.rpe] ?? "Working set"
+                      ] })
+                    ] }),
+                    /* @__PURE__ */ jsx12("div", { style: { display: "flex", gap: 4 }, children: [6, 7, 8, 9, 10].map((val) => /* @__PURE__ */ jsx12(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => updateExerciseDraft(ex.id, (cur) => ({ ...cur, rpe: val })),
+                        className: `somatic-seg-btn somatic-mono ${draft.rpe === val ? "somatic-seg-btn-active" : ""}`,
+                        style: { flex: 1, minHeight: 36 },
+                        children: val
                       },
-                      className: "somatic-input somatic-mono"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx12(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => {
-                        const nextDone = !st.done;
-                        updateExerciseDraft(ex.id, (cur) => ({
-                          ...cur,
-                          set_details: cur.set_details.map((row, j) => j === idx ? { ...row, done: nextDone } : row)
-                        }));
-                        if (nextDone) startRestTimer(60);
-                      },
-                      className: `somatic-seg-btn ${st.done ? "somatic-seg-btn-active" : ""}`,
-                      style: { minHeight: 36, fontSize: 10 },
-                      children: st.done ? "Done" : "Check"
-                    }
-                  )
-                ] }, st.set)) }),
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 6 }, children: [
-                  /* @__PURE__ */ jsx12(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => updateExerciseDraft(ex.id, (cur) => ({ ...cur, expanded: !cur.expanded })),
-                      className: "somatic-btn somatic-btn-compact",
-                      children: draft.expanded ? "Hide Sets" : "Sets"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx12(
-                    "button",
-                    {
-                      type: "button",
-                      disabled: loggingExId === ex.id,
-                      onClick: () => handleLogStrengthExercise(ex),
-                      className: "somatic-btn-primary somatic-btn-compact",
-                      style: { flex: 1 },
-                      children: loggingExId === ex.id ? "Saving\u2026" : loggedToday ? `+ Log Again (${draft.weight_kg}kg)` : `Log ${draft.sets}\xD7${draft.reps} @ ${draft.weight_kg}kg`
-                    }
-                  )
-                ] })
-              ]
-            },
-            ex.id
-          );
-        }) })
-      ] }, ss.id)) })
+                      val
+                    )) })
+                  ] }),
+                  draft.expanded && /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 6, paddingTop: 6, borderTop: "1px solid var(--s-border)" }, children: [
+                    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 10, color: "var(--s-muted)" }, children: [
+                      /* @__PURE__ */ jsxs12("span", { children: [
+                        "Set-by-set (",
+                        checkedCount,
+                        "/",
+                        draft.set_details.length,
+                        " checked)"
+                      ] }),
+                      draft.set_details.length < 8 && /* @__PURE__ */ jsx12(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, cur.set_details.length + 1)),
+                          className: "somatic-chip",
+                          style: { minHeight: 28, padding: "2px 8px", fontSize: 10, color: "var(--s-sage)", borderColor: "var(--s-sage)" },
+                          children: "+ Add set"
+                        }
+                      )
+                    ] }),
+                    draft.set_details.map((st, idx) => /* @__PURE__ */ jsxs12("div", { className: "somatic-set-row", children: [
+                      /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { color: "var(--s-muted)" }, children: [
+                        "S",
+                        st.set
+                      ] }),
+                      /* @__PURE__ */ jsx12(
+                        "input",
+                        {
+                          type: "text",
+                          inputMode: "decimal",
+                          "aria-label": `${ex.name} Set ${st.set} weight`,
+                          value: st.weightInput,
+                          onChange: (e) => {
+                            const raw = e.target.value;
+                            const w = parseDecimal(raw);
+                            updateExerciseDraft(ex.id, (cur) => {
+                              const nextDetails = cur.set_details.map(
+                                (row, j) => j === idx ? { ...row, weightInput: raw, ...w !== null ? { weight_kg: w } : {} } : row
+                              );
+                              const summary = summarizeSetRows(nextDetails, cur.weight_kg, cur.reps);
+                              return {
+                                ...cur,
+                                set_details: nextDetails,
+                                weight_kg: summary.weight,
+                                weightInput: formatNum(summary.weight),
+                                validationError: null
+                              };
+                            });
+                          },
+                          onBlur: () => {
+                            updateExerciseDraft(ex.id, (cur) => {
+                              const nextDetails = cur.set_details.map((row, j) => {
+                                if (j !== idx) return row;
+                                const parsed = parseDecimal(row.weightInput);
+                                const nextW = parsed !== null ? parsed : row.weight_kg;
+                                return { ...row, weight_kg: nextW, weightInput: formatNum(nextW) };
+                              });
+                              return { ...cur, set_details: nextDetails };
+                            });
+                          },
+                          className: "somatic-input somatic-mono"
+                        }
+                      ),
+                      /* @__PURE__ */ jsx12("span", { style: { fontSize: 10, color: "var(--s-muted)" }, children: "kg\xD7" }),
+                      /* @__PURE__ */ jsx12(
+                        "input",
+                        {
+                          type: "text",
+                          inputMode: "numeric",
+                          "aria-label": `${ex.name} Set ${st.set} reps`,
+                          value: st.repsInput,
+                          onChange: (e) => {
+                            const raw = e.target.value;
+                            const r2 = parsePositiveInt(raw, 1e3);
+                            updateExerciseDraft(ex.id, (cur) => {
+                              const nextDetails = cur.set_details.map(
+                                (row, j) => j === idx ? { ...row, repsInput: raw, ...r2 !== null ? { reps: r2 } : {} } : row
+                              );
+                              const summary = summarizeSetRows(nextDetails, cur.weight_kg, cur.reps);
+                              return {
+                                ...cur,
+                                set_details: nextDetails,
+                                reps: summary.reps,
+                                repsInput: String(summary.reps),
+                                validationError: null
+                              };
+                            });
+                          },
+                          onBlur: () => {
+                            updateExerciseDraft(ex.id, (cur) => {
+                              const nextDetails = cur.set_details.map((row, j) => {
+                                if (j !== idx) return row;
+                                const parsed = parsePositiveInt(row.repsInput, 1e3);
+                                const nextR = parsed !== null ? parsed : row.reps;
+                                return { ...row, reps: nextR, repsInput: String(nextR) };
+                              });
+                              return { ...cur, set_details: nextDetails };
+                            });
+                          },
+                          className: "somatic-input somatic-mono"
+                        }
+                      ),
+                      /* @__PURE__ */ jsx12(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => {
+                            const nextDone = !st.done;
+                            updateExerciseDraft(ex.id, (cur) => ({
+                              ...cur,
+                              set_details: cur.set_details.map((row, j) => j === idx ? { ...row, done: nextDone } : row)
+                            }));
+                            if (nextDone) startRestTimer(60);
+                          },
+                          className: `somatic-seg-btn ${st.done ? "somatic-seg-btn-active" : ""}`,
+                          style: { minHeight: 36, fontSize: 10 },
+                          children: st.done ? "Done" : "Check"
+                        }
+                      ),
+                      /* @__PURE__ */ jsx12(
+                        "button",
+                        {
+                          type: "button",
+                          "aria-label": `Remove set ${st.set}`,
+                          disabled: draft.set_details.length <= 1,
+                          onClick: () => {
+                            updateExerciseDraft(ex.id, (cur) => {
+                              const remaining = cur.set_details.filter((_, j) => j !== idx).map((row, j) => ({ ...row, set: j + 1 }));
+                              const summary = summarizeSetRows(remaining, cur.weight_kg, cur.reps);
+                              return {
+                                ...cur,
+                                sets: remaining.length,
+                                setsInput: String(remaining.length),
+                                weight_kg: summary.weight,
+                                weightInput: formatNum(summary.weight),
+                                reps: summary.reps,
+                                repsInput: String(summary.reps),
+                                set_details: remaining
+                              };
+                            });
+                          },
+                          className: "somatic-chip",
+                          style: { minHeight: 32, padding: 0, width: 28, fontSize: 12, color: "var(--s-muted)" },
+                          children: "\xD7"
+                        }
+                      )
+                    ] }, st.set))
+                  ] }),
+                  draft.validationError && /* @__PURE__ */ jsx12("div", { className: "somatic-banner-rust", style: { padding: "7px 10px", fontSize: 11 }, children: draft.validationError }),
+                  savedBanner && /* @__PURE__ */ jsxs12("div", { className: "somatic-banner-sage", style: { padding: "7px 10px", fontSize: 11, fontWeight: 600 }, children: [
+                    "\u2713 ",
+                    savedBanner.mode === "updated" ? "Updated" : "Saved",
+                    " \xB7 ",
+                    savedBanner.summary
+                  ] }),
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 6 }, children: [
+                    /* @__PURE__ */ jsx12(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => updateExerciseDraft(ex.id, (cur) => ({ ...cur, expanded: !cur.expanded })),
+                        className: "somatic-btn somatic-btn-compact",
+                        children: draft.expanded ? "Hide Sets" : `Sets (${draft.sets})`
+                      }
+                    ),
+                    /* @__PURE__ */ jsx12(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: loggingExId === ex.id,
+                        onClick: () => handleLogStrengthExercise(ex),
+                        className: "somatic-btn-primary somatic-btn-compact",
+                        style: { flex: 1 },
+                        children: loggingExId === ex.id ? "Saving\u2026" : draft.editingEntryId ? `Save changes (${ctaVolume} @ ${ctaWeight})` : useCheckedOnly ? `Log ${checkedCount} checked set${checkedCount === 1 ? "" : "s"} (${ctaWeight})` : setsToday > 0 ? `+ Log ${ctaVolume} (${ctaWeight})` : `Log ${ctaVolume} @ ${ctaWeight}`
+                      }
+                    )
+                  ] })
+                ]
+              },
+              ex.id
+            );
+          }) })
+        ] }, ss.id);
+      }) })
     ] }),
     /* @__PURE__ */ jsxs12("div", { style: { display: "grid", gap: 16 }, children: [
       section === "routine" && /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
@@ -9046,7 +10047,39 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
             /* @__PURE__ */ jsx12(StretchIcon, { size: 18 }),
             /* @__PURE__ */ jsx12("h2", { className: "somatic-serif", style: { fontSize: 18, fontWeight: 600, margin: 0 }, children: "Daily Morning Routine & Commute" })
           ] }),
-          /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: formatDisplayDate(state.today) })
+          /* @__PURE__ */ jsxs12("span", { className: `somatic-status-pill somatic-mono ${routineCompletedCount === 3 ? "somatic-status-pill--complete" : routineCompletedCount > 0 ? "somatic-status-pill--partial" : "somatic-status-pill--pending"}`, children: [
+            routineCompletedCount,
+            "/3 complete"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
+          /* @__PURE__ */ jsxs12("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 11 }, children: [
+            /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Daily Routine Progress" }),
+            /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontWeight: 600, color: routineCompletedCount === 3 ? "var(--s-sage)" : "var(--s-ink)" }, children: [
+              routineCompletedCount,
+              " / 3 (",
+              routinePct,
+              "%)"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx12(
+            "div",
+            {
+              role: "progressbar",
+              "aria-label": "Daily mobility routine progress",
+              "aria-valuemin": 0,
+              "aria-valuemax": 3,
+              "aria-valuenow": routineCompletedCount,
+              className: "somatic-progress-track",
+              children: /* @__PURE__ */ jsx12(
+                "div",
+                {
+                  className: `somatic-progress-fill ${routineCompletedCount === 3 ? "somatic-progress-fill--complete" : ""}`,
+                  style: { width: `${routinePct}%` }
+                }
+              )
+            }
+          )
         ] }),
         /* @__PURE__ */ jsxs12(
           "div",
@@ -9078,6 +10111,37 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
                       /* @__PURE__ */ jsx12(CheckIcon, { size: 13 }),
                       "Done"
                     ] }) : "Mark Complete"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
+                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 10 }, children: [
+                  /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Stretch steps" }),
+                  /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontWeight: 600 }, children: [
+                    morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length,
+                    " / ",
+                    STRETCH_ROUTINE_STEPS.length,
+                    " (",
+                    stretchStepPct,
+                    "%)"
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsx12(
+                  "div",
+                  {
+                    role: "progressbar",
+                    "aria-label": "Morning stretch steps progress",
+                    "aria-valuemin": 0,
+                    "aria-valuemax": STRETCH_ROUTINE_STEPS.length,
+                    "aria-valuenow": morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length,
+                    className: "somatic-progress-track",
+                    children: /* @__PURE__ */ jsx12(
+                      "div",
+                      {
+                        className: `somatic-progress-fill ${morningStretchDone ? "somatic-progress-fill--complete" : ""}`,
+                        style: { width: `${stretchStepPct}%` }
+                      }
+                    )
                   }
                 )
               ] }),
@@ -9174,14 +10238,17 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
             children: [
               /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
                 /* @__PURE__ */ jsxs12("div", { children: [
-                  /* @__PURE__ */ jsxs12("div", { style: { fontSize: 13, fontWeight: 600 }, children: [
-                    "TVA Stomach Vacuum (",
-                    tvaRounds,
-                    " \xD7 ",
-                    tvaHoldSec,
-                    "s Hold \xB7 Wk ",
-                    protocolWeek,
-                    ")"
+                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }, children: [
+                    /* @__PURE__ */ jsxs12("span", { style: { fontSize: 13, fontWeight: 600 }, children: [
+                      "TVA Stomach Vacuum (",
+                      tvaRounds,
+                      " \xD7 ",
+                      tvaHoldSec,
+                      "s Hold \xB7 Wk ",
+                      protocolWeek,
+                      ")"
+                    ] }),
+                    /* @__PURE__ */ jsx12("span", { className: `somatic-status-pill somatic-mono ${tvaDoneToday ? "somatic-status-pill--complete" : "somatic-status-pill--pending"}`, children: tvaDoneToday ? "\u2713 Recorded today" : "Not recorded" })
                   ] }),
                   /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2 }, children: "Deep transverse abdominis bracing against visceral distension." })
                 ] }),
@@ -9189,14 +10256,33 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
                   "button",
                   {
                     type: "button",
-                    onClick: () => void onToggleHabit({ tva_vacuums_done: habitToday?.tva_vacuums_done ? 0 : 1 }).catch(() => {
+                    onClick: () => void onToggleHabit({ tva_vacuums_done: tvaDoneToday ? 0 : 1 }).catch(() => {
                     }),
-                    className: habitToday?.tva_vacuums_done ? "somatic-btn-primary" : "somatic-btn",
+                    className: tvaDoneToday ? "somatic-btn-primary" : "somatic-btn",
                     style: { minHeight: 36, padding: "5px 11px", fontSize: 11, flexShrink: 0 },
-                    children: habitToday?.tva_vacuums_done ? "Logged" : "Mark Done"
+                    children: tvaDoneToday ? "Logged" : "Mark Done"
                   }
                 )
               ] }),
+              /* @__PURE__ */ jsx12(
+                "div",
+                {
+                  role: "progressbar",
+                  "aria-label": "TVA vacuum progress",
+                  "aria-valuemin": 0,
+                  "aria-valuemax": 1,
+                  "aria-valuenow": tvaDoneToday ? 1 : 0,
+                  className: "somatic-progress-track",
+                  style: { height: 5 },
+                  children: /* @__PURE__ */ jsx12(
+                    "div",
+                    {
+                      className: `somatic-progress-fill ${tvaDoneToday ? "somatic-progress-fill--complete" : ""}`,
+                      style: { width: `${tvaDoneToday ? 100 : 0}%` }
+                    }
+                  )
+                }
+              ),
               /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 10 }, children: [
                 /* @__PURE__ */ jsx12(
                   "button",
@@ -9278,6 +10364,25 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
           ] })
         ] }),
         /* @__PURE__ */ jsx12("p", { style: { fontSize: 11, color: "var(--s-muted)", margin: "0 0 8px", lineHeight: 1.45 }, children: "Weekly activity volume combines the duration and intensity of logged sessions." }),
+        /* @__PURE__ */ jsx12(
+          "div",
+          {
+            role: "progressbar",
+            "aria-label": "Weekly MET-minute volume progress",
+            "aria-valuemin": 0,
+            "aria-valuemax": 1100,
+            "aria-valuenow": Math.min(1100, Math.round(weeklyMetMin)),
+            className: "somatic-progress-track",
+            style: { marginBottom: 8 },
+            children: /* @__PURE__ */ jsx12(
+              "div",
+              {
+                className: `somatic-progress-fill ${weeklyMetMin >= 430 && weeklyMetMin <= 1420 ? "somatic-progress-fill--complete" : ""}`,
+                style: { width: `${weeklyMetPct}%` }
+              }
+            )
+          }
+        ),
         /* @__PURE__ */ jsxs12("svg", { viewBox: "0 0 260 94", style: { width: "100%", height: 96 }, children: [
           /* @__PURE__ */ jsx12("path", { d: "M 20 22 Q 130 88 240 42", fill: "none", stroke: "var(--s-border)", strokeWidth: "3.5", strokeLinecap: "round" }),
           /* @__PURE__ */ jsx12("line", { x1: "77", y1: "15", x2: "77", y2: "76", stroke: "#656b63", strokeDasharray: "3 3", strokeWidth: "1" }),
@@ -11323,6 +12428,50 @@ function MindView({ state, onLogMood, onDeleteMood }) {
   ] });
 }
 
+// src/components/ToastBanner.tsx
+import { jsx as jsx18, jsxs as jsxs18 } from "react/jsx-runtime";
+function ToastBanner({ notice, onUndo, onDismiss }) {
+  if (!notice) return null;
+  return /* @__PURE__ */ jsxs18(
+    "div",
+    {
+      role: "status",
+      "aria-live": "polite",
+      className: `somatic-toast somatic-toast-${notice.tone}`,
+      children: [
+        /* @__PURE__ */ jsxs18("div", { className: "somatic-toast-copy", children: [
+          /* @__PURE__ */ jsxs18("div", { className: "somatic-toast-title", children: [
+            /* @__PURE__ */ jsx18(CheckIcon, { size: 15 }),
+            /* @__PURE__ */ jsx18("span", { children: notice.title })
+          ] }),
+          notice.detail && /* @__PURE__ */ jsx18("div", { className: "somatic-toast-detail", children: notice.detail })
+        ] }),
+        /* @__PURE__ */ jsxs18("div", { className: "somatic-toast-actions", children: [
+          notice.undo && /* @__PURE__ */ jsx18(
+            "button",
+            {
+              type: "button",
+              className: "somatic-toast-btn",
+              onClick: () => onUndo(notice.undo),
+              children: notice.undo.label
+            }
+          ),
+          /* @__PURE__ */ jsx18(
+            "button",
+            {
+              type: "button",
+              className: "somatic-toast-btn",
+              "aria-label": "Dismiss notification",
+              onClick: onDismiss,
+              children: "Dismiss"
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+
 // src/syncOutbox.ts
 var DB_NAME = "somatic_offline_db";
 var DB_VERSION = 1;
@@ -11469,7 +12618,7 @@ function flushSyncOutbox(sender) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment9, jsx as jsx18, jsxs as jsxs18 } from "react/jsx-runtime";
+import { Fragment as Fragment9, jsx as jsx19, jsxs as jsxs19 } from "react/jsx-runtime";
 var API_BASE = "/apps/somatic/api";
 var madridCalendar = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Madrid",
@@ -11517,6 +12666,19 @@ function App() {
   const [error, setError] = useState13(null);
   const [planError, setPlanError] = useState13(null);
   const [notice, setNotice] = useState13(null);
+  const noticeSeq = useRef10(0);
+  const showNotice = useCallback((next) => {
+    noticeSeq.current += 1;
+    setNotice({ ...next, id: noticeSeq.current });
+  }, []);
+  useEffect8(() => {
+    if (!notice) return;
+    const ms = notice.undo ? 6500 : 4500;
+    const timer = window.setTimeout(() => {
+      setNotice((cur) => cur?.id === notice.id ? null : cur);
+    }, ms);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const [outboxCount, setOutboxCount] = useState13(0);
   const [syncingOutbox, setSyncingOutbox] = useState13(false);
   const clampDate = useCallback(
@@ -11687,14 +12849,18 @@ function App() {
       });
       setOutboxCount(result.remaining);
       if (result.sent > 0) {
-        setNotice(`Synced ${result.sent} pending entr${result.sent === 1 ? "y" : "ies"}.`);
+        showNotice({
+          title: "Synced offline entries",
+          detail: `${result.sent} pending entr${result.sent === 1 ? "y" : "ies"} saved.`,
+          tone: "sage"
+        });
         await refresh();
       }
       if (result.lastError) setError(result.dropped ? "An entry could not be saved. " + result.lastError : "Sync is waiting for your gateway. " + result.lastError);
     } finally {
       setSyncingOutbox(false);
     }
-  }, [refresh, sendServerPost]);
+  }, [refresh, sendServerPost, showNotice]);
   useEffect8(() => {
     refreshOutboxCount().then(() => {
       flushOutboxQueue();
@@ -11720,6 +12886,8 @@ function App() {
         date: payload.date ?? selectedDate,
         mutation_id: mutationId
       };
+      const prevStrengthIds = new Set(snapshot?.strength_progress?.today_logs?.map((l) => l.id) ?? []);
+      const prevWorkoutIds = new Set(snapshot?.workouts_14d?.map((w) => w.id) ?? []);
       try {
         const json = await sendServerPost(endpoint, body);
         if (json.today === activeDate.current && selectedDate === activeDate.current) {
@@ -11728,31 +12896,86 @@ function App() {
           setError(null);
           void refreshPlan(activeWeek.current, selectedDate);
         }
-        const messages = {
-          food: "Meal saved",
-          workout: "Activity saved",
-          "strength/log": "Exercise saved",
-          measurements: "Measurements saved",
-          mood: "Check-in saved",
-          water: "Drink saved",
-          "labels/save": "Food label saved",
-          "labels/upload": "Photo saved for review"
-        };
-        setNotice(endpoint.endsWith("/delete") ? "Entry removed." : (messages[endpoint] ?? "Changes saved") + " \xB7 " + formatDisplayDate(selectedDate));
+        const dateLabel = formatDisplayDate(selectedDate);
+        if (endpoint === "strength/log") {
+          const exName = String(payload.exercise_name || payload.exercise_id || "Exercise");
+          const sets = Number(payload.sets_completed ?? 0);
+          const reps = Number(payload.reps ?? 0);
+          const weight = Number(payload.weight_kg ?? 0);
+          const rpe = payload.rpe !== void 0 ? ` \xB7 RPE ${payload.rpe}` : "";
+          const unit = payload.is_timed_sec ? "s" : "";
+          const weightTxt = weight > 0 ? `${weight} kg` : "BW";
+          const isUpdate = Boolean(payload.entry_id);
+          const createdLog = !isUpdate ? (json.strength_progress?.today_logs ?? []).find(
+            (l) => !prevStrengthIds.has(l.id) && l.exercise_id === payload.exercise_id
+          ) ?? (json.strength_progress?.today_logs ?? []).find((l) => l.exercise_id === payload.exercise_id) : void 0;
+          showNotice({
+            title: isUpdate ? `Updated ${exName}` : `Recorded ${exName}`,
+            detail: `${sets}\xD7${reps}${unit} @ ${weightTxt}${rpe} \xB7 ${dateLabel}`,
+            tone: "sage",
+            undo: createdLog ? { label: "Undo", endpoint: "workout/delete", payload: { id: createdLog.id } } : void 0
+          });
+        } else if (endpoint === "workout") {
+          const exLabel = EXERCISE_CATALOG.find((e) => e.id === payload.exercise_id)?.name ?? String(payload.modality || "Activity").replaceAll("_", " ");
+          const dur = Number(payload.duration_min ?? 0);
+          const createdWorkout = (json.workouts_14d ?? []).find((w) => !prevWorkoutIds.has(w.id));
+          showNotice({
+            title: `Recorded ${exLabel}`,
+            detail: `${dur > 0 ? `${dur} min \xB7 ` : ""}${dateLabel}`,
+            tone: "sage",
+            undo: createdWorkout ? { label: "Undo", endpoint: "workout/delete", payload: { id: createdWorkout.id } } : void 0
+          });
+        } else if (endpoint.endsWith("/delete")) {
+          showNotice({ title: "Entry removed", detail: dateLabel, tone: "amber" });
+        } else if (endpoint === "habits") {
+          let title = "Routine updated";
+          if ("morning_stretch_done" in payload || "stretch_steps" in payload) {
+            if (payload.morning_stretch_done) {
+              title = "Morning stretch completed (12/12)";
+            } else if (Array.isArray(payload.stretch_steps) && payload.stretch_steps.length > 0) {
+              title = `Stretch progress saved (${payload.stretch_steps.length}/12)`;
+            } else {
+              title = "Morning stretch cleared";
+            }
+          } else if ("tva_vacuums_done" in payload) {
+            title = payload.tva_vacuums_done ? "TVA vacuum recorded" : "TVA vacuum cleared";
+          } else if ("steps_count" in payload) {
+            title = `Steps updated (${Number(payload.steps_count).toLocaleString()})`;
+          } else if ("commute_to_work" in payload || "commute_to_home" in payload) {
+            title = "Commute leg updated";
+          } else if ("day_mode" in payload) {
+            title = `Day mode set to ${String(payload.day_mode).replaceAll("_", " ")}`;
+          }
+          showNotice({ title, detail: dateLabel, tone: "sage" });
+        } else {
+          const messages = {
+            food: "Meal saved",
+            measurements: "Measurements saved",
+            mood: "Check-in saved",
+            water: "Drink saved",
+            "labels/save": "Food label saved",
+            "labels/upload": "Photo saved for review"
+          };
+          showNotice({ title: messages[endpoint] ?? "Changes saved", detail: dateLabel, tone: "sage" });
+        }
         void refreshHistory();
       } catch (err) {
         if (isRetryableSyncError(err)) {
           await enqueueOutboxMutation(endpoint, body);
           const pending = await countOutboxMutations();
           setOutboxCount(pending);
-          setNotice(`Waiting to sync. Keep this page open until your gateway reconnects.`);
+          showNotice({
+            title: "Saved offline \u2014 waiting to sync",
+            detail: "Keep this page open until your gateway reconnects.",
+            tone: "amber"
+          });
           return;
         }
         setError(err instanceof Error ? err.message : "Request failed");
         throw err;
       }
     },
-    [refreshHistory, refreshPlan, selectedDate, sendServerPost]
+    [refreshHistory, refreshPlan, selectedDate, sendServerPost, showNotice, snapshot]
   );
   const postPlanAction = useCallback(
     async (endpoint, payload) => {
@@ -11775,10 +12998,10 @@ function App() {
           setPlan(json.plan);
           setPlanError(null);
         }
-        if (endpoint === "plan/log-meal") setNotice("Meal saved \xB7 " + formatDisplayDate(selectedDate));
+        if (endpoint === "plan/log-meal") showNotice({ title: "Meal saved", detail: formatDisplayDate(selectedDate), tone: "sage" });
         if (Array.isArray(json.shortfalls) && json.shortfalls.length > 0) {
           const names = json.shortfalls.map((s) => `${s.name || s.food_id || "Item"}${s.shortfall_grams ? ` (-${s.shortfall_grams}g)` : ""}`).slice(0, 3).join(", ");
-          setNotice(`Pantry low after logging: ${names || "check Plan \u2192 Pantry"}`);
+          showNotice({ title: "Pantry low after logging", detail: names || "Check Food \u2192 Pantry", tone: "amber" });
         }
         refreshHistory();
         return json;
@@ -11787,14 +13010,18 @@ function App() {
           await enqueueOutboxMutation(endpoint, body);
           const pending = await countOutboxMutations();
           setOutboxCount(pending);
-          setNotice(`Waiting to sync. Keep this page open until your gateway reconnects.`);
+          showNotice({
+            title: "Saved offline \u2014 waiting to sync",
+            detail: "Keep this page open until your gateway reconnects.",
+            tone: "amber"
+          });
           return { queued: true, outbox_count: pending };
         }
         setError(err instanceof Error ? err.message : "Request failed");
         throw err;
       }
     },
-    [refreshHistory, selectedDate, sendServerPost, weekNumber]
+    [refreshHistory, selectedDate, sendServerPost, showNotice, weekNumber]
   );
   const analyzeVision = useCallback(
     async (payload) => {
@@ -11846,15 +13073,15 @@ function App() {
   const nextUnloggedMeal = plannedMealsToday.find((m) => !m.logged_today);
   const canStepBack = selectedDate > APP_LAUNCH_DATE;
   const canStepForward = selectedDate < todayIso;
-  return /* @__PURE__ */ jsx18(SomaticThemeContext.Provider, { value: dark, children: /* @__PURE__ */ jsxs18("div", { style: themeVars, className: "somatic-root", children: [
-    /* @__PURE__ */ jsx18("style", { children: SOMATIC_CSS }),
-    /* @__PURE__ */ jsxs18("div", { className: "somatic-container", children: [
-      /* @__PURE__ */ jsxs18("header", { ref: pageTop, className: "somatic-header", children: [
-        /* @__PURE__ */ jsxs18("div", { className: "somatic-brand", children: [
-          /* @__PURE__ */ jsx18(BodyNavIcon, { size: 20 }),
+  return /* @__PURE__ */ jsx19(SomaticThemeContext.Provider, { value: dark, children: /* @__PURE__ */ jsxs19("div", { style: themeVars, className: "somatic-root", children: [
+    /* @__PURE__ */ jsx19("style", { children: SOMATIC_CSS }),
+    /* @__PURE__ */ jsxs19("div", { className: "somatic-container", children: [
+      /* @__PURE__ */ jsxs19("header", { ref: pageTop, className: "somatic-header", children: [
+        /* @__PURE__ */ jsxs19("div", { className: "somatic-brand", children: [
+          /* @__PURE__ */ jsx19(BodyNavIcon, { size: 20 }),
           " Somatic"
         ] }),
-        /* @__PURE__ */ jsx18("nav", { "aria-label": "Somatic sections", className: "somatic-desktop-nav", children: navItems.map(({ id, label, Icon }) => /* @__PURE__ */ jsxs18(
+        /* @__PURE__ */ jsx19("nav", { "aria-label": "Somatic sections", className: "somatic-desktop-nav", children: navItems.map(({ id, label, Icon }) => /* @__PURE__ */ jsxs19(
           "button",
           {
             type: "button",
@@ -11862,45 +13089,45 @@ function App() {
             "aria-current": tab === id || id === "signals" && tab === "body" ? "page" : void 0,
             onClick: () => navigate(id),
             children: [
-              /* @__PURE__ */ jsx18(Icon, { size: 15 }),
+              /* @__PURE__ */ jsx19(Icon, { size: 15 }),
               label
             ]
           },
           id
         )) }),
-        /* @__PURE__ */ jsx18("button", { type: "button", className: "somatic-icon-btn", onClick: () => setDark(!dark), "aria-label": "Switch color theme", children: dark ? /* @__PURE__ */ jsx18(SunThemeIcon, { size: 17 }) : /* @__PURE__ */ jsx18(MoonThemeIcon, { size: 17 }) })
+        /* @__PURE__ */ jsx19("button", { type: "button", className: "somatic-icon-btn", onClick: () => setDark(!dark), "aria-label": "Switch color theme", children: dark ? /* @__PURE__ */ jsx19(SunThemeIcon, { size: 17 }) : /* @__PURE__ */ jsx19(MoonThemeIcon, { size: 17 }) })
       ] }),
-      /* @__PURE__ */ jsxs18("div", { className: "somatic-page-heading", children: [
-        /* @__PURE__ */ jsx18("h1", { children: tab === "today" ? selectedDate === todayIso ? "Today" : "Day diary" : sectionName }),
-        /* @__PURE__ */ jsxs18("div", { className: "somatic-day-picker", children: [
-          /* @__PURE__ */ jsx18("button", { type: "button", "aria-label": "Previous day", disabled: !canStepBack, onClick: () => selectDate(shiftIsoDate(selectedDate, -1)), children: /* @__PURE__ */ jsx18(ChevronLeftIcon, { size: 15 }) }),
-          /* @__PURE__ */ jsx18("span", { children: formatDisplayDate(selectedDate) }),
-          /* @__PURE__ */ jsx18("button", { type: "button", "aria-label": "Next day", disabled: !canStepForward, onClick: () => selectDate(shiftIsoDate(selectedDate, 1)), children: /* @__PURE__ */ jsx18(ChevronRightIcon, { size: 15 }) })
+      /* @__PURE__ */ jsxs19("div", { className: "somatic-page-heading", children: [
+        /* @__PURE__ */ jsx19("h1", { children: tab === "today" ? selectedDate === todayIso ? "Today" : "Day diary" : sectionName }),
+        /* @__PURE__ */ jsxs19("div", { className: "somatic-day-picker", children: [
+          /* @__PURE__ */ jsx19("button", { type: "button", "aria-label": "Previous day", disabled: !canStepBack, onClick: () => selectDate(shiftIsoDate(selectedDate, -1)), children: /* @__PURE__ */ jsx19(ChevronLeftIcon, { size: 15 }) }),
+          /* @__PURE__ */ jsx19("span", { children: formatDisplayDate(selectedDate) }),
+          /* @__PURE__ */ jsx19("button", { type: "button", "aria-label": "Next day", disabled: !canStepForward, onClick: () => selectDate(shiftIsoDate(selectedDate, 1)), children: /* @__PURE__ */ jsx19(ChevronRightIcon, { size: 15 }) })
         ] }),
-        selectedDate !== todayIso && /* @__PURE__ */ jsx18("button", { className: "somatic-chip", onClick: () => selectDate(todayIso), children: "Back to today" })
+        selectedDate !== todayIso && /* @__PURE__ */ jsx19("button", { className: "somatic-chip", onClick: () => selectDate(todayIso), children: "Back to today" })
       ] }),
-      !state && !error && /* @__PURE__ */ jsx18("p", { role: "status", children: "Loading your diary\u2026" }),
-      error && /* @__PURE__ */ jsxs18("div", { role: "alert", className: "somatic-banner-rust", children: [
+      !state && !error && /* @__PURE__ */ jsx19("p", { role: "status", children: "Loading your diary\u2026" }),
+      error && /* @__PURE__ */ jsxs19("div", { role: "alert", className: "somatic-banner-rust", children: [
         error,
         " ",
-        /* @__PURE__ */ jsx18("button", { className: "somatic-chip", onClick: () => void refresh(), children: "Retry" })
+        /* @__PURE__ */ jsx19("button", { className: "somatic-chip", onClick: () => void refresh(), children: "Retry" })
       ] }),
-      planError && /* @__PURE__ */ jsxs18("div", { role: "alert", className: "somatic-banner-amber", children: [
+      planError && /* @__PURE__ */ jsxs19("div", { role: "alert", className: "somatic-banner-amber", children: [
         "Meal plan unavailable. ",
-        /* @__PURE__ */ jsx18("button", { className: "somatic-chip", onClick: () => void refreshPlan(weekNumber), children: "Retry plan" })
+        /* @__PURE__ */ jsx19("button", { className: "somatic-chip", onClick: () => void refreshPlan(weekNumber), children: "Retry plan" })
       ] }),
-      historyError && /* @__PURE__ */ jsxs18("div", { role: "alert", className: "somatic-banner-amber", children: [
+      historyError && /* @__PURE__ */ jsxs19("div", { role: "alert", className: "somatic-banner-amber", children: [
         "History unavailable. ",
-        /* @__PURE__ */ jsx18("button", { className: "somatic-chip", onClick: () => void refreshHistory(), children: "Retry history" })
+        /* @__PURE__ */ jsx19("button", { className: "somatic-chip", onClick: () => void refreshHistory(), children: "Retry history" })
       ] }),
-      outboxCount > 0 && /* @__PURE__ */ jsxs18("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-        /* @__PURE__ */ jsxs18("span", { className: "somatic-mono", style: { fontSize: 11 }, children: [
+      outboxCount > 0 && /* @__PURE__ */ jsxs19("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+        /* @__PURE__ */ jsxs19("span", { className: "somatic-mono", style: { fontSize: 11 }, children: [
           outboxCount,
           " ",
           outboxCount === 1 ? "entry" : "entries",
           " waiting to sync."
         ] }),
-        /* @__PURE__ */ jsx18(
+        /* @__PURE__ */ jsx19(
           "button",
           {
             type: "button",
@@ -11912,98 +13139,94 @@ function App() {
           }
         )
       ] }),
-      notice && /* @__PURE__ */ jsxs18("div", { role: "status", className: "somatic-save-notice somatic-banner-sage", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-        /* @__PURE__ */ jsx18("span", { children: notice }),
-        /* @__PURE__ */ jsx18("button", { type: "button", onClick: () => setNotice(null), className: "somatic-chip", style: { minHeight: 36 }, children: "Dismiss" })
-      ] }),
-      state && /* @__PURE__ */ jsxs18(Fragment9, { children: [
-        tab === "today" && /* @__PURE__ */ jsxs18("main", { className: "somatic-diary somatic-enter", children: [
-          /* @__PURE__ */ jsxs18("section", { className: "somatic-intake", children: [
-            /* @__PURE__ */ jsxs18("div", { className: "somatic-intake-head", children: [
-              /* @__PURE__ */ jsx18("h2", { children: "Daily intake" }),
-              /* @__PURE__ */ jsx18("button", { onClick: () => navigate("signals"), children: "View progress \u2192" })
+      state && /* @__PURE__ */ jsxs19(Fragment9, { children: [
+        tab === "today" && /* @__PURE__ */ jsxs19("main", { className: "somatic-diary somatic-enter", children: [
+          /* @__PURE__ */ jsxs19("section", { className: "somatic-intake", children: [
+            /* @__PURE__ */ jsxs19("div", { className: "somatic-intake-head", children: [
+              /* @__PURE__ */ jsx19("h2", { children: "Daily intake" }),
+              /* @__PURE__ */ jsx19("button", { onClick: () => navigate("signals"), children: "View progress \u2192" })
             ] }),
-            /* @__PURE__ */ jsxs18("div", { className: "somatic-energy", children: [
-              /* @__PURE__ */ jsx18("strong", { children: Math.round(kcalToday).toLocaleString() }),
-              /* @__PURE__ */ jsxs18("span", { children: [
+            /* @__PURE__ */ jsxs19("div", { className: "somatic-energy", children: [
+              /* @__PURE__ */ jsx19("strong", { children: Math.round(kcalToday).toLocaleString() }),
+              /* @__PURE__ */ jsxs19("span", { children: [
                 " / ",
                 state.diagnostics.targets.kcal.toLocaleString(),
                 " kcal"
               ] })
             ] }),
-            /* @__PURE__ */ jsx18("progress", { "aria-label": "Calories logged", value: kcalToday, max: state.diagnostics.targets.kcal }),
-            /* @__PURE__ */ jsxs18("div", { className: "somatic-stat-row", children: [
-              /* @__PURE__ */ jsxs18("div", { children: [
-                /* @__PURE__ */ jsx18("span", { children: "Protein" }),
-                /* @__PURE__ */ jsxs18("strong", { children: [
+            /* @__PURE__ */ jsx19("progress", { "aria-label": "Calories logged", value: kcalToday, max: state.diagnostics.targets.kcal }),
+            /* @__PURE__ */ jsxs19("div", { className: "somatic-stat-row", children: [
+              /* @__PURE__ */ jsxs19("div", { children: [
+                /* @__PURE__ */ jsx19("span", { children: "Protein" }),
+                /* @__PURE__ */ jsxs19("strong", { children: [
                   Math.round(proteinToday),
                   " g"
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs18("div", { children: [
-                /* @__PURE__ */ jsx18("span", { children: "Water" }),
-                /* @__PURE__ */ jsxs18("strong", { children: [
+              /* @__PURE__ */ jsxs19("div", { children: [
+                /* @__PURE__ */ jsx19("span", { children: "Water" }),
+                /* @__PURE__ */ jsxs19("strong", { children: [
                   Number((waterMl / 1e3).toFixed(2)),
                   " L"
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs18("div", { children: [
-                /* @__PURE__ */ jsx18("span", { children: "Activity" }),
-                /* @__PURE__ */ jsxs18("strong", { children: [
+              /* @__PURE__ */ jsxs19("div", { children: [
+                /* @__PURE__ */ jsx19("span", { children: "Activity" }),
+                /* @__PURE__ */ jsxs19("strong", { children: [
                   workoutsToday.reduce((n, w) => n + w.duration_min, 0),
                   " min"
                 ] })
               ] })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs18("section", { className: "somatic-action-section", children: [
-            /* @__PURE__ */ jsx18("h2", { children: "Add to your diary" }),
-            /* @__PURE__ */ jsxs18("div", { className: "somatic-action-grid", children: [
-              /* @__PURE__ */ jsxs18("button", { onClick: () => openQuickSheet("manual"), children: [
-                /* @__PURE__ */ jsx18(PlateMealIcon, { size: 22 }),
+          /* @__PURE__ */ jsxs19("section", { className: "somatic-action-section", children: [
+            /* @__PURE__ */ jsx19("h2", { children: "Add to your diary" }),
+            /* @__PURE__ */ jsxs19("div", { className: "somatic-action-grid", children: [
+              /* @__PURE__ */ jsxs19("button", { onClick: () => openQuickSheet("manual"), children: [
+                /* @__PURE__ */ jsx19(PlateMealIcon, { size: 22 }),
                 "Log food"
               ] }),
-              /* @__PURE__ */ jsxs18("button", { onClick: () => openQuickSheet("photo"), children: [
-                /* @__PURE__ */ jsx18(CameraUploadIcon, { size: 22 }),
+              /* @__PURE__ */ jsxs19("button", { onClick: () => openQuickSheet("photo"), children: [
+                /* @__PURE__ */ jsx19(CameraUploadIcon, { size: 22 }),
                 "Meal photo"
               ] }),
-              /* @__PURE__ */ jsxs18("button", { onClick: () => navigate("train"), children: [
-                /* @__PURE__ */ jsx18(TrainNavIcon, { size: 22 }),
+              /* @__PURE__ */ jsxs19("button", { onClick: () => navigate("train"), children: [
+                /* @__PURE__ */ jsx19(TrainNavIcon, { size: 22 }),
                 "Log activity"
               ] }),
-              /* @__PURE__ */ jsxs18("button", { onClick: () => openQuickSheet("water"), children: [
-                /* @__PURE__ */ jsx18(WaterDropIcon, { size: 22 }),
+              /* @__PURE__ */ jsxs19("button", { onClick: () => openQuickSheet("water"), children: [
+                /* @__PURE__ */ jsx19(WaterDropIcon, { size: 22 }),
                 "Log water"
               ] })
             ] })
           ] }),
-          nextUnloggedMeal && /* @__PURE__ */ jsxs18("button", { className: "somatic-next-meal", onClick: () => openQuickSheet("blueprint"), children: [
-            /* @__PURE__ */ jsx18(CalendarIcon, { size: 20 }),
-            /* @__PURE__ */ jsxs18("span", { children: [
-              /* @__PURE__ */ jsxs18("small", { children: [
+          nextUnloggedMeal && /* @__PURE__ */ jsxs19("button", { className: "somatic-next-meal", onClick: () => openQuickSheet("blueprint"), children: [
+            /* @__PURE__ */ jsx19(CalendarIcon, { size: 20 }),
+            /* @__PURE__ */ jsxs19("span", { children: [
+              /* @__PURE__ */ jsxs19("small", { children: [
                 "Next planned meal \xB7 ",
                 nextUnloggedMeal.meal_slot.replaceAll("_", " ")
               ] }),
-              /* @__PURE__ */ jsx18("strong", { children: nextUnloggedMeal.title })
+              /* @__PURE__ */ jsx19("strong", { children: nextUnloggedMeal.title })
             ] }),
-            /* @__PURE__ */ jsx18(ChevronRightIcon, { size: 18 })
+            /* @__PURE__ */ jsx19(ChevronRightIcon, { size: 18 })
           ] }),
-          /* @__PURE__ */ jsx18(DayJournal, { state, onRemove: (endpoint, id) => postMutation(endpoint, { id }) }),
-          /* @__PURE__ */ jsxs18("button", { className: "somatic-btn", onClick: () => navigate("body"), children: [
-            /* @__PURE__ */ jsx18(BodyNavIcon, { size: 18 }),
+          /* @__PURE__ */ jsx19(DayJournal, { state, onRemove: (endpoint, id) => postMutation(endpoint, { id }) }),
+          /* @__PURE__ */ jsxs19("button", { className: "somatic-btn", onClick: () => navigate("body"), children: [
+            /* @__PURE__ */ jsx19(BodyNavIcon, { size: 18 }),
             " Explore body map"
           ] })
         ] }),
-        tab === "body" && /* @__PURE__ */ jsxs18("section", { className: "somatic-card somatic-map-panel somatic-enter", children: [
-          /* @__PURE__ */ jsx18("button", { className: "somatic-chip", onClick: () => navigate("signals"), children: "\u2190 Progress" }),
-          /* @__PURE__ */ jsx18("h2", { className: "somatic-serif", children: workoutsToday.length ? "Activity on this day" : "Training history" }),
-          /* @__PURE__ */ jsx18("p", { children: workoutsToday.length ? "Green highlights show the muscles in your logged sessions. Rotate the figure and tap a muscle for its history." : "No sessions logged for this day. Tap a muscle to see whether you trained it this week." }),
-          /* @__PURE__ */ jsx18("button", { className: "somatic-btn", onClick: () => navigate("train"), children: "Log an activity" }),
-          /* @__PURE__ */ jsxs18("p", { className: "somatic-help", children: [
+        tab === "body" && /* @__PURE__ */ jsxs19("section", { className: "somatic-card somatic-map-panel somatic-enter", children: [
+          /* @__PURE__ */ jsx19("button", { className: "somatic-chip", onClick: () => navigate("signals"), children: "\u2190 Progress" }),
+          /* @__PURE__ */ jsx19("h2", { className: "somatic-serif", children: workoutsToday.length ? "Activity on this day" : "Training history" }),
+          /* @__PURE__ */ jsx19("p", { children: workoutsToday.length ? "Green highlights show the muscles in your logged sessions. Rotate the figure and tap a muscle for its history." : "No sessions logged for this day. Tap a muscle to see whether you trained it this week." }),
+          /* @__PURE__ */ jsx19("button", { className: "somatic-btn", onClick: () => navigate("train"), children: "Log an activity" }),
+          /* @__PURE__ */ jsxs19("p", { className: "somatic-help", children: [
             latestMeas ? "Measurement from " + formatDisplayDate(latestMeas.date) : "Showing your profile baseline",
             " \xB7 illustrative body map"
           ] }),
-          /* @__PURE__ */ jsx18(
+          /* @__PURE__ */ jsx19(
             SomaticFigureSvg,
             {
               weightKg: latestMeas?.weight_kg ?? state.profile.baseline_weight_kg,
@@ -12027,15 +13250,15 @@ function App() {
             }
           )
         ] }),
-        tab === "plan" && /* @__PURE__ */ jsxs18(Fragment9, { children: [
-          /* @__PURE__ */ jsxs18("div", { className: "somatic-section-actions", children: [
-            /* @__PURE__ */ jsx18("button", { className: "somatic-btn-primary", onClick: () => openQuickSheet("manual"), children: "Log food" }),
-            /* @__PURE__ */ jsxs18("button", { className: "somatic-btn", onClick: () => openQuickSheet("photo"), children: [
-              /* @__PURE__ */ jsx18(CameraUploadIcon, { size: 17 }),
+        tab === "plan" && /* @__PURE__ */ jsxs19(Fragment9, { children: [
+          /* @__PURE__ */ jsxs19("div", { className: "somatic-section-actions", children: [
+            /* @__PURE__ */ jsx19("button", { className: "somatic-btn-primary", onClick: () => openQuickSheet("manual"), children: "Log food" }),
+            /* @__PURE__ */ jsxs19("button", { className: "somatic-btn", onClick: () => openQuickSheet("photo"), children: [
+              /* @__PURE__ */ jsx19(CameraUploadIcon, { size: 17 }),
               " Meal photo"
             ] })
           ] }),
-          /* @__PURE__ */ jsx18(
+          /* @__PURE__ */ jsx19(
             PlanView,
             {
               plan,
@@ -12068,7 +13291,7 @@ function App() {
             }
           )
         ] }),
-        tab === "train" && /* @__PURE__ */ jsx18(
+        tab === "train" && /* @__PURE__ */ jsx19(
           TrainView,
           {
             state,
@@ -12079,16 +13302,16 @@ function App() {
           },
           state.today
         ),
-        tab === "signals" && /* @__PURE__ */ jsxs18(Fragment9, { children: [
-          /* @__PURE__ */ jsxs18("button", { className: "somatic-next-meal", onClick: () => navigate("body"), children: [
-            /* @__PURE__ */ jsx18(BodyNavIcon, { size: 22 }),
-            /* @__PURE__ */ jsxs18("span", { children: [
-              /* @__PURE__ */ jsx18("strong", { children: "Body map" }),
-              /* @__PURE__ */ jsx18("small", { children: "Measurements and muscles trained" })
+        tab === "signals" && /* @__PURE__ */ jsxs19(Fragment9, { children: [
+          /* @__PURE__ */ jsxs19("button", { className: "somatic-next-meal", onClick: () => navigate("body"), children: [
+            /* @__PURE__ */ jsx19(BodyNavIcon, { size: 22 }),
+            /* @__PURE__ */ jsxs19("span", { children: [
+              /* @__PURE__ */ jsx19("strong", { children: "Body map" }),
+              /* @__PURE__ */ jsx19("small", { children: "Measurements and muscles trained" })
             ] }),
-            /* @__PURE__ */ jsx18(ChevronRightIcon, { size: 18 })
+            /* @__PURE__ */ jsx19(ChevronRightIcon, { size: 18 })
           ] }),
-          /* @__PURE__ */ jsx18(
+          /* @__PURE__ */ jsx19(
             SignalsView,
             {
               state,
@@ -12104,7 +13327,7 @@ function App() {
             }
           )
         ] }),
-        tab === "mind" && /* @__PURE__ */ jsx18(
+        tab === "mind" && /* @__PURE__ */ jsx19(
           MindView,
           {
             state,
@@ -12114,9 +13337,9 @@ function App() {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsx18("nav", { className: "somatic-mobile-bar", "aria-label": "Somatic sections", children: /* @__PURE__ */ jsx18("div", { className: "somatic-mobile-bar-inner", children: navItems.map(({ id, label, Icon }) => {
+    /* @__PURE__ */ jsx19("nav", { className: "somatic-mobile-bar", "aria-label": "Somatic sections", children: /* @__PURE__ */ jsx19("div", { className: "somatic-mobile-bar-inner", children: navItems.map(({ id, label, Icon }) => {
       const active = tab === id || id === "signals" && tab === "body";
-      return /* @__PURE__ */ jsxs18(
+      return /* @__PURE__ */ jsxs19(
         "button",
         {
           type: "button",
@@ -12124,14 +13347,26 @@ function App() {
           onClick: () => navigate(id),
           className: `somatic-nav-item ${active ? "somatic-nav-item-active" : ""}`,
           children: [
-            /* @__PURE__ */ jsx18(Icon, { size: 20 }),
+            /* @__PURE__ */ jsx19(Icon, { size: 20 }),
             label
           ]
         },
         id
       );
     }) }) }),
-    fabOpen && state && /* @__PURE__ */ jsx18(
+    /* @__PURE__ */ jsx19(
+      ToastBanner,
+      {
+        notice,
+        onUndo: (undoAction) => {
+          setNotice(null);
+          void postMutation(undoAction.endpoint, undoAction.payload).catch(() => {
+          });
+        },
+        onDismiss: () => setNotice(null)
+      }
+    ),
+    fabOpen && state && /* @__PURE__ */ jsx19(
       CameraQuickSheet,
       {
         open: fabOpen,

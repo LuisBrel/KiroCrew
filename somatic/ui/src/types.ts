@@ -52,6 +52,7 @@ export interface StrengthLogEntry {
   id: string
   workout_id?: string | null
   date: string
+  created_at?: string
   workout_day: string
   exercise_id: string
   exercise_name: string
@@ -75,6 +76,7 @@ export interface StrengthGoalProgress {
 
 export interface StrengthProgressSummary {
   last_by_exercise: Record<string, StrengthLogEntry>
+  prev_by_exercise?: Record<string, StrengthLogEntry>
   pr_by_exercise: Record<string, { max_weight_kg: number; best_reps_at_max: number; est_1rm_kg: number; date: string }>
   today_logs: StrengthLogEntry[]
   today_logged_ids: string[]

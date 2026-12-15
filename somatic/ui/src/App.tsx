@@ -9,6 +9,7 @@ import PlanView from './components/PlanView'
 import TrainView from './components/TrainView'
 import SignalsView from './components/SignalsView'
 import MindView from './components/MindView'
+import ToastBanner, { ToastNotice } from './components/ToastBanner'
 import {
   BodyNavIcon,
   CalendarIcon,
@@ -25,6 +26,7 @@ import {
   WaterDropIcon,
 } from './components/SomaticIcons'
 import { APP_LAUNCH_DATE, HistoryDaySummary, PlanPayload, SomaticState, VisionAnalysisResponse, VisionRequest, formatDisplayDate } from './types'
+import { EXERCISE_CATALOG } from './workoutProgram'
 import {
   countOutboxMutations,
   enqueueOutboxMutation,
@@ -82,7 +84,20 @@ export default function App() {
   const [prefillFoodId, setPrefillFoodId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [planError, setPlanError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<ToastNotice | null>(null)
+  const noticeSeq = useRef(0)
+  const showNotice = useCallback((next: Omit<ToastNotice, 'id'>) => {
+    noticeSeq.current += 1
+    setNotice({ ...next, id: noticeSeq.current })
+  }, [])
+  useEffect(() => {
+    if (!notice) return
+    const ms = notice.undo ? 6500 : 4500
+    const timer = window.setTimeout(() => {
+      setNotice((cur) => (cur?.id === notice.id ? null : cur))
+    }, ms)
+    return () => window.clearTimeout(timer)
+  }, [notice])
   const [outboxCount, setOutboxCount] = useState<number>(0)
   const [syncingOutbox, setSyncingOutbox] = useState<boolean>(false)
 
@@ -264,7 +279,11 @@ export default function App() {
       })
       setOutboxCount(result.remaining)
       if (result.sent > 0) {
-        setNotice(`Synced ${result.sent} pending entr${result.sent === 1 ? 'y' : 'ies'}.`)
+        showNotice({
+          title: 'Synced offline entries',
+          detail: `${result.sent} pending entr${result.sent === 1 ? 'y' : 'ies'} saved.`,
+          tone: 'sage',
+        })
         await refresh()
       }
       if (result.lastError) setError(result.dropped
@@ -273,7 +292,7 @@ export default function App() {
     } finally {
       setSyncingOutbox(false)
     }
-  }, [refresh, sendServerPost])
+  }, [refresh, sendServerPost, showNotice])
 
   useEffect(() => {
     refreshOutboxCount().then(() => {
@@ -300,6 +319,8 @@ export default function App() {
         date: payload.date ?? selectedDate,
         mutation_id: mutationId,
       }
+      const prevStrengthIds = new Set(snapshot?.strength_progress?.today_logs?.map((l) => l.id) ?? [])
+      const prevWorkoutIds = new Set(snapshot?.workouts_14d?.map((w) => w.id) ?? [])
       try {
         const json = await sendServerPost<SomaticState>(endpoint, body)
         if (json.today === activeDate.current && selectedDate === activeDate.current) {
@@ -308,25 +329,90 @@ export default function App() {
           setError(null)
           void refreshPlan(activeWeek.current, selectedDate)
         }
-        const messages: Record<string, string> = {
-          food: 'Meal saved', workout: 'Activity saved', 'strength/log': 'Exercise saved', measurements: 'Measurements saved',
-          mood: 'Check-in saved', water: 'Drink saved', 'labels/save': 'Food label saved', 'labels/upload': 'Photo saved for review',
+        const dateLabel = formatDisplayDate(selectedDate)
+        if (endpoint === 'strength/log') {
+          const exName = String(payload.exercise_name || payload.exercise_id || 'Exercise')
+          const sets = Number(payload.sets_completed ?? 0)
+          const reps = Number(payload.reps ?? 0)
+          const weight = Number(payload.weight_kg ?? 0)
+          const rpe = payload.rpe !== undefined ? ` · RPE ${payload.rpe}` : ''
+          const unit = payload.is_timed_sec ? 's' : ''
+          const weightTxt = weight > 0 ? `${weight} kg` : 'BW'
+          const isUpdate = Boolean(payload.entry_id)
+          const createdLog = !isUpdate
+            ? (json.strength_progress?.today_logs ?? []).find(
+                (l) => !prevStrengthIds.has(l.id) && l.exercise_id === payload.exercise_id,
+              ) ?? (json.strength_progress?.today_logs ?? []).find((l) => l.exercise_id === payload.exercise_id)
+            : undefined
+          showNotice({
+            title: isUpdate ? `Updated ${exName}` : `Recorded ${exName}`,
+            detail: `${sets}×${reps}${unit} @ ${weightTxt}${rpe} · ${dateLabel}`,
+            tone: 'sage',
+            undo: createdLog ? { label: 'Undo', endpoint: 'workout/delete', payload: { id: createdLog.id } } : undefined,
+          })
+        } else if (endpoint === 'workout') {
+          const exLabel =
+            EXERCISE_CATALOG.find((e) => e.id === payload.exercise_id)?.name ??
+            String(payload.modality || 'Activity').replaceAll('_', ' ')
+          const dur = Number(payload.duration_min ?? 0)
+          const createdWorkout = (json.workouts_14d ?? []).find((w) => !prevWorkoutIds.has(w.id))
+          showNotice({
+            title: `Recorded ${exLabel}`,
+            detail: `${dur > 0 ? `${dur} min · ` : ''}${dateLabel}`,
+            tone: 'sage',
+            undo: createdWorkout ? { label: 'Undo', endpoint: 'workout/delete', payload: { id: createdWorkout.id } } : undefined,
+          })
+        } else if (endpoint.endsWith('/delete')) {
+          showNotice({ title: 'Entry removed', detail: dateLabel, tone: 'amber' })
+        } else if (endpoint === 'habits') {
+          let title = 'Routine updated'
+          if ('morning_stretch_done' in payload || 'stretch_steps' in payload) {
+            if (payload.morning_stretch_done) {
+              title = 'Morning stretch completed (12/12)'
+            } else if (Array.isArray(payload.stretch_steps) && payload.stretch_steps.length > 0) {
+              title = `Stretch progress saved (${payload.stretch_steps.length}/12)`
+            } else {
+              title = 'Morning stretch cleared'
+            }
+          } else if ('tva_vacuums_done' in payload) {
+            title = payload.tva_vacuums_done ? 'TVA vacuum recorded' : 'TVA vacuum cleared'
+          } else if ('steps_count' in payload) {
+            title = `Steps updated (${Number(payload.steps_count).toLocaleString()})`
+          } else if ('commute_to_work' in payload || 'commute_to_home' in payload) {
+            title = 'Commute leg updated'
+          } else if ('day_mode' in payload) {
+            title = `Day mode set to ${String(payload.day_mode).replaceAll('_', ' ')}`
+          }
+          showNotice({ title, detail: dateLabel, tone: 'sage' })
+        } else {
+          const messages: Record<string, string> = {
+            food: 'Meal saved',
+            measurements: 'Measurements saved',
+            mood: 'Check-in saved',
+            water: 'Drink saved',
+            'labels/save': 'Food label saved',
+            'labels/upload': 'Photo saved for review',
+          }
+          showNotice({ title: messages[endpoint] ?? 'Changes saved', detail: dateLabel, tone: 'sage' })
         }
-        setNotice(endpoint.endsWith('/delete') ? 'Entry removed.' : (messages[endpoint] ?? 'Changes saved') + ' · ' + formatDisplayDate(selectedDate))
         void refreshHistory()
       } catch (err) {
         if (isRetryableSyncError(err)) {
           await enqueueOutboxMutation(endpoint, body)
           const pending = await countOutboxMutations()
           setOutboxCount(pending)
-          setNotice(`Waiting to sync. Keep this page open until your gateway reconnects.`)
+          showNotice({
+            title: 'Saved offline — waiting to sync',
+            detail: 'Keep this page open until your gateway reconnects.',
+            tone: 'amber',
+          })
           return
         }
         setError(err instanceof Error ? err.message : 'Request failed')
         throw err
       }
     },
-    [refreshHistory, refreshPlan, selectedDate, sendServerPost],
+    [refreshHistory, refreshPlan, selectedDate, sendServerPost, showNotice, snapshot],
   )
 
   const postPlanAction = useCallback(
@@ -350,13 +436,13 @@ export default function App() {
           setPlan(json.plan)
           setPlanError(null)
         }
-        if (endpoint === 'plan/log-meal') setNotice('Meal saved · ' + formatDisplayDate(selectedDate))
+        if (endpoint === 'plan/log-meal') showNotice({ title: 'Meal saved', detail: formatDisplayDate(selectedDate), tone: 'sage' })
         if (Array.isArray(json.shortfalls) && json.shortfalls.length > 0) {
           const names = (json.shortfalls as Array<{ food_id?: string; name?: string; shortfall_grams?: number }>)
             .map((s) => `${s.name || s.food_id || 'Item'}${s.shortfall_grams ? ` (-${s.shortfall_grams}g)` : ''}`)
             .slice(0, 3)
             .join(', ')
-          setNotice(`Pantry low after logging: ${names || 'check Plan → Pantry'}`)
+          showNotice({ title: 'Pantry low after logging', detail: names || 'Check Food → Pantry', tone: 'amber' })
         }
         refreshHistory()
         return json
@@ -365,14 +451,18 @@ export default function App() {
           await enqueueOutboxMutation(endpoint, body)
           const pending = await countOutboxMutations()
           setOutboxCount(pending)
-          setNotice(`Waiting to sync. Keep this page open until your gateway reconnects.`)
+          showNotice({
+            title: 'Saved offline — waiting to sync',
+            detail: 'Keep this page open until your gateway reconnects.',
+            tone: 'amber',
+          })
           return { queued: true, outbox_count: pending }
         }
         setError(err instanceof Error ? err.message : 'Request failed')
         throw err
       }
     },
-    [refreshHistory, selectedDate, sendServerPost, weekNumber],
+    [refreshHistory, selectedDate, sendServerPost, showNotice, weekNumber],
   )
 
   const analyzeVision = useCallback(
@@ -474,14 +564,6 @@ export default function App() {
               style={{ minHeight: 36 }}
             >
               {syncingOutbox ? 'Syncing…' : 'Retry Sync'}
-            </button>
-          </div>
-        )}
-        {notice && (
-          <div role="status" className="somatic-save-notice somatic-banner-sage" style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span>{notice}</span>
-            <button type="button" onClick={() => setNotice(null)} className="somatic-chip" style={{ minHeight: 36 }}>
-              Dismiss
             </button>
           </div>
         )}
@@ -633,6 +715,15 @@ export default function App() {
           })}
         </div>
       </nav>
+
+      <ToastBanner
+        notice={notice}
+        onUndo={(undoAction) => {
+          setNotice(null)
+          void postMutation(undoAction.endpoint, undoAction.payload).catch(() => {})
+        }}
+        onDismiss={() => setNotice(null)}
+      />
 
       {fabOpen && state && <CameraQuickSheet key={selectedDate}
         open={fabOpen}

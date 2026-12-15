@@ -258,3 +258,133 @@ def test_planned_log_undo_restores_pantry_only_once(api: SomaticClient, db_conn:
             "id": repeat["food_log_id"], "mutation_id": mutation,
         }).status == 200
     assert db_conn.execute(query).fetchone()[0] == starting
+
+
+def test_strength_log_prev_memory_aggregation_edit_and_delete(
+    api: SomaticClient, db_conn: sqlite3.Connection,
+) -> None:
+    prior_day = "2026-11-27"
+    today = "2026-11-29"
+
+    prior_res = api.request("POST", f"{API_PREFIX}/strength/log", {
+        "date": prior_day,
+        "workout_day": "day_1",
+        "exercise_id": "bench_press",
+        "exercise_name": "Barbell Bench Press",
+        "sets_completed": 4,
+        "reps": 8,
+        "weight_kg": 42,
+        "rpe": 8,
+        "set_details": [{"set": i + 1, "weight_kg": 42, "reps": 8, "done": True} for i in range(4)],
+        "duration_min": 7,
+        "met_value": 5.4,
+        "mutation_id": "str-prior",
+    })
+    assert prior_res.status == 200
+
+    first_today = api.request("POST", f"{API_PREFIX}/strength/log", {
+        "date": today,
+        "workout_day": "day_1",
+        "exercise_id": "bench_press",
+        "exercise_name": "Barbell Bench Press",
+        "sets_completed": 2,
+        "reps": 9,
+        "weight_kg": 44,
+        "rpe": 8,
+        "set_details": [
+            {"set": 1, "weight_kg": 44, "reps": 9, "done": True},
+            {"set": 2, "weight_kg": 44, "reps": 9, "done": True},
+        ],
+        "duration_min": 7,
+        "met_value": 5.4,
+        "mutation_id": "str-today-1",
+    })
+    assert first_today.status == 200
+    sp1 = first_today.json()["strength_progress"]
+    assert sp1["prev_by_exercise"]["bench_press"]["weight_kg"] == 42.0
+    assert sp1["prev_by_exercise"]["bench_press"]["date"] == prior_day
+    assert len(sp1["today_logs"]) == 1
+    entry_id = sp1["today_logs"][0]["id"]
+
+    # Second batch on the same day sums sets in parent workout_sessions without double-counting duration
+    second_today = api.request("POST", f"{API_PREFIX}/strength/log", {
+        "date": today,
+        "workout_day": "day_1",
+        "exercise_id": "bench_press",
+        "exercise_name": "Barbell Bench Press",
+        "sets_completed": 2,
+        "reps": 8,
+        "weight_kg": 46,
+        "rpe": 9,
+        "set_details": [
+            {"set": 1, "weight_kg": 46, "reps": 8, "done": True},
+            {"set": 2, "weight_kg": 46, "reps": 8, "done": True},
+        ],
+        "duration_min": 7,
+        "met_value": 5.4,
+        "mutation_id": "str-today-2",
+    })
+    assert second_today.status == 200
+    today_workouts = [w for w in second_today.json()["workouts_14d"] if w["date"] == today]
+    assert len(today_workouts) == 1
+    assert today_workouts[0]["duration_min"] == 7
+    assert today_workouts[0]["exercises"][0]["sets"] == 4
+    assert today_workouts[0]["exercises"][0]["weight_kg"] == 46.0
+
+    # In-place update via entry_id updates row without creating a 3rd today log
+    edit_res = api.request("POST", f"{API_PREFIX}/strength/log", {
+        "date": today,
+        "entry_id": entry_id,
+        "workout_day": "day_1",
+        "exercise_id": "bench_press",
+        "exercise_name": "Barbell Bench Press",
+        "sets_completed": 3,
+        "reps": 10,
+        "weight_kg": 48,
+        "rpe": 8,
+        "set_details": [
+            {"set": 1, "weight_kg": 48, "reps": 10, "done": True},
+            {"set": 2, "weight_kg": 48, "reps": 9, "done": True},
+            {"set": 3, "weight_kg": 48, "reps": 8, "done": True},
+        ],
+        "duration_min": 7,
+        "met_value": 5.4,
+        "mutation_id": "str-today-edit",
+    })
+    assert edit_res.status == 200
+    sp_edited = edit_res.json()["strength_progress"]
+    assert len(sp_edited["today_logs"]) == 2
+    edited_row = next(r for r in sp_edited["today_logs"] if r["id"] == entry_id)
+    assert edited_row["sets_completed"] == 3
+    assert edited_row["weight_kg"] == 48.0
+    assert len(edited_row["set_details"]) == 3
+    assert sp_edited["goals"]["bench_press"]["current_kg"] == 48.0
+
+    # Non-existent entry_id returns 404 without consuming mutation_id
+    missing_res = api.request("POST", f"{API_PREFIX}/strength/log", {
+        "date": today,
+        "entry_id": "str_does_not_exist",
+        "workout_day": "day_1",
+        "exercise_id": "bench_press",
+        "exercise_name": "Barbell Bench Press",
+        "sets_completed": 1,
+        "reps": 8,
+        "weight_kg": 42,
+        "rpe": 8,
+        "mutation_id": "str-missing",
+    })
+    assert missing_res.status == 404
+    assert db_conn.execute(
+        "SELECT COUNT(*) FROM sync_applied_mutations WHERE mutation_id = 'str-missing'",
+    ).fetchone()[0] == 0
+
+    # Deleting both str_* rows cleans up parent workout_sessions cleanly
+    for idx, log_row in enumerate(sp_edited["today_logs"]):
+        del_res = api.request("POST", f"{API_PREFIX}/workout/delete", {
+            "date": today,
+            "id": log_row["id"],
+            "mutation_id": f"str-del-{idx}",
+        })
+        assert del_res.status == 200
+    assert [w for w in del_res.json()["workouts_14d"] if w["date"] == today] == []
+

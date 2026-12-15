@@ -311,10 +311,117 @@ export const SOMATIC_CSS = `
 }
 .somatic-set-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto minmax(0, 1fr) 54px;
+  grid-template-columns: 28px minmax(0, 1fr) auto minmax(0, 1fr) 50px 28px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 11px;
+}
+.somatic-set-row .somatic-input {
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: center;
+  min-height: 36px;
+}
+.somatic-stepper {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: stretch;
+  min-height: 40px;
+  border: 1px solid var(--s-border);
+  border-radius: 12px;
+  background: var(--s-bg);
+  overflow: hidden;
+}
+.somatic-stepper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--s-ink);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0;
+  min-height: 38px;
+  cursor: pointer;
+}
+.somatic-stepper-btn:hover {
+  background: var(--s-surface);
+}
+.somatic-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.somatic-stepper-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--s-border);
+  background: transparent;
+  color: var(--s-ink);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 2px;
+  outline: none;
+}
+.somatic-stepper-input:focus {
+  background: rgba(75, 99, 68, 0.08);
+}
+.somatic-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--s-border);
+  overflow: hidden;
+}
+.somatic-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--s-amber);
+  transition: width 220ms ease-out, background-color 220ms ease-out;
+}
+.somatic-progress-fill--complete {
+  background: var(--s-sage);
+}
+.somatic-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--s-border);
+  white-space: nowrap;
+}
+.somatic-status-pill--pending {
+  background: var(--s-bg);
+  color: var(--s-muted);
+}
+.somatic-status-pill--partial {
+  background: rgba(196, 108, 39, 0.14);
+  border-color: rgba(196, 108, 39, 0.45);
+  color: var(--s-amber);
+}
+.somatic-status-pill--complete {
+  background: rgba(75, 99, 68, 0.16);
+  border-color: rgba(75, 99, 68, 0.45);
+  color: var(--s-sage);
+}
+.somatic-recorded-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(75, 99, 68, 0.35);
+  background: rgba(75, 99, 68, 0.07);
+}
+.somatic-day-summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 .somatic-alt-row {
   display: flex;
@@ -1114,11 +1221,81 @@ export const SOMATIC_CSS = `
 .somatic-progress-group summary { font-weight: 600; font-size: 15px; cursor: pointer; padding: 16px 0; }
 .somatic-progress-group[open] { padding-bottom: 12px; }
 .somatic-progress-group > div { margin-block: 8px; }
-.somatic-save-notice { position: sticky; top: 4px; z-index: 4; }
+.somatic-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+  color: #ffffff;
+}
+.somatic-toast-sage { background: #233b2d; }
+.somatic-toast-amber { background: #5c3412; }
+.somatic-toast-rust { background: #61231b; }
+.somatic-toast-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.somatic-toast-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.somatic-toast-detail {
+  font-size: 11px;
+  opacity: 0.9;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.somatic-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.somatic-toast-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.somatic-toast-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+@media (min-width: 768px) {
+  .somatic-toast {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    width: min(410px, calc(100vw - 48px));
+    margin: 0;
+  }
+}
 .somatic-root button, .somatic-portal-root button { cursor: pointer; }
 @media (min-width: 700px) { .somatic-action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: no-preference) {
-  .somatic-enter, .somatic-save-notice, .somatic-journal article, .somatic-modal-sheet { animation: somatic-stage-fadein 160ms ease-out; }
+  .somatic-enter, .somatic-toast, .somatic-journal article, .somatic-modal-sheet { animation: somatic-stage-fadein 160ms ease-out; }
   .somatic-action-grid button:active { transform: translateY(1px); }
 }
 @media (prefers-reduced-motion: reduce) {

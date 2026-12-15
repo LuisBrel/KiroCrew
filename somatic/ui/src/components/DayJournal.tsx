@@ -28,7 +28,9 @@ export default function DayJournal({ state, onRemove }: Props) {
       name: w.exercises?.map(e => e.name).filter(Boolean).join(', ') ||
         EXERCISE_CATALOG.find(e => e.id === w.exercise_id)?.name || w.modality.replaceAll('_', ' '),
       detail: [w.duration_min + ' min', ...((w.exercises ?? []).map(e =>
-        e.sets && e.reps ? e.sets + ' × ' + e.reps + (e.weight_kg ? ' at ' + e.weight_kg + ' kg' : '') : ''
+        e.sets && e.reps
+          ? ((w.exercises?.length ?? 0) > 1 && e.name ? e.name + ': ' : '') + e.sets + ' × ' + e.reps + (e.weight_kg ? ' at ' + e.weight_kg + ' kg' : '')
+          : ''
       ).filter(Boolean))].join(' · '),
     })),
   ].sort((a, b) => b.time.localeCompare(a.time))

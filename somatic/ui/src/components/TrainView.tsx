@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SomaticState, StrengthSetDetail, formatDisplayDate } from '../types'
+import { SomaticState, StrengthLogEntry, formatDisplayDate } from '../types'
 import {
   EXERCISE_CATALOG,
   HOME_STRENGTH_DAYS,
@@ -31,13 +31,27 @@ interface Props {
   onDeleteWorkout?: (id: string) => Promise<void>
 }
 
+interface SetRowDraft {
+  set: number
+  weightInput: string
+  repsInput: string
+  weight_kg: number
+  reps: number
+  done: boolean
+}
+
 interface ExerciseDraft {
+  weightInput: string
+  setsInput: string
+  repsInput: string
   weight_kg: number
   sets: number
   reps: number
   rpe: number
-  set_details: StrengthSetDetail[]
+  set_details: SetRowDraft[]
   expanded: boolean
+  editingEntryId: string | null
+  validationError: string | null
 }
 
 const WEEKLY_SCHEDULE: Record<number, { title: string; modality: string; dur: number; met: number; detail: string }> = {
@@ -140,32 +154,110 @@ function formatMMSS(totalSec: number): string {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
 }
 
+function formatNum(n: number): string {
+  if (!Number.isFinite(n)) return '0'
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)))
+}
+
+function parseDecimal(raw: string): number | null {
+  const normalized = raw.trim().replace(',', '.')
+  if (!normalized || normalized === '.' || normalized.endsWith('.')) {
+    if (!normalized || normalized === '.') return null
+  }
+  const val = Number(normalized)
+  if (!Number.isFinite(val) || val < 0) return null
+  return Math.round(val * 100) / 100
+}
+
+function parsePositiveInt(raw: string, max?: number): number | null {
+  const normalized = raw.trim()
+  if (!normalized || !/^\d+$/.test(normalized)) return null
+  const val = Number.parseInt(normalized, 10)
+  if (!Number.isFinite(val) || val < 1) return null
+  if (max !== undefined && val > max) return null
+  return val
+}
+
+function summarizeSetRows(rows: SetRowDraft[], fallbackWeight: number, fallbackReps: number) {
+  const weight = rows.length ? Math.max(...rows.map((r) => r.weight_kg)) : fallbackWeight
+  const reps = rows.length ? rows[0].reps : fallbackReps
+  return { weight, reps }
+}
+
 function buildInitialDraft(
   ex: StrengthExerciseSpec,
-  lastByEx: SomaticState['strength_progress'] extends infer T
-    ? T extends { last_by_exercise: infer M }
-      ? M
-      : Record<string, never>
-    : Record<string, never>,
+  refByEx: Record<string, StrengthLogEntry> | undefined,
 ): ExerciseDraft {
-  const prev = lastByEx?.[ex.id]
+  const prev = refByEx?.[ex.id]
   const weight = prev ? prev.weight_kg : ex.defaultWeightKg
   const reps = prev ? prev.reps : ex.defaultReps
-  const sets = prev ? prev.sets_completed : ex.targetSets
-  const rpe = prev ? Math.round(prev.rpe) : 8
-  const setDetails: StrengthSetDetail[] = Array.from({ length: sets }, (_, i) => ({
-    set: i + 1,
-    weight_kg: weight,
-    reps,
-    done: false,
-  }))
+  const sets = prev ? Math.max(1, Math.min(8, prev.sets_completed)) : ex.targetSets
+  const rpe = prev ? Math.max(6, Math.min(10, Math.round(prev.rpe))) : 8
+  const prevDetails = prev?.set_details?.length ? prev.set_details : null
+  const setDetails: SetRowDraft[] = prevDetails
+    ? prevDetails.slice(0, 8).map((row, i) => ({
+        set: i + 1,
+        weightInput: formatNum(row.weight_kg),
+        repsInput: String(Math.max(1, Math.round(row.reps))),
+        weight_kg: row.weight_kg,
+        reps: Math.max(1, Math.round(row.reps)),
+        done: false,
+      }))
+    : Array.from({ length: sets }, (_, i) => ({
+        set: i + 1,
+        weightInput: formatNum(weight),
+        repsInput: String(reps),
+        weight_kg: weight,
+        reps,
+        done: false,
+      }))
   return {
+    weightInput: formatNum(weight),
+    setsInput: String(setDetails.length),
+    repsInput: String(reps),
     weight_kg: weight,
-    sets,
+    sets: setDetails.length,
     reps,
     rpe,
     set_details: setDetails,
     expanded: false,
+    editingEntryId: null,
+    validationError: null,
+  }
+}
+
+function buildDraftFromEntry(ex: StrengthExerciseSpec, entry: StrengthLogEntry): ExerciseDraft {
+  const rawDetails = entry.set_details?.length
+    ? entry.set_details.slice(0, 8)
+    : Array.from({ length: Math.max(1, Math.min(8, entry.sets_completed)) }, (_, i) => ({
+        set: i + 1,
+        weight_kg: entry.weight_kg,
+        reps: entry.reps,
+        done: true,
+      }))
+  const setDetails: SetRowDraft[] = rawDetails.map((row, i) => ({
+    set: i + 1,
+    weightInput: formatNum(row.weight_kg),
+    repsInput: String(Math.max(1, Math.round(row.reps))),
+    weight_kg: row.weight_kg,
+    reps: Math.max(1, Math.round(row.reps)),
+    done: row.done ?? true,
+  }))
+  const hasVariedSets = setDetails.some(
+    (row) => row.weight_kg !== setDetails[0].weight_kg || row.reps !== setDetails[0].reps,
+  )
+  return {
+    weightInput: formatNum(entry.weight_kg),
+    setsInput: String(setDetails.length),
+    repsInput: String(entry.reps),
+    weight_kg: entry.weight_kg,
+    sets: setDetails.length,
+    reps: entry.reps,
+    rpe: Math.max(6, Math.min(10, Math.round(entry.rpe))),
+    set_details: setDetails,
+    expanded: hasVariedSets,
+    editingEntryId: entry.id,
+    validationError: null,
   }
 }
 
@@ -251,31 +343,42 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
 
   const activeDayPlan = HOME_STRENGTH_DAYS.find((d) => d.id === activeDayId) ?? HOME_STRENGTH_DAYS[0]
 
-  // Per-exercise strength draft state seeded from last_by_exercise
+  // Per-exercise strength draft state seeded from prev_by_exercise (fallback last_by_exercise)
   const [drafts, setDrafts] = useState<Record<string, ExerciseDraft>>({})
   const [loggingExId, setLoggingExId] = useState<string | null>(null)
   const [missingArt, setMissingArt] = useState<Record<string, boolean>>({})
+  const [confirmDeleteLogId, setConfirmDeleteLogId] = useState<string | null>(null)
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null)
+  const [recentlySaved, setRecentlySaved] = useState<Record<string, { mode: 'logged' | 'updated'; summary: string }>>({})
+  const savedTimersRef = useRef<Record<string, number>>({})
+
+  useEffect(() => {
+    const timers = savedTimersRef.current
+    return () => {
+      Object.values(timers).forEach((id) => window.clearTimeout(id))
+    }
+  }, [])
 
   const lastMapRef = useRef<Record<string, { id: string }>>({})
 
   useEffect(() => {
-    const lastMap = strengthProg?.last_by_exercise ?? {}
+    const refMap = strengthProg?.last_by_exercise ?? {}
     const previousLastMap = lastMapRef.current
     setDrafts((prev) => {
       const next: Record<string, ExerciseDraft> = { ...prev }
       for (const d of HOME_STRENGTH_DAYS) {
         for (const ss of d.supersets) {
           for (const ex of ss.exercises) {
-            // Only (re)seed an exercise when it has no draft yet or ITS OWN last log changed — never wipe sibling superset drafts.
             const key = `${d.id}:${ex.id}`
-            const changed = !prev[key] || lastMap[ex.id]?.id !== previousLastMap[ex.id]?.id
-            if (changed) next[key] = buildInitialDraft(ex, lastMap)
+            if (prev[key]?.editingEntryId) continue
+            const changed = !prev[key] || refMap[ex.id]?.id !== previousLastMap[ex.id]?.id
+            if (changed) next[key] = buildInitialDraft(ex, refMap)
           }
         }
       }
       return next
     })
-    lastMapRef.current = lastMap
+    lastMapRef.current = refMap
   }, [strengthProg?.last_by_exercise])
 
   const sessionTimer = useCountdown(SESSION_SECONDS, () => playChimeSequence([587, 784, 988], 160))
@@ -443,26 +546,109 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
     })
   }
 
-  const syncSetCount = (cur: ExerciseDraft, nextSets: number): ExerciseDraft => {
-    if (!Number.isFinite(nextSets) || nextSets < 1) return cur
-    const count = Math.min(8, Math.round(nextSets))
-    const details = Array.from({ length: count }, (_, i) => {
+  const syncSetCount = (cur: ExerciseDraft, nextSets: number, setsInputStr?: string): ExerciseDraft => {
+    const count = Math.max(1, Math.min(8, Math.round(nextSets)))
+    const details: SetRowDraft[] = Array.from({ length: count }, (_, i) => {
       const existing = cur.set_details[i]
-      return existing ?? { set: i + 1, weight_kg: cur.weight_kg, reps: cur.reps, done: false }
+      if (existing) return { ...existing, set: i + 1 }
+      return {
+        set: i + 1,
+        weightInput: formatNum(cur.weight_kg),
+        repsInput: String(cur.reps),
+        weight_kg: cur.weight_kg,
+        reps: cur.reps,
+        done: false,
+      }
     })
-    return { ...cur, sets: count, set_details: details }
+    return {
+      ...cur,
+      sets: count,
+      setsInput: setsInputStr ?? String(count),
+      set_details: details,
+      validationError: null,
+    }
+  }
+
+  const startEditingEntry = (ex: StrengthExerciseSpec, entry: StrengthLogEntry) => {
+    setConfirmDeleteLogId(null)
+    const key = `${activeDayPlan.id}:${ex.id}`
+    setDrafts((prev) => ({
+      ...prev,
+      [key]: buildDraftFromEntry(ex, entry),
+    }))
+  }
+
+  const cancelEditingEntry = (ex: StrengthExerciseSpec) => {
+    const key = `${activeDayPlan.id}:${ex.id}`
+    const refMap = strengthProg?.last_by_exercise ?? {}
+    setDrafts((prev) => ({
+      ...prev,
+      [key]: buildInitialDraft(ex, refMap),
+    }))
   }
 
   const handleLogStrengthExercise = async (ex: StrengthExerciseSpec) => {
-    const draft = drafts[`${activeDayPlan.id}:${ex.id}`]
+    const key = `${activeDayPlan.id}:${ex.id}`
+    const draft = drafts[key]
     if (!draft || loggingExId !== null) return
+
+    const parsedWeight = parseDecimal(draft.weightInput)
+    const parsedSets = parsePositiveInt(draft.setsInput, 8)
+    const parsedReps = parsePositiveInt(draft.repsInput, 1000)
+
+    if (parsedWeight === null || parsedSets === null || parsedReps === null) {
+      updateExerciseDraft(ex.id, (cur) => ({
+        ...cur,
+        validationError: 'Enter valid weight (≥ 0), sets (1–8), and reps (≥ 1).',
+      }))
+      return
+    }
+
+    const validatedRows: SetRowDraft[] = []
+    for (const row of draft.set_details) {
+      const rowW = parseDecimal(row.weightInput)
+      const rowR = parsePositiveInt(row.repsInput, 1000)
+      if (rowW === null || rowR === null) {
+        updateExerciseDraft(ex.id, (cur) => ({
+          ...cur,
+          validationError: `Set ${row.set} needs a valid weight and reps.`,
+        }))
+        return
+      }
+      validatedRows.push({
+        ...row,
+        weight_kg: rowW,
+        reps: rowR,
+        weightInput: formatNum(rowW),
+        repsInput: String(rowR),
+      })
+    }
+
+    const checkedRows = validatedRows.filter((s) => s.done)
+    const useCheckedOnly =
+      draft.expanded &&
+      !draft.editingEntryId &&
+      checkedRows.length > 0 &&
+      checkedRows.length < validatedRows.length
+    const rowsToSave = (useCheckedOnly ? checkedRows : validatedRows).map((r, idx) => ({
+      set: idx + 1,
+      weight_kg: r.weight_kg,
+      reps: r.reps,
+      done: true,
+    }))
+
+    const payloadWeight = rowsToSave.length
+      ? Math.max(...rowsToSave.map((s) => s.weight_kg))
+      : parsedWeight
+    const payloadReps = rowsToSave.length ? rowsToSave[0].reps : parsedReps
+    const payloadSets = rowsToSave.length || parsedSets
+    const isUpdate = Boolean(draft.editingEntryId)
+
     setLoggingExId(ex.id)
-    const useDetails = draft.set_details.length > 0
-    const payloadWeight = useDetails ? Math.max(...draft.set_details.map((s) => s.weight_kg)) : draft.weight_kg
-    const payloadReps = useDetails ? draft.set_details[0].reps : draft.reps
-    const payloadSets = useDetails ? draft.set_details.length : draft.sets
+    updateExerciseDraft(ex.id, (cur) => ({ ...cur, validationError: null }))
     try {
       await onLogStrength({
+        entry_id: draft.editingEntryId ?? undefined,
         workout_day: activeDayPlan.id,
         exercise_id: ex.id,
         exercise_name: ex.name,
@@ -471,11 +657,55 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
         reps: payloadReps,
         weight_kg: payloadWeight,
         rpe: draft.rpe,
-        set_details: draft.set_details,
+        set_details: rowsToSave,
+        is_timed_sec: ex.isTimedSec ? true : undefined,
         duration_min: ex.defaultMin,
         met_value: ex.met,
       })
       playTone(880, 150)
+
+      const unit = ex.isTimedSec ? 's' : ''
+      const weightLabel = payloadWeight > 0 ? `${formatNum(payloadWeight)} kg` : 'BW'
+      const summary = `${payloadSets}×${payloadReps}${unit} @ ${weightLabel} · RPE ${draft.rpe}`
+      setRecentlySaved((prev) => ({ ...prev, [ex.id]: { mode: isUpdate ? 'updated' : 'logged', summary } }))
+      if (savedTimersRef.current[ex.id]) window.clearTimeout(savedTimersRef.current[ex.id])
+      savedTimersRef.current[ex.id] = window.setTimeout(() => {
+        setRecentlySaved((prev) => {
+          const copy = { ...prev }
+          delete copy[ex.id]
+          return copy
+        })
+      }, 3500)
+
+      const existingSetsToday = (strengthProg?.today_logs ?? [])
+        .filter((l) => l.exercise_id === ex.id && l.workout_day === activeDayPlan.id)
+        .reduce((sum, l) => sum + l.sets_completed, 0)
+      const remainingSets = !isUpdate ? Math.max(0, ex.targetSets - (existingSetsToday + payloadSets)) : 0
+      const nextSetCount = remainingSets > 0 ? remainingSets : Math.max(1, Math.min(8, ex.targetSets))
+      const nextRows: SetRowDraft[] = Array.from({ length: nextSetCount }, (_, i) => ({
+        set: i + 1,
+        weightInput: formatNum(payloadWeight),
+        repsInput: String(payloadReps),
+        weight_kg: payloadWeight,
+        reps: payloadReps,
+        done: false,
+      }))
+      setDrafts((prev) => ({
+        ...prev,
+        [key]: {
+          weightInput: formatNum(payloadWeight),
+          setsInput: String(nextSetCount),
+          repsInput: String(payloadReps),
+          weight_kg: payloadWeight,
+          sets: nextSetCount,
+          reps: payloadReps,
+          rpe: draft.rpe,
+          set_details: nextRows,
+          expanded: false,
+          editingEntryId: null,
+          validationError: null,
+        },
+      }))
     } catch {
       // App displays the mutation error.
     } finally {
@@ -540,7 +770,47 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
     pct: 0,
     absolute_pct: 40,
   }
-  const todayLoggedIds = new Set(strengthProg?.today_logged_ids ?? [])
+  const todayLogs = strengthProg?.today_logs ?? []
+  const todayLogsByDayEx = new Map<string, StrengthLogEntry[]>()
+  for (const log of todayLogs) {
+    const dayKey = `${log.workout_day}:${log.exercise_id}`
+    const list = todayLogsByDayEx.get(dayKey)
+    if (list) list.push(log)
+    else todayLogsByDayEx.set(dayKey, [log])
+  }
+  const getDayStats = (day: StrengthDayPlan) => {
+    let targetSets = 0
+    let loggedSets = 0
+    let completedEx = 0
+    let partialEx = 0
+    let totalEx = 0
+    for (const ss of day.supersets) {
+      for (const ex of ss.exercises) {
+        totalEx += 1
+        targetSets += ex.targetSets
+        const exSets = (todayLogsByDayEx.get(`${day.id}:${ex.id}`) ?? []).reduce((sum, l) => sum + l.sets_completed, 0)
+        loggedSets += Math.min(ex.targetSets, exSets)
+        if (exSets >= ex.targetSets) completedEx += 1
+        else if (exSets > 0) partialEx += 1
+      }
+    }
+    const pct = targetSets > 0 ? Math.min(100, Math.round((loggedSets / targetSets) * 100)) : 0
+    return { targetSets, loggedSets, completedEx, partialEx, totalEx, pct }
+  }
+  const activeDayStats = getDayStats(activeDayPlan)
+
+  const todayWorkouts = state.workouts_14d.filter((w) => w.date === state.today)
+  const tvaDoneToday = Boolean(habitToday?.tva_vacuums_done)
+  const commuteOrStepsDone =
+    (commuteToWork && commuteToHome) || (habitToday?.steps_count ?? 0) >= 7500
+  const routineCompletedCount =
+    (morningStretchDone ? 1 : 0) + (tvaDoneToday ? 1 : 0) + (commuteOrStepsDone ? 1 : 0)
+  const routinePct = Math.round((routineCompletedCount / 3) * 100)
+  const stretchStepPct = Math.min(
+    100,
+    Math.round(((morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length) / STRETCH_ROUTINE_STEPS.length) * 100),
+  )
+  const weeklyMetPct = Math.min(100, Math.round((weeklyMetMin / 1100) * 100))
 
   const activeStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx] ?? STRETCH_ROUTINE_STEPS[0]
   const nextStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx + 1] ?? null
@@ -669,6 +939,55 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
             </div>
           </div>
 
+          {/* Today's Recorded Activities */}
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Recorded today ({formatDisplayDate(state.today)})</span>
+              <span className={`somatic-status-pill somatic-mono ${todayWorkouts.length > 0 ? 'somatic-status-pill--complete' : 'somatic-status-pill--pending'}`}>
+                {todayWorkouts.length > 0 ? `${todayWorkouts.length} session${todayWorkouts.length === 1 ? '' : 's'}` : 'None yet'}
+              </span>
+            </div>
+            {todayWorkouts.length === 0 ? (
+              <div style={{ fontSize: 12, color: 'var(--s-muted)' }}>
+                No activities recorded yet today. Save an activity above or open the Strength tab.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {todayWorkouts.map((w) => {
+                  const exList = w.exercises ?? []
+                  const label = exList.length > 1
+                    ? `${w.modality.replace('_', ' ').toUpperCase()} · ${exList.length} exercises`
+                    : exList[0]?.name
+                      ? `${exList[0].name} · ${exList[0].sets ?? 3}×${exList[0].reps ?? 8}${exList[0].weight_kg ? ` @ ${exList[0].weight_kg} kg` : ''}`
+                      : EXERCISE_CATALOG.find((e) => e.id === w.exercise_id)?.name ?? w.modality.replaceAll('_', ' ')
+                  return (
+                    <div key={w.id} className="somatic-alt-row" style={{ fontSize: 12 }}>
+                      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}>
+                        {label}
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                        <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)', fontWeight: 600 }}>
+                          {w.duration_min} min · +{Math.round(w.met_minutes)} MET-m
+                        </span>
+                        {onDeleteWorkout && (
+                          <button
+                            type="button"
+                            onClick={() => void onDeleteWorkout(w.id).catch(() => {})}
+                            aria-label={`Remove ${label}`}
+                            className="somatic-chip"
+                            style={{ minHeight: 32, padding: '2px 7px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
+                          >
+                            <TrashIcon size={12} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
       </>}
       {/* TOP DEDICATED SECTION: 3x/Week Max 35-Min Strength & Muscle Split */}
       {section === 'strength' && <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -751,6 +1070,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
           <div className="somatic-seg-3">
             {HOME_STRENGTH_DAYS.map((day) => {
               const active = day.id === activeDayId
+              const dStats = getDayStats(day)
+              const hasWork = dStats.completedEx > 0 || dStats.partialEx > 0
               return (
                 <button
                   key={day.id}
@@ -758,7 +1079,12 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                   onClick={() => setActiveDayId(day.id)}
                   className={`somatic-seg-btn ${active ? 'somatic-seg-btn-active' : ''}`}
                 >
-                  {day.shortLabel}
+                  <span>{day.shortLabel}</span>
+                  {hasWork && (
+                    <span className="somatic-mono" style={{ fontSize: 10, opacity: 0.9 }}>
+                      {dStats.completedEx === dStats.totalEx ? '✓' : `${dStats.completedEx}/${dStats.totalEx}`}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -839,49 +1165,185 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
           </button>
         </div>
 
+        {/* Workout Day Progress Bar + 6-Exercise Overview Chips */}
+        <div
+          style={{
+            padding: 12,
+            borderRadius: 14,
+            border: '1px solid var(--s-border)',
+            background: 'var(--s-bg)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+            <span style={{ fontSize: 12, fontWeight: 700 }}>
+              Workout Progress · {activeDayStats.completedEx}/{activeDayStats.totalEx} exercises complete
+            </span>
+            <span className="somatic-mono" style={{ fontSize: 12, fontWeight: 700, color: activeDayStats.pct >= 100 ? 'var(--s-sage)' : 'var(--s-ink)' }}>
+              {activeDayStats.loggedSets}/{activeDayStats.targetSets} sets ({activeDayStats.pct}%)
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label={`${activeDayPlan.shortLabel} workout progress`}
+            aria-valuemin={0}
+            aria-valuemax={activeDayStats.targetSets}
+            aria-valuenow={activeDayStats.loggedSets}
+            className="somatic-progress-track"
+            style={{ height: 9 }}
+          >
+            <div
+              className={`somatic-progress-fill ${activeDayStats.pct >= 100 ? 'somatic-progress-fill--complete' : ''}`}
+              style={{ width: `${activeDayStats.pct}%` }}
+            />
+          </div>
+          <div className="somatic-day-summary-chips">
+            {activeDayPlan.supersets.flatMap((ss, ssIdx) =>
+              ss.exercises.map((ex, slotIdx) => {
+                const exSets = (todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? []).reduce((sum, l) => sum + l.sets_completed, 0)
+                const isDone = exSets >= ex.targetSets
+                const isPartial = exSets > 0 && !isDone
+                const shortName = ex.name.split(' ').slice(0, 2).join(' ')
+                return (
+                  <button
+                    key={`${ss.id}-${ex.id}`}
+                    type="button"
+                    onClick={() => {
+                      document.getElementById(`ex-${activeDayPlan.id}-${ex.id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+                    }}
+                    className={`somatic-status-pill somatic-mono ${
+                      isDone
+                        ? 'somatic-status-pill--complete'
+                        : isPartial
+                          ? 'somatic-status-pill--partial'
+                          : 'somatic-status-pill--pending'
+                    }`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {ssIdx + 1}{slotIdx === 0 ? 'A' : 'B'} {shortName} · {exSets}/{ex.targetSets}
+                  </button>
+                )
+              }),
+            )}
+          </div>
+        </div>
+
         {/* 3 Supersets for Selected Day (Flat divider on mobile to maximize horizontal width) */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {activeDayPlan.supersets.map((ss) => (
+          {activeDayPlan.supersets.map((ss) => {
+            const ssTargetSets = ss.exercises.reduce((sum, ex) => sum + ex.targetSets, 0)
+            const ssLoggedSets = ss.exercises.reduce(
+              (sum, ex) =>
+                sum + Math.min(ex.targetSets, (todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? []).reduce((s, l) => s + l.sets_completed, 0)),
+              0,
+            )
+            const ssPct = ssTargetSets > 0 ? Math.min(100, Math.round((ssLoggedSets / ssTargetSets) * 100)) : 0
+            return (
             <div key={ss.id} className="somatic-superset-box">
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <span className="somatic-mono" style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-sage)', textTransform: 'uppercase' }}>
                   {ss.label}
                 </span>
-                <span style={{ fontSize: 11, color: 'var(--s-muted)' }}>{ss.restNote}</span>
+                <span className={`somatic-status-pill somatic-mono ${ssPct >= 100 ? 'somatic-status-pill--complete' : ssLoggedSets > 0 ? 'somatic-status-pill--partial' : 'somatic-status-pill--pending'}`}>
+                  {ssLoggedSets}/{ssTargetSets} sets · {ssPct >= 100 ? 'Complete ✓' : ssLoggedSets > 0 ? 'In progress' : 'Not started'}
+                </span>
               </div>
+              <div
+                role="progressbar"
+                aria-label={`${ss.label} progress`}
+                aria-valuemin={0}
+                aria-valuemax={ssTargetSets}
+                aria-valuenow={ssLoggedSets}
+                className="somatic-progress-track"
+                style={{ height: 5 }}
+              >
+                <div
+                  className={`somatic-progress-fill ${ssPct >= 100 ? 'somatic-progress-fill--complete' : ''}`}
+                  style={{ width: `${ssPct}%` }}
+                />
+              </div>
+              <span style={{ fontSize: 11, color: 'var(--s-muted)' }}>{ss.restNote}</span>
 
               <div className="somatic-two-col" style={{ gap: 12 }}>
                 {ss.exercises.map((ex, slotIdx) => {
-                  const draft = drafts[`${activeDayPlan.id}:${ex.id}`] ?? buildInitialDraft(ex, strengthProg?.last_by_exercise ?? {})
-                  const lastEntry = strengthProg?.last_by_exercise?.[ex.id]
-                  const loggedToday = todayLoggedIds.has(ex.id)
+                  const refMap = strengthProg?.last_by_exercise ?? {}
+                  const draft = drafts[`${activeDayPlan.id}:${ex.id}`] ?? buildInitialDraft(ex, refMap)
+                  const prevEntry =
+                    strengthProg?.prev_by_exercise?.[ex.id] ??
+                    (strengthProg?.last_by_exercise?.[ex.id]?.date !== state.today
+                      ? strengthProg?.last_by_exercise?.[ex.id]
+                      : undefined)
+                  const exTodayLogs = todayLogsByDayEx.get(`${activeDayPlan.id}:${ex.id}`) ?? []
+                  const setsToday = exTodayLogs.reduce((sum, l) => sum + l.sets_completed, 0)
+                  const exPct = Math.min(100, Math.round((setsToday / ex.targetSets) * 100))
+                  const exComplete = setsToday >= ex.targetSets
+                  const exPartial = setsToday > 0 && !exComplete
                   const artMissing = Boolean(missingArt[ex.id])
+                  const savedBanner = recentlySaved[ex.id]
+                  const checkedCount = draft.set_details.filter((s) => s.done).length
+                  const useCheckedOnly =
+                    draft.expanded &&
+                    !draft.editingEntryId &&
+                    checkedCount > 0 &&
+                    checkedCount < draft.set_details.length
+                  const ctaSetsCount = useCheckedOnly ? checkedCount : draft.sets
+                  const activeRows = useCheckedOnly
+                    ? draft.set_details.filter((s) => s.done)
+                    : draft.set_details
+                  const hasVariedReps =
+                    activeRows.length > 1 && activeRows.some((r) => r.reps !== activeRows[0].reps)
+                  const ctaUnit = ex.isTimedSec ? 's' : ''
+                  const ctaWeight = draft.weight_kg > 0 ? `${formatNum(draft.weight_kg)}kg` : 'BW'
+                  const ctaVolume = hasVariedReps
+                    ? `${ctaSetsCount} sets (${activeRows.map((r) => r.reps).join('/')}${ctaUnit})`
+                    : `${ctaSetsCount}×${draft.reps}${ctaUnit}`
 
                   return (
                     <div
+                      id={`ex-${activeDayPlan.id}-${ex.id}`}
                       key={ex.id}
                       style={{
                         padding: 12,
                         borderRadius: 14,
-                        border: `1px solid ${loggedToday ? 'rgba(75, 99, 68, 0.55)' : 'var(--s-border)'}`,
-                        background: loggedToday ? 'rgba(75, 99, 68, 0.06)' : 'var(--s-surface)',
+                        border: `1.5px solid ${
+                          draft.editingEntryId
+                            ? 'var(--s-amber)'
+                            : exComplete
+                              ? 'rgba(75, 99, 68, 0.55)'
+                              : exPartial
+                                ? 'rgba(196, 108, 39, 0.45)'
+                                : 'var(--s-border)'
+                        }`,
+                        background: exComplete ? 'rgba(75, 99, 68, 0.06)' : 'var(--s-surface)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 9,
                       }}
                     >
-                      {/* Top header + Full Start->Finish Crocodile Illustration */}
+                      {/* Top header + Always-visible Recorded Status Pill */}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                           <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
                             {slotIdx === 0 ? 'A' : 'B'} · {ex.equipment} · {ex.targetSets}×{ex.repRange}
                           </span>
-                          {loggedToday && (
-                            <span className="somatic-pill somatic-pill-sage somatic-mono" style={{ fontSize: 9, padding: '2px 7px' }}>
-                              <CheckIcon size={10} />
-                              Logged
-                            </span>
-                          )}
+                          <span
+                            className={`somatic-status-pill somatic-mono ${
+                              exComplete
+                                ? 'somatic-status-pill--complete'
+                                : exPartial
+                                  ? 'somatic-status-pill--partial'
+                                  : 'somatic-status-pill--pending'
+                            }`}
+                          >
+                            {exComplete && <CheckIcon size={10} />}
+                            {exComplete
+                              ? `Complete · ${setsToday}/${ex.targetSets}`
+                              : exPartial
+                                ? `In progress · ${setsToday}/${ex.targetSets}`
+                                : 'Not recorded'}
+                          </span>
                         </div>
 
                         {!artMissing ? (
@@ -935,13 +1397,141 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                             {ex.cue}
                           </div>
                         </div>
+
+                        {/* Per-Exercise Set Progress Bar */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10 }}>
+                            <span style={{ color: 'var(--s-muted)' }}>Set progress</span>
+                            <span className="somatic-mono" style={{ fontWeight: 600, color: exComplete ? 'var(--s-sage)' : exPartial ? 'var(--s-amber)' : 'var(--s-muted)' }}>
+                              {setsToday} / {ex.targetSets} sets ({exPct}%)
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-label={`${ex.name} progress`}
+                            aria-valuemin={0}
+                            aria-valuemax={ex.targetSets}
+                            aria-valuenow={setsToday}
+                            className="somatic-progress-track"
+                          >
+                            <div
+                              className={`somatic-progress-fill ${exComplete ? 'somatic-progress-fill--complete' : ''}`}
+                              style={{ width: `${exPct}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
 
-                      {/* Last Session Memory + Target Muscles */}
+                      {/* Recorded Today Box with Exact Logged Values, Edit & Remove */}
+                      {exTodayLogs.length > 0 && (
+                        <div className="somatic-recorded-box">
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                            <span className="somatic-mono" style={{ fontSize: 10, fontWeight: 700, color: 'var(--s-sage)', textTransform: 'uppercase' }}>
+                              Recorded today
+                            </span>
+                            <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-sage)' }}>
+                              {setsToday} set{setsToday === 1 ? '' : 's'}
+                            </span>
+                          </div>
+                          {exTodayLogs.map((entry) => {
+                            const varied =
+                              entry.set_details?.length > 1 &&
+                              entry.set_details.some(
+                                (r) => r.weight_kg !== entry.set_details[0].weight_kg || r.reps !== entry.set_details[0].reps,
+                              )
+                            const wText = entry.weight_kg > 0 ? `${formatNum(entry.weight_kg)} kg` : 'BW'
+                            const isConfirmingDelete = confirmDeleteLogId === entry.id
+                            return (
+                              <div
+                                key={entry.id}
+                                style={{
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: 5,
+                                  paddingTop: 5,
+                                  borderTop: '1px solid rgba(75, 99, 68, 0.2)',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
+                                  <span className="somatic-mono" style={{ fontSize: 11, fontWeight: 600 }}>
+                                    {entry.sets_completed}×{entry.reps}{ex.isTimedSec ? 's' : ''} @ {wText} · RPE {entry.rpe}
+                                  </span>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                    <button
+                                      type="button"
+                                      aria-label={`Edit ${ex.name} entry`}
+                                      onClick={() => startEditingEntry(ex, entry)}
+                                      className="somatic-chip"
+                                      style={{ minHeight: 30, padding: '2px 8px', fontSize: 10, color: 'var(--s-ink)' }}
+                                    >
+                                      Edit
+                                    </button>
+                                    {onDeleteWorkout && (
+                                      isConfirmingDelete ? (
+                                        <>
+                                          <button
+                                            type="button"
+                                            disabled={deletingLogId === entry.id}
+                                            onClick={async () => {
+                                              setDeletingLogId(entry.id)
+                                              try {
+                                                await onDeleteWorkout(entry.id)
+                                                setConfirmDeleteLogId(null)
+                                                if (draft.editingEntryId === entry.id) cancelEditingEntry(ex)
+                                              } catch {
+                                                // App displays error
+                                              } finally {
+                                                setDeletingLogId(null)
+                                              }
+                                            }}
+                                            className="somatic-chip"
+                                            style={{ minHeight: 30, padding: '2px 8px', fontSize: 10, color: '#ffffff', background: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
+                                          >
+                                            Confirm
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setConfirmDeleteLogId(null)}
+                                            className="somatic-chip"
+                                            style={{ minHeight: 30, padding: '2px 8px', fontSize: 10 }}
+                                          >
+                                            Keep
+                                          </button>
+                                        </>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          aria-label={`Remove ${ex.name} entry`}
+                                          onClick={() => setConfirmDeleteLogId(entry.id)}
+                                          className="somatic-chip"
+                                          style={{ minHeight: 30, padding: '2px 7px', fontSize: 10, color: 'var(--s-rust)', borderColor: 'rgba(163, 68, 53, 0.45)' }}
+                                        >
+                                          Remove
+                                        </button>
+                                      )
+                                    )}
+                                  </div>
+                                </div>
+                                {varied && (
+                                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                                    {entry.set_details.map((row, rIdx) => (
+                                      <span key={`${entry.id}-s${rIdx}`} className="somatic-pill somatic-mono" style={{ fontSize: 9, padding: '2px 6px' }}>
+                                        S{row.set ?? rIdx + 1}: {row.weight_kg > 0 ? `${formatNum(row.weight_kg)}kg` : 'BW'}×{row.reps}{ex.isTimedSec ? 's' : ''}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {/* Previous Session Memory + Target Muscles */}
                       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
                         <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
-                          {lastEntry
-                            ? `Last: ${lastEntry.weight_kg}kg × ${lastEntry.reps} @ RPE ${lastEntry.rpe} (${formatDisplayDate(lastEntry.date)})`
+                          {prevEntry
+                            ? `Prev (${formatDisplayDate(prevEntry.date)}): ${prevEntry.sets_completed}×${prevEntry.reps}${ex.isTimedSec ? 's' : ''} @ ${prevEntry.weight_kg > 0 ? `${formatNum(prevEntry.weight_kg)}kg` : 'BW'} · RPE ${prevEntry.rpe}`
                             : `Start target: ${ex.defaultWeightKg > 0 ? `${ex.defaultWeightKg} kg` : 'BW'} × ${ex.defaultReps}${ex.isTimedSec ? 's' : ''}`}
                         </span>
                         {ex.primary_muscles.slice(0, 3).map((m) => (
@@ -955,61 +1545,236 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                         ))}
                       </div>
 
-                      {/* Quick Weight / Sets / Reps / RPE Inputs (Zoom-safe 16px on mobile) */}
-                      <div className="somatic-grid-3" style={{ gap: 6 }}>
+                      {draft.editingEntryId && (
+                        <div className="somatic-banner-amber" style={{ padding: '7px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                          <span style={{ fontSize: 11, fontWeight: 600 }}>Editing recorded entry</span>
+                          <button
+                            type="button"
+                            onClick={() => cancelEditingEntry(ex)}
+                            className="somatic-chip"
+                            style={{ minHeight: 28, padding: '2px 8px', fontSize: 10 }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Weight Stepper + Sets / Reps Steppers (Free typing + Backspace safe) */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <label className="somatic-field-grow">
-                          <span className="somatic-field-label">Weight (kg)</span>
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            min={0}
-                            step={0.5}
-                            value={draft.weight_kg}
-                            onChange={(e) => {
-                              const w = e.target.valueAsNumber
-                              if (!Number.isFinite(w) || w < 0) return
-                              updateExerciseDraft(ex.id, (cur) => ({
-                                ...cur,
-                                weight_kg: w,
-                                set_details: cur.set_details.map((s) => ({ ...s, weight_kg: w })),
-                              }))
-                            }}
-                            className="somatic-input somatic-mono"
-                          />
+                          <span className="somatic-field-label">Weight (kg) · step ±{ex.weightStepKg} kg</span>
+                          <div className="somatic-stepper">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${ex.name} weight`}
+                              className="somatic-stepper-btn"
+                              onClick={() => {
+                                const nextW = Math.max(0, Math.round((draft.weight_kg - ex.weightStepKg) * 100) / 100)
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  weight_kg: nextW,
+                                  weightInput: formatNum(nextW),
+                                  validationError: null,
+                                  set_details: cur.set_details.map((s) => ({
+                                    ...s,
+                                    weight_kg: nextW,
+                                    weightInput: formatNum(nextW),
+                                  })),
+                                }))
+                              }}
+                            >
+                              −
+                            </button>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={draft.weightInput}
+                              onChange={(e) => {
+                                const raw = e.target.value
+                                const parsed = parseDecimal(raw)
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  weightInput: raw,
+                                  validationError: null,
+                                  ...(parsed !== null
+                                    ? {
+                                        weight_kg: parsed,
+                                        set_details: cur.set_details.map((s) => ({
+                                          ...s,
+                                          weight_kg: parsed,
+                                          weightInput: formatNum(parsed),
+                                        })),
+                                      }
+                                    : {}),
+                                }))
+                              }}
+                              onBlur={() => {
+                                updateExerciseDraft(ex.id, (cur) => {
+                                  const parsed = parseDecimal(cur.weightInput)
+                                  const nextW = parsed !== null ? parsed : cur.weight_kg
+                                  return { ...cur, weight_kg: nextW, weightInput: formatNum(nextW) }
+                                })
+                              }}
+                              className="somatic-stepper-input somatic-mono"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Increase ${ex.name} weight`}
+                              className="somatic-stepper-btn"
+                              onClick={() => {
+                                const nextW = Math.round((draft.weight_kg + ex.weightStepKg) * 100) / 100
+                                updateExerciseDraft(ex.id, (cur) => ({
+                                  ...cur,
+                                  weight_kg: nextW,
+                                  weightInput: formatNum(nextW),
+                                  validationError: null,
+                                  set_details: cur.set_details.map((s) => ({
+                                    ...s,
+                                    weight_kg: nextW,
+                                    weightInput: formatNum(nextW),
+                                  })),
+                                }))
+                              }}
+                            >
+                              +
+                            </button>
+                          </div>
                         </label>
-                        <label className="somatic-field-grow">
-                          <span className="somatic-field-label">Sets</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            max={8}
-                            value={draft.sets}
-                            onChange={(e) =>
-                              updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, e.target.valueAsNumber))
-                            }
-                            className="somatic-input somatic-mono"
-                          />
-                        </label>
-                        <label className="somatic-field-grow">
-                          <span className="somatic-field-label">{ex.isTimedSec ? 'Hold (s)' : 'Reps'}</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            value={draft.reps}
-                            onChange={(e) => {
-                              const r = Math.round(e.target.valueAsNumber)
-                              if (!Number.isFinite(r) || r < 1) return
-                              updateExerciseDraft(ex.id, (cur) => ({
-                                ...cur,
-                                reps: r,
-                                set_details: cur.set_details.map((s) => ({ ...s, reps: r })),
-                              }))
-                            }}
-                            className="somatic-input somatic-mono"
-                          />
-                        </label>
+
+                        <div className="somatic-grid-2" style={{ gap: 8 }}>
+                          <label className="somatic-field-grow">
+                            <span className="somatic-field-label">Sets</span>
+                            <div className="somatic-stepper">
+                              <button
+                                type="button"
+                                aria-label={`Decrease ${ex.name} sets`}
+                                className="somatic-stepper-btn"
+                                disabled={draft.sets <= 1}
+                                onClick={() =>
+                                  updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Math.max(1, cur.sets - 1)))
+                                }
+                              >
+                                −
+                              </button>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                value={draft.setsInput}
+                                onChange={(e) => {
+                                  const raw = e.target.value
+                                  const parsed = parsePositiveInt(raw, 8)
+                                  updateExerciseDraft(ex.id, (cur) =>
+                                    parsed !== null
+                                      ? syncSetCount(cur, parsed, raw)
+                                      : { ...cur, setsInput: raw, validationError: null },
+                                  )
+                                }}
+                                onBlur={() => {
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const parsed = parsePositiveInt(cur.setsInput, 8)
+                                    const count = parsed !== null ? parsed : cur.sets
+                                    return syncSetCount(cur, count, String(count))
+                                  })
+                                }}
+                                className="somatic-stepper-input somatic-mono"
+                              />
+                              <button
+                                type="button"
+                                aria-label={`Increase ${ex.name} sets`}
+                                className="somatic-stepper-btn"
+                                disabled={draft.sets >= 8}
+                                onClick={() =>
+                                  updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Math.min(8, cur.sets + 1)))
+                                }
+                              >
+                                +
+                              </button>
+                            </div>
+                          </label>
+
+                          <label className="somatic-field-grow">
+                            <span className="somatic-field-label">{ex.isTimedSec ? 'Hold (s)' : 'Reps'}</span>
+                            <div className="somatic-stepper">
+                              <button
+                                type="button"
+                                aria-label={`Decrease ${ex.name} ${ex.isTimedSec ? 'hold seconds' : 'reps'}`}
+                                className="somatic-stepper-btn"
+                                disabled={draft.reps <= 1}
+                                onClick={() => {
+                                  const step = ex.isTimedSec ? 5 : 1
+                                  const nextR = Math.max(1, draft.reps - step)
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    reps: nextR,
+                                    repsInput: String(nextR),
+                                    validationError: null,
+                                    set_details: cur.set_details.map((s) => ({
+                                      ...s,
+                                      reps: nextR,
+                                      repsInput: String(nextR),
+                                    })),
+                                  }))
+                                }}
+                              >
+                                −
+                              </button>
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                value={draft.repsInput}
+                                onChange={(e) => {
+                                  const raw = e.target.value
+                                  const parsed = parsePositiveInt(raw, 1000)
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    repsInput: raw,
+                                    validationError: null,
+                                    ...(parsed !== null
+                                      ? {
+                                          reps: parsed,
+                                          set_details: cur.set_details.map((s) => ({
+                                            ...s,
+                                            reps: parsed,
+                                            repsInput: String(parsed),
+                                          })),
+                                        }
+                                      : {}),
+                                  }))
+                                }}
+                                onBlur={() => {
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const parsed = parsePositiveInt(cur.repsInput, 1000)
+                                    const nextR = parsed !== null ? parsed : cur.reps
+                                    return { ...cur, reps: nextR, repsInput: String(nextR) }
+                                  })
+                                }}
+                                className="somatic-stepper-input somatic-mono"
+                              />
+                              <button
+                                type="button"
+                                aria-label={`Increase ${ex.name} ${ex.isTimedSec ? 'hold seconds' : 'reps'}`}
+                                className="somatic-stepper-btn"
+                                onClick={() => {
+                                  const step = ex.isTimedSec ? 5 : 1
+                                  const nextR = draft.reps + step
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    reps: nextR,
+                                    repsInput: String(nextR),
+                                    validationError: null,
+                                    set_details: cur.set_details.map((s) => ({
+                                      ...s,
+                                      reps: nextR,
+                                      repsInput: String(nextR),
+                                    })),
+                                  }))
+                                }}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </label>
+                        </div>
                       </div>
 
                       {/* RPE Difficulty Picker (1-10) */}
@@ -1038,40 +1803,98 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                       {/* Expandable Set-by-Set Rows (Zero horizontal overflow at 375px) */}
                       {draft.expanded && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px solid var(--s-border)' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10, color: 'var(--s-muted)' }}>
+                            <span>Set-by-set ({checkedCount}/{draft.set_details.length} checked)</span>
+                            {draft.set_details.length < 8 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, cur.set_details.length + 1))
+                                }
+                                className="somatic-chip"
+                                style={{ minHeight: 28, padding: '2px 8px', fontSize: 10, color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}
+                              >
+                                + Add set
+                              </button>
+                            )}
+                          </div>
                           {draft.set_details.map((st, idx) => (
                             <div key={st.set} className="somatic-set-row">
                               <span className="somatic-mono" style={{ color: 'var(--s-muted)' }}>
                                 S{st.set}
                               </span>
                               <input
-                                type="number"
+                                type="text"
                                 inputMode="decimal"
-                                min={0}
-                                step={0.5}
-                                value={st.weight_kg}
+                                aria-label={`${ex.name} Set ${st.set} weight`}
+                                value={st.weightInput}
                                 onChange={(e) => {
-                                  const w = e.target.valueAsNumber
-                                  if (!Number.isFinite(w) || w < 0) return
-                                  updateExerciseDraft(ex.id, (cur) => ({
-                                    ...cur,
-                                    set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, weight_kg: w } : row)),
-                                  }))
+                                  const raw = e.target.value
+                                  const w = parseDecimal(raw)
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const nextDetails = cur.set_details.map((row, j) =>
+                                      j === idx
+                                        ? { ...row, weightInput: raw, ...(w !== null ? { weight_kg: w } : {}) }
+                                        : row,
+                                    )
+                                    const summary = summarizeSetRows(nextDetails, cur.weight_kg, cur.reps)
+                                    return {
+                                      ...cur,
+                                      set_details: nextDetails,
+                                      weight_kg: summary.weight,
+                                      weightInput: formatNum(summary.weight),
+                                      validationError: null,
+                                    }
+                                  })
+                                }}
+                                onBlur={() => {
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const nextDetails = cur.set_details.map((row, j) => {
+                                      if (j !== idx) return row
+                                      const parsed = parseDecimal(row.weightInput)
+                                      const nextW = parsed !== null ? parsed : row.weight_kg
+                                      return { ...row, weight_kg: nextW, weightInput: formatNum(nextW) }
+                                    })
+                                    return { ...cur, set_details: nextDetails }
+                                  })
                                 }}
                                 className="somatic-input somatic-mono"
                               />
-                              <span style={{ fontSize: 10, color: 'var(--s-muted)' }}>kg ×</span>
+                              <span style={{ fontSize: 10, color: 'var(--s-muted)' }}>kg×</span>
                               <input
-                                type="number"
+                                type="text"
                                 inputMode="numeric"
-                                min={1}
-                                value={st.reps}
+                                aria-label={`${ex.name} Set ${st.set} reps`}
+                                value={st.repsInput}
                                 onChange={(e) => {
-                                  const r = Math.round(e.target.valueAsNumber)
-                                  if (!Number.isFinite(r) || r < 1) return
-                                  updateExerciseDraft(ex.id, (cur) => ({
-                                    ...cur,
-                                    set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, reps: r } : row)),
-                                  }))
+                                  const raw = e.target.value
+                                  const r = parsePositiveInt(raw, 1000)
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const nextDetails = cur.set_details.map((row, j) =>
+                                      j === idx
+                                        ? { ...row, repsInput: raw, ...(r !== null ? { reps: r } : {}) }
+                                        : row,
+                                    )
+                                    const summary = summarizeSetRows(nextDetails, cur.weight_kg, cur.reps)
+                                    return {
+                                      ...cur,
+                                      set_details: nextDetails,
+                                      reps: summary.reps,
+                                      repsInput: String(summary.reps),
+                                      validationError: null,
+                                    }
+                                  })
+                                }}
+                                onBlur={() => {
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const nextDetails = cur.set_details.map((row, j) => {
+                                      if (j !== idx) return row
+                                      const parsed = parsePositiveInt(row.repsInput, 1000)
+                                      const nextR = parsed !== null ? parsed : row.reps
+                                      return { ...row, reps: nextR, repsInput: String(nextR) }
+                                    })
+                                    return { ...cur, set_details: nextDetails }
+                                  })
                                 }}
                                 className="somatic-input somatic-mono"
                               />
@@ -1090,8 +1913,47 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                               >
                                 {st.done ? 'Done' : 'Check'}
                               </button>
+                              <button
+                                type="button"
+                                aria-label={`Remove set ${st.set}`}
+                                disabled={draft.set_details.length <= 1}
+                                onClick={() => {
+                                  updateExerciseDraft(ex.id, (cur) => {
+                                    const remaining = cur.set_details
+                                      .filter((_, j) => j !== idx)
+                                      .map((row, j) => ({ ...row, set: j + 1 }))
+                                    const summary = summarizeSetRows(remaining, cur.weight_kg, cur.reps)
+                                    return {
+                                      ...cur,
+                                      sets: remaining.length,
+                                      setsInput: String(remaining.length),
+                                      weight_kg: summary.weight,
+                                      weightInput: formatNum(summary.weight),
+                                      reps: summary.reps,
+                                      repsInput: String(summary.reps),
+                                      set_details: remaining,
+                                    }
+                                  })
+                                }}
+                                className="somatic-chip"
+                                style={{ minHeight: 32, padding: 0, width: 28, fontSize: 12, color: 'var(--s-muted)' }}
+                              >
+                                ×
+                              </button>
                             </div>
                           ))}
+                        </div>
+                      )}
+
+                      {draft.validationError && (
+                        <div className="somatic-banner-rust" style={{ padding: '7px 10px', fontSize: 11 }}>
+                          {draft.validationError}
+                        </div>
+                      )}
+
+                      {savedBanner && (
+                        <div className="somatic-banner-sage" style={{ padding: '7px 10px', fontSize: 11, fontWeight: 600 }}>
+                          ✓ {savedBanner.mode === 'updated' ? 'Updated' : 'Saved'} · {savedBanner.summary}
                         </div>
                       )}
 
@@ -1102,7 +1964,7 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                           onClick={() => updateExerciseDraft(ex.id, (cur) => ({ ...cur, expanded: !cur.expanded }))}
                           className="somatic-btn somatic-btn-compact"
                         >
-                          {draft.expanded ? 'Hide Sets' : 'Sets'}
+                          {draft.expanded ? 'Hide Sets' : `Sets (${draft.sets})`}
                         </button>
                         <button
                           type="button"
@@ -1113,9 +1975,13 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                         >
                           {loggingExId === ex.id
                             ? 'Saving…'
-                            : loggedToday
-                              ? `+ Log Again (${draft.weight_kg}kg)`
-                              : `Log ${draft.sets}×${draft.reps} @ ${draft.weight_kg}kg`}
+                            : draft.editingEntryId
+                              ? `Save changes (${ctaVolume} @ ${ctaWeight})`
+                              : useCheckedOnly
+                                ? `Log ${checkedCount} checked set${checkedCount === 1 ? '' : 's'} (${ctaWeight})`
+                                : setsToday > 0
+                                  ? `+ Log ${ctaVolume} (${ctaWeight})`
+                                  : `Log ${ctaVolume} @ ${ctaWeight}`}
                         </button>
                       </div>
                     </div>
@@ -1123,7 +1989,8 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                 })}
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
@@ -1140,9 +2007,31 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                   Daily Morning Routine &amp; Commute
                 </h2>
               </div>
-              <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
-                {formatDisplayDate(state.today)}
+              <span className={`somatic-status-pill somatic-mono ${routineCompletedCount === 3 ? 'somatic-status-pill--complete' : routineCompletedCount > 0 ? 'somatic-status-pill--partial' : 'somatic-status-pill--pending'}`}>
+                {routineCompletedCount}/3 complete
               </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
+                <span style={{ color: 'var(--s-muted)' }}>Daily Routine Progress</span>
+                <span className="somatic-mono" style={{ fontWeight: 600, color: routineCompletedCount === 3 ? 'var(--s-sage)' : 'var(--s-ink)' }}>
+                  {routineCompletedCount} / 3 ({routinePct}%)
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Daily mobility routine progress"
+                aria-valuemin={0}
+                aria-valuemax={3}
+                aria-valuenow={routineCompletedCount}
+                className="somatic-progress-track"
+              >
+                <div
+                  className={`somatic-progress-fill ${routineCompletedCount === 3 ? 'somatic-progress-fill--complete' : ''}`}
+                  style={{ width: `${routinePct}%` }}
+                />
+              </div>
             </div>
 
             {/* A. Morning 12-Step Crocodile Stretch + Guided Popup Trigger */}
@@ -1181,6 +2070,28 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                     'Mark Complete'
                   )}
                 </button>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10 }}>
+                  <span style={{ color: 'var(--s-muted)' }}>Stretch steps</span>
+                  <span className="somatic-mono" style={{ fontWeight: 600 }}>
+                    {morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length} / {STRETCH_ROUTINE_STEPS.length} ({stretchStepPct}%)
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Morning stretch steps progress"
+                  aria-valuemin={0}
+                  aria-valuemax={STRETCH_ROUTINE_STEPS.length}
+                  aria-valuenow={morningStretchDone ? STRETCH_ROUTINE_STEPS.length : stretchStepsDone.length}
+                  className="somatic-progress-track"
+                >
+                  <div
+                    className={`somatic-progress-fill ${morningStretchDone ? 'somatic-progress-fill--complete' : ''}`}
+                    style={{ width: `${stretchStepPct}%` }}
+                  />
+                </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1269,8 +2180,13 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 600 }}>
-                    TVA Stomach Vacuum ({tvaRounds} × {tvaHoldSec}s Hold · Wk {protocolWeek})
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>
+                      TVA Stomach Vacuum ({tvaRounds} × {tvaHoldSec}s Hold · Wk {protocolWeek})
+                    </span>
+                    <span className={`somatic-status-pill somatic-mono ${tvaDoneToday ? 'somatic-status-pill--complete' : 'somatic-status-pill--pending'}`}>
+                      {tvaDoneToday ? '✓ Recorded today' : 'Not recorded'}
+                    </span>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>
                     Deep transverse abdominis bracing against visceral distension.
@@ -1278,12 +2194,26 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
                 </div>
                 <button
                   type="button"
-                  onClick={() => void onToggleHabit({ tva_vacuums_done: habitToday?.tva_vacuums_done ? 0 : 1 }).catch(() => {})}
-                  className={habitToday?.tva_vacuums_done ? 'somatic-btn-primary' : 'somatic-btn'}
+                  onClick={() => void onToggleHabit({ tva_vacuums_done: tvaDoneToday ? 0 : 1 }).catch(() => {})}
+                  className={tvaDoneToday ? 'somatic-btn-primary' : 'somatic-btn'}
                   style={{ minHeight: 36, padding: '5px 11px', fontSize: 11, flexShrink: 0 }}
                 >
-                  {habitToday?.tva_vacuums_done ? 'Logged' : 'Mark Done'}
+                  {tvaDoneToday ? 'Logged' : 'Mark Done'}
                 </button>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="TVA vacuum progress"
+                aria-valuemin={0}
+                aria-valuemax={1}
+                aria-valuenow={tvaDoneToday ? 1 : 0}
+                className="somatic-progress-track"
+                style={{ height: 5 }}
+              >
+                <div
+                  className={`somatic-progress-fill ${tvaDoneToday ? 'somatic-progress-fill--complete' : ''}`}
+                  style={{ width: `${tvaDoneToday ? 100 : 0}%` }}
+                />
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1366,6 +2296,20 @@ export default function TrainView({ state, onLogWorkout, onLogStrength, onToggle
             <p style={{ fontSize: 11, color: 'var(--s-muted)', margin: '0 0 8px', lineHeight: 1.45 }}>
               Weekly activity volume combines the duration and intensity of logged sessions.
             </p>
+            <div
+              role="progressbar"
+              aria-label="Weekly MET-minute volume progress"
+              aria-valuemin={0}
+              aria-valuemax={1100}
+              aria-valuenow={Math.min(1100, Math.round(weeklyMetMin))}
+              className="somatic-progress-track"
+              style={{ marginBottom: 8 }}
+            >
+              <div
+                className={`somatic-progress-fill ${weeklyMetMin >= 430 && weeklyMetMin <= 1420 ? 'somatic-progress-fill--complete' : ''}`}
+                style={{ width: `${weeklyMetPct}%` }}
+              />
+            </div>
             <svg viewBox="0 0 260 94" style={{ width: '100%', height: 96 }}>
               <path d="M 20 22 Q 130 88 240 42" fill="none" stroke="var(--s-border)" strokeWidth="3.5" strokeLinecap="round" />
               <line x1="77" y1="15" x2="77" y2="76" stroke="#656b63" strokeDasharray="3 3" strokeWidth="1" />

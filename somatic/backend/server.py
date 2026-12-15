@@ -278,66 +278,105 @@ def _apply_profile_update(conn, data: dict) -> tuple[int, dict] | None:
     return None
 
 
+def _recompute_workout_session(
+    conn,
+    wrk_id: str,
+    duration_by_ex: dict[str, tuple[int, float]] | None = None,
+) -> None:
+    """Keep a parent workout_sessions row in sync with its strength_set_logs children."""
+    parent = conn.execute(
+        "SELECT id, target_muscles_json, exercises_json, met_value FROM workout_sessions WHERE id = ?",
+        (wrk_id,),
+    ).fetchone()
+    if not parent:
+        return
+    rows = conn.execute(
+        """
+        SELECT exercise_id, exercise_name, sets_completed, reps, weight_kg, rpe
+        FROM strength_set_logs
+        WHERE workout_id = ?
+        ORDER BY created_at ASC, rowid ASC
+        """,
+        (wrk_id,),
+    ).fetchall()
+    if not rows:
+        conn.execute("DELETE FROM workout_sessions WHERE id = ?", (wrk_id,))
+        return
+
+    prev_exs = json.loads(parent["exercises_json"] or "[]")
+    dur_meta: dict[str, tuple[int, float]] = {}
+    for e in prev_exs:
+        if isinstance(e, dict) and e.get("id"):
+            ex_key = str(e["id"])
+            dur_meta[ex_key] = (int(e.get("duration_min") or 6), float(e.get("met_minutes") or 0.0))
+    if duration_by_ex:
+        for ex_key, pair in duration_by_ex.items():
+            dur_meta.setdefault(ex_key, pair)
+
+    grouped: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        ex_id = str(r["exercise_id"])
+        dur_val, met_val = dur_meta.get(ex_id, (6, round(6 * float(parent["met_value"] or 5.2), 1)))
+        cur = grouped.get(ex_id)
+        if cur is None:
+            grouped[ex_id] = {
+                "id": ex_id,
+                "name": r["exercise_name"],
+                "sets": int(r["sets_completed"]),
+                "reps": int(r["reps"]),
+                "weight_kg": float(r["weight_kg"]),
+                "rpe": float(r["rpe"]),
+                "duration_min": dur_val,
+                "met_minutes": met_val,
+            }
+        else:
+            cur["name"] = r["exercise_name"]
+            cur["sets"] = int(cur["sets"]) + int(r["sets_completed"])
+            cur["reps"] = int(r["reps"])
+            cur["weight_kg"] = max(float(cur["weight_kg"]), float(r["weight_kg"]))
+            cur["rpe"] = float(r["rpe"])
+
+    merged_exs = list(grouped.values())
+    new_dur = sum(int(e["duration_min"]) for e in merged_exs)
+    new_met = round(sum(float(e["met_minutes"]) for e in merged_exs), 1)
+    prev_muscles = json.loads(parent["target_muscles_json"] or "[]")
+    merged_muscles = list(
+        dict.fromkeys([
+            *prev_muscles,
+            *(m for e in merged_exs for m in EXERCISE_MUSCLES.get(str(e["id"]), ())),
+        ])
+    )
+    first_ex_id = str(merged_exs[0]["id"])
+    latest_rpe = round(float(rows[-1]["rpe"]))
+    conn.execute(
+        """
+        UPDATE workout_sessions
+        SET exercise_id = ?, target_muscles_json = ?, duration_min = ?, met_minutes = ?,
+            exercises_json = ?, rpe = ?
+        WHERE id = ?
+        """,
+        (
+            first_ex_id or None,
+            json.dumps(merged_muscles),
+            new_dur,
+            new_met,
+            json.dumps(merged_exs),
+            latest_rpe,
+            wrk_id,
+        ),
+    )
+
+
 def _delete_workout_or_strength(conn, row_id: str) -> None:
     """Delete either a whole workout_sessions row (wrk_*) or a single strength_set_logs row (str_*)."""
     if row_id.startswith("str_"):
         s_row = conn.execute(
-            "SELECT workout_id, exercise_id FROM strength_set_logs WHERE id = ?",
+            "SELECT workout_id FROM strength_set_logs WHERE id = ?",
             (row_id,),
         ).fetchone()
         conn.execute("DELETE FROM strength_set_logs WHERE id = ?", (row_id,))
         if s_row and s_row["workout_id"]:
-            parent = conn.execute(
-                "SELECT id, exercises_json, met_value FROM workout_sessions WHERE id = ?",
-                (s_row["workout_id"],),
-            ).fetchone()
-            if parent:
-                prev_exs = json.loads(parent["exercises_json"] or "[]")
-                sibling = conn.execute(
-                    """
-                    SELECT exercise_id, exercise_name, sets_completed, reps, weight_kg, rpe
-                    FROM strength_set_logs
-                    WHERE workout_id = ? AND exercise_id = ?
-                    ORDER BY created_at DESC LIMIT 1
-                    """,
-                    (parent["id"], s_row["exercise_id"]),
-                ).fetchone()
-                if sibling:
-                    remaining_exs = []
-                    for e in prev_exs:
-                        if isinstance(e, dict) and e.get("id") == s_row["exercise_id"]:
-                            remaining_exs.append({
-                                **e,
-                                "name": sibling["exercise_name"],
-                                "sets": sibling["sets_completed"],
-                                "reps": sibling["reps"],
-                                "weight_kg": sibling["weight_kg"],
-                                "rpe": sibling["rpe"],
-                            })
-                        else:
-                            remaining_exs.append(e)
-                else:
-                    remaining_exs = [
-                        e for e in prev_exs
-                        if not (isinstance(e, dict) and e.get("id") == s_row["exercise_id"])
-                    ]
-                if not remaining_exs:
-                    conn.execute("DELETE FROM workout_sessions WHERE id = ?", (parent["id"],))
-                else:
-                    new_dur = sum(int(e.get("duration_min") or 0) for e in remaining_exs)
-                    new_met = round(sum(float(e.get("met_minutes") or 0.0) for e in remaining_exs), 1)
-                    merged_muscles = list(
-                        dict.fromkeys(m for e in remaining_exs for m in EXERCISE_MUSCLES.get(str(e.get("id") or ""), ()))
-                    )
-                    first_ex_id = str(remaining_exs[0].get("id") or "")
-                    conn.execute(
-                        """
-                        UPDATE workout_sessions
-                        SET exercise_id = ?, target_muscles_json = ?, duration_min = ?, met_minutes = ?, exercises_json = ?
-                        WHERE id = ?
-                        """,
-                        (first_ex_id or None, json.dumps(merged_muscles), new_dur, new_met, json.dumps(remaining_exs), parent["id"]),
-                    )
+            _recompute_workout_session(conn, s_row["workout_id"])
         return
     conn.execute("DELETE FROM strength_set_logs WHERE workout_id = ?", (row_id,))
     conn.execute("DELETE FROM workout_sessions WHERE id = ?", (row_id,))
@@ -875,99 +914,114 @@ def create_handler(conn):
                     _opt_float(data.get("met_minutes"), "met_minutes", 0, 144000)
                     met_min = round(dur * met, 1)
                     muscles = list(data.get("target_muscles") or EXERCISE_MUSCLES.get(exercise_id, ()))
-                    ex_entry = {
-                        "id": exercise_id,
-                        "name": exercise_name,
-                        "sets": sets_completed,
-                        "reps": reps,
-                        "weight_kg": weight_kg,
-                        "rpe": rpe,
-                        "duration_min": dur,
-                        "met_minutes": met_min,
-                    }
-                    existing_parent = conn.execute(
-                        """
-                        SELECT id, target_muscles_json, duration_min, met_minutes, exercises_json
-                        FROM workout_sessions
-                        WHERE date = ? AND modality = ? AND exercise_id IS NOT NULL
-                        ORDER BY created_at DESC LIMIT 1
-                        """,
-                        (today, workout_day),
-                    ).fetchone()
-                    if existing_parent is not None:
-                        wrk_id = existing_parent["id"]
-                        prev_muscles = json.loads(existing_parent["target_muscles_json"] or "[]")
-                        merged_muscles = list(dict.fromkeys([*prev_muscles, *muscles]))
-                        prev_exs = json.loads(existing_parent["exercises_json"] or "[]")
-                        merged_exs = [e for e in prev_exs if not (isinstance(e, dict) and e.get("id") == exercise_id)]
-                        merged_exs.append(ex_entry)
-                        new_dur = sum(int(e.get("duration_min") or 0) for e in merged_exs) or dur
-                        new_met_min = round(sum(float(e.get("met_minutes") or 0.0) for e in merged_exs) or met_min, 1)
+                    entry_id = str(data.get("entry_id") or "").strip()
+                    if entry_id:
+                        existing_log = conn.execute(
+                            "SELECT id, workout_id, exercise_id FROM strength_set_logs WHERE id = ?",
+                            (entry_id,),
+                        ).fetchone()
+                        if existing_log is None:
+                            _json_response(self, 404, {"error": "strength_log_not_found"})
+                            return
+                        if str(existing_log["exercise_id"]) != exercise_id:
+                            _json_response(self, 400, {"error": "exercise_id_mismatch"})
+                            return
                         conn.execute(
                             """
-                            UPDATE workout_sessions
-                            SET target_muscles_json = ?, duration_min = ?, met_minutes = ?,
-                                exercises_json = ?, rpe = ?
+                            UPDATE strength_set_logs
+                            SET exercise_name = ?, sets_completed = ?, reps = ?, weight_kg = ?,
+                                rpe = ?, set_details_json = ?, notes = ?
                             WHERE id = ?
                             """,
                             (
-                                json.dumps(merged_muscles),
-                                new_dur,
-                                new_met_min,
-                                json.dumps(merged_exs),
-                                round(rpe),
-                                wrk_id,
+                                exercise_name,
+                                sets_completed,
+                                reps,
+                                weight_kg,
+                                rpe,
+                                json.dumps(set_details),
+                                data.get("notes"),
+                                entry_id,
                             ),
                         )
+                        if existing_log["workout_id"]:
+                            _recompute_workout_session(
+                                conn,
+                                existing_log["workout_id"],
+                                {str(existing_log["exercise_id"]): (dur, met_min)},
+                            )
                     else:
-                        wrk_id = f"wrk_{uuid.uuid4().hex[:10]}"
+                        ex_entry = {
+                            "id": exercise_id,
+                            "name": exercise_name,
+                            "sets": sets_completed,
+                            "reps": reps,
+                            "weight_kg": weight_kg,
+                            "rpe": rpe,
+                            "duration_min": dur,
+                            "met_minutes": met_min,
+                        }
+                        existing_parent = conn.execute(
+                            """
+                            SELECT id
+                            FROM workout_sessions
+                            WHERE date = ? AND modality = ? AND exercise_id IS NOT NULL
+                            ORDER BY created_at DESC LIMIT 1
+                            """,
+                            (today, workout_day),
+                        ).fetchone()
+                        if existing_parent is not None:
+                            wrk_id = existing_parent["id"]
+                        else:
+                            wrk_id = f"wrk_{uuid.uuid4().hex[:10]}"
+                            conn.execute(
+                                """
+                                INSERT INTO workout_sessions (
+                                    id, date, modality, exercise_id, target_muscles_json,
+                                    duration_min, met_value, met_minutes,
+                                    steps, exercises_json, rpe, completed, created_at
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                """,
+                                (
+                                    wrk_id,
+                                    today,
+                                    workout_day,
+                                    exercise_id,
+                                    json.dumps(muscles),
+                                    dur,
+                                    met,
+                                    met_min,
+                                    None,
+                                    json.dumps([ex_entry]),
+                                    round(rpe),
+                                    1,
+                                    now,
+                                ),
+                            )
                         conn.execute(
                             """
-                            INSERT INTO workout_sessions (
-                                id, date, modality, exercise_id, target_muscles_json,
-                                duration_min, met_value, met_minutes,
-                                steps, exercises_json, rpe, completed, created_at
+                            INSERT INTO strength_set_logs (
+                                id, workout_id, date, workout_day, exercise_id, exercise_name,
+                                sets_completed, reps, weight_kg, rpe, set_details_json, notes, created_at
                             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """,
                             (
+                                f"str_{uuid.uuid4().hex[:10]}",
                                 wrk_id,
                                 today,
                                 workout_day,
                                 exercise_id,
-                                json.dumps(muscles),
-                                dur,
-                                met,
-                                met_min,
-                                None,
-                                json.dumps([ex_entry]),
-                                round(rpe),
-                                1,
+                                exercise_name,
+                                sets_completed,
+                                reps,
+                                weight_kg,
+                                rpe,
+                                json.dumps(set_details),
+                                data.get("notes"),
                                 now,
                             ),
                         )
-                    conn.execute(
-                        """
-                        INSERT INTO strength_set_logs (
-                            id, workout_id, date, workout_day, exercise_id, exercise_name,
-                            sets_completed, reps, weight_kg, rpe, set_details_json, notes, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            f"str_{uuid.uuid4().hex[:10]}" ,
-                            wrk_id,
-                            today,
-                            workout_day,
-                            exercise_id,
-                            exercise_name,
-                            sets_completed,
-                            reps,
-                            weight_kg,
-                            rpe,
-                            json.dumps(set_details),
-                            data.get("notes"),
-                            now,
-                        ),
-                    )
+                        _recompute_workout_session(conn, wrk_id, {exercise_id: (dur, met_min)})
                 else:
                     dur = int(_number(data.get("duration_min", 45), "duration_min", 1, 1440))
                     met = _number(data.get("met_value", 5.0), "met_value", 0.1, 100)

@@ -382,6 +382,7 @@ def fetch_strength_progress(conn: sqlite3.Connection, target_date: str) -> dict:
         ).fetchall()
     ]
     last_by_exercise: dict[str, dict] = {}
+    prev_by_exercise: dict[str, dict] = {}
     pr_by_exercise: dict[str, dict] = {}
     today_logs: list[dict] = []
     today_logged_ids: set[str] = set()
@@ -391,6 +392,7 @@ def fetch_strength_progress(conn: sqlite3.Connection, target_date: str) -> dict:
             "id": r["id"],
             "workout_id": r["workout_id"],
             "date": r["date"],
+            "created_at": r.get("created_at"),
             "workout_day": r["workout_day"],
             "exercise_id": r["exercise_id"],
             "exercise_name": r["exercise_name"],
@@ -404,6 +406,8 @@ def fetch_strength_progress(conn: sqlite3.Connection, target_date: str) -> dict:
         ex_id = r["exercise_id"]
         if ex_id not in last_by_exercise:
             last_by_exercise[ex_id] = entry
+        if r["date"] < target_date and ex_id not in prev_by_exercise:
+            prev_by_exercise[ex_id] = entry
 
         w = float(r["weight_kg"])
         reps = int(r["reps"])
@@ -428,6 +432,7 @@ def fetch_strength_progress(conn: sqlite3.Connection, target_date: str) -> dict:
 
     return {
         "last_by_exercise": last_by_exercise,
+        "prev_by_exercise": prev_by_exercise,
         "pr_by_exercise": pr_by_exercise,
         "today_logs": today_logs,
         "today_logged_ids": sorted(today_logged_ids),
