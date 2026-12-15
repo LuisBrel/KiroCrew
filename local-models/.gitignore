@@ -1,0 +1,3 @@
+
+# runtime pidfiles (supervisor writes these next to the code)
+*.pid
