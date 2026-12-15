@@ -1,7 +1,6 @@
 ---
 name: travel-scan
 description: Fixed multi-site flight and accommodation scan contract for Trip Desk. Use whenever comparing flights, fares, stays, taxes, fees, sponsored results or traveller and occupancy bases across Google Flights, Skyscanner, Opodo, Booking.com and Airbnb.
-always: true
 ---
 
 # Travel scan contract

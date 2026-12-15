@@ -93,3 +93,8 @@ research-studio) and its `README.md`.
 
 KiroCrew Core changes belong in the separate `nibelung-vault/KiroCrew` checkout
 and its own clean worktree; do not mix them into this repository.
+
+## Hub Bug & Feature Queue
+- Queue: `~/.local/share/command-centre/intake/` (CLI: `hub-intake`, skill: `hub-intake`).
+- Before starting bug-fix or feature work, run `hub-intake list --open`. If open items exist, list them and **ask Luis which item to work on first**.
+- Inspect screenshots + diagnostics via `hub-intake prompt <id>`, set `in_progress` -> verify -> `resolved`.
