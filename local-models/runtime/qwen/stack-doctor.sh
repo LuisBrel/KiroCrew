@@ -299,15 +299,13 @@ try:
 except Exception:
     print('MISSING'); sys.exit()
 models = d.get('models', {})
-bad = [k for k in ('solstice-27b-oQ6e',
-                   'occamy-1.0-oq6e-mtp',
-                   'inkling-2-mini-oq4e-mtp',
-                   'tiel-coder-35b-a3b-oq6e-mtp')
+ondisk = set(os.listdir(os.path.expanduser('~/models/omlx'))) if os.path.isdir(os.path.expanduser('~/models/omlx')) else set()
+bad = [k for k in sorted(ondisk)
        if models.get(k, {}).get('enable_thinking') is not True]
 print(','.join(bad) if bad else 'OK')
 " 2>/dev/null)
 case "$THINK" in
-  OK) ok "all five oMLX thinking models pinned enable_thinking=true" ;;
+  OK) ok "all on-disk oMLX models pinned enable_thinking=true" ;;
   MISSING) warn "model_settings.json unreadable -- reasoning state is unknown" ;;
   "") warn "could not read the thinking pins" ;;
   *) warn "enable_thinking not pinned on for: $THINK" ;;
