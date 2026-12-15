@@ -13,6 +13,9 @@
 #   * a foreign process held a model port (the launch then double-loaded);
 #   * the Kiro Crew gateway sat in a crash loop because a workspace path vanished;
 #   * a `brew upgrade` silently removed the oMLX kernel/DFlash patches.
+#   * a half-wedged orphan oMLX kept :8095 SYN-open but HTTP-dead, so the
+#     supervisor waited 900s per request (2026-12-15);
+#   * the supervisor hit Errno 24 (too many open files) at ulimit 2048.
 #
 # Exit: 0 = healthy (or repairs succeeded), 1 = problems found, 2 = bad usage.
 set -uo pipefail
@@ -103,6 +106,43 @@ while IFS='|' read -r PORT PORT_LABEL PATTERN; do
   [ "$COUNT" -gt 1 ] && warn "$PORT ($PORT_LABEL): $COUNT listeners on one port (duplicate server?)"
 done <<< "$EXPECTED"
 
+# ------------------------------------------- 2b. wedged :8095 listener
+# LISTEN + SYN-open is not health. The 2026-12-15 wedge: an orphan oMLX
+# (PPID 1, 0% CPU) accepted TCP but never answered HTTP, and every KiroCrew
+# turn hung 900s. Only reap when the supervisor agrees the owner is down.
+say "== 2b. wedged-listener check (:8095 HTTP) =="
+if lsof -nP -iTCP:8095 -sTCP:LISTEN -t >/dev/null 2>&1; then
+  if curl -sf -m 3 http://127.0.0.1:8095/v1/models >/dev/null 2>&1; then
+    ok ":8095 answers HTTP"
+  else
+    LPID=$(lsof -nP -iTCP:8095 -sTCP:LISTEN -t 2>/dev/null | head -1)
+    LPPID=$(ps -p "$LPID" -o ppid= 2>/dev/null | tr -d ' ')
+    warn ":8095 SYN-open but HTTP-dead (wedged listener pid=$LPID ppid=$LPPID)"
+    if [ "$FIX" = 1 ] && [ "$LPPID" = "1" ] && [ -n "$LPID" ]; then
+      # Supervisor must agree down first -- never kill a busy server.
+      SUP_STATE=$(curl -s -m 3 "$SUP/status" 2>/dev/null | python3 -c "
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print('unknown'); sys.exit()
+print((d.get('models') or {}).get('flint-oq6e',{}).get('state','unknown'))
+" 2>/dev/null)
+      if [ "$SUP_STATE" = "down" ]; then
+        kill "$LPID" 2>/dev/null; sleep 3
+        if lsof -nP -iTCP:8095 -sTCP:LISTEN -t >/dev/null 2>&1; then kill -9 "$LPID" 2>/dev/null; sleep 1; fi
+        if lsof -nP -iTCP:8095 -sTCP:LISTEN -t >/dev/null 2>&1; then
+          warn "orphan :8095 pid=$LPID survived SIGTERM/SIGKILL"
+        else
+          did "reaped wedged orphan oMLX pid=$LPID (supervisor agreed down)"
+        fi
+      else
+        warn "supervisor state for oMLX owner is '$SUP_STATE' (not down) -- refusing to kill :8095 listener"
+      fi
+    fi
+  fi
+else
+  ok ":8095 not listening (idle is fine)"
+fi
+
 # --------------------------------------------------------- 3. stale pidfiles
 say "== 3. pidfiles vs reality =="
 FOUND_PIDFILE=0
@@ -169,6 +209,34 @@ else
   fi
 fi
 
+# ------------------------------------------------- 4b. supervisor FD pressure
+say "== 4b. supervisor FD pressure =="
+SUP_FDS=$(curl -s -m 3 "$SUP/status" 2>/dev/null | python3 -c "
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit()
+f=(d.get('fds') or {})
+print(f.get('open_fds',-1), f.get('fd_soft_limit',-1))
+" 2>/dev/null)
+if [ -n "${SUP_FDS:-}" ]; then
+  set -- $SUP_FDS
+  OPEN_FDS=$1; FD_LIM=$2
+  if [ "$OPEN_FDS" -ge 0 ] && [ "$FD_LIM" -gt 0 ]; then
+    PCT=$(( OPEN_FDS * 100 / FD_LIM ))
+    if [ "$PCT" -ge 70 ]; then
+      warn "supervisor FDs $OPEN_FDS/$FD_LIM (${PCT}%) -- leak suspected"
+      if [ "$FIX" = 1 ]; then
+        launchctl kickstart -k "gui/$(id -u)/$LABEL" >/dev/null 2>&1 && sleep 4 && did "restarted supervisor to clear FD pressure"
+      fi
+    else
+      ok "supervisor FDs $OPEN_FDS/$FD_LIM (${PCT}%)"
+    fi
+  fi
+fi
+if grep -q "Errno 24" "$WORK/supervisor.err.log" 2>/dev/null; then
+  warn "Errno 24 (too many open files) in supervisor.err.log"
+fi
+
 # --------------------------------------------------------- 5. launchd jobs
 say "== 5. launchd jobs =="
 for L in "$LABEL"; do
@@ -200,6 +268,18 @@ if curl -sf -m 5 http://127.0.0.1:5476/api/health >/dev/null 2>&1; then
   ok "answering"
 else
   warn "not answering (app closed, or the gateway crashed)"
+fi
+
+# ---------------------------------------------------- 6b. model router :8787
+say "== 6b. model router :8787 =="
+if curl -sf -m 3 http://127.0.0.1:8787/v1/models >/dev/null 2>&1; then
+  ok "router answering"
+else
+  warn "router :8787 not answering"
+  if [ "$FIX" = 1 ]; then
+    launchctl kickstart -k "gui/$(id -u)/com.luisbrel.model-router" >/dev/null 2>&1 && sleep 3 && \
+      did "kickstarted model-router" || warn "could not kickstart model-router"
+  fi
 fi
 
 # ------------------------------------------------- 7. oMLX patches + kernels

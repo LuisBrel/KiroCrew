@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DtDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.luisbrel.kirocrew-local-models</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/env</string>
+		<string>-i</string>
+		<string>HOME=/Users/luisbrel</string>
+		<string>PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>QWEN_WORKSPACE=/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime</string>
+		<string>QWEN_SUPERVISOR_LOG=/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime/supervisor.log</string>
+		<string>QWEN_OMLX_MAX_RESIDENT_ROUTES=2</string>
+		<string>QWEN_OMLX_ROUTE_MEMORY_BUDGET_GB=80</string>
+		<string>/usr/bin/python3</string>
+		<string>/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime/supervisor_entry.py</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>SoftResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>16384</integer>
+	</dict>
+	<key>HardResourceLimits</key>
+	<dict>
+		<key>NumberOfFiles</key>
+		<integer>16384</integer>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime</string>
+	<key>StandardOutPath</key>
+	<string>/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime/supervisor.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/luisbrel/.kiro/crew/apps/local-models/data/runtime/supervisor.err.log</string>
+</dict>
+</plist>

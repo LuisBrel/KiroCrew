@@ -37,6 +37,8 @@ cat > "$PLIST" <<PLIST
     <string>PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <string>QWEN_WORKSPACE=$RUNTIME</string>
     <string>QWEN_SUPERVISOR_LOG=$RUNTIME/supervisor.log</string>
+    <string>QWEN_OMLX_MAX_RESIDENT_ROUTES=2</string>
+    <string>QWEN_OMLX_ROUTE_MEMORY_BUDGET_GB=80</string>
     <string>/usr/bin/python3</string>
     <string>$RUNTIME/supervisor_entry.py</string>
   </array>
@@ -44,6 +46,10 @@ cat > "$PLIST" <<PLIST
   <true/>
   <key>KeepAlive</key>
   <true/>
+  <key>SoftResourceLimits</key>
+  <dict><key>NumberOfFiles</key><integer>16384</integer></dict>
+  <key>HardResourceLimits</key>
+  <dict><key>NumberOfFiles</key><integer>16384</integer></dict>
   <key>WorkingDirectory</key>
   <string>$RUNTIME</string>
   <key>StandardOutPath</key>

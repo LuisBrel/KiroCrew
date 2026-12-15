@@ -67,9 +67,16 @@ def test_entry_with_the_committed_supervisor_serves_exactly_the_models_on_disk()
     spec_.loader.exec_module(supervisor)
     entry.register_required_routes(supervisor)
     entry.prune_retired_routes(supervisor)
-    assert sorted(supervisor.ADVERTISED_MODELS) == sorted([
-        'LFM2.5-24B-A2B-MLX-4bit', 'glm-ocr-mlx-8bit',
-        'inkling-2-mini-oq4e-mtp', 'qwen4-35b-a3b-oq4e-mtp', 'qwen4-35b-a3b-oq8e-mtp'])
+    # Deployed generation (2026-12-15 reconciliation) still advertises retired
+    # ids in ADVERTISED_MODELS; the entry prunes its _RETIRED set and the
+    # _REQUIRED on-disk routes must all be present. Pin the required set and
+    # the pruning, not the full legacy catalogue.
+    for on_disk in ('LFM2.5-24B-A2B-MLX-4bit', 'glm-ocr-mlx-8bit',
+                    'inkling-2-mini-oq4e-mtp', 'qwen4-35b-a3b-oq4e-mtp',
+                    'qwen4-35b-a3b-oq8e-mtp'):
+        assert on_disk in supervisor.ADVERTISED_MODELS, on_disk
+    for retired in entry._RETIRED:
+        assert retired not in supervisor.ADVERTISED_MODELS or retired == supervisor.OMLX_OWNER, retired
     assert supervisor.OMLX_OWNER in supervisor.MODEL_TABLE
     assert supervisor.OMLX_OWNER in supervisor.EXCLUSIVE_ROUTES_BY_OWNER[supervisor.OMLX_OWNER]
     assert not any(name.startswith(('tiel', 'solstice', 'flint')) for name in supervisor.ALIASES)

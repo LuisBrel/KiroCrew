@@ -37,6 +37,7 @@ import logging.handlers
 import math
 import os
 import queue
+import resource
 import select
 import signal
 import socket
@@ -78,7 +79,7 @@ def _env_num(name: str, default: float) -> float:
 
 IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
 REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
-OMLX_OWNER = "occamy-1.0-oq6e-mtp"
+OMLX_OWNER = "flint-oq6e"
 QWEN38_OWNER = "qwen3.8-flash-next-v31-mtp"
 QWEN38_NGRAM = "qwen3.8-flash-next-v31-ngram"
 TTL_CONFIG_PATH = os.environ.get("QWEN_IDLE_TTL_CONFIG") or os.path.join(DIR, "idle_ttl.json")
@@ -98,6 +99,17 @@ SUPERVISOR_PORT = int(_env_num("QWEN_SUPERVISOR_PORT", 8199))
 LOG_PATH = os.environ.get("QWEN_SUPERVISOR_LOG") or os.path.join(DIR, "supervisor.log")
 # Bounded safety nets (not part of the contract surface).
 START_MAX_SECONDS = _env_num("QWEN_START_MAX_SECONDS", 900)
+#: Wedged-listener fail-fast (2026-12-15): a port that accepts TCP but never
+#: answers HTTP is NOT a cold load in progress. _watch_start used to wait the
+#: full START_MAX_SECONDS because _pid_for() resolves the wedged listener pid,
+#: so the dead-child detector never fired and every ensure() hung 900s.
+#: If the listener stays SYN-open but HTTP-dead for this long (and is not
+#: busy), the start fails fast instead. 30s is far above oMLX's bind-to-HTTP
+#: gap and far below any legit 31-60GB cold load, which answers /health
+#: (or the busy fallback) long before this fires.
+WEDGED_LISTENER_SECONDS = max(
+    5.0, _env_num("QWEN_WEDGED_LISTENER_SECONDS", 30)
+)
 #: How long the stop script may run. It bounds its OWN waits at 30s SIGTERM +
 #: 60s post-SIGKILL = 90s worst case, so this must be strictly larger -- at the
 #: old value of exactly 90 the supervisor killed a legitimately slow unload at
@@ -173,9 +185,19 @@ MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
 
 # Fixed model table (ports / launchers / stop scripts per AUTONOMY-SPEC.md).
 MODEL_TABLE = {
-    # One oMLX server serves Flint + Solstice + Occamy + Inkling on :8095.
-    # This entry owns that server's lifecycle; individual model ids are
-    # advertised to Kiro Crew through qwen_models.py.
+    # One oMLX server serves Bolt + Lightning + Solstice on :8095. This entry
+    # owns that server's lifecycle; the individual model ids are advertised to
+    # Kiro Crew through qwen_models.py.
+    "thinklite-27b-mlx-mtp": {
+        "port": 8098,
+        "launch": ["launchers/thinklite-mlx-server.sh"],
+        "stop": ["launchers/thinklite-mlx-stop.sh"],
+        "pidfile": "thinklite-mlx.pid",
+        "stdio": "thinklite-mlx.log",
+        "blocking_launch": False,
+        "weight": "MEDIUM",
+        "weight_detail": "MEDIUM(~17 GiB)",
+    },
     "glm-ocr-mlx-8bit": {
         "port": 8097,
         "launch": ["launchers/glm-ocr-mlx-server.sh"],
@@ -230,7 +252,7 @@ MODEL_TABLE = {
         "wire_alias": "qwen3.8-flash-next-v31-team",
         "slot_restore": True,
     },
-    "occamy-1.0-oq6e-mtp": {
+    "flint-oq6e": {
         "port": 8095,
         "launch": ["launchers/omlx-server.sh"],
         "stop": ["launchers/omlx-stop.sh"],
@@ -240,7 +262,7 @@ MODEL_TABLE = {
         "multi_model": True,
         "exclusive": True,
         "weight": "HEAVY",
-        "weight_detail": "HEAVY(~13 GiB)",
+        "weight_detail": "HEAVY(~31 GiB)",
     },
 }
 
@@ -307,10 +329,13 @@ HEAVY_EXCLUSIVE = [
 EXCLUSIVE_ROUTES_BY_OWNER = {
     OMLX_OWNER: frozenset(
         {
+            "flint-oq6e",
+            "nemotron-3.5-lightning-30b-a3b-mtp",
+            "solstice-27b-oQ4e",
             "solstice-27b-oQ6e",
+            "qwen3.6-35b-a3b-oq4e-mtp",
             "occamy-1.0-oq6e-mtp",
-            "inkling-2-mini-oq4e-mtp",
-            "tiel-coder-35b-a3b-oq6e-mtp",
+            "lfm2.5-2.6b",
         }
     )
 }
@@ -319,20 +344,24 @@ EXCLUSIVE_ROUTES_BY_OWNER = {
 #: Advertised model ids that share ONE server with an owner entry above.
 #:
 #: oMLX (:8095) is a multi-model server that discovers every model under
-#: ``--model-dir`` and does its own LRU residency management, so Flint,
-#: Solstice Q6, Occamy, Inkling 2 Mini, and Tiel-Coder are all served by the single
-#: ``omlx-server.sh`` process. KiroCrew's ACP harness asks the supervisor's
-#: OpenAI-compatible proxy for the ADVERTISED id, which is not the owner id,
-#: so the proxy resolves it here.
+#: ``--model-dir`` and does its own LRU residency management, so Bolt,
+#: Lightning and Solstice are all served by the single ``bolt-server.sh``
+#: process. KiroCrew's ACP harness asks the supervisor's OpenAI-compatible proxy for the
+#: ADVERTISED id, which is not the owner id, so the proxy resolves it here.
 #:
 #: An alias never launches anything of its own: it resolves to the owner entry
 #: and only guarantees that owner server is up. Which of the owner's models is
 #: actually resident is oMLX's decision (LRU), not the supervisor's.
 ALIASES = {
+    "nemotron-3.5-lightning-30b-a3b": OMLX_OWNER,
+    "nemotron-3.5-lightning-30b-a3b-mtp": OMLX_OWNER,
+    "solstice-27b-oQ4e": OMLX_OWNER,
     "solstice-27b-oQ6e": OMLX_OWNER,
+    "qwen3.8-27b-solstice-oq4e": OMLX_OWNER,
     "qwen3.8-27b-solstice-oq6e": OMLX_OWNER,
-    "inkling-2-mini-oq4e-mtp": OMLX_OWNER,
-    "tiel-coder-35b-a3b-oq6e-mtp": OMLX_OWNER,
+    "qwen3.6-35b-a3b-oq4e-mtp": OMLX_OWNER,
+    "occamy-1.0-oq6e-mtp": OMLX_OWNER,
+    "lfm2.5-2.6b": OMLX_OWNER,
 }
 
 #: Advertised ids whose text differs from the id their model server accepts.
@@ -341,40 +370,73 @@ ALIASES = {
 #: carries the client-facing id. Rewriting that field before proxying keeps the
 #: aliases usable without changing the owner's own wire contract.
 WIRE_IDS = {
+    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b-mtp",
+    "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
     "qwen3.8-27b-solstice-oq6e": "solstice-27b-oQ6e",
     # mlx_vlm accepts the loaded local checkpoint path; an arbitrary
     # directory basename is treated as a Hugging Face repository id.
+    "thinklite-27b-mlx-mtp": os.environ.get("THINKLITE_MLX_MODEL")
+    or os.path.join(os.path.expanduser("~"), "Models", "llm", "thinklite-27b-mlx-4bit"),
     "glm-ocr-mlx-8bit": os.environ.get("GLMOCR_MLX_MODEL")
     or os.path.join(os.path.expanduser("~"), "models", "omlx", "glm-ocr-mlx-8bit"),
+    "lfm2.5-2.6b": "lfm2.5-2.6b-mlx-8bit",
 }
 
 #: OpenAI-compatible catalog served by GET /v1/models. KiroCrew advertises these
 #: same ids through its local-models provider; the supervisor resolves each to
 #: the owner process above and calls ``ensure`` before forwarding a completion.
 ADVERTISED_MODELS = {
+    "flint-oq6e": {
+        "context": 262144,
+        "name": "Flint 40B A2.5B oQ6e",
+    },
+    "nemotron-3.5-lightning-30b-a3b-mtp": {
+        "context": 262144,
+        "name": "Nemotron 3.5 Lightning 30B",
+    },
+    "solstice-27b-oQ4e": {
+        "context": 250000,
+        "name": "Qwen 3.8 Solstice 27B Q4",
+    },
     "solstice-27b-oQ6e": {
         "context": 250000,
         "name": "Qwen 3.8 Solstice 27B Q6",
+    },
+    "qwen3.8-27b-solstice-oq4e": {
+        "context": 250000,
+        "name": "Qwen 3.8 Solstice 27B Q4",
     },
     "qwen3.8-27b-solstice-oq6e": {
         "context": 250000,
         "name": "Qwen 3.8 Solstice 27B Q6",
     },
+    "qwen3.6-35b-a3b-oq4e-mtp": {
+        "context": 262144,
+        "name": "Qwen 3.6 35B A3B oQ4e MTP",
+    },
     "occamy-1.0-oq6e-mtp": {
         "context": 262144,
         "name": "Occamy 1.0 35B A3B oQ6e MTP",
     },
-    "inkling-2-mini-oq4e-mtp": {
-        "context": 1048576,
-        "name": "Inkling 2 Mini 26B A5.4B oQ4e MTP",
+    "lfm2.5-2.6b": {
+        "context": 128000,
+        "name": "LFM 2.5 2.6B MLX 8-bit",
     },
-    "tiel-coder-35b-a3b-oq6e-mtp": {
+    "thinklite-27b-mlx-mtp": {
         "context": 262144,
-        "name": "Tiel-Coder 35B A3B oQ6e MTP",
+        "name": "Thinklite 27B MLX 4-bit + MTP",
     },
     "glm-ocr-mlx-8bit": {
-        "context": 131072,
+        "context": 32768,
         "name": "GLM-OCR 0.9B MLX 8-bit",
+    },
+    QWEN38_OWNER: {
+        "context": 131072,
+        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL MTP",
+    },
+    QWEN38_NGRAM: {
+        "context": 131072,
+        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL ngram-mod",
     },
 }
 
@@ -404,6 +466,24 @@ def _setup_logging() -> None:
 
 def _logevent(event: str, model: str = "", detail: str = "", level: int = logging.INFO) -> None:
     _log.log(level, "event=%s model=%s detail=%s", event, model or "-", detail or "-")
+
+
+def _fd_telemetry() -> dict:
+    """Open-FD count + soft NOFILE limit (2026-12-15 Errno-24 forensics).
+
+    Cheap enough for /status: one listdir of /dev/fd on macOS. Lets an
+    operator prove whether FDs are actually leaking (count climbing across
+    polls) instead of guessing from a traceback.
+    """
+    try:
+        open_fds = len(os.listdir("/dev/fd"))
+    except OSError:
+        open_fds = -1
+    try:
+        soft_limit = resource.getrlimit(resource.RLIMIT_NOFILE)[0]
+    except (OSError, ValueError):
+        soft_limit = -1
+    return {"open_fds": open_fds, "fd_soft_limit": int(soft_limit)}
 
 
 def _num(value):
@@ -814,6 +894,65 @@ class Supervisor:
             pass  # not our child (adopted by init) -- nothing to collect
 
     @staticmethod
+    def _proc_info(pid: int) -> dict:
+        """(ppid, %cpu) for a pid via ps; {} when unreadable."""
+        try:
+            res = subprocess.run(
+                ["ps", "-o", "ppid=,%cpu=", "-p", str(pid)],
+                capture_output=True, text=True, timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return {}
+        parts = (res.stdout or "").split()
+        if len(parts) < 2:
+            return {}
+        try:
+            return {"ppid": int(parts[0]), "cpu": float(parts[1])}
+        except ValueError:
+            return {}
+
+    @staticmethod
+    def _reap_wedged_listener(port: int) -> str:
+        """Reap a half-wedged orphan listener on ``port``; return outcome.
+
+        Eligible ONLY when every safety invariant holds: a listener pid
+        exists, it is not this process, it is an orphan (ppid == 1), it is
+        idle (cpu < 1%), and it is not HTTP-healthy/busy. Anything else is
+        refused untouched -- a healthy or busy server is never killed.
+        SIGTERM, bounded grace, then SIGKILL; confirm the port cleared.
+        """
+        pid = Supervisor._listener_pid(port)
+        if pid is None:
+            return "no_listener"
+        if pid == os.getpid():
+            return "refused_self"
+        info = Supervisor._proc_info(pid)
+        if info.get("ppid") != 1:
+            return "refused_not_orphan"
+        if info.get("cpu", 99.0) >= 1.0:
+            return "refused_busy_cpu"
+        if _healthy(port):
+            return "refused_healthy"
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError as exc:
+            return "term_failed=%s" % exc
+        deadline = time.time() + 5.0
+        while time.time() < deadline and _port_open(port):
+            time.sleep(0.25)
+        if _port_open(port):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError as exc:
+                return "kill_failed=%s" % exc
+            deadline = time.time() + 5.0
+            while time.time() < deadline and _port_open(port):
+                time.sleep(0.25)
+        if _port_open(port):
+            return "still_listening"
+        return "reaped pid=%d" % pid
+
+    @staticmethod
     def _listener_pid(port: int):
         try:
             res = subprocess.run(
@@ -840,17 +979,21 @@ class Supervisor:
     def idle_ttl_controls(self) -> dict:
         labels = {
             OMLX_OWNER: "Shared oMLX routes",
+            "thinklite-27b-mlx-mtp": "Thinklite 27B MLX MTP",
             "glm-ocr-mlx-8bit": "GLM-OCR 0.9B MLX 8-bit",
             QWEN38_OWNER: "Qwen3.8 Flash Next V3.1 MTP",
             QWEN38_NGRAM: "Qwen3.8 Flash Next V3.1 ngram-mod",
         }
         models = {
             OMLX_OWNER: [
+                "flint-oq6e",
+                "nemotron-3.5-lightning-30b-a3b-mtp",
+                "qwen3.8-27b-solstice-oq4e",
                 "qwen3.8-27b-solstice-oq6e",
+                "qwen3.6-35b-a3b-oq4e-mtp",
                 "occamy-1.0-oq6e-mtp",
-                "inkling-2-mini-oq4e-mtp",
-                "tiel-coder-35b-a3b-oq6e-mtp",
             ],
+            "thinklite-27b-mlx-mtp": ["thinklite-27b-mlx-mtp"],
             "glm-ocr-mlx-8bit": ["glm-ocr-mlx-8bit"],
             QWEN38_OWNER: [QWEN38_OWNER],
             QWEN38_NGRAM: [QWEN38_NGRAM],
@@ -1010,6 +1153,7 @@ class Supervisor:
         return False, "model load timed out"
 
     def status(self) -> dict:
+        fds = _fd_telemetry()
         self._reap_dead_request_leases()
         self._reap_children()  # cheap, and keeps /status honest about pids
         models = {}
@@ -1080,6 +1224,7 @@ class Supervisor:
             facts["capacity_waiting"] = waiting_reasons.get(requested)
         return {
             "ok": True,
+            "fds": fds,
             "ttl": _num(IDLE_TTL),
             "ttl_config_path": TTL_CONFIG_PATH,
             "ttl_controls": self.idle_ttl_controls(),
@@ -1447,8 +1592,19 @@ class Supervisor:
         # binding" case, where a second launch would hold a second copy of the
         # weights and blow the memory budget.
         if _port_open(m.port):
-            _logevent("launch_refused", m.id, "port=%d already in use" % m.port, logging.WARNING)
-            return False, "port_in_use"
+            if _healthy(m.port, m.wire_alias):
+                _logevent("launch_refused", m.id, "port=%d already in use" % m.port, logging.WARNING)
+                return False, "port_in_use"
+            # SYN-open but HTTP-dead: a half-wedged listener (orphan oMLX,
+            # 2026-12-15). Reap it only when every invariant proves it safe;
+            # any refusal keeps the old double-load guard intact.
+            outcome = self._reap_wedged_listener(m.port)
+            _logevent(
+                "wedged_listener_reap", m.id,
+                "port=%d outcome=%s" % (m.port, outcome), logging.WARNING,
+            )
+            if _port_open(m.port):
+                return False, "port_in_use_wedged:%s" % outcome
         _logevent(
             "launch",
             m.id,
@@ -1514,6 +1670,7 @@ class Supervisor:
         # became a ~15-minute recovery deadlock on 2026-11-14
         # (STABILITY.md section 9). Detect the dead child and release it.
         died_at = None
+        wedged_since = None
         while not self.stop_flag.is_set() and time.time() < deadline:
             if _healthy(m.port, m.wire_alias):
                 pid = self._pid_for(m)
@@ -1534,6 +1691,38 @@ class Supervisor:
                 # first post-restart cold prefill into a cache hit.
                 self._restore_slot(m)
                 return
+            # Wedged listener (2026-12-15): the launcher child is gone (or
+            # never bound) yet something still accepts TCP without ever
+            # answering HTTP. _pid_for() resolves that wedged pid, so the
+            # dead-child check below never fires and the caller hangs for
+            # the full START_MAX_SECONDS. Fail fast instead; a legit cold
+            # load answers _healthy (or the busy fallback) within seconds
+            # of binding, long before this window elapses.
+            listener = self._listener_pid(m.port)
+            if (
+                listener is not None
+                and listener != m.pid
+                and not _engine_busy(m.port)
+            ):
+                if wedged_since is None:
+                    wedged_since = time.time()
+                elif time.time() - wedged_since >= WEDGED_LISTENER_SECONDS:
+                    with self.lock:
+                        m.starting = False
+                        m.starting_since = None
+                        m.state = "down"
+                        m.pid = None
+                        m.last_error = "wedged_listener"
+                    _logevent(
+                        "wedged_listener",
+                        m.id,
+                        "port=%d waited=%.1fs wedged>=%.0fs (SYN-open, HTTP-dead; starting cleared)"
+                        % (m.port, time.time() - started_at, WEDGED_LISTENER_SECONDS),
+                        logging.WARNING,
+                    )
+                    return
+            else:
+                wedged_since = None
             if died_at is None:
                 if self._pid_for(m) is None and not _port_open(m.port):
                     died_at = time.time()

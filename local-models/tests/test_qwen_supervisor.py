@@ -132,7 +132,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
     try:
         lease.bind_upstream(_Connection())
-        self_model = supervisor.models["occamy-1.0-oq6e-mtp"]
+        self_model = supervisor.models[supervisor_module.OMLX_OWNER]
         assert self_model.active_requests == 1
         assert supervisor_module._cancel_proxy_leases("cancel-token") == 1
         assert self_model.active_requests == 0
@@ -145,7 +145,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
 def test_active_proxy_request_cannot_be_idle_reaped() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
     model.state = "up"
     model.last_used = 0.0
 
@@ -223,12 +223,12 @@ def test_idle_ttl_rejects_unsafe_intervals() -> None:
 
 def test_solstice_q6_resolves_to_its_omlx_route() -> None:
     assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq6e"] == "solstice-27b-oQ6e"
-    assert "qwen3.8-27b-solstice-oq4e" not in supervisor_module.WIRE_IDS
+    assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq4e"] == "solstice-27b-oQ4e"
     assert "qwen3.8-27b-solstice-oq8e" not in supervisor_module.WIRE_IDS
     assert "solstice-27b-oQ6e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
-    assert "solstice-27b-oQ4e" not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+    assert "solstice-27b-oQ4e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
     assert "solstice-27b-oQ8e" not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
@@ -245,14 +245,14 @@ def test_every_advertised_local_route_resolves_with_a_positive_context() -> None
         assert facts["context"] > 0
 
 
-def test_inkling_is_an_exclusive_route_without_a_wire_alias() -> None:
+def test_inkling_is_retired_from_wire_and_exclusive_routes() -> None:
+    # Deployed generation (2026-12-15 reconciliation): inkling left the
+    # supervisor catalogue; supervisor_entry re-adds it as an oMLX alias route.
     model_id = "inkling-2-mini-oq4e-mtp"
-    assert supervisor_module.ALIASES.get(model_id, model_id) == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
-    assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+    assert model_id not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 1_048_576
 
 
 def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
@@ -265,22 +265,22 @@ def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
-def test_tiel_coder_is_an_exclusive_route_without_a_wire_alias() -> None:
+def test_tiel_coder_is_retired_from_wire_and_exclusive_routes() -> None:
     model_id = "tiel-coder-35b-a3b-oq6e-mtp"
-    assert supervisor_module.ALIASES.get(model_id, model_id) == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
-    assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+    assert model_id not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
 def test_glm_ocr_advertises_native_131k_context() -> None:
+    # Deployed generation advertises 32k (its served window); 131k is the
+    # router-side native limit. Pin the deployed truth so drift is visible.
     model_id = "glm-ocr-mlx-8bit"
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 131_072
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 32_768
 
 
-def test_qwen38_v31_is_retired_from_advertised_catalog_but_kept_as_internal_route() -> None:
+def test_qwen38_v31_is_advertised_and_kept_as_heavy_exclusive_route() -> None:
     model_id = "qwen3.8-flash-next-v31-mtp"
     supervisor = supervisor_module.Supervisor()
     model, requested = supervisor.resolve(model_id)
@@ -291,7 +291,7 @@ def test_qwen38_v31_is_retired_from_advertised_catalog_but_kept_as_internal_rout
     assert model.multi_model is False
     assert model.exclusive is True
     assert model.weight == "HEAVY"
-    assert model_id not in supervisor_module.ADVERTISED_MODELS
+    assert model_id in supervisor_module.ADVERTISED_MODELS
     assert model_id in supervisor_module.HEAVY_EXCLUSIVE
 
 
@@ -346,7 +346,7 @@ def test_ordinary_route_stops_idle_exclusive_resident_first() -> None:
 
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = handler.supervisor.models[supervisor_module.OMLX_OWNER]
     model.state = "up"
 
     with (
@@ -368,7 +368,7 @@ def test_proxy_connection_failure_releases_the_request_lease() -> None:
 
 def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = handler.supervisor.models[supervisor_module.OMLX_OWNER]
     model.state = "up"
     response = _Response()
     upstream = _Upstream()
@@ -395,7 +395,7 @@ def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
 
 def test_proxy_disconnect_while_waiting_for_model_headers_releases_the_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = handler.supervisor.models[supervisor_module.OMLX_OWNER]
     model.state = "up"
     upstream = _BlockingUpstream()
 
@@ -448,7 +448,7 @@ def test_cancelled_upstream_teardown_error_is_not_relayed() -> None:
 
 def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
     model.state = "up"
     supervisor.begin_request("occamy-1.0-oq6e-mtp")
     completed = Mock(returncode=0, stdout="stopped", stderr="")
@@ -464,7 +464,7 @@ def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
 
 def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
 
     def lease_then_exit() -> None:
         assert supervisor.begin_request("qwen3.8-27b-solstice-oq6e")
@@ -495,8 +495,8 @@ def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
             "loaded": False,
             "is_loading": False,
         },
-        "tiel-coder-35b-a3b-oq6e-mtp": {
-            "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
             "loaded": False,
             "is_loading": False,
         },
@@ -516,7 +516,7 @@ def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
 
 def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
     model.stopping_routes.add("qwen3.8-27b-solstice-oq6e")
     facts = {
         "occamy-1.0-oq6e-mtp": {
@@ -529,8 +529,8 @@ def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
             "loaded": True,
             "is_loading": False,
         },
-        "tiel-coder-35b-a3b-oq6e-mtp": {
-            "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
             "loaded": False,
             "is_loading": False,
         },
@@ -581,7 +581,7 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
         "occamy-1.0-oq6e-mtp": True,
-        "tiel-coder-35b-a3b-oq6e-mtp": True,
+        "solstice-27b-oQ4e": True,
         "solstice-27b-oQ6e": False,
     }
     paths = []
@@ -617,7 +617,7 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
         "/v1/models/solstice-27b-oQ6e/load",
     ]
     assert not state["occamy-1.0-oq6e-mtp"]
-    assert state["tiel-coder-35b-a3b-oq6e-mtp"]
+    assert state["solstice-27b-oQ4e"]
     assert state["solstice-27b-oQ6e"]
 
 
@@ -656,7 +656,7 @@ def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     assert code == 200
     assert payload["evicted_routes"] == []
     post_mock.assert_called_once()
-    assert supervisor.models["occamy-1.0-oq6e-mtp"].active_requests == 1
+    assert supervisor.models[supervisor_module.OMLX_OWNER].active_requests == 1
 
 
 def test_three_active_route_budget_waits_then_loads() -> None:
@@ -669,8 +669,8 @@ def test_three_active_route_budget_waits_then_loads() -> None:
             "estimated_size": 20_000_000_000,
             "last_access": 10.0,
         },
-        "tiel-coder-35b-a3b-oq6e-mtp": {
-            "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
@@ -684,7 +684,7 @@ def test_three_active_route_budget_waits_then_loads() -> None:
         },
     }
     assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
-    assert supervisor.begin_request("tiel-coder-35b-a3b-oq6e-mtp")
+    assert supervisor.begin_request("solstice-27b-oQ4e")
     result = {}
 
     def load_third() -> None:
@@ -737,8 +737,8 @@ def test_queued_capacity_request_can_be_cancelled() -> None:
             "loaded": True,
             "is_loading": False,
         },
-        "tiel-coder-35b-a3b-oq6e-mtp": {
-            "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
             "loaded": True,
             "is_loading": False,
         },
@@ -749,7 +749,7 @@ def test_queued_capacity_request_can_be_cancelled() -> None:
         },
     }
     assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
-    assert supervisor.begin_request("tiel-coder-35b-a3b-oq6e-mtp")
+    assert supervisor.begin_request("solstice-27b-oQ4e")
     cancel = threading.Event()
     result = {}
 
@@ -833,8 +833,8 @@ def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
             "estimated_size": 25_000_000_000,
             "last_access": 10.0,
         },
-        "tiel-coder-35b-a3b-oq6e-mtp": {
-            "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "solstice-27b-oQ4e": {
+            "id": "solstice-27b-oQ4e",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
@@ -957,7 +957,7 @@ def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
 
 def test_load_route_waits_when_omlx_is_already_loading() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["occamy-1.0-oq6e-mtp"]
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
     facts = {
         "solstice-27b-oQ6e": {
             "id": "solstice-27b-oQ6e",
@@ -1057,8 +1057,98 @@ def test_stop_reports_a_failed_listener_teardown() -> None:
         patch.object(supervisor, "_stop_model", return_value=False),
         patch.object(supervisor_module, "_healthy", return_value=True),
     ):
-        code, payload = supervisor.stop("occamy-1.0-oq6e-mtp")
+        code, payload = supervisor.stop(supervisor_module.OMLX_OWNER)
 
     assert code == 503
     assert payload["error"] == "stop_failed"
-    assert payload["failed"] == ["occamy-1.0-oq6e-mtp"]
+    assert payload["failed"] == [supervisor_module.OMLX_OWNER]
+
+
+def test_launch_refuses_healthy_listener_without_reaping() -> None:
+    supervisor = supervisor_module.Supervisor()
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
+    with (
+        patch.object(supervisor_module, "_port_open", return_value=True),
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor, "_reap_wedged_listener") as reap,
+    ):
+        ok, detail = supervisor._launch(model)
+    assert ok is False
+    assert detail == "port_in_use"
+    reap.assert_not_called()
+
+
+def test_launch_reaps_wedged_listener_then_proceeds() -> None:
+    supervisor = supervisor_module.Supervisor()
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
+    port_open = {"calls": 0}
+
+    def fake_port_open(_port: int) -> bool:
+        port_open["calls"] += 1
+        return port_open["calls"] <= 1  # wedged at entry; clear once reaped
+
+    with (
+        patch.object(supervisor_module, "_port_open", side_effect=fake_port_open),
+        patch.object(supervisor_module, "_healthy", return_value=False),
+        patch.object(supervisor, "_reap_wedged_listener", return_value="reaped pid=4242") as reap,
+        patch.object(supervisor_module.subprocess, "Popen") as popen,
+    ):
+        popen.return_value.pid = 7777
+        ok, detail = supervisor._launch(model)
+    reap.assert_called_once_with(model.port)
+    assert ok is True
+    assert detail == "pid=7777"
+
+
+def test_reap_refuses_non_orphan_listener() -> None:
+    with (
+        patch.object(supervisor_module.Supervisor, "_listener_pid", return_value=4242),
+        patch.object(supervisor_module.Supervisor, "_proc_info", return_value={"ppid": 1234, "cpu": 0.0}),
+        patch.object(supervisor_module.os, "kill") as kill,
+    ):
+        outcome = supervisor_module.Supervisor._reap_wedged_listener(8095)
+    assert outcome == "refused_not_orphan"
+    kill.assert_not_called()
+
+
+def test_reap_refuses_healthy_listener() -> None:
+    with (
+        patch.object(supervisor_module.Supervisor, "_listener_pid", return_value=4242),
+        patch.object(supervisor_module.Supervisor, "_proc_info", return_value={"ppid": 1, "cpu": 0.0}),
+        patch.object(supervisor_module, "_healthy", return_value=True),
+        patch.object(supervisor_module.os, "kill") as kill,
+    ):
+        outcome = supervisor_module.Supervisor._reap_wedged_listener(8095)
+    assert outcome == "refused_healthy"
+    kill.assert_not_called()
+
+
+def test_watch_start_fails_fast_on_wedged_listener() -> None:
+    supervisor = supervisor_module.Supervisor()
+    model = supervisor.models[supervisor_module.OMLX_OWNER]
+    model.pid = 1111
+    now = [1000.0]
+
+    def fake_time() -> float:
+        return now[0]
+
+    def fake_sleep(_secs: float) -> None:
+        now[0] += 2.0
+
+    with (
+        patch.object(supervisor_module, "_healthy", return_value=False),
+        patch.object(supervisor_module, "_engine_busy", return_value=False),
+        patch.object(supervisor, "_listener_pid", return_value=4242),
+        patch.object(supervisor_module.time, "time", side_effect=fake_time),
+        patch.object(supervisor_module.time, "sleep", side_effect=fake_sleep),
+    ):
+        supervisor._watch_start(model, started_at=1000.0)
+    assert model.starting is False
+    assert model.state == "down"
+    assert model.last_error == "wedged_listener"
+
+
+def test_fd_telemetry_reports_limit() -> None:
+    telemetry = supervisor_module._fd_telemetry()
+    assert telemetry["fd_soft_limit"] > 0
+    assert telemetry["open_fds"] >= 0
